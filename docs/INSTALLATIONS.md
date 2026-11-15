@@ -19,6 +19,11 @@ Déjà présents sur le système et utilisés : Python 3.14.4, git 2.53.0, curl,
 | `gpt-oss-20b-MXFP4.gguf` | ggml-org/gpt-oss-20b-GGUF | 12,1 Go | `27cd6c43…6ae35901` | oui |
 | `Qwen3.6-35B-A3B-UD-Q4_K_M.gguf` | unsloth/Qwen3.6-35B-A3B-GGUF | 22,1 Go | `ac0e2c11…53e31a61` | oui |
 | `Qwen3-Embedding-0.6B-Q8_0.gguf` | Qwen/Qwen3-Embedding-0.6B-GGUF | 0,64 Go | `06507c7b…49c3e439` | oui |
+| `gpt-oss-120b-MXFP4.gguf` | ggml-org/gpt-oss-120b-GGUF | 63,4 Go | `582bd40f…8904a0c622d` | oui |
+
+Téléchargé, mesuré puis **supprimé** le 2026-11-15 : `Qwen3.8-27B-UD-Q5_K_M.gguf`
+(unsloth/Qwen3.8-27B-GGUF, 19,9 Go, Apache-2.0, empreinte conforme) — modèle dense à
+11 t/s, pas meilleur que les autres sur la suite agentique (BENCHMARKS.md).
 
 ## Réinstallation
 
@@ -30,6 +35,7 @@ cd ~/models
 curl -L -O https://huggingface.co/ggml-org/gpt-oss-20b-GGUF/resolve/main/gpt-oss-20b-MXFP4.gguf
 curl -L -O https://huggingface.co/unsloth/Qwen3.6-35B-A3B-GGUF/resolve/main/Qwen3.6-35B-A3B-UD-Q4_K_M.gguf
 curl -L -O https://huggingface.co/Qwen/Qwen3-Embedding-0.6B-GGUF/resolve/main/Qwen3-Embedding-0.6B-Q8_0.gguf
+curl -L -O https://huggingface.co/ggml-org/gpt-oss-120b-GGUF/resolve/main/gpt-oss-120b-MXFP4.gguf
 sha256sum -c SHA256SUMS
 ```
 

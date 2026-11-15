@@ -90,3 +90,42 @@ reçoit le journal des appels d'outils de la mission et peut lire l'espace de tr
 **ADR-017 — Base CPU mesurée avec `-dev none`.**
 Un build GPU délègue des opérations au périphérique même avec `-ngl 0`, ce qui fausse
 la comparaison. Toute configuration CPU (mesure et préréglage) fixe `device = none`.
+
+**ADR-018 — Évaluer par des tâches d'agent complètes à tests cachés.**
+Les suites question-réponse (`core`, `hard`) donnent 18 ou 19 sur 19 à tous les modèles.
+Décision : `evals/agentic.json` — dix tâches menées par l'agent développeur dans un
+espace de travail neuf, vérifiées après coup par un test que l'agent ne voit pas ;
+chaque tâche est prouvée faisable par une solution de référence et prouvée non
+triviale (l'état initial échoue) par `evals/build_agentic.py --verify`. Le score
+alimente la catégorie `agent`, qui route désormais le rôle développeur. Limite : dix
+tâches, un seul passage par modèle — un écart de une tâche n'est pas significatif.
+
+**ADR-019 — Le plafond de modèles chargés revient, à cause de la RAM système.**
+Révise ADR-015. Mesuré : avec quatre modèles chargés (82 Gio de VRAM), il ne restait
+que 8,8 Gio de RAM système et 4 Gio de swap étaient entamés ; chaque processus de
+modèle garde 2 à 8 Gio de RAM hôte, même en veille. Avec 96 Gio réservés au GPU et
+30 Gio au système, c'est la RAM système qui limite. Décision : `models_max = 3`
+(deux modèles de conversation + embeddings), marge de VRAM conservée en second garde-fou.
+Piste pour le propriétaire (BIOS, hors périmètre de l'agent) : réserver moins de VRAM
+fixe et laisser le pilote allouer dynamiquement — à étudier, non testé.
+
+**ADR-020 — Qwen3.8-27B écarté après mesure.**
+Modèle dense : 11 t/s en génération (contre 54 à 76 pour les MoE), latence type 46 s,
+8/10 sur la suite agentique comme les modèles trois à cinq fois plus rapides. Sur ce
+matériel, à qualité voisine, les MoE à faible nombre de paramètres actifs l'emportent.
+
+**ADR-021 — Passerelle compatible OpenAI devant le routeur.**
+Plutôt que d'écrire une interface de conversation, exposer le routage sous la forme
+attendue par les outils existants : `POST /v1/chat/completions` sur le port de
+l'interface, modèles `fygo-auto` (qualité) et `fygo-fast` (coût), même clé que le
+serveur d'inférence. Diffusion simulée (un seul fragment) : suffisant pour la
+compatibilité, pas pour l'affichage progressif.
+
+**ADR-022 — Le code des agents s'exécute avec `python -E -s`, pas `-I`.**
+`-I` retire le dossier courant du chemin d'import : un agent ne pouvait pas importer le
+module qu'il venait d'écrire. L'isolation repose sur bwrap, pas sur cette option.
+
+**ADR-023 — Deux rattrapages dans la boucle d'agent, chacun limité à une fois.**
+Observés sur la suite agentique : (1) le développeur répond en texte sans rien écrire →
+une relance explicite ; (2) le modèle émet un appel d'outil mal formé que le serveur
+rejette (HTTP 500) → un second tirage à température 0,7.

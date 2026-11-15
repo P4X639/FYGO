@@ -10,6 +10,8 @@ Le code de FYGO OS est propriétaire et confidentiel (aucune licence accordée).
 | gpt-oss-20b | Apache-2.0 (fiche du dépôt) | poids non modifiés | permis |
 | Qwen3.6-35B-A3B (quantification Unsloth) | Apache-2.0 (fiche du dépôt) | poids non modifiés | permis |
 | Qwen3-Embedding-0.6B | Apache-2.0 (fiche du dépôt) | poids non modifiés | permis |
+| gpt-oss-120b | Apache-2.0 (fiche du dépôt) | poids non modifiés | permis |
+| Image `kyuz0/amd-strix-halo-toolboxes` | non indiquée par le dépôt | mesures locales uniquement, non redistribuée, non intégrée | **à clarifier avant tout autre usage** |
 | Python et sa bibliothèque standard | PSF | exécution | permis |
 
 Les licences des modèles ont été lues dans les métadonnées de l'API Hugging Face le

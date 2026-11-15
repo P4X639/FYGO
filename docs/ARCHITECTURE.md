@@ -39,12 +39,12 @@ Chaque brique est remplaçable ; aucun modèle particulier n'est requis. Tous le
 | `memory.py` | souvenirs typés ; recherche plein texte et vectorielle fusionnées (RRF) |
 | `guardian.py` | outils des agents, permissions par rôle, confinement, exécution isolée, audit |
 | `agents.py` | rôles (planificateur, chercheur, développeur, relecteur), boucle d'appel d'outils, orchestration d'une mission |
-| `evals.py` | suite de tâches à vérification déterministe → scores par catégorie |
+| `evals.py` | suites question-réponse (`core`, `hard`) et suite agentique à tests cachés (`agentic`) → scores par catégorie |
 | `evolution.py` | propose / mesure / promeut (accord humain) / annule une modification du système |
 | `discovery.py` | veille open source avec notation heuristique |
 | `insight.py` | auto-diagnostic déterministe à partir du journal |
 | `doctor.py` | diagnostic de l'environnement |
-| `web.py` | interface et API de supervision |
+| `web.py` | interface et API de supervision ; passerelle compatible OpenAI (`/v1/chat/completions`, `fygo-auto`, `fygo-fast`) |
 
 ## La boucle qui fait l'intérêt du système
 
@@ -78,12 +78,13 @@ Sans plan, `auto` retombe sur `gpu` si `/dev/dri` existe, sinon `cpu`.
 
 rappel mémoire → planificateur (plan JSON de 1 à 5 étapes) → pour chaque étape un agent
 `researcher` ou `developer` avec ses outils (chaque appel passe par Guardian) → relecture
-par un autre modèle si disponible → statut `done` ou `needs_review` → leçon mémorisée.
+sur preuves (journal des outils + lecture de l'espace de travail) par un autre modèle si disponible → statut `done` ou `needs_review` → leçon mémorisée.
 
 ## Choix de déploiement
 
-- Un seul llama-server en mode routeur : un port, modèles chargés à la demande, limite
-  `models_max`, mise en veille après inactivité. Remplace llama-swap et LiteLLM à ce stade.
+- Un seul llama-server en mode routeur : un port, modèles chargés à la demande, au plus
+  `models_max = 3` à la fois (la RAM système est la ressource rare, voir ADR-019), marge
+  de VRAM, mise en veille après inactivité. Remplace llama-swap et LiteLLM à ce stade.
 - Profils : `cpu` (bac à sable, secours) et `gpu` (cible). Un modèle peut être restreint
   à un profil (`profiles = ["gpu"]`).
 - Points d'accès distants : même interface (`[endpoints.x]`, clé lue dans
@@ -95,4 +96,5 @@ par un autre modèle si disponible → statut `done` ou `needs_review` → leço
 - Recherche vectorielle par balayage complet (correct jusqu'à ~10⁴ souvenirs).
 - Missions séquentielles, un seul fil ; pas de reprise d'une mission interrompue.
 - Pas de diffusion en continu des réponses ; pas de gestion fine du contexte long.
-- Suite d'évaluation trop facile pour départager de bons modèles.
+- Évaluation agentique encore petite (10 tâches, un passage) : écarts d'une tâche non significatifs.
+- Passerelle sans diffusion progressive réelle.
