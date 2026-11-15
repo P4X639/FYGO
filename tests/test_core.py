@@ -75,6 +75,8 @@ class TestGuardian(Base):
     def test_exec(self):
         g = self.sys.guardian
         self.assertIn("[code retour 0]\n42", g.call("developer", "py_run", {"code": "print(6*7)"}))
+        g.call("developer", "fs_write", {"path": "mod.py", "content": "X = 5"})     # un agent doit pouvoir importer ses propres modules
+        self.assertIn("[code retour 0]\n5", g.call("developer", "py_run", {"code": "import mod; print(mod.X)"}))
         g._bwrap = False
         self.sys.cfg.raw["guardian"]["allow_unsandboxed_exec"] = False
         self.assertIn("REFUSÉ", g.call("developer", "py_run", {"code": "print(1)"}))

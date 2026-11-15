@@ -115,10 +115,10 @@ class Guardian:
         script = self.ws / ".run.py"
         script.write_text(code)
         if self.bwrap_ok():
-            cmd = self.bwrap_cmd() + ["/usr/bin/python3", "-I", "/work/.run.py"]
+            cmd = self.bwrap_cmd() + ["/usr/bin/python3", "-E", "-s", "/work/.run.py"]  # pas -I : le code doit pouvoir importer les modules de son espace de travail
         elif self.cfg.get("guardian.allow_unsandboxed_exec", False) or os.environ.get("FYGO_ALLOW_UNSANDBOXED_EXEC") == "1":
             # dérogation explicite, réservée aux contextes déjà confinés (ex. bac à sable Claude Code)
-            cmd = ["/usr/bin/python3", "-I", str(script)]
+            cmd = ["/usr/bin/python3", "-E", "-s", str(script)]
         else:
             raise Denied("exécution isolée indisponible (bwrap) et allow_unsandboxed_exec=false")
         try:
