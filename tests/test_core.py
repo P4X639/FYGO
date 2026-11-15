@@ -264,6 +264,32 @@ class TestAgents(Base):
         self.assertEqual(sorted(f.name for f in ws.iterdir()), ["resultat.txt"])
         self.assertEqual(ws.name, f"mission-{r['mission_id']}")
 
+    def test_step_failure_falls_back_to_strongest_model(self):
+        base = self.script
+        self.sys.store.score_set("small", "agent", 0.65, 20, None, "t")
+        self.sys.store.score_set("big", "agent", 0.70, 20, None, "t")
+
+        def script(p):
+            if "planificateur" in p["messages"][0]["content"]:
+                return {"content": '[{"role": "developer", "task": "écrire resultat.txt", "difficulty": "simple"}]'}
+            return base(p)
+        self.fake.responder = script
+        orig = self.sys.brain.chat
+
+        def chat(category, messages, **kw):
+            if kw.get("model") == "small" and kw.get("actor") == "developer":
+                raise LLMError("HTTP 500: Failed to parse tool call arguments as JSON")
+            return orig(category, messages, **kw)
+        self.sys.brain.chat = chat
+        r = self.sys.orchestrator.run("Produire resultat.txt")
+        self.assertEqual(r["status"], "done")
+        retry = [e for e in self.sys.store.events(r["mission_id"]) if e["kind"] == "step_retry"][0]["data"]
+        self.assertEqual((retry["failed"], retry["model"]), ("small", "big"))
+
+    def test_agent_calls_get_a_generation_limit_large_enough_for_files(self):
+        Agent("developer", self.sys.brain, self.sys.guardian, self.sys.store).run("écris le fichier")
+        self.assertEqual(self.fake.requests[-1]["max_tokens"], 4096)     # min(agents.max_tokens, ctx // 2), ctx de test = 8192
+
     def test_tool_budget_stops_runaway_agent(self):
         self.fake.responder = lambda p: tool_call("fs_list", {}) if p.get("tools") else {"content": "stop"}
         r = Agent("developer", self.sys.brain, self.sys.guardian, self.sys.store).run("boucle")

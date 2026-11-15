@@ -95,6 +95,12 @@ extra = { embeddings = "true", pooling = "last" }
 url = "http://127.0.0.1:8888"     # SearXNG local (scripts/searxng.sh start) ; vide = recherche désactivée
 max_results = 6
 
+[agents]
+max_tokens = 8192                 # par appel, raisonnement compris ; 2 048 coupait l'écriture des longs fichiers (mission n°5)
+
+[missions]
+max_repairs = 1                   # reprises par le modèle le plus fort après un refus du relecteur
+
 [guardian]
 max_tool_calls_per_run = 24
 max_output_bytes = 20000

@@ -82,7 +82,10 @@ class Agent:
         while True:
             # observé (mission n°4) : une grosse lecture de fichier suivie d'un autre appel dépasse le contexte du modèle
             compact(messages, int(ctx * 0.55))
-            kw = dict(tools=tools if (tools and calls < budget) else None, model=model, mission_id=mission_id, actor=self.role)
+            # un appel d'outil qui écrit un fichier entier doit tenir dans la limite de génération, raisonnement compris
+            limit = min(int(self.guardian.cfg.get("agents.max_tokens", 8192)), ctx // 2)
+            kw = dict(tools=tools if (tools and calls < budget) else None, model=model, mission_id=mission_id,
+                      actor=self.role, max_tokens=limit)
             try:
                 r = self.brain.chat(self.category, messages, **kw)
             except LLMError as e:
@@ -173,7 +176,19 @@ class Orchestrator:
                 prefer = "speed" if s.get("difficulty") == "simple" else "quality"
                 tools = bool(self.guardian.tools_for(s["role"]))
                 chosen = self.brain.pick(agent.category, prefer, "tools" if tools else "chat").name
-                r = agent.run(s["task"], context="\n\n".join(notes)[-6000:], mission_id=mid, model=chosen)
+                try:
+                    r = agent.run(s["task"], context="\n\n".join(notes)[-6000:], mission_id=mid, model=chosen)
+                except LLMError as e:
+                    # un modèle qui échoue sur une étape ne fait pas tomber la mission : le plus fort reprend l'étape,
+                    # et si lui aussi échoue l'étape est notée en échec pour le relecteur
+                    strong = self.brain.pick(agent.category, "quality", "tools" if tools else "chat").name
+                    self.store.event("step_retry", {"n": i, "failed": chosen, "model": strong, "error": str(e)[:300]}, mid)
+                    try:
+                        if strong == chosen:
+                            raise
+                        r = agent.run(s["task"], context="\n\n".join(notes)[-6000:], mission_id=mid, model=strong)
+                    except LLMError as e2:
+                        r = {"content": f"ÉTAPE EN ÉCHEC (erreur du modèle, rien de garanti) : {str(e2)[:300]}", "model": strong}
                 last_model = r["model"]
                 notes.append(f"Étape {i} ({s['role']}) : {s['task']}\nRésultat : {r['content']}")
                 self.store.event("step", {"n": i, **s, "result": r["content"][:2000]}, mid, s["role"])

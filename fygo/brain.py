@@ -64,9 +64,12 @@ class Brain:
             self.store.event("llm_error", {"model": m.name, "category": category, "error": str(e)}, mission_id, actor)
             if not (retry and tools and "HTTP 500" in str(e)):
                 raise
-            # observé : appel d'outil mal formé par le modèle, que le serveur rejette en 500 ; un second tirage suffit souvent
+            # mesuré (mission n°5) : presque toujours un appel d'outil coupé par max_tokens au milieu d'un long
+            # fichier (erreur au même caractère à chaque essai), que le serveur rejette en 500 faute de JSON
+            # complet. Second essai avec une limite doublée ; la température ne change que pour sortir d'une boucle.
+            more = min(2 * int(kw.get("max_tokens", 2048)), max(4096, (m.ctx or 8192) // 2))
             return self.chat(category, messages, tools=tools, model=m.name, mission_id=mission_id, actor=actor,
-                             retry=False, **{**kw, "temperature": 0.7})
+                             retry=False, **{**kw, "temperature": 0.7, "max_tokens": more})
         self.store.event("llm", {"model": m.name, "category": category, "seconds": round(r["seconds"], 2),
                                  "tps": r["tps"], "usage": r["usage"], "tool_calls": len(r["tool_calls"]),
                                  "truncated": r["truncated"]}, mission_id, actor)
