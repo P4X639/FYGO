@@ -1,0 +1,296 @@
+import json
+import subprocess
+import unittest
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+from fygo import compute, evals
+from fygo.agents import Agent, extract_json
+from fygo.discovery import score as discovery_score
+from fygo.evolution import Evolution
+from fygo.llm import LLMError
+from fygo.system import System
+from fygo.web import make_server
+
+from tests.fake import FakeLLM, make_cfg, tmpdir, tool_call
+
+
+class Base(unittest.TestCase):
+    responder = None
+
+    def setUp(self):
+        self.tmp = tmpdir()
+        self.fake = FakeLLM(self.responder)
+        self.sys = System(make_cfg(self.tmp.name, self.fake.url))
+
+    def tearDown(self):
+        self.fake.close()
+        self.sys.store.db.close()
+        self.tmp.cleanup()
+
+
+class TestMemory(Base):
+    def test_fulltext_and_vector_search(self):
+        m = self.sys.memory
+        m.add("note", "llama.cpp Vulkan est stable sur Strix Halo à contexte plein")
+        m.add("note", "La recette de la tarte demande trois pommes")
+        hits = m.search("stabilité de Vulkan sur Strix Halo", k=1)
+        self.assertEqual(len(hits), 1)
+        self.assertIn("Vulkan", hits[0]["text"])
+        self.assertEqual(m.count(), 2)
+
+    def test_search_without_embedder_and_odd_query(self):
+        self.sys.memory.embedder = None
+        self.sys.memory.add("note", "routeur de modèles")
+        self.assertEqual(len(self.sys.memory.search('routeur " OR ( *', k=3)), 1)
+        self.assertEqual(self.sys.memory.search("???"), [])
+
+
+class TestGuardian(Base):
+    def test_path_confinement(self):
+        g = self.sys.guardian
+        self.assertIn("REFUSÉ", g.call("developer", "fs_write", {"path": "../evasion.txt", "content": "x"}))
+        self.assertIn("REFUSÉ", g.call("developer", "fs_read", {"path": "/etc/passwd"}))
+        self.assertFalse((g.ws.parent / "evasion.txt").exists())
+
+    def test_role_permissions_and_audit(self):
+        g = self.sys.guardian
+        self.assertIn("REFUSÉ", g.call("researcher", "fs_write", {"path": "a.txt", "content": "x"}))
+        self.assertIn("écrit", g.call("developer", "fs_write", {"path": "d/a.txt", "content": "bonjour"}))
+        self.assertEqual(g.call("researcher", "fs_read", {"path": "d/a.txt"}), "bonjour")
+        self.assertIn("REFUSÉ", g.call("developer", "inconnu", {}))
+        verdicts = [e["data"]["verdict"] for e in self.sys.store.events() if e["kind"] == "tool"]
+        self.assertEqual(sorted(verdicts), ["denied", "denied", "ok", "ok"])
+        names = {t["function"]["name"] for t in g.tools_for("researcher")}
+        self.assertEqual(names, {"fs_list", "fs_read", "memory_search", "memory_save"})
+
+    def test_net_requires_permission_and_allowed_host(self):
+        g = self.sys.guardian
+        self.assertIn("REFUSÉ", g.call("researcher", "web_fetch", {"url": "https://example.org/"}))
+        self.sys.cfg.raw["guardian"]["roles"]["researcher"].append("net")
+        self.assertIn("hôte non autorisé", g.call("researcher", "web_fetch", {"url": "https://evil.test/"}))
+        self.assertIn("hôte non autorisé", g.call("researcher", "web_fetch", {"url": "http://example.org/"}))
+
+    def test_exec(self):
+        g = self.sys.guardian
+        self.assertIn("[code retour 0]\n42", g.call("developer", "py_run", {"code": "print(6*7)"}))
+        g._bwrap = False
+        self.sys.cfg.raw["guardian"]["allow_unsandboxed_exec"] = False
+        self.assertIn("REFUSÉ", g.call("developer", "py_run", {"code": "print(1)"}))
+
+
+class TestBrain(Base):
+    def test_routing_uses_measurements_over_priors(self):
+        b = self.sys.brain
+        self.assertEqual(b.pick("code").name, "big")
+        self.assertEqual(b.pick("code", prefer="speed").name, "big")  # écart d'a priori > 0.1
+        self.assertEqual([m.name for m in b.chain("code")], ["small", "big"])
+        self.sys.store.score_set("small", "code", 0.9, 4, 50.0, "s")
+        self.sys.store.score_set("big", "code", 0.75, 4, 10.0, "s")
+        self.assertEqual(b.pick("code").name, "small")
+        self.sys.store.score_set("big", "code", 0.95, 4, 10.0, "s")
+        self.assertEqual(b.pick("code").name, "big")
+        self.assertEqual(b.pick("code", prefer="speed").name, "small")
+
+    def test_unavailable_models_are_skipped(self):
+        (Path(self.tmp.name) / "models" / "big.gguf").unlink()
+        self.assertEqual(self.sys.brain.pick("code").name, "small")
+        self.assertEqual([m["available"] for m in self.sys.status()["models"]], [True, False, True])
+
+    def test_error_when_endpoint_down(self):
+        self.sys.cfg.raw["endpoints"]["local"]["base_url"] = "http://127.0.0.1:9/v1"
+        with self.assertRaises(LLMError):
+            self.sys.brain.chat("code", [{"role": "user", "content": "x"}])
+        self.assertEqual(self.sys.store.events()[0]["kind"], "llm_error")
+
+
+class TestEscalation(Base):
+    responder = staticmethod(lambda p: {"content": "VERDICT: OK\nbien" if "relecteur" in p["messages"][0]["content"]
+                                        else ("41" if p["model"] == "small" else "42")})
+
+    def test_solve_escalates_until_valid(self):
+        r = self.sys.brain.solve("reasoning", [{"role": "user", "content": "?"}], lambda t: (t == "42", "attendu 42"))
+        self.assertTrue(r["validated"])
+        self.assertEqual([a["model"] for a in r["attempts"]], ["small", "big"])
+        r = self.sys.brain.solve("reasoning", [{"role": "user", "content": "?"}], lambda t: (False, "jamais"))
+        self.assertFalse(r["validated"])
+
+    def test_cross_check_uses_another_model(self):
+        v = self.sys.brain.cross_check("q", "a", author="big")
+        self.assertEqual((v["ok"], v["judge"], v["independent"]), (True, "small", True))
+
+
+class TestAgents(Base):
+    def setUp(self):
+        self.step = 0
+        self.responder = self.script
+        super().setUp()
+
+    def script(self, p):
+        sys_msg, last = p["messages"][0]["content"], p["messages"][-1]
+        if "relecteur rigoureux" in sys_msg:
+            return {"content": "VERDICT: OK\nLe fichier existe."}
+        if "planificateur" in sys_msg:
+            return {"content": '```json\n[{"role": "developer", "task": "écrire resultat.txt"}]\n```'}
+        if last["role"] == "tool":
+            return {"content": "Fichier écrit et vérifié."}
+        return tool_call("fs_write", {"path": "resultat.txt", "content": "fait"})
+
+    def test_agent_tool_loop(self):
+        r = Agent("developer", self.sys.brain, self.sys.guardian, self.sys.store).run("écris le fichier")
+        self.assertEqual(r["tool_calls"], 1)
+        self.assertEqual((self.sys.guardian.ws / "resultat.txt").read_text(), "fait")
+        self.assertEqual(self.fake.requests[-1]["messages"][-1]["role"], "tool")
+
+    def test_denied_tool_is_reported_to_model(self):
+        Agent("researcher", self.sys.brain, self.sys.guardian, self.sys.store).run("écris le fichier")
+        self.assertIn("REFUSÉ", self.fake.requests[-1]["messages"][-1]["content"])
+        self.assertFalse((self.sys.guardian.ws / "resultat.txt").exists())
+
+    def test_mission_end_to_end(self):
+        r = self.sys.orchestrator.run("Produire resultat.txt")
+        self.assertEqual(r["status"], "done")
+        kinds = [e["kind"] for e in reversed(self.sys.store.events(r["mission_id"]))]
+        self.assertEqual(kinds[0], "mission_start")
+        for k in ("plan", "tool", "step", "review", "mission_end"):
+            self.assertIn(k, kinds)
+        lessons = self.sys.memory.search("resultat.txt", kind="lesson")
+        self.assertEqual(lessons[0]["meta"]["mission_id"], r["mission_id"])
+
+    def test_tool_budget_stops_runaway_agent(self):
+        self.fake.responder = lambda p: tool_call("fs_list", {}) if p.get("tools") else {"content": "stop"}
+        r = Agent("developer", self.sys.brain, self.sys.guardian, self.sys.store).run("boucle")
+        self.assertEqual((r["tool_calls"], r["content"]), (6, "stop"))
+
+    def test_extract_json(self):
+        self.assertEqual(extract_json('voici: {"a": [1, 2]} fin'), {"a": [1, 2]})
+        self.assertEqual(extract_json("```json\n[1]\n```"), [1])
+        self.assertIsNone(extract_json("rien"))
+
+
+class TestEvals(Base):
+    def test_checkers(self):
+        g = self.sys.guardian
+        r = lambda content="", tcs=(): {"content": content, "tool_calls": list(tcs)}
+        py = {"check": {"type": "python", "tests": "assert f(2)==4"}}
+        self.assertTrue(evals.check(py, r("```python\ndef f(x):\n    return x*2\n```"), g)[0])
+        self.assertFalse(evals.check(py, r("```python\ndef f(x):\n    return x\n```"), g)[0])
+        js = {"check": {"type": "json", "expect": {"ville": "Lyon", "montant": 2.5}}}
+        self.assertTrue(evals.check(js, r('{"ville": " lyon", "montant": 2.5, "x": 1}'), g)[0])
+        self.assertFalse(evals.check(js, r('{"ville": "Paris", "montant": 2.5}'), g)[0])
+        tc = {"check": {"type": "tool_call", "name": "w", "args_contains": {"city": "lyon"}}}
+        self.assertTrue(evals.check(tc, r(tcs=tool_call("w", {"city": "Lyon"})["tool_calls"]), g)[0])
+        self.assertFalse(evals.check(tc, r("Lyon"), g)[0])
+
+    def test_run_suite_records_scores(self):
+        self.fake.responder = lambda p: {"content": "17:05 Chloé 379 15"}
+        res = evals.run_suite(self.sys.brain, self.sys.store, self.sys.guardian, "small")
+        self.assertEqual(res["scores"]["reasoning"], 1.0)
+        self.assertEqual(res["scores"]["code"], 0.0)
+        self.assertEqual(self.sys.store.scores()["small"]["reasoning"]["n"], 4)
+        self.assertEqual(self.sys.brain.quality(self.sys.cfg.models()["small"], "reasoning"), (1.0, True))
+
+
+class TestCompute(Base):
+    def test_preset_and_command(self):
+        text = compute.write_preset(self.sys.cfg).read_text()
+        self.assertIn("[small]", text)
+        self.assertIn("n-gpu-layers = 0", text)
+        self.assertIn(str(Path(self.tmp.name) / "models" / "big.gguf"), text)
+        cmd = compute.server_cmd(self.sys.cfg)
+        self.assertEqual(cmd[cmd.index("--host") + 1], "127.0.0.1")
+        self.assertIn("ram_total_gb", compute.system_status())
+
+
+class TestWeb(Base):
+    def test_api(self):
+        srv = make_server(self.sys, port=0)
+        import threading
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        base = f"http://127.0.0.1:{srv.server_address[1]}"
+        try:
+            st = json.loads(urllib.request.urlopen(base + "/api/status").read())
+            self.assertEqual(st["endpoints"], {"local": True})
+            self.assertIn("FYGO OS", urllib.request.urlopen(base + "/").read().decode())
+            self.assertEqual(json.loads(urllib.request.urlopen(base + "/api/events").read()), [])
+            req = urllib.request.Request(base + "/api/missions", data=b"goal=x", method="POST")
+            with self.assertRaises(urllib.error.HTTPError) as cm:
+                urllib.request.urlopen(req)
+            self.assertEqual(cm.exception.code, 415)
+        finally:
+            srv.shutdown()
+            srv.server_close()
+        with self.assertRaises(ValueError):
+            make_server(self.sys, host="0.0.0.0", port=0)
+
+
+class TestEvolution(Base):
+    def git(self, *args, cwd):
+        subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *args], cwd=cwd, check=True, capture_output=True)
+
+    def setUp(self):
+        super().setUp()
+        self.repo = Path(self.tmp.name) / "repo"
+        (self.repo / "tests").mkdir(parents=True)
+        (self.repo / "tests" / "test_x.py").write_text(
+            "import unittest, pathlib\nclass T(unittest.TestCase):\n    def test_a(self):\n"
+            "        self.assertNotIn('BUG', pathlib.Path('mod.txt').read_text())\n")
+        (self.repo / "mod.txt").write_text("v1\n")
+        (self.repo / "metric.py").write_text(
+            "import json, pathlib\nprint(json.dumps({'score': len(pathlib.Path('mod.txt').read_text())}))\n")
+        self.git("init", "-q", "-b", "main", cwd=self.repo)
+        self.git("config", "user.name", "t", cwd=self.repo)
+        self.git("config", "user.email", "t@t", cwd=self.repo)
+        self.git("add", "-A", cwd=self.repo)
+        self.git("commit", "-qm", "init", cwd=self.repo)
+        self.ev = Evolution(self.sys.cfg, self.sys.store, self.repo)
+
+    def change(self, name, content):
+        d = self.ev.propose(name, "hypothèse")
+        (d / "mod.txt").write_text(content)
+        self.git("commit", "-qam", "change", cwd=d)
+
+    def test_promote_requires_measure_and_human(self):
+        self.change("better", "v2 plus long\n")
+        with self.assertRaises(PermissionError):
+            self.ev.promote("better", human_approved=True)        # pas encore mesuré
+        res = self.ev.measure("better", ["python3", "metric.py"])
+        self.assertEqual(res["verdict"], "eligible")
+        with self.assertRaises(PermissionError):
+            self.ev.promote("better")                             # pas d'accord humain
+        self.ev.promote("better", human_approved=True)
+        self.assertEqual((self.repo / "mod.txt").read_text(), "v2 plus long\n")
+        self.ev.rollback("better")
+        self.assertEqual((self.repo / "mod.txt").read_text(), "v1\n")
+
+    def test_rejections(self):
+        self.change("broken", "BUG mais très très long\n")
+        self.assertIn("tests du candidat échouent", self.ev.measure("broken", ["python3", "metric.py"])["verdict"])
+        self.change("worse", "v\n")
+        self.assertIn("régression", self.ev.measure("worse", ["python3", "metric.py"])["verdict"])
+        with self.assertRaises(PermissionError):
+            self.ev.promote("worse", human_approved=True)
+        self.ev.propose("same", "rien")
+        self.assertIn("aucun changement", self.ev.measure("same")["verdict"])
+        with self.assertRaises(ValueError):
+            self.ev.propose("../x", "nom invalide")
+
+    def test_candidate_changed_after_measure(self):
+        self.change("late", "v2 plus long\n")
+        self.ev.measure("late", ["python3", "metric.py"])
+        (self.ev.dir("late") / "mod.txt").write_text("v3 non mesuré, encore plus long\n")
+        self.git("commit", "-qam", "après mesure", cwd=self.ev.dir("late"))
+        with self.assertRaises(PermissionError):
+            self.ev.promote("late", human_approved=True)
+
+
+class TestDiscovery(unittest.TestCase):
+    def test_score_prefers_fresh_permissive(self):
+        self.assertGreater(discovery_score(5000, 10, "mit"), discovery_score(5000, 10, "agpl-3.0"))
+        self.assertGreater(discovery_score(5000, 10, "mit"), discovery_score(5000, 400, "mit"))
+        self.assertLessEqual(discovery_score(10**7, 0, "mit"), 1.0)
+
+
+if __name__ == "__main__":
+    unittest.main()

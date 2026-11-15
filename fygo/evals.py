@@ -1,0 +1,92 @@
+"""Évaluation locale des modèles : suite de tâches à vérification déterministe.
+
+Les scores par catégorie alimentent le routeur (Brain) et la porte de promotion
+(Evolution). Suite volontairement petite : c'est un signal, pas un classement.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+from pathlib import Path
+
+from .brain import Brain
+from .config import ROOT
+from .guardian import Denied, Guardian
+from .llm import LLMError
+from .store import Store
+
+DEFAULT_SUITE = ROOT / "evals" / "core.json"
+
+
+def _norm(v):
+    return v.strip().lower() if isinstance(v, str) else v
+
+
+def check(task: dict, resp: dict, guardian: Guardian | None) -> tuple[bool, str]:
+    c, text = task["check"], resp["content"]
+    kind = c["type"]
+    if kind == "regex":
+        return bool(re.search(c["pattern"], text)), "regex"
+    if kind == "json":
+        from .agents import extract_json
+        got = extract_json(text)
+        exp = c["expect"]
+        if isinstance(exp, dict):
+            ok = isinstance(got, dict) and all(_norm(got.get(k)) == _norm(v) for k, v in exp.items())
+        else:
+            ok = isinstance(got, list) and [_norm(x) for x in got] == [_norm(x) for x in exp]
+        return ok, f"json={str(got)[:120]}"
+    if kind == "python":
+        m = re.search(r"```(?:python|py)?\s*(.*?)```", text, re.S)
+        code = (m.group(1) if m else text) + "\n\n" + c["tests"] + "\nprint('EVAL_OK')\n"
+        if guardian is None:
+            return False, "pas d'exécuteur"
+        try:
+            rc, out = guardian.run_python(code)
+        except Denied as e:
+            return False, f"exécution refusée: {e}"
+        return rc == 0 and "EVAL_OK" in out, out[-200:]
+    if kind == "tool_call":
+        for tc in resp["tool_calls"]:
+            fn = tc.get("function", {})
+            if fn.get("name") != c["name"]:
+                continue
+            try:
+                args = json.loads(fn.get("arguments") or "{}")
+            except json.JSONDecodeError:
+                return False, "arguments non JSON"
+            ok = all(str(v).lower() in str(args.get(k, "")).lower() for k, v in c.get("args_contains", {}).items())
+            return ok, f"args={args}"
+        return False, "outil attendu non appelé"
+    if kind == "no_tool":
+        return (not resp["tool_calls"]) and bool(re.search(c["pattern"], text)), "no_tool"
+    return False, f"type de vérification inconnu: {kind}"
+
+
+def run_suite(brain: Brain, store: Store, guardian: Guardian | None, model: str,
+              suite: Path = DEFAULT_SUITE, record: bool = True, max_tokens: int = 2048) -> dict:
+    raw = Path(suite).read_bytes()
+    suite_id = Path(suite).stem + ":" + hashlib.sha256(raw).hexdigest()[:8]
+    per: dict[str, list] = {}
+    tps, details = [], []
+    for t in json.loads(raw):
+        try:
+            r = brain.chat(t["category"], [{"role": "user", "content": t["prompt"]}], tools=t.get("tools"),
+                           model=model, temperature=0.0, max_tokens=max_tokens, actor="eval")
+            ok, why = check(t, r, guardian)
+            if r.get("tps"):
+                tps.append(r["tps"])
+        except LLMError as e:
+            ok, why = False, f"erreur modèle: {e}"
+        per.setdefault(t["category"], []).append(ok)
+        details.append({"id": t["id"], "category": t["category"], "ok": ok, "why": why[:160]})
+    mean_tps = sum(tps) / len(tps) if tps else None
+    scores = {c: sum(v) / len(v) for c, v in per.items()}
+    if record:
+        for c, v in per.items():
+            store.score_set(model, c, scores[c], len(v), mean_tps, suite_id)
+    total = sum(sum(v) for v in per.values()) / max(1, sum(len(v) for v in per.values()))
+    out = {"model": model, "suite": suite_id, "scores": scores, "total": total, "tps": mean_tps, "details": details}
+    store.event("eval", {k: out[k] for k in ("model", "suite", "scores", "total", "tps")}, actor="eval")
+    return out

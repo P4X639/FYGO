@@ -1,0 +1,66 @@
+"""Client minimal pour API compatible OpenAI (llama-server, ou tout autre fournisseur)."""
+from __future__ import annotations
+
+import json
+import time
+import urllib.error
+import urllib.request
+
+
+class LLMError(RuntimeError):
+    pass
+
+
+def _post(url: str, payload: dict, key: str | None, timeout: float) -> dict:
+    req = urllib.request.Request(url, data=json.dumps(payload).encode(), method="POST")
+    req.add_header("Content-Type", "application/json")
+    if key:
+        req.add_header("Authorization", f"Bearer {key}")
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        raise LLMError(f"HTTP {e.code}: {e.read()[:500].decode(errors='replace')}") from e
+    except (urllib.error.URLError, TimeoutError, ConnectionError, OSError) as e:
+        raise LLMError(f"{type(e).__name__}: {e}") from e
+
+
+def health(base_url: str, timeout: float = 2.0, key: str | None = None) -> bool:
+    req = urllib.request.Request(base_url.rstrip("/") + "/models")
+    if key:
+        req.add_header("Authorization", f"Bearer {key}")
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.status == 200
+    except Exception:
+        return False
+
+
+def chat(base_url: str, model: str, messages: list, *, tools: list | None = None, key: str | None = None,
+         temperature: float = 0.2, max_tokens: int = 2048, timeout: float = 900.0) -> dict:
+    """Retourne {content, reasoning, tool_calls, usage, tps, seconds, model}."""
+    payload = {"model": model, "messages": messages, "temperature": temperature, "max_tokens": max_tokens}
+    if tools:
+        payload["tools"] = tools
+    t0 = time.time()
+    data = _post(base_url.rstrip("/") + "/chat/completions", payload, key, timeout)
+    dt = time.time() - t0
+    try:
+        msg = data["choices"][0]["message"]
+    except (KeyError, IndexError) as e:
+        raise LLMError(f"réponse inattendue: {str(data)[:300]}") from e
+    usage = data.get("usage") or {}
+    tps = (data.get("timings") or {}).get("predicted_per_second")
+    if tps is None and usage.get("completion_tokens") and dt > 0:
+        tps = usage["completion_tokens"] / dt
+    return {
+        "content": msg.get("content") or "",
+        "reasoning": msg.get("reasoning_content") or "",
+        "tool_calls": msg.get("tool_calls") or [],
+        "usage": usage, "tps": tps, "seconds": dt, "model": model,
+    }
+
+
+def embed(base_url: str, model: str, texts: list[str], *, key: str | None = None, timeout: float = 120.0) -> list[list[float]]:
+    data = _post(base_url.rstrip("/") + "/embeddings", {"model": model, "input": texts}, key, timeout)
+    return [d["embedding"] for d in sorted(data["data"], key=lambda d: d.get("index", 0))]

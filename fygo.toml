@@ -1,0 +1,89 @@
+# FYGO OS — configuration. Aucun secret ici : les clés d'API sont lues depuis des
+# variables d'environnement nommées par `api_key_env`.
+
+[paths]
+data = "var"                      # base SQLite, journaux, espace de travail des agents
+models = "~/models"
+llama_bin = "~/upstream/llama.cpp-b12418-vulkan/llama-b12418"
+experiments = "~/experiments"
+backups = "~/backups"
+
+[llm_server]                      # llama-server en mode routeur (un seul port, modèles à la demande)
+host = "127.0.0.1"
+port = 8080
+profile = "cpu"                   # "cpu" (bac à sable, pas de /dev/dri) ou "gpu"
+models_max = 2
+sleep_idle_seconds = 900
+
+[profiles.cpu]
+n-gpu-layers = 0
+threads = 16
+
+[profiles.gpu]
+n-gpu-layers = 999
+threads = 8
+
+[ui]
+host = "127.0.0.1"
+port = 8090
+
+[endpoints.local]
+base_url = "http://127.0.0.1:8080/v1"
+api_key_file = "var/llm-api-key"   # créé au premier lancement, jamais commité
+
+# Exemple de point d'accès distant compatible OpenAI (désactivé) :
+# [endpoints.remote]
+# base_url = "https://example.invalid/v1"
+# api_key_env = "FYGO_REMOTE_KEY"
+
+# --- Registre de modèles -------------------------------------------------------------
+# prior = qualité supposée (0..1) tant qu'aucune évaluation locale n'existe ;
+# cost = coût relatif (temps/mémoire) servant à ordonner la chaîne d'escalade.
+
+[models."gpt-oss-20b"]
+endpoint = "local"
+file = "gpt-oss-20b-MXFP4.gguf"
+ctx = 16384
+capabilities = ["chat", "tools"]
+prior = 0.55
+cost = 1.0
+license = "Apache-2.0"
+source = "ggml-org/gpt-oss-20b-GGUF"
+
+[models."qwen3.6-35b-a3b"]
+endpoint = "local"
+file = "Qwen3.6-35B-A3B-UD-Q4_K_M.gguf"
+ctx = 32768
+capabilities = ["chat", "tools"]
+prior = 0.65
+cost = 2.0
+license = "Apache-2.0"
+source = "unsloth/Qwen3.6-35B-A3B-GGUF"
+profiles = ["gpu"]                # 22 Go : trop juste pour les ~24 Go de RAM système en CPU
+
+[models."embed"]
+endpoint = "local"
+file = "Qwen3-Embedding-0.6B-Q8_0.gguf"
+ctx = 8192
+capabilities = ["embedding"]
+license = "Apache-2.0"
+source = "Qwen/Qwen3-Embedding-0.6B-GGUF"
+extra = { embeddings = "true", pooling = "last" }
+
+# --- Guardian --------------------------------------------------------------------------
+# Risques : read, write, exec, net, memory. Un outil n'est exécuté que si le rôle
+# possède le risque correspondant.
+
+[guardian]
+max_tool_calls_per_run = 24
+max_output_bytes = 20000
+exec_timeout_s = 20
+allow_unsandboxed_exec = false    # exec refusé si bwrap n'est pas utilisable
+net_allow_hosts = ["api.github.com", "huggingface.co", "github.com", "raw.githubusercontent.com", "arxiv.org", "export.arxiv.org"]
+
+[guardian.roles]
+planner = ["memory"]
+researcher = ["read", "net", "memory"]
+developer = ["read", "write", "exec", "memory"]
+reviewer = ["read", "memory"]
+assistant = ["read", "memory"]

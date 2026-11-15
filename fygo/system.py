@@ -1,0 +1,36 @@
+"""Assemblage des sous-systèmes de FYGO OS."""
+from __future__ import annotations
+
+from . import compute, llm
+from .agents import Orchestrator
+from .brain import Brain
+from .config import Config
+from .evolution import Evolution
+from .guardian import Guardian
+from .memory import Memory
+from .store import Store
+
+
+class System:
+    def __init__(self, cfg: Config | None = None):
+        self.cfg = cfg or Config()
+        self.store = Store(self.cfg.db_path)
+        self.brain = Brain(self.cfg, self.store)
+        self.memory = Memory(self.store, self.brain.embed)
+        self.guardian = Guardian(self.cfg, self.store, self.memory)
+        self.orchestrator = Orchestrator(self.brain, self.guardian, self.memory, self.store)
+        self.evolution = Evolution(self.cfg, self.store)
+
+    def status(self) -> dict:
+        models = []
+        scores = self.store.scores()
+        local = compute.local_models(self.cfg)
+        for name, m in self.cfg.models().items():
+            models.append({"name": name, "capabilities": m.capabilities, "license": m.license, "cost": m.cost,
+                           "prior": m.prior, "available": (name in local) if m.file else True,
+                           "scores": {c: round(v["score"], 2) for c, v in scores.get(name, {}).items()},
+                           "tps": next((round(v["tps"], 1) for v in scores.get(name, {}).values() if v["tps"]), None)})
+        endpoints = {n: llm.health(self.cfg.endpoint(n)[0], key=self.cfg.endpoint(n)[1]) for n in (self.cfg.get("endpoints", {}) or {})}
+        return {"profile": self.cfg.profile, "system": compute.system_status(), "endpoints": endpoints,
+                "models": models, "memories": self.memory.count(),
+                "missions": self.store.rows("SELECT COUNT(*) AS n FROM missions")[0]["n"]}

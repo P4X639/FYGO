@@ -1,0 +1,112 @@
+"""Ligne de commande : python3 -m fygo <commande>."""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import shutil
+import sqlite3
+import sys
+import time
+
+from . import compute, discovery, evals
+from .system import System
+
+
+def out(obj) -> None:
+    print(json.dumps(obj, ensure_ascii=False, indent=2, default=str))
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(prog="fygo", description="FYGO OS")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("status", help="état du système, des modèles et des points d'accès")
+    p = sub.add_parser("serve-llm", help="lance llama-server (mode routeur) au premier plan")
+    p.add_argument("--profile")
+    p.add_argument("--print", action="store_true", help="affiche la commande sans la lancer")
+    p = sub.add_parser("bench", help="mesure llama-bench d'un modèle du registre")
+    p.add_argument("model"); p.add_argument("--ngl", type=int, default=0); p.add_argument("--threads", type=int, default=16)
+    p.add_argument("--prompt", type=int, default=512); p.add_argument("--gen", type=int, default=128)
+    p = sub.add_parser("eval", help="évalue un modèle sur la suite locale et enregistre ses scores")
+    p.add_argument("model")
+    p = sub.add_parser("ask", help="question simple, routée automatiquement")
+    p.add_argument("question"); p.add_argument("--category", default="reasoning")
+    p.add_argument("--prefer", default="quality", choices=["quality", "speed"]); p.add_argument("--check", action="store_true")
+    p = sub.add_parser("mission", help="exécute une mission multi-agents")
+    p.add_argument("goal")
+    p = sub.add_parser("memory", help="mémoire persistante")
+    p.add_argument("action", choices=["add", "search"]); p.add_argument("text")
+    p = sub.add_parser("discover", help="veille open source")
+    p.add_argument("query"); p.add_argument("--models", action="store_true")
+    p = sub.add_parser("evolve", help="expérimentation contrôlée")
+    p.add_argument("action", choices=["propose", "measure", "promote", "rollback", "list"])
+    p.add_argument("name", nargs="?"); p.add_argument("--hypothesis", default="")
+    p.add_argument("--approve", action="store_true", help="accord humain explicite pour la promotion")
+    p.add_argument("--metric", help="commande affichant un JSON {\"score\": n} en dernière ligne")
+    sub.add_parser("ui", help="interface de supervision locale")
+    sub.add_parser("backup", help="sauvegarde cohérente de la base dans le dossier de sauvegardes")
+    a = ap.parse_args(argv)
+    s = System()
+
+    if a.cmd == "status":
+        out(s.status())
+    elif a.cmd == "serve-llm":
+        cmd = compute.server_cmd(s.cfg, a.profile)
+        if a.print:
+            print(" ".join(cmd))
+        else:
+            s.store.db.close()
+            os.execve(cmd[0], cmd, compute.llama_env(s.cfg))  # remplace ce processus : un seul PID à superviser
+    elif a.cmd == "bench":
+        m = s.cfg.models()[a.model]
+        res = compute.bench(s.cfg, s.cfg.path("models", "~/models") / m.file, ngl=a.ngl, threads=a.threads, prompt=a.prompt, gen=a.gen)
+        for r in res:
+            s.store.bench_add(a.model, r["backend"], r["test"], r["tps"], "t/s", r)
+        out(res)
+    elif a.cmd == "eval":
+        out(evals.run_suite(s.brain, s.store, s.guardian, a.model))
+    elif a.cmd == "ask":
+        r = s.brain.chat(a.category, [{"role": "user", "content": a.question}], prefer=a.prefer)
+        print(r["content"])
+        print(f"\n[{r['model']} · {r['seconds']:.1f}s · {r['tps'] or 0:.1f} t/s]", file=sys.stderr)
+        if a.check:
+            v = s.brain.cross_check(a.question, r["content"], a.category, author=r["model"])
+            print(f"[validation croisée par {v['judge']} (indépendant: {v['independent']}) : {'OK' if v['ok'] else 'KO'}]", file=sys.stderr)
+    elif a.cmd == "mission":
+        out(s.orchestrator.run(a.goal))
+    elif a.cmd == "memory":
+        out({"id": s.memory.add("note", a.text)} if a.action == "add" else s.memory.search(a.text))
+    elif a.cmd == "discover":
+        out(discovery.discover(a.query, s.store, s.memory, models=a.models))
+    elif a.cmd == "evolve":
+        ev = s.evolution
+        if a.action == "list":
+            out(ev.list())
+        elif not a.name:
+            ap.error("nom d'expérience requis")
+        elif a.action == "propose":
+            print(ev.propose(a.name, a.hypothesis))
+        elif a.action == "measure":
+            out(ev.measure(a.name, a.metric.split() if a.metric else None))
+        elif a.action == "promote":
+            print(ev.promote(a.name, human_approved=a.approve))
+        elif a.action == "rollback":
+            print(ev.rollback(a.name))
+    elif a.cmd == "ui":
+        from .web import make_server
+        srv = make_server(s)
+        print(f"FYGO OS — supervision sur http://{srv.server_address[0]}:{srv.server_address[1]}")
+        srv.serve_forever()
+    elif a.cmd == "backup":
+        dest_dir = s.cfg.path("backups", "~/backups")
+        dest_dir.mkdir(parents=True, exist_ok=True)
+        dest = dest_dir / f"fygo-{time.strftime('%Y%m%d-%H%M%S')}.db"
+        with sqlite3.connect(dest) as dst:
+            s.store.db.backup(dst)
+        shutil.copy2(s.cfg.file, dest.with_suffix(".toml"))
+        print(dest)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
