@@ -15,7 +15,7 @@ def report(store: Store) -> dict:
     missions = Counter(r["status"] for r in store.rows("SELECT status FROM missions"))
     tools, denied, errors = Counter(), Counter(), Counter()
     per_model: dict = defaultdict(lambda: {"calls": 0, "seconds": 0.0, "tps": []})
-    llm_errors = Counter()
+    llm_errors, truncated = Counter(), Counter()
     for r in store.rows("SELECT kind, actor, data FROM events WHERE kind IN ('tool','llm','llm_error')"):
         d = json.loads(r["data"])
         if r["kind"] == "tool":
@@ -30,6 +30,8 @@ def report(store: Store) -> dict:
             m["seconds"] += d.get("seconds") or 0
             if d.get("tps"):
                 m["tps"].append(d["tps"])
+            if d.get("truncated"):
+                truncated[d["model"]] += 1
         else:
             llm_errors[d["model"]] += 1
     models = {k: {"calls": v["calls"], "seconds": round(v["seconds"], 1),
@@ -46,6 +48,8 @@ def report(store: Store) -> dict:
         findings.append(f"{n} erreurs de l'outil {tool} : arguments mal formés ou environnement manquant.")
     for model, n in llm_errors.items():
         findings.append(f"{n} appels en échec vers {model} : serveur arrêté, délai ou contexte dépassé.")
+    for model, n in truncated.items():
+        findings.append(f"{n} réponses vides de {model} (raisonnement tronqué) : augmenter max_tokens ou borner le raisonnement.")
     scored = {r["model"] for r in store.rows("SELECT DISTINCT model FROM model_scores")}
     for model in models:
         if model not in scored:

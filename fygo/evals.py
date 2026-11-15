@@ -73,14 +73,19 @@ def run_suite(brain: Brain, store: Store, guardian: Guardian | None, model: str,
     for t in json.loads(raw):
         try:
             r = brain.chat(t["category"], [{"role": "user", "content": t["prompt"]}], tools=t.get("tools"),
-                           model=model, temperature=0.0, max_tokens=max_tokens, actor="eval")
+                           model=model, temperature=0.0, max_tokens=max_tokens, actor="eval", retry=False)
+            answer = r["content"] or json.dumps(r["tool_calls"], ensure_ascii=False)
             ok, why = check(t, r, guardian)
+            if r["truncated"]:
+                ok, why = False, "réponse vide : raisonnement tronqué à max_tokens"
             if r.get("tps"):
                 tps.append(r["tps"])
         except LLMError as e:
-            ok, why = False, f"erreur modèle: {e}"
+            ok, why, answer = False, f"erreur modèle: {e}", ""
         per.setdefault(t["category"], []).append(ok)
         details.append({"id": t["id"], "category": t["category"], "ok": ok, "why": why[:160]})
+        if not ok:  # réponse brute conservée : indispensable pour distinguer erreur du modèle et défaut du vérificateur
+            details[-1]["answer"] = answer[:1500]
     mean_tps = sum(tps) / len(tps) if tps else None
     scores = {c: sum(v) / len(v) for c, v in per.items()}
     if record:

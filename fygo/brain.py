@@ -50,7 +50,7 @@ class Brain:
 
     # --- appels --------------------------------------------------------------------
     def chat(self, category: str, messages: list, *, tools: list | None = None, model: str | None = None,
-             prefer: str = "quality", mission_id: int | None = None, actor: str = "", **kw) -> dict:
+             prefer: str = "quality", mission_id: int | None = None, actor: str = "", retry: bool = True, **kw) -> dict:
         m = self.cfg.models()[model] if model else self.pick(category, prefer, "tools" if tools else "chat")
         base, key = self.cfg.endpoint(m.endpoint)
         try:
@@ -59,8 +59,12 @@ class Brain:
             self.store.event("llm_error", {"model": m.name, "category": category, "error": str(e)}, mission_id, actor)
             raise
         self.store.event("llm", {"model": m.name, "category": category, "seconds": round(r["seconds"], 2),
-                                 "tps": r["tps"], "usage": r["usage"], "tool_calls": len(r["tool_calls"])},
-                         mission_id, actor)
+                                 "tps": r["tps"], "usage": r["usage"], "tool_calls": len(r["tool_calls"]),
+                                 "truncated": r["truncated"]}, mission_id, actor)
+        if r["truncated"] and retry:
+            # boucle de raisonnement observée à température 0 : un second essai plus chaud en sort le plus souvent
+            return self.chat(category, messages, tools=tools, model=m.name, mission_id=mission_id, actor=actor,
+                             retry=False, **{**kw, "temperature": 0.7})
         return r
 
     def solve(self, category: str, messages: list, validate: Callable[[str], tuple[bool, str]], **kw) -> dict:

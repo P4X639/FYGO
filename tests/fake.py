@@ -47,7 +47,8 @@ class FakeLLM:
                 if self.path.endswith("/embeddings"):
                     return self._json({"data": [{"index": i, "embedding": fake_embedding(t)} for i, t in enumerate(p["input"])]})
                 msg = {"role": "assistant", "content": "", **outer.responder(p)}
-                self._json({"choices": [{"message": msg}], "usage": {"completion_tokens": 10},
+                finish = msg.pop("finish_reason", "stop")
+                self._json({"choices": [{"message": msg, "finish_reason": finish}], "usage": {"completion_tokens": 10},
                             "timings": {"predicted_per_second": 42.0}})
 
         self.srv = ThreadingHTTPServer(("127.0.0.1", 0), H)

@@ -46,7 +46,8 @@ def chat(base_url: str, model: str, messages: list, *, tools: list | None = None
     data = _post(base_url.rstrip("/") + "/chat/completions", payload, key, timeout)
     dt = time.time() - t0
     try:
-        msg = data["choices"][0]["message"]
+        choice = data["choices"][0]
+        msg = choice["message"]
     except (KeyError, IndexError) as e:
         raise LLMError(f"réponse inattendue: {str(data)[:300]}") from e
     usage = data.get("usage") or {}
@@ -58,6 +59,9 @@ def chat(base_url: str, model: str, messages: list, *, tools: list | None = None
         "reasoning": msg.get("reasoning_content") or "",
         "tool_calls": msg.get("tool_calls") or [],
         "usage": usage, "tps": tps, "seconds": dt, "model": model,
+        # raisonnement qui épuise le budget de jetons : réponse vide, à ne pas confondre avec une réponse fausse
+        "truncated": choice.get("finish_reason") == "length" and not msg.get("content") and not msg.get("tool_calls"),
+        "prompt_tps": (data.get("timings") or {}).get("prompt_per_second"),
     }
 
 

@@ -93,6 +93,15 @@ class TestBrain(Base):
         self.assertEqual(b.pick("code").name, "big")
         self.assertEqual(b.pick("code", prefer="speed").name, "small")
 
+    def test_truncated_reasoning_is_retried_once_and_reported(self):
+        from fygo.insight import report
+        self.fake.responder = lambda p: ({"content": "", "finish_reason": "length"} if p["temperature"] < 0.5 else {"content": "réponse"})
+        r = self.sys.brain.chat("code", [{"role": "user", "content": "x"}], model="small", temperature=0.0)
+        self.assertEqual((r["content"], r["truncated"], len(self.fake.requests)), ("réponse", False, 2))
+        r = self.sys.brain.chat("code", [{"role": "user", "content": "x"}], model="small", temperature=0.0, retry=False)
+        self.assertTrue(r["truncated"])
+        self.assertIn("2 réponses vides de small", " ".join(report(self.sys.store)["findings"]))
+
     def test_unavailable_models_are_skipped(self):
         (Path(self.tmp.name) / "models" / "big.gguf").unlink()
         self.assertEqual(self.sys.brain.pick("code").name, "small")
