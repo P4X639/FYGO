@@ -196,6 +196,27 @@ class TestAgents(Base):
         self.assertEqual((repair["previous"], repair["model"]), ("small", "big"))   # étape simple -> petit modèle ; reprise -> le plus fort
         self.assertIn("contenu faux", [q for q in self.fake.requests if "messages" in q and "refusé le travail" in q["messages"][1]["content"]][0]["messages"][1]["content"])
 
+    def test_mcp_server_protocol_and_tools(self):
+        import io
+        from fygo.mcp import Server
+        reqs = [{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18"}},
+                {"jsonrpc": "2.0", "method": "notifications/initialized"},
+                {"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
+                {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "fygo_memory_save", "arguments": {"text": "le port MCP est stdio"}}},
+                {"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "fygo_memory_search", "arguments": {"query": "port MCP"}}},
+                {"jsonrpc": "2.0", "id": 5, "method": "tools/call", "params": {"name": "fygo_missions", "arguments": {"id": 999}}},
+                {"jsonrpc": "2.0", "id": 6, "method": "tools/call", "params": {"name": "rm_rf", "arguments": {}}},
+                {"jsonrpc": "2.0", "id": 7, "method": "nope"}]
+        out = io.StringIO()
+        Server(self.sys).serve(io.StringIO("\n".join(map(json.dumps, reqs)) + "\npas du json\n"), out)
+        r = [json.loads(x) for x in out.getvalue().splitlines()]
+        self.assertEqual([x["id"] for x in r], [1, 2, 3, 4, 5, 6, 7, None])       # la notification reste sans réponse
+        self.assertEqual(r[0]["result"]["protocolVersion"], "2025-06-18")
+        self.assertIn("fygo_mission", [t["name"] for t in r[1]["result"]["tools"]])
+        self.assertIn("stdio", r[3]["result"]["content"][0]["text"])
+        self.assertTrue(r[4]["result"]["isError"])
+        self.assertEqual((r[5]["error"]["code"], r[6]["error"]["code"], r[7]["error"]["code"]), (-32602, -32601, -32700))
+
     def test_tool_budget_stops_runaway_agent(self):
         self.fake.responder = lambda p: tool_call("fs_list", {}) if p.get("tools") else {"content": "stop"}
         r = Agent("developer", self.sys.brain, self.sys.guardian, self.sys.store).run("boucle")

@@ -52,6 +52,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("report", help="auto-diagnostic à partir du journal : échecs, refus, modèles non évalués")
     sub.add_parser("doctor", help="vérifie l'environnement : moteur, modèles, GPU, isolation, services")
     sub.add_parser("ui", help="interface de supervision locale")
+    sub.add_parser("mcp", help="serveur MCP sur stdio (mémoire, missions, état, question routée)")
     sub.add_parser("backup", help="sauvegarde cohérente de la base dans le dossier de sauvegardes")
     a = ap.parse_args(argv)
     s = System()
@@ -113,6 +114,9 @@ def main(argv: list[str] | None = None) -> int:
     elif a.cmd == "doctor":
         from .doctor import run
         return run(s)
+    elif a.cmd == "mcp":
+        from .mcp import Server
+        Server(s).serve()
     elif a.cmd == "ui":
         from .web import make_server
         srv = make_server(s)
