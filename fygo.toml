@@ -66,6 +66,28 @@ license = "Apache-2.0"
 source = "unsloth/Qwen3.6-35B-A3B-GGUF"
 profiles = ["gpu"]                # 22 Go : trop juste pour les ~24 Go de RAM système en CPU
 
+[models."gpt-oss-120b"]
+endpoint = "local"
+file = "gpt-oss-120b-MXFP4.gguf"
+ctx = 32768
+capabilities = ["chat", "tools"]
+prior = 0.75
+cost = 4.0
+license = "Apache-2.0"
+source = "ggml-org/gpt-oss-120b-GGUF"
+profiles = ["gpu"]                # 63 Go
+
+[models."qwen3.8-27b"]
+endpoint = "local"
+file = "Qwen3.8-27B-UD-Q5_K_M.gguf"
+ctx = 32768
+capabilities = ["chat", "tools"]
+prior = 0.7
+cost = 3.0
+license = "Apache-2.0"
+source = "unsloth/Qwen3.8-27B-GGUF"
+profiles = ["gpu"]                # modèle dense de 20 Go
+
 [models."embed"]
 endpoint = "local"
 file = "Qwen3-Embedding-0.6B-Q8_0.gguf"
