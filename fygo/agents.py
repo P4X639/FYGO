@@ -139,10 +139,10 @@ class Orchestrator:
                  and s.get("role") in ("researcher", "developer")]
         return valid[:5] or [{"role": "researcher", "task": goal}]  # repli : une étape unique
 
-    def review(self, goal: str, report: str, author: str | None, mid: int) -> dict:
-        """Relecture fondée sur des preuves, par un modèle différent de l'auteur s'il en existe un."""
+    def review(self, goal: str, report: str, authors: set[str], mid: int) -> dict:
+        """Relecture fondée sur des preuves, par un modèle qui n'a écrit aucune partie du travail s'il en existe un."""
         models = self.brain.available("tools")
-        others = [m for m in models if m.name != author]
+        others = [m for m in models if m.name not in authors]
         judge = max(others or models, key=lambda m: self.brain.quality(m, "reasoning")[0])
         evidence = "\n".join(
             f"- {e['actor']} · {e['data']['tool']}({', '.join(f'{k}={v[:80]!r}' for k, v in e['data']['args'].items())}) "
@@ -169,7 +169,7 @@ class Orchestrator:
             recall = "\n".join(f"- {h['text'][:500]}" for h in hits)
             steps = self.plan(goal, ("Souvenirs pertinents :\n" + recall) if recall else "", mid)
             self.store.event("plan", {"steps": steps}, mid, "planner")
-            notes, last_model = [], None
+            notes, last_model, authors = [], None, set()
             for i, s in enumerate(steps, 1):
                 agent = self.agent(s["role"])
                 # routage par difficulté : étape simple -> modèle le moins coûteux à qualité proche
@@ -190,10 +190,12 @@ class Orchestrator:
                     except LLMError as e2:
                         r = {"content": f"ÉTAPE EN ÉCHEC (erreur du modèle, rien de garanti) : {str(e2)[:300]}", "model": strong}
                 last_model = r["model"]
+                if s["role"] == "developer":
+                    authors.add(r["model"])
                 notes.append(f"Étape {i} ({s['role']}) : {s['task']}\nRésultat : {r['content']}")
                 self.store.event("step", {"n": i, **s, "result": r["content"][:2000]}, mid, s["role"])
             result = notes[-1].split("Résultat : ", 1)[-1] if notes else ""
-            review = self.review(goal, "\n\n".join(notes)[-6000:], last_model, mid)
+            review = self.review(goal, "\n\n".join(notes)[-6000:], authors or {last_model}, mid)
             self.store.event("review", review, mid, "reviewer")
             for attempt in range(int(self.brain.cfg.get("missions.max_repairs", 1))):
                 if review["ok"]:
@@ -207,8 +209,9 @@ class Orchestrator:
                     "vérifie en exécutant, puis résume ce que tu as changé.",
                     context="\n\n".join(notes)[-6000:], mission_id=mid, model=strong)
                 last_model = r["model"]
+                authors.add(last_model)
                 notes.append(f"Reprise {attempt + 1} (developer, {strong}) après refus du relecteur\nRésultat : {r['content']}")
-                review = self.review(goal, "\n\n".join(notes)[-6000:], last_model, mid)
+                review = self.review(goal, "\n\n".join(notes)[-6000:], authors, mid)
                 review["repairs"] = attempt + 1
                 self.store.event("review", review, mid, "reviewer")
             result = notes[-1].split("Résultat : ", 1)[-1] if notes else ""
