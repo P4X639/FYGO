@@ -1,0 +1,14 @@
+# Commandes importantes exécutées (sans secret). Heure locale, 2026-11-15.
+17:40 git init existant ; premier commit des documents de la session 1 (b5fc59e)
+17:41 curl api.github.com/repos/ggml-org/llama.cpp/releases  -> build b12418
+17:41 curl -L .../b12418/llama-b12418-bin-ubuntu-vulkan-x64.tar.gz -> ~/upstream ; tar -xzf
+17:42 curl huggingface.co/api/models?search=...  (choix des modèles)
+17:42 curl -L gpt-oss-20b-MXFP4.gguf, Qwen3-Embedding-0.6B-Q8_0.gguf, Qwen3.6-35B-A3B-UD-Q4_K_M.gguf -> ~/models ; sha256sum > SHA256SUMS
+17:48 python3 -m unittest discover -s tests -t .  -> 24 tests OK
+17:50 scripts/with-llm.sh ... fygo status / ask / memory add / memory search
+17:52 python3 -m fygo bench gpt-oss-20b --threads 16|32 ; bench embed ; bench qwen3.6-35b-a3b
+17:54 FYGO_ALLOW_UNSANDBOXED_EXEC=1 scripts/with-llm.sh ... fygo eval gpt-oss-20b ; fygo mission "…premiers.py…"
+17:55 git commit c848571 (noyau v0.1)
+17:55 python3 -m fygo discover "local llm agent orchestration" ; "llama.cpp model router swap"
+17:56 python3 -m fygo evolve propose discovery-score ; commit dans ~/experiments/discovery-score ; evolve measure -> eligible ; evolve promote -> refusé (accord humain requis)
+17:56 python3 -m fygo ui (essai API par curl) ; python3 -m fygo backup

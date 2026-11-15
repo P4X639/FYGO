@@ -1,0 +1,58 @@
+# DECISIONS — journal des décisions d'architecture
+
+Format : contexte → décision → conséquence. Toutes datées du 2026-11-15.
+
+**ADR-001 — Noyau en bibliothèque standard Python, zéro dépendance.**
+Le noyau fait ≈ 1 100 lignes ; LangGraph, LiteLLM ou Mem0 apporteraient plus de surface
+(mises à jour, chaîne d'approvisionnement, apprentissage pour les agents repreneurs) que
+de fonctions utilisées. Décision : stdlib seule, interfaces étroites pour brancher un
+composant externe quand une limite mesurée le justifie. Conséquence : installation
+nulle, reprise facile ; certaines fonctions restent simples (vecteurs par balayage).
+
+**ADR-002 — Binaires llama.cpp précompilés (b12418, Vulkan) plutôt que compilation.**
+`cmake` est absent et demanderait sudo ; le projet publie des builds Ubuntu Vulkan et
+ROCm 10.0. Décision : précompilé. Conséquence : pas de correctif local possible sans
+installer la chaîne de compilation (commande prête dans SYSTEM_CHANGES).
+
+**ADR-003 — Mode routeur de llama-server au lieu de llama-swap / Lemonade / LiteLLM.**
+Le routeur intégré charge les modèles à la demande derrière un port unique, avec
+préréglages INI, limite de modèles et veille. Décision : générer le préréglage depuis
+`fygo.toml`. Conséquence : un service de moins ; Lemonade reste une option à comparer
+sur GPU.
+
+**ADR-004 — Vulkan par défaut, ROCm à mesurer.**
+Les mesures tierces se contredisent (RESEARCH.md). Décision : Vulkan tant que des
+mesures locales ne disent pas autre chose. Statut : **en attente de mesures GPU**.
+
+**ADR-005 — Modèles initiaux.**
+gpt-oss-20b (12 Go, appels d'outils fiables, tient en RAM CPU) comme modèle de travail ;
+Qwen3.6-35B-A3B Q4_K_M (22 Go, MoE 3B actifs) comme second modèle GPU pour l'escalade et
+la relecture indépendante ; Qwen3-Embedding-0.6B pour la mémoire. Tous Apache-2.0,
+dépôts officiels ou quantificateur reconnu, empreintes vérifiées. Écartés pour
+l'instant : variantes « abliterated/uncensored » et distillations tierces (provenance),
+modèles ~120B (≈ 80 Go : à tenter une fois le GPU validé).
+
+**ADR-006 — SQLite unique pour tout l'état.**
+Journal, missions, mémoire (FTS5 + vecteurs en BLOB), mesures, expériences. Sauvegarde
+= un fichier. Qdrant / sqlite-vec seulement si le balayage devient trop lent.
+
+**ADR-007 — Evolution par clones Git locaux, pas par worktrees.**
+`.git/worktrees` est en lecture seule dans le bac à sable ; un clone dans
+`~/experiments` isole mieux (base de données et `var/` distincts). La promotion est une
+fusion `--no-ff` depuis le clone ; aucun dépôt distant réseau n'est créé.
+
+**ADR-008 — L'accord humain est un drapeau que l'agent ne passe pas.**
+`evolve promote` exige `--approve` ; AGENTS.md interdit à un agent de le passer seul.
+C'est une règle de conduite, pas une barrière technique : à durcir (jeton détenu par le
+propriétaire) si des agents locaux moins fiables pilotent Evolution.
+
+**ADR-009 — Clé d'API locale pour llama-server.**
+Le serveur avertit lui-même : sans clé, CORS ouvert. Une page web visitée sur la machine
+pourrait l'appeler. Décision : clé aléatoire dans `var/llm-api-key`.
+
+**ADR-010 — Séparation des permissions contre l'injection.**
+Aucun rôle ne cumule accès réseau et écriture/exécution. Le chercheur lit le web, le
+développeur exécute ; ils ne communiquent que par du texte résumé dans la mission.
+
+**ADR-011 — Documentation en français, à la racine le strict nécessaire.**
+README, CLAUDE, AGENTS, HANDOVER à la racine ; le reste dans `docs/`.

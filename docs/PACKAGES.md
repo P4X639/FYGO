@@ -1,0 +1,36 @@
+# PACKAGES — logiciels et modèles installés
+
+Aucun paquet système ni paquet Python n'a été installé. Tout est dans le dossier
+personnel de `compte-dev` et se supprime en effaçant le dossier indiqué.
+
+## Logiciels
+
+| Composant | Version | Source | Emplacement | Vérification |
+|---|---|---|---|---|
+| llama.cpp (binaires Vulkan + CPU) | b12418 (commit b54752df4) | `github.com/ggml-org/llama.cpp/releases/download/b12418/llama-b12418-bin-ubuntu-vulkan-x64.tar.gz` | `~/upstream/llama.cpp-b12418-vulkan/` | sha256 de l'archive `84e6f74d…c6d24ff2` (calculé localement ; pas d'empreinte publiée à comparer) |
+
+Déjà présents sur le système et utilisés : Python 3.14.4, git 2.53.0, curl, jq, bwrap.
+
+## Modèles (`~/models`, empreintes dans `~/models/SHA256SUMS`)
+
+| Fichier | Dépôt Hugging Face | Taille | SHA-256 | Conforme à l'empreinte publiée |
+|---|---|---|---|---|
+| `gpt-oss-20b-MXFP4.gguf` | ggml-org/gpt-oss-20b-GGUF | 12,1 Go | `27cd6c43…6ae35901` | oui |
+| `Qwen3.6-35B-A3B-UD-Q4_K_M.gguf` | unsloth/Qwen3.6-35B-A3B-GGUF | 22,1 Go | `ac0e2c11…53e31a61` | oui |
+| `Qwen3-Embedding-0.6B-Q8_0.gguf` | Qwen/Qwen3-Embedding-0.6B-GGUF | 0,64 Go | `06507c7b…49c3e439` | oui |
+
+## Réinstallation
+
+```bash
+mkdir -p ~/upstream/llama.cpp-b12418-vulkan && cd ~/upstream
+curl -L -o llama-b12418-vulkan.tar.gz https://github.com/ggml-org/llama.cpp/releases/download/b12418/llama-b12418-bin-ubuntu-vulkan-x64.tar.gz
+tar -xzf llama-b12418-vulkan.tar.gz -C llama.cpp-b12418-vulkan
+cd ~/models
+curl -L -O https://huggingface.co/ggml-org/gpt-oss-20b-GGUF/resolve/main/gpt-oss-20b-MXFP4.gguf
+curl -L -O https://huggingface.co/unsloth/Qwen3.6-35B-A3B-GGUF/resolve/main/Qwen3.6-35B-A3B-UD-Q4_K_M.gguf
+curl -L -O https://huggingface.co/Qwen/Qwen3-Embedding-0.6B-GGUF/resolve/main/Qwen3-Embedding-0.6B-Q8_0.gguf
+sha256sum -c SHA256SUMS
+```
+
+Changer de version de llama.cpp : décompresser la nouvelle archive à côté et modifier
+`paths.llama_bin` dans `fygo.toml`.

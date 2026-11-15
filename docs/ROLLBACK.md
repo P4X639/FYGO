@@ -1,0 +1,28 @@
+# ROLLBACK — sauvegarde, restauration, retour arrière
+
+## Sauvegarder
+    python3 -m fygo backup            # copie cohérente de var/fygo.db + fygo.toml dans ~/backups
+    git -C ~/workspace/fygo-os bundle create ~/backups/fygo-os-$(date +%F).bundle --all   # historique Git
+Vérifié : `fygo backup` (une sauvegarde produite le 2026-11-15). Non vérifié : le bundle.
+
+## Restaurer l'état (non répété à ce jour — à tester, voir NEXT_STEPS)
+    systemctl --user stop fygo-ui fygo-llm            # si les services sont installés
+    cp ~/backups/fygo-AAAAMMJJ-HHMMSS.db ~/workspace/fygo-os/var/fygo.db
+    rm -f ~/workspace/fygo-os/var/fygo.db-wal ~/workspace/fygo-os/var/fygo.db-shm
+    systemctl --user start fygo-llm fygo-ui
+
+## Annuler une modification du code
+    git log --oneline                 # repérer le commit
+    git revert <commit>               # crée un commit inverse ; ne réécrit pas l'historique
+Une promotion Evolution : `python3 -m fygo evolve rollback <nom>` (testé automatiquement).
+
+## Désinstaller
+    systemctl --user disable --now fygo-llm fygo-ui && rm ~/.config/systemd/user/fygo-{llm,ui}.service
+    rm -rf ~/upstream/llama.cpp-b12418-vulkan ~/upstream/llama-b12418-vulkan.tar.gz   # moteur
+    rm -rf ~/models/*.gguf            # modèles (35 Go)
+    rm -rf ~/experiments/*            # clones d'expériences
+Rien d'autre n'a été installé sur le système (voir SYSTEM_CHANGES.md).
+
+## Annuler la modification du bac à sable
+Retirer `sandbox.network.allowAllUnixSockets` de `~/.claude/settings.json` (fait par
+l'administrateur ; rétablit le blocage D-001).

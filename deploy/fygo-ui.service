@@ -1,0 +1,13 @@
+[Unit]
+Description=FYGO OS — interface de supervision (127.0.0.1:8090)
+After=fygo-llm.service
+
+[Service]
+WorkingDirectory=%h/workspace/fygo-os
+Environment=FYGO_PROFILE=gpu
+ExecStart=/usr/bin/python3 -m fygo ui
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

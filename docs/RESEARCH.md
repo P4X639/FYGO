@@ -55,3 +55,20 @@ https://community.frame.work/t/choosing-a-framework-desktop-for-local-ai-32gb-64
 Problème connu sur Ubuntu 24.04+ (restriction AppArmor des espaces de noms non
 privilégiés) ; pas de correctif amont confirmé. Voir SYSTEM_CHANGES.md, D-001.
 https://bugs.launchpad.net/bugs/2046477
+
+## Mise à jour — session 2 (constats directs, 2026-11-15)
+
+- llama.cpp publie des binaires Ubuntu précompilés Vulkan **et ROCm 10.0** à chaque build
+  (b12418 utilisé) : la compilation locale n'est pas nécessaire.
+- llama-server possède un mode routeur (`--models-preset`, `--models-max`,
+  `--models-memory-margin`, `--sleep-idle-seconds`) : il couvre le besoin d'échange de
+  modèles ; llama-swap et LiteLLM sont écartés à ce stade (ADR-003).
+- Modèles observés sur Hugging Face (par téléchargements) : Qwen3.6-35B-A3B et sa variante
+  MTP, Qwen3.8-27B (dense), Qwen3.8-Flash-Next, gpt-oss-20b/120b. Pas de petit Qwen3.8
+  officiel : seulement des distillations tierces, écartées.
+- Pistes non explorées, à évaluer : variantes « MTP » des GGUF Qwen (prédiction
+  multi-jetons, gain de débit possible), décodage spéculatif de llama-server
+  (`--spec-draft-*`, fichiers `eagle3-*` du dépôt gpt-oss), `ggml-rpc-server` pour le
+  calcul réparti, Lemonade comme alternative au routeur.
+- La veille automatique (`fygo discover`) fonctionne mais la recherche GitHub par mots-clés
+  ramène beaucoup de bruit ; résultats stockés en mémoire (type `discovery`).

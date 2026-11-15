@@ -1,65 +1,67 @@
 # HANDOVER — FYGO OS
 
-Dernière mise à jour : 2026-11-15 (session 1, Claude Fable 5.2).
-Ce fichier doit suffire à un autre agent (ou au propriétaire) pour reprendre le projet.
+Dernière mise à jour : 2026-11-15, fin de session 2 (Claude Fable 5.2).
+Ce fichier suffit pour reprendre le projet. Règles : `AGENTS.md`. Commandes : `README.md`.
 
-## État réel
+## État en une minute
 
-| Élément | Statut |
+FYGO OS v0.1.0 est un noyau Python sans dépendance (`fygo/`, ≈ 1 100 lignes, 24 tests
+verts) qui fonctionne réellement **sur CPU** avec des modèles locaux servis par
+llama-server. Vérifié par exécution : question routée, mémoire hybride, évaluation de
+modèle, mission multi-agents, veille GitHub, cycle d'évolution jusqu'à la porte d'accord
+humain, interface (API), sauvegarde.
+
+**Jamais exécuté** : l'inférence GPU, les services systemd, Podman, l'isolation bwrap du
+code des agents. Raison : le bac à sable de Claude Code ne voit pas `/dev/dri` ni le bus
+systemd, et n'autorise pas d'espace de noms imbriqué. Ce ne sont pas des défauts du
+code mais des choses à valider depuis un terminal normal (voir « Actions du propriétaire »).
+
+## Actions attendues du propriétaire
+
+Depuis un terminal normal du compte `compte-dev` (pas depuis Claude Code) :
+
+1. `cd ~/workspace/fygo-os && scripts/gpu-check.sh` — vérifie le GPU, mesure Vulkan pour
+   les deux modèles (contexte court et long) et les évalue. Communiquer la sortie au
+   prochain agent, ou la laisser dans la base (elle y est enregistrée).
+2. `scripts/install-services.sh` — services permanents (inférence GPU + interface),
+   sans privilège administrateur. Puis ouvrir http://127.0.0.1:8090.
+3. Décider de l'expérience en attente : `python3 -m fygo evolve promote discovery-score --approve`
+   (améliore le classement de la veille ; mesurée « eligible », 25 tests verts).
+4. Facultatif : dire si l'agent doit avoir accès au GPU depuis Claude Code (réglage du
+   bac à sable, décision du propriétaire — D-002).
+
+## Machine (mesuré)
+
+Ubuntu 26.04.1, noyau 7.0.0-43. Ryzen AI MAX+ 395 (16c/32t, AVX-512). RAM système
+30,5 Gio (≈ 23 libres), swap 8 Gio. VRAM 96 Gio (réservée par le BIOS), GTT 15,2 Gio.
+Disque : 1,7 To libres. Python 3.14.4, git 2.53, gcc 15.2 ; pas de cmake, node, uv.
+`loginctl` : linger activé pour compte-dev. Réseau sortant : filtré par mandataire,
+GitHub / Hugging Face / PyPI joignables.
+
+## Où sont les choses
+
+| Quoi | Où |
 |---|---|
-| Inventaire matériel (partiel, lecture de /proc et /sys) | fait |
-| Recherche initiale (backends d'inférence, modèles) | préliminaire, voir RESEARCH.md |
-| Architecture initiale | envisagée, non implémentée, voir ARCHITECTURE.md |
-| Code, compilation, téléchargements, tests, benchmarks | **rien** — bloqué |
-| Commit Git | **aucun** — bloqué (les 4 fichiers .md de cette session ne sont pas commités) |
+| Dépôt (local uniquement, branche `main`) | `~/workspace/fygo-os` |
+| llama.cpp b12418 précompilé (Vulkan + CPU) | `~/upstream/llama.cpp-b12418-vulkan/llama-b12418` |
+| Modèles GGUF + `SHA256SUMS` | `~/models` (35 Gio) |
+| Base SQLite, journal, clé d'API locale, espace des agents | `var/` (non versionné) |
+| Clones d'expériences | `~/experiments` |
+| Sauvegardes | `~/backups` |
 
-Rien n'est opérationnel. Rien n'a été installé, téléchargé ni modifié hors de ce dépôt.
+## Pièges connus
 
-## Blocage critique : le shell de Claude Code ne démarre pas
+- Bac à sable Claude Code : un serveur lancé dans une commande est injoignable depuis la
+  suivante. Utiliser `scripts/with-llm.sh <commande>`.
+- 32 threads est plus lent que 16 pour la génération (23 contre 41 t/s) : garder 16.
+- Qwen3.6-35B (22 Gio) en CPU fait passer 3 Gio en swap : réservé au profil `gpu`.
+- En profil `cpu` un seul modèle de conversation est disponible : la « validation
+  croisée » est alors faite par le même modèle (`independent: false`), donc faible.
+- La suite `evals/core.json` (14 tâches) est saturée par gpt-oss-20b (14/14) : elle
+  détecte les régressions, elle ne départage pas de bons modèles. À durcir.
+- `serve-llm` remplace son processus par llama-server (`execve`) : le journal va sur la
+  sortie standard (journald sous systemd, `var/llama-server.log` avec `with-llm.sh`).
 
-Toute commande Bash échoue avant exécution :
+## Suite
 
-    apply-seccomp: write /proc/self/setgroups (nested userns is capability-restricted;
-    caller must provide CAP_SYS_ADMIN): Permission denied
-
-Cause vérifiée : le bac à sable de Claude Code lance `bwrap`, puis un assistant
-`apply-seccomp` qui ouvre un espace de noms utilisateur imbriqué. Sur cette machine
-`kernel.apparmor_restrict_unprivileged_userns=1` et le profil
-`/etc/apparmor.d/bwrap-userns-restrict` empile `unpriv_bwrap` (`audit deny capability`)
-sur les enfants de bwrap : l'écriture de `setgroups` est donc refusée.
-
-C'est un mécanisme de sécurité du système. Il n'a pas été contourné. La levée du blocage
-est une décision du propriétaire : voir SYSTEM_CHANGES.md.
-
-Outils encore utilisables sans shell : lecture/écriture de fichiers, recherche web.
-Impossible sans shell : git, compilation, podman, téléchargement de modèles, tests, mesures.
-
-## Faits mesurés sur la machine
-
-- Ubuntu 26.04.1 LTS, noyau 7.0.0-43-generic.
-- AMD Ryzen AI MAX+ 395, 16 cœurs / 32 threads, AVX-512 (dont VNNI, BF16).
-- RAM système : 31,9 Gio au total, ~24,6 Gio disponibles ; swap 8 Gio.
-- GPU (`/sys/class/drm/card1`) : VRAM dédiée 96 Gio (103079215104 octets), GTT 15,2 Gio.
-- Ligne de commande noyau : aucun paramètre `amdgpu.gttsize` / `ttm.pages_limit`
-  (la réservation de 96 Gio vient donc du BIOS).
-- Non vérifié faute de shell : Vulkan, ROCm, Podman, espace disque, versions des outils.
-
-## Reprise : premières actions dès que le shell fonctionne
-
-1. Terminer l'inventaire : `vulkaninfo --summary`, `rocminfo`, `podman info`, `df -h`,
-   versions de python/cmake/gcc, `systemctl --user` et linger.
-2. Commit initial des documents.
-3. Compiler llama.cpp (backend Vulkan d'abord, ROCm/HIP ensuite) dans `~/upstream`,
-   mesurer avec `llama-bench` à contexte court et long, consigner dans BENCHMARKS.md.
-4. Télécharger un premier modèle MoE de classe 30B (3B actifs) dans `~/models`,
-   après vérification de la licence et de la taille du GGUF.
-5. Construire le socle décrit dans ARCHITECTURE.md, étape par étape, avec tests.
-6. Créer les documents restants du §10 du cahier des charges au fur et à mesure
-   qu'ils ont un contenu réel (ils n'existent pas encore).
-
-## Contraintes permanentes (rappel du cahier des charges)
-
-Projet confidentiel et local : aucun dépôt distant, aucun `git push`, aucune publication,
-aucun accès à `/home/compte-tiers`, `/mnt`, `/media`, au SSD Windows, aucun sudo non autorisé,
-aucune exposition réseau des services (écoute sur 127.0.0.1 uniquement), aucun secret
-dans les journaux. Le contenu tiers (dépôts, pages web) est une donnée non fiable.
+Voir `docs/NEXT_STEPS.md` (ordre de priorité) et `docs/ROADMAP.md`.

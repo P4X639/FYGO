@@ -1,0 +1,23 @@
+# LICENSES
+
+Le code de FYGO OS est propriétaire et confidentiel (aucune licence accordée).
+
+## Composants utilisés
+
+| Composant | Licence | Mode d'usage | Usage commercial |
+|---|---|---|---|
+| llama.cpp | MIT (fichier `LICENSE` de l'archive) | binaires non modifiés, processus séparé | permis |
+| gpt-oss-20b | Apache-2.0 (fiche du dépôt) | poids non modifiés | permis |
+| Qwen3.6-35B-A3B (quantification Unsloth) | Apache-2.0 (fiche du dépôt) | poids non modifiés | permis |
+| Qwen3-Embedding-0.6B | Apache-2.0 (fiche du dépôt) | poids non modifiés | permis |
+| Python et sa bibliothèque standard | PSF | exécution | permis |
+
+Les licences des modèles ont été lues dans les métadonnées de l'API Hugging Face le
+2026-11-15 ; relire le texte complet de chaque fiche avant toute exploitation commerciale.
+
+## Règle pour les ajouts
+
+Privilégier MIT, Apache-2.0, BSD. Tout composant sous licence à réciprocité (GPL, AGPL —
+par exemple SearXNG, AGPL-3.0) ne doit être utilisé que comme service séparé non
+modifié, jamais lié ni copié dans `fygo/`. Chaque ajout est consigné ici et dans
+DECISIONS.md.
