@@ -48,6 +48,8 @@ def write_preset(cfg: Config, profile: str | None = None) -> Path:
         lines.append(f"model = {cfg.path('models', '~/models') / m.file}")
         lines.append(f"ctx-size = {m.ctx}")
         tuned = {"n-gpu-layers": plan[name]["ngl"], "threads": plan[name]["threads"]} if name in plan else {}
+        if tuned.get("n-gpu-layers") == 0 or (not tuned and prof.get("n-gpu-layers") == 0):
+            tuned["device"] = "none"  # CPU pur, y compris dans un serveur compilé pour le GPU
         for k, v in {**prof, **tuned, **m.extra}.items():
             lines.append(f"{k} = {v}")
         lines.append("")
@@ -73,6 +75,7 @@ def server_cmd(cfg: Config, profile: str | None = None) -> list[str]:
         "--host", str(s.get("host", "127.0.0.1")), "--port", str(s.get("port", 8080)),
         "--models-preset", str(write_preset(cfg, profile)),
         "--models-max", str(s.get("models_max", 2)),
+        "--models-memory-margin", str(s.get("memory_margin_mib", 0)),
         "--sleep-idle-seconds", str(s.get("sleep_idle_seconds", 900)),
         "--no-webui", "--jinja", *auth,
     ]
@@ -103,9 +106,10 @@ def devices(bin_dir: Path) -> list[str]:
 
 
 def _vram_used() -> int:
+    """Mémoire GPU utilisée (VRAM dédiée + GTT, c.-à-d. mémoire système prêtée au GPU), en octets."""
     for card in sorted(Path("/sys/class/drm").glob("card[0-9]")):
         try:
-            return int((card / "device/mem_info_vram_used").read_text())
+            return sum(int((card / f"device/mem_info_{k}_used").read_text()) for k in ("vram", "gtt"))
         except Exception:
             continue
     return 0
@@ -118,6 +122,9 @@ def bench(cfg: Config, model_file: Path, *, ngl: int = 0, threads: int = 16, pro
     bin_dir = bin_dir or cfg.path("llama_bin", "")
     cmd = [str(bin_dir / "llama-bench"), "-m", str(model_file), "-ngl", str(ngl),
            "-t", str(threads), "-p", str(prompt), "-n", str(gen), "-r", str(reps), "-o", "json"]
+    if ngl == 0:
+        # sans cela, un build GPU délègue encore des opérations au périphérique : la « base CPU » serait fausse
+        cmd += ["-dev", "none"]
     env = dict(os.environ, LD_LIBRARY_PATH=str(bin_dir))
     vram0, peak, rss_peak, stop = _vram_used(), [0], [0], threading.Event()
     t0 = time.time()

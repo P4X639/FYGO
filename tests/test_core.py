@@ -138,8 +138,11 @@ class TestAgents(Base):
 
     def script(self, p):
         sys_msg, last = p["messages"][0]["content"], p["messages"][-1]
-        if "relecteur rigoureux" in sys_msg:
-            return {"content": "VERDICT: OK\nLe fichier existe."}
+        if "relecteur" in sys_msg:
+            self.review_prompt = p["messages"][1]["content"]
+            if last["role"] != "tool":
+                return tool_call("fs_read", {"path": "resultat.txt"})
+            return {"content": "Après lecture du fichier.\nVERDICT: OK\nLe fichier existe."}
         if "planificateur" in sys_msg:
             return {"content": '```json\n[{"role": "developer", "task": "écrire resultat.txt"}]\n```'}
         if last["role"] == "tool":
@@ -164,6 +167,10 @@ class TestAgents(Base):
         self.assertEqual(kinds[0], "mission_start")
         for k in ("plan", "tool", "step", "review", "mission_end"):
             self.assertIn(k, kinds)
+        self.assertIn("developer · fs_write(", self.review_prompt)        # le relecteur reçoit les preuves
+        self.assertTrue(r["review"]["independent"])
+        reads = [e for e in self.sys.store.events(r["mission_id"]) if e["kind"] == "tool" and e["actor"] == "reviewer"]
+        self.assertEqual(reads[0]["data"]["verdict"], "ok")                  # et peut lire le fichier lui-même
         lessons = self.sys.memory.search("resultat.txt", kind="lesson")
         self.assertEqual(lessons[0]["meta"]["mission_id"], r["mission_id"])
 
