@@ -3,6 +3,42 @@
 Dernière mise à jour : 2026-11-15, fin de session 2 (Claude Fable 5.2).
 Ce fichier suffit pour reprendre le projet. Règles : `AGENTS.md`. Commandes : `README.md`.
 
+## REPRISE IMMÉDIATE — état à l'arrêt (2026-11-15, quota atteint en cours de session)
+
+Dernier commit : passerelle OpenAI (`a2ae837`) + ce fichier. 32 tests verts.
+
+**Validé en réel hors bac à sable depuis la directive V1.1** (détail : docs/BENCHMARKS.md,
+docs/ACTIVITY_LOG.md) : GPU Vulkan (76 et 62 t/s), ROCm par conteneur (pas de gain),
+services systemd `fygo-llm` et `fygo-ui` actifs, isolation bwrap, Podman rootless,
+mission n°3 avec relecture indépendante. Les sections « Jamais exécuté », « GPU : état
+exact » et « Actions attendues du propriétaire » plus bas sont donc **périmées** sur ces
+points : à réécrire.
+
+**Tâche de fond lancée et non relue** (elle se termine seule) : arrêt du service,
+`fygo autotune` sur les 4 modèles (dont gpt-oss-120b 63 Go et Qwen3.8-27B, téléchargés,
+empreintes conformes), redémarrage du service, puis `fygo eval <modèle> --suite agentic`
+pour les 4. Résultats attendus dans `var/autotune-4.log`, `var/compute-plan.json`,
+`var/eval-agentic-<modèle>.json` et la table `model_scores`. À faire en premier :
+1. `systemctl --user is-active fygo-llm` (le relancer si la tâche a été interrompue entre
+   l'arrêt et le redémarrage) ; `python3 -m fygo doctor` ; `python3 -m fygo status`.
+2. Lire ces fichiers ; vérifier pour chaque échec agentique s'il vient du modèle ou du
+   banc (un premier passage était faussé par `python -I`, corrigé depuis — les
+   résultats antérieurs à ce correctif ont été écrasés par la relance).
+3. Reporter les mesures dans docs/BENCHMARKS.md ; ajuster `prior`/`cost` du registre.
+
+**Écrit et testé unitairement seulement, jamais exercé en réel** : la passerelle
+`/v1/chat/completions` de l'interface (port 8090, clé `var/llm-api-key`, modèles
+`fygo-auto` / `fygo-fast`) — redémarrer `fygo-ui` pour la charger ; la suite agentique
+sur gpt-oss-120b et Qwen3.8-27B ; la marge de VRAM sous pression réelle (63 + 22 + 20 + 12 Go
+dépassent 96 Gio : c'est le premier vrai test du déchargement automatique).
+
+**Documents pas encore mis à jour pour ces derniers travaux** : README (tableau de
+statut, passerelle, suite agentique), ARCHITECTURE, PROGRESS, NEXT_STEPS, CHANGELOG,
+INSTALLATIONS (deux nouveaux modèles), DECISIONS (passerelle, `-E -s` au lieu de `-I`).
+
+**En attente du propriétaire** : promotion de l'expérience `discovery-score`
+(`python3 -m fygo evolve promote discovery-score --approve`).
+
 ## État en une minute
 
 FYGO OS v0.2.0 est un noyau Python sans dépendance (`fygo/`, ≈ 1 500 lignes, 30 tests
