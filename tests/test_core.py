@@ -384,6 +384,9 @@ class TestWeb(Base):
             self.assertEqual(st["endpoints"], {"local": True})
             self.assertIn("FYGO OS", urllib.request.urlopen(base + "/").read().decode())
             self.assertEqual(json.loads(urllib.request.urlopen(base + "/api/events").read()), [])
+            self.sys.store.event("eval", {"model": "small", "suite": "s", "total": 0.5, "seconds": 3}, actor="eval")
+            self.assertEqual(json.loads(urllib.request.urlopen(base + "/api/evals").read())[0]["data"]["model"], "small")
+            self.assertIn("findings", json.loads(urllib.request.urlopen(base + "/api/report").read()))
             req = urllib.request.Request(base + "/api/missions", data=b"goal=x", method="POST")
             with self.assertRaises(urllib.error.HTTPError) as cm:
                 urllib.request.urlopen(req)

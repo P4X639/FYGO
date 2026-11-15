@@ -20,6 +20,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,sans
 main{max-width:1100px;margin:0 auto;padding:16px}h1{font-size:20px;margin:4px 0 14px}h2{font-size:14px;margin:0 0 8px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
 section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px;overflow-x:auto}
 table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:600}
+#missions tr{cursor:pointer}#missions tr.sel td{background:var(--bg)}.tag{display:inline-block;padding:0 6px;border-radius:6px;border:1px solid var(--line);font-size:12px}
 .ok{color:var(--ok)}.ko{color:var(--ko)}.mut{color:var(--mut)}.kv span{display:inline-block;margin-right:18px}
 form{display:flex;gap:8px}input{flex:1;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
 button{padding:8px 14px;border:0;border-radius:8px;background:var(--acc);color:#fff;cursor:pointer}code{font-size:12px;word-break:break-word}
@@ -27,7 +28,10 @@ button{padding:8px 14px;border:0;border-radius:8px;background:var(--acc);color:#
 <section><h2>Système</h2><div id="sys" class="kv"></div></section>
 <section><h2>Modèles</h2><table id="models"></table></section>
 <section><h2>Nouvelle mission</h2><form id="f"><input id="goal" placeholder="Objectif de la mission" required><button>Lancer</button></form><div id="msg" class="mut"></div></section>
-<section><h2>Missions</h2><table id="missions"></table></section>
+<section><h2>Missions <span class="mut" style="text-transform:none">— cliquer une ligne pour le détail</span></h2><table id="missions"></table></section>
+<section id="detailbox" hidden><h2 id="detailtitle"></h2><div id="detailhead" class="kv" style="margin-bottom:8px"></div><table id="detail"></table></section>
+<section><h2>Constats (auto-diagnostic)</h2><ul id="findings" style="margin:0;padding-left:18px"></ul></section>
+<section><h2>Évaluations récentes</h2><table id="evals"></table></section>
 <section><h2>Expériences (Evolution)</h2><table id="exps"></table></section>
 <section><h2>Journal</h2><table id="events"></table></section></main><script>
 const esc=s=>String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
@@ -36,14 +40,40 @@ const table=(id,head,rows)=>document.getElementById(id).innerHTML='<tr>'+head.ma
 async function load(){
  const s=await (await fetch('/api/status')).json(), y=s.system;
  document.getElementById('sys').innerHTML=`<span>Profil <b>${esc(s.profile)}</b></span><span>RAM libre <b>${y.ram_available_gb??'?'} / ${y.ram_total_gb??'?'} Gio</b></span><span>VRAM <b>${y.vram_used_gb??'?'} / ${y.vram_total_gb??'?'} Gio</b></span><span>Disque libre <b>${y.disk_free_gb??'?'} Gio</b></span><span>GPU visible <b class="${y.gpu_device_visible?'ok':'ko'}">${y.gpu_device_visible?'oui':'non'}</b></span>`+Object.entries(s.endpoints).map(([k,v])=>`<span>Point d'accès ${esc(k)} <b class="${v?'ok':'ko'}">${v?'en ligne':'hors ligne'}</b></span>`).join('')+`<span>Souvenirs <b>${s.memories}</b></span>`;
- table('models',['Modèle','Capacités','Disponible','Scores mesurés','Débit (t/s)','Licence'],s.models.map(m=>[esc(m.name),esc(m.capabilities.join(', ')),m.available?'<span class="ok">oui</span>':'<span class="ko">non</span>',Object.keys(m.scores).length?esc(Object.entries(m.scores).map(([k,v])=>k+' '+v).join(' · ')):'<span class="mut">non mesuré (a priori '+m.prior+')</span>',m.tps??'—',esc(m.license)]));
+ table('models',['Modèle','Capacités','Disponible','Scores mesurés','Calcul (plan mesuré)','Génération','Invite longue','Latence type','Licence'],s.models.map(m=>{const c=m.compute;return [esc(m.name),esc(m.capabilities.join(', ')),m.available?'<span class="ok">oui</span>':'<span class="ko">non</span>',Object.keys(m.scores).length?esc(Object.entries(m.scores).map(([k,v])=>k+' '+v).join(' · ')):'<span class="mut">non mesuré (a priori '+m.prior+')</span>',c?esc(c.backend)+' · '+c.threads+' fils':'<span class="mut">—</span>',c?.gen_tps?Math.round(c.gen_tps)+' t/s':'—',c?.long_prompt_tps?Math.round(c.long_prompt_tps)+' t/s':'—',c?.latency_s?c.latency_s+' s':'—',esc(m.license)]}));
  const ms=await (await fetch('/api/missions')).json();
- table('missions',['#','Heure','Objectif','Statut','Résultat'],ms.map(m=>[m.id,t(m.ts),esc(m.goal),esc(m.status),'<code>'+esc((m.result||'').slice(0,400))+'</code>']));
+ window.MS=ms;
+ table('missions',['#','Heure','Objectif','Statut','Résultat'],ms.map(m=>[m.id,t(m.ts),esc(m.goal.slice(0,220)),'<b class="'+(ST[m.status]||'')+'">'+esc(m.status)+'</b>','<code>'+esc((m.result||'').slice(0,300))+'</code>']));
+ [...document.querySelectorAll('#missions tr')].slice(1).forEach((tr,i)=>{if(ms[i]){tr.dataset.id=ms[i].id;if(ms[i].id===window.SEL)tr.className='sel'}});
+ if(window.SEL!=null&&(ms.find(x=>x.id===window.SEL)||{}).status==='running')detail(window.SEL);
+ const rp=await (await fetch('/api/report')).json();
+ document.getElementById('findings').innerHTML=(rp.findings||[]).map(f=>'<li>'+esc(f)+'</li>').join('')||'<li class="mut">rien à signaler</li>';
+ const el=await (await fetch('/api/evals')).json();
+ table('evals',['Heure','Modèle','Suite','Score','Essais','Par jeu','Durée','Tâches échouées'],el.map(e=>{const d=e.data;return [new Date(e.ts*1000).toLocaleString(),esc(d.model),esc(d.suite),'<b>'+Math.round(d.total*100)+' %</b>'+(d.partial?' <span class="mut">(partiel)</span>':''),d.n??'—',d.splits?esc(Object.entries(d.splits).map(([k,v])=>k+' '+Math.round(v*100)+' %').join(' · ')):'—',(d.seconds??'?')+' s',d.tasks?esc(Object.entries(d.tasks).filter(([k,v])=>{const [a,b]=v.split('/');return a!==b}).map(([k,v])=>k+' '+v).join(', ')||'aucune'):'—']}));
  const ex=await (await fetch('/api/experiments')).json();
  table('exps',['Nom','Statut','Hypothèse','Verdict'],ex.map(e=>[esc(e.name),esc(e.status),esc(e.hypothesis),esc(e.verdict||'—')]));
  const ev=await (await fetch('/api/events?limit=60')).json();
  table('events',['Heure','Type','Mission','Acteur','Données'],ev.map(e=>[t(e.ts),esc(e.kind),e.mission_id??'',esc(e.actor),'<code>'+esc(JSON.stringify(e.data).slice(0,260))+'</code>']));
 }
+const ST={done:'ok',failed:'ko',needs_review:'ko'};
+const LINE={
+ plan:d=>d.steps.map((x,i)=>`${i+1}. <span class="tag">${esc(x.role)}</span> ${x.difficulty?'<span class="tag">'+esc(x.difficulty)+'</span> ':''}${esc(x.task)}`).join('<br>'),
+ llm:d=>`${esc(d.model)} · ${d.seconds}s · ${Math.round(d.tps||0)} t/s · ${d.usage?.prompt_tokens??'?'}→${d.usage?.completion_tokens??'?'} jetons${d.truncated?' · <b class="ko">tronqué</b>':''}`,
+ llm_error:d=>`<span class="ko">${esc(d.model)} : ${esc(String(d.error).slice(0,300))}</span>`,
+ tool:d=>`<b class="${d.verdict==='ok'?'ok':'ko'}">${esc(d.tool)}</b>(${esc(Object.entries(d.args||{}).map(([k,v])=>k+'='+String(v).slice(0,70)).join(', '))})<br><code>${esc(String(d.output).slice(0,300))}</code>`,
+ step:d=>`étape ${d.n} terminée<br><code>${esc(String(d.result).slice(0,500))}</code>`,
+ review:d=>`<b class="${d.ok?'ok':'ko'}">${d.ok?'OK':'KO'}</b> par ${esc(d.judge)}${d.independent?' (indépendant)':' (non indépendant)'}${d.repairs?' · après '+d.repairs+' reprise(s)':''}<br><code>${esc(String(d.text).slice(0,600))}</code>`,
+ repair:d=>`reprise n°${d.attempt} confiée à <b>${esc(d.model)}</b> (auteur précédent : ${esc(d.previous)})`};
+async function detail(id){
+ if(id==null)return;
+ const ev=(await (await fetch('/api/events?limit=500&mission='+id)).json()).reverse(), m=(window.MS||[]).find(x=>x.id===id)||{};
+ document.getElementById('detailbox').hidden=false;
+ document.getElementById('detailtitle').textContent='Mission n°'+id+' — '+(m.goal||'').slice(0,160);
+ const llm=ev.filter(e=>e.kind==='llm'), dur=ev.length?Math.round(ev[ev.length-1].ts-ev[0].ts):0;
+ document.getElementById('detailhead').innerHTML=`<span>Statut <b class="${ST[m.status]||''}">${esc(m.status||'?')}</b></span><span>Durée <b>${dur} s</b></span><span>Appels modèle <b>${llm.length}</b></span><span>Appels d'outils <b>${ev.filter(e=>e.kind==='tool').length}</b></span><span>Modèles <b>${esc([...new Set(llm.map(e=>e.data.model))].join(', ')||'—')}</b></span>`;
+ table('detail',['Heure','Type','Acteur','Détail'],ev.map(e=>[t(e.ts),esc(e.kind),esc(e.actor),(LINE[e.kind]||(d=>'<code>'+esc(JSON.stringify(d).slice(0,300))+'</code>'))(e.data)]));
+}
+document.getElementById('missions').onclick=e=>{const tr=e.target.closest('tr[data-id]');if(tr){window.SEL=+tr.dataset.id;detail(window.SEL);load()}};
 document.getElementById('f').onsubmit=async e=>{e.preventDefault();const g=document.getElementById('goal');
  const r=await fetch('/api/missions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({goal:g.value})});
  document.getElementById('msg').textContent=r.ok?'Mission lancée.':'Échec du lancement.';g.value='';load()};
@@ -129,6 +159,12 @@ def make_server(system: System, host: str | None = None, port: int | None = None
                 return self._send(200, system.store.events(mid, min(int(q.get("limit", ["100"])[0]), 500)))
             if u.path == "/api/experiments":
                 return self._send(200, system.evolution.list())
+            if u.path == "/api/report":
+                from .insight import report
+                return self._send(200, report(system.store))
+            if u.path == "/api/evals":
+                rows = system.store.rows("SELECT * FROM events WHERE kind='eval' ORDER BY id DESC LIMIT 30")
+                return self._send(200, [{**r, "data": json.loads(r["data"])} for r in rows])
             if u.path == "/api/bench":
                 return self._send(200, system.store.rows("SELECT * FROM bench ORDER BY id DESC LIMIT 100"))
             self._send(404, {"error": "introuvable"})
