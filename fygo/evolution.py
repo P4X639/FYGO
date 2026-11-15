@@ -58,6 +58,10 @@ class Evolution:
         self.base_dir.mkdir(parents=True, exist_ok=True)
         _git(["clone", "--quiet", "--no-hardlinks", str(self.repo), str(d)], self.repo)
         _git(["checkout", "-q", "-b", f"exp/{name}"], d)
+        for key in ("user.name", "user.email"):  # l'identité locale du dépôt n'est pas clonée
+            value = _git(["config", key], self.repo, check=False)
+            if value:
+                _git(["config", key, value], d)
         self.store.execute("INSERT INTO experiments(name,ts,status,hypothesis) VALUES(?,?,?,?)",
                            (name, time.time(), "proposed", hypothesis))
         self.store.event("experiment", {"name": name, "action": "propose", "hypothesis": hypothesis}, actor="evolution")
