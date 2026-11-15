@@ -1,30 +1,31 @@
-# NEXT_STEPS — par ordre de priorité
+# NEXT_STEPS — par ordre de priorité (mis à jour le 2026-11-15, session 3)
 
 ## Propriétaire
-1. Trancher l'expérience `discovery-score` (HANDOVER.md).
-2. Regarder l'interface dans un navigateur : http://127.0.0.1:8090.
-3. Facultatif : étudier une réservation de VRAM plus faible au BIOS (ADR-019).
+1. Trancher l'expérience `discovery-score` (remesurée « eligible », non promue — HANDOVER.md).
+2. Regarder l'interface dans un navigateur : http://127.0.0.1:8090 (cliquer une mission).
+3. Dire si la recherche web par moteurs publics convient pour vos missions (SECURITY.md),
+   ou s'il faut la couper par défaut.
+4. Facultatif : étudier une réservation de VRAM plus faible au BIOS (ADR-019) — non touché.
 
 ## Prochain agent
-1. **Fiabiliser la mesure agentique** : répéter chaque modèle trois fois, passer à 30 tâches
-   ou plus (ajouter dans `evals/build_agentic.py`, toujours avec solution de référence),
-   séparer un jeu de réglage et un jeu de contrôle. Tant que ±1 tâche est du bruit, ni le
-   routage fin ni Evolution ne peuvent s'appuyer dessus.
-2. **Brancher Evolution sur cette métrique** : permettre à un clone d'expérience
-   d'utiliser le service et la clé du dépôt principal (aujourd'hui son `var/` est vide),
-   puis rejouer ADR-023 comme expérience mesurée avant/après.
-3. **Appels d'outils mal formés de gpt-oss-20b** : essayer un outil d'écriture par blocs
-   ou un encodage du contenu ; mesurer sur a5.
-4. **Borner le raisonnement** (`--reasoning-budget`) et mesurer l'effet sur les réponses
-   vides, le score et la durée.
-5. **Recherche web** : SearXNG en conteneur Podman rootless, outil `web_search` pour le
-   rôle chercheur (Podman est validé ; licence AGPL : service séparé non modifié).
-6. **Interopérabilité** : serveur MCP exposant mémoire et missions ; diffusion
-   progressive réelle dans la passerelle.
-7. Vérifier le lancement automatique des services après un redémarrage de la machine.
-8. Pistes de débit non explorées : variantes MTP, décodage spéculatif (`eagle3-*`),
-   requêtes parallèles (`--parallel`), Qwen3.6-35B en Q6 ou Q8 (la VRAM le permet).
+1. **Reporter les passes de nuit** (`var/eval-nuit-*.json`) dans BENCHMARKS.md et
+   HANDOVER.md ; comparer jeux `reglage` et `controle` ; lire les tâches échouées deux fois.
+2. **Juger chaque changement de la boucle d'agent comme expérience Evolution** :
+   `evolve propose`, puis `evolve measure NOM --metric "python3 evals/metric.py gpt-oss-20b controle 2"`.
+   Premier candidat : borner le raisonnement (`--reasoning-budget`).
+3. **Relecteur indépendant** : vérifier en mission réelle que le juge n'a écrit aucune étape
+   (corrigé après la mission n°6, couvert par les tests seulement).
+4. **Chercheur outillé** : mission réelle utilisant `web_search` puis `web_fetch` ;
+   remplacer le nettoyage HTML par expressions régulières par une extraction plus propre.
+5. **Passerelle** : diffusion progressive réelle (SSE) ; aujourd'hui un seul fragment.
+6. **MCP** : brancher un vrai client (Claude Code) et consigner le résultat ; envisager
+   un transport HTTP local si plusieurs clients.
+7. Vérifier le lancement automatique des trois services après un redémarrage de la machine.
+8. Suite agentique : viser 30 tâches et plus, dont des tâches à gros fichiers et des
+   tâches de recherche web ; trois répétitions.
+9. Débit : décodage spéculatif, Qwen3.6-35B en Q6 ou Q8 (la VRAM le permet), effet de
+   `parallel = 2` avec un contexte doublé.
 
 ## Questions ouvertes pour le propriétaire
 - Des points d'accès distants (modèles payants) sont-ils souhaités ? Aucun n'est configuré.
-- L'image communautaire ROCm (6 Go, licence non indiquée) peut-elle rester, ou faut-il la supprimer ?
+- L'image ROCm (6 Go, licence non indiquée) est conservée sans redistribution, comme demandé.

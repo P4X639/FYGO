@@ -1,28 +1,45 @@
 # HANDOVER — FYGO OS
 
-Dernière mise à jour : 2026-11-15, fin de session 2 (Claude Fable 5.2).
+Dernière mise à jour : 2026-11-15 vers 23 h 30, session 3 en cours (Claude Fable 5.2).
 Ce fichier suffit pour reprendre le projet. Règles : `AGENTS.md` et `CLAUDE.md`
 (directive d'autonomie V1.1). Commandes : `README.md`.
 
 ## État en une minute
 
-FYGO OS v0.3.0 : un noyau Python sans dépendance (`fygo/`, ≈ 1 900 lignes, 33 tests
-verts) qui tourne en service sur cette machine, GPU compris.
+FYGO OS v0.4.0 : un noyau Python sans dépendance (`fygo/`, 41 tests verts) qui tourne en
+service sur cette machine, GPU compris.
 
-- Deux services utilisateur actifs : `fygo-llm` (llama-server b12418 en mode routeur,
-  Vulkan, 127.0.0.1:8080) et `fygo-ui` (supervision + passerelle OpenAI, 127.0.0.1:8090).
-- Trois modèles de conversation et un modèle d'embedding, mesurés et réglés
-  automatiquement (`var/compute-plan.json`) :
-
-| Modèle | Génération | Latence type | VRAM | Suite agentique |
-|---|---|---|---|---|
-| gpt-oss-20b | 76 t/s | 7,0 s | 11,8 Gio | 8/10, 8/10 |
-| qwen3.6-35b-a3b | 61 t/s | 9,0 s | 21,3 Gio | 8/10, 9/10 |
-| gpt-oss-120b | 55 t/s | 11,0 s | 59,6 Gio | 10/10 (un seul passage) |
-
-- Le routeur envoie le rôle développeur vers le modèle le mieux noté en `agent`
-  (gpt-oss-120b) ; `--prefer speed` / `fygo-fast` prend le moins coûteux à qualité proche.
+- Trois services utilisateur actifs : `fygo-llm` (llama-server b12418 en mode routeur,
+  Vulkan, 127.0.0.1:8080), `fygo-ui` (supervision + passerelle OpenAI, 127.0.0.1:8090),
+  `fygo-search` (SearXNG en conteneur Podman sans privilège, 127.0.0.1:8888).
+- Trois modèles de conversation et un modèle d'embedding, réglés par mesure
+  (`var/compute-plan.json`) : gpt-oss-20b (76 t/s), qwen3.6-35b-a3b (61 t/s),
+  gpt-oss-120b (55 t/s). Débits détaillés : docs/BENCHMARKS.md.
+- Nouveau en session 3 : suite agentique à 23 tâches ; missions avec routage par
+  difficulté, reprise et repli ; recherche web ; serveur MCP (`fygo mcp`) ; interface
+  enrichie ; `evolve sync`.
+- **Passes d'évaluation en cours ou terminées** : unité transitoire `fygo-night`
+  (`systemctl --user status fygo-night`), résultats dans `var/eval-nuit-<modèle>.json`,
+  fin de chaque modèle notée dans `var/eval-nuit.done`. Tant que ces fichiers ne sont pas
+  reportés dans BENCHMARKS.md, les scores `agent` du routeur sont ceux d'avant les
+  correctifs (ADR-031) et **sous-estiment** les modèles.
 - Tout l'état est dans `var/fygo.db` ; dernière sauvegarde dans `~/backups`.
+
+## Ce que la session 3 a appris (à ne pas réapprendre)
+
+1. Un « appel d'outil mal formé » (HTTP 500, *Failed to parse tool call arguments*) qui
+   échoue au même caractère à chaque essai est un appel **coupé par `max_tokens`**, pas une
+   faute du modèle (ADR-031). Limite des agents : `[agents] max_tokens = 8192`.
+2. Plusieurs emplacements llama-server se partagent le contexte ; il débordait (ADR-028).
+   `parallel = 1` : les requêtes simultanées font la queue.
+3. Un agent qui lit un gros fichier sature son contexte (ADR-029) : lecture paginée,
+   compaction automatique.
+4. Missions réelles : n°4 et n°5 (même objectif, lancé par le propriétaire) ont échoué
+   pour les raisons 3 puis 1 ; n°6, après correctifs, a réussi en 512 s (plan en 5 étapes,
+   gpt-oss-20b / Qwen3.6 / gpt-oss-120b, relecture OK). Livrable rejoué à la main :
+   `var/workspace/mission-6/main.py` s'exécute sans dépendance et retrouve k = 4.
+   Défaut vu sur la n°6 et corrigé ensuite : le relecteur avait aussi écrit du code ; il
+   est maintenant choisi hors de tous les modèles développeurs (non revérifié en mission réelle).
 
 ## Ce qui est vérifié, et comment
 
@@ -39,15 +56,19 @@ le vrai dépôt ; points d'accès distants ; téléchargement web par un agent c
 diffusion SSE de la passerelle auprès d'un vrai client ; routage du développeur vers
 gpt-oss-120b dans une mission complète (les missions réelles datent d'avant son ajout).
 
-Jamais fait : rendu de l'interface dans un navigateur ; redémarrage de la machine pour
+Interface : page rendue par Firefox sans affichage et script rejoué sur les vraies
+réponses de l'API (tous les tableaux se remplissent) ; jamais regardée par un humain.
+
+Jamais fait : redémarrage de la machine pour
 vérifier le lancement automatique des services ; charge parallèle ; usage prolongé ;
 déchargement d'un modèle sous pression mémoire provoqué à dessein.
 
 ## En attente du propriétaire
 
-1. Expérience `discovery-score` (meilleur classement de la veille, mesurée « eligible ») :
-   `python3 -m fygo evolve promote discovery-score --approve`, ou la laisser.
-   La mesure date d'avant de nombreux commits : la refaire (`evolve measure`) avant de promouvoir.
+1. Expérience `discovery-score` (meilleur classement de la veille) : resynchronisée avec
+   `main` et remesurée « eligible » le 15/11 à 23 h 06 (40 tests contre 39). Décision du
+   propriétaire : `python3 -m fygo evolve promote discovery-score --approve`, ou la laisser.
+   Si `main` a bougé depuis, la promotion est refusée : `evolve sync` puis `evolve measure`.
 2. Ouvrir http://127.0.0.1:8090 dans un navigateur et dire si l'interface convient.
 3. Facultatif (BIOS) : 96 Gio sont réservés au GPU et 30 Gio au système ; c'est la RAM
    système qui limite le nombre de modèles chargés (ADR-019). Une réservation fixe plus
@@ -62,12 +83,14 @@ déchargement d'un modèle sous pression mémoire provoqué à dessein.
 - Charger plus de trois modèles épuise la RAM système (swap entamé) : `models_max = 3`.
 - Avant `fygo autotune` avec le modèle de 63 Go : `systemctl --user stop fygo-llm`, puis
   le relancer — sinon la VRAM ne suffit pas pour la mesure et le service ensemble.
-- gpt-oss-20b échoue de façon répétée à écrire par outil un fichier contenant des
-  docstrings à triples guillemets (appel d'outil mal formé, HTTP 500 du serveur) ; les
-  modèles bouclent parfois en raisonnement jusqu'à épuiser `max_tokens`. Les deux cas
-  sont rattrapés une fois, puis comptés (`fygo report`).
-- La suite agentique fait 10 tâches, un passage : ±1 tâche est du bruit (gpt-oss-20b a
-  échoué a5+a8 puis a5+a7). Le 10/10 de gpt-oss-120b n'a pas été répété.
+- Les modèles bouclent parfois en raisonnement jusqu'à épuiser `max_tokens` : rattrapé
+  une fois, puis compté (`fygo report`).
+- La recherche web envoie les mots cherchés à des moteurs publics (docs/SECURITY.md) :
+  vider `[search] url` pour une mission confidentielle.
+- Une évaluation longue se lance détachée :
+  `systemd-run --user --unit fygo-eval --collect scripts/eval-all.sh <étiquette> 2 <modèles…>` ;
+  redémarrer `fygo-llm` pendant qu'elle tourne la fausse.
+- Ne pas écrire d'heures estimées dans ACTIVITY_LOG.md : prendre `date` ou les commits.
 - Modifier `fygo.toml` ou `fygo/` : redémarrer `fygo-llm` et/ou `fygo-ui` pour que les
   services voient le changement.
 - `systemctl --user` est en état `degraded` à cause d'une unité snap sans rapport.
@@ -80,8 +103,8 @@ déchargement d'un modèle sous pression mémoire provoqué à dessein.
 | llama.cpp b12418 (Vulkan + CPU) | `~/upstream/llama.cpp-b12418-vulkan/llama-b12418` |
 | Modèles GGUF + `SHA256SUMS` | `~/models` (98 Go) |
 | Base, plan de calcul, clé d'API locale, espaces de travail | `var/` (non versionné) |
-| Unités systemd installées | `~/.config/systemd/user/fygo-{llm,ui}.service` (sources : `deploy/`) |
-| Image ROCm pour re-mesurer | stockage Podman utilisateur (docs/INSTALLATIONS.md) |
+| Unités systemd installées | `~/.config/systemd/user/fygo-{llm,ui,search}.service` (sources : `deploy/`) |
+| Images ROCm (à ne pas redistribuer, licence non clarifiée) et SearXNG | stockage Podman utilisateur (docs/INSTALLATIONS.md) |
 | Clones d'expériences / sauvegardes | `~/experiments` / `~/backups` |
 
 ## Machine
