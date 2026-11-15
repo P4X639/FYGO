@@ -1,0 +1,17 @@
+# sandbox mask artifacts
+.bash_profile
+.bashrc
+.gitconfig
+.gitmodules
+.idea
+.mcp.json
+.profile
+.ripgreprc
+.vscode
+.zprofile
+.zshrc
+.claude/
+__pycache__/
+*.pyc
+var/
+.venv/
