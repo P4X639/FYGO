@@ -1,11 +1,15 @@
 """Interface de supervision locale (127.0.0.1 uniquement) : état, missions, journal, mesures."""
 from __future__ import annotations
 
+import hmac
 import json
+import re
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
+from .llm import LLMError
 from .system import System
 
 PAGE = """<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -47,6 +51,42 @@ load();setInterval(load,5000);
 </script></html>"""
 
 
+ALIASES = {"fygo-auto": "quality", "fygo-fast": "speed"}
+CODE_HINT = re.compile(r"```|\b(def|class|function|import|bug|code|python|javascript|sql|regex|compile|stack ?trace|fonction|script)\b", re.I)
+
+
+def classify(messages: list, tools) -> str:
+    """Catégorie de tâche pour le routage : heuristique volontairement simple et transparente."""
+    if tools:
+        return "agent"
+    last = next((m.get("content") for m in reversed(messages) if m.get("role") == "user"), "") or ""
+    if isinstance(last, list):  # contenu multi-parties
+        last = " ".join(part.get("text", "") for part in last if isinstance(part, dict))
+    return "code" if CODE_HINT.search(last) else "reasoning"
+
+
+def gateway_chat(system: System, body: dict) -> dict:
+    """POST /v1/chat/completions : `fygo-auto` / `fygo-fast` sont routés, un nom de modèle du registre est servi tel quel."""
+    name = body.get("model") or "fygo-auto"
+    messages, tools = body.get("messages") or [], body.get("tools")
+    kw = {k: body[k] for k in ("temperature", "max_tokens") if body.get(k) is not None}
+    category = classify(messages, tools)
+    if name in ALIASES:
+        r = system.brain.chat(category, messages, tools=tools, prefer=ALIASES[name], actor="gateway", **kw)
+    elif name in system.cfg.models():
+        r = system.brain.chat(category, messages, tools=tools, model=name, actor="gateway", **kw)
+    else:
+        raise KeyError(name)
+    msg = {"role": "assistant", "content": r["content"]}
+    if r["tool_calls"]:
+        msg["tool_calls"] = r["tool_calls"]
+    if r["reasoning"]:
+        msg["reasoning_content"] = r["reasoning"]
+    return {"id": f"fygo-{int(time.time() * 1000)}", "object": "chat.completion", "created": int(time.time()),
+            "model": r["model"], "usage": r["usage"], "fygo": {"category": category, "requested": name},
+            "choices": [{"index": 0, "message": msg, "finish_reason": "tool_calls" if r["tool_calls"] else "stop"}]}
+
+
 def make_server(system: System, host: str | None = None, port: int | None = None) -> ThreadingHTTPServer:
     host = host or system.cfg.get("ui.host", "127.0.0.1")
     port = system.cfg.get("ui.port", 8090) if port is None else port
@@ -65,9 +105,19 @@ def make_server(system: System, host: str | None = None, port: int | None = None
             self.end_headers()
             self.wfile.write(data)
 
+        def _authorized(self) -> bool:
+            key = system.cfg.endpoint("local")[1]
+            given = (self.headers.get("Authorization") or "").removeprefix("Bearer ").strip()
+            return bool(key) and hmac.compare_digest(given, key)
+
         def do_GET(self):
             u = urlparse(self.path)
             q = parse_qs(u.query)
+            if u.path == "/v1/models":
+                if not self._authorized():
+                    return self._send(401, {"error": "clé d'API requise"})
+                names = list(ALIASES) + [m.name for m in system.brain.available("chat")]
+                return self._send(200, {"object": "list", "data": [{"id": n, "object": "model", "owned_by": "fygo"} for n in names]})
             if u.path == "/":
                 return self._send(200, PAGE, "text/html")
             if u.path == "/api/status":
@@ -84,7 +134,32 @@ def make_server(system: System, host: str | None = None, port: int | None = None
             self._send(404, {"error": "introuvable"})
 
         def do_POST(self):
-            if urlparse(self.path).path != "/api/missions":
+            path = urlparse(self.path).path
+            if path == "/v1/chat/completions":
+                if not self._authorized():
+                    return self._send(401, {"error": "clé d'API requise"})
+                try:
+                    body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
+                    out = gateway_chat(system, body)
+                except KeyError as e:
+                    return self._send(404, {"error": f"modèle inconnu: {e}"})
+                except LLMError as e:
+                    return self._send(502, {"error": str(e)})
+                except (ValueError, TypeError, AttributeError):
+                    return self._send(400, {"error": "requête invalide"})
+                if not body.get("stream"):
+                    return self._send(200, out)
+                # diffusion simulée : la réponse complète est envoyée en un seul fragment SSE
+                c = out["choices"][0]
+                chunk = {**{k: out[k] for k in ("id", "created", "model")}, "object": "chat.completion.chunk",
+                         "choices": [{"index": 0, "delta": c["message"], "finish_reason": c["finish_reason"]}]}
+                data = f"data: {json.dumps(chunk, ensure_ascii=False)}\n\ndata: [DONE]\n\n".encode()
+                self.send_response(200)
+                self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                return self.wfile.write(data)
+            if path != "/api/missions":
                 return self._send(404, {"error": "introuvable"})
             # les navigateurs n'envoient du JSON inter-origines qu'après pré-vérification CORS,
             # que ce serveur n'accorde pas : exiger ce type bloque les formulaires d'autres sites.

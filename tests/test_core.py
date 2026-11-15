@@ -308,6 +308,46 @@ class TestWeb(Base):
             make_server(self.sys, host="0.0.0.0", port=0)
 
 
+class TestGateway(Base):
+    def post(self, base, body, key="k3y"):
+        req = urllib.request.Request(base + "/v1/chat/completions", data=json.dumps(body).encode(), method="POST",
+                                     headers={"Content-Type": "application/json", "Authorization": f"Bearer {key}"})
+        return urllib.request.urlopen(req)
+
+    def test_openai_compatible_routing(self):
+        import threading
+        keyfile = Path(self.tmp.name) / "key"
+        keyfile.write_text("k3y\n")
+        self.sys.cfg.raw["endpoints"]["local"]["api_key_file"] = str(keyfile)
+        self.sys.store.score_set("small", "code", 0.9, 4, None, "s")
+        self.sys.store.score_set("big", "code", 0.95, 4, None, "s")
+        self.fake.responder = lambda p: {"content": "réponse de " + p["model"]}
+        srv = make_server(self.sys, port=0)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        base = f"http://127.0.0.1:{srv.server_address[1]}"
+        msg = [{"role": "user", "content": "Corrige ce bug dans ma fonction python"}]
+        try:
+            d = json.loads(self.post(base, {"model": "fygo-auto", "messages": msg}).read())
+            self.assertEqual((d["model"], d["fygo"]["category"], d["choices"][0]["message"]["content"]), ("big", "code", "réponse de big"))
+            d = json.loads(self.post(base, {"model": "fygo-fast", "messages": msg}).read())
+            self.assertEqual(d["model"], "small")                       # qualité proche, coût moindre
+            d = json.loads(self.post(base, {"model": "small", "messages": [{"role": "user", "content": "Bonjour"}]}).read())
+            self.assertEqual((d["model"], d["fygo"]["category"]), ("small", "reasoning"))
+            sse = self.post(base, {"model": "fygo-auto", "messages": msg, "stream": True}).read().decode()
+            self.assertTrue(sse.startswith("data: {") and sse.rstrip().endswith("data: [DONE]"))
+            for body, key, code in (({"model": "fygo-auto", "messages": msg}, "faux", 401), ({"model": "inconnu", "messages": msg}, "k3y", 404)):
+                with self.assertRaises(urllib.error.HTTPError) as cm:
+                    self.post(base, body, key)
+                self.assertEqual(cm.exception.code, code)
+                cm.exception.close()
+            req = urllib.request.Request(base + "/v1/models", headers={"Authorization": "Bearer k3y"})
+            ids = [m["id"] for m in json.loads(urllib.request.urlopen(req).read())["data"]]
+            self.assertEqual(ids, ["fygo-auto", "fygo-fast", "small", "big"])
+        finally:
+            srv.shutdown()
+            srv.server_close()
+
+
 class TestEvolution(Base):
     def git(self, *args, cwd):
         subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *args], cwd=cwd, check=True, capture_output=True)
