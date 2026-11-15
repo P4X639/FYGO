@@ -68,3 +68,25 @@ Remplace ADR-004. Limite : la branche GPU n'a été exercée que par des tests u
 **ADR-013 — Réponse vide par raisonnement tronqué : un second essai, puis signalement.**
 Observé sur les deux modèles à température 0. Décision : Brain refait un seul essai à
 0,7 ; l'évaluation, elle, n'en refait pas (elle mesure le modèle brut) et compte l'échec.
+
+**ADR-014 — Vulkan retenu, ROCm non déployé (mesuré).**
+Sur les deux modèles, Vulkan est devant en génération (+4 % et +9 %) et équivalent sur
+l'invite ; ROCm exige un conteneur de 6 Go ou une installation administrateur. Décision :
+Vulkan partout ; ROCm reste re-mesurable par conteneur à chaque nouvelle version.
+Remet à plat l'hypothèse de RESEARCH.md (« ROCm parfois nettement devant ») : non
+confirmée ici pour ces modèles et ce build.
+
+**ADR-015 — La marge de VRAM gouverne le chargement des modèles, pas un nombre maximal.**
+96 Gio de VRAM pour des modèles de 1 à 63 Go : un plafond en nombre est soit trop
+prudent, soit dangereux. Décision : `models_max = 0`, `memory_margin_mib = 16384` ;
+llama-server décharge le modèle le moins récemment utilisé quand la marge est entamée.
+Non encore éprouvé sous pression mémoire réelle (34 Gio utilisés au maximum à ce jour).
+
+**ADR-016 — Le relecteur juge sur preuves.**
+Constat (mission n°2) : un relecteur indépendant qui ne reçoit que le compte rendu
+refuse un travail correct. Décision : le relecteur est un agent en lecture seule qui
+reçoit le journal des appels d'outils de la mission et peut lire l'espace de travail.
+
+**ADR-017 — Base CPU mesurée avec `-dev none`.**
+Un build GPU délègue des opérations au périphérique même avec `-ngl 0`, ce qui fausse
+la comparaison. Toute configuration CPU (mesure et préréglage) fixe `device = none`.

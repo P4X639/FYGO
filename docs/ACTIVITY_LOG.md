@@ -1,0 +1,38 @@
+# ACTIVITY_LOG — journal chronologique
+
+Heures locales approximatives, 2026-11-15. Le détail des commandes est dans COMMANDS.log.
+Marques : [T] testé en réel · [S] simulé (tests unitaires seulement) · [E] envisagé.
+
+## Session 1
+- 17:30 Shell bloqué par le bac à sable (D-001). Inventaire par lecture de /proc et /sys,
+  recherche web, quatre documents.
+
+## Session 2 — dans le bac à sable
+- 17:40 D-001 levé par l'administrateur. [T] Bash, Git, réseau.
+- 17:41 [T] Téléchargement de llama.cpp b12418 (Vulkan) ; choix et téléchargement de trois modèles.
+- 17:48 Noyau `fygo/` écrit ; [S] 24 tests.
+- 17:50 [T] Question, mémoire, évaluation, mission n°1 sur CPU.
+- 17:52 [T] Benchmarks CPU.
+- 17:56 [T] Veille, expérience Evolution `discovery-score` (arrêtée à l'accord humain), interface (API), sauvegarde.
+- 18:00 Suite `hard` ; [T] évaluation des deux modèles sur CPU.
+- 18:17 [T] Restauration d'essai.
+- 18:25 Cause des réponses vides trouvée (raisonnement tronqué) ; corrigé.
+- 18:36 `autotune`, profil `auto` ; [T] branche CPU, [S] branche GPU.
+
+## Session 2 — autonomie renforcée V1.1 (commandes hors bac à sable autorisées)
+- 18:50 [T] Vérification : groupe `render`, `/dev/dri`, `Vulkan0` 113 906 Mio, Podman 5.7.0.
+- 18:52 [T] `autotune` CPU + Vulkan. Défaut de mesure trouvé (délégation au GPU avec
+  `-ngl 0`) et corrigé (`-dev none`).
+- 18:55 [T] Vulkan à 16 384 jetons de contexte, balayage des threads.
+- 18:57 [T] Services utilisateur `fygo-llm` et `fygo-ui` installés et actifs (127.0.0.1 seulement).
+- 18:58 [T] `doctor` : tout au vert hors bac à sable.
+- 19:00 Marge mémoire VRAM à la place d'un nombre maximal de modèles ; [T] évaluation
+  des deux modèles sur GPU via le service.
+- 19:05 [T] Isolation bwrap du code des agents : pas de réseau, système en lecture seule,
+  dossier personnel invisible.
+- 19:07 [T] Mission n°2 : verdict KO du relecteur indépendant faute de preuves → défaut
+  de conception corrigé ; [T] mission n°3 réussie.
+- 19:10 [T] Podman rootless : conteneur Alpine sans réseau.
+- 19:15 [T] ROCm 10.0 par conteneur (image communautaire, sans réseau, modèles en lecture
+  seule) : fonctionne ; mesuré ; pas de gain sur Vulkan.
+- 19:25 Téléchargement de gpt-oss-120b et Qwen3.8-27B lancé.

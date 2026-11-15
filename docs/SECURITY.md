@@ -15,7 +15,7 @@ services locaux, une modification du système par lui-même qui le dégrade.
 | Un agent sort de son dossier | chemins résolus puis confinés à `var/workspace` | tests |
 | Un agent utilise un outil hors de son rôle | permission par risque (`read`, `write`, `exec`, `net`, `memory`) et par rôle, dans `fygo.toml` | tests |
 | Exfiltration ou injection par le web | `web_fetch` : HTTPS seulement, liste d'hôtes autorisés ; contenu préfixé « non fiable » ; le chercheur n'a pas `write` ni `exec` | tests (refus) ; le téléchargement réel par un agent n'a pas été exercé |
-| Code généré dangereux | exécution par bwrap : sans réseau, système en lecture seule, seul l'espace de travail inscriptible ; sinon refus | refus testé ; **le chemin bwrap n'a jamais été exécuté** (impossible dans le bac à sable de Claude Code) |
+| Code généré dangereux | exécution par bwrap : sans réseau, système en lecture seule, seul l'espace de travail inscriptible ; sinon refus | exécuté en réel : réseau injoignable, `/usr` en lecture seule, `/home` invisible, racine réduite à bin, dev, lib, lib64, proc, tmp, usr, work |
 | Agent qui boucle | budget d'appels d'outils par exécution, délai d'exécution, sortie tronquée | tests |
 | Page web locale appelant llama-server (pas de clé, CORS ouvert par défaut) | clé d'API aléatoire dans `var/llm-api-key` (mode 600), passée par `--api-key-file` | exécution réelle avec clé |
 | Requête inter-sites vers l'interface | `POST /api/missions` exige `Content-Type: application/json` ; écoute refusée hors boucle locale | tests |
@@ -42,3 +42,24 @@ services locaux, une modification du système par lui-même qui le dégrade.
 
 Voir AGENTS.md. Tout logiciel tiers non vérifié s'essaie en conteneur rootless ou dans
 un clone isolé, après lecture de ses scripts.
+
+## Commandes hors bac à sable (directive V1.1)
+
+L'agent constructeur peut exécuter une commande hors du bac à sable de Claude Code quand
+le besoin est technique et précis (GPU, systemd utilisateur, Podman, services locaux).
+Chaque commande reste soumise à l'autorisation de Claude Code. Périmètre vérifié avant
+chaque appel ; liste des usages dans ACTIVITY_LOG.md. Aucune de ces commandes n'a touché
+à `/home/compte-tiers`, `/mnt`, `/media`, à sudo ou à une protection système.
+
+## Logiciel tiers exécuté
+
+Image `kyuz0/amd-strix-halo-toolboxes:rocm-10.0` : non auditée. Exécutée sans réseau,
+avec les seuls périphériques GPU, les modèles en lecture seule, profil seccomp par
+défaut conservé, identité non privilégiée. Elle n'a pas accès au dépôt du projet.
+
+## Incidents
+
+Aucun incident de sécurité. Deux anomalies de fonctionnement sans conséquence :
+un processus llama-server laissé orphelin par une première version du script de
+lancement (corrigé), et environ 3 Gio de swap utilisés pendant une mesure CPU du modèle
+de 22 Go (configuration désormais écartée automatiquement).

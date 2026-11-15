@@ -6,9 +6,15 @@
 |---|---|---|---|
 | 2026-11-15 | administrateur | `sandbox.network.allowAllUnixSockets=true` ajouté dans `~/.claude/settings.json` (résout D-001). AppArmor et les autres restrictions sont inchangés. | retirer le paramètre |
 
-L'agent n'a effectué aucune modification système : aucun paquet installé, aucun service
-créé, aucun fichier écrit hors de `~/workspace`, `~/upstream`, `~/models`,
-`~/experiments`, `~/backups`.
+| 2026-11-15 | administrateur | `allowUnsandboxedCommands=true` (directive V1.1) : l'agent peut demander l'exécution d'une commande hors bac à sable, via le mécanisme d'autorisation de Claude Code. | remettre à `false` |
+| 2026-11-15 | agent | Services utilisateur `fygo-llm` et `fygo-ui` installés dans `~/.config/systemd/user/` et activés (écoute sur 127.0.0.1 uniquement). | ROLLBACK.md, « Désinstaller » |
+| 2026-11-15 | agent | Deux images dans le stockage Podman de l'utilisateur (INSTALLATIONS.md). | `podman rmi` |
+
+L'agent n'a installé aucun paquet système, utilisé aucun privilège administrateur ni
+modifié aucune protection. Hors du dépôt il n'a écrit que dans `~/upstream`, `~/models`,
+`~/experiments`, `~/backups`, `~/.config/systemd/user/` et le stockage Podman utilisateur.
+`systemctl --user` signalait déjà l'état `degraded` avant toute action, à cause de
+`snap.firmware-updater.firmware-notifier.service` (sans rapport avec le projet, non touché).
 
 ## Demandes
 
@@ -21,7 +27,10 @@ ci-dessus, sans toucher à AppArmor. Vérification par l'agent : Bash, Git (comm
 réseau (GitHub, Hugging Face, PyPI : HTTP 200), téléchargements, exécution de
 llama-server et de la suite de tests — tous concluants.
 
-### D-002 — GPU invisible depuis le bac à sable — ouvert, non bloquant
+### D-002 — GPU invisible depuis le bac à sable — **CLOS (2026-11-15)** par la directive V1.1
+
+Le bac à sable masque toujours `/dev/dri` ; les commandes GPU sont exécutées hors bac à
+sable, avec autorisation. GPU validé et mesuré (BENCHMARKS.md). Historique :
 
 Mise à jour (2026-11-15, après vérification de l'administrateur) : le GPU fonctionne hors
 bac à sable pour le compte `compte-dev` (Vulkan0, 113 906 Mio, groupe `render`). Revérifié
@@ -40,19 +49,26 @@ Options du propriétaire : (a) lancer lui-même `scripts/gpu-check.sh` et
 l'agent mesure lui-même, exposer les périphériques GPU au bac à sable (réglage Claude
 Code, à sa discrétion).
 
-### D-003 — Podman inutilisable depuis le bac à sable — ouvert, non bloquant
+### D-003 — Podman inutilisable depuis le bac à sable — **CLOS (2026-11-15)**
+
+Hors bac à sable : Podman 5.7.0 rootless fonctionne (conteneur sans réseau testé). Historique :
 
 `podman --version` échoue : `mkdir /run/user/1001/libpod: read-only file system`.
 Podman rootless n'a donc pas été validé. Aucun composant actuel n'en dépend. Sera
 nécessaire pour SearXNG et l'essai de logiciels tiers non vérifiés.
 
-### D-004 — Bus systemd utilisateur inaccessible depuis le bac à sable — information
+### D-004 — Bus systemd utilisateur inaccessible depuis le bac à sable — **CLOS (2026-11-15)**
+
+Hors bac à sable : services installés et actifs. Historique :
 
 `systemctl --user` échoue (bus injoignable) ; `~/.config` n'est pas inscriptible. Les
 unités sont fournies dans `deploy/` et s'installent par `scripts/install-services.sh`
 depuis un terminal normal. Le linger est déjà activé.
 
-### D-005 — Bibliothèques d'exécution ROCm absentes — ouvert, non bloquant
+### D-005 — Bibliothèques d'exécution ROCm absentes — **CLOS sans installation (2026-11-15)**
+
+ROCm 10.0 a été exercé par conteneur rootless, sans rien installer sur l'hôte. Mesures :
+pas de gain sur Vulkan (BENCHMARKS.md). Aucune action administrateur n'est demandée. Historique :
 
 Le build ROCm 10.0 de llama.cpp est téléchargé (`~/upstream/llama.cpp-b12418-rocm`) mais
 `ldd libggml-hip.so` signale `libamdhip64.so.7`, `librocblas.so.5` et `libhipblas.so.3`

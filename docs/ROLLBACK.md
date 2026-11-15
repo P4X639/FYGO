@@ -23,8 +23,19 @@ Une promotion Evolution : `python3 -m fygo evolve rollback <nom>` (testé automa
     rm -rf ~/upstream/llama.cpp-b12418-vulkan ~/upstream/llama-b12418-vulkan.tar.gz   # moteur
     rm -rf ~/models/*.gguf            # modèles (35 Go)
     rm -rf ~/experiments/*            # clones d'expériences
+    podman rmi docker.io/kyuz0/amd-strix-halo-toolboxes:rocm-10.0 docker.io/library/alpine:3.22   # images
 Rien d'autre n'a été installé sur le système (voir SYSTEM_CHANGES.md).
 
 ## Annuler la modification du bac à sable
 Retirer `sandbox.network.allowAllUnixSockets` de `~/.claude/settings.json` (fait par
 l'administrateur ; rétablit le blocage D-001).
+
+## Revenir au bac à sable strict
+Remettre `allowUnsandboxedCommands` à `false` dans la configuration de Claude Code
+(administrateur). Les services installés continuent de fonctionner ; l'agent ne peut
+plus les joindre ni utiliser le GPU.
+
+## Forcer le CPU ou refaire le plan de calcul
+    rm var/compute-plan.json && systemctl --user restart fygo-llm     # retour à la détection matérielle
+    python3 -m fygo autotune && systemctl --user restart fygo-llm    # nouveau plan mesuré
+    FYGO_PROFILE=cpu python3 -m fygo serve-llm                       # CPU forcé, à la main

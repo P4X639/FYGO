@@ -1,72 +1,71 @@
 # BENCHMARKS — mesures réellement exécutées
 
-Toutes les mesures ci-dessous ont été exécutées le 2026-11-15 sur cette machine, dans
-le bac à sable Claude Code, **sur CPU uniquement** (GPU invisible, voir SYSTEM_CHANGES
-D-002). Aucune mesure GPU n'existe encore. Les résultats bruts sont dans la table
-`bench` de `var/fygo.db`.
+Machine : Ryzen AI MAX+ 395, Radeon 8060S (96 Gio de VRAM réservée), Ubuntu 26.04.1,
+Mesa 26.0.8 (RADV), llama.cpp b12418. Toutes les mesures datent du 2026-11-15 et sont
+dans la table `bench` de `var/fygo.db`. Rien ici n'est repris d'une source tierce.
 
-## Débit llama-bench (CPU, llama.cpp b12418, `-ngl 0`, 2 répétitions)
+## 1. Débit par backend (llama-bench, 2 répétitions, génération de 128 jetons)
 
-Commande : `python3 -m fygo bench <modèle> --threads N` (invite 512 jetons, génération 128).
+Commande : `python3 -m fygo autotune` (CPU et Vulkan) ; ROCm : même llama-bench dans le
+conteneur `kyuz0/amd-strix-halo-toolboxes:rocm-10.0` (voir INSTALLATIONS.md).
 
-| Modèle | Quantification | Taille | Threads | Invite (t/s) | Génération (t/s) |
-|---|---|---|---|---|---|
-| gpt-oss-20b | MXFP4 | 12,1 Go | 16 | 240,1 | 41,0 |
-| gpt-oss-20b | MXFP4 | 12,1 Go | 32 | 213,4 | 23,3 |
-| Qwen3.6-35B-A3B | UD-Q4_K_M | 22,1 Go | 16 | 226,1 | 27,4 |
-| Qwen3-Embedding-0.6B | Q8_0 | 0,64 Go | 16 | 1 937 | — |
+| Modèle | Backend | Génération (t/s) | Invite 512 | Invite 4 096 | Invite 16 384 | Mémoire au pic |
+|---|---|---|---|---|---|---|
+| gpt-oss-20b MXFP4 (12,1 Go) | CPU pur, 16 threads | 40,9 | 243 | 220 | — | 21,1 Gio RAM |
+| | **Vulkan**, 8 threads | **75,9** | **2 383** | **2 301** | 1 957 | 11,8 Gio GPU |
+| | ROCm 10.0 (conteneur) | 73,1 | 2 092 | 2 118 | 1 772 | non relevée |
+| Qwen3.6-35B-A3B UD-Q4_K_M (22,1 Go) | CPU pur, 16 threads | 27,4 ¹ | 226 ¹ | — | — | ≈ 3 Gio en swap ¹ |
+| | **Vulkan**, 8 threads | **61,6** | 1 665 | 1 609 | 1 412 | 21,3 Gio GPU |
+| | ROCm 10.0 (conteneur) | 56,4 | 1 544 | **1 675** | 1 389 | non relevée |
+
+¹ Mesure isolée faite plus tôt dans le bac à sable ; `autotune` écarte désormais cette
+configuration (modèle > 60 % de la RAM système).
 
 Lecture :
-- 16 threads (un par cœur physique) bat nettement 32 en génération : garder 16.
-- Qwen3.6-35B tient en CPU mais a fait passer environ 3 Gio en swap (30,5 Gio de RAM
-  système) : inadapté à un service permanent en CPU, d'où son profil `gpu` seul.
-- Le champ « backend » de llama-bench indique « Vulkan » (nom du build) ; avec `-ngl 0`
-  et aucun périphérique visible, le calcul est bien fait par le CPU.
+- **Vulkan contre CPU** : génération × 1,9 (gpt-oss-20b) et × 2,2 (Qwen) ; traitement de
+  l'invite × 10. Latence d'un échange type (4 000 jetons d'invite + 400 générés) :
+  28,1 s en CPU, 7,0 s en Vulkan pour gpt-oss-20b ; 9,0 s en Vulkan pour Qwen.
+- **Vulkan contre ROCm** : Vulkan devant en génération (+4 % et +9 %), équivalent sur
+  l'invite (ROCm devant d'un cheveu sur Qwen à 4 096). Aucun plantage d'un côté ni de
+  l'autre jusqu'à 16 384 jetons. Les écarts d'invite sont du même ordre que la dispersion
+  entre répétitions de ROCm (écart-type jusqu'à 100 t/s à 512) : ne pas sur-interpréter.
+  Flash attention forcée (`-fa on`) sous ROCm : aucun effet mesurable.
+- **Stabilité au contexte long** : le débit d'invite baisse de 15 % (Vulkan) à 16 384
+  jetons, sans erreur.
+- **Threads** : en CPU, 16 threads battent 32 (41 contre 23 t/s). En Vulkan, 8 ou 16
+  threads donnent le même débit (61,6 contre 61,5 t/s) : le CPU n'est pas le facteur limitant.
+- **Piège de mesure** : avec `-ngl 0`, un build Vulkan délègue encore des opérations au
+  GPU (invite à 1 282 t/s au lieu de 243). La base CPU exige `-dev none` ; `fygo bench`
+  et les préréglages l'appliquent désormais.
 
-## Évaluation de qualité (suite `evals/core.json`, 14 tâches, température 0)
+Décision qui en découle : Vulkan pour tous les modèles (plan dans
+`var/compute-plan.json`) ; ROCm reste disponible par conteneur pour re-mesurer plus tard.
 
-Commande : `scripts/with-llm.sh python3 -m fygo eval gpt-oss-20b`
+## 2. Qualité (suites locales, température 0, 4 096 jetons au plus)
 
-| Modèle | Raisonnement (4) | Extraction (3) | Code (4) | Outils (3) | Total | Débit moyen |
-|---|---|---|---|---|---|---|
-| gpt-oss-20b (CPU) | 4/4 | 3/3 | 4/4 | 3/3 | 14/14 | 40,0 t/s |
+| Modèle | Contexte | `core` (14) | `hard` (19) | Débit en service |
+|---|---|---|---|---|
+| gpt-oss-20b | CPU, bac à sable | 14/14 | 18/19, 18/19 (2 passes) | 39 t/s |
+| gpt-oss-20b | Vulkan, service | — | 19/19 | 73 t/s |
+| Qwen3.6-35B-A3B | CPU, bac à sable | — | 18/19 | 27 t/s |
+| Qwen3.6-35B-A3B | Vulkan, service | — | 18/19 | 60 t/s |
 
-Limite : la suite est saturée dès le premier modèle. Elle sert de filet de
-non-régression, pas de classement. Qwen3.6-35B n'a pas été évalué (profil GPU).
+Tous les échecs concernent la même tâche (`hc3`) et la même cause : le raisonnement
+boucle, épuise les 4 096 jetons et la réponse est vide. Ce n'est pas déterministe
+(gpt-oss-20b : échec sur 2 passes CPU, réussite sur la passe GPU). **Ces suites ne
+départagent pas les modèles** ; l'écart d'un point est dans le bruit.
 
-Suite `evals/hard.json` (19 tâches, corrigés vérifiés par des solutions de référence),
-les deux modèles sur CPU, température 0, 4 096 jetons au plus :
+## 3. Service et bout en bout (services systemd, Vulkan)
 
-| Modèle | Raisonnement (6) | Extraction (3) | Code (6) | Outils (4) | Total | Débit moyen |
-|---|---|---|---|---|---|---|
-| gpt-oss-20b | 6/6 | 3/3 | 5/6 | 4/4 | 18/19 | 39,2 t/s |
-| Qwen3.6-35B-A3B (ctx 8192) | 6/6 | 3/3 | 5/6 | 4/4 | 18/19 | 26,8 t/s |
+- Les deux modèles de conversation et le modèle d'embedding chargés ensemble :
+  34,1 Gio de VRAM utilisés sur 96.
+- Mission n°1 (CPU, un seul modèle) : réussie, relecture non indépendante.
+- Mission n°2 (GPU) : travail correct mais verdict `needs_review` — le relecteur
+  indépendant ne voyait que le compte rendu. Défaut corrigé (preuves + accès en lecture).
+- Mission n°3 (GPU, après correction) : réussie en 1 min 47 s, relue par Qwen3.6-35B
+  (indépendant de l'auteur gpt-oss-20b), fichier vérifié par le relecteur lui-même.
 
-L'unique échec est le même pour les deux (`hc3`) et n'est pas une erreur de code : le
-raisonnement boucle, épuise les 4 096 jetons et la réponse est vide. Reproduit sur
-gpt-oss-20b : 1 essai sur 2 (échantillon minuscule). Une seconde passe complète de
-gpt-oss-20b a redonné 18/19 avec le même échec. Conclusion : à ce niveau de difficulté
-les deux modèles sont à égalité de qualité ; gpt-oss-20b est 1,5 fois plus rapide en CPU.
+## 4. Non mesuré
 
-## Sélection automatique (`fygo autotune`, exécuté dans le bac à sable)
-
-| Modèle | Backend | Génération | Invite 512 | Invite 4096 | Mémoire résidente max | Latence type* | Retenu |
-|---|---|---|---|---|---|---|---|
-| gpt-oss-20b | CPU, 16 threads | 40,9 t/s | 241,3 t/s | 218,5 t/s | ≈ 21 Gio | 28,1 s | oui |
-| Qwen3.6-35B-A3B | CPU | non mesuré : écarté (22 Go > 60 % de la RAM système) | | | | | non |
-| tous | Vulkan, ROCm | non mesurés : aucun périphérique visible | | | | | — |
-
-\* 4 000 jetons d'invite + 400 générés, calculée à partir des débits mesurés.
-La mémoire résidente est échantillonnée toutes les 0,5 s sur le processus llama-bench.
-
-## Bout en bout
-
-- Question simple (`fygo ask`) : 14,7 s, 39,7 t/s, chargement du modèle compris.
-- Mission n°1 (écrire, exécuter et vérifier `premiers.py`) : statut `done`, fichier
-  correct, relecture faite par le même modèle (`independent: false`).
-
-## À mesurer dès que le GPU est accessible
-
-`scripts/gpu-check.sh` lance `fygo autotune` : CPU et Vulkan, invite 512 et 4096, débit,
-mémoire, stabilité, pour les deux modèles ; ROCm s'y ajoutera de lui-même une fois ses
-bibliothèques installées (D-005). Compléter alors ce fichier à partir de la table `bench`. Repères tiers non vérifiés ici : voir RESEARCH.md.
+Consommation électrique ; débit en requêtes parallèles ; modèles de plus de 22 Go ;
+décodage spéculatif et variantes MTP ; temps de chargement à froid par backend.
