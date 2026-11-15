@@ -6,9 +6,12 @@ que si le rôle possède ce risque ; tout appel, accepté ou refusé, est journa
 from __future__ import annotations
 
 import html
+import ipaddress
+import json
 import os
 import re
 import shutil
+import socket
 import subprocess
 import urllib.parse
 import urllib.request
@@ -35,10 +38,33 @@ TOOLS = {  # nom -> (risque, schéma)
     "fs_read": ("read", _fn("fs_read", "Lit un fichier texte de l'espace de travail.", {"path": S}, ["path"])),
     "fs_write": ("write", _fn("fs_write", "Écrit un fichier texte dans l'espace de travail.", {"path": S, "content": S}, ["path", "content"])),
     "py_run": ("exec", _fn("py_run", "Exécute du code Python isolé (sans réseau) dans l'espace de travail et retourne sa sortie.", {"code": S}, ["code"])),
-    "web_fetch": ("net", _fn("web_fetch", "Récupère une page HTTPS d'un hôte autorisé.", {"url": S}, ["url"])),
+    "web_search": ("net", _fn("web_search", "Recherche sur le Web (métamoteur local). Retourne titres, adresses et extraits.", {"query": S}, ["query"])),
+    "web_fetch": ("net", _fn("web_fetch", "Récupère une page HTTPS : hôte de la liste autorisée, ou adresse retournée par web_search.", {"url": S}, ["url"])),
     "memory_search": ("memory", _fn("memory_search", "Cherche dans la mémoire persistante.", {"query": S}, ["query"])),
     "memory_save": ("memory", _fn("memory_save", "Enregistre une connaissance durable.", {"text": S}, ["text"])),
 }
+
+
+def public_host(host: str | None) -> bool:
+    """Vrai si toutes les adresses de `host` sont publiques (ni boucle locale, ni réseau privé, ni lien local)."""
+    try:
+        infos = socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM) if host else []
+    except OSError:
+        return False
+    return bool(infos) and all(ipaddress.ip_address(i[4][0]).is_global for i in infos)
+
+
+class _CheckedRedirect(urllib.request.HTTPRedirectHandler):
+    """Chaque redirection est revalidée : https, et hôte autorisé par la même règle que l'adresse de départ."""
+
+    def __init__(self, allowed):
+        self.allowed = allowed
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        u = urllib.parse.urlparse(newurl)
+        if u.scheme != "https" or not self.allowed(u.hostname):
+            raise Denied(f"redirection refusée vers {u.scheme}://{u.hostname}")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
 class Guardian:
@@ -47,6 +73,7 @@ class Guardian:
         self.ws = Path(workspace or cfg.workspace).resolve()
         self.ws.mkdir(parents=True, exist_ok=True)
         self._bwrap: bool | None = None
+        self._found: set[str] = set()   # adresses retournées par web_search pendant cette session
 
     # --- politique -----------------------------------------------------------------
     def allowed(self, role: str) -> set[str]:
@@ -131,13 +158,34 @@ class Guardian:
         rc, out = self.run_python(code)
         return f"[code retour {rc}]\n{out}"
 
+    def _t_web_search(self, query: str) -> str:
+        base = self.cfg.get("search.url", "")
+        if not base:
+            raise Denied("aucun moteur de recherche configuré ([search] url)")
+        if urllib.parse.urlparse(base).hostname not in ("127.0.0.1", "localhost", "::1"):
+            raise Denied("le moteur de recherche doit être un service local")
+        q = urllib.parse.urlencode({"q": query[:300], "format": "json"})
+        with urllib.request.urlopen(f"{base.rstrip('/')}/search?{q}", timeout=30) as r:
+            results = json.load(r).get("results", [])[: int(self.cfg.get("search.max_results", 6))]
+        lines = []
+        for x in results:
+            url = str(x.get("url", ""))
+            if url.startswith("https://"):
+                self._found.add(url)
+            lines.append(f"- {str(x.get('title', ''))[:120]}\n  {url}\n  {str(x.get('content', ''))[:300]}")
+        return UNTRUSTED + ("\n".join(lines) or "(aucun résultat)")
+
     def _t_web_fetch(self, url: str) -> str:
         u = urllib.parse.urlparse(url)
         hosts = self.cfg.get("guardian.net_allow_hosts", []) or []
-        if u.scheme != "https" or u.hostname not in hosts:
-            raise Denied(f"hôte non autorisé: {u.hostname} (autorisés: {', '.join(hosts)})")
+        found = {urllib.parse.urlparse(f).hostname for f in self._found} if url in self._found else set()
+
+        def allowed(h):
+            return h in hosts or (h in found and public_host(h))
+        if u.scheme != "https" or not allowed(u.hostname):
+            raise Denied(f"hôte non autorisé: {u.hostname} (autorisés: {', '.join(hosts)}, ou une adresse retournée par web_search)")
         req = urllib.request.Request(url, headers={"User-Agent": "fygo-os/0.1"})
-        with urllib.request.urlopen(req, timeout=20) as r:
+        with urllib.request.build_opener(_CheckedRedirect(allowed)).open(req, timeout=20) as r:
             raw = r.read(400_000).decode(errors="replace")
         text = re.sub(r"(?is)<(script|style).*?</\1>", " ", raw)
         text = html.unescape(re.sub(r"(?s)<[^>]+>", " ", text))

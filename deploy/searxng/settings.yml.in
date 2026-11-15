@@ -1,0 +1,18 @@
+# Réglages SearXNG pour FYGO OS (service local, non modifié, AGPL-3.0 — voir docs/LICENSES.md).
+# Gabarit : scripts/searxng.sh y injecte une clé aléatoire et écrit var/searxng/settings.yml.
+use_default_settings: true
+general:
+  instance_name: "fygo-search"
+  enable_metrics: false
+server:
+  secret_key: "@SECRET@"
+  limiter: false          # service joignable uniquement depuis 127.0.0.1
+  public_instance: false
+  image_proxy: false
+search:
+  safe_search: 0
+  autocomplete: ""
+  formats: [html, json]   # json : nécessaire à l'outil web_search
+outgoing:
+  request_timeout: 6.0
+  max_request_timeout: 12.0

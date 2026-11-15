@@ -5,8 +5,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p ~/.config/systemd/user
-cp deploy/fygo-llm.service deploy/fygo-ui.service ~/.config/systemd/user/
+cp deploy/fygo-llm.service deploy/fygo-ui.service deploy/fygo-search.service ~/.config/systemd/user/
 systemctl --user daemon-reload
-systemctl --user enable --now fygo-llm.service fygo-ui.service
-systemctl --user --no-pager status fygo-llm.service fygo-ui.service | head -20
-echo "Désinstallation : systemctl --user disable --now fygo-llm fygo-ui && rm ~/.config/systemd/user/fygo-{llm,ui}.service"
+systemctl --user enable --now fygo-llm.service fygo-ui.service fygo-search.service
+systemctl --user --no-pager status fygo-llm.service fygo-ui.service fygo-search.service | head -30
+echo "Désinstallation : systemctl --user disable --now fygo-llm fygo-ui fygo-search && rm ~/.config/systemd/user/fygo-{llm,ui,search}.service"

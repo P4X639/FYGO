@@ -1,0 +1,12 @@
+[Unit]
+Description=FYGO OS — recherche web locale SearXNG (conteneur sans privilège, 127.0.0.1:8888)
+
+[Service]
+WorkingDirectory=%h/workspace/fygo-os
+ExecStart=%h/workspace/fygo-os/scripts/searxng.sh run
+ExecStop=%h/workspace/fygo-os/scripts/searxng.sh stop
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=default.target

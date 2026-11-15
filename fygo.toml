@@ -90,6 +90,10 @@ extra = { embeddings = "true", pooling = "last" }
 # Risques : read, write, exec, net, memory. Un outil n'est exécuté que si le rôle
 # possède le risque correspondant.
 
+[search]
+url = "http://127.0.0.1:8888"     # SearXNG local (scripts/searxng.sh start) ; vide = recherche désactivée
+max_results = 6
+
 [guardian]
 max_tool_calls_per_run = 24
 max_output_bytes = 20000

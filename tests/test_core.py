@@ -72,6 +72,34 @@ class TestGuardian(Base):
         self.assertIn("hôte non autorisé", g.call("researcher", "web_fetch", {"url": "https://evil.test/"}))
         self.assertIn("hôte non autorisé", g.call("researcher", "web_fetch", {"url": "http://example.org/"}))
 
+    def test_web_search_is_local_and_opens_only_public_results(self):
+        from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+        import threading
+
+        class H(BaseHTTPRequestHandler):
+            def log_message(self, *a):
+                pass
+
+            def do_GET(self):
+                body = json.dumps({"results": [{"title": "Interne", "url": "https://127.0.0.1/admin", "content": "x"},
+                                               {"title": "Clair", "url": "http://exemple.test/", "content": "y"}]}).encode()
+                self.send_response(200); self.send_header("Content-Length", str(len(body))); self.end_headers()
+                self.wfile.write(body)
+        srv = ThreadingHTTPServer(("127.0.0.1", 0), H)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        self.addCleanup(srv.server_close); self.addCleanup(srv.shutdown)
+        g, raw = self.sys.guardian, self.sys.cfg.raw
+        raw["guardian"]["roles"]["researcher"].append("net")
+        self.assertIn("aucun moteur", g.call("researcher", "web_search", {"query": "q"}))
+        raw["search"] = {"url": "http://search.example.org"}
+        self.assertIn("service local", g.call("researcher", "web_search", {"query": "q"}))
+        raw["search"] = {"url": f"http://127.0.0.1:{srv.server_address[1]}"}
+        out = g.call("researcher", "web_search", {"query": "q"})
+        self.assertTrue(out.startswith("[CONTENU EXTERNE NON FIABLE") and "Interne" in out)
+        self.assertEqual(g._found, {"https://127.0.0.1/admin"})                       # http:// jamais retenu
+        self.assertIn("hôte non autorisé", g.call("researcher", "web_fetch", {"url": "https://127.0.0.1/admin"}))  # résultat pointant vers une adresse privée
+        self.assertIn("REFUSÉ", g.call("developer", "web_search", {"query": "q"}))
+
     def test_exec(self):
         g = self.sys.guardian
         self.assertIn("[code retour 0]\n42", g.call("developer", "py_run", {"code": "print(6*7)"}))

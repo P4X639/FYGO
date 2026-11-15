@@ -49,6 +49,15 @@ def checks(s: System) -> list[tuple[str, bool | None, str]]:
         out.append(("podman rootless", None, "podman absent"))
     rc, txt = _run(["systemctl", "--user", "is-active", "fygo-llm.service"])
     out.append(("service fygo-llm", True if txt == "active" else None, txt.splitlines()[-1][:80] if txt else ""))
+    url = cfg.get("search.url", "")
+    if url:
+        import urllib.request
+        try:
+            with urllib.request.urlopen(url.rstrip("/") + "/healthz", timeout=5) as r:
+                up = r.status == 200
+        except OSError:
+            up = False
+        out.append(("recherche web locale (SearXNG)", True if up else None, url if up else f"{url} injoignable — scripts/searxng.sh start"))
     rc, txt = _run(["git", "remote"], )
     out.append(("aucun dépôt Git distant", rc == 0 and txt == "", txt or ""))
     return out
