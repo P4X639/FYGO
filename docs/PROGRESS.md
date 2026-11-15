@@ -28,3 +28,13 @@ initiale, quatre documents. Aucun code.
 - Build ROCm téléchargé ; bibliothèques ROCm absentes du système (D-005).
 - GPU confirmé par l'administrateur hors bac à sable ; toujours invisible depuis le bac à
   sable, donc aucune mesure Vulkan par l'agent.
+
+## Session 2, autonomie renforcée V1.1 — 2026-11-15
+- GPU Vulkan validé et mesuré ; ROCm mesuré par conteneur (non retenu) ; base CPU corrigée.
+- Services utilisateur installés ; `doctor` entièrement vert ; isolation bwrap et Podman validés.
+- Relecture indépendante sur preuves (défaut révélé par la mission n°2).
+- gpt-oss-120b ajouté (10/10 en agentique) ; Qwen3.8-27B mesuré puis écarté.
+- Suite agentique à tests cachés : première évaluation qui départage les modèles ; elle a
+  aussi révélé trois défauts du système (imports, développeur muet, appel d'outil mal formé).
+- Limite réelle identifiée : la RAM système, pas la VRAM ; plafond de trois modèles.
+- Passerelle compatible OpenAI devant le routeur. Version 0.3.0, 33 tests.

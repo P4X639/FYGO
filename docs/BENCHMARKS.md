@@ -41,6 +41,24 @@ Lecture :
 Décision qui en découle : Vulkan pour tous les modèles (plan dans
 `var/compute-plan.json`) ; ROCm reste disponible par conteneur pour re-mesurer plus tard.
 
+### Modèles supplémentaires (Vulkan, `fygo autotune`, service arrêté pendant la mesure)
+
+| Modèle | Génération (t/s) | Invite 512 | Invite 4 096 | VRAM au pic | Latence type |
+|---|---|---|---|---|---|
+| gpt-oss-120b MXFP4 (63,4 Go) | 54,5 | 1 120 | 1 088 | 59,6 Gio | 11,0 s |
+| Qwen3.8-27B UD-Q5_K_M (19,9 Go, dense) | 11,0 | 422 | 402 | 19,2 Gio | 46,4 s |
+
+Le modèle de 120 milliards de paramètres (MoE) génère cinq fois plus vite que le modèle
+dense de 27 milliards : sur cette machine, le nombre de paramètres **actifs** compte,
+pas la taille. Qwen3.8-27B a été retiré (ADR-020).
+
+### Mémoire système : la vraie limite
+
+Avec quatre modèles chargés : 81,9 Gio de VRAM utilisés, mais seulement 8,8 Gio de RAM
+système disponibles et 4 Gio de swap entamés. Processus llama-server en veille : 7,5,
+4,9 et 2,0 Gio de mémoire résidente. Avec deux modèles chargés : 15 Gio disponibles.
+D'où `models_max = 3` (ADR-019).
+
 ## 2. Qualité (suites locales, température 0, 4 096 jetons au plus)
 
 | Modèle | Contexte | `core` (14) | `hard` (19) | Débit en service |
@@ -55,6 +73,29 @@ boucle, épuise les 4 096 jetons et la réponse est vide. Ce n'est pas détermin
 (gpt-oss-20b : échec sur 2 passes CPU, réussite sur la passe GPU). **Ces suites ne
 départagent pas les modèles** ; l'écart d'un point est dans le bruit.
 
+### Suite agentique (`evals/agentic.json` : 10 tâches complètes, tests cachés, Vulkan)
+
+L'agent développeur travaille avec ses outils dans un espace de travail neuf ; un test
+qu'il ne voit pas juge le résultat. Corrigés prouvés par `evals/build_agentic.py --verify`.
+
+| Modèle | Passe 1 | Passe 2 (après ADR-023) | Durée d'une passe | Appels d'outils |
+|---|---|---|---|---|
+| gpt-oss-120b | **10/10** | — | 364 s | 63 |
+| qwen3.6-35b-a3b | 8/10 (a5, a9) | 9/10 (a9) | 380 s, 498 s | 41, 46 |
+| gpt-oss-20b | 8/10 (a5, a8) | 8/10 (a5, a7) | 227 s, 352 s | 47, 49 |
+| Qwen3.8-27B (retiré) | 8/10 (a5, a8) | — | 2 151 s | 44 |
+
+Lecture prudente : un seul passage par cellule ; gpt-oss-20b échoue sur des tâches
+différentes d'une passe à l'autre, donc ±1 tâche est du bruit. Ce qui ressort malgré
+cela : gpt-oss-120b est le seul sans échec ; a5 (cache LRU avec expiration) est la tâche
+la plus dure ; la relance du développeur muet a débloqué a5 pour Qwen3.6.
+Un tout premier passage (5/10 pour gpt-oss-20b) était faussé par le banc lui-même
+(`python -I` empêchait les imports locaux) : écarté, défaut corrigé (ADR-022).
+
+Nature des échecs restants : a5 chez gpt-oss-20b = appel d'outil mal formé, deux fois de
+suite (contenu avec triples guillemets) ; a9 chez Qwen3.6 = validation du mois oubliée ;
+a7 et a8 = erreurs de réalisation (nom de fonction traduit, clé nulle conservée).
+
 ## 3. Service et bout en bout (services systemd, Vulkan)
 
 - Les deux modèles de conversation et le modèle d'embedding chargés ensemble :
@@ -62,10 +103,12 @@ départagent pas les modèles** ; l'écart d'un point est dans le bruit.
 - Mission n°1 (CPU, un seul modèle) : réussie, relecture non indépendante.
 - Mission n°2 (GPU) : travail correct mais verdict `needs_review` — le relecteur
   indépendant ne voyait que le compte rendu. Défaut corrigé (preuves + accès en lecture).
+- Passerelle : `fygo-fast` et `fygo-auto` répondent via gpt-oss-20b (catégories
+  `reasoning` et `code` reconnues) ; requête sans clé refusée (401).
 - Mission n°3 (GPU, après correction) : réussie en 1 min 47 s, relue par Qwen3.6-35B
   (indépendant de l'auteur gpt-oss-20b), fichier vérifié par le relecteur lui-même.
 
 ## 4. Non mesuré
 
-Consommation électrique ; débit en requêtes parallèles ; modèles de plus de 22 Go ;
+Consommation électrique ; débit en requêtes parallèles ; répétitions de la suite agentique ;
 décodage spéculatif et variantes MTP ; temps de chargement à froid par backend.

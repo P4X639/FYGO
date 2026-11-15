@@ -5,7 +5,7 @@ modèles locaux d'après des mesures, fait travailler des agents spécialisés s
 permissions, capitalise en mémoire et n'accepte ses propres modifications qu'après mesure
 et accord humain. Projet confidentiel, strictement local.
 
-Version 0.2.0 — état détaillé dans [HANDOVER.md](HANDOVER.md).
+Version 0.3.0 — état détaillé dans [HANDOVER.md](HANDOVER.md).
 
 ## Démarrage
 
@@ -14,7 +14,7 @@ Prérequis : Python ≥ 3.11 (aucun paquet à installer), llama.cpp précompilé
 
 ```bash
 cd ~/workspace/fygo-os
-python3 -m unittest discover -s tests -t .      # 30 tests, sans modèle
+python3 -m unittest discover -s tests -t .      # 33 tests, sans modèle
 python3 -m fygo doctor                          # diagnostic de l'environnement
 python3 -m fygo status                          # état, modèles, points d'accès
 
@@ -29,6 +29,14 @@ python3 -m fygo ui                              # http://127.0.0.1:8090
 scripts/with-llm.sh python3 -m fygo ask "Bonjour"
 ```
 
+## Utiliser FYGO depuis un autre outil
+
+Tout client compatible OpenAI peut passer par le routeur :
+
+    URL de base : http://127.0.0.1:8090/v1      clé : contenu de var/llm-api-key
+    modèles     : fygo-auto (meilleure qualité mesurée) · fygo-fast (moindre coût à qualité proche)
+                  ou un nom du registre (gpt-oss-20b, qwen3.6-35b-a3b, gpt-oss-120b)
+
 ## Commandes
 
 | Commande | Rôle |
@@ -37,7 +45,7 @@ scripts/with-llm.sh python3 -m fygo ask "Bonjour"
 | `fygo serve-llm [--profile cpu\|gpu]` | llama-server en mode routeur (modèles à la demande) |
 | `fygo autotune [MODELE…]` | mesure CPU / Vulkan / ROCm par modèle et écrit le plan de calcul appliqué ensuite automatiquement |
 | `fygo bench MODELE [--ngl N]` | mesure llama-bench isolée, enregistrée en base |
-| `fygo eval MODELE [--suite core\|hard]` | évalue sur `evals/*.json`, alimente le routeur |
+| `fygo eval MODELE [--suite core\|hard\|agentic]` | évalue (questions ou tâches d'agent à tests cachés), alimente le routeur |
 | `fygo ask "…" [--prefer speed] [--check]` | question routée, validation croisée facultative |
 | `fygo mission "…"` | mission multi-agents (plan → étapes → revue → leçon) |
 | `fygo memory add\|search "…"` | mémoire persistante hybride |
@@ -45,7 +53,7 @@ scripts/with-llm.sh python3 -m fygo ask "Bonjour"
 | `fygo evolve propose\|measure\|promote\|rollback\|list` | expérimentation contrôlée |
 | `fygo report` | auto-diagnostic à partir du journal (échecs, refus, modèles non évalués) |
 | `fygo doctor` | vérifie moteur, modèles, GPU, isolation, Podman, services |
-| `fygo ui` | interface de supervision locale |
+| `fygo ui` | interface de supervision locale + passerelle OpenAI (`/v1/chat/completions`) |
 | `fygo backup` | sauvegarde de la base et de la configuration |
 
 (`fygo` = `python3 -m fygo`, depuis la racine du dépôt.)
@@ -54,22 +62,24 @@ scripts/with-llm.sh python3 -m fygo ask "Bonjour"
 
 | Capacité | Statut | Preuve |
 |---|---|---|
-| Inférence locale CPU (llama-server routeur, 2 modèles + embeddings) | opérationnel | mesuré, docs/BENCHMARKS.md |
+| Inférence GPU Vulkan en service (routeur, 3 modèles + embeddings) | opérationnel | mesuré, docs/BENCHMARKS.md |
+| Sélection automatique CPU / Vulkan par modèle (`autotune`, profil `auto`) | opérationnel | exécution réelle, 4 modèles |
+| ROCm | mesuré par conteneur, non retenu (pas de gain) | BENCHMARKS.md, ADR-014 |
 | Routage par mesures, escalade, validation croisée | opérationnel | tests + exécution réelle |
-| Agents avec outils, missions multi-agents | opérationnel (1 mission réelle réussie) | mission n°1 |
+| Agents avec outils, missions multi-agents, relecture indépendante sur preuves | opérationnel | missions n°1 et n°3 |
+| Isolation du code des agents (bwrap, sans réseau) | opérationnel | exécution réelle |
 | Mémoire persistante hybride FTS5 + vecteurs | opérationnel | tests + exécution réelle |
 | Guardian : permissions, confinement, audit | opérationnel | tests |
-| Exécution isolée du code des agents (bwrap) | **non testé** hors bac à sable | voir SECURITY |
-| Evolution : propose / mesure / promotion sur accord humain / retour arrière | opérationnel | tests + expérience `discovery-score` |
-| Interface de supervision | opérationnel (API vérifiée ; rendu navigateur non vérifié) | test + curl |
+| Évaluation : suites `core`, `hard`, `agentic` (tests cachés) | opérationnel ; agentique encore petite | BENCHMARKS.md |
+| Evolution : propose / mesure / promotion sur accord humain / retour arrière | opérationnel jusqu'à la mesure ; promotion réelle jamais faite | tests + expérience `discovery-score` |
+| Services systemd utilisateur | opérationnel ; relance au redémarrage non vérifiée | `fygo doctor` |
+| Interface de supervision | API opérationnelle ; rendu navigateur non vérifié | curl |
+| Passerelle compatible OpenAI (`fygo-auto`, `fygo-fast`) | opérationnel hors diffusion progressive | exécution réelle |
+| Auto-diagnostic (`report`), diagnostic d'environnement (`doctor`) | opérationnel | exécution réelle |
 | Sauvegarde et restauration | opérationnel (restauration répétée une fois) | docs/ROLLBACK.md |
+| Podman rootless | validé (conteneurs sans réseau) ; aucun composant FYGO n'en dépend encore | exécution réelle |
 | Veille open source | expérimental (classement heuristique grossier) | 2 requêtes réelles |
-| Sélection automatique des ressources (`autotune` → plan → serveur et routeur) | opérationnel sur CPU ; branche GPU **non exécutée** | tests + exécution réelle CPU |
-| Inférence GPU Vulkan | GPU validé par l'administrateur hors bac à sable ; **aucune mesure FYGO encore** | docs/SYSTEM_CHANGES.md D-002 |
-| Inférence GPU ROCm | **inutilisable** : bibliothèques ROCm absentes | D-005 |
-| Services systemd utilisateur | préparé, **non testé** | deploy/ |
-| Conteneurs Podman | **non testé** (inutilisable depuis le bac à sable) | D-003 |
-| Modèles distants, cluster, RAG documentaire, navigation web | envisagé | docs/ROADMAP.md |
+| Recherche web (SearXNG), RAG documentaire, modèles distants, MCP, cluster | envisagé | docs/ROADMAP.md |
 
 ## Documentation
 

@@ -1,27 +1,30 @@
 # NEXT_STEPS — par ordre de priorité
 
-## Propriétaire (terminal normal, quelques minutes)
-1. `scripts/gpu-check.sh` — mesure CPU/Vulkan et écrit le plan de calcul (10 à 20 min).
-2. `scripts/install-services.sh` — services permanents ; ouvrir http://127.0.0.1:8090.
-3. Trancher l'expérience `discovery-score` (`fygo evolve promote discovery-score --approve`
-   ou la laisser).
-4. Vérifier hors bac à sable que l'exécution isolée fonctionne :
-   `python3 -c "from fygo.system import System; print(System().guardian.bwrap_ok())"` → `True` attendu.
+## Propriétaire
+1. Trancher l'expérience `discovery-score` (HANDOVER.md).
+2. Regarder l'interface dans un navigateur : http://127.0.0.1:8090.
+3. Facultatif : étudier une réservation de VRAM plus faible au BIOS (ADR-019).
 
 ## Prochain agent
-1. Lire `var/compute-plan.json` et la table `bench` après le passage de `gpu-check.sh` ;
-   reporter les mesures Vulkan dans BENCHMARKS.md ; vérifier que `fygo status` montre les
-   deux modèles disponibles et que la relecture des missions devient indépendante.
-   Première exécution réelle de la branche GPU : s'attendre à des défauts à corriger.
-2. Durcir encore l'évaluation (ROADMAP jalon 2) : 18/19 pour les deux modèles ne les
-   départage pas. Viser des tâches d'agent complètes et du contexte long. C'est le
-   verrou : routage et Evolution ne valent que ce que vaut la mesure.
-3. Borner le raisonnement (`--reasoning-budget` de llama-server) et mesurer l'effet sur
-   les réponses vides et sur le score.
-4. ROCm : seulement si Vulkan déçoit (D-005).
-5. Valider Podman hors bac à sable, puis SearXNG en conteneur pour la recherche web.
-6. Ajouter l'authentification de l'interface si la machine devient partagée.
+1. **Fiabiliser la mesure agentique** : répéter chaque modèle trois fois, passer à 30 tâches
+   ou plus (ajouter dans `evals/build_agentic.py`, toujours avec solution de référence),
+   séparer un jeu de réglage et un jeu de contrôle. Tant que ±1 tâche est du bruit, ni le
+   routage fin ni Evolution ne peuvent s'appuyer dessus.
+2. **Brancher Evolution sur cette métrique** : permettre à un clone d'expérience
+   d'utiliser le service et la clé du dépôt principal (aujourd'hui son `var/` est vide),
+   puis rejouer ADR-023 comme expérience mesurée avant/après.
+3. **Appels d'outils mal formés de gpt-oss-20b** : essayer un outil d'écriture par blocs
+   ou un encodage du contenu ; mesurer sur a5.
+4. **Borner le raisonnement** (`--reasoning-budget`) et mesurer l'effet sur les réponses
+   vides, le score et la durée.
+5. **Recherche web** : SearXNG en conteneur Podman rootless, outil `web_search` pour le
+   rôle chercheur (Podman est validé ; licence AGPL : service séparé non modifié).
+6. **Interopérabilité** : serveur MCP exposant mémoire et missions ; diffusion
+   progressive réelle dans la passerelle.
+7. Vérifier le lancement automatique des services après un redémarrage de la machine.
+8. Pistes de débit non explorées : variantes MTP, décodage spéculatif (`eagle3-*`),
+   requêtes parallèles (`--parallel`), Qwen3.6-35B en Q6 ou Q8 (la VRAM le permet).
 
 ## Questions ouvertes pour le propriétaire
-- L'agent doit-il pouvoir utiliser le GPU depuis Claude Code (D-002) ?
 - Des points d'accès distants (modèles payants) sont-ils souhaités ? Aucun n'est configuré.
+- L'image communautaire ROCm (6 Go, licence non indiquée) peut-elle rester, ou faut-il la supprimer ?

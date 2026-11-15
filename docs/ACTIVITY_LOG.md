@@ -36,3 +36,12 @@ Marques : [T] testé en réel · [S] simulé (tests unitaires seulement) · [E] 
 - 19:15 [T] ROCm 10.0 par conteneur (image communautaire, sans réseau, modèles en lecture
   seule) : fonctionne ; mesuré ; pas de gain sur Vulkan.
 - 19:25 Téléchargement de gpt-oss-120b et Qwen3.8-27B lancé.
+- 19:40 [T] Suite agentique, premier passage : 5 échecs dus au banc (`python -I`) → corrigé, relancé.
+- 19:45 [S] Passerelle compatible OpenAI écrite et testée unitairement.
+- 19:50 Interruption (quota) ; état consigné dans HANDOVER.md ; la tâche de fond a continué.
+- reprise [T] `autotune` sur 4 modèles ; suite agentique sur 4 modèles (10/10 pour gpt-oss-120b).
+- reprise [T] Constat mémoire : RAM système saturée à 4 modèles, swap entamé → plafond de 3.
+- reprise Qwen3.8-27B supprimé (11 t/s, pas meilleur). Boucle d'agent durcie (ADR-023).
+- reprise [T] Services redémarrés ; passerelle exercée en réel (routage, refus sans clé) ;
+  seconde passe agentique (Qwen3.6 : 8 → 9 sur 10).
+- reprise Documentation de reprise réécrite ; version 0.3.0.

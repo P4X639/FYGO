@@ -18,3 +18,12 @@ Première version fonctionnelle.
 - Suite d'évaluation `hard` ; réponse brute conservée pour les tâches échouées.
 - Détection et second essai des réponses vides par raisonnement tronqué.
 - Mesure des pics de mémoire résidente et de VRAM pendant les benchmarks.
+
+## 0.3.0 — 2026-11-15
+- GPU Vulkan en service ; base CPU mesurée avec `-dev none` ; mémoire GPU incluant le GTT.
+- Suite d'évaluation agentique à tests cachés ; catégorie `agent` pour router le développeur.
+- Relecteur sur preuves, avec accès en lecture à l'espace de travail.
+- Passerelle compatible OpenAI (`fygo-auto`, `fygo-fast`) sur le port de l'interface.
+- Boucle d'agent : relance du développeur muet, second tirage sur appel d'outil mal formé.
+- Exécution du code des agents avec imports locaux (`-E -s`).
+- `models_max = 3` et marge de VRAM ; gpt-oss-120b ajouté au registre.
