@@ -129,3 +129,49 @@ module qu'il venait d'écrire. L'isolation repose sur bwrap, pas sur cette optio
 Observés sur la suite agentique : (1) le développeur répond en texte sans rien écrire →
 une relance explicite ; (2) le modèle émet un appel d'outil mal formé que le serveur
 rejette (HTTP 500) → un second tirage à température 0,7.
+
+**ADR-024 — Suite agentique à 23 tâches, deux jeux, score = taux de réussite sur tous les essais.**
+Dix tâches en un passage ne départageaient rien (±1 tâche = bruit). La suite passe à 23
+tâches : `reglage` (a1–a10, celles qui ont servi à durcir la boucle d'agent) et
+`controle` (b1–b14 sauf b4, jamais utilisées pour régler quoi que ce soit). `--repeat N`
+rejoue chaque tâche ; une passe restreinte (`--split`, `--only`) n'est jamais enregistrée
+comme score. Toute modification de la boucle d'agent se juge sur `controle`.
+
+**ADR-025 — Missions : routage par difficulté et une reprise par le modèle le plus fort.**
+Le planificateur étiquette chaque étape (`simple` / `complexe`) : simple → modèle le moins
+coûteux à qualité proche ; sinon le mieux noté. Si le relecteur rend KO, le modèle le
+mieux noté en `agent` reprend le travail avec la critique, puis nouvelle relecture
+(`missions.max_repairs`, 1 par défaut). Une seule reprise : au-delà, la décision revient
+au propriétaire (`needs_review`).
+
+**ADR-026 — Serveur MCP en stdio, sans dépendance.**
+`python3 -m fygo mcp` : JSON-RPC sur stdin/stdout, aucun port ouvert, sept outils (état,
+mémoire, question routée, missions, diagnostic). Le SDK MCP officiel n'est pas utilisé :
+le protocole utile tient en 130 lignes et le noyau reste sans dépendance.
+
+**ADR-027 — Recherche web par SearXNG local, service séparé.**
+SearXNG (AGPL-3.0) tourne non modifié dans un conteneur Podman sans privilège, lié à
+127.0.0.1:8888 (service `fygo-search`). FYGO OS ne lui parle qu'en HTTP : aucun code AGPL
+dans `fygo/`. L'outil `web_search` (risque `net`, chercheur seulement) refuse tout moteur
+non local. `web_fetch` accepte désormais, en plus de la liste d'hôtes, une adresse
+retournée par `web_search` pendant la session, à condition qu'elle soit en https et que
+l'hôte ne résolve que vers des adresses publiques ; chaque redirection est revalidée.
+Conséquence assumée : les requêtes des agents partent vers des moteurs publics (voir SECURITY.md).
+
+**ADR-028 — Un seul emplacement d'inférence par modèle (`parallel = 1`).**
+Mesuré : avec les 4 emplacements par défaut, le contexte est partagé (KV unifié) et les
+caches des conversations précédentes le saturent → « Context size has been exceeded »
+sur des requêtes légitimes (4 occurrences avant détection, dont une mission du
+propriétaire). Un emplacement garantit tout le contexte à chaque requête ; les requêtes
+simultanées attendent leur tour. À revoir si un usage multi-utilisateur apparaît.
+
+**ADR-029 — Garde-fous de contexte dans la boucle d'agent.**
+Mission n°4 : un agent a lu un CSV entier (≈ 13 900 jetons) dans un contexte de 16 384.
+Trois mesures : `fs_read` rend 8 000 caractères par appel (`offset` pour la suite) ; avant
+chaque appel, les plus anciennes sorties d'outils sont remplacées par un rappel d'une
+ligne au-delà de 55 % du contexte ; sur dépassement signalé par le serveur, compaction
+forte et un second essai. Le contexte de gpt-oss-20b passe à 32 768.
+
+**ADR-030 — Un espace de travail par mission.**
+`var/workspace/mission-<id>` : les agents ne voient plus les fichiers des missions
+précédentes (la mission n°4 commençait par lire des restes sans rapport).

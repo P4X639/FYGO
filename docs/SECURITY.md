@@ -57,6 +57,26 @@ Image `kyuz0/amd-strix-halo-toolboxes:rocm-10.0` : non auditée. Exécutée sans
 avec les seuls périphériques GPU, les modèles en lecture seule, profil seccomp par
 défaut conservé, identité non privilégiée. Elle n'a pas accès au dépôt du projet.
 
+SearXNG (image officielle du projet, AGPL-3.0) : non auditée. Conteneur sans privilège,
+port publié sur 127.0.0.1 seulement, réglages en lecture seule, mémoire et processus
+plafonnés, sans accès au dépôt ni aux modèles. Il a accès à Internet par nécessité.
+
+## Recherche web : ce qui sort de la machine
+
+Les requêtes de recherche des agents (rôle chercheur) sont envoyées par SearXNG à des
+moteurs publics : un objectif de mission confidentiel peut donc fuiter dans les mots
+cherchés. Pour une mission sensible, vider `[search] url` dans `fygo.toml` (la recherche
+est alors refusée) ou retirer `net` au chercheur. Les pages lues sont étiquetées
+« contenu externe non fiable » ; `web_fetch` n'ouvre que la liste d'hôtes ou une adresse
+rendue par la recherche, en https, vers des adresses publiques uniquement (pas de
+boucle locale ni de réseau privé, redirections comprises).
+
+## Serveur MCP
+
+`fygo mcp` ne s'ouvre que sur stdin/stdout du processus qui le lance. Il donne à ce
+client la mémoire (lecture et ajout) et le lancement de missions : ne le brancher que sur
+un client de confiance. Chaque appel est journalisé (événement `mcp`).
+
 ## Incidents
 
 Aucun incident de sécurité. Deux anomalies de fonctionnement sans conséquence :

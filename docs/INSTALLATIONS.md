@@ -59,5 +59,16 @@ Suppression : `podman rmi <image>`.
 |---|---|---|
 | `~/.config/systemd/user/fygo-llm.service` | llama-server routeur, profil `auto` (Vulkan d'après le plan) | 127.0.0.1:8080, clé d'API |
 | `~/.config/systemd/user/fygo-ui.service` | interface de supervision | 127.0.0.1:8090 |
+| `~/.config/systemd/user/fygo-search.service` | SearXNG en conteneur Podman sans privilège (`scripts/searxng.sh run`) | 127.0.0.1:8888 |
 
 Sources : `deploy/`. Installation : `scripts/install-services.sh`. Désinstallation : ROLLBACK.md.
+
+## Recherche web (2026-11-15)
+
+- Image `docker.io/searxng/searxng:latest` (identifiant `9eef1e913e4e`, 283 Mo, version
+  2026.11.15-2d500cb6b), stockage Podman de l'utilisateur. Suppression : `podman rmi docker.io/searxng/searxng`.
+- Réglages : gabarit `deploy/searxng/settings.yml.in` ; fichier réel avec clé aléatoire dans
+  `var/searxng/settings.yml` (non versionné), monté en lecture seule.
+- Conteneur : 1 Gio de mémoire au plus, 256 processus, `no-new-privileges`, `--pull never`.
+- Unité transitoire `fygo-night` / `fygo-eval` (systemd-run) : lancements ponctuels des
+  évaluations de nuit, sans fichier installé.

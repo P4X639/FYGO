@@ -6,11 +6,11 @@ garder l'image ROCm sans la redistribuer ; **ne pas toucher au BIOS** ; aucune d
 
 Ordre de travail (cocher au fur et à mesure ; l'état détaillé est dans ACTIVITY_LOG.md) :
 
-- [ ] 1. Suite agentique élargie (24 tâches, jeux réglage/contrôle, répétitions) ; passes de nuit.
-- [ ] 2. Missions : escalade vers gpt-oss-120b sur verdict KO ; routage par difficulté.
-- [ ] 3. Recherche web : SearXNG en conteneur rootless + outil `web_search`.
-- [ ] 4. Serveur MCP (stdio) : mémoire, missions, état, question routée.
-- [ ] 5. Interface : détail d'une mission, mesures, plan de calcul, constats.
+- [x] 1. Suite agentique élargie (23 tâches, jeux réglage/contrôle, répétitions) — passes de nuit en cours (unité `fygo-night`, résultats `var/eval-nuit-*.json`).
+- [x] 2. Missions : escalade vers gpt-oss-120b sur verdict KO ; routage par difficulté.
+- [x] 3. Recherche web : SearXNG en conteneur rootless + outil `web_search`.
+- [x] 4. Serveur MCP (stdio) : mémoire, missions, état, question routée.
+- [x] 5. Interface : détail d'une mission, mesures, plan de calcul, constats.
 - [ ] 6. Evolution : synchroniser une expérience avec main, métrique agentique utilisable
         depuis un clone ; remesurer `discovery-score` (sans promouvoir).
 - [ ] 7. Veille open source ciblée ; documentation, sauvegarde, commit à chaque étape.
