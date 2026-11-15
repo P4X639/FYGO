@@ -53,7 +53,7 @@ cycle Evolution jusqu'à la porte d'accord humain ; sauvegarde et restauration d
 
 Couvert par des tests unitaires seulement : promotion et retour arrière d'Evolution sur
 le vrai dépôt ; points d'accès distants ; téléchargement web par un agent chercheur ;
-diffusion SSE de la passerelle auprès d'un vrai client ; routage du développeur vers
+ routage du développeur vers
 gpt-oss-120b dans une mission complète (les missions réelles datent d'avant son ajout).
 
 Interface : page rendue par Firefox sans affichage et script rejoué sur les vraies

@@ -61,4 +61,6 @@ Légende : [T] testé en réel · [S] couvert par tests unitaires seulement.
 - 23:03 [T] Mission n°4 (lancée par le propriétaire à 22:49) en échec : dépassement de contexte après lecture d'un CSV entier. Corrigé (ADR-029, ADR-030) ; mission relancée à l'identique, puis évaluations de nuit, dans l'unité détachée `fygo-night`.
 - 23:06 [T] Evolution : `evolve sync` ; candidat périmé refusé ; `discovery-score` resynchronisée et remesurée « eligible » (40 tests contre 39). **Non promue** (accord du propriétaire requis).
 - 23:08 [T] Mission n°5 (relance de la n°4) en échec : écriture d'un long fichier coupée par la limite de 2 048 jetons. Cause réelle des « appels mal formés » (ADR-031). Corrigé ; passes d'évaluation annulées et relancées une troisième fois, car leurs résultats auraient été faussés.
-
+- 23:20 [T] Mission n°6 (même objectif, après correctifs) : réussie en 512 s, relue OK ; livrable rejoué à la main (k = 4, silhouette 0,50). Relecteur rendu indépendant de tous les modèles développeurs [S].
+- 23:35 [T] Passerelle : diffusion progressive réelle, vérifiée avec curl (98 fragments, modèle choisi par le routeur).
+- en cours : passes agentiques 23 tâches × 2 sur trois modèles (unité `fygo-night`).

@@ -117,6 +117,36 @@ def gateway_chat(system: System, body: dict) -> dict:
             "choices": [{"index": 0, "message": msg, "finish_reason": "tool_calls" if r["tool_calls"] else "stop"}]}
 
 
+def gateway_stream(system: System, body: dict):
+    """Diffusion progressive : le modèle est choisi par le routeur, puis le flux SSE du serveur
+    d'inférence est relayé tel quel (pas de second essai possible une fois le flux commencé)."""
+    from . import llm
+    name = body.get("model") or "fygo-auto"
+    messages, tools = body.get("messages") or [], body.get("tools")
+    category = classify(messages, tools)
+    if name in ALIASES:
+        m = system.brain.pick(category, ALIASES[name], "tools" if tools else "chat")
+    elif name in system.cfg.models():
+        m = system.cfg.models()[name]
+    else:
+        raise KeyError(name)
+    base, key = system.cfg.endpoint(m.endpoint)
+    payload = {k: v for k, v in body.items() if k in ("messages", "tools", "temperature", "max_tokens", "top_p", "stop", "tool_choice")}
+    t0 = time.time()
+    lines = llm.stream(base, {**payload, "model": m.name}, key=key)
+
+    def relay():
+        n = 0
+        try:
+            for line in lines:
+                n += line.startswith(b"data: {")
+                yield line
+        finally:
+            system.store.event("llm", {"model": m.name, "category": category, "seconds": round(time.time() - t0, 2), "tps": None,
+                                       "usage": {}, "tool_calls": 0, "truncated": False, "stream_chunks": n}, actor="gateway")
+    return m.name, relay()
+
+
 def make_server(system: System, host: str | None = None, port: int | None = None) -> ThreadingHTTPServer:
     host = host or system.cfg.get("ui.host", "127.0.0.1")
     port = system.cfg.get("ui.port", 8090) if port is None else port
@@ -176,6 +206,21 @@ def make_server(system: System, host: str | None = None, port: int | None = None
                     return self._send(401, {"error": "clé d'API requise"})
                 try:
                     body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
+                    if isinstance(body, dict) and body.get("stream"):
+                        model, chunks = gateway_stream(system, body)
+                        self.send_response(200)
+                        self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+                        self.send_header("Cache-Control", "no-cache")
+                        self.send_header("X-Fygo-Model", model)
+                        self.send_header("Connection", "close")     # HTTP/1.0 : la fin du flux est la fermeture
+                        self.end_headers()
+                        try:
+                            for chunk in chunks:
+                                self.wfile.write(chunk)
+                                self.wfile.flush()
+                        except (BrokenPipeError, ConnectionResetError):
+                            chunks.close()                          # client parti : on libère le serveur d'inférence
+                        return
                     out = gateway_chat(system, body)
                 except KeyError as e:
                     return self._send(404, {"error": f"modèle inconnu: {e}"})
@@ -183,18 +228,7 @@ def make_server(system: System, host: str | None = None, port: int | None = None
                     return self._send(502, {"error": str(e)})
                 except (ValueError, TypeError, AttributeError):
                     return self._send(400, {"error": "requête invalide"})
-                if not body.get("stream"):
-                    return self._send(200, out)
-                # diffusion simulée : la réponse complète est envoyée en un seul fragment SSE
-                c = out["choices"][0]
-                chunk = {**{k: out[k] for k in ("id", "created", "model")}, "object": "chat.completion.chunk",
-                         "choices": [{"index": 0, "delta": c["message"], "finish_reason": c["finish_reason"]}]}
-                data = f"data: {json.dumps(chunk, ensure_ascii=False)}\n\ndata: [DONE]\n\n".encode()
-                self.send_response(200)
-                self.send_header("Content-Type", "text/event-stream; charset=utf-8")
-                self.send_header("Content-Length", str(len(data)))
-                self.end_headers()
-                return self.wfile.write(data)
+                return self._send(200, out)
             if path != "/api/missions":
                 return self._send(404, {"error": "introuvable"})
             # les navigateurs n'envoient du JSON inter-origines qu'après pré-vérification CORS,

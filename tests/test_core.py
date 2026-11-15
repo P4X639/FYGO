@@ -468,8 +468,12 @@ class TestGateway(Base):
             self.assertEqual(d["model"], "small")                       # qualité proche, coût moindre
             d = json.loads(self.post(base, {"model": "small", "messages": [{"role": "user", "content": "Bonjour"}]}).read())
             self.assertEqual((d["model"], d["fygo"]["category"]), ("small", "reasoning"))
-            sse = self.post(base, {"model": "fygo-auto", "messages": msg, "stream": True}).read().decode()
-            self.assertTrue(sse.startswith("data: {") and sse.rstrip().endswith("data: [DONE]"))
+            resp = self.post(base, {"model": "fygo-fast", "messages": msg, "stream": True})
+            sse = resp.read().decode()
+            self.assertEqual(resp.headers["X-Fygo-Model"], "small")
+            parts = [json.loads(l[6:])["choices"][0]["delta"]["content"] for l in sse.splitlines() if l.startswith("data: {")]
+            self.assertEqual((len(parts), "".join(parts)), (2, "réponse de small"))    # flux relayé fragment par fragment
+            self.assertTrue(sse.rstrip().endswith("data: [DONE]"))
             for body, key, code in (({"model": "fygo-auto", "messages": msg}, "faux", 401), ({"model": "inconnu", "messages": msg}, "k3y", 404)):
                 with self.assertRaises(urllib.error.HTTPError) as cm:
                     self.post(base, body, key)

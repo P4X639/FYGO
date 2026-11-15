@@ -65,6 +65,26 @@ def chat(base_url: str, model: str, messages: list, *, tools: list | None = None
     }
 
 
+def stream(base_url: str, payload: dict, *, key: str | None = None, timeout: float = 900.0):
+    """Ouvre une réponse SSE (`stream: true`) et rend ses lignes brutes au fil de l'eau."""
+    req = urllib.request.Request(base_url.rstrip("/") + "/chat/completions",
+                                 data=json.dumps({**payload, "stream": True}).encode(), method="POST")
+    req.add_header("Content-Type", "application/json")
+    if key:
+        req.add_header("Authorization", f"Bearer {key}")
+    try:
+        r = urllib.request.urlopen(req, timeout=timeout)
+    except urllib.error.HTTPError as e:
+        raise LLMError(f"HTTP {e.code}: {e.read()[:500].decode(errors='replace')}") from e
+    except (urllib.error.URLError, TimeoutError, ConnectionError, OSError) as e:
+        raise LLMError(f"{type(e).__name__}: {e}") from e
+
+    def lines():
+        with r:
+            yield from r
+    return lines()
+
+
 def embed(base_url: str, model: str, texts: list[str], *, key: str | None = None, timeout: float = 120.0) -> list[list[float]]:
     data = _post(base_url.rstrip("/") + "/embeddings", {"model": model, "input": texts}, key, timeout)
     return [d["embedding"] for d in sorted(data["data"], key=lambda d: d.get("index", 0))]

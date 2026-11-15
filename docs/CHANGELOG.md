@@ -35,6 +35,7 @@ Première version fonctionnelle.
 - Recherche web : SearXNG local (service `fygo-search`), outil `web_search`, lecture des
   résultats sous contrôle (https, adresses publiques, redirections revalidées).
 - Serveur MCP stdio (`fygo mcp`).
+- Passerelle : diffusion progressive réelle (relais du flux SSE du serveur d'inférence).
 - Interface : détail chronologique d'une mission, plan de calcul, constats, évaluations.
 - Evolution : `sync`, refus d'un candidat périmé, métrique agentique depuis un clone.
 - Corrections de fond : un seul emplacement d'inférence par modèle (contexte partagé qui

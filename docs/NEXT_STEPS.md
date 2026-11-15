@@ -17,7 +17,7 @@
    (corrigé après la mission n°6, couvert par les tests seulement).
 4. **Chercheur outillé** : mission réelle utilisant `web_search` puis `web_fetch` ;
    remplacer le nettoyage HTML par expressions régulières par une extraction plus propre.
-5. **Passerelle** : diffusion progressive réelle (SSE) ; aujourd'hui un seul fragment.
+5. **Passerelle** : la diffusion progressive est réelle (relais SSE) mais sans second essai ni comptage des jetons ; à compléter si un client en a besoin.
 6. **MCP** : brancher un vrai client (Claude Code) et consigner le résultat ; envisager
    un transport HTTP local si plusieurs clients.
 7. Vérifier le lancement automatique des trois services après un redémarrage de la machine.
