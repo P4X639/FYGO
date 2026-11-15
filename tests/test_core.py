@@ -176,6 +176,26 @@ class TestAgents(Base):
         lessons = self.sys.memory.search("resultat.txt", kind="lesson")
         self.assertEqual(lessons[0]["meta"]["mission_id"], r["mission_id"])
 
+    def test_mission_repair_after_ko_uses_strongest_model(self):
+        base, state = self.script, {"reviews": 0}
+
+        def script(p):
+            if "relecteur" in p["messages"][0]["content"] and p["messages"][-1]["role"] == "tool":
+                state["reviews"] += 1
+                return {"content": "VERDICT: KO\ncontenu faux" if state["reviews"] == 1 else "VERDICT: OK\ncorrigé"}
+            if "planificateur" in p["messages"][0]["content"]:
+                return {"content": '[{"role": "developer", "task": "écrire resultat.txt", "difficulty": "simple"}]'}
+            return base(p)
+        self.fake.responder = script
+        self.sys.store.score_set("small", "agent", 0.65, 20, None, "t")   # proche du meilleur : éligible aux étapes simples
+        self.sys.store.score_set("big", "agent", 0.70, 20, None, "t")
+        r = self.sys.orchestrator.run("Produire resultat.txt")
+        self.assertEqual((r["status"], r["review"]["repairs"]), ("done", 1))
+        ev = list(reversed(self.sys.store.events(r["mission_id"])))
+        repair = [e for e in ev if e["kind"] == "repair"][0]["data"]
+        self.assertEqual((repair["previous"], repair["model"]), ("small", "big"))   # étape simple -> petit modèle ; reprise -> le plus fort
+        self.assertIn("contenu faux", [q for q in self.fake.requests if "messages" in q and "refusé le travail" in q["messages"][1]["content"]][0]["messages"][1]["content"])
+
     def test_tool_budget_stops_runaway_agent(self):
         self.fake.responder = lambda p: tool_call("fs_list", {}) if p.get("tools") else {"content": "stop"}
         r = Agent("developer", self.sys.brain, self.sys.guardian, self.sys.store).run("boucle")

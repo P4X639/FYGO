@@ -93,7 +93,9 @@ class Orchestrator:
 
     def plan(self, goal: str, recall: str, mid: int) -> list[dict]:
         prompt = (f"Objectif : {goal}\n\nRéponds uniquement par un tableau JSON de 1 à 5 étapes, chacune "
-                  '{"role": "researcher"|"developer", "task": "..."}. Une seule étape si l\'objectif est simple.')
+                  '{"role": "researcher"|"developer", "task": "...", "difficulty": "simple"|"complexe"}. '
+                  "« simple » = tâche courte et sans piège ; « complexe » = plusieurs fichiers, algorithme délicat ou "
+                  "exigences nombreuses. Une seule étape si l\'objectif est simple.")
         r = self.agent("planner").run(prompt, context=recall, mission_id=mid)
         steps = extract_json(r["content"])
         if isinstance(steps, dict):
@@ -128,13 +130,35 @@ class Orchestrator:
             self.store.event("plan", {"steps": steps}, mid, "planner")
             notes, last_model = [], None
             for i, s in enumerate(steps, 1):
-                r = self.agent(s["role"]).run(s["task"], context="\n\n".join(notes)[-6000:], mission_id=mid)
+                agent = self.agent(s["role"])
+                # routage par difficulté : étape simple -> modèle le moins coûteux à qualité proche
+                prefer = "speed" if s.get("difficulty") == "simple" else "quality"
+                tools = bool(self.guardian.tools_for(s["role"]))
+                chosen = self.brain.pick(agent.category, prefer, "tools" if tools else "chat").name
+                r = agent.run(s["task"], context="\n\n".join(notes)[-6000:], mission_id=mid, model=chosen)
                 last_model = r["model"]
                 notes.append(f"Étape {i} ({s['role']}) : {s['task']}\nRésultat : {r['content']}")
                 self.store.event("step", {"n": i, **s, "result": r["content"][:2000]}, mid, s["role"])
             result = notes[-1].split("Résultat : ", 1)[-1] if notes else ""
             review = self.review(goal, "\n\n".join(notes)[-6000:], last_model, mid)
             self.store.event("review", review, mid, "reviewer")
+            for attempt in range(int(self.brain.cfg.get("missions.max_repairs", 1))):
+                if review["ok"]:
+                    break
+                # escalade : le modèle le mieux noté en travail d'agent reprend avec la critique du relecteur
+                strong = self.brain.pick("agent", "quality", "tools").name
+                self.store.event("repair", {"attempt": attempt + 1, "model": strong, "previous": last_model}, mid)
+                r = self.agent("developer").run(
+                    f"Objectif de la mission :\n{goal}\n\nUn relecteur a refusé le travail précédent :\n"
+                    f"{review['text'][:1500]}\n\nInspecte l'espace de travail, corrige ce qui est reproché, "
+                    "vérifie en exécutant, puis résume ce que tu as changé.",
+                    context="\n\n".join(notes)[-6000:], mission_id=mid, model=strong)
+                last_model = r["model"]
+                notes.append(f"Reprise {attempt + 1} (developer, {strong}) après refus du relecteur\nRésultat : {r['content']}")
+                review = self.review(goal, "\n\n".join(notes)[-6000:], last_model, mid)
+                review["repairs"] = attempt + 1
+                self.store.event("review", review, mid, "reviewer")
+            result = notes[-1].split("Résultat : ", 1)[-1] if notes else ""
             status = "done" if review["ok"] else "needs_review"
             self.memory.add("lesson", f"Mission « {goal} » — statut {status}. Plan : "
                             + "; ".join(s["task"] for s in steps) + f". Verdict : {review['text'][:400]}",
