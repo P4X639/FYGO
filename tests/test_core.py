@@ -245,6 +245,25 @@ class TestAgents(Base):
         self.assertTrue(r[4]["result"]["isError"])
         self.assertEqual((r[5]["error"]["code"], r[6]["error"]["code"], r[7]["error"]["code"]), (-32602, -32601, -32700))
 
+    def test_context_is_compacted_before_and_after_overflow(self):
+        from fygo.agents import compact
+        msgs = [{"role": "user", "content": "x"}] + [{"role": "tool", "content": "d" * 3000} for _ in range(4)]
+        self.assertEqual(compact(msgs, 1500), 2)                       # les deux plus anciennes sorties partent, les deux dernières restent
+        self.assertEqual([len(m["content"]) > 200 for m in msgs[1:]], [False, False, True, True])
+        g = self.sys.guardian
+        (g.ws / "gros.txt").write_text("a" * 20000)
+        self.sys.cfg.raw["guardian"]["max_output_bytes"] = 20000
+        out = g.call("developer", "fs_read", {"path": "gros.txt"})
+        self.assertIn("offset=8000", out)
+        self.assertEqual(g.call("developer", "fs_read", {"path": "gros.txt", "offset": 16000}).count("a"), 4000)
+
+    def test_each_mission_gets_its_own_workspace(self):
+        (self.sys.guardian.ws / "reste.txt").write_text("ancienne mission")
+        r = self.sys.orchestrator.run("Produire resultat.txt")
+        ws = Path(r["workspace"])
+        self.assertEqual(sorted(f.name for f in ws.iterdir()), ["resultat.txt"])
+        self.assertEqual(ws.name, f"mission-{r['mission_id']}")
+
     def test_tool_budget_stops_runaway_agent(self):
         self.fake.responder = lambda p: tool_call("fs_list", {}) if p.get("tools") else {"content": "stop"}
         r = Agent("developer", self.sys.brain, self.sys.guardian, self.sys.store).run("boucle")

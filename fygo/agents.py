@@ -43,6 +43,25 @@ def extract_json(text: str):
     return None
 
 
+def _size(messages: list) -> int:
+    """Estimation prudente du nombre de jetons d'une conversation (≈ 3 caractères par jeton)."""
+    return sum(len(str(m.get("content") or "")) + len(json.dumps(m.get("tool_calls") or "")) for m in messages) // 3
+
+
+def compact(messages: list, budget: int, keep: int = 2) -> int:
+    """Remplace les plus anciennes sorties d'outils par un rappel d'une ligne jusqu'à tenir dans `budget` jetons.
+    Les `keep` dernières sorties sont conservées. Retourne le nombre de sorties retirées."""
+    tools = [m for m in messages if m.get("role") == "tool"]
+    removed = 0
+    for m in tools[:-keep] if keep else tools:
+        if _size(messages) <= budget:
+            break
+        if len(m["content"]) > 200:
+            m["content"] = f"[sortie retirée pour tenir dans le contexte ({len(m['content'])} caractères) : relance l'outil si nécessaire]"
+            removed += 1
+    return removed
+
+
 class Agent:
     def __init__(self, role: str, brain: Brain, guardian: Guardian, store: Store):
         if role not in ROLES:
@@ -58,9 +77,19 @@ class Agent:
                     {"role": "user", "content": (f"Contexte :\n{context}\n\n" if context else "") + f"Tâche :\n{task}"}]
         calls, nudged = 0, False
         acts = self.role == "developer" and bool(tools)
+        model = model or self.brain.pick(self.category, "quality", "tools" if tools else "chat").name
+        ctx = self.guardian.cfg.models()[model].ctx or 8192
         while True:
-            r = self.brain.chat(self.category, messages, tools=tools if (tools and calls < budget) else None,
-                                model=model, mission_id=mission_id, actor=self.role)
+            # observé (mission n°4) : une grosse lecture de fichier suivie d'un autre appel dépasse le contexte du modèle
+            compact(messages, int(ctx * 0.55))
+            kw = dict(tools=tools if (tools and calls < budget) else None, model=model, mission_id=mission_id, actor=self.role)
+            try:
+                r = self.brain.chat(self.category, messages, **kw)
+            except LLMError as e:
+                if "Context size" not in str(e) or not compact(messages, int(ctx * 0.25), keep=0):
+                    raise
+                self.store.event("context_compacted", {"model": model, "tokens_after": _size(messages)}, mission_id, self.role)
+                r = self.brain.chat(self.category, messages, **kw)
             if not r["tool_calls"] and acts and calls == 0 and not nudged:
                 # observé : le modèle décrit le travail (ou colle le code) sans rien écrire dans l'espace de travail
                 nudged = True
@@ -94,6 +123,9 @@ class Orchestrator:
     def plan(self, goal: str, recall: str, mid: int) -> list[dict]:
         prompt = (f"Objectif : {goal}\n\nRéponds uniquement par un tableau JSON de 1 à 5 étapes, chacune "
                   '{"role": "researcher"|"developer", "task": "...", "difficulty": "simple"|"complexe"}. '
+                  "researcher : lit les fichiers et cherche sur le Web ; il ne peut NI écrire de fichier NI exécuter de code. "
+                  "developer : écrit des fichiers et exécute du Python (bibliothèque standard seulement, sans réseau) ; "
+                  "tout ce qui crée un fichier, génère des données ou lance un programme lui revient, rapport final compris. "
                   "« simple » = tâche courte et sans piège ; « complexe » = plusieurs fichiers, algorithme délicat ou "
                   "exigences nombreuses. Une seule étape si l\'objectif est simple.")
         r = self.agent("planner").run(prompt, context=recall, mission_id=mid)
@@ -122,7 +154,13 @@ class Orchestrator:
 
     def run(self, goal: str) -> dict:
         mid = self.store.mission_create(goal)
-        self.store.event("mission_start", {"goal": goal}, mid)
+        # un espace de travail neuf par mission : pas de restes d'une mission précédente sous les yeux des agents
+        ws = self.guardian.cfg.workspace / f"mission-{mid}"
+        own = Orchestrator(self.brain, Guardian(self.guardian.cfg, self.store, self.memory, workspace=ws), self.memory, self.store)
+        return own._run(goal, mid, ws)
+
+    def _run(self, goal: str, mid: int, ws) -> dict:
+        self.store.event("mission_start", {"goal": goal, "workspace": str(ws)}, mid)
         try:
             hits = self.memory.search(goal, k=4)
             recall = "\n".join(f"- {h['text'][:500]}" for h in hits)
@@ -167,4 +205,4 @@ class Orchestrator:
             status, result, review = "failed", f"échec modèle: {e}", None
         self.store.mission_finish(mid, status, result)
         self.store.event("mission_end", {"status": status}, mid)
-        return {"mission_id": mid, "status": status, "result": result, "review": review}
+        return {"mission_id": mid, "status": status, "result": result, "review": review, "workspace": str(ws)}

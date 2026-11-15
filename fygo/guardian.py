@@ -35,7 +35,8 @@ def _fn(name: str, desc: str, props: dict, required: list) -> dict:
 S = {"type": "string"}
 TOOLS = {  # nom -> (risque, schéma)
     "fs_list": ("read", _fn("fs_list", "Liste un dossier de l'espace de travail.", {"path": S}, [])),
-    "fs_read": ("read", _fn("fs_read", "Lit un fichier texte de l'espace de travail.", {"path": S}, ["path"])),
+    "fs_read": ("read", _fn("fs_read", "Lit un fichier texte de l'espace de travail (8 000 caractères par appel ; `offset` pour lire la suite).",
+                            {"path": S, "offset": {"type": "integer"}}, ["path"])),
     "fs_write": ("write", _fn("fs_write", "Écrit un fichier texte dans l'espace de travail.", {"path": S, "content": S}, ["path", "content"])),
     "py_run": ("exec", _fn("py_run", "Exécute du code Python isolé (sans réseau) dans l'espace de travail et retourne sa sortie.", {"code": S}, ["code"])),
     "web_search": ("net", _fn("web_search", "Recherche sur le Web (métamoteur local). Retourne titres, adresses et extraits.", {"query": S}, ["query"])),
@@ -115,8 +116,13 @@ class Guardian:
         p = self._path(path)
         return "\n".join(sorted(f"{c.name}/" if c.is_dir() else c.name for c in p.iterdir())) or "(vide)"
 
-    def _t_fs_read(self, path: str) -> str:
-        return self._path(path).read_text(errors="replace")
+    def _t_fs_read(self, path: str, offset: int = 0) -> str:
+        text, offset, cap = self._path(path).read_text(errors="replace"), max(0, int(offset or 0)), 8000
+        part = text[offset:offset + cap]
+        if offset + cap < len(text):   # une lecture entière d'un gros fichier sature le contexte du modèle (mission n°4)
+            part += (f"\n[… tronqué : caractères {offset} à {offset + cap} sur {len(text)}. Suite : fs_read avec offset={offset + cap}. "
+                     "Pour un fichier de données, préfère un calcul avec py_run plutôt qu'une lecture intégrale.]")
+        return part
 
     def _t_fs_write(self, path: str, content: str) -> str:
         p = self._path(path)

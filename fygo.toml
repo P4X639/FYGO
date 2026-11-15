@@ -49,7 +49,7 @@ api_key_file = "var/llm-api-key"   # créé au premier lancement, jamais commit�
 [models."gpt-oss-20b"]
 endpoint = "local"
 file = "gpt-oss-20b-MXFP4.gguf"
-ctx = 16384
+ctx = 32768
 capabilities = ["chat", "tools"]
 prior = 0.55
 cost = 1.0
