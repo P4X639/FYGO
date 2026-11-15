@@ -47,6 +47,11 @@ def write_preset(cfg: Config, profile: str | None = None) -> Path:
         lines.append(f"[{name}]")
         lines.append(f"model = {cfg.path('models', '~/models') / m.file}")
         lines.append(f"ctx-size = {m.ctx}")
+        if "embeddings" not in m.extra:
+            # mesuré : avec plusieurs emplacements, le contexte (KV unifié) est partagé et les caches des
+            # conversations précédentes le saturent (« Context size has been exceeded ») ; un seul
+            # emplacement garantit tout le contexte à chaque requête, les autres attendent leur tour
+            lines.append(f"parallel = {int(cfg.get('llm_server.parallel', 1))}")
         tuned = {"n-gpu-layers": plan[name]["ngl"], "threads": plan[name]["threads"]} if name in plan else {}
         if tuned.get("n-gpu-layers") == 0 or (not tuned and prof.get("n-gpu-layers") == 0):
             tuned["device"] = "none"  # CPU pur, y compris dans un serveur compilé pour le GPU

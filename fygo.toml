@@ -19,6 +19,7 @@ profile = "auto"                  # "auto" : suit var/compute-plan.json (fygo au
 models_max = 3                    # mesuré : chaque modèle chargé coûte 2 à 8 Gio de RAM système (30 Gio au total), même en veille
 memory_margin_mib = 16384         # VRAM à garder libre ; au-delà, le modèle le moins récemment utilisé est déchargé
 sleep_idle_seconds = 900
+parallel = 1                      # emplacements par modèle ; > 1 partage le contexte entre conversations (débordements mesurés)
 
 [profiles.cpu]
 n-gpu-layers = 0
