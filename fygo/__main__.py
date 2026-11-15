@@ -45,7 +45,7 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("discover", help="veille open source")
     p.add_argument("query"); p.add_argument("--models", action="store_true")
     p = sub.add_parser("evolve", help="expérimentation contrôlée")
-    p.add_argument("action", choices=["propose", "measure", "promote", "rollback", "list"])
+    p.add_argument("action", choices=["propose", "sync", "measure", "promote", "rollback", "list"])
     p.add_argument("name", nargs="?"); p.add_argument("--hypothesis", default="")
     p.add_argument("--approve", action="store_true", help="accord humain explicite pour la promotion")
     p.add_argument("--metric", help="commande affichant un JSON {\"score\": n} en dernière ligne")
@@ -102,6 +102,8 @@ def main(argv: list[str] | None = None) -> int:
             ap.error("nom d'expérience requis")
         elif a.action == "propose":
             print(ev.propose(a.name, a.hypothesis))
+        elif a.action == "sync":
+            print(ev.sync(a.name))
         elif a.action == "measure":
             out(ev.measure(a.name, a.metric.split() if a.metric else None))
         elif a.action == "promote":

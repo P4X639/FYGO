@@ -77,7 +77,8 @@ class Config:
         return out
 
     def key_file(self, name: str) -> Path | None:
-        f = (self.get(f"endpoints.{name}", {}) or {}).get("api_key_file")
+        # FYGO_KEY_FILE_<NOM> : permet à un clone d'expérience d'utiliser le service du dépôt principal
+        f = os.environ.get(f"FYGO_KEY_FILE_{name.upper()}") or (self.get(f"endpoints.{name}", {}) or {}).get("api_key_file")
         if not f:
             return None
         p = Path(os.path.expanduser(f))

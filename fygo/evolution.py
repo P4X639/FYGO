@@ -9,6 +9,7 @@ Le clone vit dans ~/experiments ; rien ne quitte la machine (aucun dépôt dista
 from __future__ import annotations
 
 import json
+import os
 import re
 import subprocess
 import sys
@@ -67,6 +68,24 @@ class Evolution:
         self.store.event("experiment", {"name": name, "action": "propose", "hypothesis": hypothesis}, actor="evolution")
         return d
 
+    def sync(self, name: str) -> str:
+        """Fusionne l'état actuel du dépôt principal dans la branche de l'expérience (mesure précédente caduque)."""
+        self._exp(name)
+        d = self.dir(name)
+        if _git(["status", "--porcelain", "--untracked-files=no"], d):
+            raise RuntimeError("l'expérience contient des modifications non commitées")
+        branch = _git(["rev-parse", "--abbrev-ref", "HEAD"], self.repo)
+        _git(["fetch", "-q", str(self.repo), branch], d)
+        p = subprocess.run(["git", "merge", "--no-edit", "-q", "FETCH_HEAD"], cwd=d, capture_output=True, text=True)
+        if p.returncode != 0:
+            files = _git(["diff", "--name-only", "--diff-filter=U"], d, check=False)
+            _git(["merge", "--abort"], d, check=False)
+            raise RuntimeError(f"conflit avec {branch}, fusion annulée : {files or p.stderr.strip()[:200]}")
+        head = _git(["rev-parse", "--short", "HEAD"], d)
+        self.store.execute("UPDATE experiments SET status='proposed', verdict=NULL WHERE name=?", (name,))
+        self.store.event("experiment", {"name": name, "action": "sync", "commit": head}, actor="evolution")
+        return head
+
     def measure(self, name: str, metric_cmd: list[str] | None = None, timeout: int = 3600) -> dict:
         """Mesure base et candidat. `metric_cmd` (facultatif) est exécuté dans chaque arbre et
         doit afficher en dernière ligne un JSON {"score": nombre} (plus grand = meilleur)."""
@@ -75,10 +94,16 @@ class Evolution:
         if _git(["status", "--porcelain"], d):
             raise RuntimeError("l'expérience contient des modifications non commitées")
 
+        env = dict(os.environ)
+        for ep in (self.cfg.get("endpoints", {}) or {}):   # la métrique d'un clone interroge le service du dépôt principal
+            f = self.cfg.key_file(ep)
+            if f and f.exists():
+                env[f"FYGO_KEY_FILE_{ep.upper()}"] = str(f)
+
         def one(tree: Path) -> dict:
             out = {"commit": _git(["rev-parse", "--short", "HEAD"], tree), "tests": run_tests(tree)}
             if metric_cmd:
-                p = subprocess.run(metric_cmd, cwd=tree, capture_output=True, text=True, timeout=timeout)
+                p = subprocess.run(metric_cmd, cwd=tree, capture_output=True, text=True, timeout=timeout, env=env)
                 try:
                     out["score"] = float(json.loads(p.stdout.strip().splitlines()[-1])["score"])
                 except Exception:
@@ -96,6 +121,9 @@ class Evolution:
                 reasons.append("métrique indisponible")
             elif cand["score"] < base["score"]:
                 reasons.append(f"régression de la métrique ({base['score']} -> {cand['score']})")
+        full = _git(["rev-parse", "HEAD"], self.repo)
+        if subprocess.run(["git", "merge-base", "--is-ancestor", full, "HEAD"], cwd=d, capture_output=True).returncode != 0:
+            reasons.append("le candidat ne contient pas l'état actuel du dépôt principal (evolve sync)")
         if base["commit"] == cand["commit"]:
             reasons.append("aucun changement par rapport à la base")
         verdict = "eligible" if not reasons else "rejected: " + "; ".join(reasons)

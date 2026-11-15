@@ -469,6 +469,7 @@ class TestEvolution(Base):
             "import unittest, pathlib\nclass T(unittest.TestCase):\n    def test_a(self):\n"
             "        self.assertNotIn('BUG', pathlib.Path('mod.txt').read_text())\n")
         (self.repo / "mod.txt").write_text("v1\n")
+        (self.repo / ".gitignore").write_text("__pycache__/\n")
         (self.repo / "metric.py").write_text(
             "import json, pathlib\nprint(json.dumps({'score': len(pathlib.Path('mod.txt').read_text())}))\n")
         self.git("init", "-q", "-b", "main", cwd=self.repo)
@@ -507,6 +508,21 @@ class TestEvolution(Base):
         self.assertIn("aucun changement", self.ev.measure("same")["verdict"])
         with self.assertRaises(ValueError):
             self.ev.propose("../x", "nom invalide")
+
+    def test_stale_candidate_is_rejected_until_synced(self):
+        self.change("old", "v2 plus long\n")
+        (self.repo / "autre.txt").write_text("le dépôt principal avance\n")
+        self.git("add", "-A", cwd=self.repo)
+        self.git("commit", "-qm", "avance", cwd=self.repo)
+        self.assertIn("evolve sync", self.ev.measure("old", ["python3", "metric.py"])["verdict"])
+        self.ev.sync("old")
+        self.assertTrue((self.ev.dir("old") / "autre.txt").exists())
+        self.assertEqual(self.ev.measure("old", ["python3", "metric.py"])["verdict"], "eligible")
+        (self.repo / "mod.txt").write_text("v1 modifié ailleurs\n")       # conflit : fusion annulée, clone intact
+        self.git("commit", "-qam", "conflit", cwd=self.repo)
+        with self.assertRaises(RuntimeError):
+            self.ev.sync("old")
+        self.assertEqual((self.ev.dir("old") / "mod.txt").read_text(), "v2 plus long\n")
 
     def test_candidate_changed_after_measure(self):
         self.change("late", "v2 plus long\n")
