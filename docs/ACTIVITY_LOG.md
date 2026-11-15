@@ -46,18 +46,19 @@ Marques : [T] testé en réel · [S] simulé (tests unitaires seulement) · [E] 
   seconde passe agentique (Qwen3.6 : 8 → 9 sur 10).
 - reprise Documentation de reprise réécrite ; version 0.3.0.
 
-## Nuit du 15 au 16 novembre 2026 (session 3, autonomie V1.1)
+## Soirée du 15 novembre 2026 (session 3, autonomie V1.1)
 
+Heures : celles des commits (une première version de ce journal portait des heures estimées, fausses).
 Légende : [T] testé en réel · [S] couvert par tests unitaires seulement.
 
-- 22:35 Plan de nuit écrit (`docs/NIGHT_PLAN.md`).
-- 22:50 [T] Suite agentique portée à 23 tâches ; chaque corrigé prouvé (`build_agentic.py --verify`). `--repeat`, `--split`, `--only`.
+- 22:47 Plan de nuit écrit (`docs/NIGHT_PLAN.md`).
+- 22:53 [T] Suite agentique portée à 23 tâches ; chaque corrigé prouvé (`build_agentic.py --verify`). `--repeat`, `--split`, `--only`.
 - 22:55 [S] Missions : routage par difficulté, reprise par le modèle le plus fort après KO.
-- 23:00 [T] Serveur MCP stdio : échange réel `initialize` + `tools/call`.
-- 23:05 [T] SearXNG 2026.11.15 en conteneur sans privilège, 127.0.0.1:8888 ; `web_search` et lecture d'un résultat exercés en réel ; service `fygo-search` installé ; `doctor` vert.
-- 23:10 [T] Défaut trouvé : contexte partagé entre emplacements llama-server → débordements. `parallel = 1` ; vérifié dans le journal du service (`n_slots = 1`). Passes d'évaluation en cours annulées et relancées.
-- 23:20 [T] Interface enrichie (détail de mission, plan de calcul, constats, évaluations). Rendue par Firefox sans affichage (structure) et script rejoué dans gjs sur les vraies réponses de l'API (tous les tableaux remplis). Pas encore vue par un humain.
-- 23:30 [T] Mission n°4 (lancée par le propriétaire à 22:49) en échec : dépassement de contexte après lecture d'un CSV entier. Corrigé (ADR-029, ADR-030) ; mission relancée à l'identique, puis évaluations de nuit, dans l'unité détachée `fygo-night`.
-- 23:50 [T] Evolution : `evolve sync` ; candidat périmé refusé ; `discovery-score` resynchronisée et remesurée « eligible » (40 tests contre 39). **Non promue** (accord du propriétaire requis).
-- 00:05 [T] Mission n°5 (relance de la n°4) en échec : écriture d'un long fichier coupée par la limite de 2 048 jetons. Cause réelle des « appels mal formés » (ADR-031). Corrigé ; passes d'évaluation annulées et relancées une troisième fois, car leurs résultats auraient été faussés.
+- 22:56 [T] Serveur MCP stdio : échange réel `initialize` + `tools/call`.
+- 22:58 [T] SearXNG 2026.11.15 en conteneur sans privilège, 127.0.0.1:8888 ; `web_search` et lecture d'un résultat exercés en réel ; service `fygo-search` installé ; `doctor` vert.
+- 22:59 [T] Défaut trouvé : contexte partagé entre emplacements llama-server → débordements. `parallel = 1` ; vérifié dans le journal du service (`n_slots = 1`). Passes d'évaluation en cours annulées et relancées.
+- 23:01 [T] Interface enrichie (détail de mission, plan de calcul, constats, évaluations). Rendue par Firefox sans affichage (structure) et script rejoué dans gjs sur les vraies réponses de l'API (tous les tableaux remplis). Pas encore vue par un humain.
+- 23:03 [T] Mission n°4 (lancée par le propriétaire à 22:49) en échec : dépassement de contexte après lecture d'un CSV entier. Corrigé (ADR-029, ADR-030) ; mission relancée à l'identique, puis évaluations de nuit, dans l'unité détachée `fygo-night`.
+- 23:06 [T] Evolution : `evolve sync` ; candidat périmé refusé ; `discovery-score` resynchronisée et remesurée « eligible » (40 tests contre 39). **Non promue** (accord du propriétaire requis).
+- 23:08 [T] Mission n°5 (relance de la n°4) en échec : écriture d'un long fichier coupée par la limite de 2 048 jetons. Cause réelle des « appels mal formés » (ADR-031). Corrigé ; passes d'évaluation annulées et relancées une troisième fois, car leurs résultats auraient été faussés.
 

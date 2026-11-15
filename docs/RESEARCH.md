@@ -73,7 +73,7 @@ https://bugs.launchpad.net/bugs/2046477
 - La veille automatique (`fygo discover`) fonctionne mais la recherche GitHub par mots-clés
   ramène beaucoup de bruit ; résultats stockés en mémoire (type `discovery`).
 
-## Mise à jour — session 3 (nuit du 15 au 16 novembre 2026)
+## Mise à jour — session 3 (soirée du 15 novembre 2026)
 
 Constats directs, puis recoupés par une recherche (via le SearXNG local ; sources
 externes non fiables par principe, citées comme indices, pas comme preuves) :

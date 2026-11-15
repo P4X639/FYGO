@@ -28,7 +28,7 @@ Première version fonctionnelle.
 - Exécution du code des agents avec imports locaux (`-E -s`).
 - `models_max = 3` et marge de VRAM ; gpt-oss-120b ajouté au registre.
 
-## 0.4.0 — 2026-11-16
+## 0.4.0 — 2026-11-15
 - Suite agentique à 23 tâches (jeux `reglage` et `controle`), `--repeat`, `--split`, `--only`.
 - Missions : routage par difficulté, reprise par le modèle le plus fort après refus du
   relecteur, repli d'étape quand un modèle échoue, espace de travail par mission.
