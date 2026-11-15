@@ -1,121 +1,95 @@
 # HANDOVER — FYGO OS
 
 Dernière mise à jour : 2026-11-15, fin de session 2 (Claude Fable 5.2).
-Ce fichier suffit pour reprendre le projet. Règles : `AGENTS.md`. Commandes : `README.md`.
-
-## REPRISE IMMÉDIATE — état à l'arrêt (2026-11-15, quota atteint en cours de session)
-
-Dernier commit : passerelle OpenAI (`a2ae837`) + ce fichier. 32 tests verts.
-
-**Validé en réel hors bac à sable depuis la directive V1.1** (détail : docs/BENCHMARKS.md,
-docs/ACTIVITY_LOG.md) : GPU Vulkan (76 et 62 t/s), ROCm par conteneur (pas de gain),
-services systemd `fygo-llm` et `fygo-ui` actifs, isolation bwrap, Podman rootless,
-mission n°3 avec relecture indépendante. Les sections « Jamais exécuté », « GPU : état
-exact » et « Actions attendues du propriétaire » plus bas sont donc **périmées** sur ces
-points : à réécrire.
-
-**Tâche de fond lancée et non relue** (elle se termine seule) : arrêt du service,
-`fygo autotune` sur les 4 modèles (dont gpt-oss-120b 63 Go et Qwen3.8-27B, téléchargés,
-empreintes conformes), redémarrage du service, puis `fygo eval <modèle> --suite agentic`
-pour les 4. Résultats attendus dans `var/autotune-4.log`, `var/compute-plan.json`,
-`var/eval-agentic-<modèle>.json` et la table `model_scores`. À faire en premier :
-1. `systemctl --user is-active fygo-llm` (le relancer si la tâche a été interrompue entre
-   l'arrêt et le redémarrage) ; `python3 -m fygo doctor` ; `python3 -m fygo status`.
-2. Lire ces fichiers ; vérifier pour chaque échec agentique s'il vient du modèle ou du
-   banc (un premier passage était faussé par `python -I`, corrigé depuis — les
-   résultats antérieurs à ce correctif ont été écrasés par la relance).
-3. Reporter les mesures dans docs/BENCHMARKS.md ; ajuster `prior`/`cost` du registre.
-
-**Écrit et testé unitairement seulement, jamais exercé en réel** : la passerelle
-`/v1/chat/completions` de l'interface (port 8090, clé `var/llm-api-key`, modèles
-`fygo-auto` / `fygo-fast`) — redémarrer `fygo-ui` pour la charger ; la suite agentique
-sur gpt-oss-120b et Qwen3.8-27B ; la marge de VRAM sous pression réelle (63 + 22 + 20 + 12 Go
-dépassent 96 Gio : c'est le premier vrai test du déchargement automatique).
-
-**Documents pas encore mis à jour pour ces derniers travaux** : README (tableau de
-statut, passerelle, suite agentique), ARCHITECTURE, PROGRESS, NEXT_STEPS, CHANGELOG,
-INSTALLATIONS (deux nouveaux modèles), DECISIONS (passerelle, `-E -s` au lieu de `-I`).
-
-**En attente du propriétaire** : promotion de l'expérience `discovery-score`
-(`python3 -m fygo evolve promote discovery-score --approve`).
+Ce fichier suffit pour reprendre le projet. Règles : `AGENTS.md` et `CLAUDE.md`
+(directive d'autonomie V1.1). Commandes : `README.md`.
 
 ## État en une minute
 
-FYGO OS v0.2.0 est un noyau Python sans dépendance (`fygo/`, ≈ 1 500 lignes, 30 tests
-verts) qui fonctionne réellement **sur CPU** avec des modèles locaux servis par
-llama-server. Vérifié par exécution : question routée, mémoire hybride, évaluation de
-modèle, mission multi-agents, veille GitHub, cycle d'évolution jusqu'à la porte d'accord
-humain, interface (API), sauvegarde et restauration, sélection automatique des
-ressources (`fygo autotune`, branche CPU).
+FYGO OS v0.3.0 : un noyau Python sans dépendance (`fygo/`, ≈ 1 900 lignes, 33 tests
+verts) qui tourne en service sur cette machine, GPU compris.
 
-**Jamais exécuté** : l'inférence GPU, les services systemd, Podman, l'isolation bwrap du
-code des agents. Raison : le bac à sable de Claude Code ne voit pas `/dev/dri` ni le bus
-systemd, et n'autorise pas d'espace de noms imbriqué. Ce ne sont pas des défauts du
-code mais des choses à valider depuis un terminal normal (voir « Actions du propriétaire »).
+- Deux services utilisateur actifs : `fygo-llm` (llama-server b12418 en mode routeur,
+  Vulkan, 127.0.0.1:8080) et `fygo-ui` (supervision + passerelle OpenAI, 127.0.0.1:8090).
+- Trois modèles de conversation et un modèle d'embedding, mesurés et réglés
+  automatiquement (`var/compute-plan.json`) :
 
-## Actions attendues du propriétaire
+| Modèle | Génération | Latence type | VRAM | Suite agentique |
+|---|---|---|---|---|
+| gpt-oss-20b | 76 t/s | 7,0 s | 11,8 Gio | 8/10, 8/10 |
+| qwen3.6-35b-a3b | 61 t/s | 9,0 s | 21,3 Gio | 8/10, 9/10 |
+| gpt-oss-120b | 55 t/s | 11,0 s | 59,6 Gio | 10/10 (un seul passage) |
 
-Depuis un terminal normal du compte `compte-dev` (pas depuis Claude Code) :
+- Le routeur envoie le rôle développeur vers le modèle le mieux noté en `agent`
+  (gpt-oss-120b) ; `--prefer speed` / `fygo-fast` prend le moins coûteux à qualité proche.
+- Tout l'état est dans `var/fygo.db` ; dernière sauvegarde dans `~/backups`.
 
-1. `cd ~/workspace/fygo-os && scripts/gpu-check.sh` (10 à 20 min) — lance `fygo autotune` :
-   mesure chaque modèle sur CPU et Vulkan (débit, invite courte et longue, mémoire,
-   stabilité), choisit la configuration par modèle, écrit `var/compute-plan.json`, puis
-   évalue les deux modèles. Le serveur et le routeur appliquent ce plan d'eux-mêmes
-   (profil `auto`). Tout est enregistré en base ; rien à transmettre à la main.
-2. `scripts/install-services.sh` — services permanents (inférence GPU + interface),
-   sans privilège administrateur. Puis ouvrir http://127.0.0.1:8090.
-3. Décider de l'expérience en attente : `python3 -m fygo evolve promote discovery-score --approve`
-   (améliore le classement de la veille ; mesurée « eligible », 25 tests verts).
-4. Facultatif : dire si l'agent doit avoir accès au GPU depuis Claude Code (réglage du
-   bac à sable, décision du propriétaire — D-002).
+## Ce qui est vérifié, et comment
 
-## GPU : état exact
+Exécuté en réel sur la machine (hors bac à sable pour tout ce qui touche au GPU, à
+systemd et à Podman) : inférence Vulkan ; mesures CPU / Vulkan / ROCm ; `autotune` ;
+services ; `doctor` entièrement vert ; isolation bwrap du code des agents ; Podman
+rootless sans réseau ; missions n°1 et n°3 réussies (n°2 a révélé un défaut, corrigé) ;
+relecture indépendante sur preuves ; suites `core`, `hard`, `agentic` ; passerelle
+`/v1/chat/completions` (routage, refus sans clé) ; mémoire hybride ; veille GitHub ;
+cycle Evolution jusqu'à la porte d'accord humain ; sauvegarde et restauration d'essai.
 
-L'administrateur a vérifié hors bac à sable (2026-11-15) : Radeon 8060S (RADV STRIX_HALO),
-Mesa 26.0.8, Vulkan 1.4.335, `llama-server --list-devices` → `Vulkan0 (113906 MiB,
-111951 MiB free)`, compte dans le groupe `render`. Depuis le bac à sable de Claude Code,
-revérifié après coup : `/dev/dri` absent, groupe `render` non transmis, aucun
-périphérique. L'agent n'a donc exécuté **aucune** mesure GPU ; le chemin Vulkan de FYGO
-(profil auto, `autotune`, préréglage `n-gpu-layers`) est couvert par des tests unitaires
-mais n'a jamais tourné sur le GPU réel. ROCm : bibliothèques absentes (D-005).
+Couvert par des tests unitaires seulement : promotion et retour arrière d'Evolution sur
+le vrai dépôt ; points d'accès distants ; téléchargement web par un agent chercheur ;
+diffusion SSE de la passerelle auprès d'un vrai client ; routage du développeur vers
+gpt-oss-120b dans une mission complète (les missions réelles datent d'avant son ajout).
 
-## Machine (mesuré)
+Jamais fait : rendu de l'interface dans un navigateur ; redémarrage de la machine pour
+vérifier le lancement automatique des services ; charge parallèle ; usage prolongé ;
+déchargement d'un modèle sous pression mémoire provoqué à dessein.
 
-Ubuntu 26.04.1, noyau 7.0.0-43. Ryzen AI MAX+ 395 (16c/32t, AVX-512). RAM système
-30,5 Gio (≈ 23 libres), swap 8 Gio. VRAM 96 Gio (réservée par le BIOS), GTT 15,2 Gio.
-Disque : 1,7 To libres. Python 3.14.4, git 2.53, gcc 15.2 ; pas de cmake, node, uv.
-`loginctl` : linger activé pour compte-dev. Réseau sortant : filtré par mandataire,
-GitHub / Hugging Face / PyPI joignables.
+## En attente du propriétaire
+
+1. Expérience `discovery-score` (meilleur classement de la veille, mesurée « eligible ») :
+   `python3 -m fygo evolve promote discovery-score --approve`, ou la laisser.
+   La mesure date d'avant de nombreux commits : la refaire (`evolve measure`) avant de promouvoir.
+2. Ouvrir http://127.0.0.1:8090 dans un navigateur et dire si l'interface convient.
+3. Facultatif (BIOS) : 96 Gio sont réservés au GPU et 30 Gio au système ; c'est la RAM
+   système qui limite le nombre de modèles chargés (ADR-019). Une réservation fixe plus
+   faible avec allocation dynamique est à étudier — non testé, décision du propriétaire.
+
+## Pièges connus
+
+- Bac à sable Claude Code : pas de GPU, pas de systemd, pas de Podman, services locaux
+  injoignables. Pour ces besoins, commande hors bac à sable (voir CLAUDE.md) ; sinon
+  `FYGO_PROFILE=cpu scripts/with-llm.sh <commande>`.
+- `-ngl 0` ne suffit pas pour une mesure CPU : il faut `-dev none` (fait par `fygo bench`).
+- Charger plus de trois modèles épuise la RAM système (swap entamé) : `models_max = 3`.
+- Avant `fygo autotune` avec le modèle de 63 Go : `systemctl --user stop fygo-llm`, puis
+  le relancer — sinon la VRAM ne suffit pas pour la mesure et le service ensemble.
+- gpt-oss-20b échoue de façon répétée à écrire par outil un fichier contenant des
+  docstrings à triples guillemets (appel d'outil mal formé, HTTP 500 du serveur) ; les
+  modèles bouclent parfois en raisonnement jusqu'à épuiser `max_tokens`. Les deux cas
+  sont rattrapés une fois, puis comptés (`fygo report`).
+- La suite agentique fait 10 tâches, un passage : ±1 tâche est du bruit (gpt-oss-20b a
+  échoué a5+a8 puis a5+a7). Le 10/10 de gpt-oss-120b n'a pas été répété.
+- Modifier `fygo.toml` ou `fygo/` : redémarrer `fygo-llm` et/ou `fygo-ui` pour que les
+  services voient le changement.
+- `systemctl --user` est en état `degraded` à cause d'une unité snap sans rapport.
 
 ## Où sont les choses
 
 | Quoi | Où |
 |---|---|
 | Dépôt (local uniquement, branche `main`) | `~/workspace/fygo-os` |
-| llama.cpp b12418 précompilé (Vulkan + CPU) | `~/upstream/llama.cpp-b12418-vulkan/llama-b12418` |
-| Modèles GGUF + `SHA256SUMS` | `~/models` (35 Gio) |
-| Base SQLite, journal, clé d'API locale, espace des agents | `var/` (non versionné) |
-| Clones d'expériences | `~/experiments` |
-| Sauvegardes | `~/backups` |
+| llama.cpp b12418 (Vulkan + CPU) | `~/upstream/llama.cpp-b12418-vulkan/llama-b12418` |
+| Modèles GGUF + `SHA256SUMS` | `~/models` (98 Go) |
+| Base, plan de calcul, clé d'API locale, espaces de travail | `var/` (non versionné) |
+| Unités systemd installées | `~/.config/systemd/user/fygo-{llm,ui}.service` (sources : `deploy/`) |
+| Image ROCm pour re-mesurer | stockage Podman utilisateur (docs/INSTALLATIONS.md) |
+| Clones d'expériences / sauvegardes | `~/experiments` / `~/backups` |
 
-## Pièges connus
+## Machine
 
-- Bac à sable Claude Code : un serveur lancé dans une commande est injoignable depuis la
-  suivante. Utiliser `scripts/with-llm.sh <commande>`.
-- 32 threads est plus lent que 16 pour la génération (23 contre 41 t/s) : garder 16.
-- Qwen3.6-35B (22 Gio) en CPU fait passer 3 Gio en swap : réservé au profil `gpu`.
-- En profil `cpu` un seul modèle de conversation est disponible : la « validation
-  croisée » est alors faite par le même modèle (`independent: false`), donc faible.
-- `evals/core.json` (14 tâches) est saturée ; `evals/hard.json` (19 tâches) donne 18/19 aux
-  deux modèles : toujours insuffisant pour les départager. Le routeur les tient donc pour
-  égaux en qualité et choisit au coût (latence mesurée).
-- Les deux modèles bouclent parfois en raisonnement à température 0 et rendent une réponse
-  vide (`finish_reason=length`). Brain refait un essai à 0,7 ; `fygo report` compte ces cas.
-- gpt-oss-20b occupe ≈ 21 Gio de mémoire résidente sous llama-bench en CPU (12 Go sur
-  disque) : ne pas charger un second gros modèle en CPU.
-- `serve-llm` remplace son processus par llama-server (`execve`) : le journal va sur la
-  sortie standard (journald sous systemd, `var/llama-server.log` avec `with-llm.sh`).
+Ubuntu 26.04.1, noyau 7.0.0-43, Ryzen AI MAX+ 395 (16c/32t), Radeon 8060S (RADV, Mesa
+26.0.8, Vulkan 1.4.335), 96 Gio de VRAM réservée + 30,5 Gio de RAM système, swap 8 Gio,
+≈ 1,6 To libres. Python 3.14.4, git 2.53, Podman 5.7.0. Pas de cmake, node, uv.
 
 ## Suite
 
-Voir `docs/NEXT_STEPS.md` (ordre de priorité) et `docs/ROADMAP.md`.
+`docs/NEXT_STEPS.md` (priorités) et `docs/ROADMAP.md` (jalons).
