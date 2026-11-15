@@ -285,6 +285,34 @@ class TestEvolution(Base):
             self.ev.promote("late", human_approved=True)
 
 
+class TestInsight(Base):
+    def test_report_surfaces_limits(self):
+        from fygo.insight import report
+        g = self.sys.guardian
+        g.call("researcher", "fs_write", {"path": "a", "content": "x"})
+        g.call("developer", "fs_read", {"path": "absent.txt"})
+        self.sys.brain.chat("code", [{"role": "user", "content": "x"}], model="small")
+        self.sys.store.score_set("big", "code", 1.0, 4, 10.0, "s")
+        mid = self.sys.store.mission_create("m")
+        self.sys.store.mission_finish(mid, "failed", "")
+        r = report(self.sys.store)
+        self.assertEqual(r["denied"], {"researcher:fs_write": 1})
+        self.assertEqual(r["tool_errors"], {"fs_read": 1})
+        self.assertEqual(r["models"]["small"]["calls"], 1)
+        text = " ".join(r["findings"])
+        for needle in ("1/1 missions", "researcher:fs_write", "fs_read", "small est utilisé sans avoir été évalué", "saturée pour big"):
+            self.assertIn(needle, text)
+
+
+class TestDoctor(Base):
+    def test_checks_run_and_flag_missing_engine(self):
+        from fygo.doctor import checks
+        res = {name: ok for name, ok, _ in checks(self.sys)}
+        self.assertFalse(res["moteur llama-server"])
+        self.assertTrue(res["modèle small"])
+        self.assertTrue(res["serveur d'inférence en ligne"])
+
+
 class TestDiscovery(unittest.TestCase):
     def test_score_prefers_fresh_permissive(self):
         self.assertGreater(discovery_score(5000, 10, "mit"), discovery_score(5000, 10, "agpl-3.0"))

@@ -45,6 +45,17 @@ nécessaire pour SearXNG et l'essai de logiciels tiers non vérifiés.
 unités sont fournies dans `deploy/` et s'installent par `scripts/install-services.sh`
 depuis un terminal normal. Le linger est déjà activé.
 
+### D-005 — Bibliothèques d'exécution ROCm absentes — ouvert, non bloquant
+
+Le build ROCm 10.0 de llama.cpp est téléchargé (`~/upstream/llama.cpp-b12418-rocm`) mais
+`ldd libggml-hip.so` signale `libamdhip64.so.7`, `librocblas.so.5` et `libhipblas.so.3`
+introuvables (`rocminfo` est présent, pas ces bibliothèques). Le backend ROCm ne peut
+donc pas se charger en l'état ; Vulkan n'est pas concerné. Pour comparer les deux
+backends, le propriétaire devra soit installer l'environnement d'exécution ROCm
+correspondant (paquets AMD, privilèges administrateur ; noms exacts à vérifier pour
+Ubuntu 26.04), soit utiliser un conteneur fournissant ROCm (par exemple les « AMD Strix
+Halo Toolboxes », sous Podman). À ne faire que si les mesures Vulkan déçoivent.
+
 ### Vérification des restrictions d'accès
 
 Constaté : identité `compte-dev` (uid 1001) sans groupe supplémentaire ; `/dev` réduit ;

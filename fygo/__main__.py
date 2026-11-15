@@ -43,6 +43,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("name", nargs="?"); p.add_argument("--hypothesis", default="")
     p.add_argument("--approve", action="store_true", help="accord humain explicite pour la promotion")
     p.add_argument("--metric", help="commande affichant un JSON {\"score\": n} en dernière ligne")
+    sub.add_parser("report", help="auto-diagnostic à partir du journal : échecs, refus, modèles non évalués")
     sub.add_parser("doctor", help="vérifie l'environnement : moteur, modèles, GPU, isolation, services")
     sub.add_parser("ui", help="interface de supervision locale")
     sub.add_parser("backup", help="sauvegarde cohérente de la base dans le dossier de sauvegardes")
@@ -93,6 +94,9 @@ def main(argv: list[str] | None = None) -> int:
             print(ev.promote(a.name, human_approved=a.approve))
         elif a.action == "rollback":
             print(ev.rollback(a.name))
+    elif a.cmd == "report":
+        from .insight import report
+        out(report(s.store))
     elif a.cmd == "doctor":
         from .doctor import run
         return run(s)

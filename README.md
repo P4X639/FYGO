@@ -14,7 +14,8 @@ Prérequis : Python ≥ 3.11 (aucun paquet à installer), llama.cpp précompilé
 
 ```bash
 cd ~/workspace/fygo-os
-python3 -m unittest discover -s tests -t .      # 24 tests, sans modèle
+python3 -m unittest discover -s tests -t .      # 26 tests, sans modèle
+python3 -m fygo doctor                          # diagnostic de l'environnement
 python3 -m fygo status                          # état, modèles, points d'accès
 
 # Services permanents (terminal normal, hors bac à sable Claude Code) :
@@ -34,12 +35,14 @@ scripts/with-llm.sh python3 -m fygo ask "Bonjour"
 | `fygo status` | mémoire, VRAM, modèles disponibles, scores mesurés |
 | `fygo serve-llm [--profile cpu\|gpu]` | llama-server en mode routeur (modèles à la demande) |
 | `fygo bench MODELE [--ngl N]` | mesure llama-bench, enregistrée en base |
-| `fygo eval MODELE` | évalue sur `evals/core.json`, alimente le routeur |
+| `fygo eval MODELE [--suite core\|hard]` | évalue sur `evals/*.json`, alimente le routeur |
 | `fygo ask "…" [--prefer speed] [--check]` | question routée, validation croisée facultative |
 | `fygo mission "…"` | mission multi-agents (plan → étapes → revue → leçon) |
 | `fygo memory add\|search "…"` | mémoire persistante hybride |
 | `fygo discover "…" [--models]` | veille GitHub / Hugging Face |
 | `fygo evolve propose\|measure\|promote\|rollback\|list` | expérimentation contrôlée |
+| `fygo report` | auto-diagnostic à partir du journal (échecs, refus, modèles non évalués) |
+| `fygo doctor` | vérifie moteur, modèles, GPU, isolation, Podman, services |
 | `fygo ui` | interface de supervision locale |
 | `fygo backup` | sauvegarde de la base et de la configuration |
 

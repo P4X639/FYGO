@@ -28,7 +28,7 @@ Valable pour Claude, Codex, ChatGPT et les agents locaux. Lis d'abord `HANDOVER.
 
 ## Repères
 
-- Code : `fygo/` (≈ 1 100 lignes). Entrée : `fygo/__main__.py`. Assemblage : `fygo/system.py`.
+- Code : `fygo/` (≈ 1 500 lignes). Entrée : `fygo/__main__.py`. Assemblage : `fygo/system.py`.
 - Configuration et registre de modèles : `fygo.toml`. Données : `var/` (non versionné).
 - Tests : `tests/` avec un faux serveur compatible OpenAI (`tests/fake.py`).
 - Dans le bac à sable Claude Code : pas de GPU, pas de Podman, pas de bus systemd, et un

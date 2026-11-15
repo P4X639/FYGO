@@ -8,6 +8,7 @@ personnel de `compte-dev` et se supprime en effaçant le dossier indiqué.
 | Composant | Version | Source | Emplacement | Vérification |
 |---|---|---|---|---|
 | llama.cpp (binaires Vulkan + CPU) | b12418 (commit b54752df4) | `github.com/ggml-org/llama.cpp/releases/download/b12418/llama-b12418-bin-ubuntu-vulkan-x64.tar.gz` | `~/upstream/llama.cpp-b12418-vulkan/` | sha256 de l'archive `84e6f74d…c6d24ff2` (calculé localement ; pas d'empreinte publiée à comparer) |
+| llama.cpp (binaires ROCm 10.0) | b12418 | même publication, `llama-b12418-bin-ubuntu-rocm-10.0-x64.tar.gz` | `~/upstream/llama.cpp-b12418-rocm/` | sha256 `8c48e698…1a0f9088` (calculé localement) ; **inutilisable tant que les bibliothèques ROCm manquent** (SYSTEM_CHANGES D-005) |
 
 Déjà présents sur le système et utilisés : Python 3.14.4, git 2.53.0, curl, jq, bwrap.
 

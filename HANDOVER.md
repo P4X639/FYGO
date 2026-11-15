@@ -5,7 +5,7 @@ Ce fichier suffit pour reprendre le projet. Règles : `AGENTS.md`. Commandes : `
 
 ## État en une minute
 
-FYGO OS v0.1.0 est un noyau Python sans dépendance (`fygo/`, ≈ 1 100 lignes, 24 tests
+FYGO OS v0.1.0 est un noyau Python sans dépendance (`fygo/`, ≈ 1 500 lignes, 26 tests
 verts) qui fonctionne réellement **sur CPU** avec des modèles locaux servis par
 llama-server. Vérifié par exécution : question routée, mémoire hybride, évaluation de
 modèle, mission multi-agents, veille GitHub, cycle d'évolution jusqu'à la porte d'accord

@@ -1,4 +1,4 @@
-# Commandes importantes exécutées (sans secret). Heure locale, 2026-11-15.
+# Commandes importantes exécutées (sans secret). 2026-11-15, heures locales approximatives.
 17:40 git init existant ; premier commit des documents de la session 1 (b5fc59e)
 17:41 curl api.github.com/repos/ggml-org/llama.cpp/releases  -> build b12418
 17:41 curl -L .../b12418/llama-b12418-bin-ubuntu-vulkan-x64.tar.gz -> ~/upstream ; tar -xzf
@@ -12,3 +12,6 @@
 17:55 python3 -m fygo discover "local llm agent orchestration" ; "llama.cpp model router swap"
 17:56 python3 -m fygo evolve propose discovery-score ; commit dans ~/experiments/discovery-score ; evolve measure -> eligible ; evolve promote -> refusé (accord humain requis)
 17:56 python3 -m fygo ui (essai API par curl) ; python3 -m fygo backup
+18:00 curl -L .../b12418/llama-b12418-bin-ubuntu-rocm-10.0-x64.tar.gz -> ~/upstream ; ldd libggml-hip.so (bibliothèques ROCm absentes)
+18:00 FYGO_CONFIG=<copie temporaire autorisant Qwen en CPU> scripts/with-llm.sh ... fygo eval <modèle> --suite hard (les deux modèles)
+18:02 python3 -m fygo doctor ; python3 -m fygo report

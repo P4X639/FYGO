@@ -3,7 +3,7 @@
 Format : contexte → décision → conséquence. Toutes datées du 2026-11-15.
 
 **ADR-001 — Noyau en bibliothèque standard Python, zéro dépendance.**
-Le noyau fait ≈ 1 100 lignes ; LangGraph, LiteLLM ou Mem0 apporteraient plus de surface
+Le noyau fait ≈ 1 500 lignes ; LangGraph, LiteLLM ou Mem0 apporteraient plus de surface
 (mises à jour, chaîne d'approvisionnement, apprentissage pour les agents repreneurs) que
 de fonctions utilisées. Décision : stdlib seule, interfaces étroites pour brancher un
 composant externe quand une limite mesurée le justifie. Conséquence : installation
