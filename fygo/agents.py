@@ -56,10 +56,18 @@ class Agent:
         budget = max_steps or int(self.guardian.cfg.get("guardian.max_tool_calls_per_run", 24))
         messages = [{"role": "system", "content": self.system},
                     {"role": "user", "content": (f"Contexte :\n{context}\n\n" if context else "") + f"Tâche :\n{task}"}]
-        calls = 0
+        calls, nudged = 0, False
+        acts = self.role == "developer" and bool(tools)
         while True:
             r = self.brain.chat(self.category, messages, tools=tools if (tools and calls < budget) else None,
                                 model=model, mission_id=mission_id, actor=self.role)
+            if not r["tool_calls"] and acts and calls == 0 and not nudged:
+                # observé : le modèle décrit le travail (ou colle le code) sans rien écrire dans l'espace de travail
+                nudged = True
+                messages += [{"role": "assistant", "content": r["content"]},
+                             {"role": "user", "content": "Tu n'as utilisé aucun outil : rien n'a été écrit ni exécuté. "
+                              "Réalise maintenant le travail dans l'espace de travail avec tes outils (fs_write, py_run), puis conclus."}]
+                continue
             if not r["tool_calls"]:
                 return {"role": self.role, "content": r["content"], "model": r["model"], "tool_calls": calls}
             messages.append({"role": "assistant", "content": r["content"], "tool_calls": r["tool_calls"]})

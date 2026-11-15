@@ -16,7 +16,7 @@ rocm = "~/upstream/llama.cpp-b12418-rocm/llama-b12418"
 host = "127.0.0.1"
 port = 8080
 profile = "auto"                  # "auto" : suit var/compute-plan.json (fygo autotune), sinon le matériel visible ; ou "cpu" / "gpu"
-models_max = 0                    # 0 = pas de limite de nombre : c'est la marge mémoire qui décide
+models_max = 3                    # mesuré : chaque modèle chargé coûte 2 à 8 Gio de RAM système (30 Gio au total), même en veille
 memory_margin_mib = 16384         # VRAM à garder libre ; au-delà, le modèle le moins récemment utilisé est déchargé
 sleep_idle_seconds = 900
 
@@ -76,17 +76,6 @@ cost = 4.0
 license = "Apache-2.0"
 source = "ggml-org/gpt-oss-120b-GGUF"
 profiles = ["gpu"]                # 63 Go
-
-[models."qwen3.8-27b"]
-endpoint = "local"
-file = "Qwen3.8-27B-UD-Q5_K_M.gguf"
-ctx = 32768
-capabilities = ["chat", "tools"]
-prior = 0.7
-cost = 3.0
-license = "Apache-2.0"
-source = "unsloth/Qwen3.8-27B-GGUF"
-profiles = ["gpu"]                # modèle dense de 20 Go
 
 [models."embed"]
 endpoint = "local"

@@ -181,6 +181,24 @@ class TestAgents(Base):
         r = Agent("developer", self.sys.brain, self.sys.guardian, self.sys.store).run("boucle")
         self.assertEqual((r["tool_calls"], r["content"]), (6, "stop"))
 
+    def test_developer_is_nudged_once_when_it_only_talks(self):
+        seen = []
+
+        def responder(p):
+            seen.append(p["messages"][-1])
+            if len(seen) == 1:
+                return {"content": "Voici le code : ..."}                       # bavardage sans outil
+            if p["messages"][-1]["role"] == "tool":
+                return {"content": "Fait."}
+            return tool_call("fs_write", {"path": "x.txt", "content": "1"})
+        self.fake.responder = responder
+        r = Agent("developer", self.sys.brain, self.sys.guardian, self.sys.store).run("crée x.txt")
+        self.assertEqual((r["tool_calls"], r["content"]), (1, "Fait."))
+        self.assertIn("aucun outil", seen[1]["content"])
+        self.fake.responder = lambda p: {"content": "je refuse"}               # une seule relance, pas de boucle
+        r = Agent("developer", self.sys.brain, self.sys.guardian, self.sys.store).run("crée y.txt")
+        self.assertEqual(r["tool_calls"], 0)
+
     def test_extract_json(self):
         self.assertEqual(extract_json('voici: {"a": [1, 2]} fin'), {"a": [1, 2]})
         self.assertEqual(extract_json("```json\n[1]\n```"), [1])

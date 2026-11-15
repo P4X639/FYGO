@@ -62,7 +62,11 @@ class Brain:
             r = llm.chat(base, m.name, messages, tools=tools, key=key, **kw)
         except llm.LLMError as e:
             self.store.event("llm_error", {"model": m.name, "category": category, "error": str(e)}, mission_id, actor)
-            raise
+            if not (retry and tools and "HTTP 500" in str(e)):
+                raise
+            # observé : appel d'outil mal formé par le modèle, que le serveur rejette en 500 ; un second tirage suffit souvent
+            return self.chat(category, messages, tools=tools, model=m.name, mission_id=mission_id, actor=actor,
+                             retry=False, **{**kw, "temperature": 0.7})
         self.store.event("llm", {"model": m.name, "category": category, "seconds": round(r["seconds"], 2),
                                  "tps": r["tps"], "usage": r["usage"], "tool_calls": len(r["tool_calls"]),
                                  "truncated": r["truncated"]}, mission_id, actor)
