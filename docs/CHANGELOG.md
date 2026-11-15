@@ -27,3 +27,16 @@ Première version fonctionnelle.
 - Boucle d'agent : relance du développeur muet, second tirage sur appel d'outil mal formé.
 - Exécution du code des agents avec imports locaux (`-E -s`).
 - `models_max = 3` et marge de VRAM ; gpt-oss-120b ajouté au registre.
+
+## 0.4.0 — 2026-11-16
+- Suite agentique à 23 tâches (jeux `reglage` et `controle`), `--repeat`, `--split`, `--only`.
+- Missions : routage par difficulté, reprise par le modèle le plus fort après refus du
+  relecteur, repli d'étape quand un modèle échoue, espace de travail par mission.
+- Recherche web : SearXNG local (service `fygo-search`), outil `web_search`, lecture des
+  résultats sous contrôle (https, adresses publiques, redirections revalidées).
+- Serveur MCP stdio (`fygo mcp`).
+- Interface : détail chronologique d'une mission, plan de calcul, constats, évaluations.
+- Evolution : `sync`, refus d'un candidat périmé, métrique agentique depuis un clone.
+- Corrections de fond : un seul emplacement d'inférence par modèle (contexte partagé qui
+  débordait) ; limite de génération des agents à 8 192 jetons (les longs fichiers étaient
+  coupés, d'où les faux « appels mal formés ») ; compaction du contexte ; `fs_read` paginé.

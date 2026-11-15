@@ -5,7 +5,7 @@ modèles locaux d'après des mesures, fait travailler des agents spécialisés s
 permissions, capitalise en mémoire et n'accepte ses propres modifications qu'après mesure
 et accord humain. Projet confidentiel, strictement local.
 
-Version 0.3.0 — état détaillé dans [HANDOVER.md](HANDOVER.md).
+Version 0.4.0 — état détaillé dans [HANDOVER.md](HANDOVER.md).
 
 ## Démarrage
 
@@ -37,6 +37,14 @@ Tout client compatible OpenAI peut passer par le routeur :
     modèles     : fygo-auto (meilleure qualité mesurée) · fygo-fast (moindre coût à qualité proche)
                   ou un nom du registre (gpt-oss-20b, qwen3.6-35b-a3b, gpt-oss-120b)
 
+### Client MCP (Claude Code, IDE…)
+
+```json
+{"mcpServers": {"fygo": {"command": "python3", "args": ["-m", "fygo", "mcp"], "cwd": "/home/compte-dev/workspace/fygo-os"}}}
+```
+Le serveur ne parle que sur stdin/stdout. Hors du bac à sable de Claude Code, il joint
+les services locaux ; dedans, seuls l'état et la mémoire plein texte répondent.
+
 ## Commandes
 
 | Commande | Rôle |
@@ -45,12 +53,15 @@ Tout client compatible OpenAI peut passer par le routeur :
 | `fygo serve-llm [--profile cpu\|gpu]` | llama-server en mode routeur (modèles à la demande) |
 | `fygo autotune [MODELE…]` | mesure CPU / Vulkan / ROCm par modèle et écrit le plan de calcul appliqué ensuite automatiquement |
 | `fygo bench MODELE [--ngl N]` | mesure llama-bench isolée, enregistrée en base |
-| `fygo eval MODELE [--suite core\|hard\|agentic]` | évalue (questions ou tâches d'agent à tests cachés), alimente le routeur |
+| `fygo eval MODELE [--suite core\|hard\|agentic] [--repeat N] [--split reglage\|controle] [--only a1,b3]` | évalue (questions ou 23 tâches d'agent à tests cachés), alimente le routeur |
 | `fygo ask "…" [--prefer speed] [--check]` | question routée, validation croisée facultative |
 | `fygo mission "…"` | mission multi-agents (plan → étapes → revue → leçon) |
 | `fygo memory add\|search "…"` | mémoire persistante hybride |
 | `fygo discover "…" [--models]` | veille GitHub / Hugging Face |
-| `fygo evolve propose\|measure\|promote\|rollback\|list` | expérimentation contrôlée |
+| `fygo evolve propose\|sync\|measure\|promote\|rollback\|list` | expérimentation contrôlée (`--metric "python3 evals/metric.py MODELE"` pour une métrique agentique) |
+| `fygo mcp` | serveur MCP sur stdio : état, mémoire, question routée, missions |
+| `scripts/searxng.sh start\|stop\|status` | recherche web locale (service `fygo-search`, 127.0.0.1:8888) |
+| `scripts/eval-all.sh ETIQUETTE N MODELE…` | passes agentiques en série ; détachable avec `systemd-run --user` |
 | `fygo report` | auto-diagnostic à partir du journal (échecs, refus, modèles non évalués) |
 | `fygo doctor` | vérifie moteur, modèles, GPU, isolation, Podman, services |
 | `fygo ui` | interface de supervision locale + passerelle OpenAI (`/v1/chat/completions`) |

@@ -72,3 +72,22 @@ https://bugs.launchpad.net/bugs/2046477
   calcul réparti, Lemonade comme alternative au routeur.
 - La veille automatique (`fygo discover`) fonctionne mais la recherche GitHub par mots-clés
   ramène beaucoup de bruit ; résultats stockés en mémoire (type `discovery`).
+
+## Mise à jour — session 3 (nuit du 15 au 16 novembre 2026)
+
+Constats directs, puis recoupés par une recherche (via le SearXNG local ; sources
+externes non fiables par principe, citées comme indices, pas comme preuves) :
+
+- **Emplacements parallèles et contexte.** Mesuré ici : `n_slots = 4`, `kv_unified = true`
+  → les conversations se partagent `ctx-size`. Recoupé : discussion ggml-org/llama.cpp
+  n°22658 et fil r/LocalLLaMA « How do parallel requests share context size ». Choix : `parallel = 1`.
+- **Appel d'outil coupé par la limite de sortie.** Mesuré ici (mission n°5). Recoupé :
+  tickets ggml-org/llama.cpp n°22072 et n°25510 (le serveur répond 500 au lieu d'un
+  message exploitable). Pas de correctif amont repéré : le rattrapage est de notre côté.
+- **SearXNG** retenu pour la recherche (métamoteur auto-hébergé, API JSON, image
+  officielle) ; AGPL-3.0, donc service séparé uniquement.
+- **MCP** : transport stdio, un message JSON-RPC par ligne ; implémenté sans SDK.
+
+À étudier ensuite (non fait) : décodage spéculatif / modèle brouillon pour gpt-oss-120b ;
+diffusion SSE réelle dans la passerelle ; extraction de texte plus propre que les
+expressions régulières pour `web_fetch` ; serveur MCP en HTTP local pour plusieurs clients.
