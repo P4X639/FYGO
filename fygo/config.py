@@ -45,7 +45,8 @@ class Config:
         return node
 
     def path(self, key: str, default: str) -> Path:
-        p = Path(os.path.expanduser(str(self.get(f"paths.{key}", default))))
+        env = os.environ.get(f"FYGO_{key.upper()}")  # ex. FYGO_LLAMA_BIN pour comparer deux builds
+        p = Path(os.path.expanduser(env or str(self.get(f"paths.{key}", default))))
         return p if p.is_absolute() else (self.base / p)
 
     @property

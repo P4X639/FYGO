@@ -28,7 +28,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("model"); p.add_argument("--ngl", type=int, default=0); p.add_argument("--threads", type=int, default=16)
     p.add_argument("--prompt", type=int, default=512); p.add_argument("--gen", type=int, default=128)
     p = sub.add_parser("eval", help="évalue un modèle sur la suite locale et enregistre ses scores")
-    p.add_argument("model")
+    p.add_argument("model"); p.add_argument("--suite", default="core", help="nom d'une suite de evals/ (core, hard)")
     p = sub.add_parser("ask", help="question simple, routée automatiquement")
     p.add_argument("question"); p.add_argument("--category", default="reasoning")
     p.add_argument("--prefer", default="quality", choices=["quality", "speed"]); p.add_argument("--check", action="store_true")
@@ -43,6 +43,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("name", nargs="?"); p.add_argument("--hypothesis", default="")
     p.add_argument("--approve", action="store_true", help="accord humain explicite pour la promotion")
     p.add_argument("--metric", help="commande affichant un JSON {\"score\": n} en dernière ligne")
+    sub.add_parser("doctor", help="vérifie l'environnement : moteur, modèles, GPU, isolation, services")
     sub.add_parser("ui", help="interface de supervision locale")
     sub.add_parser("backup", help="sauvegarde cohérente de la base dans le dossier de sauvegardes")
     a = ap.parse_args(argv)
@@ -64,7 +65,7 @@ def main(argv: list[str] | None = None) -> int:
             s.store.bench_add(a.model, r["backend"], r["test"], r["tps"], "t/s", r)
         out(res)
     elif a.cmd == "eval":
-        out(evals.run_suite(s.brain, s.store, s.guardian, a.model))
+        out(evals.run_suite(s.brain, s.store, s.guardian, a.model, evals.DEFAULT_SUITE.parent / f"{a.suite}.json", max_tokens=4096))
     elif a.cmd == "ask":
         r = s.brain.chat(a.category, [{"role": "user", "content": a.question}], prefer=a.prefer)
         print(r["content"])
@@ -92,6 +93,9 @@ def main(argv: list[str] | None = None) -> int:
             print(ev.promote(a.name, human_approved=a.approve))
         elif a.action == "rollback":
             print(ev.rollback(a.name))
+    elif a.cmd == "doctor":
+        from .doctor import run
+        return run(s)
     elif a.cmd == "ui":
         from .web import make_server
         srv = make_server(s)
