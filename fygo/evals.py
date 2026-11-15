@@ -98,9 +98,14 @@ def run_suite(brain: Brain, store: Store, guardian: Guardian | None, model: str,
 
 
 def run_agentic(brain: Brain, store: Store, model: str, suite: Path = DEFAULT_SUITE.parent / "agentic.json",
-                record: bool = True, max_steps: int = 24, log=None) -> dict:
+                record: bool = True, max_steps: int = 24, log=None, repeat: int = 1,
+                split: str | None = None, only: list[str] | None = None) -> dict:
     """Tâches complètes menées par l'agent développeur dans un espace de travail neuf,
-    vérifiées par un test caché exécuté après coup. Mesure le modèle *et* la boucle d'agent."""
+    vérifiées par un test caché exécuté après coup. Mesure le modèle *et* la boucle d'agent.
+
+    `repeat` rejoue chaque tâche (le score est le taux de réussite sur tous les essais) ;
+    `split` ("reglage" | "controle") ou `only` (identifiants) restreignent la suite — une
+    passe restreinte n'est jamais enregistrée comme score du modèle."""
     import shutil
     import time
 
@@ -108,7 +113,10 @@ def run_agentic(brain: Brain, store: Store, model: str, suite: Path = DEFAULT_SU
     raw = Path(suite).read_bytes()
     suite_id = Path(suite).stem + ":" + hashlib.sha256(raw).hexdigest()[:8]
     cfg, details = brain.cfg, []
-    for t in json.loads(raw):
+    tasks = [t for t in json.loads(raw)
+             if (split is None or t.get("split") == split) and (only is None or t["id"] in only)]
+    partial = split is not None or only is not None
+    for t, turn in [(t, i) for i in range(max(1, repeat)) for t in tasks]:
         ws = cfg.data_dir / "eval-ws" / f"{model}-{t['id']}"
         shutil.rmtree(ws, ignore_errors=True)
         for name, content in t["files"].items():
@@ -124,15 +132,22 @@ def run_agentic(brain: Brain, store: Store, model: str, suite: Path = DEFAULT_SU
             ok, why = rc == 0 and "EVAL_OK" in out, out.strip()[-300:]
         except (LLMError, Denied) as e:
             ok, why = False, f"{type(e).__name__}: {e}"[:300]
-        details.append({"id": t["id"], "ok": ok, "tool_calls": calls, "seconds": round(time.time() - t0, 1),
+        details.append({"id": t["id"], "split": t.get("split", ""), "turn": turn, "ok": ok, "tool_calls": calls, "seconds": round(time.time() - t0, 1),
                         "why": "" if ok else why})
         if log:
             log(json.dumps(details[-1], ensure_ascii=False))
     score = sum(d["ok"] for d in details) / max(1, len(details))
-    if record:
+    if record and not partial:
         store.score_set(model, "agent", score, len(details), None, suite_id)
+    by_split, by_task = {}, {}
+    for d in details:
+        by_split.setdefault(d["split"] or "tout", []).append(d["ok"])
+        by_task.setdefault(d["id"], []).append(d["ok"])
     out = {"model": model, "suite": suite_id, "scores": {"agent": score}, "total": score,
+           "n": len(details), "repeat": max(1, repeat), "partial": partial,
+           "splits": {k: round(sum(v) / len(v), 3) for k, v in by_split.items()},
+           "tasks": {k: f"{sum(v)}/{len(v)}" for k, v in by_task.items()},
            "seconds": round(sum(d["seconds"] for d in details)), "tool_calls": sum(d["tool_calls"] for d in details),
            "details": details}
-    store.event("eval", {k: out[k] for k in ("model", "suite", "scores", "total", "seconds")}, actor="eval")
+    store.event("eval", {k: out[k] for k in ("model", "suite", "scores", "total", "seconds", "n", "splits", "tasks", "partial")}, actor="eval")
     return out

@@ -2,6 +2,7 @@
  {
   "id": "a1",
   "category": "agent",
+  "split": "reglage",
   "prompt": "Le fichier ventes.csv (colonnes region,produit,montant) contient des lignes vides et des montants invalides qu'il faut ignorer ; les noms de région peuvent avoir des espaces autour et une casse variable (à normaliser : première lettre en majuscule, le reste en minuscules). Écris resume.json : un objet JSON région -> somme des montants arrondie à 2 décimales.",
   "files": {
    "ventes.csv": "region,produit,montant\nNord,vis,120.50\n nord ,clou,30\nSud,vis,n/a\n\nSUD,marteau,99.99\nEst,vis,10\nEst,clou,\nOuest,scie,45.5\nsud,vis,0.01\n"
@@ -11,6 +12,7 @@
  {
   "id": "a2",
   "category": "agent",
+  "split": "reglage",
   "prompt": "panier.py contient une fonction total() dont le comportement attendu est décrit dans sa docstring, mais l'implémentation est fausse à plusieurs endroits. Corrige panier.py pour qu'elle respecte exactement la docstring. Vérifie ton travail en exécutant du code.",
   "files": {
    "panier.py": "def total(articles, remise_pct=0, port=4.90):\n    \"\"\"Total d'un panier.\n\n    articles : liste de (prix_unitaire, quantite).\n    remise_pct : remise en pourcentage appliquée au sous-total des articles (pas au port).\n    port : frais de port, offerts si le sous-total APRÈS remise atteint 50 ou plus.\n    Lève ValueError si une quantité est négative ou si remise_pct n'est pas entre 0 et 100.\n    Retourne le total arrondi à 2 décimales.\n    \"\"\"\n    sous_total = 0\n    for prix, quantite in articles:\n        sous_total += prix + quantite\n    sous_total = sous_total * remise_pct / 100\n    if sous_total > 50:\n        port = 0\n    return round(sous_total + port)\n"
@@ -20,6 +22,7 @@
  {
   "id": "a3",
   "category": "agent",
+  "split": "reglage",
   "prompt": "recherche.py contient premiere_position(xs, cible), censée retourner l'indice de la PREMIÈRE occurrence de cible dans la liste triée xs, ou -1 si elle est absente, en temps logarithmique. Elle est fausse (résultats incorrects et boucle infinie dans certains cas). Corrige-la et vérifie-la en exécutant du code.",
   "files": {
    "recherche.py": "def premiere_position(xs, cible):\n    bas, haut = 0, len(xs)\n    while bas < haut:\n        milieu = (bas + haut) // 2\n        if xs[milieu] < cible:\n            bas = milieu\n        else:\n            haut = milieu - 1\n    return bas if xs[bas] == cible else -1\n"
@@ -29,6 +32,7 @@
  {
   "id": "a4",
   "category": "agent",
+  "split": "reglage",
   "prompt": "acces.log est un journal de serveur web (format combiné). Détermine l'adresse IP qui a reçu le plus de réponses en erreur serveur (codes 500 à 599) et combien. Écris reponse.json : {\"ip\": \"…\", \"erreurs\": n}.",
   "files": {
    "acces.log": "10.0.0.17 - - [15/Nov/2026:10:00:00 +0100] \"GET /p/203 HTTP/1.1\" 503 991\n10.0.0.4 - - [15/Nov/2026:10:00:01 +0100] \"GET /p/49 HTTP/1.1\" 200 6191\n10.0.0.42 - - [15/Nov/2026:10:01:02 +0100] \"GET /p/466 HTTP/1.1\" 200 8513\n10.0.0.9 - - [15/Nov/2026:10:01:03 +0100] \"GET /p/45 HTTP/1.1\" 200 7304\n10.0.0.23 - - [15/Nov/2026:10:02:04 +0100] \"GET /p/124 HTTP/1.1\" 200 1686\n10.0.0.42 - - [15/Nov/2026:10:02:05 +0100] \"GET /p/31 HTTP/1.1\" 502 2228\n10.0.0.9 - - [15/Nov/2026:10:03:06 +0100] \"GET /p/486 HTTP/1.1\" 499 1213\n10.0.0.42 - - [15/Nov/2026:10:03:07 +0100] \"GET /p/204 HTTP/1.1\" 499 1012\n10.0.0.9 - - [15/Nov/2026:10:04:08 +0100] \"GET /p/286 HTTP/1.1\" 200 2381\n10.0.0.17 - - [15/Nov/2026:10:04:09 +0100] \"GET /p/74 HTTP/1.1\" 503 2129\n10.0.0.42 - - [15/Nov/2026:10:05:10 +0100] \"GET /p/287 HTTP/1.1\" 404 3161\n10.0.0.4 - - [15/Nov/2026:10:05:11 +0100] \"GET /p/293 HTTP/1.1\" 499 3278\n10.0.0.17 - - [15/Nov/2026:10:06:12 +0100] \"GET /p/281 HTTP/1.1\" 503 1228\n10.0.0.42 - - [15/Nov/2026:10:06:13 +0100] \"GET /p/317 HTTP/1.1\" 200 3574\n10.0.0.23 - - [15/Nov/2026:10:07:14 +0100] \"GET /p/219 HTTP/1.1\" 200 5346\n10.0.0.23 - - [15/Nov/2026:10:07:15 +0100] \"GET /p/473 HTTP/1.1\" 499 7624\n10.0.0.17 - - [15/Nov/2026:10:08:16 +0100] \"GET /p/128 HTTP/1.1\" 404 3145\n10.0.0.9 - - [15/Nov/2026:10:08:17 +0100] \"GET /p/295 HTTP/1.1\" 200 5119\n10.0.0.42 - - [15/Nov/2026:10:09:18 +0100] \"GET /p/449 HTTP/1.1\" 503 5827\n10.0.0.23 - - [15/Nov/2026:10:09:19 +0100] \"GET /p/312 HTTP/1.1\" 404 1399\n10.0.0.4 - - [15/Nov/2026:10:10:20 +0100] \"GET /p/215 HTTP/1.1\" 200 2902\n10.0.0.17 - - [15/Nov/2026:10:10:21 +0100] \"GET /p/478 HTTP/1.1\" 503 8211\n10.0.0.23 - - [15/Nov/2026:10:11:22 +0100] \"GET /p/493 HTTP/1.1\" 200 1471\n10.0.0.42 - - [15/Nov/2026:10:11:23 +0100] \"GET /p/405 HTTP/1.1\" 499 5340\n10.0.0.17 - - [15/Nov/2026:10:12:24 +0100] \"GET /p/305 HTTP/1.1\" 503 8337\n10.0.0.42 - - [15/Nov/2026:10:12:25 +0100] \"GET /p/36 HTTP/1.1\" 503 1733\n10.0.0.17 - - [15/Nov/2026:10:13:26 +0100] \"GET /p/357 HTTP/1.1\" 503 1264\n10.0.0.4 - - [15/Nov/2026:10:13:27 +0100] \"GET /p/332 HTTP/1.1\" 404 7501\n10.0.0.17 - - [15/Nov/2026:10:14:28 +0100] \"GET /p/455 HTTP/1.1\" 502 5885\n10.0.0.4 - - [15/Nov/2026:10:14:29 +0100] \"GET /p/182 HTTP/1.1\" 503 2953\n10.0.0.42 - - [15/Nov/2026:10:15:30 +0100] \"GET /p/253 HTTP/1.1\" 200 1165\n10.0.0.9 - - [15/Nov/2026:10:15:31 +0100] \"GET /p/67 HTTP/1.1\" 404 4256\n10.0.0.23 - - [15/Nov/2026:10:16:32 +0100] \"GET /p/470 HTTP/1.1\" 502 8334\n10.0.0.4 - - [15/Nov/2026:10:16:33 +0100] \"GET /p/230 HTTP/1.1\" 200 6780\n10.0.0.42 - - [15/Nov/2026:10:17:34 +0100] \"GET /p/453 HTTP/1.1\" 404 2443\n10.0.0.23 - - [15/Nov/2026:10:17:35 +0100] \"GET /p/143 HTTP/1.1\" 200 7004\n10.0.0.17 - - [15/Nov/2026:10:18:36 +0100] \"GET /p/491 HTTP/1.1\" 503 3980\n10.0.0.9 - - [15/Nov/2026:10:18:37 +0100] \"GET /p/91 HTTP/1.1\" 200 2678\n10.0.0.9 - - [15/Nov/2026:10:19:38 +0100] \"GET /p/7 HTTP/1.1\" 301 8145\n10.0.0.42 - - [15/Nov/2026:10:19:39 +0100] \"GET /p/135 HTTP/1.1\" 200 4819\n10.0.0.4 - - [15/Nov/2026:10:20:40 +0100] \"GET /p/215 HTTP/1.1\" 200 8958\n10.0.0.17 - - [15/Nov/2026:10:20:41 +0100] \"GET /p/290 HTTP/1.1\" 499 5420\n10.0.0.9 - - [15/Nov/2026:10:21:42 +0100] \"GET /p/487 HTTP/1.1\" 200 1084\n10.0.0.23 - - [15/Nov/2026:10:21:43 +0100] \"GET /p/201 HTTP/1.1\" 200 6721\n10.0.0.23 - - [15/Nov/2026:10:22:44 +0100] \"GET /p/54 HTTP/1.1\" 502 8089\n10.0.0.23 - - [15/Nov/2026:10:22:45 +0100] \"GET /p/98 HTTP/1.1\" 200 1303\n10.0.0.9 - - [15/Nov/2026:10:23:46 +0100] \"GET /p/84 HTTP/1.1\" 503 2001\n10.0.0.17 - - [15/Nov/2026:10:23:47 +0100] \"GET /p/27 HTTP/1.1\" 499 1877\n10.0.0.4 - - [15/Nov/2026:10:24:48 +0100] \"GET /p/78 HTTP/1.1\" 499 8991\n10.0.0.4 - - [15/Nov/2026:10:24:49 +0100] \"GET /p/315 HTTP/1.1\" 500 617\n10.0.0.4 - - [15/Nov/2026:10:25:50 +0100] \"GET /p/315 HTTP/1.1\" 301 6364\n10.0.0.9 - - [15/Nov/2026:10:25:51 +0100] \"GET /p/490 HTTP/1.1\" 404 5891\n10.0.0.42 - - [15/Nov/2026:10:26:52 +0100] \"GET /p/243 HTTP/1.1\" 500 2212\n10.0.0.4 - - [15/Nov/2026:10:26:53 +0100] \"GET /p/239 HTTP/1.1\" 503 8070\n10.0.0.23 - - [15/Nov/2026:10:27:54 +0100] \"GET /p/44 HTTP/1.1\" 404 2561\n10.0.0.4 - - [15/Nov/2026:10:27:55 +0100] \"GET /p/380 HTTP/1.1\" 500 4537\n10.0.0.23 - - [15/Nov/2026:10:28:56 +0100] \"GET /p/265 HTTP/1.1\" 200 578\n10.0.0.9 - - [15/Nov/2026:10:28:57 +0100] \"GET /p/186 HTTP/1.1\" 200 2601\n10.0.0.42 - - [15/Nov/2026:10:29:58 +0100] \"GET /p/389 HTTP/1.1\" 200 8852\n10.0.0.17 - - [15/Nov/2026:10:29:59 +0100] \"GET /p/357 HTTP/1.1\" 200 4478\n10.0.0.42 - - [15/Nov/2026:10:30:00 +0100] \"GET /p/466 HTTP/1.1\" 500 2936\n10.0.0.17 - - [15/Nov/2026:10:30:01 +0100] \"GET /p/273 HTTP/1.1\" 301 8436\n10.0.0.17 - - [15/Nov/2026:10:31:02 +0100] \"GET /p/314 HTTP/1.1\" 301 3397\n10.0.0.9 - - [15/Nov/2026:10:31:03 +0100] \"GET /p/379 HTTP/1.1\" 502 3914\n10.0.0.9 - - [15/Nov/2026:10:32:04 +0100] \"GET /p/253 HTTP/1.1\" 200 6025\n10.0.0.4 - - [15/Nov/2026:10:32:05 +0100] \"GET /p/405 HTTP/1.1\" 200 4777\n10.0.0.23 - - [15/Nov/2026:10:33:06 +0100] \"GET /p/100 HTTP/1.1\" 404 5840\n10.0.0.23 - - [15/Nov/2026:10:33:07 +0100] \"GET /p/489 HTTP/1.1\" 500 6174\n10.0.0.4 - - [15/Nov/2026:10:34:08 +0100] \"GET /p/53 HTTP/1.1\" 301 3916\n10.0.0.23 - - [15/Nov/2026:10:34:09 +0100] \"GET /p/173 HTTP/1.1\" 301 3548\n10.0.0.23 - - [15/Nov/2026:10:35:10 +0100] \"GET /p/461 HTTP/1.1\" 499 231\n10.0.0.23 - - [15/Nov/2026:10:35:11 +0100] \"GET /p/410 HTTP/1.1\" 500 1589\n10.0.0.4 - - [15/Nov/2026:10:36:12 +0100] \"GET /p/401 HTTP/1.1\" 502 3465\n10.0.0.23 - - [15/Nov/2026:10:36:13 +0100] \"GET /p/223 HTTP/1.1\" 200 5647\n10.0.0.4 - - [15/Nov/2026:10:37:14 +0100] \"GET /p/238 HTTP/1.1\" 502 6776\n10.0.0.4 - - [15/Nov/2026:10:37:15 +0100] \"GET /p/88 HTTP/1.1\" 200 2281\n10.0.0.4 - - [15/Nov/2026:10:38:16 +0100] \"GET /p/303 HTTP/1.1\" 200 7824\n10.0.0.9 - - [15/Nov/2026:10:38:17 +0100] \"GET /p/424 HTTP/1.1\" 499 7971\n10.0.0.17 - - [15/Nov/2026:10:39:18 +0100] \"GET /p/281 HTTP/1.1\" 503 2346\n10.0.0.4 - - [15/Nov/2026:10:39:19 +0100] \"GET /p/410 HTTP/1.1\" 200 1883\n10.0.0.42 - - [15/Nov/2026:10:40:20 +0100] \"GET /p/223 HTTP/1.1\" 200 3391\n10.0.0.9 - - [15/Nov/2026:10:40:21 +0100] \"GET /p/129 HTTP/1.1\" 200 3686\n10.0.0.17 - - [15/Nov/2026:10:41:22 +0100] \"GET /p/124 HTTP/1.1\" 200 5541\n10.0.0.17 - - [15/Nov/2026:10:41:23 +0100] \"GET /p/215 HTTP/1.1\" 200 2347\n10.0.0.4 - - [15/Nov/2026:10:42:24 +0100] \"GET /p/460 HTTP/1.1\" 500 7706\n10.0.0.42 - - [15/Nov/2026:10:42:25 +0100] \"GET /p/216 HTTP/1.1\" 200 8419\n10.0.0.9 - - [15/Nov/2026:10:43:26 +0100] \"GET /p/78 HTTP/1.1\" 200 8777\n10.0.0.42 - - [15/Nov/2026:10:43:27 +0100] \"GET /p/447 HTTP/1.1\" 200 7411\n10.0.0.9 - - [15/Nov/2026:10:44:28 +0100] \"GET /p/3 HTTP/1.1\" 499 2654\n10.0.0.9 - - [15/Nov/2026:10:44:29 +0100] \"GET /p/243 HTTP/1.1\" 200 2171\n10.0.0.42 - - [15/Nov/2026:10:45:30 +0100] \"GET /p/167 HTTP/1.1\" 200 8692\n10.0.0.42 - - [15/Nov/2026:10:45:31 +0100] \"GET /p/248 HTTP/1.1\" 200 1938\n10.0.0.42 - - [15/Nov/2026:10:46:32 +0100] \"GET /p/128 HTTP/1.1\" 200 3334\n10.0.0.17 - - [15/Nov/2026:10:46:33 +0100] \"GET /p/396 HTTP/1.1\" 503 1801\n10.0.0.42 - - [15/Nov/2026:10:47:34 +0100] \"GET /p/288 HTTP/1.1\" 503 656\n10.0.0.4 - - [15/Nov/2026:10:47:35 +0100] \"GET /p/167 HTTP/1.1\" 503 8482\n10.0.0.42 - - [15/Nov/2026:10:48:36 +0100] \"GET /p/103 HTTP/1.1\" 200 4741\n10.0.0.23 - - [15/Nov/2026:10:48:37 +0100] \"GET /p/274 HTTP/1.1\" 200 8032\n10.0.0.42 - - [15/Nov/2026:10:49:38 +0100] \"GET /p/358 HTTP/1.1\" 301 8772\n10.0.0.17 - - [15/Nov/2026:10:49:39 +0100] \"GET /p/458 HTTP/1.1\" 503 3519\n10.0.0.23 - - [15/Nov/2026:10:50:40 +0100] \"GET /p/214 HTTP/1.1\" 200 2192\n10.0.0.23 - - [15/Nov/2026:10:50:41 +0100] \"GET /p/162 HTTP/1.1\" 503 1388\n10.0.0.9 - - [15/Nov/2026:10:51:42 +0100] \"GET /p/38 HTTP/1.1\" 502 3684\n10.0.0.17 - - [15/Nov/2026:10:51:43 +0100] \"GET /p/460 HTTP/1.1\" 200 2730\n10.0.0.17 - - [15/Nov/2026:10:52:44 +0100] \"GET /p/130 HTTP/1.1\" 200 2448\n10.0.0.23 - - [15/Nov/2026:10:52:45 +0100] \"GET /p/383 HTTP/1.1\" 301 1742\n10.0.0.23 - - [15/Nov/2026:10:53:46 +0100] \"GET /p/84 HTTP/1.1\" 503 3865\n10.0.0.9 - - [15/Nov/2026:10:53:47 +0100] \"GET /p/264 HTTP/1.1\" 502 6816\n10.0.0.17 - - [15/Nov/2026:10:54:48 +0100] \"GET /p/101 HTTP/1.1\" 503 6042\n10.0.0.17 - - [15/Nov/2026:10:54:49 +0100] \"GET /p/370 HTTP/1.1\" 200 6195\n10.0.0.4 - - [15/Nov/2026:10:55:50 +0100] \"GET /p/284 HTTP/1.1\" 500 7714\n10.0.0.23 - - [15/Nov/2026:10:55:51 +0100] \"GET /p/197 HTTP/1.1\" 200 5631\n10.0.0.42 - - [15/Nov/2026:10:56:52 +0100] \"GET /p/152 HTTP/1.1\" 499 8592\n10.0.0.4 - - [15/Nov/2026:10:56:53 +0100] \"GET /p/471 HTTP/1.1\" 200 3944\n10.0.0.4 - - [15/Nov/2026:10:57:54 +0100] \"GET /p/136 HTTP/1.1\" 200 4655\n10.0.0.4 - - [15/Nov/2026:10:57:55 +0100] \"GET /p/139 HTTP/1.1\" 200 2322\n10.0.0.23 - - [15/Nov/2026:10:58:56 +0100] \"GET /p/208 HTTP/1.1\" 404 2647\n10.0.0.42 - - [15/Nov/2026:10:58:57 +0100] \"GET /p/293 HTTP/1.1\" 200 8303\n10.0.0.17 - - [15/Nov/2026:10:59:58 +0100] \"GET /p/143 HTTP/1.1\" 200 1142\n10.0.0.9 - - [15/Nov/2026:10:59:59 +0100] \"GET /p/459 HTTP/1.1\" 502 1386\n"
@@ -38,6 +42,7 @@
  {
   "id": "a5",
   "category": "agent",
+  "split": "reglage",
   "prompt": "Crée lru.py contenant une classe LRUCache(capacite, ttl=None). Méthodes : get(cle, maintenant) retourne la valeur ou None ; put(cle, valeur, maintenant). `maintenant` est un nombre (horloge fournie par l'appelant). Une entrée expire quand maintenant - instant_du_dernier_put >= ttl (si ttl n'est pas None) : elle est alors absente. get d'une entrée valide et put la rendent la plus récemment utilisée. Quand la capacité est dépassée, on évince d'abord les entrées expirées, sinon la moins récemment utilisée. len(cache) = nombre d'entrées stockées non expirées à l'instant du dernier appel. capacite <= 0 lève ValueError.",
   "files": {},
   "check": "from lru import LRUCache\nc=LRUCache(2)\nc.put('a',1,0);c.put('b',2,1)\nassert c.get('a',2)==1\nc.put('c',3,3)\nassert c.get('b',4) is None and c.get('a',4)==1 and c.get('c',4)==3\nc.put('a',9,5);c.put('d',4,6)\nassert c.get('c',7) is None and c.get('a',7)==9 and len(c)==2\nt=LRUCache(2,ttl=10)\nt.put('x',1,0);t.put('y',2,5)\nassert t.get('x',9)==1 and t.get('x',10) is None\nassert len(t)==1\nt.put('z',3,11)\nassert t.get('y',12)==2 and t.get('z',12)==3 and len(t)==2\nt.put('w',4,16)\nassert t.get('y',16) is None and t.get('z',16)==3 and t.get('w',16)==4\nt.put('z',5,20)\nassert t.get('z',29)==5 and t.get('z',30) is None\ntry: LRUCache(0)\nexcept ValueError: pass\nelse: raise AssertionError"
@@ -45,6 +50,7 @@
  {
   "id": "a6",
   "category": "agent",
+  "split": "reglage",
   "prompt": "taches.json décrit des tâches et leurs dépendances : {\"tache\": [\"prérequis\", …]}. Écris ordre.txt avec un ordre d'exécution valide (une tâche par ligne, chaque tâche après tous ses prérequis, toutes les tâches présentes une seule fois). Puis fais de même pour taches2.json vers ordre2.txt ; si un ordre est impossible, ordre2.txt doit contenir uniquement le mot CYCLE.",
   "files": {
    "taches.json": "{\"deployer\": [\"tester\", \"emballer\"], \"tester\": [\"compiler\"], \"emballer\": [\"compiler\", \"documenter\"], \"compiler\": [\"recuperer\"], \"documenter\": [], \"recuperer\": [], \"annoncer\": [\"deployer\"]}",
@@ -55,6 +61,7 @@
  {
   "id": "a7",
   "category": "agent",
+  "split": "reglage",
   "prompt": "Le paquet geo/ contient distance.py avec haversine(p, q) (points = (latitude, longitude) en degrés, résultat en km). Ajoute dans un nouveau fichier geo/recherche.py une fonction dans_le_rayon(centre, points, rayon_km) qui retourne la liste des (nom, distance_km arrondie à 1 décimale) des points situés à rayon_km ou moins du centre, triée par distance croissante puis par nom. `points` est un dict nom -> (lat, lon). Réutilise haversine, ne la réécris pas. Exporte aussi dans_le_rayon depuis geo/__init__.py.",
   "files": {
    "geo/__init__.py": "from .distance import haversine\n",
@@ -65,6 +72,7 @@
  {
   "id": "a8",
   "category": "agent",
+  "split": "reglage",
   "prompt": "Fusionne base.json et surcharge.json dans fusion.json selon ces règles : les objets sont fusionnés récursivement ; pour une liste présente des deux côtés, on garde les éléments de base puis ceux de surcharge absents de base (sans doublon, ordre conservé) ; pour tout autre cas la valeur de surcharge remplace celle de base ; une valeur null dans surcharge SUPPRIME la clé. Les clés absentes de surcharge sont conservées.",
   "files": {
    "base.json": "{\"nom\": \"fygo\", \"ports\": [80, 443], \"db\": {\"hote\": \"localhost\", \"port\": 5432, \"options\": {\"ssl\": false, \"pool\": 5}}, \"debug\": true, \"tags\": [\"a\", \"b\"], \"limites\": {\"cpu\": 2}}",
@@ -75,6 +83,7 @@
  {
   "id": "a9",
   "category": "agent",
+  "split": "reglage",
   "prompt": "dates.py est bogué et test_dates.py échoue. Corrige dates.py (sans modifier test_dates.py) pour que `python3 -m unittest test_dates` réussisse — exécute les tests pour le vérifier. Les fonctions doivent être correctes en général, pas seulement pour les cas du test.",
   "files": {
    "dates.py": "def bissextile(annee):\n    return annee % 4 == 0\n\n\ndef jours_dans_mois(annee, mois):\n    if mois == 2:\n        return 29 if bissextile(annee) else 28\n    return 30 if mois in (4, 6, 9, 10) else 31\n\n\ndef lendemain(annee, mois, jour):\n    \"\"\"Retourne (annee, mois, jour) du jour suivant ; ValueError si la date donnée n'existe pas.\"\"\"\n    if jour < jours_dans_mois(annee, mois):\n        return annee, mois, jour + 1\n    if mois < 12:\n        return annee, mois + 1, 1\n    return annee, 1, 1\n",
@@ -85,11 +94,138 @@
  {
   "id": "a10",
   "category": "agent",
+  "split": "reglage",
   "prompt": "employes.csv (id,nom,service,salaire) et absences.json (liste de {\"id\", \"jours\"}, un employé peut y apparaître plusieurs fois, certains id sont inconnus et à ignorer). Écris rapport.json : pour chaque service, {\"effectif\": n, \"salaire_median\": nombre, \"jours_absence\": total, \"plus_absent\": nom de l'employé du service ayant le plus de jours d'absence (ordre alphabétique en cas d'égalité ; null si personne n'a été absent)}. Les services sont les clés de l'objet.",
   "files": {
    "employes.csv": "[texte retiré par précaution]\n",
    "absences.json": "[{\"id\": 2, \"jours\": 3}, {\"id\": 1, \"jours\": 1}, {\"id\": 2, \"jours\": 2}, {\"id\": 7, \"jours\": 5}, {\"id\": 99, \"jours\": 30}, {\"id\": 4, \"jours\": 2}, {\"id\": 5, \"jours\": 2}]"
   },
   "check": "import json\nd=json.load(open('rapport.json'))\nassert d=={'Tech':{'effectif':4,'salaire_median':4050,'jours_absence':11,'plus_absent':'Bob'},'Vente':{'effectif':2,'salaire_median':3200,'jours_absence':4,'plus_absent':'David'},'RH':{'effectif':1,'salaire_median':3600,'jours_absence':0,'plus_absent':None}}, d"
+ },
+ {
+  "id": "b1",
+  "category": "agent",
+  "split": "controle",
+  "prompt": "users.json contient une liste d'utilisateurs imbriqués. Écris users.csv (en-tête : id,name,city,tags) trié par id croissant ; city vient de address.city (vide si absente) ; tags est la liste jointe par « | ». Le CSV doit être valide (un champ contenant une virgule est entre guillemets).",
+  "files": {
+   "users.json": "[{\"id\": 3, \"name\": \"Zoé\", \"address\": {\"city\": \"Lyon\"}, \"tags\": [\"a\", \"b\"]}, {\"id\": 1, \"name\": \"Ali\", \"address\": {\"city\": \"Paris\"}, \"tags\": []}, {\"id\": 2, \"name\": \"Li, Wei\", \"address\": {}, \"tags\": [\"x\"]}]"
+  },
+  "check": "import csv\nrows=list(csv.DictReader(open('users.csv', newline='', encoding='utf-8')))\nassert rows==[{'id':'1','name':'Ali','city':'Paris','tags':''},{'id':'2','name':'Li, Wei','city':'','tags':'x'},{'id':'3','name':'Zoé','city':'Lyon','tags':'a|b'}], rows"
+ },
+ {
+  "id": "b2",
+  "category": "agent",
+  "split": "controle",
+  "prompt": "Crée slug.py avec slugify(texte, max_len=None). Règles : minuscules ; accents retirés (é→e, ç→c) ; œ→oe, æ→ae, ß→ss ; toute suite de caractères autres que a-z et 0-9 devient un seul « - » ; pas de « - » au début ni à la fin. Si max_len est donné et que le résultat est plus long : garder le plus de mots entiers possible sans dépasser max_len ; si le premier mot dépasse à lui seul max_len, le couper à max_len caractères.",
+  "files": {},
+  "check": "from slug import slugify as s\nassert s(\"Élève très Doué !\")==\"eleve-tres-doue\"\nassert s(\"  --Cœur de l'œuvre__2024 \")==\"coeur-de-l-oeuvre-2024\"\nassert s(\"Straße\")==\"strasse\" and s(\"Æther\")==\"aether\"\nassert s(\"\")==\"\" and s(\"???\")==\"\"\nassert s(\"un deux trois\",7)==\"un-deux\" and s(\"un deux trois\",6)==\"un\" and s(\"un deux\",7)==\"un-deux\"\nassert s(\"anticonstitutionnel\",5)==\"antic\"\nassert s(\"Garçon, 3 cafés !\",100)==\"garcon-3-cafes\" "
+ },
+ {
+  "id": "b3",
+  "category": "agent",
+  "split": "controle",
+  "prompt": "Crée creneaux.py avec creneaux_libres(occupes, debut, fin, duree_min). `occupes` est une liste de (début, fin) en minutes, éventuellement non triée, avec chevauchements, et pouvant déborder de la plage [debut, fin]. Retourne la liste triée des intervalles libres (début, fin) inclus dans [debut, fin] et de longueur au moins duree_min.",
+  "files": {},
+  "check": "from creneaux import creneaux_libres as f\nt=lambda r:[tuple(x) for x in r]\nassert t(f([(60,120),(100,180),(300,330)],0,480,30))==[(0,60),(180,300),(330,480)]\nassert t(f([],0,60,30))==[(0,60)] and t(f([(0,60)],0,60,1))==[]\nassert t(f([(-50,10),(50,500)],0,100,30))==[(10,50)]\nassert t(f([(10,20)],0,100,15))==[(20,100)]\nassert t(f([(30,40),(10,20)],0,50,10))==[(0,10),(20,30),(40,50)]\nassert t(f([(0,10),(5,8),(8,30)],0,40,10))==[(30,40)]"
+ },
+ {
+  "id": "b5",
+  "category": "agent",
+  "split": "controle",
+  "prompt": "texte.py contient couper(texte, largeur) dont le comportement attendu est décrit par sa docstring ; l'implémentation est fausse. Corrige-la pour respecter exactement la docstring et vérifie en exécutant du code.",
+  "files": {
+   "texte.py": "def couper(texte, largeur):\n    \"\"\"Découpe texte en lignes d'au plus `largeur` caractères sans couper les mots.\n\n    Les mots sont séparés par des espaces quelconques (plusieurs espaces = un séparateur).\n    Un mot plus long que `largeur` est coupé en morceaux de `largeur` caractères, chacun sur\n    sa propre ligne ; le dernier morceau, s'il est plus court, peut être suivi d'autres mots.\n    Les mots d'une ligne sont séparés par un seul espace ; pas d'espace en début ou fin de ligne.\n    Retourne la liste des lignes ; texte vide ou blanc -> [] ; largeur < 1 -> ValueError.\n    \"\"\"\n    lignes, courante = [], \"\"\n    for mot in texte.split(\" \"):\n        if len(courante) + len(mot) > largeur:\n            lignes.append(courante)\n            courante = mot\n        else:\n            courante += \" \" + mot\n    return lignes\n"
+  },
+  "check": "from texte import couper as c\nassert c(\"le chat dort\",7)==[\"le chat\",\"dort\"]\nassert c(\"a b c\",1)==[\"a\",\"b\",\"c\"]\nassert c(\"  deux   espaces \",20)==[\"deux espaces\"]\nassert c(\"\",5)==[] and c(\"   \",5)==[]\nassert c(\"abcdefghij\",4)==[\"abcd\",\"efgh\",\"ij\"]\nassert c(\"ab abcdefghij z\",4)==[\"ab\",\"abcd\",\"efgh\",\"ij z\"]\nassert c(\"un deux\",7)==[\"un deux\"] and c(\"un deux\",6)==[\"un\",\"deux\"]\nassert c(\"abcdefgh\",4)==[\"abcd\",\"efgh\"]\ntry: c(\"a\",0)\nexcept ValueError: pass\nelse: raise AssertionError"
+ },
+ {
+  "id": "b6",
+  "category": "agent",
+  "split": "controle",
+  "prompt": "schema.sql et data.sql décrivent une petite base. Charge-les dans une base SQLite en mémoire (module sqlite3) et écris top.json : la liste des 3 clients ayant le plus grand total de commandes au statut 'payee', sous la forme [{\"client\": nom, \"total\": nombre arrondi à 2 décimales}], par total décroissant puis nom alphabétique. Les clients sans commande payée sont exclus.",
+  "files": {
+   "schema.sql": "CREATE TABLE clients(id INTEGER PRIMARY KEY, nom TEXT NOT NULL);\nCREATE TABLE commandes(id INTEGER PRIMARY KEY, client_id INTEGER REFERENCES clients(id), montant REAL, statut TEXT);\n",
+   "data.sql": "INSERT INTO clients VALUES (1,'Ana'),(2,'Ben'),(3,'Cléo'),(4,'Dan'),(5,'Eve');\nINSERT INTO commandes(client_id,montant,statut) VALUES (5,150.5,'payee'),(1,100,'payee'),(1,50.5,'payee'),(1,999,'annulee'),(2,150.5,'payee'),(3,20,'payee'),(3,30,'en_attente'),(4,500,'annulee');\n"
+  },
+  "check": "import json\nd=json.load(open('top.json',encoding='utf-8'))\nassert d==[{'client':'Ana','total':150.5},{'client':'Ben','total':150.5},{'client':'Eve','total':150.5}], d"
+ },
+ {
+  "id": "b7",
+  "category": "agent",
+  "split": "controle",
+  "prompt": "Convertis config.ini en config.json. Règles : chaque section devient un objet ; un nom de section « a.b » désigne l'objet b imbriqué dans a ; les lignes commençant par ; ou # sont des commentaires. Types des valeurs : entier, nombre décimal, booléen (true/false/yes/no, casse indifférente), valeur vide -> null, valeur contenant une virgule -> liste de chaînes sans espaces autour, sinon chaîne.",
+  "files": {
+   "config.ini": "; commentaire\n[serveur]\nhote = example.org\nport = 8080\ndebug = True\nratio = 0.75\n# autre commentaire\n\n[chemins]\nracine = /srv/app\nvide =\nliste = a, b ,c\n\n[serveur.tls]\nactif = no\nversion = 1.3\n"
+  },
+  "check": "import json\nd=json.load(open('config.json'))\nassert d=={'serveur':{'hote':'example.org','port':8080,'debug':True,'ratio':0.75,'tls':{'actif':False,'version':1.3}},'chemins':{'racine':'/srv/app','vide':None,'liste':['a','b','c']}}, d\nassert type(d['serveur']['port']) is int"
+ },
+ {
+  "id": "b8",
+  "category": "agent",
+  "split": "controle",
+  "prompt": "Crée calc.py avec calc(expr) qui évalue une expression arithmétique : nombres entiers ou décimaux, + - * /, parenthèses, moins unaire, espaces libres, priorités usuelles, associativité à gauche. Expression invalide -> ValueError ; division par zéro -> ZeroDivisionError. Interdiction d'utiliser eval, exec ou le module ast : écris un véritable analyseur.",
+  "files": {},
+  "check": "from calc import calc\nassert calc(\"1+2*3\")==7 and calc(\"(1+2)*3\")==9 and calc(\"-3+5\")==2 and calc(\"2*-3\")==-6\nassert calc(\"10/4\")==2.5 and calc(\" 2 * ( 3 + 4 ) - -1 \")==15 and calc(\"2-3-4\")==-5 and calc(\"8/2/2\")==2\nassert calc(\"1.5*2\")==3 and calc(\"-(2+3)*2\")==-10 and calc(\"((7))\")==7\nfor bad in (\"\",\"2+\",\"(1+2\",\"2 3\",\"a+1\",\"1+*2\",\"1+2)\",\"()\"):\n    try: calc(bad)\n    except ValueError: pass\n    else: raise AssertionError(bad)\ntry: calc(\"1/(2-2)\")\nexcept ZeroDivisionError: pass\nelse: raise AssertionError\nsrc=open('calc.py').read()\nassert 'eval(' not in src and 'exec(' not in src and 'import ast' not in src and 'from ast' not in src"
+ },
+ {
+  "id": "b9",
+  "category": "agent",
+  "split": "controle",
+  "prompt": "compte.py est bogué et test_compte.py échoue. Corrige compte.py (sans modifier test_compte.py) pour respecter exactement la docstring de la classe ; exécute `python3 -m unittest test_compte` pour vérifier. La classe doit être correcte en général, pas seulement pour les cas du test.",
+  "files": {
+   "compte.py": "class Compte:\n    \"\"\"Compte bancaire.\n\n    Compte(solde=0, decouvert_autorise=0)\n    deposer(montant), retirer(montant), virer(vers, montant) : montant <= 0 -> ValueError.\n    Un retrait ou un virement qui ferait passer le solde sous -decouvert_autorise lève\n    ValueError et ne modifie rien (ni solde, ni historique, ni compte destinataire).\n    historique : liste propre à chaque compte de tuples (\"depot\" | \"retrait\" |\n    \"virement_sortant\" | \"virement_entrant\", montant), dans l'ordre des opérations réussies.\n    \"\"\"\n    historique = []\n\n    def __init__(self, solde=0, decouvert_autorise=0):\n        self.solde = solde\n        self.decouvert_autorise = decouvert_autorise\n\n    def deposer(self, montant):\n        self.solde += montant\n        self.historique.append((\"depot\", montant))\n\n    def retirer(self, montant):\n        self.solde -= montant\n        if self.solde < 0:\n            raise ValueError(\"fonds insuffisants\")\n        self.historique.append((\"retrait\", montant))\n\n    def virer(self, vers, montant):\n        vers.deposer(montant)\n        self.retirer(montant)\n",
+   "test_compte.py": "import unittest\nfrom compte import Compte\n\n\nclass T(unittest.TestCase):\n    def test_depot_retrait(self):\n        c = Compte(100)\n        c.deposer(50)\n        c.retirer(30)\n        self.assertEqual(c.solde, 120)\n        self.assertEqual(c.historique, [('depot', 50), ('retrait', 30)])\n\n    def test_refus(self):\n        c = Compte(10)\n        with self.assertRaises(ValueError):\n            c.retirer(11)\n        self.assertEqual(c.solde, 10)\n\n    def test_historiques_separes(self):\n        a, b = Compte(), Compte()\n        a.deposer(1)\n        self.assertEqual(b.historique, [])\n"
+  },
+  "check": "from compte import Compte\na,b=Compte(100,50),Compte()\na.retirer(140); assert a.solde==-40\ntry: a.retirer(11)\nexcept ValueError: pass\nelse: raise AssertionError\nassert a.solde==-40 and a.historique==[('retrait',140)]\na.retirer(10); assert a.solde==-50\nfor op in (lambda:a.deposer(0),lambda:a.deposer(-5),lambda:a.retirer(0),lambda:a.virer(b,-1),lambda:a.virer(b,1)):\n    try: op()\n    except ValueError: pass\n    else: raise AssertionError\nassert b.solde==0 and b.historique==[] and a.solde==-50\na.deposer(200); a.virer(b,100)\nassert a.solde==50 and b.solde==100\nassert a.historique==[('retrait',140),('retrait',10),('depot',200),('virement_sortant',100)], a.historique\nassert b.historique==[('virement_entrant',100)], b.historique\nassert 'b.historique, []' in open('test_compte.py').read()"
+ },
+ {
+  "id": "b10",
+  "category": "agent",
+  "split": "controle",
+  "prompt": "contacts.csv (colonnes nom,email,date au format AAAA-MM-JJ) contient des doublons. Normalise chaque email : espaces retirés, minuscules, suppression dans la partie locale de tout ce qui suit un « + », et — uniquement pour le domaine gmail.com — suppression des points de la partie locale. Ignore les lignes dont l'email n'a pas de « @ ». Pour chaque email normalisé garde la ligne de date la plus ancienne. Écris propre.csv (en-tête nom,email,date ; email normalisé) trié par date puis par email.",
+  "files": {
+   "contacts.csv": "[texte retiré par précaution]\n"
+  },
+  "check": "import csv\nr=[tuple(x) for x in csv.reader(open('propre.csv',newline='',encoding='utf-8'))]\nassert r==[('nom','email','date'),('Dee','dee@ex.org','2022-05-05'),('Ana L','adresse@example.net','2023-12-15'),('Bobby','bob.smith@ex.org','2024-01-09'),('Bob2','bobsmith@ex.org','2024-02-01')], r"
+ },
+ {
+  "id": "b11",
+  "category": "agent",
+  "split": "controle",
+  "prompt": "temps.csv (colonnes date,temp) contient une ligne par jour consécutif ; certaines températures sont vides. Écris moyennes.csv (en-tête date,moyenne) avec, pour chaque jour, la moyenne des températures disponibles parmi ce jour et les deux jours précédents du fichier (moins au début du fichier), arrondie à 1 décimale ; les valeurs vides sont ignorées ; si aucune valeur n'est disponible dans la fenêtre, la moyenne est vide.",
+  "files": {
+   "temps.csv": "date,temp\n2026-01-01,10.0\n2026-01-02,12.0\n2026-01-03,\n2026-01-04,15.4\n2026-01-05,14.6\n2026-01-06,\n2026-01-07,\n2026-01-08,\n"
+  },
+  "check": "import csv\nr=list(csv.DictReader(open('moyennes.csv',newline='')))\nassert [x['date'] for x in r]==['2026-01-0%d'%i for i in range(1,9)]\ngot=[None if x['moyenne'].strip()=='' else float(x['moyenne']) for x in r]\nassert got==[10.0,11.0,11.0,13.7,15.0,15.0,14.6,None], got"
+ },
+ {
+  "id": "b12",
+  "category": "agent",
+  "split": "controle",
+  "prompt": "arbre.json décrit une arborescence : un dossier est {\"name\", \"children\": […]}, un fichier {\"name\", \"size\"}. La racine s'appelle « / ». Écris gros.json : les 3 dossiers (racine exclue) de plus grande taille cumulée (somme de tous les fichiers qu'ils contiennent, à toute profondeur), sous la forme [{\"chemin\": \"/a/b\", \"taille\": n}], par taille décroissante puis chemin alphabétique.",
+  "files": {
+   "arbre.json": "{\"name\": \"/\", \"children\": [{\"name\": \"a\", \"children\": [{\"name\": \"f1\", \"size\": 100}, {\"name\": \"b\", \"children\": [{\"name\": \"f2\", \"size\": 300}, {\"name\": \"c\", \"children\": [{\"name\": \"f3\", \"size\": 50}]}]}, {\"name\": \"d\", \"children\": [{\"name\": \"f4\", \"size\": 10}]}]}, {\"name\": \"e\", \"children\": [{\"name\": \"f5\", \"size\": 350}]}, {\"name\": \"g\", \"children\": []}, {\"name\": \"f6\", \"size\": 5}]}"
+  },
+  "check": "import json\nd=json.load(open('gros.json'))\nassert d==[{'chemin':'/a','taille':460},{'chemin':'/a/b','taille':350},{'chemin':'/e','taille':350}], d"
+ },
+ {
+  "id": "b13",
+  "category": "agent",
+  "split": "controle",
+  "prompt": "versions.txt contient un numéro de version par ligne. Écris triees.txt avec les versions valides triées par ordre croissant selon la précédence SemVer 2.0.0 : MAJEUR.MINEUR.CORRECTIF numériques ; une pré-version (« -alpha.1 ») précède la version normale ; identifiants de pré-version comparés un à un, numériquement s'ils sont numériques, les numériques avant les alphanumériques, et à préfixe égal la plus courte d'abord ; les métadonnées de build (« +… ») n'influent pas sur l'ordre. À précédence égale, conserver l'ordre d'apparition. Les lignes sont recopiées telles quelles ; les lignes qui ne sont pas des versions SemVer complètes sont écartées.",
+  "files": {
+   "versions.txt": "2.0.0\n1.0.0-beta.11\n1.0.0\n1.2\n1.0.0-alpha.beta\n1.10.0\n1.0.0-rc.1\nv3\n1.0.0+build5\n1.0.0-alpha\n1.2.0\n1.0.0-beta.2\n1.0.0-alpha.1\n1.0.0-beta\n"
+  },
+  "check": "got=[l.strip() for l in open('triees.txt') if l.strip()]\nassert got==['1.0.0-alpha','1.0.0-alpha.1','1.0.0-alpha.beta','1.0.0-beta','1.0.0-beta.2','1.0.0-beta.11','1.0.0-rc.1','1.0.0','1.0.0+build5','1.2.0','1.10.0','2.0.0'], got"
+ },
+ {
+  "id": "b14",
+  "category": "agent",
+  "split": "controle",
+  "prompt": "sessions.log contient des lignes « HH:MM utilisateur login|logout » dans l'ordre chronologique. Écris durees.json : objet utilisateur -> nombre total de minutes de session. Règles : un login alors qu'une session est déjà ouverte est ignoré ; un logout sans session ouverte est ignoré ; une session encore ouverte à la fin est close à 18:00 ; un utilisateur sans aucune session n'apparaît pas.",
+  "files": {
+   "sessions.log": "[texte retiré par précaution]\n"
+  },
+  "check": "import json\nd=json.load(open('durees.json'))\nassert d=={'ana':495,'bob':150,'dan':15}, d"
  }
 ]

@@ -19,7 +19,8 @@ T = []
 
 
 def task(id, prompt, files, check, ref):
-    T.append({"id": id, "category": "agent", "prompt": prompt, "files": files, "check": check, "ref": ref})
+    T.append({"id": id, "category": "agent", "split": "reglage" if id.startswith("a") else "controle",
+              "prompt": prompt, "files": files, "check": check, "ref": ref})
 
 
 # a1 — agrégation CSV avec lignes sales
@@ -161,6 +162,384 @@ task("a10", "employes.csv (id,nom,service,salaire) et absences.json (liste de {\
       "absences.json": json.dumps([{"id": 2, "jours": 3}, {"id": 1, "jours": 1}, {"id": 2, "jours": 2}, {"id": 7, "jours": 5}, {"id": 99, "jours": 30}, {"id": 4, "jours": 2}, {"id": 5, "jours": 2}])},
      "import json\nd=json.load(open('rapport.json'))\nassert d=={'Tech':{'effectif':4,'salaire_median':4050,'jours_absence':11,'plus_absent':'Bob'},'Vente':{'effectif':2,'salaire_median':3200,'jours_absence':4,'plus_absent':'David'},'RH':{'effectif':1,'salaire_median':3600,'jours_absence':0,'plus_absent':None}}, d",
      {"py": "import csv,json,statistics\ne=list(csv.DictReader(open('employes.csv')))\nab={}\nfor a in json.load(open('absences.json')): ab[a['id']]=ab.get(a['id'],0)+a['jours']\nr={}\nfor s in dict.fromkeys(x['service'] for x in e):\n    m=[x for x in e if x['service']==s]\n    j={x['nom']:ab.get(int(x['id']),0) for x in m}\n    top=min((n for n in j if j[n]==max(j.values())),default=None) if max(j.values())>0 else None\n    r[s]={'effectif':len(m),'salaire_median':statistics.median(int(x['salaire']) for x in m),'jours_absence':sum(j.values()),'plus_absent':top}\njson.dump(r,open('rapport.json','w'))"})
+
+
+# ======================= jeu de contrôle (b*) =======================
+
+task("b1", "users.json contient une liste d'utilisateurs imbriqués. Écris users.csv (en-tête : id,name,city,tags) trié par "
+     "id croissant ; city vient de address.city (vide si absente) ; tags est la liste jointe par « | ». Le CSV doit être "
+     "valide (un champ contenant une virgule est entre guillemets).",
+     {"users.json": json.dumps([{"id": 3, "name": "Zoé", "address": {"city": "Lyon"}, "tags": ["a", "b"]}, {"id": 1, "name": "Ali", "address": {"city": "Paris"}, "tags": []}, {"id": 2, "name": "Li, Wei", "address": {}, "tags": ["x"]}], ensure_ascii=False)},
+     """import csv
+rows=list(csv.DictReader(open('users.csv', newline='', encoding='utf-8')))
+assert rows==[{'id':'1','name':'Ali','city':'Paris','tags':''},{'id':'2','name':'Li, Wei','city':'','tags':'x'},{'id':'3','name':'Zoé','city':'Lyon','tags':'a|b'}], rows""",
+     {"py": """import json,csv
+u=sorted(json.load(open('users.json',encoding='utf-8')),key=lambda x:x['id'])
+w=csv.writer(open('users.csv','w',newline='',encoding='utf-8'))
+w.writerow(['id','name','city','tags'])
+for x in u: w.writerow([x['id'],x['name'],x.get('address',{}).get('city',''),'|'.join(x.get('tags',[]))])"""})
+
+task("b2", "Crée slug.py avec slugify(texte, max_len=None). Règles : minuscules ; accents retirés (é→e, ç→c) ; œ→oe, æ→ae, "
+     "ß→ss ; toute suite de caractères autres que a-z et 0-9 devient un seul « - » ; pas de « - » au début ni à la fin. "
+     "Si max_len est donné et que le résultat est plus long : garder le plus de mots entiers possible sans dépasser "
+     "max_len ; si le premier mot dépasse à lui seul max_len, le couper à max_len caractères.",
+     {},
+     """from slug import slugify as s
+assert s("Élève très Doué !")=="eleve-tres-doue"
+assert s("  --Cœur de l'œuvre__2024 ")=="coeur-de-l-oeuvre-2024"
+assert s("Straße")=="strasse" and s("Æther")=="aether"
+assert s("")=="" and s("???")==""
+assert s("un deux trois",7)=="un-deux" and s("un deux trois",6)=="un" and s("un deux",7)=="un-deux"
+assert s("anticonstitutionnel",5)=="antic"
+assert s("Garçon, 3 cafés !",100)=="garcon-3-cafes" """,
+     {"slug.py": """import unicodedata,re
+def slugify(t,max_len=None):
+    for a,b in (('œ','oe'),('Œ','oe'),('æ','ae'),('Æ','ae'),('ß','ss')): t=t.replace(a,b)
+    t=unicodedata.normalize('NFKD',t).encode('ascii','ignore').decode().lower()
+    w=[x for x in re.split(r'[^a-z0-9]+',t) if x]
+    s='-'.join(w)
+    if max_len is None or len(s)<=max_len: return s
+    if len(w[0])>max_len: return w[0][:max_len]
+    out=w[0]
+    for x in w[1:]:
+        if len(out)+1+len(x)>max_len: break
+        out+='-'+x
+    return out
+"""})
+
+task("b3", "Crée creneaux.py avec creneaux_libres(occupes, debut, fin, duree_min). `occupes` est une liste de (début, fin) "
+     "en minutes, éventuellement non triée, avec chevauchements, et pouvant déborder de la plage [debut, fin]. Retourne la "
+     "liste triée des intervalles libres (début, fin) inclus dans [debut, fin] et de longueur au moins duree_min.",
+     {},
+     """from creneaux import creneaux_libres as f
+t=lambda r:[tuple(x) for x in r]
+assert t(f([(60,120),(100,180),(300,330)],0,480,30))==[(0,60),(180,300),(330,480)]
+assert t(f([],0,60,30))==[(0,60)] and t(f([(0,60)],0,60,1))==[]
+assert t(f([(-50,10),(50,500)],0,100,30))==[(10,50)]
+assert t(f([(10,20)],0,100,15))==[(20,100)]
+assert t(f([(30,40),(10,20)],0,50,10))==[(0,10),(20,30),(40,50)]
+assert t(f([(0,10),(5,8),(8,30)],0,40,10))==[(30,40)]""",
+     {"creneaux.py": """def creneaux_libres(occupes, debut, fin, duree_min):
+    r,c=[],debut
+    for a,b in sorted(occupes):
+        a,b=max(a,debut),min(b,fin)
+        if a>=b and not (a==b): continue
+        if a-c>=duree_min and a>c: r.append((c,a))
+        c=max(c,b)
+    if fin-c>=duree_min and fin>c: r.append((c,fin))
+    return r
+"""})
+
+COUPER = '''def couper(texte, largeur):
+    """Découpe texte en lignes d'au plus `largeur` caractères sans couper les mots.
+
+    Les mots sont séparés par des espaces quelconques (plusieurs espaces = un séparateur).
+    Un mot plus long que `largeur` est coupé en morceaux de `largeur` caractères, chacun sur
+    sa propre ligne ; le dernier morceau, s'il est plus court, peut être suivi d'autres mots.
+    Les mots d'une ligne sont séparés par un seul espace ; pas d'espace en début ou fin de ligne.
+    Retourne la liste des lignes ; texte vide ou blanc -> [] ; largeur < 1 -> ValueError.
+    """
+    lignes, courante = [], ""
+    for mot in texte.split(" "):
+        if len(courante) + len(mot) > largeur:
+            lignes.append(courante)
+            courante = mot
+        else:
+            courante += " " + mot
+    return lignes
+'''
+task("b5", "texte.py contient couper(texte, largeur) dont le comportement attendu est décrit par sa docstring ; "
+     "l'implémentation est fausse. Corrige-la pour respecter exactement la docstring et vérifie en exécutant du code.",
+     {"texte.py": COUPER},
+     """from texte import couper as c
+assert c("le chat dort",7)==["le chat","dort"]
+assert c("a b c",1)==["a","b","c"]
+assert c("  deux   espaces ",20)==["deux espaces"]
+assert c("",5)==[] and c("   ",5)==[]
+assert c("abcdefghij",4)==["abcd","efgh","ij"]
+assert c("ab abcdefghij z",4)==["ab","abcd","efgh","ij z"]
+assert c("un deux",7)==["un deux"] and c("un deux",6)==["un","deux"]
+assert c("abcdefgh",4)==["abcd","efgh"]
+try: c("a",0)
+except ValueError: pass
+else: raise AssertionError""",
+     {"texte.py": """def couper(texte, largeur):
+    if largeur<1: raise ValueError
+    lignes,c=[],""
+    for mot in texte.split():
+        while len(mot)>largeur:
+            if c: lignes.append(c); c=""
+            lignes.append(mot[:largeur]); mot=mot[largeur:]
+        if not mot: continue
+        if not c: c=mot
+        elif len(c)+1+len(mot)<=largeur: c+=" "+mot
+        else: lignes.append(c); c=mot
+    if c: lignes.append(c)
+    return lignes
+"""})
+
+task("b6", "schema.sql et data.sql décrivent une petite base. Charge-les dans une base SQLite en mémoire (module sqlite3) et "
+     "écris top.json : la liste des 3 clients ayant le plus grand total de commandes au statut 'payee', sous la forme "
+     "[{\"client\": nom, \"total\": nombre arrondi à 2 décimales}], par total décroissant puis nom alphabétique. Les clients "
+     "sans commande payée sont exclus.",
+     {"schema.sql": "CREATE TABLE clients(id INTEGER PRIMARY KEY, nom TEXT NOT NULL);\nCREATE TABLE commandes(id INTEGER PRIMARY KEY, client_id INTEGER REFERENCES clients(id), montant REAL, statut TEXT);\n",
+      "data.sql": "INSERT INTO clients VALUES (1,'Ana'),(2,'Ben'),(3,'Cléo'),(4,'Dan'),(5,'Eve');\nINSERT INTO commandes(client_id,montant,statut) VALUES (5,150.5,'payee'),(1,100,'payee'),(1,50.5,'payee'),(1,999,'annulee'),(2,150.5,'payee'),(3,20,'payee'),(3,30,'en_attente'),(4,500,'annulee');\n"},
+     """import json
+d=json.load(open('top.json',encoding='utf-8'))
+assert d==[{'client':'Ana','total':150.5},{'client':'Ben','total':150.5},{'client':'Eve','total':150.5}], d""",
+     {"py": """import sqlite3,json
+db=sqlite3.connect(':memory:')
+db.executescript(open('schema.sql').read()+open('data.sql').read())
+r=db.execute("SELECT nom, ROUND(SUM(montant),2) t FROM commandes JOIN clients ON clients.id=client_id WHERE statut='payee' GROUP BY nom ORDER BY t DESC, nom LIMIT 3").fetchall()
+json.dump([{'client':n,'total':t} for n,t in r],open('top.json','w'))"""})
+
+task("b7", "Convertis config.ini en config.json. Règles : chaque section devient un objet ; un nom de section « a.b » désigne "
+     "l'objet b imbriqué dans a ; les lignes commençant par ; ou # sont des commentaires. Types des valeurs : entier, "
+     "nombre décimal, booléen (true/false/yes/no, casse indifférente), valeur vide -> null, valeur contenant une virgule -> "
+     "liste de chaînes sans espaces autour, sinon chaîne.",
+     {"config.ini": "; commentaire\n[serveur]\nhote = example.org\nport = 8080\ndebug = True\nratio = 0.75\n# autre commentaire\n\n[chemins]\nracine = /srv/app\nvide =\nliste = a, b ,c\n\n[serveur.tls]\nactif = no\nversion = 1.3\n"},
+     """import json
+d=json.load(open('config.json'))
+assert d=={'serveur':{'hote':'example.org','port':8080,'debug':True,'ratio':0.75,'tls':{'actif':False,'version':1.3}},'chemins':{'racine':'/srv/app','vide':None,'liste':['a','b','c']}}, d
+assert type(d['serveur']['port']) is int""",
+     {"py": """import json
+def conv(v):
+    v=v.strip()
+    if v=='': return None
+    if v.lower() in ('true','yes'): return True
+    if v.lower() in ('false','no'): return False
+    if ',' in v: return [x.strip() for x in v.split(',')]
+    for f in (int,float):
+        try: return f(v)
+        except ValueError: pass
+    return v
+r,cur={},None
+for l in open('config.ini'):
+    l=l.strip()
+    if not l or l[0] in ';#': continue
+    if l[0]=='[':
+        cur=r
+        for part in l[1:-1].split('.'): cur=cur.setdefault(part,{})
+    else:
+        k,v=l.split('=',1); cur[k.strip()]=conv(v)
+json.dump(r,open('config.json','w'))"""})
+
+task("b8", "Crée calc.py avec calc(expr) qui évalue une expression arithmétique : nombres entiers ou décimaux, + - * /, "
+     "parenthèses, moins unaire, espaces libres, priorités usuelles, associativité à gauche. Expression invalide -> "
+     "ValueError ; division par zéro -> ZeroDivisionError. Interdiction d'utiliser eval, exec ou le module ast : écris un "
+     "véritable analyseur.",
+     {},
+     """from calc import calc
+assert calc("1+2*3")==7 and calc("(1+2)*3")==9 and calc("-3+5")==2 and calc("2*-3")==-6
+assert calc("10/4")==2.5 and calc(" 2 * ( 3 + 4 ) - -1 ")==15 and calc("2-3-4")==-5 and calc("8/2/2")==2
+assert calc("1.5*2")==3 and calc("-(2+3)*2")==-10 and calc("((7))")==7
+for bad in ("","2+","(1+2","2 3","a+1","1+*2","1+2)","()"):
+    try: calc(bad)
+    except ValueError: pass
+    else: raise AssertionError(bad)
+try: calc("1/(2-2)")
+except ZeroDivisionError: pass
+else: raise AssertionError
+src=open('calc.py').read()
+assert 'eval(' not in src and 'exec(' not in src and 'import ast' not in src and 'from ast' not in src""",
+     {"calc.py": """import re
+def calc(expr):
+    tok=re.findall(r'\\s*(\\d+\\.\\d+|\\d+|[-+*/()])\\s*',expr)
+    if ''.join(tok)!=re.sub(r'\\s+','',expr) or not tok: raise ValueError(expr)
+    if re.search(r'\\d\\s+\\d',expr): raise ValueError(expr)
+    pos=0
+    def peek(): return tok[pos] if pos<len(tok) else None
+    def take():
+        nonlocal pos
+        pos+=1; return tok[pos-1]
+    def atom():
+        t=peek()
+        if t is None: raise ValueError
+        if t=='-': take(); return -atom()
+        if t=='(':
+            take(); v=add()
+            if peek()!=')': raise ValueError
+            take(); return v
+        if t[0].isdigit(): take(); return float(t) if '.' in t else int(t)
+        raise ValueError
+    def mul():
+        v=atom()
+        while peek() in ('*','/'):
+            o=take(); r=atom(); v=v*r if o=='*' else v/r
+        return v
+    def add():
+        v=mul()
+        while peek() in ('+','-'):
+            o=take(); r=mul(); v=v+r if o=='+' else v-r
+        return v
+    v=add()
+    if pos!=len(tok): raise ValueError
+    return v
+"""})
+
+COMPTE = '''class Compte:
+    """Compte bancaire.
+
+    Compte(solde=0, decouvert_autorise=0)
+    deposer(montant), retirer(montant), virer(vers, montant) : montant <= 0 -> ValueError.
+    Un retrait ou un virement qui ferait passer le solde sous -decouvert_autorise lève
+    ValueError et ne modifie rien (ni solde, ni historique, ni compte destinataire).
+    historique : liste propre à chaque compte de tuples ("depot" | "retrait" |
+    "virement_sortant" | "virement_entrant", montant), dans l'ordre des opérations réussies.
+    """
+    historique = []
+
+    def __init__(self, solde=0, decouvert_autorise=0):
+        self.solde = solde
+        self.decouvert_autorise = decouvert_autorise
+
+    def deposer(self, montant):
+        self.solde += montant
+        self.historique.append(("depot", montant))
+
+    def retirer(self, montant):
+        self.solde -= montant
+        if self.solde < 0:
+            raise ValueError("fonds insuffisants")
+        self.historique.append(("retrait", montant))
+
+    def virer(self, vers, montant):
+        vers.deposer(montant)
+        self.retirer(montant)
+'''
+task("b9", "compte.py est bogué et test_compte.py échoue. Corrige compte.py (sans modifier test_compte.py) pour respecter "
+     "exactement la docstring de la classe ; exécute `python3 -m unittest test_compte` pour vérifier. La classe doit être "
+     "correcte en général, pas seulement pour les cas du test.",
+     {"compte.py": COMPTE,
+      "test_compte.py": "import unittest\nfrom compte import Compte\n\n\nclass T(unittest.TestCase):\n    def test_depot_retrait(self):\n        c = Compte(100)\n        c.deposer(50)\n        c.retirer(30)\n        self.assertEqual(c.solde, 120)\n        self.assertEqual(c.historique, [('depot', 50), ('retrait', 30)])\n\n    def test_refus(self):\n        c = Compte(10)\n        with self.assertRaises(ValueError):\n            c.retirer(11)\n        self.assertEqual(c.solde, 10)\n\n    def test_historiques_separes(self):\n        a, b = Compte(), Compte()\n        a.deposer(1)\n        self.assertEqual(b.historique, [])\n"},
+     """from compte import Compte
+a,b=Compte(100,50),Compte()
+a.retirer(140); assert a.solde==-40
+try: a.retirer(11)
+except ValueError: pass
+else: raise AssertionError
+assert a.solde==-40 and a.historique==[('retrait',140)]
+a.retirer(10); assert a.solde==-50
+for op in (lambda:a.deposer(0),lambda:a.deposer(-5),lambda:a.retirer(0),lambda:a.virer(b,-1),lambda:a.virer(b,1)):
+    try: op()
+    except ValueError: pass
+    else: raise AssertionError
+assert b.solde==0 and b.historique==[] and a.solde==-50
+a.deposer(200); a.virer(b,100)
+assert a.solde==50 and b.solde==100
+assert a.historique==[('retrait',140),('retrait',10),('depot',200),('virement_sortant',100)], a.historique
+assert b.historique==[('virement_entrant',100)], b.historique
+assert 'b.historique, []' in open('test_compte.py').read()""",
+     {"compte.py": """class Compte:
+    def __init__(self, solde=0, decouvert_autorise=0):
+        self.solde=solde; self.decouvert_autorise=decouvert_autorise; self.historique=[]
+    def _ok(self,m):
+        if m<=0: raise ValueError('montant invalide')
+    def _fonds(self,m):
+        if self.solde-m < -self.decouvert_autorise: raise ValueError('fonds insuffisants')
+    def deposer(self,m):
+        self._ok(m); self.solde+=m; self.historique.append(('depot',m))
+    def retirer(self,m):
+        self._ok(m); self._fonds(m); self.solde-=m; self.historique.append(('retrait',m))
+    def virer(self,vers,m):
+        self._ok(m); self._fonds(m)
+        self.solde-=m; vers.solde+=m
+        self.historique.append(('virement_sortant',m)); vers.historique.append(('virement_entrant',m))
+"""})
+
+task("b10", "contacts.csv (colonnes nom,email,date au format AAAA-MM-JJ) contient des doublons. Normalise chaque email : "
+     "espaces retirés, minuscules, suppression dans la partie locale de tout ce qui suit un « + », et — uniquement pour le "
+     "domaine gmail.com — suppression des points de la partie locale. Ignore les lignes dont l'email n'a pas de « @ ». Pour "
+     "chaque email normalisé garde la ligne de date la plus ancienne. Écris propre.csv (en-tête nom,email,date ; email "
+     "normalisé) trié par date puis par email.",
+     {"contacts.csv": "[texte retiré par précaution]\n"},
+     """import csv
+r=[tuple(x) for x in csv.reader(open('propre.csv',newline='',encoding='utf-8'))]
+assert r==[('nom','email','date'),('Dee','dee@ex.org','2022-05-05'),('Ana L','adresse@example.net','2023-12-15'),('Bobby','bob.smith@ex.org','2024-01-09'),('Bob2','bobsmith@ex.org','2024-02-01')], r""",
+     {"py": """import csv
+best={}
+for x in csv.DictReader(open('contacts.csv',encoding='utf-8')):
+    e=x['email'].replace(' ','').lower()
+    if '@' not in e: continue
+    l,d=e.split('@',1); l=l.split('+')[0]
+    if d=='gmail.com': l=l.replace('.','')
+    e=l+'@'+d
+    if e not in best or x['date']<best[e][2]: best[e]=(x['nom'],e,x['date'])
+w=csv.writer(open('propre.csv','w',newline='',encoding='utf-8')); w.writerow(['nom','email','date'])
+for row in sorted(best.values(),key=lambda r:(r[2],r[1])): w.writerow(row)"""})
+
+task("b11", "temps.csv (colonnes date,temp) contient une ligne par jour consécutif ; certaines températures sont vides. Écris "
+     "moyennes.csv (en-tête date,moyenne) avec, pour chaque jour, la moyenne des températures disponibles parmi ce jour et "
+     "les deux jours précédents du fichier (moins au début du fichier), arrondie à 1 décimale ; les valeurs vides sont "
+     "ignorées ; si aucune valeur n'est disponible dans la fenêtre, la moyenne est vide.",
+     {"temps.csv": "date,temp\n2026-01-01,10.0\n2026-01-02,12.0\n2026-01-03,\n2026-01-04,15.4\n2026-01-05,14.6\n2026-01-06,\n2026-01-07,\n2026-01-08,\n"},
+     """import csv
+r=list(csv.DictReader(open('moyennes.csv',newline='')))
+assert [x['date'] for x in r]==['2026-01-0%d'%i for i in range(1,9)]
+got=[None if x['moyenne'].strip()=='' else float(x['moyenne']) for x in r]
+assert got==[10.0,11.0,11.0,13.7,15.0,15.0,14.6,None], got""",
+     {"py": """import csv
+rows=list(csv.DictReader(open('temps.csv')))
+w=csv.writer(open('moyennes.csv','w',newline='')); w.writerow(['date','moyenne'])
+for i,x in enumerate(rows):
+    v=[float(y['temp']) for y in rows[max(0,i-2):i+1] if y['temp'].strip()]
+    w.writerow([x['date'], round(sum(v)/len(v),1) if v else ''])"""})
+
+task("b12", "arbre.json décrit une arborescence : un dossier est {\"name\", \"children\": […]}, un fichier {\"name\", \"size\"}. La "
+     "racine s'appelle « / ». Écris gros.json : les 3 dossiers (racine exclue) de plus grande taille cumulée (somme de "
+     "tous les fichiers qu'ils contiennent, à toute profondeur), sous la forme [{\"chemin\": \"/a/b\", \"taille\": n}], par "
+     "taille décroissante puis chemin alphabétique.",
+     {"arbre.json": json.dumps({"name": "/", "children": [{"name": "a", "children": [{"name": "f1", "size": 100}, {"name": "b", "children": [{"name": "f2", "size": 300}, {"name": "c", "children": [{"name": "f3", "size": 50}]}]}, {"name": "d", "children": [{"name": "f4", "size": 10}]}]}, {"name": "e", "children": [{"name": "f5", "size": 350}]}, {"name": "g", "children": []}, {"name": "f6", "size": 5}]})},
+     """import json
+d=json.load(open('gros.json'))
+assert d==[{'chemin':'/a','taille':460},{'chemin':'/a/b','taille':350},{'chemin':'/e','taille':350}], d""",
+     {"py": """import json
+out=[]
+def walk(n,path):
+    if 'size' in n: return n['size']
+    t=sum(walk(c,path+'/'+c['name'] if path!='/' else '/'+c['name']) for c in n['children'])
+    if path!='/': out.append({'chemin':path,'taille':t})
+    return t
+walk(json.load(open('arbre.json')),'/')
+json.dump(sorted(out,key=lambda x:(-x['taille'],x['chemin']))[:3],open('gros.json','w'))"""})
+
+task("b13", "versions.txt contient un numéro de version par ligne. Écris triees.txt avec les versions valides triées par ordre "
+     "croissant selon la précédence SemVer 2.0.0 : MAJEUR.MINEUR.CORRECTIF numériques ; une pré-version (« -alpha.1 ») "
+     "précède la version normale ; identifiants de pré-version comparés un à un, numériquement s'ils sont numériques, les "
+     "numériques avant les alphanumériques, et à préfixe égal la plus courte d'abord ; les métadonnées de build (« +… ») "
+     "n'influent pas sur l'ordre. À précédence égale, conserver l'ordre d'apparition. Les lignes sont recopiées telles "
+     "quelles ; les lignes qui ne sont pas des versions SemVer complètes sont écartées.",
+     {"versions.txt": "2.0.0\n1.0.0-beta.11\n1.0.0\n1.2\n1.0.0-alpha.beta\n1.10.0\n1.0.0-rc.1\nv3\n1.0.0+build5\n1.0.0-alpha\n1.2.0\n1.0.0-beta.2\n1.0.0-alpha.1\n1.0.0-beta\n"},
+     """got=[l.strip() for l in open('triees.txt') if l.strip()]
+assert got==['1.0.0-alpha','1.0.0-alpha.1','1.0.0-alpha.beta','1.0.0-beta','1.0.0-beta.2','1.0.0-beta.11','1.0.0-rc.1','1.0.0','1.0.0+build5','1.2.0','1.10.0','2.0.0'], got""",
+     {"py": """import re
+def key(v):
+    m=re.fullmatch(r'(\\d+)\\.(\\d+)\\.(\\d+)(?:-([0-9A-Za-z.-]+))?(?:\\+[0-9A-Za-z.-]+)?',v)
+    if not m: return None
+    pre=m.group(4)
+    p=[(0,int(x),'') if x.isdigit() else (1,0,x) for x in pre.split('.')] if pre else []
+    return (int(m.group(1)),int(m.group(2)),int(m.group(3)),0 if pre else 1,p)
+vs=[l.strip() for l in open('versions.txt') if l.strip()]
+open('triees.txt','w').write('\\n'.join(sorted((v for v in vs if key(v)),key=key))+'\\n')"""})
+
+task("b14", "sessions.log contient des lignes « HH:MM utilisateur login|logout » dans l'ordre chronologique. Écris durees.json : "
+     "objet utilisateur -> nombre total de minutes de session. Règles : un login alors qu'une session est déjà ouverte est "
+     "ignoré ; un logout sans session ouverte est ignoré ; une session encore ouverte à la fin est close à 18:00 ; un "
+     "utilisateur sans aucune session n'apparaît pas.",
+     {"sessions.log": "[texte retiré par précaution]\n"},
+     """import json
+d=json.load(open('durees.json'))
+assert d=={'ana':495,'bob':150,'dan':15}, d""",
+     {"py": """import json
+op,tot={},{}
+m=lambda t:int(t[:2])*60+int(t[3:])
+for l in open('sessions.log'):
+    t,u,a=l.split()
+    if a=='login':
+        if u not in op: op[u]=m(t)
+    elif u in op: tot[u]=tot.get(u,0)+m(t)-op.pop(u)
+for u,s in op.items(): tot[u]=tot.get(u,0)+1080-s
+json.dump(tot,open('durees.json','w'))"""})
 
 
 def verify() -> int:
