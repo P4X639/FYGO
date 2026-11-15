@@ -31,7 +31,7 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("autotune", help="mesure CPU / Vulkan / ROCm pour chaque modèle et écrit le plan de calcul")
     p.add_argument("models", nargs="*")
     p = sub.add_parser("eval", help="évalue un modèle sur la suite locale et enregistre ses scores")
-    p.add_argument("model"); p.add_argument("--suite", default="core", help="nom d'une suite de evals/ (core, hard)")
+    p.add_argument("model"); p.add_argument("--suite", default="core", help="nom d'une suite de evals/ (core, hard, agentic)")
     p = sub.add_parser("ask", help="question simple, routée automatiquement")
     p.add_argument("question"); p.add_argument("--category", default="reasoning")
     p.add_argument("--prefer", default="quality", choices=["quality", "speed"]); p.add_argument("--check", action="store_true")
@@ -72,7 +72,10 @@ def main(argv: list[str] | None = None) -> int:
         plan = compute.autotune(s.cfg, s.store, a.models or None, log=lambda line: print(line, file=sys.stderr))
         out({k: plan[k] for k in ("measured_at", "llama_bin", "skipped_backends", "models")})
     elif a.cmd == "eval":
-        out(evals.run_suite(s.brain, s.store, s.guardian, a.model, evals.DEFAULT_SUITE.parent / f"{a.suite}.json", max_tokens=4096))
+        if a.suite == "agentic":
+            out(evals.run_agentic(s.brain, s.store, a.model, log=lambda line: print(line, file=sys.stderr)))
+        else:
+            out(evals.run_suite(s.brain, s.store, s.guardian, a.model, evals.DEFAULT_SUITE.parent / f"{a.suite}.json", max_tokens=4096))
     elif a.cmd == "ask":
         r = s.brain.chat(a.category, [{"role": "user", "content": a.question}], prefer=a.prefer)
         print(r["content"])

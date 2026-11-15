@@ -208,6 +208,28 @@ class TestEvals(Base):
         self.assertEqual(self.sys.brain.quality(self.sys.cfg.models()["small"], "reasoning"), (1.0, True))
 
 
+class TestAgenticEval(Base):
+    def test_agent_task_checked_by_hidden_test(self):
+        suite = Path(self.tmp.name) / "mini.json"
+        suite.write_text(json.dumps([
+            {"id": "m1", "category": "agent", "prompt": "écris out.txt", "files": {"in.txt": "7"},
+             "check": "assert open('out.txt').read()=='14'"},
+            {"id": "m2", "category": "agent", "prompt": "IMPOSSIBLE", "files": {}, "check": "assert False"}]))
+
+        def responder(p):
+            if "IMPOSSIBLE" in p["messages"][1]["content"] or p["messages"][-1]["role"] == "tool":
+                return {"content": "fini"}
+            return tool_call("fs_write", {"path": "out.txt", "content": "14"})
+        self.fake.responder = responder
+        res = evals.run_agentic(self.sys.brain, self.sys.store, "small", suite)
+        self.assertEqual([d["ok"] for d in res["details"]], [True, False])
+        self.assertEqual(self.sys.store.scores()["small"]["agent"]["score"], 0.5)
+        self.assertTrue((self.sys.cfg.data_dir / "eval-ws" / "small-m1" / "in.txt").exists())
+        # le développeur est désormais routé d'après le score « agent »
+        self.sys.store.score_set("big", "agent", 0.2, 2, None, "s")
+        self.assertEqual(self.sys.brain.pick("agent").name, "small")
+
+
 class TestCompute(Base):
     def test_preset_and_command(self):
         text = compute.write_preset(self.sys.cfg).read_text()
