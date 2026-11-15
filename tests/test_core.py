@@ -212,6 +212,49 @@ class TestCompute(Base):
         self.assertIn("ram_total_gb", compute.system_status())
 
 
+class TestComputePlan(Base):
+    def plan(self, **models):
+        import json as j
+        base = {"backend": "vulkan", "bin": "/opt/vk", "ngl": 999, "threads": 8, "ok": True}
+        (self.sys.cfg.data_dir / compute.PLAN).write_text(j.dumps(
+            {"measured_at": "t", "llama_bin": "/opt/vk", "models": {k: {**base, **v} for k, v in models.items()}}))
+
+    def test_choose_prefers_lowest_latency_and_drops_unstable(self):
+        cpu = {"backend": "cpu", "ngl": 0, "ok": True, "gen_tps": 40, "long_prompt_tps": 200}
+        vk = {"backend": "vulkan", "ngl": 999, "ok": True, "gen_tps": 70, "long_prompt_tps": 900}
+        rocm = {"backend": "rocm", "ngl": 999, "ok": True, "gen_tps": 90, "long_prompt_tps": 300}
+        crash = {"backend": "x", "ngl": 999, "ok": False, "error": "segfault"}
+        best = compute.choose([cpu, vk, rocm, crash])
+        self.assertEqual((best["backend"], best["latency_s"]), ("vulkan", round(4000 / 900 + 400 / 70, 1)))
+        self.assertEqual(compute.choose([cpu, crash])["backend"], "cpu")
+        self.assertEqual(compute.choose([crash]), {})
+
+    def test_auto_profile_follows_plan(self):
+        self.sys.cfg.raw.setdefault("llm_server", {})["profile"] = "auto"
+        self.sys.cfg.raw["profiles"]["gpu"] = {"n-gpu-layers": 999, "threads": 8}
+        self.sys.cfg.raw["models"]["big"]["profiles"] = ["gpu"]
+        self.plan(small={"backend": "cpu", "ngl": 0, "threads": 16, "latency_s": 30.0})
+        self.assertEqual(compute.effective_profile(self.sys.cfg), "cpu")
+        self.assertNotIn("big", compute.local_models(self.sys.cfg))       # réservé au GPU, non mesuré
+        self.plan(small={"ngl": 0, "threads": 16, "latency_s": 30.0}, big={"latency_s": 9.0})
+        self.assertEqual(compute.effective_profile(self.sys.cfg), "gpu")
+        text = compute.write_preset(self.sys.cfg).read_text()
+        small, big = text.split("[small]")[1].split("[")[0], text.split("[big]")[1].split("[")[0]
+        self.assertIn("n-gpu-layers = 0", small)
+        self.assertIn("threads = 16", small)
+        self.assertIn("n-gpu-layers = 999", big)
+        self.assertEqual(compute.server_cmd(self.sys.cfg)[0], "/opt/vk/llama-server")
+        # le routeur ordonne désormais par latence mesurée : big (9 s) passe avant small (30 s)
+        self.assertEqual([m.name for m in self.sys.brain.chain("code")], ["big", "small"])
+        self.assertEqual(self.sys.status()["models"][1]["compute"]["backend"], "vulkan")
+
+    def test_fixed_profile_ignores_plan(self):
+        self.plan(big={"latency_s": 1.0})
+        self.assertEqual(compute.effective_profile(self.sys.cfg), "cpu")
+        self.assertEqual([m.name for m in self.sys.brain.chain("code")], ["small", "big"])
+        self.assertNotEqual(compute.server_cmd(self.sys.cfg)[0], "/opt/vk/llama-server")
+
+
 class TestWeb(Base):
     def test_api(self):
         srv = make_server(self.sys, port=0)

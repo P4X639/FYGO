@@ -4,7 +4,6 @@ After=fygo-llm.service
 
 [Service]
 WorkingDirectory=%h/workspace/fygo-os
-Environment=FYGO_PROFILE=gpu
 ExecStart=/usr/bin/python3 -m fygo ui
 Restart=on-failure
 RestartSec=5

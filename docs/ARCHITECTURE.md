@@ -42,6 +42,8 @@ Chaque brique est remplaçable ; aucun modèle particulier n'est requis. Tous le
 | `evals.py` | suite de tâches à vérification déterministe → scores par catégorie |
 | `evolution.py` | propose / mesure / promeut (accord humain) / annule une modification du système |
 | `discovery.py` | veille open source avec notation heuristique |
+| `insight.py` | auto-diagnostic déterministe à partir du journal |
+| `doctor.py` | diagnostic de l'environnement |
 | `web.py` | interface et API de supervision |
 
 ## La boucle qui fait l'intérêt du système
@@ -58,6 +60,19 @@ Chaque brique est remplaçable ; aucun modèle particulier n'est requis. Tous le
 
 Ainsi un nouveau modèle ou un nouveau moteur s'intègre en trois gestes : une entrée dans
 `fygo.toml`, `fygo bench`, `fygo eval`. Le routeur l'adopte s'il est meilleur.
+
+## Sélection automatique des ressources
+
+`fygo autotune` mesure chaque modèle local dans chaque configuration utilisable — CPU,
+puis chaque build déclaré dans `[backends]` qui voit un périphérique — avec llama-bench
+(génération, invite de 512 et de 4 096 jetons, pics de mémoire résidente et de VRAM). Une
+configuration qui plante ou dépasse la mémoire est écartée (c'est la mesure de
+stabilité). Le critère de choix est la latence d'un échange type (4 000 jetons d'invite +
+400 générés). Le résultat, `var/compute-plan.json`, fixe le build du serveur et, par
+modèle, `n-gpu-layers` et `threads`. En profil `auto` : `serve-llm` applique le plan, un
+modèle réservé au GPU devient disponible dès qu'il a une configuration validée, et Brain
+utilise la latence mesurée comme coût pour ordonner l'escalade et le mode `--prefer speed`.
+Sans plan, `auto` retombe sur `gpu` si `/dev/dri` existe, sinon `cpu`.
 
 ## Déroulement d'une mission
 

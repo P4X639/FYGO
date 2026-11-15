@@ -5,24 +5,31 @@ import json
 import os
 import secrets
 import subprocess
+import threading
+import time
 from pathlib import Path
 
 from .config import Config
 
 
-def llama_env(cfg: Config) -> dict:
+def llama_env(cfg: Config, bin_dir: Path | None = None) -> dict:
     env = dict(os.environ)
-    b = str(cfg.path("llama_bin", "~/upstream/llama.cpp"))
+    b = str(bin_dir or cfg.path("llama_bin", "~/upstream/llama.cpp"))
     env["LD_LIBRARY_PATH"] = b + (":" + env["LD_LIBRARY_PATH"] if env.get("LD_LIBRARY_PATH") else "")
     return env
 
 
 def local_models(cfg: Config, profile: str | None = None) -> dict:
     """Modèles locaux dont le fichier existe et qui sont admis par le profil courant."""
-    profile = profile or cfg.profile
+    profile = profile or effective_profile(cfg)
+    plan = (load_plan(cfg) or {}).get("models", {}) if cfg.profile == "auto" else {}
     out = {}
     for name, m in cfg.models().items():
-        if not m.file or (m.profiles and profile not in m.profiles):
+        if not m.file:
+            continue
+        if name in plan:
+            pass  # le plan mesuré fait foi : ce modèle a une configuration validée sur cette machine
+        elif m.profiles and profile not in m.profiles:
             continue
         if (cfg.path("models", "~/models") / m.file).exists():
             out[name] = m
@@ -31,14 +38,17 @@ def local_models(cfg: Config, profile: str | None = None) -> dict:
 
 def write_preset(cfg: Config, profile: str | None = None) -> Path:
     """Génère le fichier INI de préréglages du routeur llama-server à partir du registre."""
-    profile = profile or cfg.profile
+    auto = (profile or cfg.profile) == "auto"
+    profile = effective_profile(cfg) if auto else (profile or cfg.profile)
     prof = cfg.get(f"profiles.{profile}", {}) or {}
+    plan = (load_plan(cfg) or {}).get("models", {}) if auto else {}
     lines = ["; généré par fygo.compute — ne pas modifier à la main", "version = 1", ""]
     for name, m in local_models(cfg, profile).items():
         lines.append(f"[{name}]")
         lines.append(f"model = {cfg.path('models', '~/models') / m.file}")
         lines.append(f"ctx-size = {m.ctx}")
-        for k, v in {**prof, **m.extra}.items():
+        tuned = {"n-gpu-layers": plan[name]["ngl"], "threads": plan[name]["threads"]} if name in plan else {}
+        for k, v in {**prof, **tuned, **m.extra}.items():
             lines.append(f"{k} = {v}")
         lines.append("")
     path = cfg.data_dir / f"llama-preset-{profile}.ini"
@@ -56,8 +66,10 @@ def server_cmd(cfg: Config, profile: str | None = None) -> list[str]:
             key_file.touch(mode=0o600)
             key_file.write_text(secrets.token_urlsafe(32) + "\n")
         auth = ["--api-key-file", str(key_file)]
+    plan = load_plan(cfg) if (profile or cfg.profile) == "auto" else None
+    bin_dir = Path(plan["llama_bin"]) if plan and plan.get("llama_bin") and not os.environ.get("FYGO_LLAMA_BIN") else cfg.path("llama_bin", "")
     return [
-        str(cfg.path("llama_bin", "") / "llama-server"),
+        str(bin_dir / "llama-server"),
         "--host", str(s.get("host", "127.0.0.1")), "--port", str(s.get("port", 8080)),
         "--models-preset", str(write_preset(cfg, profile)),
         "--models-max", str(s.get("models_max", 2)),
@@ -71,23 +83,168 @@ def serve(cfg: Config, profile: str | None = None, log: Path | None = None) -> s
     return subprocess.Popen(server_cmd(cfg, profile), env=llama_env(cfg), stdout=out, stderr=subprocess.STDOUT)
 
 
-def bench(cfg: Config, model_file: Path, *, ngl: int = 0, threads: int = 16, prompt: int = 512,
-          gen: int = 128, reps: int = 2, timeout: int = 1800) -> list[dict]:
-    """Exécute llama-bench et retourne [{test, tps, stddev, backend, ...}]."""
-    cmd = [str(cfg.path("llama_bin", "") / "llama-bench"), "-m", str(model_file), "-ngl", str(ngl),
+def backends(cfg: Config) -> dict[str, Path]:
+    """Builds llama.cpp déclarés dans [backends] (nom -> dossier) ; à défaut, le build par défaut."""
+    decl = cfg.get("backends", {}) or {"default": str(cfg.path("llama_bin", ""))}
+    return {k: Path(os.path.expanduser(v)) for k, v in decl.items()}
+
+
+def devices(bin_dir: Path) -> list[str]:
+    """Périphériques d'accélération vus par un build (vide = CPU seulement ou build inutilisable)."""
+    env = dict(os.environ, LD_LIBRARY_PATH=str(bin_dir))
+    try:
+        p = subprocess.run([str(bin_dir / "llama-server"), "--list-devices"], env=env, capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.TimeoutExpired):
+        return []
+    if p.returncode != 0 or "Available devices:" not in p.stdout + p.stderr:
+        return []
+    tail = (p.stdout + p.stderr).split("Available devices:")[-1]
+    return [l.strip() for l in tail.splitlines() if l.strip() and "(none)" not in l]
+
+
+def _vram_used() -> int:
+    for card in sorted(Path("/sys/class/drm").glob("card[0-9]")):
+        try:
+            return int((card / "device/mem_info_vram_used").read_text())
+        except Exception:
+            continue
+    return 0
+
+
+def bench(cfg: Config, model_file: Path, *, ngl: int = 0, threads: int = 16, prompt: int | str = 512,
+          gen: int = 128, reps: int = 2, timeout: int = 3600, bin_dir: Path | None = None) -> list[dict]:
+    """Exécute llama-bench ; retourne [{test, tps, stddev, peak_rss_gb, peak_vram_gb, seconds, ...}].
+    `prompt` accepte une liste « 512,4096 » pour mesurer aussi le contexte long."""
+    bin_dir = bin_dir or cfg.path("llama_bin", "")
+    cmd = [str(bin_dir / "llama-bench"), "-m", str(model_file), "-ngl", str(ngl),
            "-t", str(threads), "-p", str(prompt), "-n", str(gen), "-r", str(reps), "-o", "json"]
-    p = subprocess.run(cmd, env=llama_env(cfg), capture_output=True, text=True, timeout=timeout)
-    if p.returncode != 0:
-        raise RuntimeError(f"llama-bench a échoué ({p.returncode}): {p.stderr[-800:]}")
-    start = p.stdout.find("[")
+    env = dict(os.environ, LD_LIBRARY_PATH=str(bin_dir))
+    vram0, peak, rss_peak, stop = _vram_used(), [0], [0], threading.Event()
+    t0 = time.time()
+    proc = subprocess.Popen(cmd, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+
+    def sample():  # pics de VRAM (sysfs) et de mémoire résidente du processus (/proc), échantillonnés
+        while not stop.wait(0.5):
+            peak[0] = max(peak[0], _vram_used() - vram0)
+            try:
+                with open(f"/proc/{proc.pid}/status") as f:
+                    rss_peak[0] = max(rss_peak[0], next(int(l.split()[1]) for l in f if l.startswith("VmRSS")))
+            except (OSError, StopIteration):
+                pass
+
+    threading.Thread(target=sample, daemon=True).start()
+    try:
+        try:
+            stdout, stderr = proc.communicate(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            raise RuntimeError(f"llama-bench : délai dépassé ({timeout}s)")
+    finally:
+        stop.set()
+    if proc.returncode != 0:
+        raise RuntimeError(f"llama-bench a échoué ({proc.returncode}): {stderr[-800:]}")
+    rss = rss_peak[0] / 2**20
     results = []
-    for r in json.loads(p.stdout[start:]):
-        test = "prompt" if r.get("n_gen", 0) == 0 else "generation"
-        results.append({"test": f"{test}_p{r.get('n_prompt')}_n{r.get('n_gen')}", "tps": r.get("avg_ts"),
-                        "stddev": r.get("stddev_ts"), "backend": r.get("backends", ""),
-                        "ngl": r.get("n_gpu_layers"), "threads": r.get("n_threads"),
-                        "build": r.get("build_commit")})
+    for r in json.loads(stdout[stdout.find("["):]):
+        kind = "prompt" if r.get("n_gen", 0) == 0 else "generation"
+        results.append({"test": f"{kind}_p{r.get('n_prompt')}_n{r.get('n_gen')}", "kind": kind,
+                        "n_prompt": r.get("n_prompt"), "tps": r.get("avg_ts"), "stddev": r.get("stddev_ts"),
+                        "backend": "cpu" if ngl == 0 else str(r.get("backends", "")).lower(),
+                        "ngl": ngl, "threads": threads, "build": r.get("build_commit"),
+                        "peak_rss_gb": round(rss, 1), "peak_vram_gb": round(peak[0] / 2**30, 1),
+                        "seconds": round(time.time() - t0, 1)})
     return results
+
+
+PLAN = "compute-plan.json"
+
+
+def load_plan(cfg: Config) -> dict | None:
+    f = cfg.data_dir / PLAN
+    try:
+        return json.loads(f.read_text()) if f.exists() else None
+    except json.JSONDecodeError:
+        return None
+
+
+def choose(measures: list[dict]) -> dict:
+    """Choisit la configuration d'un modèle parmi des mesures {backend, ngl, threads, gen_tps,
+    prompt_tps, long_prompt_tps, ok, ...}. Critère : latence estimée d'un échange type
+    (4 000 jetons d'invite + 400 générés) ; une configuration instable au contexte long est écartée."""
+    def latency(m):
+        return 4000 / m["long_prompt_tps"] + 400 / m["gen_tps"]
+    stable = [m for m in measures if m.get("ok") and m.get("gen_tps") and m.get("long_prompt_tps")]
+    if not stable:
+        return {}
+    best = min(stable, key=latency)
+    return {**best, "latency_s": round(latency(best), 1)}
+
+
+def autotune(cfg: Config, store=None, models: list[str] | None = None, log=print) -> dict:
+    """Mesure chaque modèle local sur chaque backend utilisable, choisit la meilleure
+    configuration par modèle et le build du serveur, écrit var/compute-plan.json."""
+    all_models = {n: m for n, m in cfg.models().items()
+                  if m.file and "chat" in m.capabilities and (cfg.path("models", "~/models") / m.file).exists()
+                  and (not models or n in models)}
+    cpu_threads = int((cfg.get("profiles.cpu", {}) or {}).get("threads", 16))
+    gpu_threads = int((cfg.get("profiles.gpu", {}) or {}).get("threads", 8))
+    builds = backends(cfg)
+    configs = [("cpu", next(iter(builds.values())), 0, cpu_threads)]
+    skipped = {}
+    for name, d in builds.items():
+        devs = devices(d)
+        if devs:
+            configs.append((name, d, 999, gpu_threads))
+        else:
+            skipped[name] = "aucun périphérique d'accélération visible (ou build inutilisable)"
+    ram_gb = system_status().get("ram_total_gb", 0)
+    plan = {"measured_at": time.strftime("%Y-%m-%d %H:%M:%S"), "skipped_backends": skipped, "models": {}, "measures": []}
+    for mname, m in all_models.items():
+        f = cfg.path("models", "~/models") / m.file
+        cands = []
+        for bname, bdir, ngl, threads in configs:
+            entry = {"model": mname, "backend": bname if ngl else "cpu", "bin": str(bdir), "ngl": ngl, "threads": threads}
+            if ngl == 0 and f.stat().st_size / 2**30 > 0.6 * ram_gb:
+                entry.update(ok=False, error="modèle trop volumineux pour la mémoire système (risque de swap)")
+            else:
+                try:
+                    res = bench(cfg, f, ngl=ngl, threads=threads, prompt="512,4096", gen=128, bin_dir=bdir)
+                    by = {(r["kind"], r["n_prompt"]): r for r in res}
+                    entry.update(ok=True, gen_tps=by[("generation", 0)]["tps"], prompt_tps=by[("prompt", 512)]["tps"],
+                                 long_prompt_tps=by[("prompt", 4096)]["tps"], gen_stddev=by[("generation", 0)]["stddev"],
+                                 peak_rss_gb=res[0]["peak_rss_gb"], peak_vram_gb=res[0]["peak_vram_gb"], seconds=res[0]["seconds"])
+                    if store:
+                        for r in res:
+                            store.bench_add(mname, entry["backend"], r["test"], r["tps"], "t/s", r)
+                except Exception as e:  # un backend qui plante est une mesure de stabilité, pas une erreur fatale
+                    entry.update(ok=False, error=str(e)[-300:])
+            log(json.dumps(entry, ensure_ascii=False))
+            cands.append(entry)
+            plan["measures"].append(entry)
+        best = choose(cands)
+        if best:
+            plan["models"][mname] = best
+    # un seul serveur = un seul build : celui qui sert le mieux l'ensemble des modèles retenus
+    gpu_builds = [v["bin"] for v in plan["models"].values() if v["ngl"]]
+    plan["llama_bin"] = max(set(gpu_builds), key=gpu_builds.count) if gpu_builds else str(next(iter(builds.values())))
+    for mname, v in plan["models"].items():  # un modèle dont le meilleur build n'est pas celui du serveur retombe sur sa mesure avec ce build, sinon CPU
+        if v["ngl"] and v["bin"] != plan["llama_bin"]:
+            alt = choose([c for c in plan["measures"] if c["model"] == mname and (c["bin"] == plan["llama_bin"] or c["ngl"] == 0)])
+            if alt:
+                plan["models"][mname] = alt
+    (cfg.data_dir / PLAN).write_text(json.dumps(plan, ensure_ascii=False, indent=1))
+    return plan
+
+
+def effective_profile(cfg: Config) -> str:
+    """Profil effectif : cpu, gpu, ou — en mode auto — déduit du plan mesuré puis du matériel visible."""
+    prof = cfg.profile
+    if prof != "auto":
+        return prof
+    plan = load_plan(cfg)
+    if plan and plan.get("models"):
+        return "gpu" if any(v["ngl"] for v in plan["models"].values()) else "cpu"
+    return "gpu" if Path("/dev/dri").exists() else "cpu"
 
 
 def system_status() -> dict:

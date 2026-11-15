@@ -4,7 +4,7 @@ from __future__ import annotations
 from typing import Callable
 
 from . import llm
-from .compute import local_models
+from .compute import load_plan, local_models
 from .config import Config, Model
 from .store import Store
 
@@ -34,9 +34,14 @@ class Brain:
             return sum(v["score"] for v in s.values()) / len(s), True
         return m.prior, False
 
+    def cost(self, m: Model) -> float:
+        """Coût d'usage : latence mesurée d'un échange type si le plan de calcul la connaît, sinon valeur du registre."""
+        tuned = ((load_plan(self.cfg) or {}).get("models", {}) if self.cfg.profile == "auto" else {}).get(m.name)
+        return tuned["latency_s"] / 10 if tuned and tuned.get("latency_s") else m.cost
+
     def chain(self, category: str, capability: str = "chat") -> list[Model]:
         """Chaîne d'escalade : du moins coûteux au plus coûteux."""
-        return sorted(self.available(capability), key=lambda m: (m.cost, -self.quality(m, category)[0]))
+        return sorted(self.available(capability), key=lambda m: (self.cost(m), -self.quality(m, category)[0]))
 
     def pick(self, category: str, prefer: str = "quality", capability: str = "chat") -> Model:
         models = self.available(capability)
@@ -45,8 +50,8 @@ class Brain:
         best = max(self.quality(m, category)[0] for m in models)
         if prefer == "speed":  # le moins coûteux parmi ceux proches du meilleur
             near = [m for m in models if self.quality(m, category)[0] >= best - 0.1]
-            return min(near, key=lambda m: m.cost)
-        return max(models, key=lambda m: (self.quality(m, category)[0], -m.cost))
+            return min(near, key=self.cost)
+        return max(models, key=lambda m: (self.quality(m, category)[0], -self.cost(m)))
 
     # --- appels --------------------------------------------------------------------
     def chat(self, category: str, messages: list, *, tools: list | None = None, model: str | None = None,

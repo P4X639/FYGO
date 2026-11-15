@@ -23,6 +23,13 @@ llama-server et de la suite de tests — tous concluants.
 
 ### D-002 — GPU invisible depuis le bac à sable — ouvert, non bloquant
 
+Mise à jour (2026-11-15, après vérification de l'administrateur) : le GPU fonctionne hors
+bac à sable pour le compte `compte-dev` (Vulkan0, 113 906 Mio, groupe `render`). Revérifié
+ensuite depuis le bac à sable : toujours aucun `/dev/dri`, `id` ne montre pas `render`,
+`llama-server --list-devices` → aucun. Les mesures Vulkan demandées n'ont donc pas pu être
+faites par l'agent. Rien n'a été contourné. Pour les obtenir : `scripts/gpu-check.sh`
+depuis un terminal normal (les résultats alimentent directement le moteur de sélection).
+
 Constat : dans le bac à sable, `/dev` ne contient ni `/dev/dri` ni `/dev/kfd`
 (`llama-server --list-devices` : aucun ; `rocminfo` : « Unable to open /dev/kfd »).
 L'agent ne peut donc ni utiliser ni mesurer le GPU. Non contourné.

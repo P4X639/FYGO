@@ -5,7 +5,9 @@
     git -C ~/workspace/fygo-os bundle create ~/backups/fygo-os-$(date +%F).bundle --all   # historique Git
 Vérifié : `fygo backup` (une sauvegarde produite le 2026-11-15). Non vérifié : le bundle.
 
-## Restaurer l'état (non répété à ce jour — à tester, voir NEXT_STEPS)
+## Restaurer l'état
+Répété le 2026-11-15 : sauvegarde rechargée dans une instance séparée, contrôle d'intégrité
+`ok`, mêmes nombres de lignes que la base en service, recherche plein texte fonctionnelle.
     systemctl --user stop fygo-ui fygo-llm            # si les services sont installés
     cp ~/backups/fygo-AAAAMMJJ-HHMMSS.db ~/workspace/fygo-os/var/fygo.db
     rm -f ~/workspace/fygo-os/var/fygo.db-wal ~/workspace/fygo-os/var/fygo.db-shm

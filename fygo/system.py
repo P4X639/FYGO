@@ -31,6 +31,11 @@ class System:
                            "scores": {c: round(v["score"], 2) for c, v in scores.get(name, {}).items()},
                            "tps": next((round(v["tps"], 1) for v in scores.get(name, {}).values() if v["tps"]), None)})
         endpoints = {n: llm.health(self.cfg.endpoint(n)[0], key=self.cfg.endpoint(n)[1]) for n in (self.cfg.get("endpoints", {}) or {})}
-        return {"profile": self.cfg.profile, "system": compute.system_status(), "endpoints": endpoints,
+        plan = compute.load_plan(self.cfg) or {}
+        for m in models:
+            m["compute"] = {k: plan["models"][m["name"]].get(k) for k in ("backend", "ngl", "threads", "gen_tps", "long_prompt_tps", "latency_s")} \
+                if m["name"] in plan.get("models", {}) else None
+        return {"profile": self.cfg.profile, "effective_profile": compute.effective_profile(self.cfg),
+                "compute_plan": plan.get("measured_at"), "system": compute.system_status(), "endpoints": endpoints,
                 "models": models, "memories": self.memory.count(),
                 "missions": self.store.rows("SELECT COUNT(*) AS n FROM missions")[0]["n"]}

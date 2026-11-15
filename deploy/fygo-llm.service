@@ -3,7 +3,6 @@ Description=FYGO OS — serveur d'inférence local (llama-server, mode routeur)
 
 [Service]
 WorkingDirectory=%h/workspace/fygo-os
-Environment=FYGO_PROFILE=gpu
 ExecStart=/usr/bin/python3 -m fygo serve-llm
 Restart=on-failure
 RestartSec=5

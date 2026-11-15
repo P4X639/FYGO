@@ -5,7 +5,7 @@ modèles locaux d'après des mesures, fait travailler des agents spécialisés s
 permissions, capitalise en mémoire et n'accepte ses propres modifications qu'après mesure
 et accord humain. Projet confidentiel, strictement local.
 
-Version 0.1.0 — état détaillé dans [HANDOVER.md](HANDOVER.md).
+Version 0.2.0 — état détaillé dans [HANDOVER.md](HANDOVER.md).
 
 ## Démarrage
 
@@ -14,14 +14,15 @@ Prérequis : Python ≥ 3.11 (aucun paquet à installer), llama.cpp précompilé
 
 ```bash
 cd ~/workspace/fygo-os
-python3 -m unittest discover -s tests -t .      # 26 tests, sans modèle
+python3 -m unittest discover -s tests -t .      # 30 tests, sans modèle
 python3 -m fygo doctor                          # diagnostic de l'environnement
 python3 -m fygo status                          # état, modèles, points d'accès
 
 # Services permanents (terminal normal, hors bac à sable Claude Code) :
-scripts/install-services.sh                     # llama-server GPU + interface
+scripts/gpu-check.sh                            # une fois : mesure et choisit CPU/Vulkan/ROCm par modèle
+scripts/install-services.sh                     # llama-server + interface
 # ou, à la main, dans deux terminaux :
-FYGO_PROFILE=gpu python3 -m fygo serve-llm      # ou FYGO_PROFILE=cpu
+python3 -m fygo serve-llm                       # profil auto ; FYGO_PROFILE=cpu|gpu pour forcer
 python3 -m fygo ui                              # http://127.0.0.1:8090
 
 # Là où un service ne survit pas d'une commande à l'autre (bac à sable) :
@@ -34,7 +35,8 @@ scripts/with-llm.sh python3 -m fygo ask "Bonjour"
 |---|---|
 | `fygo status` | mémoire, VRAM, modèles disponibles, scores mesurés |
 | `fygo serve-llm [--profile cpu\|gpu]` | llama-server en mode routeur (modèles à la demande) |
-| `fygo bench MODELE [--ngl N]` | mesure llama-bench, enregistrée en base |
+| `fygo autotune [MODELE…]` | mesure CPU / Vulkan / ROCm par modèle et écrit le plan de calcul appliqué ensuite automatiquement |
+| `fygo bench MODELE [--ngl N]` | mesure llama-bench isolée, enregistrée en base |
 | `fygo eval MODELE [--suite core\|hard]` | évalue sur `evals/*.json`, alimente le routeur |
 | `fygo ask "…" [--prefer speed] [--check]` | question routée, validation croisée facultative |
 | `fygo mission "…"` | mission multi-agents (plan → étapes → revue → leçon) |
@@ -60,9 +62,11 @@ scripts/with-llm.sh python3 -m fygo ask "Bonjour"
 | Exécution isolée du code des agents (bwrap) | **non testé** hors bac à sable | voir SECURITY |
 | Evolution : propose / mesure / promotion sur accord humain / retour arrière | opérationnel | tests + expérience `discovery-score` |
 | Interface de supervision | opérationnel (API vérifiée ; rendu navigateur non vérifié) | test + curl |
-| Sauvegarde | opérationnel ; restauration décrite, non répétée | docs/ROLLBACK.md |
+| Sauvegarde et restauration | opérationnel (restauration répétée une fois) | docs/ROLLBACK.md |
 | Veille open source | expérimental (classement heuristique grossier) | 2 requêtes réelles |
-| Inférence GPU (Vulkan / ROCm) | **non testé** : GPU invisible depuis le bac à sable | docs/SYSTEM_CHANGES.md D-002 |
+| Sélection automatique des ressources (`autotune` → plan → serveur et routeur) | opérationnel sur CPU ; branche GPU **non exécutée** | tests + exécution réelle CPU |
+| Inférence GPU Vulkan | GPU validé par l'administrateur hors bac à sable ; **aucune mesure FYGO encore** | docs/SYSTEM_CHANGES.md D-002 |
+| Inférence GPU ROCm | **inutilisable** : bibliothèques ROCm absentes | D-005 |
 | Services systemd utilisateur | préparé, **non testé** | deploy/ |
 | Conteneurs Podman | **non testé** (inutilisable depuis le bac à sable) | D-003 |
 | Modèles distants, cluster, RAG documentaire, navigation web | envisagé | docs/ROADMAP.md |

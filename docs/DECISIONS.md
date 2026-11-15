@@ -56,3 +56,15 @@ développeur exécute ; ils ne communiquent que par du texte résumé dans la mi
 
 **ADR-011 — Documentation en français, à la racine le strict nécessaire.**
 README, CLAUDE, AGENTS, HANDOVER à la racine ; le reste dans `docs/`.
+
+**ADR-012 — Le choix CPU / Vulkan / ROCm est mesuré par modèle, pas configuré.**
+Les comparaisons publiées se contredisent et dépendent du modèle et de la longueur de
+contexte. Décision : `fygo autotune` mesure et écrit un plan ; le profil par défaut est
+`auto`. Critère : latence d'un échange type, qui pondère le traitement de l'invite longue
+(là où les backends divergent le plus) et la génération. Un seul build sert tous les
+modèles (un seul serveur) : celui qui est le meilleur pour le plus de modèles.
+Remplace ADR-004. Limite : la branche GPU n'a été exercée que par des tests unitaires.
+
+**ADR-013 — Réponse vide par raisonnement tronqué : un second essai, puis signalement.**
+Observé sur les deux modèles à température 0. Décision : Brain refait un seul essai à
+0,7 ; l'évaluation, elle, n'en refait pas (elle mesure le modèle brut) et compte l'échec.

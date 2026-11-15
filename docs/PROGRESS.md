@@ -18,3 +18,13 @@ initiale, quatre documents. Aucun code.
 - Défauts trouvés et corrigés en route : processus llama-server orphelin (→ `execve`),
   identité Git absente des clones d'expérience, serveur sans clé d'API.
 - Documentation complète rédigée ; unités systemd et scripts GPU préparés, non testés.
+
+## Session 2, suite — 2026-11-15
+- Suite `evals/hard.json` (19 tâches) ; les deux modèles évalués sur CPU : 18/19 chacun.
+- Cause de l'échec commun identifiée (raisonnement tronqué, réponse vide) et traitée.
+- Commandes `doctor`, `report`, `autotune` ; profil `auto` et plan de calcul mesuré,
+  utilisé par le serveur et par le routeur. 30 tests.
+- Restauration répétée à partir d'une sauvegarde.
+- Build ROCm téléchargé ; bibliothèques ROCm absentes du système (D-005).
+- GPU confirmé par l'administrateur hors bac à sable ; toujours invisible depuis le bac à
+  sable, donc aucune mesure Vulkan par l'agent.

@@ -5,11 +5,12 @@ Ce fichier suffit pour reprendre le projet. Règles : `AGENTS.md`. Commandes : `
 
 ## État en une minute
 
-FYGO OS v0.1.0 est un noyau Python sans dépendance (`fygo/`, ≈ 1 500 lignes, 26 tests
+FYGO OS v0.2.0 est un noyau Python sans dépendance (`fygo/`, ≈ 1 500 lignes, 30 tests
 verts) qui fonctionne réellement **sur CPU** avec des modèles locaux servis par
 llama-server. Vérifié par exécution : question routée, mémoire hybride, évaluation de
 modèle, mission multi-agents, veille GitHub, cycle d'évolution jusqu'à la porte d'accord
-humain, interface (API), sauvegarde.
+humain, interface (API), sauvegarde et restauration, sélection automatique des
+ressources (`fygo autotune`, branche CPU).
 
 **Jamais exécuté** : l'inférence GPU, les services systemd, Podman, l'isolation bwrap du
 code des agents. Raison : le bac à sable de Claude Code ne voit pas `/dev/dri` ni le bus
@@ -20,15 +21,27 @@ code mais des choses à valider depuis un terminal normal (voir « Actions du pr
 
 Depuis un terminal normal du compte `compte-dev` (pas depuis Claude Code) :
 
-1. `cd ~/workspace/fygo-os && scripts/gpu-check.sh` — vérifie le GPU, mesure Vulkan pour
-   les deux modèles (contexte court et long) et les évalue. Communiquer la sortie au
-   prochain agent, ou la laisser dans la base (elle y est enregistrée).
+1. `cd ~/workspace/fygo-os && scripts/gpu-check.sh` (10 à 20 min) — lance `fygo autotune` :
+   mesure chaque modèle sur CPU et Vulkan (débit, invite courte et longue, mémoire,
+   stabilité), choisit la configuration par modèle, écrit `var/compute-plan.json`, puis
+   évalue les deux modèles. Le serveur et le routeur appliquent ce plan d'eux-mêmes
+   (profil `auto`). Tout est enregistré en base ; rien à transmettre à la main.
 2. `scripts/install-services.sh` — services permanents (inférence GPU + interface),
    sans privilège administrateur. Puis ouvrir http://127.0.0.1:8090.
 3. Décider de l'expérience en attente : `python3 -m fygo evolve promote discovery-score --approve`
    (améliore le classement de la veille ; mesurée « eligible », 25 tests verts).
 4. Facultatif : dire si l'agent doit avoir accès au GPU depuis Claude Code (réglage du
    bac à sable, décision du propriétaire — D-002).
+
+## GPU : état exact
+
+L'administrateur a vérifié hors bac à sable (2026-11-15) : Radeon 8060S (RADV STRIX_HALO),
+Mesa 26.0.8, Vulkan 1.4.335, `llama-server --list-devices` → `Vulkan0 (113906 MiB,
+111951 MiB free)`, compte dans le groupe `render`. Depuis le bac à sable de Claude Code,
+revérifié après coup : `/dev/dri` absent, groupe `render` non transmis, aucun
+périphérique. L'agent n'a donc exécuté **aucune** mesure GPU ; le chemin Vulkan de FYGO
+(profil auto, `autotune`, préréglage `n-gpu-layers`) est couvert par des tests unitaires
+mais n'a jamais tourné sur le GPU réel. ROCm : bibliothèques absentes (D-005).
 
 ## Machine (mesuré)
 
@@ -57,8 +70,13 @@ GitHub / Hugging Face / PyPI joignables.
 - Qwen3.6-35B (22 Gio) en CPU fait passer 3 Gio en swap : réservé au profil `gpu`.
 - En profil `cpu` un seul modèle de conversation est disponible : la « validation
   croisée » est alors faite par le même modèle (`independent: false`), donc faible.
-- La suite `evals/core.json` (14 tâches) est saturée par gpt-oss-20b (14/14) : elle
-  détecte les régressions, elle ne départage pas de bons modèles. À durcir.
+- `evals/core.json` (14 tâches) est saturée ; `evals/hard.json` (19 tâches) donne 18/19 aux
+  deux modèles : toujours insuffisant pour les départager. Le routeur les tient donc pour
+  égaux en qualité et choisit au coût (latence mesurée).
+- Les deux modèles bouclent parfois en raisonnement à température 0 et rendent une réponse
+  vide (`finish_reason=length`). Brain refait un essai à 0,7 ; `fygo report` compte ces cas.
+- gpt-oss-20b occupe ≈ 21 Gio de mémoire résidente sous llama-bench en CPU (12 Go sur
+  disque) : ne pas charger un second gros modèle en CPU.
 - `serve-llm` remplace son processus par llama-server (`execve`) : le journal va sur la
   sortie standard (journald sous systemd, `var/llama-server.log` avec `with-llm.sh`).
 

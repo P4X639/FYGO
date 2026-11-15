@@ -8,10 +8,14 @@ llama_bin = "~/upstream/llama.cpp-b12418-vulkan/llama-b12418"
 experiments = "~/experiments"
 backups = "~/backups"
 
+[backends]                        # builds llama.cpp comparés par `fygo autotune` (le premier sert aussi au CPU)
+vulkan = "~/upstream/llama.cpp-b12418-vulkan/llama-b12418"
+rocm = "~/upstream/llama.cpp-b12418-rocm/llama-b12418"
+
 [llm_server]                      # llama-server en mode routeur (un seul port, modèles à la demande)
 host = "127.0.0.1"
 port = 8080
-profile = "cpu"                   # "cpu" (bac à sable, pas de /dev/dri) ou "gpu"
+profile = "auto"                  # "auto" : suit var/compute-plan.json (fygo autotune), sinon le matériel visible ; ou "cpu" / "gpu"
 models_max = 2
 sleep_idle_seconds = 900
 

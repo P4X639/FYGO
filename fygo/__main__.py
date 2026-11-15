@@ -8,6 +8,7 @@ import shutil
 import sqlite3
 import sys
 import time
+from pathlib import Path
 
 from . import compute, discovery, evals
 from .system import System
@@ -27,6 +28,8 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("bench", help="mesure llama-bench d'un modèle du registre")
     p.add_argument("model"); p.add_argument("--ngl", type=int, default=0); p.add_argument("--threads", type=int, default=16)
     p.add_argument("--prompt", type=int, default=512); p.add_argument("--gen", type=int, default=128)
+    p = sub.add_parser("autotune", help="mesure CPU / Vulkan / ROCm pour chaque modèle et écrit le plan de calcul")
+    p.add_argument("models", nargs="*")
     p = sub.add_parser("eval", help="évalue un modèle sur la suite locale et enregistre ses scores")
     p.add_argument("model"); p.add_argument("--suite", default="core", help="nom d'une suite de evals/ (core, hard)")
     p = sub.add_parser("ask", help="question simple, routée automatiquement")
@@ -58,13 +61,16 @@ def main(argv: list[str] | None = None) -> int:
             print(" ".join(cmd))
         else:
             s.store.db.close()
-            os.execve(cmd[0], cmd, compute.llama_env(s.cfg))  # remplace ce processus : un seul PID à superviser
+            os.execve(cmd[0], cmd, compute.llama_env(s.cfg, Path(cmd[0]).parent))  # remplace ce processus : un seul PID à superviser
     elif a.cmd == "bench":
         m = s.cfg.models()[a.model]
         res = compute.bench(s.cfg, s.cfg.path("models", "~/models") / m.file, ngl=a.ngl, threads=a.threads, prompt=a.prompt, gen=a.gen)
         for r in res:
             s.store.bench_add(a.model, r["backend"], r["test"], r["tps"], "t/s", r)
         out(res)
+    elif a.cmd == "autotune":
+        plan = compute.autotune(s.cfg, s.store, a.models or None, log=lambda line: print(line, file=sys.stderr))
+        out({k: plan[k] for k in ("measured_at", "llama_bin", "skipped_backends", "models")})
     elif a.cmd == "eval":
         out(evals.run_suite(s.brain, s.store, s.guardian, a.model, evals.DEFAULT_SUITE.parent / f"{a.suite}.json", max_tokens=4096))
     elif a.cmd == "ask":
