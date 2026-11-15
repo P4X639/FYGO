@@ -58,3 +58,6 @@ Légende : [T] testé en réel · [S] couvert par tests unitaires seulement.
 - 23:10 [T] Défaut trouvé : contexte partagé entre emplacements llama-server → débordements. `parallel = 1` ; vérifié dans le journal du service (`n_slots = 1`). Passes d'évaluation en cours annulées et relancées.
 - 23:20 [T] Interface enrichie (détail de mission, plan de calcul, constats, évaluations). Rendue par Firefox sans affichage (structure) et script rejoué dans gjs sur les vraies réponses de l'API (tous les tableaux remplis). Pas encore vue par un humain.
 - 23:30 [T] Mission n°4 (lancée par le propriétaire à 22:49) en échec : dépassement de contexte après lecture d'un CSV entier. Corrigé (ADR-029, ADR-030) ; mission relancée à l'identique, puis évaluations de nuit, dans l'unité détachée `fygo-night`.
+- 23:50 [T] Evolution : `evolve sync` ; candidat périmé refusé ; `discovery-score` resynchronisée et remesurée « eligible » (40 tests contre 39). **Non promue** (accord du propriétaire requis).
+- 00:05 [T] Mission n°5 (relance de la n°4) en échec : écriture d'un long fichier coupée par la limite de 2 048 jetons. Cause réelle des « appels mal formés » (ADR-031). Corrigé ; passes d'évaluation annulées et relancées une troisième fois, car leurs résultats auraient été faussés.
+

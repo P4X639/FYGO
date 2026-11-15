@@ -129,6 +129,7 @@ module qu'il venait d'écrire. L'isolation repose sur bwrap, pas sur cette optio
 Observés sur la suite agentique : (1) le développeur répond en texte sans rien écrire →
 une relance explicite ; (2) le modèle émet un appel d'outil mal formé que le serveur
 rejette (HTTP 500) → un second tirage à température 0,7.
+*Rectifié par l'ADR-031 : le cas (2) était mal diagnostiqué.*
 
 **ADR-024 — Suite agentique à 23 tâches, deux jeux, score = taux de réussite sur tous les essais.**
 Dix tâches en un passage ne départageaient rien (±1 tâche = bruit). La suite passe à 23
@@ -175,3 +176,16 @@ forte et un second essai. Le contexte de gpt-oss-20b passe à 32 768.
 **ADR-030 — Un espace de travail par mission.**
 `var/workspace/mission-<id>` : les agents ne voient plus les fichiers des missions
 précédentes (la mission n°4 commençait par lire des restes sans rapport).
+
+**ADR-031 — Les « appels d'outil mal formés » étaient des appels coupés par `max_tokens`.**
+Mission n°5 : deux essais échouent au même caractère (6 204) avec « missing closing
+quote ». La limite de génération par défaut (2 048 jetons, raisonnement compris) coupait
+l'écriture d'un fichier long ; le serveur ne pouvait pas analyser un JSON inachevé. Ce
+n'était donc ni une faiblesse de gpt-oss-20b face aux triples guillemets, ni un hasard
+de tirage (ADR-023, HANDOVER v0.3.0 : diagnostics erronés, corrigés). Décisions : limite
+des agents à 8 192 jetons (`[agents] max_tokens`, plafonnée à la moitié du contexte) ;
+sur ce type d'erreur, second essai à limite doublée ; une étape dont le modèle échoue
+est reprise par le modèle le mieux noté, et si elle échoue encore elle est notée en
+échec pour le relecteur au lieu de faire tomber la mission. Conséquence : tous les
+scores agentiques antérieurs sous-estiment les modèles sur les tâches à gros fichiers
+(a5 surtout) et ne sont plus comparables aux nouveaux.
