@@ -304,3 +304,22 @@ Non testé : PDF numérisé (reconnaissance de caractères), accélération par 
 Piège : au premier lancement Docling télécharge ses modèles (huggingface.co, modelscope.cn) ;
 un téléchargement incomplet donne un document **tronqué sans erreur** (vu : 17 000 caractères
 au lieu de 49 000). Vérifier la longueur du premier résultat.
+
+## ADR-041 — Réflexion bornée et rattrapages de la boucle d'agent (2026-11-16)
+
+Constat (suite longue, journal des appels) : Qwen3.6 consommait ses 8 192 jetons de génération
+en réflexion, deux fois de suite (second essai du routeur compris), puis la tâche se terminait
+sans aucun fichier — 143 s perdues par appel. C'est la première cause de ses échecs sur c3 et c5.
+Décisions :
+- `[llm_server] reasoning_budget = 3072` (option `--reasoning-budget` de llama-server, avec un
+  message de fin de budget invitant à agir) pour tous les modèles de conversation ;
+- dans la boucle d'agent : relance explicite quand une réponse est vide pour cause de limite
+  atteinte (2 fois au plus) ; rattrapage d'un appel d'outil coupé (consigne d'écrire en morceaux,
+  `fs_write` avec `append`) ; outil `fs_edit` ; refus d'un texte de correctif écrit à la place du code.
+Vérification réelle (Qwen3.6, c3 et c5, un essai) : plus aucune réponse tronquée (52 appels,
+3 693 jetons générés au plus), 23 et 33 appels d'outils au lieu de 4 et 2, fichiers écrits et
+testés — **mais les deux tâches échouent encore**, cette fois sur le fond (cas de la
+spécification non couverts). Le comportement est corrigé ; le gain de score reste à mesurer
+sur la suite complète.
+Risque : un budget trop court peut dégrader les tâches de pur raisonnement (suites `core` et
+`hard` à repasser). Statut : comportement vérifié en réel ; effet sur les scores non mesuré.

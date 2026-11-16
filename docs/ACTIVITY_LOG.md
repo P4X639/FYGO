@@ -87,4 +87,7 @@ Légende : [T] testé en réel · [S] couvert par tests unitaires seulement.
 - 08:13 [T] Docling évalué face à pypdf et intégré en option (`fygo ingest --quality`, ADR-040) ; essai réel isolé et hors ligne : 15 pages, 52 morceaux, 27 s.
 - 07:32 → 11:36 [T] Passe de la suite longue (7 tâches × 2) : gpt-oss-20b 5/14 (fin 08:59), Qwen3.6 5/14 (10:21), gpt-oss-120b 3/14 (11:36). Suite non saturée, modèles non départagés, aucun avantage du 120B (BENCHMARKS.md).
 - 11:38 [S] Défaut révélé par la passe et corrigé : un appel d'outil coupé faisait tomber la tâche ; le modèle reçoit maintenant la consigne d'écrire en morceaux (`fs_write` avec `append`). 51 tests verts ; vérification réelle ciblée lancée (`fygo-eval-fix`).
-
+- 11:53 [T] Vérification ciblée (Qwen3.6, c1/c3/c5) : 0/3, et aucun appel coupé — la vraie cause est ailleurs : réflexion qui épuise la limite de génération sans agir.
+- 11:54 [T] Budget de réflexion de 3 072 jetons côté serveur, relance de l'agent sur réponse vide (ADR-041) ; `fygo-llm` redémarré.
+- 12:23 [T] Revérification (Qwen3.6, c3 et c5) : plus de réponse tronquée, fichiers écrits et testés (23 et 33 appels d'outils), échecs restants sur le fond. Outil `fs_edit` et garde-fou « correctif à la place du code » ajoutés [S].
+- 12:24 Première mission réelle sur dépôt Git lancée (`~/experiments/demo-stock`).
