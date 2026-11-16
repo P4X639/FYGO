@@ -1,12 +1,12 @@
 # HANDOVER — FYGO OS
 
-Dernière mise à jour : 2026-11-16, 03 h 15, fin de session 3 (Claude Fable 5.2).
+Dernière mise à jour : 2026-11-16, 07 h 45, session 4 en cours (Claude Fable 5.2).
 Ce fichier suffit pour reprendre le projet. Règles : `AGENTS.md` et `CLAUDE.md`
-(directive d'autonomie V1.1). Commandes : `README.md`.
+(directives V1.1 et V1.2 : autonomie continue). Commandes : `README.md`.
 
 ## État en une minute
 
-FYGO OS v0.4.0 : un noyau Python sans dépendance (`fygo/`, 41 tests verts) qui tourne en
+FYGO OS v0.4.0 : un noyau Python sans dépendance (`fygo/`, 47 tests verts) qui tourne en
 service sur cette machine, GPU compris.
 
 - Trois services utilisateur actifs : `fygo-llm` (llama-server b12418 en mode routeur,
@@ -22,6 +22,13 @@ service sur cette machine, GPU compris.
   Qwen3.6 43/46, gpt-oss-120b 42/46, gpt-oss-20b 41/46 — **écarts dans le bruit**, les
   trois modèles ne sont pas départagés ; gpt-oss-120b n'apporte pas de gain mesurable sur
   ces tâches courtes (docs/BENCHMARKS.md). Le routeur prend donc Qwen3.6 en « qualité ».
+- Nouveau en session 4 (16/11) : filtre des données sortantes sur la recherche web (ADR-033) ;
+  suite agentique longue (ADR-034) ; extraction web par trafilatura (ADR-035) ; ingestion de
+  documents `fygo ingest` (ADR-036) ; veille et sauvegarde quotidiennes par minuteries
+  (ADR-037) ; serveur MCP vérifié avec le client officiel ; mission n°7 (recherche web) réussie.
+- Outils tiers hors noyau : `~/upstream/venv-tools` (trafilatura, MarkItDown, pypdf, SDK mcp).
+- **En cours** : unité `fygo-eval-long` (3 modèles × 7 tâches longues × 2), résultats dans
+  `var/eval-long-*.json`, fin dans `var/eval-long.done`. Ne pas redémarrer `fygo-llm` avant.
 - Tout l'état est dans `var/fygo.db` ; dernière sauvegarde dans `~/backups`.
 
 ## Ce que la session 3 a appris (à ne pas réapprendre)
@@ -51,9 +58,8 @@ relecture indépendante sur preuves ; suites `core`, `hard`, `agentic` ; passere
 cycle Evolution jusqu'à la porte d'accord humain ; sauvegarde et restauration d'essai.
 
 Couvert par des tests unitaires seulement : promotion et retour arrière d'Evolution sur
-le vrai dépôt ; points d'accès distants ; téléchargement web par un agent chercheur ;
- routage du développeur vers
-gpt-oss-120b dans une mission complète (les missions réelles datent d'avant son ajout).
+le vrai dépôt ; points d'accès distants ; rotation des sauvegardes ; ingestion DOCX ;
+relecteur tenu d'ouvrir un livrable.
 
 Interface : page rendue par Firefox sans affichage et script rejoué sur les vraies
 réponses de l'API (tous les tableaux se remplissent) ; jamais regardée par un humain.
@@ -92,6 +98,8 @@ déchargement d'un modèle sous pression mémoire provoqué à dessein.
 - Ne pas écrire d'heures estimées dans ACTIVITY_LOG.md : prendre `date` ou les commits.
 - Modifier `fygo.toml` ou `fygo/` : redémarrer `fygo-llm` et/ou `fygo-ui` pour que les
   services voient le changement.
+- Un PDF converti par MarkItDown peut perdre toutes ses espaces : les PDF passent par pypdf (ADR-036).
+- L'API GitHub « releases/latest » ignore les préversions ; llama.cpp ne publie que des préversions `bNNNNN`.
 - `systemctl --user` est en état `degraded` à cause d'une unité snap sans rapport.
 
 ## Où sont les choses
@@ -102,7 +110,9 @@ déchargement d'un modèle sous pression mémoire provoqué à dessein.
 | llama.cpp b12418 (Vulkan + CPU) | `~/upstream/llama.cpp-b12418-vulkan/llama-b12418` |
 | Modèles GGUF + `SHA256SUMS` | `~/models` (98 Go) |
 | Base, plan de calcul, clé d'API locale, espaces de travail | `var/` (non versionné) |
-| Unités systemd installées | `~/.config/systemd/user/fygo-{llm,ui,search}.service` (sources : `deploy/`) |
+| Unités systemd installées | `~/.config/systemd/user/fygo-{llm,ui,search}.service`, `fygo-{backup,watch}.{service,timer}` (sources : `deploy/`) |
+| Outils tiers hors noyau | `~/upstream/venv-tools` |
+| Rapports de veille | `var/reports/veille-AAAA-MM-JJ.md` |
 | Images ROCm (à ne pas redistribuer, licence non clarifiée) et SearXNG | stockage Podman utilisateur (docs/INSTALLATIONS.md) |
 | Clones d'expériences / sauvegardes | `~/experiments` / `~/backups` |
 

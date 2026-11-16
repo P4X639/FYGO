@@ -1,40 +1,46 @@
 # ROADMAP
 
-Statuts : ✅ fait et vérifié · 🧪 fait, non testé · ⏳ à faire.
+Statuts : ✅ fait et vérifié en réel · 🧪 fait, couvert par des tests seulement · ⏳ à faire.
+Mise à jour : 2026-11-16 (session 4).
 
-## Jalon 0 — Socle (session 2, 2026-11-15)
-✅ Noyau, routeur mesuré, agents, mémoire, Guardian, Evolution, interface, tests, sauvegarde.
-✅ Inférence et mesures CPU. 🧪 Unités systemd, profil GPU, isolation bwrap.
+## Jalon 0 — Socle
+✅ Noyau sans dépendance, routeur mesuré, agents, mémoire, Guardian, Evolution, interface, tests, sauvegarde.
 
 ## Jalon 1 — GPU et services permanents
-⏳ Valider Vulkan sur le GPU, mesurer contexte court et long ; comparer ROCm 10.0.
-⏳ Services systemd en place ; les deux modèles disponibles → relecture réellement
-indépendante et escalade utile.
-⏳ Essayer un modèle ~120B (≈ 80 Go) et un grand contexte ; régler `models_max` et la
-marge mémoire du routeur.
+✅ Vulkan validé et mesuré (contexte court et long), ROCm 10.0 comparé.
+✅ Services systemd utilisateur (inférence, interface, recherche) ; relecture indépendante.
+✅ Modèle de 120 milliards de paramètres en service ; `models_max = 2` (ADR-032).
+⏳ Lancement automatique après redémarrage de la machine : jamais observé.
 
 ## Jalon 2 — Mesure digne de ce nom
-⏳ Suite d'évaluation plus dure et plus large (50+ tâches, dont tâches d'agent complètes
-avec outils), séparée en jeu de réglage et jeu de contrôle.
-⏳ Métrique d'Evolution = score de cette suite ; comparaison de variantes d'invites et
-de plans.
+✅ Suite agentique à 23 tâches (réglage / contrôle), répétitions ; elle plafonne vers 90 %.
+✅ Suite agentique longue (7 tâches multi-fichiers, ADR-034) ; ⏳ premières passes complètes en cours.
+✅ Métrique d'Evolution = score de la suite (`evals/metric.py`). ⏳ Première expérience jugée ainsi.
+⏳ 50 tâches et plus ; tâches de recherche web ; trois répétitions.
 
 ## Jalon 3 — Agents plus capables
-⏳ Recherche web (SearXNG en conteneur Podman rootless) ; lecture de documents (Docling).
-⏳ Agent développeur travaillant sur un dépôt Git cloné, avec tests comme critère d'arrêt.
-⏳ Reprise de mission interrompue ; exécution parallèle d'étapes indépendantes.
-⏳ Serveur MCP exposant mémoire et missions à Claude Code, Codex et autres agents.
+✅ Recherche web (SearXNG local), filtre des données sortantes (ADR-033), extraction trafilatura (ADR-035).
+✅ Serveur MCP, vérifié avec le client officiel.
+✅ Missions : routage par difficulté, reprise après refus, repli de modèle, espace de travail par mission.
+⏳ Agent développeur sur un dépôt Git cloné, tests comme critère d'arrêt.
+⏳ Reprise d'une mission interrompue ; étapes indépendantes en parallèle.
 
 ## Jalon 4 — Mémoire et connaissance
-⏳ Ingestion de documents, découpage, citations ; consolidation périodique des leçons.
-⏳ Index vectoriel (sqlite-vec ou Qdrant) si le balayage dépasse 100 ms.
+✅ Ingestion de documents (PDF, XLSX, PPTX, texte), découpage, source citée (ADR-036). 🧪 DOCX.
+⏳ PDF numérisés et tableaux complexes (Docling à évaluer) ; consolidation périodique des leçons.
+⏳ Index vectoriel (sqlite-vec) si le balayage dépasse 100 ms.
 
 ## Jalon 5 — Auto-amélioration encadrée
-⏳ Agent qui lit le journal, repère les échecs récurrents, propose une expérience
-Evolution et la mesure — la promotion restant humaine.
-⏳ Veille planifiée : nouveaux modèles et versions de llama.cpp mesurés automatiquement
-dans un clone, rapport au propriétaire.
+✅ Veille planifiée quotidienne et sauvegarde quotidienne avec rotation (ADR-037).
+⏳ Agent qui lit le journal, repère les échecs récurrents, propose une expérience Evolution et la
+mesure — la promotion restant humaine.
+⏳ Nouvelle version de llama.cpp ou nouveau modèle mesurés automatiquement à l'écart, rapport au propriétaire.
 
 ## Jalon 6 — Cluster
-⏳ Plusieurs machines comme points d'accès ; routage tenant compte de la charge et de la
-latence ; `ggml-rpc-server` de llama.cpp à évaluer pour répartir un grand modèle.
+⏳ Plusieurs machines comme points d'accès ; routage selon charge et latence ; `ggml-rpc-server` à évaluer.
+
+## Dernière phase — dashboard architectural (directive V1.2)
+⏳ À réaliser quand les fondations seront validées : cartographie dynamique de l'architecture réelle,
+inventaire des composants, versions et licences, flux entre modules, état des services / agents /
+modèles, ressources, performances et jetons, historique des décisions, incidents et expériences,
+maturité des composants — uniquement à partir des données réelles du système.
