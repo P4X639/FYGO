@@ -160,6 +160,13 @@ class TestCollectiveAgents(Base):
         first = next(p for p in self.fake.requests if "documentaliste" in p["messages"][0]["content"])
         self.assertIn("kb_search", [t["function"]["name"] for t in first.get("tools", [])])
 
+    def test_digest_keeps_the_first_step_citations(self):
+        from fygo.agents import digest
+        notes = ["Étape 1 (librarian) : x\nRésultat : 61,6 t/s [defi · BENCHMARKS.md #4/22] " + "a" * 9000] + [f"Étape {i} : " + "b" * 9000 for i in (2, 3, 4)]
+        d = digest(notes)
+        self.assertIn("[defi · BENCHMARKS.md #4/22]", d)
+        self.assertLess(len(d), 16500)
+
     def test_panel_gets_two_answers_two_critiques_and_a_verdict(self):
         def script(p):
             user = p["messages"][-1]["content"]

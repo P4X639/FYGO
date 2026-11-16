@@ -192,6 +192,20 @@ class Agent:
                 messages.append({"role": "tool", "tool_call_id": tc.get("id", ""), "content": out})
 
 
+def digest(notes: list[str], budget: int = 15000) -> str:
+    """Notes des étapes précédentes pour l'étape suivante : chaque étape garde sa part (son début), au lieu de ne
+    conserver que la fin de l'ensemble — sinon les extraits cités par la première étape disparaissent (missions n°12 et 13)."""
+    if not notes:
+        return ""
+    share = max(1500, budget // len(notes))
+    parts = [n if len(n) <= share else n[:share] + "\n[… note abrégée]" for n in notes]
+    while sum(map(len, parts)) > budget and len(parts) > 1:      # trop d'étapes : les plus anciennes cèdent la place
+        parts.pop(0)
+    head = ("Règle : un renvoi entre crochets du type [base · document #n/N] ou une adresse de source présents dans ces notes "
+            "se recopient tels quels à côté du chiffre qu'ils étayent ; n'affirme pas avoir exécuté ce que les notes ne montrent pas.\n\n")
+    return head + "\n\n".join(parts)
+
+
 class Orchestrator:
     def __init__(self, brain: Brain, guardian: Guardian, memory: Memory, store: Store):
         self.brain, self.guardian, self.memory, self.store = brain, guardian, memory, store
@@ -410,7 +424,7 @@ class Orchestrator:
                 group = [j for j in group if j >= start]
                 if not group:
                     continue
-                context = "\n\n".join(notes)[-6000:]
+                context = digest(notes)
                 if len(group) > 1:
                     import time as _time
                     from concurrent.futures import ThreadPoolExecutor
@@ -434,7 +448,7 @@ class Orchestrator:
             def judged() -> dict:
                 """Relecture, précédée du verdict des tests quand la mission porte sur un dépôt : des tests en échec valent refus."""
                 tests = self._tests(mid)
-                report = "\n\n".join(notes)[-6000:]
+                report = digest(notes)
                 if tests:
                     report += f"\n\nSuite de tests lancée par l'orchestrateur : {'RÉUSSIE' if tests['ok'] else 'EN ÉCHEC'}\n{tests['tail'][-800:]}"
                 rv = self.review(goal, report, authors or {last_model}, mid)
@@ -456,7 +470,7 @@ class Orchestrator:
                     f"Objectif de la mission :\n{goal}\n\nUn relecteur a refusé le travail précédent :\n"
                     f"{review['text'][:1500]}\n\nInspecte l'espace de travail, corrige ce qui est reproché, "
                     "vérifie en exécutant, puis résume ce que tu as changé.",
-                    context="\n\n".join(notes)[-6000:], mission_id=mid, model=strong)
+                    context=digest(notes), mission_id=mid, model=strong)
                 last_model = r["model"]
                 authors.add(last_model)
                 notes.append(f"Reprise {attempt + 1} (developer, {strong}) après refus du relecteur\nRésultat : {r['content']}")
