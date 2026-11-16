@@ -95,6 +95,7 @@ extra = { embeddings = "true", pooling = "last" }
 url = "http://127.0.0.1:8888"     # SearXNG local (scripts/searxng.sh start) ; vide = recherche désactivée
 max_results = 6
 max_query_chars = 200
+extractor_python = "~/upstream/venv-tools/bin/python"   # trafilatura (facultatif) ; absent = nettoyage simple
 deny_terms = ["fygo", "compte-tiers"]   # jamais transmis à un moteur public (directive V1.2) ; à compléter par le propriétaire
 
 [agents]

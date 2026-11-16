@@ -26,6 +26,9 @@ Une promotion Evolution : `python3 -m fygo evolve rollback <nom>` (testé automa
     podman rmi docker.io/kyuz0/amd-strix-halo-toolboxes:rocm-10.0 docker.io/library/alpine:3.22   # images
 Rien d'autre n'a été installé sur le système (voir SYSTEM_CHANGES.md).
 
+## Retirer l'environnement virtuel d'outils
+`rm -rf ~/upstream/venv-tools` ; vider `[search] extractor_python` dans `fygo.toml` (sinon repli automatique, sans erreur).
+
 ## Annuler la modification du bac à sable
 Retirer `sandbox.network.allowAllUnixSockets` de `~/.claude/settings.json` (fait par
 l'administrateur ; rétablit le blocage D-001).

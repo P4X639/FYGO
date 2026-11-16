@@ -207,3 +207,25 @@ contient un motif sensible évident ou un terme réservé (`[search] deny_terms`
 requêtes de plus de 200 caractères. Le refus est rendu à l'agent, qui peut reformuler.
 Limite assumée : filtre de motifs, pas d'analyse de sens. Statut : testé (unitaire).
 
+## ADR-034 — Suite agentique longue, score séparé `agent_long` (2026-11-16)
+
+Contexte : la suite à 23 tâches plafonne vers 90 % et ne départage pas les modèles.
+Décision : une seconde suite, `evals/agentic_long.json` (7 tâches : défauts répartis dans un
+interpréteur, évolution d'un projet à plusieurs fichiers, moteur de requêtes d'après une
+spécification, analyse de trois gros journaux, correctifs au format unifié, ordonnancement,
+optimisation sans changer les résultats). Sources lisibles dans `evals/long/<id>/` ; chaque
+corrigé est prouvé et chaque état initial échoue (`evals/build_long.py --verify`). 40 appels
+d'outils permis. Score enregistré sous `agent_long`, distinct de `agent`, pour ne pas
+mélanger deux bancs. Statut : banc testé en réel (c4, gpt-oss-20b) ; passes complètes en cours.
+
+## ADR-035 — Extraction des pages web par trafilatura, hors du noyau (2026-11-16)
+
+Contexte : `web_fetch` nettoyait le HTML par expressions régulières (menus et pieds de page
+compris). Directive V1.2 : intégrer de l'open source existant avant d'écrire du spécifique.
+Mesure sur deux pages réelles : texte utile 7,6 ko au lieu de 15,2 ko (Wikipédia), titres et
+listes conservés, 0,15 s.
+Décision : trafilatura (Apache-2.0) dans un environnement virtuel à part, appelé en processus
+séparé sous bwrap sans réseau (le HTML est une donnée non fiable) ; repli automatique sur
+l'ancien nettoyage si l'extracteur manque ou échoue. Le noyau reste sans dépendance.
+Écarté : extracteur maison sur `html.parser` (développement spécifique inutile).
+Statut : testé en réel (bwrap actif) ; repli couvert par un test.

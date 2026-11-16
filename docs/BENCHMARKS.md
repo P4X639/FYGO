@@ -141,6 +141,7 @@ le routeur prend donc Qwen3.6 en « qualité » et gpt-oss-20b en « vitesse » 
   `reasoning` et `code` reconnues) ; requête sans clé refusée (401).
 - Missions n°4 et n°5 (objectif du propriétaire : segmentation de clients) : échecs, causes dans les ADR-029 et 031.
 - Mission n°6 (même objectif, après correctifs) : réussie en 512 s, 36 appels de modèle, 29 appels d'outils ; livrable rejoué à la main.
+- Mission n°7 (recherche web + développement, 16/11) : réussie en ≈ 2 min ; chercheur gpt-oss-20b (4 recherches, 3 pages lues, contexte monté à 12 600 jetons), développeur Qwen3.6, relecteur gpt-oss-20b. Livrable rejoué à la main : `speculatif.py` affiche OK ; options `--spec-draft-*` conformes à notre llama-server, `--fa` douteuse (non relevée par le relecteur).
 - Mission n°3 (GPU, après correction) : réussie en 1 min 47 s, relue par Qwen3.6-35B
   (indépendant de l'auteur gpt-oss-20b), fichier vérifié par le relecteur lui-même.
 

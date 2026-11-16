@@ -72,3 +72,20 @@ Sources : `deploy/`. Installation : `scripts/install-services.sh`. Désinstallat
 - Conteneur : 1 Gio de mémoire au plus, 256 processus, `no-new-privileges`, `--pull never`.
 - Unité transitoire `fygo-night` / `fygo-eval` (systemd-run) : lancements ponctuels des
   évaluations de nuit, sans fichier installé.
+
+## Environnement virtuel d'outils (2026-11-16) — `~/upstream/venv-tools` (126 Mo)
+
+Hors du noyau (qui reste sans dépendance). Créé par :
+`python3 -m venv ~/upstream/venv-tools && ~/upstream/venv-tools/bin/pip install --only-binary :all: mcp trafilatura`
+(roues binaires uniquement : aucun script d'installation exécuté). Source : pypi.org.
+
+| Paquet | Version | Licence | Usage |
+|---|---|---|---|
+| trafilatura | 2.3.1 | Apache-2.0 | extraction du texte utile des pages lues par `web_fetch` (processus séparé, sans réseau) |
+| lxml / lxml_html_clean / jusText / courlan / htmldate | 6.1.3 / 0.4.6 / 3.0.2 / 1.4.0 / 1.11.0 | BSD / BSD / BSD-2 / Apache-2.0 / Apache-2.0 | dépendances de trafilatura |
+| mcp (SDK officiel) | 2.3.0 | MIT | client de contrôle d'interopérabilité (`scripts/mcp-client-check.py`) uniquement |
+| tld | 0.13.2 | MPL-1.1 OU GPL-2.0 OU LGPL-2.1 (au choix) | dépendance transitive, non modifiée |
+| certifi | 2026.10.23 | MPL-2.0 | dépendance transitive, non modifiée |
+
+Autres dépendances transitives : MIT, BSD ou Apache-2.0 (liste : `~/upstream/venv-tools/bin/pip list`).
+Désinstallation : `rm -rf ~/upstream/venv-tools` et vider `[search] extractor_python` (repli automatique).

@@ -128,6 +128,12 @@ class TestOutbound(Base):
         self.assertIn("trop longue", g.call("researcher", "web_search", {"query": "mot " * 80}))
 
 
+    def test_extract_falls_back_without_extractor(self):
+        g = self.sys.guardian
+        self.sys.cfg.raw.setdefault("search", {})["extractor_python"] = "/nonexistent/python"
+        self.assertEqual(g.extract("<html><style>x{}</style><p>Bonjour <b>le</b> monde</p></html>").strip(), "Bonjour le monde")
+
+
 class TestBrain(Base):
     def test_routing_uses_measurements_over_priors(self):
         b = self.sys.brain

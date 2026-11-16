@@ -228,9 +228,29 @@ class Guardian:
         req = urllib.request.Request(url, headers={"User-Agent": "fygo-os/0.1"})
         with urllib.request.build_opener(_CheckedRedirect(allowed)).open(req, timeout=20) as r:
             raw = r.read(400_000).decode(errors="replace")
+        return UNTRUSTED + self.extract(raw)
+
+    _EXTRACT = ("import sys, trafilatura\n"
+                "print(trafilatura.extract(sys.stdin.read(), output_format='markdown', include_tables=True) or '')")
+
+    def extract(self, raw: str) -> str:
+        """Texte utile d'une page HTML. Extracteur externe facultatif (trafilatura, dans un environnement
+        virtuel à part, exécuté sans réseau) ; à défaut ou en cas d'échec, nettoyage par expressions régulières."""
+        py = os.path.expanduser(str(self.cfg.get("search.extractor_python", "") or ""))
+        if py and os.path.exists(py) and "<" in raw:
+            venv = str(Path(py).parent.parent)
+            cmd = [py, "-I", "-c", self._EXTRACT]
+            if self.bwrap_ok():
+                cmd = self.bwrap_cmd() + ["--ro-bind", venv, venv] + cmd
+            try:
+                r = subprocess.run(cmd, input=raw, capture_output=True, text=True, timeout=20)
+                if r.returncode == 0 and len(r.stdout.strip()) > 200:
+                    return r.stdout.strip()
+            except (subprocess.TimeoutExpired, OSError):
+                pass
         text = re.sub(r"(?is)<(script|style).*?</\1>", " ", raw)
         text = html.unescape(re.sub(r"(?s)<[^>]+>", " ", text))
-        return UNTRUSTED + re.sub(r"\s+", " ", text)
+        return re.sub(r"\s+", " ", text)
 
     def _t_memory_search(self, query: str) -> str:
         if not self.memory:
