@@ -52,6 +52,12 @@ def write_preset(cfg: Config, profile: str | None = None) -> Path:
             # conversations précédentes le saturent (« Context size has been exceeded ») ; un seul
             # emplacement garantit tout le contexte à chaque requête, les autres attendent leur tour
             lines.append(f"parallel = {int(cfg.get('llm_server.parallel', 1))}")
+            budget = int(cfg.get("llm_server.reasoning_budget", -1))
+            if budget >= 0:
+                # mesuré (suite longue, 16/11) : Qwen3.6 épuise 8 192 jetons en réflexion sans jamais agir ;
+                # un budget borne la réflexion et le message invite le modèle à passer à l'action
+                lines.append(f"reasoning-budget = {budget}")
+                lines.append("reasoning-budget-message = Budget de réflexion épuisé : passe à l'action maintenant, par étapes courtes.")
         tuned = {"n-gpu-layers": plan[name]["ngl"], "threads": plan[name]["threads"]} if name in plan else {}
         if tuned.get("n-gpu-layers") == 0 or (not tuned and prof.get("n-gpu-layers") == 0):
             tuned["device"] = "none"  # CPU pur, y compris dans un serveur compilé pour le GPU

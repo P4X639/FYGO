@@ -19,6 +19,7 @@ profile = "auto"                  # "auto" : suit var/compute-plan.json (fygo au
 models_max = 2                    # mesuré : 3 modèles en veille = 15 Gio résidents, swap plein après une nuit (16/11) ; le 3e se charge à la demande
 memory_margin_mib = 16384         # VRAM à garder libre ; au-delà, le modèle le moins récemment utilisé est déchargé
 sleep_idle_seconds = 900
+reasoning_budget = 3072           # jetons de réflexion par réponse (-1 = illimité) ; au-delà le modèle doit agir
 parallel = 1                      # emplacements par modèle ; > 1 partage le contexte entre conversations (débordements mesurés)
 
 [profiles.cpu]

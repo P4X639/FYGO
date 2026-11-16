@@ -82,7 +82,7 @@ class Agent:
         budget = max_steps or int(self.guardian.cfg.get("guardian.max_tool_calls_per_run", 24))
         messages = [{"role": "system", "content": self.system},
                     {"role": "user", "content": (f"Contexte :\n{context}\n\n" if context else "") + f"Tâche :\n{task}"}]
-        calls, nudged, cut = 0, False, 0
+        calls, nudged, cut, stuck = 0, False, 0, 0
         acts = self.role == "developer" and bool(tools)
         model = model or self.brain.pick(self.category, "quality", "tools" if tools else "chat").name
         ctx = self.guardian.cfg.models()[model].ctx or 8192
@@ -109,6 +109,13 @@ class Agent:
                     raise
                 self.store.event("context_compacted", {"model": model, "tokens_after": _size(messages)}, mission_id, self.role)
                 r = self.brain.chat(self.category, messages, **kw)
+            if r.get("truncated") and tools and stuck < 2:
+                # la réflexion a consommé toute la limite de génération sans produire ni réponse ni appel d'outil
+                stuck += 1
+                self.store.event("reasoning_exhausted", {"model": model, "n": stuck}, mission_id, self.role)
+                messages.append({"role": "user", "content": "Ta réflexion a épuisé la limite sans rien produire. Ne planifie plus : "
+                                 "agis tout de suite avec un outil, par petites étapes (une première version courte, puis des améliorations)."})
+                continue
             if not r["tool_calls"] and acts and calls == 0 and not nudged:
                 # observé : le modèle décrit le travail (ou colle le code) sans rien écrire dans l'espace de travail
                 nudged = True
