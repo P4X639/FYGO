@@ -6,6 +6,7 @@ chaque constat désigne quelque chose de mesurable à améliorer.
 from __future__ import annotations
 
 import json
+import time
 from collections import Counter, defaultdict
 
 from .store import Store
@@ -42,6 +43,10 @@ def report(store: Store) -> dict:
     bad = missions.get("failed", 0) + missions.get("needs_review", 0)
     if total and bad / total > 0.2:
         findings.append(f"{bad}/{total} missions n'ont pas abouti : examiner leurs journaux (événements « review » et « llm_error »).")
+    for r in store.rows("SELECT m.id, MAX(e.ts) AS last FROM missions m LEFT JOIN events e ON e.mission_id = m.id "
+                        "WHERE m.status = 'running' GROUP BY m.id"):
+        if (r["last"] or 0) < time.time() - 1800:       # aucune activité depuis 30 min : processus interrompu
+            findings.append(f"Mission n°{r['id']} interrompue (statut « running » sans activité) : « fygo mission --resume {r['id']} ».")
     for key, n in denied.most_common(3):
         findings.append(f"{n} refus Guardian pour {key} : le rôle demande un outil qu'il n'a pas — invite à préciser ou plan à corriger.")
     for tool, n in errors.most_common(3):

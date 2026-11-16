@@ -330,6 +330,35 @@ class TestAgents(Base):
         with self.assertRaises(ValueError):
             self.sys.orchestrator.run("x", repo=self.tmp.name)
 
+    def test_resume_continues_after_last_finished_step(self):
+        st, mid_ws = self.sys.store, None
+        mid = st.mission_create("Produire a.txt puis b.txt")
+        ws = self.sys.cfg.workspace / f"mission-{mid}"
+        ws.mkdir(parents=True); (ws / "a.txt").write_text("a")
+        steps = [{"role": "developer", "task": "écrire a.txt"}, {"role": "developer", "task": "écrire b.txt"}]
+        st.event("mission_start", {"goal": "Produire a.txt puis b.txt", "workspace": str(ws)}, mid)
+        st.event("plan", {"steps": steps}, mid, "planner")
+        st.event("llm", {"model": "small"}, mid, "developer")
+        st.event("step", {"n": 1, **steps[0], "result": "a.txt écrit"}, mid, "developer")     # puis le processus a été tué
+        seen = []
+
+        def script(p):
+            sys_msg, last = p["messages"][0]["content"], p["messages"][-1]
+            if "planificateur" in sys_msg:
+                raise AssertionError("une reprise ne replanifie pas")
+            if "relecteur" in sys_msg:
+                return {"content": "VERDICT: OK"}
+            seen.append(p["messages"][1]["content"])
+            return {"content": "b écrit"} if last["role"] == "tool" else tool_call("fs_write", {"path": "b.txt", "content": "b"})
+        self.fake.responder = script
+        r = self.sys.orchestrator.resume(mid)
+        self.assertEqual(r["status"], "done")
+        self.assertEqual(len(seen), 2)                                    # seule l'étape 2 a été jouée (appel d'outil + conclusion)
+        self.assertIn("a.txt écrit", seen[0]); self.assertIn("écrire b.txt", seen[0])
+        self.assertEqual((ws / "b.txt").read_text(), "b")
+        with self.assertRaises(ValueError):
+            self.sys.orchestrator.resume(mid)                             # terminée : rien à reprendre
+
     def test_mcp_server_protocol_and_tools(self):
         import io
         from fygo.mcp import Server

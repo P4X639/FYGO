@@ -91,3 +91,10 @@ Hors du noyau (qui reste sans dépendance). Créé par :
 
 Autres dépendances transitives : MIT, BSD ou Apache-2.0 (liste : `~/upstream/venv-tools/bin/pip list`).
 Désinstallation : `rm -rf ~/upstream/venv-tools` et vider `[search] extractor_python` (repli automatique).
+
+## llama.cpp b12430 (2026-11-16) — en attente de mesure, non utilisé par le service
+`~/upstream/llama.cpp-b12430-vulkan/llama-b12430` ; archive officielle
+`llama-b12430-bin-ubuntu-vulkan-x64.tar.gz` (36 Mo, sha256
+`eca761a812dfa0159d8bba5f898aa209699d45d453f18cbca00ca45abc788147`), licence MIT.
+Suppression : `rm -rf ~/upstream/llama.cpp-b12430-vulkan ~/upstream/llama-b12430-vulkan.tar.gz`.
+

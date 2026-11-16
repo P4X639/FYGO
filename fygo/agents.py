@@ -185,7 +185,7 @@ class Orchestrator:
         if repo is not None:
             g.test_cmd = shlex.split(test_cmd or str(self.brain.cfg.get("missions.test_cmd", "python3 -m unittest discover -s tests -t .")))
         own = Orchestrator(self.brain, g, self.memory, self.store)
-        out = own._run(goal, mid, ws, repo=str(src) if repo is not None else None)
+        out = own._run(goal, mid, ws, repo=str(src) if repo is not None else None, base=base)
         if repo is not None:
             out.update(own._patch(ws, base, mid))
         return out
@@ -218,8 +218,38 @@ class Orchestrator:
         self.store.event("tests", res, mid)
         return res
 
-    def _run(self, goal: str, mid: int, ws, repo: str | None = None) -> dict:
-        self.store.event("mission_start", {"goal": goal, "workspace": str(ws), **({"repo": repo} if repo else {})}, mid)
+    def resume(self, mid: int) -> dict:
+        """Reprend une mission interrompue (processus tué, redémarrage) ou en échec, là où le journal s'arrête :
+        même plan, étapes déjà terminées conservées, même espace de travail."""
+        rows = self.store.rows("SELECT * FROM missions WHERE id=?", (mid,))
+        if not rows:
+            raise ValueError(f"mission {mid} inconnue")
+        if rows[0]["status"] not in ("running", "failed"):
+            raise ValueError(f"mission {mid} : statut « {rows[0]['status']} », rien à reprendre")
+        ev = list(reversed(self.store.events(mid, 5000)))
+        start = next((e["data"] for e in ev if e["kind"] == "mission_start"), {})
+        plan = next((e["data"]["steps"] for e in ev if e["kind"] == "plan"), None)
+        done = {e["data"]["n"]: e["data"] for e in ev if e["kind"] == "step"}
+        ws = Path(start.get("workspace") or self.guardian.cfg.workspace / f"mission-{mid}")
+        g = Guardian(self.guardian.cfg, self.store, self.memory, workspace=ws)
+        repo = start.get("repo")
+        if repo:
+            import shlex
+            g.test_cmd = shlex.split(start.get("test_cmd") or str(self.brain.cfg.get("missions.test_cmd", "python3 -m unittest discover -s tests -t .")))
+        prior = {"steps": plan, "done": [done[n] for n in sorted(done)],
+                 "authors": {e["data"]["model"] for e in ev if e["kind"] == "llm" and e["actor"] == "developer" and e["data"].get("model")}}
+        self.store.execute("UPDATE missions SET status='running', result=NULL WHERE id=?", (mid,))
+        self.store.event("mission_resume", {"steps_done": len(prior["done"]), "planned": len(plan or [])}, mid)
+        own = Orchestrator(self.brain, g, self.memory, self.store)
+        out = own._run(rows[0]["goal"], mid, ws, repo=repo, prior=prior)
+        if repo and start.get("base"):
+            out.update(own._patch(ws, start["base"], mid))
+        return out
+
+    def _run(self, goal: str, mid: int, ws, repo: str | None = None, prior: dict | None = None, base: str | None = None) -> dict:
+        if prior is None:
+            self.store.event("mission_start", {"goal": goal, "workspace": str(ws),
+                                               **({"repo": repo, "base": base, "test_cmd": " ".join(self.guardian.test_cmd or [])} if repo else {})}, mid)
         if repo:
             goal_ctx = ("Tu travailles dans un clone du dépôt Git du projet (espace de travail). Explore-le avec fs_list, fs_grep et "
                         "fs_read avant de modifier. Lance la suite de tests avec l'outil tests_run : le travail n'est terminé que "
@@ -230,10 +260,17 @@ class Orchestrator:
             recall = "\n".join(f"- {h['text'][:500]}" for h in hits)
             hint = ("La mission porte sur un dépôt Git existant, déjà cloné dans l'espace de travail : prévois des étapes "
                     "« developer » (explorer, modifier, lancer les tests).\n\n") if repo else ""
-            steps = self.plan(goal, hint + (("Souvenirs pertinents :\n" + recall) if recall else ""), mid)
-            self.store.event("plan", {"steps": steps}, mid, "planner")
-            notes, last_model, authors = ([goal_ctx] if repo else []), None, set()
+            if prior and prior["steps"]:
+                steps = prior["steps"]
+            else:
+                steps = self.plan(goal, hint + (("Souvenirs pertinents :\n" + recall) if recall else ""), mid)
+                self.store.event("plan", {"steps": steps}, mid, "planner")
+            notes, last_model, authors = ([goal_ctx] if repo else []), None, set(prior["authors"]) if prior else set()
+            for d in (prior["done"] if prior else []):       # étapes terminées avant l'interruption
+                notes.append(f"Étape {d['n']} ({d['role']}) : {d['task']}\nRésultat : {d['result']}")
             for i, s in enumerate(steps, 1):
+                if prior and i <= len(prior["done"]):
+                    continue
                 agent = self.agent(s["role"])
                 # routage par difficulté : étape simple -> modèle le moins coûteux à qualité proche
                 prefer = "speed" if s.get("difficulty") == "simple" else "quality"

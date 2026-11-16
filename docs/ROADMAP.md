@@ -23,7 +23,7 @@ Mise à jour : 2026-11-16 (session 4).
 ✅ Serveur MCP, vérifié avec le client officiel.
 ✅ Missions : routage par difficulté, reprise après refus, repli de modèle, espace de travail par mission.
 🧪 Agent développeur sur un dépôt Git cloné, tests comme critère d'arrêt (ADR-038) ; ⏳ première mission réelle.
-⏳ Reprise d'une mission interrompue ; étapes indépendantes en parallèle.
+🧪 Reprise d'une mission interrompue (`--resume`). ⏳ Étapes indépendantes en parallèle.
 
 ## Jalon 4 — Mémoire et connaissance
 ✅ Ingestion de documents (PDF, XLSX, PPTX, texte), découpage, source citée (ADR-036). 🧪 DOCX.
