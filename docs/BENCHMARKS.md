@@ -197,6 +197,20 @@ Lecture honnête :
 - **La suite manque de puissance statistique** : il faut au moins 4 à 6 essais par tâche pour
   juger un changement, soit plusieurs heures par bras. À réserver aux nuits.
 
+### Essai dédié : gpt-oss-20b sans borne de réflexion (16/11, 17 h 21 → 18 h 34)
+
+| Réglage | Score | c1 | c2 | c3 | c4 | c5 | c6 | c7 | Durée |
+|---|---|---|---|---|---|---|---|---|---|
+| budget de 3 072 jetons (passe 2) | 3/14 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 2/2 | 1/2 | 5 037 s |
+| sans borne | 3/14 | 0/2 | 0/2 | 0/2 | 1/2 | 0/2 | 1/2 | 1/2 | 4 365 s |
+
+Même score : l'hypothèse « le budget gêne gpt-oss-20b » n'est pas confirmée. **Décision : un
+seul réglage, 3 072 jetons pour tous les modèles** ; le sujet est clos pour la V0.1 (directive
+V1.3). Trois essais sur quatorze sont tombés sur une erreur du serveur (« output that does not
+match the expected peg-native format ») : sortie du modèle que llama-server ne sait pas
+analyser, non rattrapée par la boucle — reportée dans ROADMAP.md. Cet essai a tourné avec le
+code d'avant ADR-042.
+
 Conséquence sur le routage : les scores `agent` enregistrés sont 0,935 / 0,913 / 0,891 ;
 le routeur prend donc Qwen3.6 en « qualité » et gpt-oss-20b en « vitesse » (écart < 0,1).
 

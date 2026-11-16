@@ -49,3 +49,4 @@ Mise à jour : 2026-11-16 (session 4, directive V1.3 : périmètre et critères 
 ⏳ Reprise réelle d'une mission interrompue ; second essai de la passerelle en diffusion progressive.
 ⏳ Décodage spéculatif ; Qwen3.6 en Q6 ou Q8 ; `parallel = 2` à contexte doublé.
 ⏳ Promotion des expériences `discovery-score` et `tools-by-role` : décision du propriétaire.
+⏳ Erreur du serveur « peg-native format » sur gpt-oss-20b (3 essais sur 14 le 16/11) : à rattraper dans la boucle d'agent.

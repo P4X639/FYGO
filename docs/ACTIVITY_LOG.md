@@ -104,3 +104,5 @@ Légende : [T] testé en réel · [S] couvert par tests unitaires seulement.
 - 17:22 [S] Cause réelle des tâches qui tombent sur un appel d'outil invalide : l'appel coupé restait dans l'historique et le serveur rejetait toutes les requêtes suivantes (ADR-042). Neutralisé ; 54 tests verts.
 - 17:27 Directive V1.3 reçue (convergence vers la V0.1) : inscrite dans CLAUDE.md ; périmètre, maturité et dix critères de fin dans docs/V0.1.md.
 - 17:34 [T] Dashboard architectural (`fygo/dashboard.py`, page `/dashboard`) : collecte exécutée sur le système réel en 0,16 s, rendu vérifié par capture Firefox sans affichage avec les données réelles. Commande `fygo release-check`. 57 tests verts. Jamais regardé par un humain.
+- 18:34 [T] Essai dédié terminé : gpt-oss-20b sans borne de réflexion 3/14, comme avec la borne. Décision : budget unique de 3 072 jetons ; sujet clos pour la V0.1.
+- 18:35 Plus aucune évaluation en cours. `fygo-llm` redémarré sur le réglage retenu.
