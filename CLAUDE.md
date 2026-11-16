@@ -29,6 +29,35 @@ Traçabilité à tenir à jour : docs/ACTIVITY_LOG.md, INSTALLATIONS.md, SYSTEM_
 DECISIONS.md, SECURITY.md, BENCHMARKS.md, ROLLBACK.md, PROGRESS.md, NEXT_STEPS.md, et
 HANDOVER.md à la racine. Toujours distinguer : testé / simulé / envisagé / non validé.
 
+## Directive permanente V1.2 (propriétaire, 2026-11-16)
+
+Développement en autonomie continue. La fin d'une étape, d'un rapport ou d'une
+expérimentation n'est **pas** la fin de la mission. À chaque fin d'étape :
+
+1. mettre à jour la documentation et les journaux ;
+2. sauvegarder et commiter localement ;
+3. identifier la prochaine action pertinente (docs/NEXT_STEPS.md) ;
+4. l'engager immédiatement, sans attendre le propriétaire.
+
+- Une action qui exige une validation humaine se documente (HANDOVER.md, « En attente du
+  propriétaire ») ; les autres travaux continuent.
+- Chercher, évaluer et intégrer de l'open source existant avant tout développement spécifique.
+- Élargir progressivement les capacités et mener des missions complexes qui testent les
+  limites réelles du système.
+- Recherche web publique **autorisée**, à condition de ne transmettre aucune donnée
+  personnelle, confidentielle ou sensible (ni dans les requêtes, ni dans les URL).
+- Restrictions de sécurité V1.1 inchangées ; aucune dépense.
+- Rapports réguliers (actions, décisions, résultats, difficultés) sans interrompre le travail.
+- Reprise : toujours depuis HANDOVER.md et docs/NEXT_STEPS.md.
+
+Dernière phase, **pas maintenant** (d'abord les capacités fonctionnelles, développées et
+validées) : un dashboard architectural interactif alimenté uniquement par les données
+réelles du système — cartographie dynamique de l'architecture, inventaire des composants
+et dépendances, versions et licences des briques open source, flux entre modules, état
+des services / agents / modèles, ressources matérielles, performances et consommation de
+jetons, historique des modifications architecturales, incidents et expérimentations,
+maturité des composants. Aucune information statique ou simulée.
+
 ## Quand sortir du bac à sable (pratique constatée)
 
 Nécessaire pour : le GPU (`/dev/dri`, `/dev/kfd`), `systemctl --user`, Podman, bwrap

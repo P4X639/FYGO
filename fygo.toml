@@ -94,6 +94,8 @@ extra = { embeddings = "true", pooling = "last" }
 [search]
 url = "http://127.0.0.1:8888"     # SearXNG local (scripts/searxng.sh start) ; vide = recherche désactivée
 max_results = 6
+max_query_chars = 200
+deny_terms = ["fygo", "compte-tiers"]   # jamais transmis à un moteur public (directive V1.2) ; à compléter par le propriétaire
 
 [agents]
 max_tokens = 8192                 # par appel, raisonnement compris ; 2 048 coupait l'écriture des longs fichiers (mission n°5)

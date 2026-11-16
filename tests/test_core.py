@@ -110,6 +110,24 @@ class TestGuardian(Base):
         self.assertIn("REFUSÉ", g.call("developer", "py_run", {"code": "print(1)"}))
 
 
+class TestOutbound(Base):
+    def test_leak_reason(self):
+        from fygo.guardian import leak_reason
+        for ok in ("llama.cpp vulkan speculative decoding 2026-11-16", "python 3.14.4 sqlite fts5 bm25",
+                   "k-means silhouette score interpretation", "MCP protocol 2025-06-18 stdio"):
+            self.assertIsNone(leak_reason(ok, ["fygo", "compte-tiers"]), ok)
+        for bad in ("contact jean.dupont@example.org", "erreur dans /home/compte-dev/workspace/x.py", "projet FYGO OS",
+                    "serveur 192.168.1.20 injoignable", "appeler le 06 12 34 56 78", "clé sk4f9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3"):
+            self.assertIsNotNone(leak_reason(bad, ["fygo", "compte-tiers"]), bad)
+
+    def test_search_refuses_sensitive_or_long_query(self):
+        g, raw = self.sys.guardian, self.sys.cfg.raw
+        raw["guardian"]["roles"]["researcher"].append("net")
+        raw["search"] = {"url": "http://127.0.0.1:1", "deny_terms": ["compte-tiers"]}
+        self.assertIn("REFUSÉ", g.call("researcher", "web_search", {"query": "fichiers de compte-tiers"}))
+        self.assertIn("trop longue", g.call("researcher", "web_search", {"query": "mot " * 80}))
+
+
 class TestBrain(Base):
     def test_routing_uses_measurements_over_priors(self):
         b = self.sys.brain

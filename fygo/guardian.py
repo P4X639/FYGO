@@ -55,6 +55,30 @@ def public_host(host: str | None) -> bool:
     return bool(infos) and all(ipaddress.ip_address(i[4][0]).is_global for i in infos)
 
 
+_LEAKS = (
+    (re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+"), "adresse électronique"),
+    (re.compile(r"(?:/home/|/mnt/|/media/|~/)\S+"), "chemin local"),
+    (re.compile(r"\b(?:10|127|192\.168|172\.(?:1[6-9]|2\d|3[01]))\.\d{1,3}\.\d{1,3}(?:\.\d{1,3})?\b"), "adresse réseau privée"),
+    (re.compile(r"\b(?=[A-Za-z0-9_-]*\d)(?=[A-Za-z0-9_-]*[A-Za-z])[A-Za-z0-9_-]{32,}\b"), "jeton ou clé"),
+)
+
+
+def leak_reason(text: str, deny_terms=()) -> str | None:
+    """Raison de refuser l'envoi de `text` hors de la machine, ou None (directive V1.2 :
+    aucune donnée personnelle, confidentielle ou sensible dans une requête publique).
+    Filtre de motifs, pas une garantie : il arrête les fuites évidentes."""
+    low = text.lower()
+    for term in deny_terms:
+        if term and str(term).lower() in low:
+            return f"terme réservé « {term} »"
+    for rx, why in _LEAKS:
+        if rx.search(text):
+            return why
+    if any(sum(c.isdigit() for c in run) >= 10 for run in re.findall(r"\+?\d[\d .-]+\d", text)):
+        return "numéro long (téléphone, compte…)"   # une date ou une version compte moins de dix chiffres
+    return None
+
+
 class _CheckedRedirect(urllib.request.HTTPRedirectHandler):
     """Chaque redirection est revalidée : https, et hôte autorisé par la même règle que l'adresse de départ."""
 
@@ -164,13 +188,22 @@ class Guardian:
         rc, out = self.run_python(code)
         return f"[code retour {rc}]\n{out}"
 
+    def _outbound(self, text: str) -> None:
+        why = leak_reason(text, self.cfg.get("search.deny_terms", []) or [])
+        if why:
+            raise Denied(f"donnée à ne pas transmettre à l'extérieur ({why}) : reformule avec des mots-clés généraux")
+
     def _t_web_search(self, query: str) -> str:
         base = self.cfg.get("search.url", "")
         if not base:
             raise Denied("aucun moteur de recherche configuré ([search] url)")
         if urllib.parse.urlparse(base).hostname not in ("127.0.0.1", "localhost", "::1"):
             raise Denied("le moteur de recherche doit être un service local")
-        q = urllib.parse.urlencode({"q": query[:300], "format": "json"})
+        query = " ".join(str(query).split())
+        if len(query) > int(self.cfg.get("search.max_query_chars", 200)):
+            raise Denied("requête trop longue : une recherche tient en quelques mots-clés, sans donnée recopiée")
+        self._outbound(query)
+        q = urllib.parse.urlencode({"q": query, "format": "json"})
         with urllib.request.urlopen(f"{base.rstrip('/')}/search?{q}", timeout=30) as r:
             results = json.load(r).get("results", [])[: int(self.cfg.get("search.max_results", 6))]
         lines = []
@@ -190,6 +223,8 @@ class Guardian:
             return h in hosts or (h in found and public_host(h))
         if u.scheme != "https" or not allowed(u.hostname):
             raise Denied(f"hôte non autorisé: {u.hostname} (autorisés: {', '.join(hosts)}, ou une adresse retournée par web_search)")
+        if url not in self._found:      # adresse composée par l'agent : chemin et paramètres sortent de la machine
+            self._outbound(urllib.parse.unquote(u.path + "?" + u.query))
         req = urllib.request.Request(url, headers={"User-Agent": "fygo-os/0.1"})
         with urllib.request.build_opener(_CheckedRedirect(allowed)).open(req, timeout=20) as r:
             raw = r.read(400_000).decode(errors="replace")

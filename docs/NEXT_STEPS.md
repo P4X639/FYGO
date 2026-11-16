@@ -1,11 +1,9 @@
-# NEXT_STEPS — par ordre de priorité (mis à jour le 2026-11-15, session 3)
+# NEXT_STEPS — par ordre de priorité (mis à jour le 2026-11-16, directive V1.2)
 
 ## Propriétaire
 1. Trancher l'expérience `discovery-score` (remesurée « eligible », non promue — HANDOVER.md).
 2. Regarder l'interface dans un navigateur : http://127.0.0.1:8090 (cliquer une mission).
-3. Dire si la recherche web par moteurs publics convient pour vos missions (SECURITY.md),
-   ou s'il faut la couper par défaut.
-4. Facultatif : étudier une réservation de VRAM plus faible au BIOS (ADR-019) — non touché.
+3. Facultatif : étudier une réservation de VRAM plus faible au BIOS (ADR-019) — non touché.
 
 ## Prochain agent
 1. **Durcir la suite agentique** : elle plafonne vers 90 % et ne départage pas les modèles

@@ -63,13 +63,25 @@ plafonnés, sans accès au dépôt ni aux modèles. Il a accès à Internet par 
 
 ## Recherche web : ce qui sort de la machine
 
-Les requêtes de recherche des agents (rôle chercheur) sont envoyées par SearXNG à des
-moteurs publics : un objectif de mission confidentiel peut donc fuiter dans les mots
-cherchés. Pour une mission sensible, vider `[search] url` dans `fygo.toml` (la recherche
-est alors refusée) ou retirer `net` au chercheur. Les pages lues sont étiquetées
-« contenu externe non fiable » ; `web_fetch` n'ouvre que la liste d'hôtes ou une adresse
-rendue par la recherche, en https, vers des adresses publiques uniquement (pas de
-boucle locale ni de réseau privé, redirections comprises).
+Directive V1.2 : la recherche web publique est autorisée, à condition de ne transmettre
+aucune donnée personnelle, confidentielle ou sensible.
+
+Les requêtes des agents (rôle chercheur) sont envoyées par SearXNG à des moteurs publics.
+Garde-fous en place (`fygo/guardian.py`, fonction `leak_reason`, testés) :
+- requête refusée si elle contient une adresse électronique, un chemin local, une adresse
+  de réseau privé, un numéro de dix chiffres ou plus, une chaîne ressemblant à un jeton,
+  ou un terme de `[search] deny_terms` (par défaut « fygo » et « compte-tiers ») ;
+- requête refusée au-delà de `max_query_chars` (200) : pas de texte recopié ;
+- même contrôle sur le chemin et les paramètres d'une adresse composée par l'agent pour `web_fetch` ;
+- consigne explicite dans l'invite du chercheur.
+
+**Limite** : c'est un filtre de motifs, pas une garantie. Un nom propre, un nom de client
+ou une idée confidentielle formulée en mots ordinaires passent. Pour une mission
+sensible : ajouter les termes à `deny_terms`, ou vider `[search] url` (recherche refusée).
+
+Les pages lues sont étiquetées « contenu externe non fiable » ; `web_fetch` n'ouvre que
+la liste d'hôtes ou une adresse rendue par la recherche, en https, vers des adresses
+publiques uniquement (pas de boucle locale ni de réseau privé, redirections comprises).
 
 ## Serveur MCP
 

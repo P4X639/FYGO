@@ -196,3 +196,14 @@ swap de 8 Gio plein, 7,9 Gio disponibles (`doctor` en échec sur ce point). Les 
 ne montrant pas de gain de gpt-oss-120b sur les tâches courantes, le couple routé
 (Qwen3.6 en qualité, gpt-oss-20b en vitesse) reste chargé et gpt-oss-120b se charge à la
 demande en évinçant le moins récemment utilisé. Révise l'ADR-019. Réversible dans `fygo.toml`.
+
+## ADR-033 — Filtre des données sortantes sur la recherche web (2026-11-16)
+
+Contexte : la directive V1.2 autorise la recherche web publique à condition de ne
+transmettre aucune donnée personnelle, confidentielle ou sensible. Jusqu'ici seule une
+mise en garde documentaire existait.
+Décision : le Guardian refuse une requête (ou une adresse composée par l'agent) qui
+contient un motif sensible évident ou un terme réservé (`[search] deny_terms`), et les
+requêtes de plus de 200 caractères. Le refus est rendu à l'agent, qui peut reformuler.
+Limite assumée : filtre de motifs, pas d'analyse de sens. Statut : testé (unitaire).
+

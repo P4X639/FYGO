@@ -65,3 +65,9 @@ Légende : [T] testé en réel · [S] couvert par tests unitaires seulement.
 - 23:35 [T] Passerelle : diffusion progressive réelle, vérifiée avec curl (98 fragments, modèle choisi par le routeur).
 - 23:17 → 01:55 [T] Passes agentiques 23 tâches × 2 : gpt-oss-20b 41/46 (fin 00:08), Qwen3.6 43/46 (01:02), gpt-oss-120b 42/46 (01:55). Écarts dans le bruit.
 - 03:15 Résultats consignés (BENCHMARKS, HANDOVER, NEXT_STEPS) ; sauvegarde ; fin de session 3.
+- 03:15 [T] Après la nuit : swap plein, 7,9 Gio de RAM libre (`doctor` KO). `models_max = 2` (ADR-032) ; service relancé, `doctor` vert, 23 Gio disponibles.
+
+## 2026-11-16 — session 4 (directive permanente V1.2)
+
+- 07:14 Directive V1.2 reçue et inscrite dans CLAUDE.md : autonomie continue, recherche web publique autorisée (sans donnée personnelle, confidentielle ou sensible), dashboard architectural en dernière phase.
+- 07:35 [T] Filtre des données sortantes sur `web_search` / `web_fetch` (ADR-033), termes réservés configurables ; 43 tests verts.
