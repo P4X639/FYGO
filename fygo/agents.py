@@ -197,10 +197,9 @@ def digest(notes: list[str], budget: int = 15000) -> str:
     conserver que la fin de l'ensemble — sinon les extraits cités par la première étape disparaissent (missions n°12 et 13)."""
     if not notes:
         return ""
-    share = max(1500, budget // len(notes))
-    parts = [n if len(n) <= share else n[:share] + "\n[… note abrégée]" for n in notes]
-    while sum(map(len, parts)) > budget and len(parts) > 1:      # trop d'étapes : les plus anciennes cèdent la place
-        parts.pop(0)
+    mark = "\n[… note abrégée]"
+    share = max(600, budget // len(notes) - len(mark))
+    parts = [n if len(n) <= share else n[:share] + mark for n in notes]
     head = ("Règle : un renvoi entre crochets du type [base · document #n/N] ou une adresse de source présents dans ces notes "
             "se recopient tels quels à côté du chiffre qu'ils étayent ; n'affirme pas avoir exécuté ce que les notes ne montrent pas.\n\n")
     return head + "\n\n".join(parts)
