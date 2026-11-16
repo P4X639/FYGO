@@ -43,6 +43,16 @@ TOOLS = [
            "tests": {"type": "string", "description": "commande de tests du dépôt (facultatif)"}}, ["goal"], read_only=False),
     _tool("fygo_missions", "Liste les dernières missions, ou le détail d'une mission (journal compris).",
           {"id": {"type": "integer"}, "limit": {"type": "integer", "default": 10}}),
+    _tool("fygo_kb_list", "Bases de connaissances documentaires disponibles (documents, extraits).", {}),
+    _tool("fygo_kb_search", "Recherche hybride (lexicale + sémantique, reclassement local) dans les bases de connaissances ; "
+          "chaque extrait porte son renvoi exact.",
+          {"query": {"type": "string"}, "kbs": {"type": "array", "items": {"type": "string"}, "description": "bases à interroger (toutes par défaut)"},
+           "k": {"type": "integer", "default": 5}}, ["query"]),
+    _tool("fygo_kb_ask", "Réponse d'un modèle local fondée sur les extraits des bases de connaissances, avec citations vérifiées.",
+          {"question": {"type": "string"}, "kbs": {"type": "array", "items": {"type": "string"}}}, ["question"]),
+    _tool("fygo_skills", "Catalogue des skills (format Agent Skills) : nom, version, étapes, état, description.", {}),
+    _tool("fygo_skill_run", "Exécute le script d'un skill sur un texte (isolé, sans réseau) : anonymisation, extraction, analyse CSV, contrôle…",
+          {"name": {"type": "string"}, "text": {"type": "string"}, "params": {"type": "object"}}, ["name", "text"]),
     _tool("fygo_report", "Auto-diagnostic tiré du journal : échecs, refus, modèles non évalués.", {}),
 ]
 
@@ -73,6 +83,23 @@ class Server:
                     raise KeyError(f"mission {a['id']} inconnue")
                 return {**rows[0], "events": list(reversed(s.store.events(int(a["id"]), 200)))}
             return s.store.rows("SELECT * FROM missions ORDER BY id DESC LIMIT ?", (max(1, min(int(a.get("limit", 10)), 50)),))
+        if name == "fygo_kb_list":
+            return s.knowledge.list()
+        if name in ("fygo_kb_search", "fygo_kb_ask"):
+            known = s.knowledge.names()
+            kbs = [str(k) for k in (a.get("kbs") or known)]
+            if set(kbs) - set(known):
+                raise KeyError(f"base inconnue : {sorted(set(kbs) - set(known))}")
+            if name == "fygo_kb_ask":
+                r = s.knowledge.answer(str(a["question"]), kbs)
+                return {k: r[k] for k in ("answer", "cited", "invalid_citations", "sources") if k in r}
+            hits = s.knowledge.search(str(a["query"]), kbs, k=max(1, min(int(a.get("k", 5)), 12)))["hits"]
+            return [{k: h.get(k) for k in ("cite", "kb", "name", "section", "license", "url", "text")} for h in hits]
+        if name == "fygo_skills":
+            return [{k: c.get(k) for k in ("name", "version", "kind", "stages", "enabled", "description")} for c in s.skills.catalog()]
+        if name == "fygo_skill_run":
+            r = s.skills.run(str(a["name"]), str(a["text"]), a.get("params") or {})
+            return {k: v for k, v in r.items() if k != "private"}          # la table de correspondance d'une anonymisation ne sort jamais
         if name == "fygo_report":
             from .insight import report
             return report(s.store)

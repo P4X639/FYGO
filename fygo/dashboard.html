@@ -31,7 +31,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--fg);pointer-events:none}svg .
 <h1>FYGO OS — architecture et supervision</h1>
 <div class="mut" id="head">chargement…</div>
 <nav><a href="#s-res">Ressources</a><a href="#s-arch">Architecture</a><a href="#s-svc">Services</a><a href="#s-mod">Modèles</a><a href="#s-agents">Agents</a>
-<a href="#s-perf">Performances</a><a href="#s-comp">Composants</a><a href="#s-mat">Maturité</a><a href="#s-evo">Évolutions</a><a href="#s-hist">Historique</a>
+<a href="#s-v02">Skills</a><a href="#s-kb">Connaissances</a><a href="#s-mcp">MCP</a><a href="#s-hyb">Hybride et budgets</a><a href="#s-perf">Performances</a><a href="#s-comp">Composants</a><a href="#s-mat">Maturité</a><a href="#s-evo">Évolutions</a><a href="#s-hist">Historique</a>
 <a href="#s-inc">Incidents</a><a href="/">Supervision des missions</a></nav>
 <section id="s-res"><h2>Ressources matérielles</h2><div class="tiles" id="res"></div></section>
 <section id="s-arch"><h2>Architecture — modules du noyau et ce qu'ils utilisent</h2>
@@ -41,6 +41,17 @@ svg text{font:11px system-ui,sans-serif;fill:var(--fg);pointer-events:none}svg .
 <section id="s-svc"><h2>Services et minuteries</h2><div class="scroll"><table id="units"></table></div></section>
 <section id="s-mod"><h2>Modèles</h2><div class="scroll"><table id="models"></table></div></section>
 <section id="s-agents"><h2>Agents</h2><div class="scroll"><table id="agents"></table></div></section>
+<section id="s-feat"><h2>État des fonctions de la V0.2</h2>
+<div class="mut">Déclaré dans docs/V0.2.md. Opérationnel = exercé en réel sur cette machine ; expérimental = fonctionne, peu éprouvé ; simulé = démontré avec un faux service ; planifié = pas encore fait.</div>
+<div class="scroll"><table id="feat"></table></div></section>
+<section id="s-v02"><h2>Catalogue de skills</h2><div class="scroll"><table id="skills"></table></div>
+<h3>Pipelines de pré et post-traitement</h3><div class="scroll"><table id="pipes"></table></div></section>
+<section id="s-kb"><h2>Bases de connaissances (RAG)</h2><div class="scroll"><table id="kbs"></table></div></section>
+<section id="s-mcp"><h2>Serveurs MCP externes</h2><div class="scroll"><table id="mcp"></table></div></section>
+<section id="s-hyb"><h2>Orchestration hybride, budgets, adaptateurs</h2><div class="tiles" id="hyb"></div>
+<h3>Modèles distants déclarés</h3><div class="scroll"><table id="remote"></table></div>
+<h3>Grand livre des appels distants (derniers)</h3><div class="scroll"><table id="ledger"></table></div>
+<h3>Adaptateurs LoRA</h3><div class="scroll"><table id="adapters"></table></div></section>
 <section id="s-perf"><h2>Performances et consommation de jetons</h2>
 <h3>Jetons traités par jour (7 derniers jours, invite + génération)</h3><div class="chart" id="days"></div><div class="axis" id="daysx"></div>
 <h3>Par modèle (7 jours)</h3><div class="scroll"><table id="perfm"></table></div>
@@ -110,8 +121,26 @@ function render(d){
   table('models',['Modèle','Disponible','Licence','Moteur','Génération#','Scores mesurés'],d.models.map(m=>[`<code>${esc(m.name)}</code>`,m.available?st('good','oui'):st('crit','absent'),esc(m.license),
     esc(m.compute?m.compute.backend:'—'),m.compute&&m.compute.gen_tps?num(Math.round(m.compute.gen_tps*10)/10)+' j/s':'—',
     Object.entries(m.scores).map(([k,v])=>`<span data-tip="${esc(k)} : ${Math.round(v*100)} % de réussite">${esc(k)} ${Math.round(v*100)} %</span>`).join(' · ')||'<span class="mut">non évalué</span>']));
+  const v=d.v02,fs={'opérationnel':'good','expérimental':'warn','simulé':'idle','planifié':'idle'};
+  table('feat',['Fonction','État','Preuve'],v.features.map(f=>[esc(f.feature),st(fs[f.state]||'idle',f.state),esc(f.evidence)]));
+  table('skills',['Skill','Version','Nature','Étapes','État','Tests#','Exécutions#','Retenu par un agent#','Description'],v.skills.map(k=>[`<code>${esc(k.name)}</code>`,esc(k.version),esc(k.kind),esc(k.stages.join(', ')||'—'),
+    k.errors.length?st('crit','invalide'):k.enabled?st('good','activé'):st('idle','désactivé'),num(k.tests),num(k.runs),num(k.selected),`<span data-tip="${esc(k.description)}">${esc(k.description.slice(0,90))}…</span>`]));
+  table('pipes',['Pipeline','Prétraitement','RAG','Exécution','Post-traitement','Validation','Exécutions#'],v.pipelines.map(p=>{const r=v.pipeline_runs.find(x=>x.pipeline==p.name);
+    return [`<code>${esc(p.name)}</code>${p.errors.length?' '+st('crit','invalide'):''}`,esc(p.pre.join(', ')||'—'),esc(p.rag.join(', ')||'—'),esc(p.exec),esc(p.post.join(', ')||'—'),esc(p.validate.join(', ')||'—'),r?`${num(r.ok)} validées / ${num(r.n)}`:'0']}));
+  table('kbs',['Base','Documents#','Extraits#','Avec embedding#','Caractères#','Modèle d\'embedding','Description'],v.knowledge.map(k=>[`<code>${esc(k.name)}</code>`,num(k.docs),num(k.chunks),num(k.embedded),num(k.chars),esc(k.embed_model||'—'),esc(k.description)]));
+  table('mcp',['Serveur','État','Isolation','Rôles autorisés','Outils autorisés / connus','Appels#'],v.mcp.map(m=>[`<code>${esc(m.server)}</code>`,m.enabled?st('good','activé'):st('idle','désactivé'),esc(m.sandbox),esc(m.roles.join(', ')),
+    `<span data-tip="${esc(m.tools.filter(x=>x.status=='autorisé').map(x=>x.name).join(', '))}">${m.tools.filter(x=>x.status=='autorisé').length} / ${m.tools.length}</span>`+(m.tools.some(x=>x.status.startsWith('bloqué'))?' '+st('crit','outil bloqué'):''),num(m.calls)]));
+  const b=v.budget,L=b.limits;
+  $('hyb').innerHTML=tile('Mode d\'orchestration',v.mode,'local favorisé')+tile('Budget du jour',`${num(b.used.daily.eur)} / ${num(L.daily_eur??0)} €`,`${num(b.used.daily.requests)} requêtes distantes`,L.daily_eur?b.used.daily.eur/L.daily_eur:0)+
+    tile('Budget du mois',`${num(b.used.monthly.eur)} / ${num(L.monthly_eur??0)} €`,`alerte à ${Math.round(b.alert*100)} %`,L.monthly_eur?b.used.monthly.eur/L.monthly_eur:0)+
+    tile('Délibérations',num(v.panels),'deux experts, un arbitre')+tile('Groupes parallèles',num(v.parallel_groups),'étapes simultanées');
+  table('remote',['Modèle','Fournisseur','Nature','Prix entrée / sortie (€ par million)','Joignable'],v.remote_models.map(m=>[`<code>${esc(m.name)}</code>`,esc(m.provider),m.simulated?st('idle','simulé'):st('warn','réel'),`${num(m.price_in)} / ${num(m.price_out)}`,m.reachable?st('good','oui'):st('idle','arrêté')]));
+  table('ledger',['Quand','Fournisseur','Modèle','Agent','État','Estimé#','Réel#','Motif'],b.last.map(x=>[esc(new Date(x.ts*1000).toLocaleString('fr-FR')),esc(x.provider)+(x.simulated?' (simulé)':''),`<code>${esc(x.model)}</code>`,esc(x.agent),
+    st(x.status=='settled'?'good':x.status=='refused'?'warn':'idle',x.status),num(x.est_eur)+' €',x.real_eur==null?'—':num(x.real_eur)+' €',esc(x.reason)]));
+  table('adapters',['Adaptateur','Version','Modèle de base','Spécialité','Jeu de données','Licence','Avant → après','État'],v.adapters.map(a=>[`<code>${esc(a.name)}</code>`,esc(a.version),esc(a.base_model),esc(a.specialty),esc(a.dataset),esc(a.license),
+    a.metrics.accuracy_base==null?'—':`${Math.round(a.metrics.accuracy_base*100)} % → ${Math.round(a.metrics.accuracy_adapted*100)} %`,a.enabled?st('good','activé'):st('idle','désactivé')]));
   const pm=d.performance.models,roles={};Object.values(pm).forEach(m=>Object.entries(m.roles).forEach(([k,v])=>roles[k]=(roles[k]||0)+v));
-  table('agents',['Rôle','Droits accordés par le Guardian','Appels de modèle (7 j)#'],Object.entries(d.agents).map(([k,v])=>[`<code>${esc(k)}</code>`,esc(v.join(', ')||'aucun outil'),num(roles[k]||0)]));
+  table('agents',['Rôle','Droits accordés par le Guardian','Mobilisable par le planificateur','Modèle','Appels (7 j)#','En ce moment'],v.agent_roles.map(a=>[`<code>${esc(a.role)}</code>`,esc(a.rights.join(', ')||'aucun outil'),a.plannable?'oui':'—',esc(a.model),num(a.calls_7d),a.active?st('good','actif'):st('idle','au repos')]));
   const days=Object.entries(d.performance.tokens_by_day),mx=Math.max(1,...days.map(x=>x[1]));
   $('days').innerHTML=days.map(([k,v])=>`<div style="height:${Math.max(1,v/mx*100)}%" data-tip="${esc(k)} : ${num(v)} jetons"><span>${compact(v)}</span></div>`).join('')||'<span class="mut">aucun appel sur 7 jours</span>';
   $('daysx').innerHTML=days.map(([k])=>`<span>${esc(k)}</span>`).join('');

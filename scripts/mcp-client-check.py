@@ -30,7 +30,18 @@ async def main() -> int:
         print("missions:", [m["id"] for m in json.loads(res.content[0].text)])
         res = await s.call_tool("fygo_missions", {"id": 999999})
         print("erreur attendue :", res.is_error, res.content[0].text[:60])
-        assert res.is_error and len(tools) >= 7
+        assert res.is_error and len(tools) >= 12
+        res = await s.call_tool("fygo_kb_list", {})
+        print("bases   :", [k["name"] for k in json.loads(res.content[0].text)])
+        res = await s.call_tool("fygo_kb_search", {"query": "QLoRA 4-bit quantization memory", "k": 2})
+        hits = json.loads(res.content[0].text)
+        print("kb      :", [(h["cite"], (h["text"] or "")[:60]) for h in hits], "erreur =", res.is_error)
+        res = await s.call_tool("fygo_skills", {})
+        print("skills  :", len(json.loads(res.content[0].text)))
+        res = await s.call_tool("fygo_skill_run", {"name": "anonymisation", "text": "Écrire à jean.dupont@exemple.fr ou au 06 12 34 56 78."})
+        out = json.loads(res.content[0].text)
+        print("skill   :", out.get("text"), "| clés :", sorted(out), "erreur =", res.is_error)
+        assert "exemple.fr" not in out.get("text", "x@exemple.fr") and "private" not in out and hits
     return 0
 
 

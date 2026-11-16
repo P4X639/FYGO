@@ -61,6 +61,11 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("mcp-client", help="serveurs MCP externes : list, discover, pin SERVEUR, call SERVEUR OUTIL JSON")
     p.add_argument("action", choices=["list", "discover", "pin", "call"]); p.add_argument("server", nargs="?"); p.add_argument("tool", nargs="?")
     p.add_argument("args", nargs="?", default="{}"); p.add_argument("--role", default="researcher")
+    p = sub.add_parser("adapters", help="registre des adaptateurs LoRA : list, show, register, enable, disable")
+    p.add_argument("action", choices=["list", "show", "register", "enable", "disable"]); p.add_argument("name", nargs="?"); p.add_argument("path", nargs="?")
+    for opt in ("base-model", "specialty", "dataset", "license", "version", "gguf", "compatibility"):
+        p.add_argument("--" + opt, default="")
+    p = sub.add_parser("budget", help="état des budgets et du grand livre des appels distants")
     p = sub.add_parser("memory", help="mémoire persistante")
     p.add_argument("action", choices=["add", "search"]); p.add_argument("text")
     p = sub.add_parser("discover", help="veille open source")
@@ -183,6 +188,19 @@ def main(argv: list[str] | None = None) -> int:
                 print(s.guardian.call(a.role, f"mcp__{a.server}__{a.tool}", json.loads(a.args)))
         finally:
             s.mcp.close()
+    elif a.cmd == "adapters":
+        ad = s.adapters
+        if a.action == "list":
+            out(ad.list())
+        elif a.action == "show":
+            out(ad.get(a.name))
+        elif a.action == "register":
+            out(ad.register(a.name, a.path, base_model=a.base_model, specialty=a.specialty, dataset=a.dataset, license=a.license,
+                            version=a.version or "1", gguf=a.gguf, compatibility=a.compatibility))
+        else:
+            out(ad.set_enabled(a.name, a.action == "enable"))
+    elif a.cmd == "budget":
+        out({"mode": s.brain.mode, **s.brain.budget.status()})
     elif a.cmd == "ingest":
         from . import ingest
         res = []

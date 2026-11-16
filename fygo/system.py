@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from . import compute, llm
+from .adaptation import Adapters
 from .agents import Orchestrator
 from .brain import Brain
 from .config import Config
@@ -30,6 +31,7 @@ class System:
         self.pipelines = Pipelines(self)
         self.orchestrator = Orchestrator(self.brain, self.guardian, self.memory, self.store)
         self.evolution = Evolution(self.cfg, self.store)
+        self.adapters = Adapters(self.cfg, self.store)
 
     def status(self) -> dict:
         models = []

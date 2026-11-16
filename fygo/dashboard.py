@@ -18,7 +18,7 @@ import sys
 import time
 from pathlib import Path
 
-from . import __version__, compute
+from . import __version__, compute, llm
 from .config import ROOT
 
 UNITS = ("fygo-llm.service", "fygo-ui.service", "fygo-search.service", "fygo-backup.timer", "fygo-watch.timer")
@@ -216,7 +216,7 @@ def performance(store) -> dict:
 
 def incidents(store) -> list[dict]:
     rows = store.rows("SELECT ts, kind, actor, mission_id, data FROM events WHERE kind IN "
-                      "('llm_error','step_retry','repair','reasoning_exhausted','tool_call_cut','tool_args_invalid','context_compacted') "
+                      "('llm_error','step_retry','repair','reasoning_exhausted','tool_call_cut','tool_args_invalid','context_compacted','budget_refused','remote_fallback','mcp_error','budget_alert') "
                       "OR (kind='tool' AND json_extract(data,'$.verdict')='denied') "
                       "OR (kind='mission_end' AND json_extract(data,'$.status')!='done') ORDER BY id DESC LIMIT 60")
     out = []
@@ -303,6 +303,33 @@ def roadmap() -> list[dict]:
     return [m for m in out if m["items"]]
 
 
+def features() -> list[dict]:
+    """État déclaré de chaque fonction de la V0.2 (docs/V0.2.md) : opérationnel, expérimental, simulé ou planifié."""
+    return [{"feature": c[0], "state": c[1].replace("**", "").lower(), "evidence": c[2] if len(c) > 2 else ""} for c in _table(ROOT / "docs" / "V0.2.md", "Fonction")]
+
+
+def v02(system) -> dict:
+    """Modules de la V0.2, lus sur le système : skills, MCP, bases de connaissances, pipelines, adaptateurs, budgets, mode d'orchestration."""
+    s, store = system, system.store
+    count = lambda sql, a=(): store.rows(sql, a)[0]["n"]
+    skills = [dict(c, runs=count("SELECT COUNT(*) AS n FROM events WHERE kind='skill_run' AND json_extract(data,'$.skill')=?", (c["name"],)),
+                   selected=count("SELECT COUNT(*) AS n FROM events WHERE kind='skills_selected' AND data LIKE ?", (f'%"{c["name"]}"%',)))
+              for c in s.skills.catalog()]
+    kbs = [dict(k, searches=count("SELECT COUNT(*) AS n FROM events WHERE kind='tool' AND json_extract(data,'$.tool')='kb_search'")) for k in s.knowledge.list()]
+    remote = [{"name": m.name, "provider": s.brain.provider(m), "simulated": s.brain.simulated(m), "price_in": m.price_in, "price_out": m.price_out,
+               "reachable": llm.health(*s.cfg.endpoint(m.endpoint)[:1])} for m in s.brain.remote_models("chat")]
+    roles = s.cfg.get("guardian.roles", {}) or {}
+    agents = [{"role": r, "rights": sorted(v or []), "plannable": r in s.orchestrator.roles(),
+               "model": (s.cfg.get("agents.models", {}) or {}).get(r, "routage mesuré"),
+               "calls_7d": count("SELECT COUNT(*) AS n FROM events WHERE kind='llm' AND actor=? AND ts > ?", (r, time.time() - 7 * 86400)),
+               "active": count("SELECT COUNT(*) AS n FROM events WHERE kind='llm' AND actor=? AND ts > ?", (r, time.time() - 300)) > 0} for r, v in roles.items()]
+    return {"mode": s.brain.mode, "skills": skills, "mcp": s.mcp.catalog(), "knowledge": kbs, "pipelines": s.pipelines.catalog(),
+            "pipeline_runs": store.rows("SELECT json_extract(data,'$.pipeline') AS pipeline, COUNT(*) AS n, SUM(json_extract(data,'$.ok')) AS ok FROM events WHERE kind='pipeline_run' GROUP BY 1"),
+            "adapters": s.adapters.list(), "budget": s.brain.budget.status(), "remote_models": remote, "agent_roles": agents,
+            "panels": count("SELECT COUNT(*) AS n FROM events WHERE kind='panel'"), "parallel_groups": count("SELECT COUNT(*) AS n FROM events WHERE kind='parallel'"),
+            "features": features()}
+
+
 def snapshot(system) -> dict:
     """Toutes les sections du dashboard, mesurées maintenant."""
     cfg, store = system.cfg, system.store
@@ -312,5 +339,5 @@ def snapshot(system) -> dict:
             "modules": modules(), "externals": externals(cfg, u), "components": components(cfg), "units": u,
             "models": st["models"], "endpoints": st["endpoints"], "resources": resources(cfg), "performance": performance(store),
             "incidents": incidents(store), "experiments": system.evolution.list(), "decisions": decisions(), "commits": commits(),
-            "maturity": maturity(store), "roadmap": roadmap(),
+            "maturity": maturity(store), "roadmap": roadmap(), "v02": v02(system),
             "agents": {role: sorted(cfg.get(f"guardian.roles.{role}", []) or []) for role in (cfg.get("guardian.roles", {}) or {})}}
