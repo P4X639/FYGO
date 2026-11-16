@@ -32,8 +32,8 @@ Mise à jour : 2026-11-16 (session 4).
 
 ## Jalon 5 — Auto-amélioration encadrée
 ✅ Veille planifiée quotidienne et sauvegarde quotidienne avec rotation (ADR-037).
-⏳ Agent qui lit le journal, repère les échecs récurrents, propose une expérience Evolution et la
-mesure — la promotion restant humaine.
+🧪 Une expérience Evolution peut être développée par une mission (`evolve develop`, ADR-039) ; ⏳ premier essai réel.
+⏳ Agent qui lit le journal, repère les échecs récurrents et propose lui-même l'expérience — la promotion restant humaine.
 ⏳ Nouvelle version de llama.cpp ou nouveau modèle mesurés automatiquement à l'écart, rapport au propriétaire.
 
 ## Jalon 6 — Cluster

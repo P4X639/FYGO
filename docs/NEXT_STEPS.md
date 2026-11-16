@@ -21,6 +21,7 @@
    qui exige de le citer et de le recouper en ligne.
 6. **Ingestion** : essayer un DOCX réel, un PDF numérisé, un PDF à tableaux ; évaluer Docling.
 7. **Mission réelle sur dépôt** (`--repo`, ADR-038) : jamais faite avec un vrai modèle. Prendre un petit projet à tests (par exemple `evals/long/c2/files`).
+7 ter. **Premier `evolve develop` réel** (ADR-039) : proposer une petite expérience sur le code de FYGO OS, la faire développer par les modèles locaux, mesurer ; ne pas promouvoir sans le propriétaire.
 7 bis. Exercer `fygo mission --resume N` sur une vraie interruption (tuer le processus au milieu) ; étapes indépendantes en parallèle.
 8 bis. Mémoire : le balayage vectoriel coûte 18 µs par morceau (mesuré) ; au-delà d'environ 5 000 morceaux, évaluer sqlite-vec (vérifier d'abord que le sqlite3 de Python charge les extensions).
 8. Vérifier le lancement automatique des services et des minuteries après un redémarrage.

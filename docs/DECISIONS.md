@@ -270,3 +270,19 @@ refusé aux outils de fichiers (pas de crochet ni de configuration piégée) ; l
 de tests est fixée par l'orchestrateur, jamais par l'agent ; tout tourne sous bwrap sans réseau.
 Statut : boucle complète testée avec un faux modèle ; isolation, tests et correctif
 vérifiés en réel sous bwrap ; **aucune mission réelle avec un vrai modèle pour l'instant**.
+
+## ADR-039 — Evolution : développement d'une expérience par une mission, tests des candidats isolés (2026-11-16)
+
+Contexte : les expériences d'Evolution étaient écrites à la main par l'agent de session.
+Les missions sur dépôt (ADR-038) permettent de confier ce développement aux modèles locaux.
+Décision : `fygo evolve develop NOM` lance une mission sur un clone de l'expérience ; le
+correctif n'est appliqué et commité dans l'expérience que si la suite de tests réussit.
+`evolve measure` puis `evolve promote --approve` restent inchangés : **la promotion vers
+`main` exige toujours l'accord explicite du propriétaire**, qui lit le correctif.
+Conséquence de sécurité : un candidat peut désormais contenir du code écrit par un modèle ;
+`evolve measure` lance donc les tests (base et candidat) dans l'isolation du Guardian
+(bwrap, sans réseau) dès qu'elle est disponible. Vérifié en réel : la suite complète du
+projet (49 tests) réussit dans cette isolation en 26 s.
+Limite : un agent pourrait affaiblir un test pour le faire passer ; garde-fous actuels :
+consigne, refus d'un candidat ayant moins de tests, relecture humaine avant promotion.
+Statut : boucle testée avec un faux modèle ; **jamais exercée avec un vrai modèle**.

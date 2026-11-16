@@ -674,6 +674,33 @@ class TestEvolution(Base):
         with self.assertRaises(ValueError):
             self.ev.propose("../x", "nom invalide")
 
+    def test_develop_by_mission_commits_only_when_tests_pass(self):
+        import os
+        os.environ["FYGO_ALLOW_UNSANDBOXED_EXEC"] = "1"
+        self.addCleanup(os.environ.pop, "FYGO_ALLOW_UNSANDBOXED_EXEC", None)
+        content = {"v": "BUG\n"}
+
+        def script(p):
+            sys_msg, last = p["messages"][0]["content"], p["messages"][-1]
+            if "planificateur" in sys_msg:
+                return {"content": '[{"role": "developer", "task": "modifier mod.txt"}]'}
+            if "relecteur" in sys_msg:
+                return {"content": "VERDICT: OK"}
+            return {"content": "fait"} if last["role"] == "tool" else tool_call("fs_write", {"path": "mod.txt", "content": content["v"]})
+        self.fake.responder = script
+        d = self.ev.propose("auto", "allonger mod.txt")
+        head = subprocess.run(["git", "-C", str(d), "rev-parse", "HEAD"], capture_output=True, text=True).stdout
+        bad = self.ev.develop("auto", self.sys.orchestrator)            # le changement casse les tests : rien n'est commité
+        self.assertEqual((bad["tests_ok"], bad["commit"]), (False, None))
+        self.assertEqual(subprocess.run(["git", "-C", str(d), "rev-parse", "HEAD"], capture_output=True, text=True).stdout, head)
+        content["v"] = "v2 bien plus long\n"
+        good = self.ev.develop("auto", self.sys.orchestrator)
+        self.assertTrue(good["tests_ok"] and good["commit"])
+        self.assertEqual((d / "mod.txt").read_text(), "v2 bien plus long\n")
+        self.assertEqual(self.ev.measure("auto", ["python3", "metric.py"])["verdict"], "eligible")
+        with self.assertRaises(PermissionError):
+            self.ev.promote("auto")                                      # la promotion reste humaine
+
     def test_stale_candidate_is_rejected_until_synced(self):
         self.change("old", "v2 plus long\n")
         (self.repo / "autre.txt").write_text("le dépôt principal avance\n")

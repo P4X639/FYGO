@@ -1,6 +1,7 @@
 """FYGO Evolution : amélioration contrôlée, mesurable et réversible.
 
-Cycle : propose (clone Git local isolé + branche) -> measure (tests + métrique, base et
+Cycle : propose (clone Git local isolé + branche) -> develop (facultatif : une mission sur dépôt écrit le
+changement, tests comme critère d'arrêt) -> measure (tests + métrique, base et
 candidat) -> verdict automatique -> promote (fusion --no-ff, uniquement avec accord
 humain explicite et verdict « eligible ») -> rollback = git revert du commit de fusion.
 
@@ -29,11 +30,23 @@ def _git(args: list[str], cwd: Path, check: bool = True) -> str:
     return p.stdout.strip()
 
 
-def run_tests(repo: Path, timeout: int = 600) -> dict:
-    p = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-q"],
-                       cwd=repo, capture_output=True, text=True, timeout=timeout)
-    m = re.search(r"Ran (\d+) tests?", p.stderr + p.stdout)
-    return {"passed": p.returncode == 0, "count": int(m.group(1)) if m else 0, "tail": (p.stderr + p.stdout)[-400:]}
+TEST_CMD = ["python3", "-m", "unittest", "discover", "-s", "tests", "-q"]
+
+
+def run_tests(repo: Path, timeout: int = 600, cfg: Config | None = None, store: Store | None = None) -> dict:
+    """Tests d'un arbre. Avec `cfg` et `store` : dans l'isolation du Guardian (bwrap, sans réseau) quand elle
+    est disponible — indispensable dès qu'un candidat a été écrit par un agent. Sinon, exécution directe."""
+    out, rc = None, 0
+    if cfg is not None and store is not None:
+        from .guardian import Guardian
+        g = Guardian(cfg, store, None, workspace=repo)
+        if g.bwrap_ok():
+            rc, out = g.run_cmd(TEST_CMD, timeout=timeout)
+    if out is None:
+        p = subprocess.run([sys.executable, *TEST_CMD[1:]], cwd=repo, capture_output=True, text=True, timeout=timeout)
+        rc, out = p.returncode, p.stderr + p.stdout
+    m = re.search(r"Ran (\d+) tests?", out)
+    return {"passed": rc == 0, "count": int(m.group(1)) if m else 0, "tail": out[-400:]}
 
 
 class Evolution:
@@ -101,7 +114,7 @@ class Evolution:
                 env[f"FYGO_KEY_FILE_{ep.upper()}"] = str(f)
 
         def one(tree: Path) -> dict:
-            out = {"commit": _git(["rev-parse", "--short", "HEAD"], tree), "tests": run_tests(tree)}
+            out = {"commit": _git(["rev-parse", "--short", "HEAD"], tree), "tests": run_tests(tree, cfg=self.cfg, store=self.store)}
             if metric_cmd:
                 p = subprocess.run(metric_cmd, cwd=tree, capture_output=True, text=True, timeout=timeout, env=env)
                 try:
@@ -131,6 +144,28 @@ class Evolution:
                            (json.dumps(base), json.dumps(cand), verdict, name))
         self.store.event("experiment", {"name": name, "action": "measure", "verdict": verdict}, actor="evolution")
         return {"baseline": base, "candidate": cand, "verdict": verdict}
+
+    def develop(self, name: str, orchestrator, goal: str | None = None) -> dict:
+        """Fait développer l'expérience par une mission sur dépôt (clone du clone, tests comme critère d'arrêt).
+        Le correctif n'est appliqué et commité dans l'expérience que si les tests réussissent ; la mesure et
+        la promotion (accord humain) restent des étapes séparées."""
+        e = self._exp(name)
+        d = self.dir(name)
+        if _git(["status", "--porcelain", "--untracked-files=no"], d):
+            raise RuntimeError("l'expérience contient des modifications non commitées")
+        task = (f"{goal or e['hypothesis']}\n\nContraintes : modification minimale et lisible ; la suite de tests existante doit "
+                "continuer à réussir ; ajoute un test pour ce que tu changes ; ne modifie pas la documentation.")
+        r = orchestrator.run(task, repo=str(d), test_cmd=" ".join(TEST_CMD))
+        res = {"mission_id": r["mission_id"], "status": r["status"], "patch": r.get("patch"), "stat": r.get("stat", ""),
+               "tests_ok": bool((r.get("review") or {}).get("tests_ok")), "commit": None}
+        patch = Path(r["patch"]) if r.get("patch") else None
+        if res["tests_ok"] and patch and patch.stat().st_size:
+            _git(["apply", "--index", str(patch)], d)
+            _git(["commit", "-q", "-m", f"exp({name}): développement par la mission n°{r['mission_id']}\n\n{e['hypothesis']}"], d)
+            res["commit"] = _git(["rev-parse", "--short", "HEAD"], d)
+        self.store.event("experiment", {"name": name, "action": "develop", **{k: res[k] for k in ("mission_id", "status", "tests_ok", "commit")}},
+                         actor="evolution")
+        return res
 
     def promote(self, name: str, human_approved: bool = False) -> str:
         e = self._exp(name)
