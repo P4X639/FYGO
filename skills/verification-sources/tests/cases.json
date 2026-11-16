@@ -1,0 +1,48 @@
+[
+ {
+  "name": "renvoi inconnu et chiffre sans renvoi",
+  "text": "Le modèle atteint 28,4 BLEU sur la traduction anglais-allemand [ia · attention.pdf #3/52]. Le débit monte de 40 % avec la quantification. Voir [ia · inconnu.pdf #1/2].",
+  "context": {
+   "sources": [
+    "[ia · attention.pdf #3/52]"
+   ]
+  },
+  "expect": {
+   "report": {
+    "nb_inconnus": 1,
+    "chiffrees_sans_renvoi": 1,
+    "ok": false
+   }
+  }
+ },
+ {
+  "name": "tout est sourcé",
+  "text": "LoRA réduit de 10 000 fois le nombre de paramètres entraînés selon l'article d'origine [1].",
+  "context": {
+   "sources": [
+    "x"
+   ],
+   "numbered": 2
+  },
+  "expect": {
+   "report": {
+    "nb_inconnus": 0,
+    "chiffrees_sans_renvoi": 0,
+    "ok": true
+   }
+  }
+ },
+ {
+  "name": "numéro hors limites",
+  "text": "Affirmation suffisamment longue pour compter comme une phrase [7].",
+  "context": {
+   "sources": [],
+   "numbered": 3
+  },
+  "expect": {
+   "report": {
+    "nb_inconnus": 1
+   }
+  }
+ }
+]

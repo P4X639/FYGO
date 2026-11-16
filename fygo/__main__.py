@@ -46,6 +46,12 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("ingest", help="ingère des documents (texte, PDF, DOCX, XLSX, PPTX…) dans la mémoire, avec source citée")
     p.add_argument("paths", nargs="+")
     p.add_argument("--quality", action="store_true", help="PDF : conversion par Docling (titres, tableaux ; plus lent)")
+    p = sub.add_parser("kb", help="bases de connaissances (RAG) : create, add, list, docs, search, ask, drop")
+    p.add_argument("action", choices=["create", "add", "list", "docs", "search", "ask", "remove", "drop"])
+    p.add_argument("name", nargs="?"); p.add_argument("args", nargs="*")
+    p.add_argument("--license", default=""); p.add_argument("--url", default=""); p.add_argument("--quality", action="store_true")
+    p.add_argument("-k", type=int, default=6); p.add_argument("--mode", choices=["hybrid", "lexical", "semantic"], default="hybrid")
+    p.add_argument("--no-rerank", action="store_true"); p.add_argument("--model")
     p = sub.add_parser("memory", help="mémoire persistante")
     p.add_argument("action", choices=["add", "search"]); p.add_argument("text")
     p = sub.add_parser("discover", help="veille open source")
@@ -102,6 +108,35 @@ def main(argv: list[str] | None = None) -> int:
         if a.resume is None and not a.goal:
             raise SystemExit("fygo mission : un objectif ou --resume ID est requis")
         out(s.orchestrator.resume(a.resume) if a.resume is not None else s.orchestrator.run(a.goal, repo=a.repo, test_cmd=a.tests))
+    elif a.cmd == "kb":
+        kb = s.knowledge
+        rr = False if a.no_rerank else None
+        if a.action == "list":
+            out(kb.list())
+        elif a.action == "create":
+            out(kb.create(a.name, " ".join(a.args)))
+        elif a.action == "docs":
+            out(kb.documents(a.name))
+        elif a.action == "drop":
+            kb.drop(a.name); print("supprimée")
+        elif a.action == "remove":
+            out({"removed": sum(kb.remove(a.name, x) for x in a.args)})
+        elif a.action == "add":
+            res = []
+            for path in a.args:
+                try:
+                    res.append(kb.add(a.name, path, license=a.license, url=a.url, quality=a.quality))
+                except Exception as e:                      # un document illisible n'arrête pas le lot
+                    res.append({"source": path, "status": "échec", "error": str(e)[:200]})
+            out(res)
+        elif a.action == "search":
+            r = kb.search(" ".join(a.args), a.name if a.name != "all" else None, k=a.k, mode=a.mode, rerank=rr)
+            out({"timings": r["timings"], "hits": [{"cite": h["cite"], "section": h["section"], "rerank": h.get("rerank"), "found_by": h["found_by"],
+                                                    "text": h["text"][:300]} for h in r["hits"]]})
+        elif a.action == "ask":
+            r = kb.answer(" ".join(a.args), a.name if a.name != "all" else None, k=a.k, mode=a.mode, rerank=rr, model=a.model)
+            print(r["answer"]); print(); [print(f"[{x['n']}] {x['cite']} {x['url']}") for x in r["sources"]]
+            print(f"\n[{r['model']} · {r['timings']}]")
     elif a.cmd == "ingest":
         from . import ingest
         res = []

@@ -88,3 +88,12 @@ def stream(base_url: str, payload: dict, *, key: str | None = None, timeout: flo
 def embed(base_url: str, model: str, texts: list[str], *, key: str | None = None, timeout: float = 120.0) -> list[list[float]]:
     data = _post(base_url.rstrip("/") + "/embeddings", {"model": model, "input": texts}, key, timeout)
     return [d["embedding"] for d in sorted(data["data"], key=lambda d: d.get("index", 0))]
+
+
+def rerank(base_url: str, model: str, query: str, documents: list[str], *, key: str | None = None, timeout: float = 120.0) -> list[float]:
+    """Scores de pertinence (un par document, dans l'ordre fourni) par le point d'accès /v1/rerank de llama-server."""
+    data = _post(base_url.rstrip("/") + "/rerank", {"model": model, "query": query, "documents": documents}, key, timeout)
+    scores = [0.0] * len(documents)
+    for r in data.get("results", []):
+        scores[r["index"]] = float(r["relevance_score"])
+    return scores

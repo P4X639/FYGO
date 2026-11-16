@@ -16,7 +16,7 @@ rocm = "~/upstream/llama.cpp-b12418-rocm/llama-b12418"
 host = "127.0.0.1"
 port = 8080
 profile = "auto"                  # "auto" : suit var/compute-plan.json (fygo autotune), sinon le matériel visible ; ou "cpu" / "gpu"
-models_max = 2                    # mesuré : 3 modèles en veille = 15 Gio résidents, swap plein après une nuit (16/11) ; le 3e se charge à la demande
+models_max = 4                    # mesuré : 3 modèles en veille = 15 Gio résidents, swap plein après une nuit (16/11) ; le 3e se charge à la demande
 memory_margin_mib = 16384         # VRAM à garder libre ; au-delà, le modèle le moins récemment utilisé est déchargé
 sleep_idle_seconds = 900
 reasoning_budget = 3072           # jetons de réflexion par réponse (-1 = illimité) ; au-delà le modèle doit agir
@@ -89,6 +89,20 @@ capabilities = ["embedding"]
 license = "Apache-2.0"
 source = "Qwen/Qwen3-Embedding-0.6B-GGUF"
 extra = { embeddings = "true", pooling = "last" }
+
+[models."rerank"]
+endpoint = "local"
+file = "Qwen3-Reranker-0.6B-Q8_0.gguf"
+ctx = 8192
+capabilities = ["rerank"]
+license = "Apache-2.0"
+source = "ggml-org/Qwen3-Reranker-0.6B-Q8_0-GGUF"
+extra = { reranking = "true", embeddings = "true", pooling = "rank" }
+
+[knowledge]                       # bases de connaissances (RAG) — `fygo kb`
+chunk_chars = 1200
+rerank = true                     # réordonner les candidats par le modèle de reranking local
+rerank_pool = 24
 
 # --- Guardian --------------------------------------------------------------------------
 # Risques : read, write, exec, net, memory. Un outil n'est exécuté que si le rôle

@@ -1,0 +1,55 @@
+[
+ {
+  "name": "courriel et téléphone",
+  "text": "Écrire à jean.dupont@exemple.fr ou appeler le 06 12 34 56 78. Copie : jean.dupont@exemple.fr",
+  "expect": {
+   "text": "Écrire à [EMAIL_1] ou appeler le [TEL_1]. Copie : [EMAIL_1]",
+   "report": {
+    "total": 3
+   }
+  }
+ },
+ {
+  "name": "IBAN, IP et nom fourni",
+  "text": "Marie Curie, IBAN FR76 3000 6000 0112 3456 7890 189, poste 192.168.1.20",
+  "params": {
+   "names": [
+    "Marie Curie"
+   ]
+  },
+  "expect": {
+   "contains": [
+    "[PERSONNE_1]",
+    "[IBAN_1]",
+    "[IP_1]"
+   ],
+   "not_contains": [
+    "Curie",
+    "3000 6000",
+    "192.168"
+   ]
+  }
+ },
+ {
+  "name": "carte valide seulement",
+  "text": "carte 4539 1488 0343 6467, commande 1234 5678 9012 3456",
+  "expect": {
+   "contains": [
+    "[CARTE_1]",
+    "1234 5678 9012 3456"
+   ]
+  }
+ },
+ {
+  "name": "restauration",
+  "text": "Bonjour [PERSONNE_1]",
+  "params": {
+   "restore": {
+    "[PERSONNE_1]": "Marie Curie"
+   }
+  },
+  "expect": {
+   "text": "Bonjour Marie Curie"
+  }
+ }
+]

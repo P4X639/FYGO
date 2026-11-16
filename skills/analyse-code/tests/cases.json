@@ -1,0 +1,33 @@
+[
+ {
+  "name": "constats",
+  "text": "import os, sys\n\ndef f(x, acc=[]):\n    try:\n        return eval(x)\n    except:\n        return sys.argv\n",
+  "expect": {
+   "contains": [
+    "appel à `eval`",
+    "`except:` nu",
+    "argument par défaut modifiable",
+    "import `os` inutilisé"
+   ],
+   "not_contains": [
+    "import `sys` inutilisé"
+   ],
+   "report": {
+    "syntaxe_ok": true,
+    "risques": 3
+   }
+  }
+ },
+ {
+  "name": "erreur de syntaxe",
+  "text": "def f(:\n  pass",
+  "expect": {
+   "contains": [
+    "Erreur de syntaxe"
+   ],
+   "report": {
+    "syntaxe_ok": false
+   }
+  }
+ }
+]

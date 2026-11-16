@@ -1,0 +1,48 @@
+# Corpus public de la base de démonstration (dossier	fichier	URL	licence ou conditions)
+papers	attention-is-all-you-need.pdf	https://arxiv.org/pdf/1706.03762	arXiv, usage local non redistribué
+papers	lora.pdf	https://arxiv.org/pdf/2106.09685	arXiv, usage local non redistribué
+papers	qlora.pdf	https://arxiv.org/pdf/2305.14314	arXiv, usage local non redistribué
+papers	rag-lewis-2020.pdf	https://arxiv.org/pdf/2005.11401	arXiv, usage local non redistribué
+papers	graphrag.pdf	https://arxiv.org/pdf/2404.16130	arXiv, usage local non redistribué
+papers	lightrag.pdf	https://arxiv.org/pdf/2410.05779	arXiv, usage local non redistribué
+papers	react.pdf	https://arxiv.org/pdf/2210.03629	arXiv, usage local non redistribué
+papers	autogen.pdf	https://arxiv.org/pdf/2308.08155	arXiv, usage local non redistribué
+papers	metagpt.pdf	https://arxiv.org/pdf/2308.00352	arXiv, usage local non redistribué
+papers	dspy.pdf	https://arxiv.org/pdf/2310.03714	arXiv, usage local non redistribué
+papers	speculative-decoding.pdf	https://arxiv.org/pdf/2211.17192	arXiv, usage local non redistribué
+papers	gptq.pdf	https://arxiv.org/pdf/2210.17323	arXiv, usage local non redistribué
+papers	vllm-pagedattention.pdf	https://arxiv.org/pdf/2309.06180	arXiv, usage local non redistribué
+papers	self-rag.pdf	https://arxiv.org/pdf/2310.11511	arXiv, usage local non redistribué
+papers	hyde.pdf	https://arxiv.org/pdf/2212.10496	arXiv, usage local non redistribué
+papers	colbert.pdf	https://arxiv.org/pdf/2004.12832	arXiv, usage local non redistribué
+papers	bge-m3.pdf	https://arxiv.org/pdf/2402.03216	arXiv, usage local non redistribué
+papers	flashattention.pdf	https://arxiv.org/pdf/2205.14135	arXiv, usage local non redistribué
+papers	mixture-of-agents.pdf	https://arxiv.org/pdf/2406.04692	arXiv, usage local non redistribué
+papers	reflexion.pdf	https://arxiv.org/pdf/2303.11366	arXiv, usage local non redistribué
+papers	tree-of-thoughts.pdf	https://arxiv.org/pdf/2305.10601	arXiv, usage local non redistribué
+papers	distilling-knowledge.pdf	https://arxiv.org/pdf/1503.02531	arXiv, usage local non redistribué
+papers	adam.pdf	https://arxiv.org/pdf/1412.6980	arXiv, usage local non redistribué
+papers	dropout-batchnorm.pdf	https://arxiv.org/pdf/1502.03167	arXiv, usage local non redistribué
+papers	awq.pdf	https://arxiv.org/pdf/2306.00978	arXiv, usage local non redistribué
+papers	mamba.pdf	https://arxiv.org/pdf/2312.00752	arXiv, usage local non redistribué
+llamacpp	README.md	https://raw.githubusercontent.com/ggml-org/llama.cpp/master/README.md	MIT
+llamacpp	server-README.md	https://raw.githubusercontent.com/ggml-org/llama.cpp/master/tools/server/README.md	MIT
+llamacpp	build.md	https://raw.githubusercontent.com/ggml-org/llama.cpp/master/docs/build.md	MIT
+llamacpp	function-calling.md	https://raw.githubusercontent.com/ggml-org/llama.cpp/master/docs/function-calling.md	MIT
+llamacpp	quantize-README.md	https://raw.githubusercontent.com/ggml-org/llama.cpp/master/tools/quantize/README.md	MIT
+llamacpp	speculative.md	https://raw.githubusercontent.com/ggml-org/llama.cpp/master/docs/speculative.md	MIT
+llamacpp	multimodal.md	https://raw.githubusercontent.com/ggml-org/llama.cpp/master/docs/multimodal.md	MIT
+llamacpp	gguf-spec.md	https://raw.githubusercontent.com/ggml-org/ggml/master/docs/gguf.md	MIT
+specs	agent-skills-specification.md	https://agentskills.io/specification.md	Agent Skills (Apache-2.0 / CC-BY-4.0)
+specs	mcp-architecture.mdx	https://raw.githubusercontent.com/modelcontextprotocol/modelcontextprotocol/main/docs/specification/2025-06-18/architecture/index.mdx	MIT / CC-BY-4.0
+specs	mcp-tools.mdx	https://raw.githubusercontent.com/modelcontextprotocol/modelcontextprotocol/main/docs/specification/2025-06-18/server/tools.mdx	MIT / CC-BY-4.0
+specs	mcp-lifecycle.mdx	https://raw.githubusercontent.com/modelcontextprotocol/modelcontextprotocol/main/docs/specification/2025-06-18/basic/lifecycle.mdx	MIT / CC-BY-4.0
+specs	peft-quicktour.md	https://raw.githubusercontent.com/huggingface/peft/main/docs/source/quicktour.md	Apache-2.0
+specs	sqlite-vec-README.md	https://raw.githubusercontent.com/asg017/sqlite-vec/main/README.md	MIT / Apache-2.0
+amd	lemonade-README.md	https://raw.githubusercontent.com/lemonade-sdk/lemonade/main/README.md	Apache-2.0
+amd	rocm-README.md	https://raw.githubusercontent.com/ROCm/ROCm/develop/README.md	MIT
+amd	rocm-index.md	https://raw.githubusercontent.com/ROCm/ROCm/develop/docs/index.md	MIT
+amd	rocm-compatibility.rst	https://raw.githubusercontent.com/ROCm/ROCm/develop/docs/compatibility/compatibility-matrix.rst	MIT
+amd	gaia-README.md	https://raw.githubusercontent.com/amd/gaia/main/README.md	MIT
+amd	strix-halo-toolboxes-README.md	https://raw.githubusercontent.com/kyuz0/amd-strix-halo-toolboxes/main/README.md	dépôt public, licence non indiquée : usage local
+python	python-docs-text.tar.bz2	https://docs.python.org/3.14/archives/python-3.14-docs-text.tar.bz2	PSF-2.0

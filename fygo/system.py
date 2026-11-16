@@ -7,6 +7,7 @@ from .brain import Brain
 from .config import Config
 from .evolution import Evolution
 from .guardian import Guardian
+from .knowledge import Knowledge
 from .memory import Memory
 from .store import Store
 
@@ -18,6 +19,7 @@ class System:
         self.brain = Brain(self.cfg, self.store)
         self.memory = Memory(self.store, self.brain.embed)
         self.guardian = Guardian(self.cfg, self.store, self.memory)
+        self.knowledge = Knowledge(self.cfg, self.store, self.brain, self.guardian)
         self.orchestrator = Orchestrator(self.brain, self.guardian, self.memory, self.store)
         self.evolution = Evolution(self.cfg, self.store)
 

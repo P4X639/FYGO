@@ -120,3 +120,14 @@ class Brain:
             return llm.embed(base, models[0].name, texts, key=key)
         except llm.LLMError:
             return None
+
+    def rerank(self, query: str, documents: list[str]) -> list[float] | None:
+        """Scores de pertinence par le modèle de reranking local ; None s'il n'y en a pas ou s'il échoue."""
+        models = self.available("rerank")
+        if not models or not documents:
+            return None
+        base, key = self.cfg.endpoint(models[0].endpoint)
+        try:
+            return llm.rerank(base, models[0].name, query, documents, key=key)
+        except (llm.LLMError, KeyError, ValueError, TypeError):
+            return None

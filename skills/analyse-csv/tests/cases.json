@@ -1,0 +1,27 @@
+[
+ {
+  "name": "profil simple",
+  "text": "ville,age,note\nParis,30,12.5\nLyon,40,15\nParis,,9\n",
+  "expect": {
+   "contains": [
+    "**3 lignes, 3 colonnes**",
+    "| age | nombre | 1 | 30 | 40 | 35 | 35 |",
+    "Paris (2)"
+   ],
+   "report": {
+    "lignes": 3,
+    "numeriques": 2,
+    "manquantes": 1
+   }
+  }
+ },
+ {
+  "name": "point-virgule et virgule décimale",
+  "text": "a;b\n1,5;x\n2,5;y\n",
+  "expect": {
+   "contains": [
+    "| a | nombre | 0 | 1,5 | 2,5 | 2 | 2 |"
+   ]
+  }
+ }
+]

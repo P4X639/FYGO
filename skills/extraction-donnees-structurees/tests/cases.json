@@ -1,0 +1,51 @@
+[
+ {
+  "name": "entités",
+  "text": "Facture du 12 mars 2026\nMontant : 1 250,50 €\nRemise : 5 %\nContact : a.b@exemple.org",
+  "expect": {
+   "contains": [
+    "12 mars 2026",
+    "1 250,50 €",
+    "5 %",
+    "a.b@exemple.org",
+    "\"Montant\""
+   ],
+   "report": {
+    "dates": 1,
+    "pourcentages": 1
+   }
+  }
+ },
+ {
+  "name": "JSON dans une réponse bavarde",
+  "text": "Voici le résultat :\n```json\n{\"nom\": \"x\", \"n\": 3,}\n```",
+  "params": {
+   "mode": "json",
+   "required": [
+    "nom"
+   ]
+  },
+  "expect": {
+   "text": "{\n  \"nom\": \"x\",\n  \"n\": 3\n}",
+   "report": {
+    "valide": true
+   }
+  }
+ },
+ {
+  "name": "clé manquante",
+  "text": "{\"a\": 1}",
+  "params": {
+   "mode": "json",
+   "required": [
+    "b"
+   ]
+  },
+  "expect": {
+   "text": "{\"a\": 1}",
+   "report": {
+    "valide": false
+   }
+  }
+ }
+]

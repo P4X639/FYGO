@@ -17,7 +17,7 @@ import re
 import subprocess
 from pathlib import Path
 
-TEXT = {".md", ".txt", ".rst", ".py", ".toml", ".json", ".csv", ".yaml", ".yml", ".log", ".ini", ".sh", ".tex"}
+TEXT = {".md", ".txt", ".rst", ".py", ".toml", ".json", ".csv", ".yaml", ".yml", ".log", ".ini", ".sh", ".tex", ".mdx", ".html.md"}
 # PDF : pypdf (BSD) — mesuré le 2026-11-16, le convertisseur PDF de MarkItDown (pdfminer) perdait
 # toutes les espaces d'un document de référence ; pypdf les conserve. Autres formats : MarkItDown.
 _CONVERT = ("import sys\n"

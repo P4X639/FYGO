@@ -1,0 +1,42 @@
+[
+ {
+  "name": "invisibles et espaces",
+  "text": "Bon​jour  le mon­de﻿ !",
+  "expect": {
+   "text": "Bonjour le monde !",
+   "report": {
+    "invisibles": 3
+   }
+  }
+ },
+ {
+  "name": "guillemets et deux-points",
+  "text": "Il a dit : « oui ».",
+  "expect": {
+   "text": "Il a dit : « oui »."
+  }
+ },
+ {
+  "name": "code et provenance intacts",
+  "text": "```\na  =  1​\n```\nSignature: ab​cd",
+  "expect": {
+   "contains": [
+    "a  =  1​",
+    "Signature: ab​cd"
+   ],
+   "report": {
+    "lignes_protegees": 1
+   }
+  }
+ },
+ {
+  "name": "contrôle bidirectionnel retiré",
+  "text": "acc‮ès",
+  "expect": {
+   "text": "accès",
+   "report": {
+    "bidi": 1
+   }
+  }
+ }
+]

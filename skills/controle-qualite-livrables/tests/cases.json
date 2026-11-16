@@ -1,0 +1,45 @@
+[
+ {
+  "name": "livrable propre",
+  "text": "# Synthèse\n\nLe système répond dans les délais mesurés et les sources sont citées.\n\n## Recommandations\n\nPoursuivre les mesures sur la machine réelle.",
+  "params": {
+   "sections": [
+    "Synthèse",
+    "Recommandations"
+   ],
+   "lang": "fr",
+   "max_words": 100
+  },
+  "expect": {
+   "report": {
+    "ok": true,
+    "majeurs": 0
+   }
+  }
+ },
+ {
+  "name": "brouillon et artefact",
+  "text": "# Rapport\n\nTODO compléter. <think>je réfléchis</think>\n\n```python\nx = 1\n",
+  "params": {
+   "sections": [
+    "Conclusion"
+   ]
+  },
+  "expect": {
+   "report": {
+    "ok": false,
+    "majeurs": 4
+   }
+  }
+ },
+ {
+  "name": "vide",
+  "text": "  ",
+  "expect": {
+   "report": {
+    "ok": false,
+    "bloquants": 1
+   }
+  }
+ }
+]
