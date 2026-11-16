@@ -1,0 +1,14 @@
+description = "Réponse fondée sur les bases de connaissances, typographie normalisée, sources et qualité vérifiées"
+[rag]
+kbs = ["ia-recherche", "inference-locale", "python-docs"]
+k = 5
+[exec]
+mode = "chat"
+category = "extraction"
+[[post]]
+skill = "normalisation-typographique"
+[[validate]]
+skill = "verification-sources"
+[[validate]]
+skill = "controle-qualite-livrables"
+params = { lang = "fr", max_words = 400 }

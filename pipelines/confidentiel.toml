@@ -1,0 +1,13 @@
+description = "Texte contenant des données personnelles : anonymisé avant l'inférence, valeurs rétablies localement à la fin"
+[[pre]]
+skill = "anonymisation"
+[exec]
+mode = "chat"
+category = "extraction"
+system = "Tu es un assistant de rédaction. Réponds en français. Recopie tels quels les jetons entre crochets comme [EMAIL_1] ou [TEL_1]."
+skills = 0
+[[post]]
+skill = "normalisation-typographique"
+[[validate]]
+skill = "controle-qualite-livrables"
+params = { lang = "fr" }

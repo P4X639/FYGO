@@ -52,6 +52,15 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--license", default=""); p.add_argument("--url", default=""); p.add_argument("--quality", action="store_true")
     p.add_argument("-k", type=int, default=6); p.add_argument("--mode", choices=["hybrid", "lexical", "semantic"], default="hybrid")
     p.add_argument("--no-rerank", action="store_true"); p.add_argument("--model")
+    p = sub.add_parser("skills", help="catalogue de skills : list, show, test, enable, disable, select, run")
+    p.add_argument("action", choices=["list", "show", "test", "enable", "disable", "select", "run"])
+    p.add_argument("name", nargs="?"); p.add_argument("text", nargs="?"); p.add_argument("--role"); p.add_argument("--params", default="{}")
+    p = sub.add_parser("pipeline", help="pipelines de pré et post-traitement : list, run NOM TEXTE (ou --file), auto TEXTE")
+    p.add_argument("action", choices=["list", "run", "auto"]); p.add_argument("name", nargs="?"); p.add_argument("text", nargs="?")
+    p.add_argument("--file", help="lire le texte d'entrée dans ce fichier")
+    p = sub.add_parser("mcp-client", help="serveurs MCP externes : list, discover, pin SERVEUR, call SERVEUR OUTIL JSON")
+    p.add_argument("action", choices=["list", "discover", "pin", "call"]); p.add_argument("server", nargs="?"); p.add_argument("tool", nargs="?")
+    p.add_argument("args", nargs="?", default="{}"); p.add_argument("--role", default="researcher")
     p = sub.add_parser("memory", help="mémoire persistante")
     p.add_argument("action", choices=["add", "search"]); p.add_argument("text")
     p = sub.add_parser("discover", help="veille open source")
@@ -137,6 +146,43 @@ def main(argv: list[str] | None = None) -> int:
             r = kb.answer(" ".join(a.args), a.name if a.name != "all" else None, k=a.k, mode=a.mode, rerank=rr, model=a.model)
             print(r["answer"]); print(); [print(f"[{x['n']}] {x['cite']} {x['url']}") for x in r["sources"]]
             print(f"\n[{r['model']} · {r['timings']}]")
+    elif a.cmd == "skills":
+        sk = s.skills
+        if a.action == "list":
+            out(sk.catalog())
+        elif a.action == "show":
+            x = sk.get(a.name); out(dict(x.public(), enabled=sk.enabled(a.name))); print(x.body)
+        elif a.action == "test":
+            res = [sk.test(n) for n in ([a.name] if a.name else sk.all())]
+            out(res)
+            return 0 if all(r["ok"] for r in res) else 1
+        elif a.action in ("enable", "disable"):
+            sk.set_enabled(a.name, a.action == "enable"); print(f"{a.name} : {'activé' if a.action == 'enable' else 'désactivé'}")
+        elif a.action == "select":
+            out(sk.select(a.name, role=a.role, k=5))
+        elif a.action == "run":
+            out(sk.run(a.name, a.text if a.text is not None else sys.stdin.read(), json.loads(a.params)))
+    elif a.cmd == "pipeline":
+        if a.action == "list":
+            out(s.pipelines.catalog())
+        else:
+            text = Path(a.file).read_text() if a.file else (a.text if a.action == "run" else a.name) or sys.stdin.read()
+            r = s.pipelines.run(a.name if a.action == "run" else s.pipelines.auto(text), text)
+            print(r["output"]); print()
+            out({k: v for k, v in r.items() if k != "output"})
+            return 0 if r["ok"] else 1
+    elif a.cmd == "mcp-client":
+        try:
+            if a.action == "discover":
+                out(s.mcp.discover(a.server))
+            elif a.action == "list":
+                out(s.mcp.catalog())
+            elif a.action == "pin":
+                print(f"{s.mcp.pin(a.server)} outil(s) réapprouvé(s)")
+            else:
+                print(s.guardian.call(a.role, f"mcp__{a.server}__{a.tool}", json.loads(a.args)))
+        finally:
+            s.mcp.close()
     elif a.cmd == "ingest":
         from . import ingest
         res = []

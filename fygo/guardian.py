@@ -45,6 +45,8 @@ TOOLS = {  # nom -> (risque, schéma)
     "web_search": ("net", _fn("web_search", "Recherche sur le Web (métamoteur local). Retourne titres, adresses et extraits.", {"query": S}, ["query"])),
     "web_fetch": ("net", _fn("web_fetch", "Récupère une page HTTPS : hôte de la liste autorisée, ou adresse retournée par web_search.", {"url": S}, ["url"])),
     "memory_search": ("memory", _fn("memory_search", "Cherche dans la mémoire persistante.", {"query": S}, ["query"])),
+    "kb_search": ("kb", _fn("kb_search", "Cherche dans les bases de connaissances documentaires (recherche hybride + reranking). Retourne des extraits avec leur renvoi à citer tel quel.",
+                            {"query": S, "kb": {"type": "string", "description": "nom d'une base (facultatif : toutes les bases autorisées)"}}, ["query"])),
     "memory_save": ("memory", _fn("memory_save", "Enregistre une connaissance durable.", {"text": S}, ["text"])),
 }
 
@@ -102,6 +104,8 @@ class Guardian:
         self.ws.mkdir(parents=True, exist_ok=True)
         self._bwrap: bool | None = None
         self._found: set[str] = set()   # adresses retournées par web_search pendant cette session
+        self.knowledge = None          # bases de connaissances (fixé par System)
+        self.mcp = None                # registre des serveurs MCP externes (fixé par System)
         self.test_cmd: list[str] | None = None   # commande de tests d'une mission sur dépôt (fixée par l'orchestrateur, jamais par l'agent)
 
     # --- politique -----------------------------------------------------------------
@@ -110,8 +114,20 @@ class Guardian:
 
     def tools_for(self, role: str) -> list[dict]:
         ok = self.allowed(role)
-        return [schema for name, (risk, schema) in TOOLS.items()
-                if risk in ok and (name != "tests_run" or self.test_cmd)]      # tests_run : missions sur dépôt seulement
+        tools = [schema for name, (risk, schema) in TOOLS.items()
+                 if risk in ok and (name != "tests_run" or self.test_cmd)      # tests_run : missions sur dépôt seulement
+                 and (name != "kb_search" or (self.knowledge is not None and self.kb_allowed(role)))]
+        if "mcp" in ok and self.mcp is not None:
+            tools += self.mcp.tools_for(role)
+        return tools
+
+    def kb_allowed(self, role: str) -> list[str]:
+        """Bases de connaissances lisibles par ce rôle ([knowledge.access] ; « * » = toutes)."""
+        if self.knowledge is None:
+            return []
+        allow = (self.cfg.get("knowledge.access", {}) or {}).get(role, ["*"])
+        names = self.knowledge.names()
+        return names if "*" in allow else [n for n in names if n in allow]
 
     def _path(self, rel: str) -> Path:
         p = (self.ws / (rel or ".")).resolve()
@@ -122,12 +138,24 @@ class Guardian:
         return p
 
     def call(self, role: str, name: str, args: dict, mission_id: int | None = None) -> str:
-        risk = TOOLS.get(name, (None,))[0]
+        risk = "mcp" if name.startswith("mcp__") else TOOLS.get(name, (None,))[0]
         try:
+            if risk == "mcp":
+                if "mcp" not in self.allowed(role) or self.mcp is None:
+                    raise Denied(f"le rôle « {role} » n'a pas la permission « mcp » requise par {name}")
+                try:
+                    out, verdict = self.mcp.call(role, name, args, mission_id), "ok"
+                except PermissionError as e:
+                    raise Denied(str(e)) from None
+                out = str(out)[: int(self.cfg.get("guardian.max_output_bytes", 20000))]
+                self.store.event("tool", {"tool": name, "risk": risk, "verdict": "error" if out.startswith("ERREUR") else verdict,
+                                          "args": {k: str(v)[:300] for k, v in args.items()}, "output": out[:500]}, mission_id, role)
+                return out
             if risk is None:
                 raise Denied(f"outil inconnu: {name}")
             if risk not in self.allowed(role):
                 raise Denied(f"le rôle « {role} » n'a pas la permission « {risk} » requise par {name}")
+            self._role = role
             out = getattr(self, "_t_" + name)(**args)
             verdict = "ok"
         except Denied as e:
@@ -338,6 +366,15 @@ class Guardian:
             m = h.get("meta") or {}
             return f"{h['kind']} · {m['name']} #{m.get('chunk')}/{m.get('of')}" if h["kind"] == "doc" and m.get("name") else h["kind"]
         return "\n".join(f"- [{tag(h)}] {h['text'][:1600 if h['kind'] == 'doc' else 600]}" for h in hits) or "(aucun résultat)"
+
+    def _t_kb_search(self, query: str, kb: str = "") -> str:
+        allowed = self.kb_allowed(self._role)
+        if kb and kb not in allowed:
+            raise Denied(f"base de connaissances « {kb} » non autorisée pour le rôle « {self._role} »")
+        if not allowed:
+            return "(aucune base de connaissances accessible)"
+        hits = self.knowledge.search(query, [kb] if kb else allowed, k=5)["hits"]
+        return UNTRUSTED + "\n\n".join(f"{h['cite']}{' (' + h['section'] + ')' if h['section'] else ''}\n{h['text'][:1500]}" for h in hits) if hits else "(aucun résultat)"
 
     def _t_memory_save(self, text: str) -> str:
         if not self.memory:

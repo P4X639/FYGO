@@ -8,6 +8,9 @@ from .config import Config
 from .evolution import Evolution
 from .guardian import Guardian
 from .knowledge import Knowledge
+from .mcp_client import McpRegistry
+from .pipeline import Pipelines
+from .skills import Skills
 from .memory import Memory
 from .store import Store
 
@@ -20,6 +23,10 @@ class System:
         self.memory = Memory(self.store, self.brain.embed)
         self.guardian = Guardian(self.cfg, self.store, self.memory)
         self.knowledge = Knowledge(self.cfg, self.store, self.brain, self.guardian)
+        self.guardian.knowledge = self.knowledge
+        self.mcp = self.guardian.mcp = McpRegistry(self.cfg, self.store, self.guardian)
+        self.skills = Skills(self.cfg, self.store, self.brain, self.guardian)
+        self.pipelines = Pipelines(self)
         self.orchestrator = Orchestrator(self.brain, self.guardian, self.memory, self.store)
         self.evolution = Evolution(self.cfg, self.store)
 

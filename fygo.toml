@@ -146,9 +146,24 @@ exec_timeout_s = 20
 allow_unsandboxed_exec = false    # exec refusé si bwrap n'est pas utilisable
 net_allow_hosts = ["api.github.com", "huggingface.co", "github.com", "raw.githubusercontent.com", "arxiv.org", "export.arxiv.org"]
 
+[mcp.servers.time]                # serveur MCP de référence (MIT) : heure et fuseaux — sans réseau
+command = ["~/upstream/venv-mcp/bin/mcp-server-time", "--local-timezone", "Europe/Paris"]
+roles = ["researcher", "assistant", "analyst"]
+sandbox = "bwrap"
+
+[mcp.servers.git]                 # serveur MCP de référence (MIT) : lecture d'un dépôt Git — sans réseau, dépôt en lecture seule
+command = ["~/upstream/venv-mcp/bin/mcp-server-git", "--repository", "~/experiments/demo-stock"]
+roles = ["researcher", "reviewer", "analyst"]
+allow_tools = ["git_status", "git_log", "git_show", "git_diff", "git_branch"]
+read_only = ["~/experiments/demo-stock"]
+sandbox = "bwrap"
+
+[knowledge.access]                # bases lisibles par rôle (« * » = toutes) ; un rôle absent n'a accès à aucune restriction particulière
+planner = []
+
 [guardian.roles]
 planner = []                      # le rappel mémoire est déjà fourni par l'orchestrateur ; avec l'outil, 11 recherches pour un plan (mission n°9)
-researcher = ["read", "net", "memory"]
-developer = ["read", "write", "exec", "memory"]
-reviewer = ["read", "memory"]
-assistant = ["read", "memory"]
+researcher = ["read", "net", "memory", "kb", "mcp"]
+developer = ["read", "write", "exec", "memory", "kb"]
+reviewer = ["read", "memory", "kb", "mcp"]
+assistant = ["read", "memory", "kb", "mcp"]

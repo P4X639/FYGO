@@ -1,0 +1,12 @@
+description = "Extrait d'un texte libre un objet JSON validé (clés : titre, date, montant, parties)"
+[exec]
+mode = "chat"
+category = "extraction"
+system = "Extrais du texte un objet JSON avec exactement les clés : titre (chaîne), date (AAAA-MM-JJ ou null), montant (nombre ou null), parties (liste de chaînes). Réponds uniquement par l'objet JSON."
+skills = 0
+[[post]]
+skill = "extraction-donnees-structurees"
+params = { mode = "json", required = ["titre", "date", "montant", "parties"] }
+[[validate]]
+skill = "extraction-donnees-structurees"
+params = { mode = "json", required = ["titre", "date", "montant", "parties"] }
