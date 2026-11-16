@@ -58,6 +58,23 @@ des services / agents / modèles, ressources matérielles, performances et conso
 jetons, historique des modifications architecturales, incidents et expérimentations,
 maturité des composants. Aucune information statique ou simulée.
 
+## Directive V1.3 — convergence vers FYGO OS V0.1 (propriétaire, 2026-11-16)
+
+Objectif : aboutir vite à une première version opérationnelle, stable, documentée et
+utilisable — pas à la perfection. Prioritaire sur la poursuite d'optimisations.
+
+- Pas de boucle d'optimisation sans limite : une mesure, une décision, on passe à la suite.
+- Terminer les évaluations en cours ; ne pas en lancer de nouvelles sauf pour un critère de V0.1.
+- Finaliser l'essentiel ; réutiliser de l'open source existant ; reporter le non bloquant
+  dans docs/ROADMAP.md.
+- Périmètre, maturité et **critères objectifs de fin** : docs/V0.1.md, vérifiés par
+  `python3 -m fygo release-check`.
+- Contraintes de sécurité et validations humaines inchangées (V1.1, V1.2).
+- Dernière étape : dashboard dynamique de supervision (architecture, composants, dépendances,
+  versions, maturité, fonctionnement, performances, évolutions envisagées), alimenté par les
+  données réelles — page `/dashboard` de l'interface locale.
+- Après la V0.1, la plateforme continue d'évoluer : reprise depuis HANDOVER.md et docs/ROADMAP.md.
+
 ## Quand sortir du bac à sable (pratique constatée)
 
 Nécessaire pour : le GPU (`/dev/dri`, `/dev/kfd`), `systemctl --user`, Podman, bwrap

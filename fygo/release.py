@@ -1,0 +1,110 @@
+"""Critères objectifs de fin de la V0.1 (docs/V0.1.md) : chacun est vérifié sur le système réel."""
+from __future__ import annotations
+
+import json
+import os
+import re
+import sqlite3
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+
+from .config import ROOT
+from .dashboard import UNITS
+
+DOCS = ("README.md", "AGENTS.md", "CLAUDE.md", "HANDOVER.md", "docs/V0.1.md", "docs/ROADMAP.md", "docs/SECURITY.md",
+        "docs/ROLLBACK.md", "docs/DECISIONS.md", "docs/BENCHMARKS.md", "docs/INSTALLATIONS.md", "docs/LICENSES.md")
+
+
+def _run(cmd: list[str], timeout: float = 300) -> subprocess.CompletedProcess:
+    return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, cwd=ROOT)
+
+
+def _get(url: str) -> tuple[int, bytes]:
+    try:
+        with urllib.request.urlopen(url, timeout=20) as r:
+            return r.status, r.read()
+    except urllib.error.HTTPError as e:
+        return e.code, b""
+    except OSError:
+        return 0, b""
+
+
+def criteria(s) -> list[tuple[str, bool, str]]:
+    out = []
+    add = lambda name, ok, detail="": out.append((name, bool(ok), detail))
+    store, cfg = s.store, s.cfg
+
+    t = _run([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-t", "."])
+    m = re.search(r"Ran (\d+) tests", t.stderr)
+    add("1. Tests unitaires", t.returncode == 0, f"{m.group(1)} tests" if m else t.stderr[-120:])
+
+    from .doctor import checks
+    ko = [n for n, ok, _ in checks(s) if ok is False]
+    add("2. Diagnostic (doctor)", not ko, ", ".join(ko))
+
+    bad = [u for u in UNITS if _run(["systemctl", "--user", "is-active", u]).stdout.strip() != "active"
+           or _run(["systemctl", "--user", "is-enabled", u]).stdout.strip() != "enabled"]
+    linger = "Linger=yes" in _run(["loginctl", "show-user", os.environ.get("USER", ""), "-p", "Linger"]).stdout
+    add("3. Services, minuteries, persistance", not bad and linger, ", ".join(bad) + ("" if linger else " linger absent"))
+
+    done = {r["id"] for r in store.rows("SELECT id FROM missions WHERE status='done'")}
+    has = lambda sql: {r["mission_id"] for r in store.rows(sql)} & done
+    web = has("SELECT DISTINCT mission_id FROM events WHERE kind='tool' AND json_extract(data,'$.tool')='web_search' AND json_extract(data,'$.verdict')='ok'")
+    repo = has("SELECT DISTINCT mission_id FROM events WHERE kind='patch'")
+    doc = has("SELECT DISTINCT mission_id FROM events WHERE kind IN ('step','review') AND data LIKE '%[doc ·%'")
+    simple = done - web - repo - doc
+    kinds = {"simple": simple, "recherche web": web, "dépôt Git": repo, "document cité": doc}
+    add("4. Une mission réelle réussie de chaque type", all(kinds.values()),
+        " ; ".join(f"{k} : n°{min(v)}" if v else f"{k} : aucune" for k, v in kinds.items()))
+
+    scores = store.scores()
+    missing = [f"{n}/{c}" for n, mod in cfg.models().items() if "chat" in mod.capabilities for c in ("agent", "agent_long") if c not in scores.get(n, {})]
+    add("5. Scores agent et agent_long par modèle", not missing, ", ".join(missing))
+
+    backups = sorted(cfg.path("backups", "~/backups").glob("fygo-*.db"))
+    ok, detail = False, "aucune sauvegarde"
+    if backups:
+        age = (time.time() - backups[-1].stat().st_mtime) / 3600
+        with sqlite3.connect(f"file:{backups[-1]}?mode=ro", uri=True) as db:
+            integrity = db.execute("PRAGMA integrity_check").fetchone()[0]
+        ok, detail = age < 24 and integrity == "ok", f"{backups[-1].name}, {age:.1f} h, intégrité {integrity}"
+    add("6. Sauvegarde récente et intègre", ok, detail)
+
+    remotes, dirty = _run(["git", "remote"]).stdout.strip(), _run(["git", "status", "--porcelain"]).stdout.strip()
+    add("7. Aucun dépôt distant, arbre propre", not remotes and not dirty, ("distant : " + remotes if remotes else "") + (f" {len(dirty.splitlines())} fichier(s) non commité(s)" if dirty else ""))
+
+    ports = {str(cfg.get("llm_server.port", 8080)), str(cfg.get("ui.port", 8090))}
+    if cfg.get("search.url", ""):
+        ports.add(str(cfg.get("search.url")).rsplit(":", 1)[-1].strip("/"))
+    exposed = [l.split()[3] for l in _run(["ss", "-ltnH"]).stdout.splitlines()
+               if len(l.split()) > 3 and l.split()[3].rsplit(":", 1)[-1] in ports and not l.split()[3].startswith(("127.", "[::1]"))]
+    base = f"http://{cfg.get('ui.host', '127.0.0.1')}:{cfg.get('ui.port', 8090)}"
+    code, _ = _get(base + "/v1/models")
+    add("8. Écoute locale seulement, passerelle fermée sans clé", not exposed and code == 401, f"exposé : {exposed} " if exposed else f"sans clé : HTTP {code}")
+
+    code, body = _get(base + "/api/dashboard")
+    empty = ["injoignable"]
+    if code == 200:
+        d = json.loads(body)
+        empty = [k for k in ("modules", "externals", "components", "units", "models", "resources", "performance", "decisions", "commits", "maturity", "roadmap", "agents")
+                 if not d.get(k)] + ([] if d.get("performance", {}).get("models") else ["performance.models"])
+        page, _ = _get(base + "/dashboard")
+        empty += [] if page == 200 else ["page /dashboard"]
+    add("9. Dashboard alimenté par des données réelles", not empty, ", ".join(empty))
+
+    absent = [f for f in DOCS if not (ROOT / f).exists()]
+    age = (time.time() - (ROOT / "HANDOVER.md").stat().st_mtime) / 3600 if (ROOT / "HANDOVER.md").exists() else 1e9
+    add("10. Documentation de reprise à jour", not absent and age < 24, ", ".join(absent) or f"HANDOVER.md : {age:.1f} h")
+    return out
+
+
+def run(s) -> int:
+    res = criteria(s)
+    for name, ok, detail in res:
+        print(("OK  " if ok else "KO  ") + name + (f" — {detail}" if detail else ""))
+    ko = sum(not ok for _, ok, _ in res)
+    print(f"\n{ko} critère(s) non satisfait(s)." if ko else "\nTous les critères de la V0.1 sont satisfaits.")
+    return 1 if ko else 0

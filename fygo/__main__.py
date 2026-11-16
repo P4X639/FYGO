@@ -57,6 +57,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--metric", help="commande affichant un JSON {\"score\": n} en dernière ligne")
     sub.add_parser("report", help="auto-diagnostic à partir du journal : échecs, refus, modèles non évalués")
     sub.add_parser("doctor", help="vérifie l'environnement : moteur, modèles, GPU, isolation, services")
+    sub.add_parser("release-check", help="vérifie les critères objectifs de fin de la V0.1 (docs/V0.1.md)")
     sub.add_parser("ui", help="interface de supervision locale")
     sub.add_parser("mcp", help="serveur MCP sur stdio (mémoire, missions, état, question routée)")
     sub.add_parser("watch", help="veille planifiée : versions des briques suivies, nouveaux dépôts et modèles ; rapport daté")
@@ -137,6 +138,9 @@ def main(argv: list[str] | None = None) -> int:
         out(report(s.store))
     elif a.cmd == "doctor":
         from .doctor import run
+        return run(s)
+    elif a.cmd == "release-check":
+        from .release import run
         return run(s)
     elif a.cmd == "mcp":
         from .mcp import Server

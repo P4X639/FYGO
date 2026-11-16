@@ -840,3 +840,32 @@ class TestWatch(Base):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestDashboard(unittest.TestCase):
+    """Le dashboard ne contient que ce qui est lu sur le système : code, configuration, journal, documents."""
+
+    def test_modules_and_dependencies_come_from_the_code(self):
+        from fygo import dashboard
+        mods = {m["name"]: m for m in dashboard.modules()}
+        self.assertIn("guardian", mods["agents"]["deps"])
+        self.assertIn("store", mods["memory"]["deps"])
+        self.assertTrue(all(m["role"] and m["lines"] > 5 for m in mods.values()), [n for n, m in mods.items() if not m["role"]])
+
+    def test_documents_are_parsed(self):
+        from fygo import dashboard
+        adr = dashboard.decisions()
+        self.assertEqual(len({a["id"] for a in adr}), len(adr))
+        self.assertGreaterEqual(adr[0]["n"], 42)
+        self.assertTrue(all(i["text"] and i["status"] != "?" for m in dashboard.roadmap() for i in m["items"]))
+
+
+class TestDashboardJournal(Base):
+    def test_snapshot_counts_the_journal(self):
+        from fygo import dashboard
+        self.sys.store.event("llm", {"model": "m", "usage": {"prompt_tokens": 10, "completion_tokens": 5}, "seconds": 1.0, "tps": 5.0}, None, "developer")
+        self.sys.store.event("tool", {"tool": "fs_read", "verdict": "denied", "output": "refusé"}, None, "planner")
+        perf = dashboard.performance(self.sys.store)
+        self.assertEqual((perf["models"]["m"]["prompt"], perf["models"]["m"]["roles"], perf["tools"]["fs_read"]["denied"]), (10, {"developer": 1}, 1))
+        self.assertEqual(dashboard.incidents(self.sys.store)[0]["kind"], "refus Guardian")
+        self.assertEqual({m["journal_key"]: m["journal_count"] for m in dashboard.maturity(self.sys.store)}["inférence"], 1)

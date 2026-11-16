@@ -1,7 +1,7 @@
 # ROADMAP
 
 Statuts : ✅ fait et vérifié en réel · 🧪 fait, couvert par des tests seulement · ⏳ à faire.
-Mise à jour : 2026-11-16 (session 4).
+Mise à jour : 2026-11-16 (session 4, directive V1.3 : périmètre et critères de la V0.1 dans docs/V0.1.md).
 
 ## Jalon 0 — Socle
 ✅ Noyau sans dépendance, routeur mesuré, agents, mémoire, Guardian, Evolution, interface, tests, sauvegarde.
@@ -14,7 +14,7 @@ Mise à jour : 2026-11-16 (session 4).
 
 ## Jalon 2 — Mesure digne de ce nom
 ✅ Suite agentique à 23 tâches (réglage / contrôle), répétitions ; elle plafonne vers 90 %.
-✅ Suite agentique longue (7 tâches multi-fichiers, ADR-034) ; ⏳ premières passes complètes en cours.
+✅ Suite agentique longue (7 tâches multi-fichiers, ADR-034), trois passes faites.
 ✅ Métrique d'Evolution = score de la suite (`evals/metric.py`). ⏳ Première expérience jugée ainsi.
 ⏳ 50 tâches et plus ; tâches de recherche web ; trois répétitions.
 
@@ -22,7 +22,7 @@ Mise à jour : 2026-11-16 (session 4).
 ✅ Recherche web (SearXNG local), filtre des données sortantes (ADR-033), extraction trafilatura (ADR-035).
 ✅ Serveur MCP, vérifié avec le client officiel.
 ✅ Missions : routage par difficulté, reprise après refus, repli de modèle, espace de travail par mission.
-🧪 Agent développeur sur un dépôt Git cloné, tests comme critère d'arrêt (ADR-038) ; ⏳ première mission réelle.
+✅ Agent développeur sur un dépôt Git cloné, tests comme critère d'arrêt (ADR-038, mission n°9).
 🧪 Reprise d'une mission interrompue (`--resume`). ⏳ Étapes indépendantes en parallèle.
 
 ## Jalon 4 — Mémoire et connaissance
@@ -32,15 +32,20 @@ Mise à jour : 2026-11-16 (session 4).
 
 ## Jalon 5 — Auto-amélioration encadrée
 ✅ Veille planifiée quotidienne et sauvegarde quotidienne avec rotation (ADR-037).
-🧪 Une expérience Evolution peut être développée par une mission (`evolve develop`, ADR-039) ; ⏳ premier essai réel.
+✅ Une expérience Evolution peut être développée par une mission (`evolve develop`, ADR-039, mission n°10).
 ⏳ Agent qui lit le journal, repère les échecs récurrents et propose lui-même l'expérience — la promotion restant humaine.
 ⏳ Nouvelle version de llama.cpp ou nouveau modèle mesurés automatiquement à l'écart, rapport au propriétaire.
 
 ## Jalon 6 — Cluster
 ⏳ Plusieurs machines comme points d'accès ; routage selon charge et latence ; `ggml-rpc-server` à évaluer.
 
-## Dernière phase — dashboard architectural (directive V1.2)
-⏳ À réaliser quand les fondations seront validées : cartographie dynamique de l'architecture réelle,
-inventaire des composants, versions et licences, flux entre modules, état des services / agents /
-modèles, ressources, performances et jetons, historique des décisions, incidents et expériences,
-maturité des composants — uniquement à partir des données réelles du système.
+## Dashboard architectural (directives V1.2 et V1.3)
+✅ Page `/dashboard` alimentée par les données réelles : carte des modules et de leurs dépendances, composants, versions et licences, services, agents, modèles, ressources, performances et jetons, décisions, incidents, expériences, maturité, feuille de route (ADR-043).
+⏳ Courbes dans le temps des ressources (aucun historique n'est encore enregistré) ; regard d'un humain sur la page.
+
+## Après la V0.1 — optimisations reportées (directive V1.3)
+⏳ Taux de réussite sur tâches longues (21 à 50 %) : passes à 4 essais et plus par tâche, puis une correction à la fois.
+⏳ Tests écrits par l'agent qui ne couvrent pas toute la demande ; recoupement web circulaire (missions n°9 et n°11).
+⏳ Reprise réelle d'une mission interrompue ; second essai de la passerelle en diffusion progressive.
+⏳ Décodage spéculatif ; Qwen3.6 en Q6 ou Q8 ; `parallel = 2` à contexte doublé.
+⏳ Promotion des expériences `discovery-score` et `tools-by-role` : décision du propriétaire.

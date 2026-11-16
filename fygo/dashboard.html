@@ -1,0 +1,136 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FYGO OS — architecture</title><style>
+:root{--bg:#f9f9f7;--card:#fcfcfb;--fg:#0b0b0b;--sec:#52514e;--mut:#898781;--line:#e1e0d9;--axis:#c3c2b7;--s1:#2a78d6;--s1soft:#cde2fb;
+--good:#0ca30c;--warn:#fab219;--serious:#ec835a;--crit:#d03b3b}
+@media(prefers-color-scheme:dark){:root{--bg:#0d0d0d;--card:#1a1a19;--fg:#f0efec;--sec:#c3c2b7;--line:#2c2c2a;--axis:#383835;--s1:#3987e5;--s1soft:#104281}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:16px}h1{font-size:20px;margin:4px 0 2px}h2{font-size:13px;margin:0 0 10px;color:var(--sec);text-transform:uppercase;letter-spacing:.04em}
+h3{font-size:13px;margin:14px 0 6px;color:var(--sec)}a{color:var(--s1)}
+nav{position:sticky;top:0;background:var(--bg);padding:8px 0;margin-bottom:8px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;z-index:2}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:500;font-size:12px;white-space:nowrap}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mut{color:var(--mut)}.sec{color:var(--sec)}code{font-size:12px;word-break:break-word}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.tile{border:1px solid var(--line);border-radius:8px;padding:10px}.tile b{display:block;font-size:20px;font-weight:600}.tile small{color:var(--sec)}
+.meter{height:6px;background:var(--line);border-radius:3px;margin-top:6px;overflow:hidden}.meter i{display:block;height:100%;background:var(--s1);border-radius:3px}
+.st{white-space:nowrap}.st i{font-style:normal;margin-right:4px}.st.good i{color:var(--good)}.st.warn i{color:var(--warn)}.st.crit i{color:var(--crit)}.st.idle i{color:var(--mut)}
+.bar{display:inline-block;height:10px;background:var(--s1);border-radius:0 4px 4px 0;vertical-align:middle;min-width:1px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:0 24px}
+svg text{font:11px system-ui,sans-serif;fill:var(--fg);pointer-events:none}svg .lbl{fill:var(--mut);font-size:10px}
+.node rect{fill:var(--card);stroke:var(--axis);rx:6}.node{cursor:pointer}.node.ext rect{stroke-dasharray:4 3}
+.node.on rect{stroke:var(--s1);stroke-width:2;fill:var(--s1soft)}.node.rel rect{stroke:var(--s1);stroke-width:2}.dim{opacity:.22}
+.edge{stroke:var(--axis);stroke-width:1;fill:none}.edge.on{stroke:var(--s1);stroke-width:2}
+#detail{min-height:44px;border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
+#tip{position:fixed;display:none;background:var(--fg);color:var(--bg);padding:4px 8px;border-radius:6px;font-size:12px;pointer-events:none;z-index:5}
+.chart{display:flex;align-items:flex-end;gap:2px;height:120px;border-bottom:1px solid var(--axis);padding-top:16px}
+.chart div{flex:1;max-width:64px;background:var(--s1);border-radius:4px 4px 0 0;min-height:1px;position:relative}
+.chart div span{position:absolute;top:-16px;left:0;right:0;text-align:center;font-size:11px;color:var(--sec)}
+.axis{display:flex;gap:2px;font-size:11px;color:var(--mut)}.axis span{flex:1;max-width:64px;text-align:center}
+</style><main>
+<h1>FYGO OS — architecture et supervision</h1>
+<div class="mut" id="head">chargement…</div>
+<nav><a href="#s-res">Ressources</a><a href="#s-arch">Architecture</a><a href="#s-svc">Services</a><a href="#s-mod">Modèles</a><a href="#s-agents">Agents</a>
+<a href="#s-perf">Performances</a><a href="#s-comp">Composants</a><a href="#s-mat">Maturité</a><a href="#s-evo">Évolutions</a><a href="#s-hist">Historique</a>
+<a href="#s-inc">Incidents</a><a href="/">Supervision des missions</a></nav>
+<section id="s-res"><h2>Ressources matérielles</h2><div class="tiles" id="res"></div></section>
+<section id="s-arch"><h2>Architecture — modules du noyau et ce qu'ils utilisent</h2>
+<div class="mut">Dépendances lues dans le code (imports) et dans la configuration. Une flèche descend du module vers ce dont il dépend. Cliquer un nœud pour isoler ses liens.</div>
+<div class="scroll"><svg id="map" width="1140" height="10"></svg></div><div id="detail" class="sec">Aucun nœud sélectionné.</div>
+<details><summary class="mut">Vue en tableau</summary><div class="scroll"><table id="modt"></table></div></details></section>
+<section id="s-svc"><h2>Services et minuteries</h2><div class="scroll"><table id="units"></table></div></section>
+<section id="s-mod"><h2>Modèles</h2><div class="scroll"><table id="models"></table></div></section>
+<section id="s-agents"><h2>Agents</h2><div class="scroll"><table id="agents"></table></div></section>
+<section id="s-perf"><h2>Performances et consommation de jetons</h2>
+<h3>Jetons traités par jour (7 derniers jours, invite + génération)</h3><div class="chart" id="days"></div><div class="axis" id="daysx"></div>
+<h3>Par modèle (7 jours)</h3><div class="scroll"><table id="perfm"></table></div>
+<div class="cols"><div><h3>Outils (depuis l'origine)</h3><div class="scroll"><table id="tools"></table></div></div>
+<div><h3>Débits de génération mesurés (dernière mesure par modèle et moteur)</h3><div class="scroll"><table id="bench"></table></div></div></div>
+<h3>Dernières missions</h3><div class="scroll"><table id="missions"></table></div></section>
+<section id="s-comp"><h2>Composants open source — versions et licences</h2><div class="scroll"><table id="comp"></table></div></section>
+<section id="s-mat"><h2>Maturité des fonctions (périmètre V0.1)</h2>
+<div class="mut">Maturité déclarée dans docs/V0.1.md ; la colonne « journal » compte l'usage réellement enregistré.</div><div class="scroll"><table id="mat"></table></div></section>
+<section id="s-evo"><h2>Évolutions envisagées et expériences</h2><h3>Expériences (Evolution)</h3><div class="scroll"><table id="exp"></table></div>
+<h3>Feuille de route</h3><div id="road"></div></section>
+<section id="s-hist"><h2>Historique des modifications</h2><div class="cols"><div><h3>Décisions d'architecture</h3><div class="scroll"><table id="adr"></table></div></div>
+<div><h3>Derniers commits</h3><div class="scroll"><table id="commits"></table></div></div></div></section>
+<section id="s-inc"><h2>Incidents récents</h2><div class="scroll"><table id="inc"></table></div></section>
+</main><div id="tip"></div><script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=n=>n==null?'—':Number(n).toLocaleString('fr-FR');
+const compact=n=>n>=1e6?(n/1e6).toFixed(1).replace('.',',')+' M':n>=1e3?Math.round(n/1e3)+' k':String(n);
+const st=(cls,label)=>`<span class="st ${cls}"><i>${{good:'●',warn:'▲',crit:'✖',idle:'○'}[cls]}</i>${esc(label)}</span>`;
+const table=(id,head,rows)=>{$(id).innerHTML='<tr>'+head.map(h=>`<th${h.endsWith('#')?' class="n"':''}>${esc(h.replace('#',''))}</th>`).join('')+'</tr>'+
+  (rows.length?rows.map(r=>'<tr>'+r.map((c,i)=>`<td${head[i].endsWith('#')?' class="n"':''}>${c}</td>`).join('')+'</tr>').join(''):`<tr><td colspan="${head.length}" class="mut">aucune donnée</td></tr>`)};
+const tile=(label,value,sub,frac)=>`<div class="tile"><small>${esc(label)}</small><b>${esc(value)}</b><small>${esc(sub||'')}</small>${frac==null?'':`<div class="meter"><i style="width:${Math.min(100,Math.round(frac*100))}%"></i></div>`}</div>`;
+const tip=$('tip');document.addEventListener('mousemove',e=>{const t=e.target.closest('[data-tip]');if(!t){tip.style.display='none';return}
+  tip.textContent=t.dataset.tip;tip.style.display='block';tip.style.left=Math.min(e.clientX+12,innerWidth-tip.offsetWidth-8)+'px';tip.style.top=(e.clientY+14)+'px'});
+let selected=null;
+function drawMap(d){
+  const W=1140,BH=30,RG=58,mods=d.modules,byName=Object.fromEntries(mods.map(m=>[m.name,m]));
+  const depth={},seen=new Set();const dep=n=>{if(n in depth)return depth[n];if(seen.has(n))return 0;seen.add(n);
+    return depth[n]=1+Math.max(-1,...byName[n].deps.filter(x=>byName[x]).map(dep))};
+  mods.forEach(m=>dep(m.name));const maxd=Math.max(...Object.values(depth));
+  const rows=[];for(let k=maxd;k>=0;k--)rows.push(mods.filter(m=>depth[m.name]==k).map(m=>({id:m.name,label:m.name,ext:false})));
+  const ext=d.externals.map(e=>({id:'ext:'+e.name,label:e.name,ext:true,e}));for(let i=0;i<ext.length;i+=5)rows.push(ext.slice(i,i+5));
+  const pos={};let y=20,svg='',nodes='';
+  rows.forEach((row,ri)=>{const bw=Math.min(row[0].ext?210:130,(W-20-(row.length-1)*10)/row.length),tot=row.length*bw+(row.length-1)*10,x0=(W-tot)/2;
+    if(row[0].ext&&!rows[ri-1][0].ext){svg+=`<text class="lbl" x="10" y="${y+4}">Hors noyau : services, données, outils tiers, Internet</text>`;y+=16}
+    row.forEach((n,i)=>{pos[n.id]={x:x0+i*(bw+10),y,w:bw};
+      nodes+=`<g class="node${n.ext?' ext':''}" data-id="${esc(n.id)}"><rect x="${pos[n.id].x}" y="${y}" width="${bw}" height="${BH}"></rect><text x="${pos[n.id].x+bw/2}" y="${y+19}" text-anchor="middle">${esc(n.label.length>bw/6.2?n.label.slice(0,Math.floor(bw/6.2)-1)+'…':n.label)}</text></g>`});
+    y+=row[0].ext&&rows[ri+1]&&rows[ri+1][0].ext?BH+14:RG});
+  const edges=[];mods.forEach(m=>m.deps.forEach(t=>byName[t]&&edges.push([m.name,t])));d.externals.forEach(e=>e.used_by.forEach(u=>byName[u]&&edges.push([u,'ext:'+e.name])));
+  svg+=edges.map(([a,b])=>{const p=pos[a],q=pos[b],x1=p.x+p.w/2,y1=p.y+BH,x2=q.x+q.w/2,y2=q.y,my=(y1+y2)/2;
+    return `<path class="edge" data-a="${esc(a)}" data-b="${esc(b)}" d="M${x1},${y1} C${x1},${my} ${x2},${my} ${x2},${y2}"></path>`}).join('')+nodes;
+  const el=$('map');el.setAttribute('height',y-RG+BH+24);el.setAttribute('viewBox',`0 0 ${W} ${y-RG+BH+24}`);el.innerHTML=svg;
+  const info=id=>{if(id.startsWith('ext:')){const e=d.externals.find(x=>'ext:'+x.name==id);
+      return `<b>${esc(e.name)}</b> — ${esc(e.kind)} · <code>${esc(e.where)}</code> · état : ${esc(e.state)} · utilisé par : ${esc(e.used_by.join(', '))}`}
+    const m=byName[id],users=mods.filter(x=>x.deps.includes(id)).map(x=>x.name);
+    return `<b>fygo/${esc(m.name)}.py</b> — ${esc(m.role)}<br><span class="mut">${num(m.lines)} lignes · modifié le ${esc(m.modified)} · dépend de : ${esc(m.deps.join(', ')||'rien')} · utilisé par : ${esc(users.join(', ')||'la ligne de commande')}</span>`};
+  const paint=()=>{const rel=new Set();el.querySelectorAll('.edge').forEach(e=>{const on=selected&&(e.dataset.a==selected||e.dataset.b==selected);
+      e.classList.toggle('on',!!on);e.classList.toggle('dim',!!selected&&!on);if(on){rel.add(e.dataset.a);rel.add(e.dataset.b)}});
+    el.querySelectorAll('.node').forEach(n=>{const id=n.dataset.id;n.classList.toggle('on',id==selected);n.classList.toggle('rel',rel.has(id)&&id!=selected);n.classList.toggle('dim',!!selected&&!rel.has(id)&&id!=selected)});
+    $('detail').innerHTML=selected&&pos[selected]?info(selected):'Aucun nœud sélectionné.'};
+  el.onclick=e=>{const n=e.target.closest('.node');selected=n&&n.dataset.id!=selected?n.dataset.id:null;paint()};
+  if(selected&&!pos[selected])selected=null;paint();
+  table('modt',['Module','Rôle','Lignes#','Dépend de','Modifié'],mods.map(m=>[`<code>${esc(m.name)}</code>`,esc(m.role),num(m.lines),esc(m.deps.join(', ')),esc(m.modified)]));
+}
+function render(d){
+  $('head').textContent=`Version ${d.version} · commit ${d.head} · données lues sur le système le ${d.generated_at} · actualisation toutes les 15 s`;
+  const r=d.resources,g=r.gpu||{},ru=r.ram_total_gib-r.ram_available_gib;
+  $('res').innerHTML=tile('Mémoire système',`${ru.toFixed(1)} / ${r.ram_total_gib} Gio`,`${r.ram_available_gib} Gio disponibles`,ru/r.ram_total_gib)+
+    tile('Échange (swap)',`${r.swap_used_gib} / ${r.swap_total_gib} Gio`,'',r.swap_total_gib?r.swap_used_gib/r.swap_total_gib:0)+
+    (g.vram_total_gib?tile('Mémoire GPU',`${g.vram_used_gib} / ${g.vram_total_gib} Gio`,`+ ${g.gtt_used_gib} Gio partagés`,g.vram_used_gib/g.vram_total_gib)+tile('Activité GPU',`${g.busy_percent} %`,'instantané',g.busy_percent/100):tile('GPU','—','non lisible'))+
+    tile('Charge CPU',String(r.load[0]).replace('.',','),`${r.cpus} fils · 5 min : ${r.load[1]}`,r.load[0]/r.cpus)+
+    tile('Disque',`${num(r.disk_free_gib)} Gio libres`,`sur ${num(r.disk_total_gib)} · modèles ${r.models_gib} Gio · base ${r.db_mib} Mio`,1-r.disk_free_gib/r.disk_total_gib);
+  drawMap(d);
+  table('units',['Unité','État','Au démarrage','Depuis / prochain','Redémarrages#','Mémoire#'],Object.entries(d.units).map(([n,u])=>[`<code>${esc(n)}</code>`,
+    st(u.active=='active'?'good':u.active=='failed'?'crit':'warn',u.active),esc(u.enabled),esc(u.next?'prochain : '+u.next:u.since),esc(u.restarts||'—'),u.memory_mib==null?'—':num(u.memory_mib)+' Mio']));
+  table('models',['Modèle','Disponible','Licence','Moteur','Génération#','Scores mesurés'],d.models.map(m=>[`<code>${esc(m.name)}</code>`,m.available?st('good','oui'):st('crit','absent'),esc(m.license),
+    esc(m.compute?m.compute.backend:'—'),m.compute&&m.compute.gen_tps?num(Math.round(m.compute.gen_tps*10)/10)+' j/s':'—',
+    Object.entries(m.scores).map(([k,v])=>`<span data-tip="${esc(k)} : ${Math.round(v*100)} % de réussite">${esc(k)} ${Math.round(v*100)} %</span>`).join(' · ')||'<span class="mut">non évalué</span>']));
+  const pm=d.performance.models,roles={};Object.values(pm).forEach(m=>Object.entries(m.roles).forEach(([k,v])=>roles[k]=(roles[k]||0)+v));
+  table('agents',['Rôle','Droits accordés par le Guardian','Appels de modèle (7 j)#'],Object.entries(d.agents).map(([k,v])=>[`<code>${esc(k)}</code>`,esc(v.join(', ')||'aucun outil'),num(roles[k]||0)]));
+  const days=Object.entries(d.performance.tokens_by_day),mx=Math.max(1,...days.map(x=>x[1]));
+  $('days').innerHTML=days.map(([k,v])=>`<div style="height:${Math.max(1,v/mx*100)}%" data-tip="${esc(k)} : ${num(v)} jetons"><span>${compact(v)}</span></div>`).join('')||'<span class="mut">aucun appel sur 7 jours</span>';
+  $('daysx').innerHTML=days.map(([k])=>`<span>${esc(k)}</span>`).join('');
+  table('perfm',['Modèle','Appels#','Dont 24 h#','Jetons d\'invite#','Jetons générés#','Temps#','Débit moyen#'],Object.entries(pm).map(([k,m])=>[`<code>${esc(k)}</code>`,num(m.calls),num(m.calls_24h),num(m.prompt),num(m.completion),num(Math.round(m.seconds/60))+' min',m.mean_tps?num(m.mean_tps)+' j/s':'—']));
+  const tl=Object.entries(d.performance.tools),tm=Math.max(1,...tl.map(x=>x[1].n));
+  table('tools',['Outil','Appels#','','Refus#','Erreurs#'],tl.map(([k,t])=>[`<code>${esc(k)}</code>`,num(t.n),`<span class="bar" style="width:${Math.round(t.n/tm*110)}px" data-tip="${esc(k)} : ${num(t.n)} appels"></span>`,num(t.denied),num(t.errors)]));
+  table('bench',['Modèle','Moteur','Mesure','Valeur#'],d.performance.bench.filter(b=>b.test.startsWith('generation')).map(b=>[`<code>${esc(b.model)}</code>`,esc(b.backend),esc(b.test),num(b.value)+' '+esc(b.unit||'')]));
+  table('missions',['N°#','État','Objectif','Durée#','Appels modèle#','Appels outil#'],d.performance.missions.map(m=>[m.id,st(m.status=='done'?'good':m.status=='running'?'idle':'warn',m.status),esc(m.goal),m.seconds==null?'—':num(m.seconds)+' s',num(m.llm_calls),num(m.tool_calls)]));
+  table('comp',['Composant','Nature','Version','Licence','Emplacement / taille','Lu dans'],d.components.map(c=>[`<code>${esc(c.name)}</code>`,esc(c.kind),esc(c.version),c.license?esc(c.license):'<span class="mut">non consignée</span>',esc(c.where),`<span class="mut">${esc(c.source)}</span>`]));
+  table('mat',['Fonction','Maturité','Preuve','Journal#'],d.maturity.map(m=>[esc(m.feature),st(/tests seulement/.test(m.maturity)?'warn':/réel|officiel|manuel/.test(m.maturity)?'good':'idle',m.maturity),esc(m.evidence),m.journal_count==null?'—':num(m.journal_count)]));
+  table('exp',['Expérience','État','Verdict','Hypothèse'],d.experiments.map(e=>[`<code>${esc(e.name)}</code>`,esc(e.status),esc(e.verdict||'—'),esc((e.hypothesis||'').slice(0,220))]));
+  const open=new Set([...document.querySelectorAll('#road details[open]')].map(x=>x.dataset.k));
+  $('road').innerHTML=d.roadmap.map(m=>{const c={};m.items.forEach(i=>c[i.status]=(c[i.status]||0)+1);
+    return `<details data-k="${esc(m.milestone)}"${open.has(m.milestone)?' open':''}><summary><b>${esc(m.milestone)}</b> <span class="mut">${Object.entries(c).map(([k,v])=>`${v} ${esc(k)}`).join(' · ')}</span></summary><table>`+
+      m.items.map(i=>`<tr><td style="width:150px">${st(i.status=='fait'?'good':i.status=='à faire'?'idle':'warn',i.status)}</td><td>${esc(i.text)}</td></tr>`).join('')+'</table></details>'}).join('')||'<span class="mut">aucune donnée</span>';
+  table('adr',['N°','Date','Décision'],d.decisions.map(a=>[esc(a.id),esc(a.date),esc(a.title)]));
+  table('commits',['Commit','Quand','Objet'],d.commits.map(c=>[`<code>${esc(c.hash)}</code>`,esc(c.when),esc(c.subject)]));
+  table('inc',['Quand','Nature','Acteur','Mission#','Détail'],d.incidents.map(i=>[esc(i.when),esc(i.kind),esc(i.actor||''),i.mission??'—',`<code>${esc(i.detail)}</code>`]));
+}
+async function tick(){try{const r=await fetch('/api/dashboard');if(!r.ok)throw new Error(r.status);render(await r.json())}catch(e){$('head').textContent='Données indisponibles ('+e.message+') — nouvel essai dans 15 s'}}
+tick();setInterval(tick,15000);
+</script></html>

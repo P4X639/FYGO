@@ -335,3 +335,18 @@ Décision : un appel dont les arguments ne sont pas du JSON valide est neutralis
 l'historique (`{}`) et le modèle reçoit l'explication et la consigne de faire plus court.
 Portée : cela complète ADR-031 (la limite de génération reste la cause première de la coupure)
 et corrige ADR-041 sur ce point. Statut : testé avec un faux modèle ; effet réel à mesurer.
+
+## ADR-043 — Dashboard architectural : tout est relu sur le système à chaque appel (2026-11-16)
+
+Exigence du propriétaire : aucune information statique ou simulée. Décision : `fygo/dashboard.py`
+ne garde aucun inventaire ; chaque appel de `/api/dashboard` relit le code (modules et imports par
+`ast`), la configuration, le journal SQLite, systemd, /proc et /sys, les métadonnées des paquets
+installés, Podman, Git et les documents (DECISIONS, ROADMAP, V0.1, LICENSES). La seule chose
+écrite en dur est la mise en page. La maturité affichée vient de docs/V0.1.md et est mise en
+regard de l'usage compté dans le journal, pour qu'une déclaration sans usage se voie.
+Pas de bibliothèque graphique : SVG et CSS écrits à la main, cohérent avec ADR-001 et sans
+chargement externe (la page fonctionne hors ligne). Coût mesuré : 0,16 s par appel.
+Limites : pas d'historique des ressources (valeurs instantanées) ; une licence absente de
+docs/LICENSES.md s'affiche « non consignée » plutôt que d'être devinée.
+Statut : données vérifiées en réel ; rendu vérifié par capture dans Firefox sans affichage ;
+jamais regardé par un humain.

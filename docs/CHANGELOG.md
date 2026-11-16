@@ -41,3 +41,11 @@ Première version fonctionnelle.
 - Corrections de fond : un seul emplacement d'inférence par modèle (contexte partagé qui
   débordait) ; limite de génération des agents à 8 192 jetons (les longs fichiers étaient
   coupés, d'où les faux « appels mal formés ») ; compaction du contexte ; `fs_read` paginé.
+
+## 0.5.0 — 2026-11-16 (candidate à la livraison « FYGO OS V0.1 »)
+- Dashboard architectural `/dashboard` alimenté par les données réelles (ADR-043).
+- `fygo release-check` : dix critères objectifs de fin (docs/V0.1.md).
+- Missions sur dépôt Git, `evolve develop`, ingestion de documents avec citations, recherche web
+  filtrée, veille et sauvegarde planifiées, serveur MCP vérifié (ADR-033 à 040).
+- Boucle d'agent : réflexion bornée par modèle, outil `fs_edit`, appel d'outil invalide
+  neutralisé dans l'historique, conclusion demandée à l'épuisement du quota (ADR-041, 042).

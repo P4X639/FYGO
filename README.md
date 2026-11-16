@@ -5,7 +5,7 @@ modèles locaux d'après des mesures, fait travailler des agents spécialisés s
 permissions, capitalise en mémoire et n'accepte ses propres modifications qu'après mesure
 et accord humain. Projet confidentiel, strictement local.
 
-Version 0.4.0 — état détaillé dans [HANDOVER.md](HANDOVER.md).
+Version 0.5.0 — état détaillé dans [HANDOVER.md](HANDOVER.md).
 
 ## Démarrage
 
@@ -23,7 +23,8 @@ scripts/gpu-check.sh                            # une fois : mesure et choisit C
 scripts/install-services.sh                     # llama-server + interface
 # ou, à la main, dans deux terminaux :
 python3 -m fygo serve-llm                       # profil auto ; FYGO_PROFILE=cpu|gpu pour forcer
-python3 -m fygo ui                              # http://127.0.0.1:8090
+python3 -m fygo ui                              # http://127.0.0.1:8090 (missions) et /dashboard (architecture)
+python3 -m fygo release-check                   # critères de fin de la V0.1 (docs/V0.1.md)
 
 # Là où un service ne survit pas d'une commande à l'autre (bac à sable) :
 scripts/with-llm.sh python3 -m fygo ask "Bonjour"
