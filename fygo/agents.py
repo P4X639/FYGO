@@ -82,7 +82,7 @@ class Agent:
         budget = max_steps or int(self.guardian.cfg.get("guardian.max_tool_calls_per_run", 24))
         messages = [{"role": "system", "content": self.system},
                     {"role": "user", "content": (f"Contexte :\n{context}\n\n" if context else "") + f"Tâche :\n{task}"}]
-        calls, nudged, cut, stuck = 0, False, 0, 0
+        calls, nudged, cut, stuck, closed = 0, False, 0, 0, False
         acts = self.role == "developer" and bool(tools)
         model = model or self.brain.pick(self.category, "quality", "tools" if tools else "chat").name
         ctx = self.guardian.cfg.models()[model].ctx or 8192
@@ -91,6 +91,11 @@ class Agent:
             compact(messages, int(ctx * 0.55))
             # un appel d'outil qui écrit un fichier entier doit tenir dans la limite de génération, raisonnement compris
             limit = min(int(self.guardian.cfg.get("agents.max_tokens", 8192)), ctx // 2)
+            if tools and calls >= budget and not closed:
+                # observé (mission n°10) : quota d'outils épuisé, le relecteur écrivait un appel d'outil en texte et ne concluait pas
+                closed = True
+                messages.append({"role": "user", "content": "Tu n'as plus d'appel d'outil disponible. Conclus maintenant avec ce que tu sais : "
+                                 "donne ta réponse finale (pour une relecture : la ligne « VERDICT: OK » ou « VERDICT: KO » puis la justification)."})
             kw = dict(tools=tools if (tools and calls < budget) else None, model=model, mission_id=mission_id,
                       actor=self.role, max_tokens=limit)
             try:
@@ -174,7 +179,7 @@ class Orchestrator:
         r = self.agent("reviewer").run(
             f"Objectif de la mission :\n{goal}\n\nCompte rendu des agents :\n{report}\n\n"
             f"Journal des appels d'outils (preuves) :\n{evidence[-5000:] or '(aucun appel)'}",
-            mission_id=mid, model=judge.name, max_steps=6)
+            mission_id=mid, model=judge.name, max_steps=10)
         m = re.search(r"VERDICT\s*:\s*(OK|KO)", r["content"].upper())
         return {"ok": bool(m and m.group(1) == "OK"), "judge": judge.name, "independent": bool(others), "text": r["content"]}
 

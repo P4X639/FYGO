@@ -270,6 +270,12 @@ class TestAgents(Base):
         self.assertEqual((r["content"], (self.sys.guardian.ws / "gros.txt").read_text()), ("fini", "a\nb\n"))
         self.assertIn("append=true", self.fake.requests[0]["messages"][-1]["content"])      # le modèle a reçu la consigne de découper
 
+    def test_tool_budget_exhausted_asks_for_conclusion(self):
+        self.fake.responder = lambda p: {"content": "VERDICT: OK"} if "plus d'appel d'outil" in p["messages"][-1]["content"] else tool_call("fs_list", {"path": "."})
+        r = Agent("reviewer", self.sys.brain, self.sys.guardian, self.sys.store).run("relis", max_steps=2)
+        self.assertEqual((r["content"], r["tool_calls"]), ("VERDICT: OK", 2))
+        self.assertNotIn("tools", self.fake.requests[-1])
+
     def test_denied_tool_is_reported_to_model(self):
         Agent("researcher", self.sys.brain, self.sys.guardian, self.sys.store).run("écris le fichier")
         self.assertIn("REFUSÉ", self.fake.requests[-1]["messages"][-1]["content"])
