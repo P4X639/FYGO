@@ -131,7 +131,7 @@ allow_unsandboxed_exec = false    # exec refusé si bwrap n'est pas utilisable
 net_allow_hosts = ["api.github.com", "huggingface.co", "github.com", "raw.githubusercontent.com", "arxiv.org", "export.arxiv.org"]
 
 [guardian.roles]
-planner = ["memory"]
+planner = []                      # le rappel mémoire est déjà fourni par l'orchestrateur ; avec l'outil, 11 recherches pour un plan (mission n°9)
 researcher = ["read", "net", "memory"]
 developer = ["read", "write", "exec", "memory"]
 reviewer = ["read", "memory"]

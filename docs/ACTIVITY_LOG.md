@@ -98,3 +98,4 @@ Légende : [T] testé en réel · [S] couvert par tests unitaires seulement.
 - 12:51 [T] Mission n°11 (document ingéré par Docling + Web) : réussie en 5 min 29 s après une reprise ; réponses justes, chacune citée `[doc · attention.pdf #n/52]` ; l'agent a relevé de lui-même une incohérence interne de l'article (41,8 et 41,0 BLEU). Limite : le recoupement en ligne cite l'article lui-même (source circulaire).
 - 12:53 [T] llama.cpp b12430 face à b12418 (Vulkan, 3 répétitions, gpt-oss-20b et Qwen3.6) : écarts inférieurs à la dispersion (76,1 contre 76,6 t/s ; 61,6 contre 61,5 t/s). Pas de bascule.
 - 12:53 Repasse de la suite longue lancée (`fygo-eval-long2` : Qwen3.6 puis gpt-oss-20b, 2 essais) pour mesurer l'ensemble des corrections de la boucle d'agent.
+- 12:53 [S] Le planificateur n'a plus d'outil mémoire (le rappel lui est déjà fourni) : il faisait 11 recherches pour un seul plan.
