@@ -113,4 +113,9 @@ métriques RAG plus fines. Feuille de route : docs/ROADMAP.md.
 
 ## Vérifications finales
 
-Voir la section ajoutée en fin de fichier par la dernière commande de la session.
+Exécutées le 16/11 à 23 h 01, hors bac à sable, sur la machine réelle :
+
+- `python3 -m unittest discover -s tests -t .` : 82 tests verts (ils ne valent pas preuve de fonctionnement ; les preuves sont ci-dessus).
+- `python3 -m fygo release-check` : **les dix critères de la V0.1 sont verts** (services, diagnostic, écoute locale seulement, aucun dépôt distant, arbre propre).
+- Sauvegarde `~/backups/fygo-20261116-230112.db`, contrôle d'intégrité SQLite « ok ». Sauvegarde de la V0.1 conservée : `fygo-20261116-183513.db`.
+- Étiquette Git locale `fygo-os-v0.2-pre`. Retour arrière : docs/ROLLBACK.md, « Revenir de la V0.2 à la V0.1 ».
