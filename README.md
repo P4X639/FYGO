@@ -59,6 +59,7 @@ les services locaux ; dedans, seuls l'état et la mémoire plein texte réponden
 | `fygo memory add\|search "…"` | mémoire persistante hybride |
 | `fygo discover "…" [--models]` | veille GitHub / Hugging Face |
 | `fygo evolve propose\|sync\|measure\|promote\|rollback\|list` | expérimentation contrôlée (`--metric "python3 evals/metric.py MODELE"` pour une métrique agentique) |
+| `fygo mission "…" --repo CHEMIN` | mission sur un clone d'un dépôt Git : tests comme critère d'arrêt, correctif en sortie |
 | `fygo ingest FICHIER…` | verse des documents (texte, PDF, DOCX, XLSX, PPTX) dans la mémoire, source citée |
 | `fygo mcp` | serveur MCP sur stdio : état, mémoire, question routée, missions |
 | `scripts/searxng.sh start\|stop\|status` | recherche web locale (service `fygo-search`, 127.0.0.1:8888) |

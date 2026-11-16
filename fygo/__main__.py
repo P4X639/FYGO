@@ -40,6 +40,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--prefer", default="quality", choices=["quality", "speed"]); p.add_argument("--check", action="store_true")
     p = sub.add_parser("mission", help="exécute une mission multi-agents")
     p.add_argument("goal")
+    p.add_argument("--repo", help="dépôt Git local : la mission travaille sur un clone, les tests décident de la fin, le résultat est un correctif")
+    p.add_argument("--tests", help="commande de tests du dépôt (défaut : [missions] test_cmd)")
     p = sub.add_parser("ingest", help="ingère des documents (texte, PDF, DOCX, XLSX, PPTX…) dans la mémoire, avec source citée")
     p.add_argument("paths", nargs="+")
     p = sub.add_parser("memory", help="mémoire persistante")
@@ -94,7 +96,7 @@ def main(argv: list[str] | None = None) -> int:
             v = s.brain.cross_check(a.question, r["content"], a.category, author=r["model"])
             print(f"[validation croisée par {v['judge']} (indépendant: {v['independent']}) : {'OK' if v['ok'] else 'KO'}]", file=sys.stderr)
     elif a.cmd == "mission":
-        out(s.orchestrator.run(a.goal))
+        out(s.orchestrator.run(a.goal, repo=a.repo, test_cmd=a.tests))
     elif a.cmd == "ingest":
         from . import ingest
         res = []

@@ -255,3 +255,18 @@ rotation (`[backup] keep = 14`), lancés chaque jour par `fygo-watch.timer` (06 
 Requêtes génériques fixées dans `fygo.toml` (aucune donnée du projet ne sort).
 Statut : testé en réel (veille lancée par systemd, rapport écrit) ; la rotation est
 écrite mais non exercée (moins de 14 sauvegardes) ; déclenchement à l'heure non encore observé.
+
+## ADR-038 — Missions sur dépôt Git : clone, tests comme critère d'arrêt, correctif (2026-11-16)
+
+Contexte : les missions partaient toujours d'un espace vide ; impossible de confier une
+évolution d'un projet existant.
+Décision : `fygo mission "…" --repo CHEMIN [--tests "commande"]` clone le dépôt en local
+(sans lien vers l'origine), donne au développeur `fs_grep` et `tests_run`, et lance la
+suite de tests avant chaque relecture : des tests en échec valent refus et déclenchent la
+reprise par le modèle le plus fort. Le résultat est un fichier `mission-N.patch` ; le
+dépôt d'origine n'est jamais modifié — c'est le propriétaire qui applique le correctif.
+Sécurité : `.git` est monté en lecture seule pour tout code exécuté par les agents et
+refusé aux outils de fichiers (pas de crochet ni de configuration piégée) ; la commande
+de tests est fixée par l'orchestrateur, jamais par l'agent ; tout tourne sous bwrap sans réseau.
+Statut : boucle complète testée avec un faux modèle ; isolation, tests et correctif
+vérifiés en réel sous bwrap ; **aucune mission réelle avec un vrai modèle pour l'instant**.

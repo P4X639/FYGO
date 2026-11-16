@@ -7,9 +7,10 @@ from __future__ import annotations
 
 import json
 import re
+from pathlib import Path
 
 from .brain import Brain
-from .guardian import Guardian
+from .guardian import Denied, Guardian
 from .llm import LLMError
 from .memory import Memory
 from .store import Store
@@ -159,21 +160,79 @@ class Orchestrator:
         m = re.search(r"VERDICT\s*:\s*(OK|KO)", r["content"].upper())
         return {"ok": bool(m and m.group(1) == "OK"), "judge": judge.name, "independent": bool(others), "text": r["content"]}
 
-    def run(self, goal: str) -> dict:
+    GIT = ["/usr/bin/git", "-c", "core.hooksPath=/dev/null", "-c", "user.name=fygo-mission", "-c", "user.email=mission@localhost"]
+
+    def run(self, goal: str, repo: str | None = None, test_cmd: str | None = None) -> dict:
+        """Mission dans un espace de travail neuf. Avec `repo` : mission sur un clone local d'un dépôt Git,
+        les tests (`test_cmd`) servant de critère d'arrêt ; le dépôt d'origine n'est jamais modifié et le
+        résultat est un fichier correctif à appliquer par le propriétaire."""
+        import shlex
+        import subprocess
+        if repo is not None:
+            src = Path(repo).expanduser().resolve()
+            if not (src / ".git").exists():
+                raise ValueError(f"pas un dépôt Git : {src}")
         mid = self.store.mission_create(goal)
         # un espace de travail neuf par mission : pas de restes d'une mission précédente sous les yeux des agents
         ws = self.guardian.cfg.workspace / f"mission-{mid}"
-        own = Orchestrator(self.brain, Guardian(self.guardian.cfg, self.store, self.memory, workspace=ws), self.memory, self.store)
-        return own._run(goal, mid, ws)
+        base = None
+        if repo is not None:
+            ws.parent.mkdir(parents=True, exist_ok=True)
+            subprocess.run(["git", "clone", "--quiet", "--local", "--no-hardlinks", str(src), str(ws)], check=True, capture_output=True)
+            subprocess.run(["git", "-C", str(ws), "remote", "remove", "origin"], check=True, capture_output=True)   # aucun lien vers l'origine
+            base = subprocess.run(["git", "-C", str(ws), "rev-parse", "HEAD"], check=True, capture_output=True, text=True).stdout.strip()
+        g = Guardian(self.guardian.cfg, self.store, self.memory, workspace=ws)
+        if repo is not None:
+            g.test_cmd = shlex.split(test_cmd or str(self.brain.cfg.get("missions.test_cmd", "python3 -m unittest discover -s tests -t .")))
+        own = Orchestrator(self.brain, g, self.memory, self.store)
+        out = own._run(goal, mid, ws, repo=str(src) if repo is not None else None)
+        if repo is not None:
+            out.update(own._patch(ws, base, mid))
+        return out
 
-    def _run(self, goal: str, mid: int, ws) -> dict:
-        self.store.event("mission_start", {"goal": goal, "workspace": str(ws)}, mid)
+    def _patch(self, ws, base: str, mid: int) -> dict:
+        """Correctif final (fichiers nouveaux compris), produit dans l'isolation ; .git n'a pas pu être altéré avant."""
+        g = self.guardian
+        try:
+            g.run_cmd(self.GIT + ["add", "-A", "--", ".", ":(exclude).run.py"], git_rw=True)
+            rc, diff = g.run_cmd(self.GIT + ["diff", "--cached", "--binary", base], git_rw=True)
+            _, stat = g.run_cmd(self.GIT + ["diff", "--cached", "--stat", base], git_rw=True)
+        except Denied as e:
+            return {"patch": None, "patch_error": str(e)}
+        if rc != 0:
+            return {"patch": None, "patch_error": diff[-300:]}
+        patch = ws.parent / f"mission-{mid}.patch"
+        patch.write_text(diff)
+        self.store.event("patch", {"file": str(patch), "bytes": len(diff), "stat": stat[-600:]}, mid)
+        return {"patch": str(patch), "base": base, "stat": stat.strip()[-600:]}
+
+    def _tests(self, mid: int) -> dict | None:
+        """Verdict objectif des tests d'une mission sur dépôt (None hors de ce cas)."""
+        if not self.guardian.test_cmd:
+            return None
+        try:
+            rc, out = self.guardian.run_tests()
+        except Denied as e:
+            rc, out = 126, str(e)
+        res = {"ok": rc == 0, "rc": rc, "tail": out[-1500:]}
+        self.store.event("tests", res, mid)
+        return res
+
+    def _run(self, goal: str, mid: int, ws, repo: str | None = None) -> dict:
+        self.store.event("mission_start", {"goal": goal, "workspace": str(ws), **({"repo": repo} if repo else {})}, mid)
+        if repo:
+            goal_ctx = ("Tu travailles dans un clone du dépôt Git du projet (espace de travail). Explore-le avec fs_list, fs_grep et "
+                        "fs_read avant de modifier. Lance la suite de tests avec l'outil tests_run : le travail n'est terminé que "
+                        "lorsqu'elle réussit. Ne supprime ni n'affaiblis un test existant pour le faire passer ; ajoute des tests "
+                        "pour ce que tu ajoutes.")
         try:
             hits = self.memory.search(goal, k=4)
             recall = "\n".join(f"- {h['text'][:500]}" for h in hits)
-            steps = self.plan(goal, ("Souvenirs pertinents :\n" + recall) if recall else "", mid)
+            hint = ("La mission porte sur un dépôt Git existant, déjà cloné dans l'espace de travail : prévois des étapes "
+                    "« developer » (explorer, modifier, lancer les tests).\n\n") if repo else ""
+            steps = self.plan(goal, hint + (("Souvenirs pertinents :\n" + recall) if recall else ""), mid)
             self.store.event("plan", {"steps": steps}, mid, "planner")
-            notes, last_model, authors = [], None, set()
+            notes, last_model, authors = ([goal_ctx] if repo else []), None, set()
             for i, s in enumerate(steps, 1):
                 agent = self.agent(s["role"])
                 # routage par difficulté : étape simple -> modèle le moins coûteux à qualité proche
@@ -199,7 +258,21 @@ class Orchestrator:
                 notes.append(f"Étape {i} ({s['role']}) : {s['task']}\nRésultat : {r['content']}")
                 self.store.event("step", {"n": i, **s, "result": r["content"][:2000]}, mid, s["role"])
             result = notes[-1].split("Résultat : ", 1)[-1] if notes else ""
-            review = self.review(goal, "\n\n".join(notes)[-6000:], authors or {last_model}, mid)
+
+            def judged() -> dict:
+                """Relecture, précédée du verdict des tests quand la mission porte sur un dépôt : des tests en échec valent refus."""
+                tests = self._tests(mid)
+                report = "\n\n".join(notes)[-6000:]
+                if tests:
+                    report += f"\n\nSuite de tests lancée par l'orchestrateur : {'RÉUSSIE' if tests['ok'] else 'EN ÉCHEC'}\n{tests['tail'][-800:]}"
+                rv = self.review(goal, report, authors or {last_model}, mid)
+                if tests:
+                    rv["tests_ok"] = tests["ok"]
+                    if not tests["ok"]:
+                        rv["ok"] = False
+                        rv["text"] = "Les tests échouent :\n" + tests["tail"][-900:] + "\n\n" + rv["text"]
+                return rv
+            review = judged()
             self.store.event("review", review, mid, "reviewer")
             for attempt in range(int(self.brain.cfg.get("missions.max_repairs", 1))):
                 if review["ok"]:
@@ -215,7 +288,7 @@ class Orchestrator:
                 last_model = r["model"]
                 authors.add(last_model)
                 notes.append(f"Reprise {attempt + 1} (developer, {strong}) après refus du relecteur\nRésultat : {r['content']}")
-                review = self.review(goal, "\n\n".join(notes)[-6000:], authors, mid)
+                review = judged()
                 review["repairs"] = attempt + 1
                 self.store.event("review", review, mid, "reviewer")
             result = notes[-1].split("Résultat : ", 1)[-1] if notes else ""

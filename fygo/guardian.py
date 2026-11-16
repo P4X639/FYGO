@@ -38,6 +38,8 @@ TOOLS = {  # nom -> (risque, schéma)
     "fs_read": ("read", _fn("fs_read", "Lit un fichier texte de l'espace de travail (8 000 caractères par appel ; `offset` pour lire la suite).",
                             {"path": S, "offset": {"type": "integer"}}, ["path"])),
     "fs_write": ("write", _fn("fs_write", "Écrit un fichier texte dans l'espace de travail.", {"path": S, "content": S}, ["path", "content"])),
+    "fs_grep": ("read", _fn("fs_grep", "Cherche une expression régulière dans les fichiers texte de l'espace de travail (ou d'un sous-dossier). Retourne fichier:ligne: texte.", {"pattern": S, "path": S}, ["pattern"])),
+    "tests_run": ("exec", _fn("tests_run", "Lance la suite de tests du projet (commande fixée par la mission) et retourne la fin de sa sortie.", {}, [])),
     "py_run": ("exec", _fn("py_run", "Exécute du code Python isolé (sans réseau) dans l'espace de travail et retourne sa sortie.", {"code": S}, ["code"])),
     "web_search": ("net", _fn("web_search", "Recherche sur le Web (métamoteur local). Retourne titres, adresses et extraits.", {"query": S}, ["query"])),
     "web_fetch": ("net", _fn("web_fetch", "Récupère une page HTTPS : hôte de la liste autorisée, ou adresse retournée par web_search.", {"url": S}, ["url"])),
@@ -99,6 +101,7 @@ class Guardian:
         self.ws.mkdir(parents=True, exist_ok=True)
         self._bwrap: bool | None = None
         self._found: set[str] = set()   # adresses retournées par web_search pendant cette session
+        self.test_cmd: list[str] | None = None   # commande de tests d'une mission sur dépôt (fixée par l'orchestrateur, jamais par l'agent)
 
     # --- politique -----------------------------------------------------------------
     def allowed(self, role: str) -> set[str]:
@@ -106,12 +109,15 @@ class Guardian:
 
     def tools_for(self, role: str) -> list[dict]:
         ok = self.allowed(role)
-        return [schema for risk, schema in TOOLS.values() if risk in ok]
+        return [schema for name, (risk, schema) in TOOLS.items()
+                if risk in ok and (name != "tests_run" or self.test_cmd)]      # tests_run : missions sur dépôt seulement
 
     def _path(self, rel: str) -> Path:
         p = (self.ws / (rel or ".")).resolve()
         if p != self.ws and self.ws not in p.parents:
             raise Denied(f"chemin hors de l'espace de travail: {rel}")
+        if ".git" in p.relative_to(self.ws).parts:
+            raise Denied("le dossier .git n'est pas accessible aux outils")
         return p
 
     def call(self, role: str, name: str, args: dict, mission_id: int | None = None) -> str:
@@ -138,7 +144,7 @@ class Guardian:
     # --- outils --------------------------------------------------------------------
     def _t_fs_list(self, path: str = ".") -> str:
         p = self._path(path)
-        return "\n".join(sorted(f"{c.name}/" if c.is_dir() else c.name for c in p.iterdir())) or "(vide)"
+        return "\n".join(sorted(f"{c.name}/" if c.is_dir() else c.name for c in p.iterdir() if c.name != ".git")) or "(vide)"
 
     def _t_fs_read(self, path: str, offset: int = 0) -> str:
         text, offset, cap = self._path(path).read_text(errors="replace"), max(0, int(offset or 0)), 8000
@@ -154,11 +160,15 @@ class Guardian:
         p.write_text(content)
         return f"écrit: {p.relative_to(self.ws)} ({len(content)} caractères)"
 
-    def bwrap_cmd(self) -> list[str]:
-        return ["bwrap", "--unshare-all", "--die-with-parent", "--new-session",
-                "--ro-bind", "/usr", "/usr", "--symlink", "usr/bin", "/bin", "--symlink", "usr/lib", "/lib",
-                "--symlink", "usr/lib64", "/lib64", "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp",
-                "--bind", str(self.ws), "/work", "--chdir", "/work"]
+    def bwrap_cmd(self, git_rw: bool = False) -> list[str]:
+        cmd = ["bwrap", "--unshare-all", "--die-with-parent", "--new-session",
+               "--ro-bind", "/usr", "/usr", "--symlink", "usr/bin", "/bin", "--symlink", "usr/lib", "/lib",
+               "--symlink", "usr/lib64", "/lib64", "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp",
+               "--bind", str(self.ws), "/work", "--chdir", "/work"]
+        if not git_rw and (self.ws / ".git").is_dir():
+            # le code des agents ne peut pas réécrire l'historique, les crochets ni la configuration du dépôt
+            cmd += ["--ro-bind", str(self.ws / ".git"), "/work/.git"]
+        return cmd
 
     def bwrap_ok(self) -> bool:
         if self._bwrap is None:
@@ -183,6 +193,53 @@ class Guardian:
             return p.returncode, (p.stdout + p.stderr)
         except subprocess.TimeoutExpired:
             return 124, f"délai dépassé ({timeout}s)"
+
+    def run_cmd(self, argv: list[str], timeout: float = 120, git_rw: bool = False) -> tuple[int, str]:
+        """Exécute une commande dans l'espace de travail : bwrap sans réseau, sinon refus (sauf dérogation explicite).
+        `git_rw` (réservé à l'orchestrateur) laisse .git inscriptible pour produire le correctif final."""
+        if self.bwrap_ok():
+            cmd = self.bwrap_cmd(git_rw) + argv
+        elif self.cfg.get("guardian.allow_unsandboxed_exec", False) or os.environ.get("FYGO_ALLOW_UNSANDBOXED_EXEC") == "1":
+            cmd = argv
+        else:
+            raise Denied("exécution isolée indisponible (bwrap) et allow_unsandboxed_exec=false")
+        env = {"PATH": "/usr/bin:/bin", "HOME": "/tmp", "LANG": "C.UTF-8", "PYTHONDONTWRITEBYTECODE": "1",
+               "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_SYSTEM": "/dev/null", "GIT_TERMINAL_PROMPT": "0"}
+        try:
+            p = subprocess.run(cmd, cwd=self.ws, capture_output=True, text=True, timeout=timeout, env=env)
+            return p.returncode, (p.stdout + p.stderr)
+        except subprocess.TimeoutExpired:
+            return 124, f"délai dépassé ({timeout}s)"
+
+    def run_tests(self) -> tuple[int, str]:
+        if not self.test_cmd:
+            raise Denied("aucune commande de tests n'est définie pour cette mission")
+        return self.run_cmd(self.test_cmd, float(self.cfg.get("guardian.tests_timeout_s", 180)))
+
+    def _t_tests_run(self) -> str:
+        rc, out = self.run_tests()
+        return f"[code retour {rc} — {'tests réussis' if rc == 0 else 'TESTS EN ÉCHEC'}]\n{out[-6000:]}"
+
+    def _t_fs_grep(self, pattern: str, path: str = ".") -> str:
+        try:
+            rx = re.compile(pattern)
+        except re.error as e:
+            return f"ERREUR: expression régulière invalide: {e}"
+        root, hits = self._path(path), []
+        files = [root] if root.is_file() else sorted(f for f in root.rglob("*") if f.is_file())
+        for f in files:
+            rel = f.relative_to(self.ws)
+            if ".git" in rel.parts or "__pycache__" in rel.parts or f.stat().st_size > 2_000_000:
+                continue
+            try:
+                for n, line in enumerate(f.read_text().splitlines(), 1):
+                    if rx.search(line):
+                        hits.append(f"{rel}:{n}: {line.strip()[:200]}")
+                        if len(hits) >= 80:
+                            return "\n".join(hits) + "\n[… limité à 80 résultats : précise le motif ou le dossier]"
+            except (UnicodeDecodeError, OSError):
+                continue
+        return "\n".join(hits) or "(aucune occurrence)"
 
     def _t_py_run(self, code: str) -> str:
         rc, out = self.run_python(code)

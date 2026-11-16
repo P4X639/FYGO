@@ -20,7 +20,8 @@
 5. **Mission complexe mêlant document et Web** : ingérer un document, poser une question
    qui exige de le citer et de le recouper en ligne.
 6. **Ingestion** : essayer un DOCX réel, un PDF numérisé, un PDF à tableaux ; évaluer Docling.
-7. Reprise d'une mission interrompue ; étapes indépendantes en parallèle.
+7. **Mission réelle sur dépôt** (`--repo`, ADR-038) : jamais faite avec un vrai modèle. Prendre un petit projet à tests (par exemple `evals/long/c2/files`).
+7 bis. Reprise d'une mission interrompue ; étapes indépendantes en parallèle.
 8. Vérifier le lancement automatique des services et des minuteries après un redémarrage.
 9. Passerelle : second essai et comptage des jetons en diffusion progressive.
 10. Débit : Qwen3.6-35B en Q6 ou Q8, `parallel = 2` avec contexte doublé.

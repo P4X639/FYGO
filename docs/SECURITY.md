@@ -83,6 +83,15 @@ Les pages lues sont étiquetées « contenu externe non fiable » ; `web_fetch` 
 la liste d'hôtes ou une adresse rendue par la recherche, en https, vers des adresses
 publiques uniquement (pas de boucle locale ni de réseau privé, redirections comprises).
 
+## Missions sur dépôt Git
+
+Le dépôt d'origine est cloné (`git clone --local --no-hardlinks`, origine retirée) : les
+agents ne voient et ne modifient que le clone. `.git` est en lecture seule pour le code
+qu'ils exécutent et interdit à leurs outils de fichiers ; le correctif final est produit
+par l'orchestrateur dans l'isolation. Rien n'est appliqué au dépôt d'origine sans geste du
+propriétaire (`git apply mission-N.patch` après lecture). Limite : hors bwrap (dérogation
+`allow_unsandboxed_exec`, réservée aux contextes déjà confinés), `.git` n'est pas protégé.
+
 ## Serveur MCP
 
 `fygo mcp` ne s'ouvre que sur stdin/stdout du processus qui le lance. Il donne à ce

@@ -22,7 +22,7 @@ Mise à jour : 2026-11-16 (session 4).
 ✅ Recherche web (SearXNG local), filtre des données sortantes (ADR-033), extraction trafilatura (ADR-035).
 ✅ Serveur MCP, vérifié avec le client officiel.
 ✅ Missions : routage par difficulté, reprise après refus, repli de modèle, espace de travail par mission.
-⏳ Agent développeur sur un dépôt Git cloné, tests comme critère d'arrêt.
+🧪 Agent développeur sur un dépôt Git cloné, tests comme critère d'arrêt (ADR-038) ; ⏳ première mission réelle.
 ⏳ Reprise d'une mission interrompue ; étapes indépendantes en parallèle.
 
 ## Jalon 4 — Mémoire et connaissance

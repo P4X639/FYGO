@@ -118,6 +118,7 @@ max_tokens = 8192                 # par appel, raisonnement compris ; 2 048 coup
 
 [missions]
 max_repairs = 1                   # reprises par le modèle le plus fort après un refus du relecteur
+test_cmd = "python3 -m unittest discover -s tests -t ."   # missions --repo : commande de tests par défaut
 
 [guardian]
 max_tool_calls_per_run = 24

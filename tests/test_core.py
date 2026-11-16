@@ -63,7 +63,7 @@ class TestGuardian(Base):
         verdicts = [e["data"]["verdict"] for e in self.sys.store.events() if e["kind"] == "tool"]
         self.assertEqual(sorted(verdicts), ["denied", "denied", "ok", "ok"])
         names = {t["function"]["name"] for t in g.tools_for("researcher")}
-        self.assertEqual(names, {"fs_list", "fs_read", "memory_search", "memory_save"})
+        self.assertEqual(names, {"fs_list", "fs_read", "fs_grep", "memory_search", "memory_save"})
 
     def test_net_requires_permission_and_allowed_host(self):
         g = self.sys.guardian
@@ -277,6 +277,58 @@ class TestAgents(Base):
         repair = [e for e in ev if e["kind"] == "repair"][0]["data"]
         self.assertEqual((repair["previous"], repair["model"]), ("small", "big"))   # étape simple -> petit modèle ; reprise -> le plus fort
         self.assertIn("contenu faux", [q for q in self.fake.requests if "messages" in q and "refusé le travail" in q["messages"][1]["content"]][0]["messages"][1]["content"])
+
+    def test_repo_mission_clones_runs_tests_and_delivers_patch(self):
+        import os
+        os.environ["FYGO_ALLOW_UNSANDBOXED_EXEC"] = "1"
+        self.addCleanup(os.environ.pop, "FYGO_ALLOW_UNSANDBOXED_EXEC", None)
+        src = Path(self.tmp.name) / "projet"
+        (src / "tests").mkdir(parents=True)
+        (src / "calc.py").write_text("def double(x):\n    return x + x + 1\n")
+        (src / "tests" / "__init__.py").write_text("")
+        (src / "tests" / "test_calc.py").write_text(
+            "import unittest\nfrom calc import double\nclass T(unittest.TestCase):\n    def test_d(self):\n        self.assertEqual(double(4), 8)\n")
+        git = ["git", "-C", str(src), "-c", "user.name=t", "-c", "user.email=t@t"]
+        for cmd in (["init", "-q"], ["add", "-A"], ["commit", "-qm", "départ"]):
+            subprocess.run(git + cmd, check=True, capture_output=True)
+        state = {"dev": 0, "reviews": []}
+
+        def script(p):
+            sys_msg, last = p["messages"][0]["content"], p["messages"][-1]
+            if "planificateur" in sys_msg:
+                state["plan_ctx"] = p["messages"][1]["content"]
+                return {"content": '[{"role": "developer", "task": "corriger double()"}]'}
+            if "relecteur" in sys_msg:
+                state["reviews"].append(p["messages"][1]["content"])
+                return {"content": "VERDICT: OK"}
+            state["dev"] += 1
+            if state["dev"] == 1:      # première passe : le développeur conclut sans corriger -> les tests refusent
+                return tool_call("tests_run", {})
+            if state["dev"] == 2:
+                return {"content": "Rien à faire."}
+            if state["dev"] == 3:      # reprise : correction, nouveau fichier, tentative sur .git
+                return {"tool_calls": [
+                    {"id": "a", "type": "function", "function": {"name": "fs_write", "arguments": json.dumps({"path": "calc.py", "content": "def double(x):\n    return 2 * x\n"})}},
+                    {"id": "b", "type": "function", "function": {"name": "fs_write", "arguments": json.dumps({"path": "NOTES.md", "content": "corrigé\n"})}},
+                    {"id": "c", "type": "function", "function": {"name": "fs_write", "arguments": json.dumps({"path": ".git/hooks/pre-commit", "content": "#!/bin/sh\ntouch /tmp/x\n"})}},
+                    {"id": "d", "type": "function", "function": {"name": "fs_grep", "arguments": json.dumps({"pattern": "def \\w+"})}}]}
+            return {"content": "Corrigé."}
+        self.fake.responder = script
+        r = self.sys.orchestrator.run("Corriger double()", repo=str(src))
+        self.assertEqual((r["status"], r["review"]["tests_ok"], r["review"]["repairs"]), ("done", True, 1))
+        self.assertIn("dépôt Git existant", state["plan_ctx"])
+        self.assertIn("EN ÉCHEC", state["reviews"][0]); self.assertIn("RÉUSSIE", state["reviews"][1])
+        tools = {e["data"]["args"].get("path", e["data"]["tool"]): e["data"] for e in self.sys.store.events(r["mission_id"]) if e["kind"] == "tool"}
+        self.assertEqual(tools[".git/hooks/pre-commit"]["verdict"], "denied")
+        self.assertIn("calc.py:1: def double(x):", tools["fs_grep"]["output"])
+        patch = Path(r["patch"]).read_text()
+        self.assertIn("+    return 2 * x", patch); self.assertIn("NOTES.md", patch); self.assertNotIn(".run.py", patch)
+        self.assertIn("x + x + 1", (src / "calc.py").read_text())                    # le dépôt d'origine est intact
+        ws = Path(r["workspace"])
+        self.assertEqual(subprocess.run(["git", "-C", str(ws), "remote"], capture_output=True, text=True).stdout.strip(), "")
+        subprocess.run(["git", "-C", str(src), "apply", "--check", r["patch"]], check=True)   # le correctif s'applique à l'origine
+        with self.assertRaises(ValueError):
+            self.sys.orchestrator.run("x", repo=self.tmp.name)
 
     def test_mcp_server_protocol_and_tools(self):
         import io

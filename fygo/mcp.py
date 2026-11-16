@@ -37,7 +37,10 @@ TOOLS = [
            "category": {"type": "string", "enum": ["reasoning", "code", "agent"], "default": "reasoning"},
            "prefer": {"type": "string", "enum": ["quality", "speed"], "default": "quality"}}, ["question"]),
     _tool("fygo_mission", "Lance une mission multi-agents (plan, exécution outillée, relecture indépendante). "
-          "Peut durer plusieurs minutes.", {"goal": {"type": "string"}}, ["goal"], read_only=False),
+          "Peut durer plusieurs minutes. Avec `repo` : travail sur un clone d'un dépôt Git local, tests comme critère "
+          "d'arrêt, résultat sous forme de correctif (le dépôt d'origine n'est pas modifié).",
+          {"goal": {"type": "string"}, "repo": {"type": "string", "description": "chemin d'un dépôt Git local (facultatif)"},
+           "tests": {"type": "string", "description": "commande de tests du dépôt (facultatif)"}}, ["goal"], read_only=False),
     _tool("fygo_missions", "Liste les dernières missions, ou le détail d'une mission (journal compris).",
           {"id": {"type": "integer"}, "limit": {"type": "integer", "default": 10}}),
     _tool("fygo_report", "Auto-diagnostic tiré du journal : échecs, refus, modèles non évalués.", {}),
@@ -62,7 +65,7 @@ class Server:
                              prefer=a.get("prefer", "quality"), actor="mcp")
             return {"answer": r["content"], "model": r["model"], "seconds": round(r["seconds"], 1)}
         if name == "fygo_mission":
-            return s.orchestrator.run(str(a["goal"]))
+            return s.orchestrator.run(str(a["goal"]), repo=a.get("repo") or None, test_cmd=a.get("tests") or None)
         if name == "fygo_missions":
             if a.get("id") is not None:
                 rows = s.store.rows("SELECT * FROM missions WHERE id=?", (int(a["id"]),))
