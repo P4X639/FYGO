@@ -68,6 +68,10 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("panel", help="délibération : deux modèles répondent, se critiquent, un arbitre tranche")
     p.add_argument("question")
     p = sub.add_parser("hybrid-demo", help="SIMULATION : parcourt les cinq modes et les budgets avec un faux fournisseur distant local")
+    p = sub.add_parser("creative", help="FYGO Creative (expérimental) : list, ou generate \"consigne\" --out DOSSIER")
+    p.add_argument("action", choices=["list", "generate"]); p.add_argument("prompt", nargs="?", default="")
+    p.add_argument("--out", default="var/creative"); p.add_argument("--file", default="image.png"); p.add_argument("--model", default="")
+    p.add_argument("--width", type=int, default=0); p.add_argument("--height", type=int, default=0); p.add_argument("--steps", type=int, default=0); p.add_argument("--seed", type=int, default=42)
     p = sub.add_parser("budget", help="état des budgets et du grand livre des appels distants")
     p = sub.add_parser("memory", help="mémoire persistante")
     p.add_argument("action", choices=["add", "search"]); p.add_argument("text")
@@ -223,6 +227,13 @@ def main(argv: list[str] | None = None) -> int:
         srv.shutdown()
         out({"SIMULATION": "aucun fournisseur réel, prix fictifs, plafonds de démonstration en mémoire", "appels": rows,
              "grand_livre": s.brain.budget.status()["last"][:9]})
+    elif a.cmd == "creative":
+        if a.action == "list":
+            out(s.creative.catalog())
+        else:
+            from pathlib import Path
+            d = Path(a.out).resolve(); d.mkdir(parents=True, exist_ok=True)
+            out(s.creative.generate("txt2img", a.prompt, d, name=a.file, width=a.width, height=a.height, steps=a.steps, seed=a.seed, model=a.model or None, actor="propriétaire"))
     elif a.cmd == "budget":
         out({"mode": s.brain.mode, **s.brain.budget.status()})
     elif a.cmd == "ingest":

@@ -260,6 +260,51 @@ class TestHybridAndBudget(unittest.TestCase):
         self.assertIn("mode OFFLINE", s.guardian.call("researcher", "web_fetch", {"url": "https://example.org"}))
 
 
+class TestCreative(Base):
+    """Moteur factice : le test porte sur le registre, les refus et la provenance, pas sur la génération."""
+
+    def setUp(self):
+        super().setUp()
+        import os, stat
+        from pathlib import Path
+        from fygo.creative import Creative
+        d = Path(self.tmp.name) / "engine"; d.mkdir()
+        fake = d / "sd-cli"
+        fake.write_text("#!/bin/sh\nwhile [ $# -gt 0 ]; do [ \"$1\" = -o ] && out=$2; shift; done\nprintf PNG > \"$out\"\n")
+        fake.chmod(fake.stat().st_mode | stat.S_IEXEC)
+        (d / "w.gguf").write_text("x")
+        self.sys.cfg.raw["creative"] = {"enabled": True, "engines": {"fake": {"bin": str(fake)}}, "models": {
+            "m1": {"engine": "fake", "tasks": ["txt2img"], "license": "Apache-2.0", "memory_gb": 4, "files": {"diffusion-model": str(d / "w.gguf")}},
+            "m0": {"engine": "fake", "tasks": ["txt2img"], "license": "x", "memory_gb": 1, "files": {"diffusion-model": str(d / "absent.gguf")}}}}
+        self.cr = self.sys.creative = self.sys.guardian.creative = Creative(self.sys.cfg, self.sys.store)
+        self.cr._sandbox = lambda *a: []                       # pas de bwrap imbriqué dans le bac à sable des tests
+        self.out = Path(self.tmp.name) / "out"; self.out.mkdir()
+
+    def test_picks_ready_model_and_records_provenance(self):
+        r = self.cr.generate("txt2img", "a lighthouse", self.out, width=512, height=512, seed=7)
+        ev = self.sys.store.rows("SELECT data FROM events WHERE kind='media_generated'")
+        self.assertEqual((r["model"], r["license"], r["seed"], len(r["sha256"]), len(ev)), ("m1", "Apache-2.0", 7, 64, 1))   # m0 est moins gourmand mais incomplet
+
+    def test_refusals(self):
+        from fygo.creative import CreativeError
+        for kw in ({"width": 500}, {"width": 4096, "height": 4096}, {"name": "x.sh"}, {"model": "m0"}):
+            with self.assertRaises(CreativeError):
+                self.cr.generate("txt2img", "x", self.out, **kw)
+        with self.assertRaises(CreativeError):
+            self.cr.generate("txt2vid", "x", self.out)          # aucune vidéo déclarée : pas de simulation
+        self.sys.cfg.raw["creative"]["enabled"] = False
+        with self.assertRaises(CreativeError):
+            self.cr.generate("txt2img", "x", self.out)
+
+    def test_tool_needs_the_media_right(self):
+        roles = self.sys.cfg.raw["guardian"]["roles"]
+        roles["creator"] = ["read", "media"]
+        names = lambda r: [t["function"]["name"] for t in self.sys.guardian.tools_for(r)]
+        self.assertIn("media_generate", names("creator"))
+        self.assertNotIn("media_generate", names("developer"))
+        self.assertIn("REFUSÉ", self.sys.guardian.call("developer", "media_generate", {"prompt": "x"}))
+
+
 class TestMcpClient(unittest.TestCase):
     def system(self, desc=None, **spec):
         import sys

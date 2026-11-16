@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from . import compute, llm
 from .adaptation import Adapters
+from .creative import Creative
 from .agents import Orchestrator
 from .brain import Brain
 from .config import Config
@@ -28,6 +29,7 @@ class System:
         self.mcp = self.guardian.mcp = McpRegistry(self.cfg, self.store, self.guardian)
         self.skills = Skills(self.cfg, self.store, self.brain, self.guardian)
         self.guardian.skills = self.skills
+        self.creative = self.guardian.creative = Creative(self.cfg, self.store)
         self.pipelines = Pipelines(self)
         self.orchestrator = Orchestrator(self.brain, self.guardian, self.memory, self.store)
         self.evolution = Evolution(self.cfg, self.store)

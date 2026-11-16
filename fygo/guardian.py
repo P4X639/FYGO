@@ -48,6 +48,10 @@ TOOLS = {  # nom -> (risque, schéma)
     "memory_search": ("memory", _fn("memory_search", "Cherche dans la mémoire persistante.", {"query": S}, ["query"])),
     "kb_search": ("kb", _fn("kb_search", "Cherche dans les bases de connaissances documentaires (recherche hybride + reranking). Retourne des extraits avec leur renvoi à citer tel quel.",
                             {"query": S, "kb": {"type": "string", "description": "nom d'une base (facultatif : toutes les bases autorisées)"}}, ["query"])),
+    "media_generate": ("media", _fn("media_generate", "Génère une image en local à partir d'une consigne (en anglais de préférence) et l'écrit dans l'espace de travail. "
+                                    "Retourne le fichier, le modèle, sa licence et la durée.",
+                                    {"prompt": S, "file": {"type": "string", "description": "nom du fichier .png (défaut image.png)"},
+                                     "width": {"type": "integer"}, "height": {"type": "integer"}, "seed": {"type": "integer"}}, ["prompt"])),
     "memory_save": ("memory", _fn("memory_save", "Enregistre une connaissance durable.", {"text": S}, ["text"])),
 }
 
@@ -107,6 +111,7 @@ class Guardian:
         self._found: set[str] = set()   # adresses retournées par web_search pendant cette session
         self._local = threading.local()   # rôle de l'appel en cours, par fil (étapes parallèles)
         self.skills = None             # catalogue de skills (fixé par System)
+        self.creative = None           # génération multimédia locale (fixée par System)
         self.knowledge = None          # bases de connaissances (fixé par System)
         self.mcp = None                # registre des serveurs MCP externes (fixé par System)
         self.test_cmd: list[str] | None = None   # commande de tests d'une mission sur dépôt (fixée par l'orchestrateur, jamais par l'agent)
@@ -114,7 +119,7 @@ class Guardian:
     def child(self, workspace) -> "Guardian":
         """Guardian d'une mission : même politique et mêmes services (bases, skills, MCP), espace de travail propre."""
         g = Guardian(self.cfg, self.store, self.memory, workspace=workspace)
-        g.knowledge, g.skills, g.mcp = self.knowledge, self.skills, self.mcp
+        g.knowledge, g.skills, g.mcp, g.creative = self.knowledge, self.skills, self.mcp, self.creative
         return g
 
     # --- politique -----------------------------------------------------------------
@@ -125,7 +130,8 @@ class Guardian:
         ok = self.allowed(role)
         tools = [schema for name, (risk, schema) in TOOLS.items()
                  if risk in ok and (name != "tests_run" or self.test_cmd)      # tests_run : missions sur dépôt seulement
-                 and (name != "kb_search" or (self.knowledge is not None and self.kb_allowed(role)))]
+                 and (name != "kb_search" or (self.knowledge is not None and self.kb_allowed(role)))
+                 and (name != "media_generate" or (self.creative is not None and self.creative.enabled()))]
         if "mcp" in ok and self.mcp is not None:
             tools += self.mcp.tools_for(role)
         return tools
@@ -182,6 +188,14 @@ class Guardian:
         return out
 
     # --- outils --------------------------------------------------------------------
+    def _t_media_generate(self, prompt: str, file: str = "image.png", width: int = 0, height: int = 0, seed: int = 42) -> str:
+        if self.creative is None:
+            raise Denied("génération multimédia indisponible")
+        target = self._path(Path(file).name)
+        r = self.creative.generate("txt2img", prompt, self.ws, name=target.name, width=int(width or 0), height=int(height or 0), seed=int(seed or 42),
+                                   actor=getattr(self._local, "role", ""))
+        return json.dumps({k: r[k] for k in ("file", "model", "license", "width", "height", "seed", "seconds", "sha256")}, ensure_ascii=False)
+
     def _t_fs_list(self, path: str = ".") -> str:
         p = self._path(path)
         return "\n".join(sorted(f"{c.name}/" if c.is_dir() else c.name for c in p.iterdir() if c.name != ".git")) or "(vide)"

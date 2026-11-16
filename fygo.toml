@@ -202,3 +202,29 @@ verifier = ["read", "kb", "net", "mcp"]
 security = ["read"]
 supervisor = []
 evolution = ["read", "memory"]
+
+# --- FYGO Creative (extension secondaire V1.4, expérimental) : génération multimédia locale, voir docs/CREATIVE.md ---
+[creative]
+enabled = true
+max_pixels = 2359296              # 1536 × 1536
+timeout = 900
+
+[creative.engines.sdcpp]          # stable-diffusion.cpp (MIT), binaire Vulkan officiel, lancé sous bwrap sans réseau
+bin = "~/upstream/sdcpp-master-532d2c1/bin/sd-cli"
+version = "master-1106-532d2c1"
+license = "MIT"
+
+[creative.models.z-image-turbo]   # Z-Image Turbo (Apache-2.0) : image depuis un texte, 8 pas
+engine = "sdcpp"
+tasks = ["txt2img"]
+license = "Apache-2.0"
+memory_gb = 8
+steps = 8
+cfg_scale = 1.0
+width = 1024
+height = 1024
+extra_args = ["--offload-to-cpu"]
+[creative.models.z-image-turbo.files]
+diffusion-model = "~/models/creative/z_image_turbo-Q4_K.gguf"
+vae = "~/models/creative/ae.safetensors"
+llm = "~/models/creative/Qwen3-4B-Instruct-2507-Q4_K_M.gguf"
