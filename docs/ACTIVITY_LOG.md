@@ -99,3 +99,5 @@ Légende : [T] testé en réel · [S] couvert par tests unitaires seulement.
 - 12:53 [T] llama.cpp b12430 face à b12418 (Vulkan, 3 répétitions, gpt-oss-20b et Qwen3.6) : écarts inférieurs à la dispersion (76,1 contre 76,6 t/s ; 61,6 contre 61,5 t/s). Pas de bascule.
 - 12:53 Repasse de la suite longue lancée (`fygo-eval-long2` : Qwen3.6 puis gpt-oss-20b, 2 essais) pour mesurer l'ensemble des corrections de la boucle d'agent.
 - 12:53 [S] Le planificateur n'a plus d'outil mémoire (le rappel lui est déjà fourni) : il faisait 11 recherches pour un seul plan.
+- 16:07 [T] Seconde passe de la suite longue : Qwen3.6 7/14 (5 avant), gpt-oss-20b 3/14 (5 avant) ; total inchangé à 10/28 — aucun gain net démontré (BENCHMARKS.md).
+- 17:21 Budget de réflexion réglable par modèle ; essai dédié lancé (`fygo-eval-long3` : gpt-oss-20b sans borne, 2 essais).

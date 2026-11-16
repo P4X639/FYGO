@@ -171,6 +171,32 @@ Lecture :
 - L'outil `fs_grep` a été ajouté après le lancement de cette passe : une passe ultérieure
   ne sera pas strictement comparable.
 
+### Suite longue, seconde passe après corrections de la boucle d'agent (16/11, 12 h 53 → 16 h 07)
+
+Changements entre les deux passes, tous à la fois : budget de réflexion de 3 072 jetons, relance
+sur réponse vide, rattrapage d'un appel coupé, outils `fs_edit` et `fs_grep`, refus d'un correctif
+écrit à la place du code, consigne de relecture finale (ADR-041). Détail : `var/eval-long2-*.json`.
+
+| Modèle | Passe 1 (matin) | Passe 2 | c1 | c2 | c3 | c4 | c5 | c6 | c7 | Durée | Appels d'outils |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| qwen3.6-35b-a3b | 5/14 | **7/14** | 1/2 | 1/2 | 0/2 | 2/2 | 1/2 | 0/2 | 2/2 | 6 588 s | 302 (129 avant) |
+| gpt-oss-20b | 5/14 | **3/14** | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 2/2 | 1/2 | 5 037 s | 329 (336 avant) |
+| Total | 10/28 | 10/28 | | | | | | | | | |
+
+Lecture honnête :
+- **Aucun gain net démontré** : 10/28 avant, 10/28 après. Qwen3.6 monte de deux essais,
+  gpt-oss-20b descend de deux ; avec 14 essais par cellule, aucun de ces écarts n'est significatif.
+- Ce qui a réellement changé est le comportement : Qwen3.6 agit (302 appels d'outils contre 129)
+  et réussit pour la première fois c1 et c5 ; `fs_edit` est adopté (150 appels sur la passe).
+- Hypothèse à vérifier, non établie : le budget de réflexion aide Qwen3.6 (qui tournait à vide)
+  et gêne gpt-oss-20b (c4 passe de 2/2 à 0/2, sur des erreurs de calcul). Essai dédié lancé :
+  gpt-oss-20b sans borne de réflexion, même boucle d'agent.
+- Le rattrapage d'un appel d'outil coupé ne suffit pas : deux tâches tombent encore après deux
+  relances (c5 gpt-oss-20b, c6 Qwen3.6), le modèle renvoyant le même long code.
+- c3 reste à 0/10 sur toutes les passes et tous les modèles.
+- **La suite manque de puissance statistique** : il faut au moins 4 à 6 essais par tâche pour
+  juger un changement, soit plusieurs heures par bras. À réserver aux nuits.
+
 Conséquence sur le routage : les scores `agent` enregistrés sont 0,935 / 0,913 / 0,891 ;
 le routeur prend donc Qwen3.6 en « qualité » et gpt-oss-20b en « vitesse » (écart < 0,1).
 

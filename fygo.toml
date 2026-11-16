@@ -22,6 +22,9 @@ sleep_idle_seconds = 900
 reasoning_budget = 3072           # jetons de réflexion par réponse (-1 = illimité) ; au-delà le modèle doit agir
 parallel = 1                      # emplacements par modèle ; > 1 partage le contexte entre conversations (débordements mesurés)
 
+[llm_server.reasoning_budgets]    # par modèle ; essai en cours le 16/11 : gpt-oss-20b sans borne (comparaison avec 3 072)
+"gpt-oss-20b" = -1
+
 [profiles.cpu]
 n-gpu-layers = 0
 threads = 16
