@@ -256,7 +256,10 @@ class Guardian:
         if not self.memory:
             return "(mémoire indisponible)"
         hits = self.memory.search(query, k=5)
-        return "\n".join(f"- [{h['kind']}] {h['text'][:600]}" for h in hits) or "(aucun résultat)"
+        def tag(h):       # un extrait de document porte sa source, pour que l'agent puisse la citer
+            m = h.get("meta") or {}
+            return f"{h['kind']} · {m['name']} #{m.get('chunk')}/{m.get('of')}" if h["kind"] == "doc" and m.get("name") else h["kind"]
+        return "\n".join(f"- [{tag(h)}] {h['text'][:1600 if h['kind'] == 'doc' else 600]}" for h in hits) or "(aucun résultat)"
 
     def _t_memory_save(self, text: str) -> str:
         if not self.memory:

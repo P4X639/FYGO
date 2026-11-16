@@ -73,16 +73,18 @@ Sources : `deploy/`. Installation : `scripts/install-services.sh`. Désinstallat
 - Unité transitoire `fygo-night` / `fygo-eval` (systemd-run) : lancements ponctuels des
   évaluations de nuit, sans fichier installé.
 
-## Environnement virtuel d'outils (2026-11-16) — `~/upstream/venv-tools` (126 Mo)
+## Environnement virtuel d'outils (2026-11-16) — `~/upstream/venv-tools` (≈ 450 Mo)
 
 Hors du noyau (qui reste sans dépendance). Créé par :
-`python3 -m venv ~/upstream/venv-tools && ~/upstream/venv-tools/bin/pip install --only-binary :all: mcp trafilatura`
+`python3 -m venv ~/upstream/venv-tools && ~/upstream/venv-tools/bin/pip install --only-binary :all: mcp trafilatura "markitdown[pdf,docx,xlsx,pptx]" pypdf`
 (roues binaires uniquement : aucun script d'installation exécuté). Source : pypi.org.
 
 | Paquet | Version | Licence | Usage |
 |---|---|---|---|
 | trafilatura | 2.3.1 | Apache-2.0 | extraction du texte utile des pages lues par `web_fetch` (processus séparé, sans réseau) |
 | lxml / lxml_html_clean / jusText / courlan / htmldate | 6.1.3 / 0.4.6 / 3.0.2 / 1.4.0 / 1.11.0 | BSD / BSD / BSD-2 / Apache-2.0 / Apache-2.0 | dépendances de trafilatura |
+| markitdown[pdf,docx,xlsx,pptx] | 0.1.9 | MIT | conversion des documents bureautiques pour `fygo ingest` (dépendances : pandas, openpyxl, python-pptx, mammoth, magika, onnxruntime, pdfminer) |
+| pypdf | 7.1.0 | BSD-3-Clause | texte des PDF pour `fygo ingest` |
 | mcp (SDK officiel) | 2.3.0 | MIT | client de contrôle d'interopérabilité (`scripts/mcp-client-check.py`) uniquement |
 | tld | 0.13.2 | MPL-1.1 OU GPL-2.0 OU LGPL-2.1 (au choix) | dépendance transitive, non modifiée |
 | certifi | 2026.10.23 | MPL-2.0 | dépendance transitive, non modifiée |

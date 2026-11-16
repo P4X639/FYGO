@@ -40,6 +40,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--prefer", default="quality", choices=["quality", "speed"]); p.add_argument("--check", action="store_true")
     p = sub.add_parser("mission", help="exécute une mission multi-agents")
     p.add_argument("goal")
+    p = sub.add_parser("ingest", help="ingère des documents (texte, PDF, DOCX, XLSX, PPTX…) dans la mémoire, avec source citée")
+    p.add_argument("paths", nargs="+")
     p = sub.add_parser("memory", help="mémoire persistante")
     p.add_argument("action", choices=["add", "search"]); p.add_argument("text")
     p = sub.add_parser("discover", help="veille open source")
@@ -92,6 +94,15 @@ def main(argv: list[str] | None = None) -> int:
             print(f"[validation croisée par {v['judge']} (indépendant: {v['independent']}) : {'OK' if v['ok'] else 'KO'}]", file=sys.stderr)
     elif a.cmd == "mission":
         out(s.orchestrator.run(a.goal))
+    elif a.cmd == "ingest":
+        from . import ingest
+        res = []
+        for path in a.paths:
+            try:
+                res.append(ingest.ingest(path, s.cfg, s.store, s.memory, s.guardian))
+            except ingest.IngestError as e:
+                res.append({"source": path, "status": "échec", "error": str(e)})
+        out(res)
     elif a.cmd == "memory":
         out({"id": s.memory.add("note", a.text)} if a.action == "add" else s.memory.search(a.text))
     elif a.cmd == "discover":

@@ -70,10 +70,11 @@ Légende : [T] testé en réel · [S] couvert par tests unitaires seulement.
 ## 2026-11-16 — session 4 (directive permanente V1.2)
 
 - 07:14 Directive V1.2 reçue et inscrite dans CLAUDE.md : autonomie continue, recherche web publique autorisée (sans donnée personnelle, confidentielle ou sensible), dashboard architectural en dernière phase.
-- 07:35 [T] Filtre des données sortantes sur `web_search` / `web_fetch` (ADR-033), termes réservés configurables ; 43 tests verts.
+- 07:15 [T] Filtre des données sortantes sur `web_search` / `web_fetch` (ADR-033), termes réservés configurables ; 43 tests verts.
 - 07:18 [T] Mission n°7 (recherche web puis développement) : réussie en 2 min. `web_search` ×4 et `web_fetch` ×3 réels ; filtre des données sortantes sans faux refus ; relecteur (gpt-oss-20b) distinct du développeur (Qwen3.6). Limites vues : le relecteur n'a ouvert aucun fichier ; une page (Reddit) rendue vide ; une option douteuse (`--fa`) non relevée. Relecteur désormais tenu d'ouvrir un livrable [S].
 - 07:23 [T] Suite agentique longue : 7 tâches, corrigés prouvés, états initiaux en échec (ADR-034).
 - 07:31 [T] Essai réel c4 avec gpt-oss-20b : réussi, 452 s, 20 appels d'outils.
 - 07:32 Passe longue lancée détachée (`fygo-eval-long`) : 3 modèles × 7 tâches × 2 essais.
 - 07:33 [T] Serveur MCP vérifié avec le client officiel (SDK `mcp` 2.3.0) : initialisation, liste des 7 outils, 4 appels dont une erreur attendue (`scripts/mcp-client-check.py`).
 - 07:34 [T] trafilatura intégré comme extracteur facultatif de `web_fetch`, isolé sans réseau (ADR-035) ; 44 tests verts.
+- 07:36 [T] Ingestion de documents (`fygo ingest`) : conversion isolée (PDF par pypdf, bureautique par MarkItDown), découpage, citations dans `memory_search` (ADR-036) ; 46 tests verts ; essais réels PDF, XLSX, PPTX.

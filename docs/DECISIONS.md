@@ -229,3 +229,18 @@ séparé sous bwrap sans réseau (le HTML est une donnée non fiable) ; repli au
 l'ancien nettoyage si l'extracteur manque ou échoue. Le noyau reste sans dépendance.
 Écarté : extracteur maison sur `html.parser` (développement spécifique inutile).
 Statut : testé en réel (bwrap actif) ; repli couvert par un test.
+
+## ADR-036 — Ingestion de documents : MarkItDown et pypdf, hors du noyau (2026-11-16)
+
+Contexte : la mémoire ne contenait que des notes ; aucun moyen d'y verser un document.
+Options : Docling (MIT, mise en page et tableaux par modèles, plusieurs Go avec torch) ;
+MarkItDown (MIT, léger, PDF/DOCX/XLSX/PPTX/HTML) ; pypdf (BSD-3, PDF seul).
+Mesure sur un PDF de référence (37 000 caractères) : MarkItDown (pdfminer) rend le texte
+**sans aucune espace** ; pypdf et pypdfium2 le rendent correctement (0,2 s).
+Décision : MarkItDown pour les formats bureautiques, pypdf pour les PDF, tous deux dans
+`~/upstream/venv-tools`, en processus séparé sous bwrap sans réseau, fichier en lecture
+seule. Découpage par titres et paragraphes (1 500 caractères), source et rang du morceau
+conservés ; un extrait rendu à un agent porte `[doc · fichier #n/N]`. Ré-ingestion
+idempotente par empreinte. pypdfium2 écarté (binaires embarqués à licences multiples).
+Docling reste à évaluer pour les PDF à tableaux et les documents numérisés (non testé).
+Statut : testé en réel (PDF, XLSX, PPTX) ; DOCX non essayé ; aucun PDF numérisé essayé.

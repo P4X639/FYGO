@@ -134,6 +134,36 @@ class TestOutbound(Base):
         self.assertEqual(g.extract("<html><style>x{}</style><p>Bonjour <b>le</b> monde</p></html>").strip(), "Bonjour le monde")
 
 
+class TestIngest(Base):
+    def test_chunks_keep_heading_trail_and_bound_size(self):
+        from fygo.ingest import chunks
+        text = "# Guide\n\nIntro.\n\n## Installation\n\n" + "Phrase utile. " * 300 + "\n\n## Usage\n\nLancer la commande.\n\n# Annexe\n\nFin."
+        parts = chunks(text, size=600, overlap=50)
+        self.assertTrue(all(len(p) <= 700 for p in parts), max(map(len, parts)))
+        self.assertTrue(parts[0].startswith("[Guide]\nIntro."))
+        self.assertTrue(any(p.startswith("[Guide > Installation]") for p in parts))
+        self.assertTrue(any(p.startswith("[Guide > Usage]\nLancer") for p in parts))
+        self.assertEqual(parts[-1], "[Annexe]\nFin.")
+
+    def test_ingest_is_idempotent_replaces_new_version_and_cites_source(self):
+        from fygo import ingest
+        f = Path(self.tmp.name) / "notice.md"
+        f.write_text("# Pompe\n\nLa pompe P12 se purge par la vis rouge.\n")
+        s = self.sys
+        self.assertEqual(ingest.ingest(f, s.cfg, s.store, s.memory)["status"], "ingéré")
+        self.assertEqual(ingest.ingest(f, s.cfg, s.store, s.memory)["status"], "inchangé")
+        hit = s.memory.search("purge pompe vis", kind="doc")[0]
+        self.assertEqual((hit["meta"]["name"], hit["meta"]["chunk"]), ("notice.md", 1))
+        s.cfg.raw["guardian"]["roles"]["researcher"].append("memory")
+        self.assertIn("[doc · notice.md #1/1]", s.guardian.call("researcher", "memory_search", {"query": "purge pompe"}))
+        f.write_text("# Pompe\n\nLa pompe P12 se purge par la vis bleue.\n")
+        self.assertEqual(ingest.ingest(f, s.cfg, s.store, s.memory)["status"], "remplacé")
+        docs = s.store.rows("SELECT text FROM memories WHERE kind='doc'")
+        self.assertEqual(len(docs), 1); self.assertIn("bleue", docs[0]["text"])
+        with self.assertRaises(ingest.IngestError):
+            ingest.convert(Path(self.tmp.name) / "absent.pdf", s.cfg)
+
+
 class TestBrain(Base):
     def test_routing_uses_measurements_over_priors(self):
         b = self.sys.brain

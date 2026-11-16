@@ -14,6 +14,7 @@ Le code de FYGO OS est propriétaire et confidentiel (aucune licence accordée).
 | Image `kyuz0/amd-strix-halo-toolboxes` | non indiquée par le dépôt | mesures locales uniquement, non redistribuée, non intégrée | **à clarifier avant tout autre usage** |
 | SearXNG (image `docker.io/searxng/searxng`, version 2026.11.15-2d500cb6b) | AGPL-3.0-or-later (étiquette de l'image) | service HTTP séparé, non modifié, non redistribué ; aucun code repris | permis en l'état ; toute modification ou offre à des tiers impose de publier les sources modifiées |
 | trafilatura 2.3.1 et dépendances (environnement virtuel `~/upstream/venv-tools`) | Apache-2.0 ; dépendances BSD, MIT, MPL-2.0 (certifi), triple licence MPL/GPL/LGPL (tld) | processus séparé, non modifié, non redistribué | permis |
+| MarkItDown 0.1.9 / pypdf 7.1.0 (même environnement virtuel) | MIT / BSD-3-Clause | processus séparé, non modifiés | permis |
 | SDK `mcp` 2.3.0 | MIT | outil de contrôle, hors du produit | permis |
 | Python et sa bibliothèque standard | PSF | exécution | permis |
 
