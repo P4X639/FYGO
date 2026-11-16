@@ -12,6 +12,7 @@ import os
 import re
 import shutil
 import socket
+import threading
 import subprocess
 import urllib.parse
 import urllib.request
@@ -104,6 +105,8 @@ class Guardian:
         self.ws.mkdir(parents=True, exist_ok=True)
         self._bwrap: bool | None = None
         self._found: set[str] = set()   # adresses retournées par web_search pendant cette session
+        self._local = threading.local()   # rôle de l'appel en cours, par fil (étapes parallèles)
+        self.skills = None             # catalogue de skills (fixé par System)
         self.knowledge = None          # bases de connaissances (fixé par System)
         self.mcp = None                # registre des serveurs MCP externes (fixé par System)
         self.test_cmd: list[str] | None = None   # commande de tests d'une mission sur dépôt (fixée par l'orchestrateur, jamais par l'agent)
@@ -155,7 +158,7 @@ class Guardian:
                 raise Denied(f"outil inconnu: {name}")
             if risk not in self.allowed(role):
                 raise Denied(f"le rôle « {role} » n'a pas la permission « {risk} » requise par {name}")
-            self._role = role
+            self._local.role = role
             out = getattr(self, "_t_" + name)(**args)
             verdict = "ok"
         except Denied as e:
@@ -368,9 +371,9 @@ class Guardian:
         return "\n".join(f"- [{tag(h)}] {h['text'][:1600 if h['kind'] == 'doc' else 600]}" for h in hits) or "(aucun résultat)"
 
     def _t_kb_search(self, query: str, kb: str = "") -> str:
-        allowed = self.kb_allowed(self._role)
+        allowed = self.kb_allowed(self._local.role)
         if kb and kb not in allowed:
-            raise Denied(f"base de connaissances « {kb} » non autorisée pour le rôle « {self._role} »")
+            raise Denied(f"base de connaissances « {kb} » non autorisée pour le rôle « {self._local.role} »")
         if not allowed:
             return "(aucune base de connaissances accessible)"
         hits = self.knowledge.search(query, [kb] if kb else allowed, k=5)["hits"]

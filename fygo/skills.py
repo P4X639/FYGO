@@ -235,7 +235,7 @@ class Skills:
                 sem = math.sumprod(qv, v) / den if den else 0.0
             score = sem + min(0.3, 0.15 * len(kw))
             scored.append({"name": n, "score": round(score, 3), "semantic": round(sem, 3), "keywords": kw})
-        floor = float(self.cfg.get("skills.min_score", 0.5))
+        floor = float(self.cfg.get("skills.min_score", 0.6))
         return [x for x in sorted(scored, key=lambda x: -x["score"]) if x["score"] >= floor or x["keywords"]][:k]
 
     def instructions(self, names: list[str], budget: int = 6000) -> str:

@@ -23,6 +23,7 @@ class FakeLLM:
 
     def __init__(self, responder=None):
         self.responder = responder or (lambda p: {"content": "ok"})
+        self.embed_requests: list = []
         self.requests: list[dict] = []
         outer = self
 
@@ -43,9 +44,10 @@ class FakeLLM:
 
             def do_POST(self):
                 p = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-                outer.requests.append(p)
                 if self.path.endswith("/embeddings"):
+                    outer.embed_requests.append(p)
                     return self._json({"data": [{"index": i, "embedding": fake_embedding(t)} for i, t in enumerate(p["input"])]})
+                outer.requests.append(p)
                 msg = {"role": "assistant", "content": "", **outer.responder(p)}
                 if p.get("stream"):     # deux fragments puis [DONE], comme llama-server
                     text = msg["content"]

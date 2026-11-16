@@ -26,6 +26,7 @@ class System:
         self.guardian.knowledge = self.knowledge
         self.mcp = self.guardian.mcp = McpRegistry(self.cfg, self.store, self.guardian)
         self.skills = Skills(self.cfg, self.store, self.brain, self.guardian)
+        self.guardian.skills = self.skills
         self.pipelines = Pipelines(self)
         self.orchestrator = Orchestrator(self.brain, self.guardian, self.memory, self.store)
         self.evolution = Evolution(self.cfg, self.store)

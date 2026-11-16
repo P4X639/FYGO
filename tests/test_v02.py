@@ -132,6 +132,49 @@ class TestPipelines(Base):
         self.assertEqual([s["skill"] for s in self.sys.pipelines.auto("Merci d'anonymiser puis de résumer ce courrier.")["pre"]], ["anonymisation"])
 
 
+class TestCollectiveAgents(Base):
+    def setUp(self):
+        super().setUp()
+        roles = self.sys.cfg.raw["guardian"]["roles"]
+        roles.update({"librarian": ["read", "kb"], "expert": ["read"], "verifier": ["read", "kb"], "supervisor": []})
+
+    def test_plan_accepts_specialised_roles_and_runs_collection_steps_in_parallel(self):
+        plan = [{"role": "librarian", "task": "chercher A", "parallel": True}, {"role": "expert", "task": "avis B", "parallel": True},
+                {"role": "developer", "task": "écrire le rapport"}, {"role": "inconnu", "task": "x"}]
+
+        def script(p):
+            sysmsg, user = p["messages"][0]["content"], p["messages"][-1]["content"]
+            if "planificateur" in sysmsg:
+                return {"content": json.dumps(plan)}
+            if "relecteur" in sysmsg:
+                return {"content": "VERDICT: OK"}
+            return {"content": "fait : " + user[-20:]}
+        self.fake.responder = script
+        r = self.sys.orchestrator.run("Objectif collectif")
+        kinds = [(e["kind"], json.loads(e["data"]) if isinstance(e["data"], str) else e["data"]) for e in self.sys.store.rows("SELECT kind, data FROM events ORDER BY id")]
+        par = [d for k, d in kinds if k == "parallel"]
+        self.assertEqual((r["status"], [d["role"] for k, d in kinds if k == "step"]), ("done", ["librarian", "expert", "developer"]))
+        self.assertEqual((par[0]["steps"], sorted(par[0]["models"])), ([1, 2], ["big", "small"]))     # deux modèles différents, donc réellement simultanés
+
+    def test_panel_gets_two_answers_two_critiques_and_a_verdict(self):
+        def script(p):
+            user = p["messages"][-1]["content"]
+            if "Réponse A" in user:
+                return {"content": "Réponse finale.\nDésaccords restants : aucun"}
+            return {"content": "AUCUN DÉSACCORD" if "autre expert" in user else f"réponse de {p['model']}"}
+        self.fake.responder = script
+        r = self.sys.orchestrator.panel("Faut-il quantifier en 4 bits ?")
+        self.assertEqual((sorted(r["experts"]), r["agreement"], len(self.fake.requests)), (["big", "small"], True, 5))
+        self.assertIn("réponse de small", self.fake.requests[-1]["messages"][-1]["content"])
+
+    def test_agent_receives_instructions_of_a_matching_skill_only(self):
+        self.fake.responder = lambda p: {"content": "ok"}
+        self.sys.orchestrator.agent("developer").run("Rédige un rapport de synthèse sur les mesures.")
+        self.assertIn("Compétence « generation-rapports »", self.fake.requests[-1]["messages"][0]["content"])
+        self.sys.orchestrator.agent("developer").run("Fais un état de l'art des publications.")    # réclame le Web : pas pour ce rôle
+        self.assertNotIn("recherche-scientifique", self.fake.requests[-1]["messages"][0]["content"])
+
+
 class TestMcpClient(unittest.TestCase):
     def system(self, desc=None, **spec):
         import sys

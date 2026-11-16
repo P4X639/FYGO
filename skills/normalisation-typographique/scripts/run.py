@@ -7,7 +7,7 @@ INVISIBLE = {"​": "espace sans chasse", "⁠": "gluon de mots", "﻿": "BOM", 
 BIDI = set("‪‫‬‭‮⁦⁧⁨⁩")
 SPACES = set("            　")
 lang = params.get("lang", "fr")
-report = {"invisibles": 0, "bidi": 0, "espaces_exotiques": 0, "espaces_multiples": 0, "ponctuation_fr": 0, "lignes_protegees": 0, "nfc": False}
+report = {"invisibles": 0, "bidi": 0, "espaces_exotiques": 0, "espaces_multiples": 0, "ponctuation_fr": 0, "lignes_protegees": 0, "tirets_insecables": 0, "nfc": False}
 
 def clean(line):
     n = unicodedata.normalize("NFC", line)
@@ -19,6 +19,8 @@ def clean(line):
             report["invisibles"] += 1
         elif ch in BIDI:
             report["bidi"] += 1
+        elif ch == "\u2011":
+            report["tirets_insecables"] += 1; out.append("-")
         elif ch in SPACES:
             report["espaces_exotiques"] += 1; out.append(" ")
         elif unicodedata.category(ch) == "Cc" and ch not in "\t":
