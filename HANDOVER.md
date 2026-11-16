@@ -1,13 +1,17 @@
 # HANDOVER — FYGO OS
 
-Dernière mise à jour : 2026-11-16, 11 h 45, session 4 en cours (Claude Fable 5.2).
+Dernière mise à jour : 2026-11-16, 17 h 40, session 4 (Claude Fable 5.2).
 Ce fichier suffit pour reprendre le projet. Règles : `AGENTS.md` et `CLAUDE.md`
-(directives V1.1 et V1.2 : autonomie continue). Commandes : `README.md`.
+(directives V1.1, V1.2 et **V1.3 : converger vers la V0.1, pas de boucle d'optimisation**).
+Commandes : `README.md`. Périmètre et critères de la V0.1 : `docs/V0.1.md`.
 
 ## État en une minute
 
-FYGO OS v0.4.0 : un noyau Python sans dépendance (`fygo/`, 54 tests verts) qui tourne en
-service sur cette machine, GPU compris.
+FYGO OS 0.5.0, candidate à la livraison « V0.1 » : un noyau Python sans dépendance (`fygo/`,
+57 tests verts) qui tourne en service sur cette machine, GPU compris.
+**Les dix critères de fin de la V0.1 sont verts** (`python3 -m fygo release-check`, hors bac
+à sable, 16/11 à 17 h 35). Dashboard architectural sur données réelles :
+http://127.0.0.1:8090/dashboard (ADR-043).
 
 - Trois services utilisateur actifs : `fygo-llm` (llama-server b12418 en mode routeur,
   Vulkan, 127.0.0.1:8080), `fygo-ui` (supervision + passerelle OpenAI, 127.0.0.1:8090),
@@ -30,6 +34,12 @@ service sur cette machine, GPU compris.
 - Suite agentique longue (7 tâches × 2, 16/11) : gpt-oss-20b 5/14, Qwen3.6 5/14, gpt-oss-120b
   3/14 — non saturée, mais ne départage pas ; **gpt-oss-120b n'apporte rien non plus sur les
   tâches longues**. Elle sert de métrique pour améliorer la boucle d'agent (docs/BENCHMARKS.md).
+- Seconde passe de la suite longue après corrections de la boucle d'agent (ADR-041) : Qwen3.6
+  7/14, gpt-oss-20b 3/14, total inchangé (10/28) — **aucun gain net démontré** ; la suite
+  manque de puissance statistique à 2 essais. Sujet reporté après la V0.1 (ROADMAP.md).
+- Missions réelles du 16/11 : n°9 sur dépôt Git (tests verts, mais une exigence manquée non
+  détectée), n°10 `evolve develop` (correctif juste), n°11 document cité + Web (réussie).
+  **Un livrable de mission se relit toujours.**
 - Tout l'état est dans `var/fygo.db` ; dernière sauvegarde dans `~/backups`.
 
 ## Ce que la session 3 a appris (à ne pas réapprendre)
@@ -71,6 +81,10 @@ relecteur tenu d'ouvrir un livrable.
 Interface : page rendue par Firefox sans affichage et script rejoué sur les vraies
 réponses de l'API (tous les tableaux se remplissent) ; jamais regardée par un humain.
 
+Le dashboard : données collectées en réel, rendu vérifié par capture d'écran sans affichage
+(Firefox en snap : profil et capture doivent être dans un dossier non caché du compte, par
+exemple `~/experiments`).
+
 Jamais fait : redémarrage de la machine pour
 vérifier le lancement automatique des services ; charge parallèle ; usage prolongé ;
 déchargement d'un modèle sous pression mémoire provoqué à dessein.
@@ -86,7 +100,8 @@ déchargement d'un modèle sous pression mémoire provoqué à dessein.
    contre 53). Correctif de 12 lignes à lire : `git -C ~/experiments/tools-by-role show HEAD`.
    Promotion : `python3 -m fygo evolve promote tools-by-role --approve` (après `evolve sync` et
    `evolve measure` si `main` a bougé).
-2. Ouvrir http://127.0.0.1:8090 dans un navigateur et dire si l'interface convient.
+2. Ouvrir http://127.0.0.1:8090 et http://127.0.0.1:8090/dashboard dans un navigateur et dire
+   si l'interface et le dashboard conviennent (jamais regardés par un humain).
 3. Facultatif (BIOS) : 96 Gio sont réservés au GPU et 30 Gio au système ; c'est la RAM
    système qui limite le nombre de modèles chargés (ADR-019). Une réservation fixe plus
    faible avec allocation dynamique est à étudier — non testé, décision du propriétaire.

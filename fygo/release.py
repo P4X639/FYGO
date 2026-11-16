@@ -50,7 +50,8 @@ def criteria(s) -> list[tuple[str, bool, str]]:
     linger = "Linger=yes" in _run(["loginctl", "show-user", os.environ.get("USER", ""), "-p", "Linger"]).stdout
     add("3. Services, minuteries, persistance", not bad and linger, ", ".join(bad) + ("" if linger else " linger absent"))
 
-    done = {r["id"] for r in store.rows("SELECT id FROM missions WHERE status='done'")}
+    # « réelle » = menée par un modèle : une mission sans appel de modèle (essai technique) ne compte pas
+    done = {r["id"] for r in store.rows("SELECT id FROM missions WHERE status='done' AND id IN (SELECT mission_id FROM events WHERE kind='llm')")}
     has = lambda sql: {r["mission_id"] for r in store.rows(sql)} & done
     web = has("SELECT DISTINCT mission_id FROM events WHERE kind='tool' AND json_extract(data,'$.tool')='web_search' AND json_extract(data,'$.verdict')='ok'")
     repo = has("SELECT DISTINCT mission_id FROM events WHERE kind='patch'")
