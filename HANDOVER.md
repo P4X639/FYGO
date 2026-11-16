@@ -79,7 +79,7 @@ déchargement d'un modèle sous pression mémoire provoqué à dessein.
   injoignables. Pour ces besoins, commande hors bac à sable (voir CLAUDE.md) ; sinon
   `FYGO_PROFILE=cpu scripts/with-llm.sh <commande>`.
 - `-ngl 0` ne suffit pas pour une mesure CPU : il faut `-dev none` (fait par `fygo bench`).
-- Charger plus de trois modèles épuise la RAM système (swap entamé) : `models_max = 3`.
+- Trois modèles chargés finissent par remplir le swap (constaté le 16/11) : `models_max = 2` (ADR-032) ; gpt-oss-120b se charge à la demande.
 - Avant `fygo autotune` avec le modèle de 63 Go : `systemctl --user stop fygo-llm`, puis
   le relancer — sinon la VRAM ne suffit pas pour la mesure et le service ensemble.
 - Les modèles bouclent parfois en raisonnement jusqu'à épuiser `max_tokens` : rattrapé

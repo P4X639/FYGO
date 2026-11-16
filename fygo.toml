@@ -16,7 +16,7 @@ rocm = "~/upstream/llama.cpp-b12418-rocm/llama-b12418"
 host = "127.0.0.1"
 port = 8080
 profile = "auto"                  # "auto" : suit var/compute-plan.json (fygo autotune), sinon le matériel visible ; ou "cpu" / "gpu"
-models_max = 3                    # mesuré : chaque modèle chargé coûte 2 à 8 Gio de RAM système (30 Gio au total), même en veille
+models_max = 2                    # mesuré : 3 modèles en veille = 15 Gio résidents, swap plein après une nuit (16/11) ; le 3e se charge à la demande
 memory_margin_mib = 16384         # VRAM à garder libre ; au-delà, le modèle le moins récemment utilisé est déchargé
 sleep_idle_seconds = 900
 parallel = 1                      # emplacements par modèle ; > 1 partage le contexte entre conversations (débordements mesurés)

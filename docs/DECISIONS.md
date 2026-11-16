@@ -189,3 +189,10 @@ est reprise par le modèle le mieux noté, et si elle échoue encore elle est no
 échec pour le relecteur au lieu de faire tomber la mission. Conséquence : tous les
 scores agentiques antérieurs sous-estiment les modèles sur les tâches à gros fichiers
 (a5 surtout) et ne sont plus comparables aux nouveaux.
+
+**ADR-032 — Deux modèles chargés au plus (`models_max = 2`), au lieu de trois.**
+Après la nuit d'évaluations : trois modèles en veille occupent 15 Gio de RAM système,
+swap de 8 Gio plein, 7,9 Gio disponibles (`doctor` en échec sur ce point). Les mesures
+ne montrant pas de gain de gpt-oss-120b sur les tâches courantes, le couple routé
+(Qwen3.6 en qualité, gpt-oss-20b en vitesse) reste chargé et gpt-oss-120b se charge à la
+demande en évinçant le moins récemment utilisé. Révise l'ADR-019. Réversible dans `fygo.toml`.
