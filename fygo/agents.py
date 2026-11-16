@@ -140,7 +140,14 @@ class Agent:
                         raise ValueError("les arguments doivent être un objet JSON")
                     out = self.guardian.call(self.role, fn.get("name", ""), args, mission_id)
                 except (json.JSONDecodeError, ValueError) as e:
-                    out = f"ERREUR: arguments JSON invalides: {e}"
+                    # Diagnostic du 16/11 (six erreurs 500 à la même seconde, même colonne) : un appel aux arguments
+                    # coupés ou mal formés, laissé tel quel dans l'historique, fait rejeter TOUTES les requêtes suivantes
+                    # par le serveur, qui relit ces arguments. On le neutralise dans l'historique et on l'explique au modèle.
+                    if isinstance(tc.get("function"), dict):
+                        tc["function"]["arguments"] = "{}"
+                    self.store.event("tool_args_invalid", {"model": model, "tool": fn.get("name", ""), "error": str(e)[:200]}, mission_id, self.role)
+                    out = (f"ERREUR: les arguments de cet appel étaient coupés ou mal formés ({str(e)[:120]}) ; rien n'a été exécuté. "
+                           "Recommence en plus court : un fichier en plusieurs fs_write (append=true pour la suite), un code py_run de moins de 100 lignes.")
                 messages.append({"role": "tool", "tool_call_id": tc.get("id", ""), "content": out})
 
 

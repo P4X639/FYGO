@@ -6,7 +6,7 @@ Ce fichier suffit pour reprendre le projet. Règles : `AGENTS.md` et `CLAUDE.md`
 
 ## État en une minute
 
-FYGO OS v0.4.0 : un noyau Python sans dépendance (`fygo/`, 53 tests verts) qui tourne en
+FYGO OS v0.4.0 : un noyau Python sans dépendance (`fygo/`, 54 tests verts) qui tourne en
 service sur cette machine, GPU compris.
 
 - Trois services utilisateur actifs : `fygo-llm` (llama-server b12418 en mode routeur,
@@ -49,6 +49,8 @@ service sur cette machine, GPU compris.
    est maintenant choisi hors de tous les modèles développeurs (vérifié sur la mission n°7).
 5. Un fichier long écrit d'un seul appel d'outil dépasse la limite de génération même à 8 192
    jetons : la boucle demande alors au modèle d'écrire en morceaux (`fs_write` avec `append`).
+6 bis. Six erreurs 500 à la même seconde = le serveur rejette l'**historique** (appel d'outil
+   invalide resté dans la conversation), pas une génération : neutraliser l'appel (ADR-042).
 6. Les modèles gpt-oss écrivent parfois un texte de correctif (« *** Begin Patch ») dans le
    fichier au lieu du code : ils croient disposer d'un outil `apply_patch` (non traité).
 

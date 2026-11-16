@@ -276,6 +276,16 @@ class TestAgents(Base):
         self.assertEqual((r["content"], r["tool_calls"]), ("VERDICT: OK", 2))
         self.assertNotIn("tools", self.fake.requests[-1])
 
+    def test_invalid_tool_arguments_are_neutralised_in_history(self):
+        bad = {"tool_calls": [{"id": "c1", "type": "function", "function": {"name": "fs_write", "arguments": '{"path": "a.txt", "content": "coupé'}}]}
+        seq = iter([bad, tool_call("fs_write", {"path": "a.txt", "content": "ok"}), {"content": "fini"}])
+        self.fake.responder = lambda p: next(seq)
+        r = Agent("developer", self.sys.brain, self.sys.guardian, self.sys.store).run("écris a.txt")
+        self.assertEqual((r["content"], (self.sys.guardian.ws / "a.txt").read_text()), ("fini", "ok"))
+        second = self.fake.requests[1]["messages"]
+        self.assertEqual(second[-2]["tool_calls"][0]["function"]["arguments"], "{}")     # plus rien d'invalide renvoyé au serveur
+        self.assertIn("coupés ou mal formés", second[-1]["content"])
+
     def test_denied_tool_is_reported_to_model(self):
         Agent("researcher", self.sys.brain, self.sys.guardian, self.sys.store).run("écris le fichier")
         self.assertIn("REFUSÉ", self.fake.requests[-1]["messages"][-1]["content"])

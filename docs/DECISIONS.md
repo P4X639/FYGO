@@ -323,3 +323,15 @@ spécification non couverts). Le comportement est corrigé ; le gain de score re
 sur la suite complète.
 Risque : un budget trop court peut dégrader les tâches de pur raisonnement (suites `core` et
 `hard` à repasser). Statut : comportement vérifié en réel ; effet sur les scores non mesuré.
+
+## ADR-042 — Appel d'outil invalide : c'est l'historique qui empoisonnait les requêtes suivantes (2026-11-16)
+
+Constat : sur la seconde passe longue, les erreurs « Failed to parse tool call arguments »
+arrivent par six **à la même seconde et à la même colonne**. Le serveur ne génère donc rien :
+il rejette la requête en relisant l'historique, où notre boucle avait laissé un appel d'outil
+aux arguments coupés. Toutes les relances (limite doublée d'ADR-031, consigne de découper
+d'ADR-041) étaient vouées à l'échec, puisqu'elles renvoyaient le même historique.
+Décision : un appel dont les arguments ne sont pas du JSON valide est neutralisé dans
+l'historique (`{}`) et le modèle reçoit l'explication et la consigne de faire plus court.
+Portée : cela complète ADR-031 (la limite de génération reste la cause première de la coupure)
+et corrige ADR-041 sur ce point. Statut : testé avec un faux modèle ; effet réel à mesurer.
