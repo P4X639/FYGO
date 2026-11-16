@@ -49,3 +49,15 @@ Première version fonctionnelle.
   filtrée, veille et sauvegarde planifiées, serveur MCP vérifié (ADR-033 à 040).
 - Boucle d'agent : réflexion bornée par modèle, outil `fs_edit`, appel d'outil invalide
   neutralisé dans l'historique, conclusion demandée à l'épuisement du quota (ADR-041, 042).
+
+## 0.6.0 — 2026-11-16 (préversion « FYGO OS V0.2 », étiquette `fygo-os-v0.2-pre`)
+Périmètre et état réel de chaque fonction : docs/V0.2.md. Rien de la V0.1 n'est retiré.
+- Memory : bases de connaissances multiples (`fygo kb`), recherche hybride avec reclassement local, citations contrôlées, outil `kb_search`.
+- Skills : format Agent Skills, dix skills testés, sélection automatique (`fygo skills`).
+- Pipelines déclaratifs de pré et post-traitement (`fygo pipeline`).
+- MCP : client sous contrôle du Guardian (`fygo mcp-client`) ; serveur porté à 12 outils.
+- Agents : huit rôles spécialisés, étapes parallèles sur modèles distincts, délibération à arbitre (`fygo panel`).
+- Brain : cinq modes d'orchestration ; gestionnaire de budgets (`fygo budget`) ; fournisseur distant **simulé** (`fygo hybrid-demo`).
+- Adaptation : entraînement LoRA hors noyau (`adapt/`), registre d'adaptateurs (`fygo adapters`).
+- Dashboard : skills, bases, MCP, pipelines, budgets, adaptateurs, état déclaré de chaque fonction.
+- Correctif : le Guardian d'une mission hérite des bases, des skills et du registre MCP.

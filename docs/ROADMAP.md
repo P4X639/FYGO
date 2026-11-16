@@ -50,3 +50,18 @@ Mise à jour : 2026-11-16 (session 4, directive V1.3 : périmètre et critères 
 ⏳ Décodage spéculatif ; Qwen3.6 en Q6 ou Q8 ; `parallel = 2` à contexte doublé.
 ⏳ Promotion des expériences `discovery-score` et `tools-by-role` : décision du propriétaire.
 ⏳ Erreur du serveur « peg-native format » sur gpt-oss-20b (3 essais sur 14 le 16/11) : à rattraper dans la boucle d'agent.
+
+## V0.2 (directive V1.4) — état au 2026-11-16
+✅ RAG multi-bases mesuré, skills, pipelines, client et serveur MCP, agents dynamiques, modes hybrides, budgets, registre LoRA, dashboard enrichi (docs/V0.2.md).
+⏳ Fournisseurs distants réels : aucun (simulés) — décision et clés du propriétaire, budget à fixer.
+⏳ Métrique RAG au niveau de l'extrait ; jeu de questions « globales » pour trancher GraphRAG / LightRAG (docs/DISCOVERY.md).
+⏳ Anonymisation des noms propres (reconnaissance d'entités locale).
+⏳ Qualité des livrables des missions multi-agents : le relecteur rejette encore souvent le rapport (missions n°12 et 13).
+⏳ Délibération (`panel`) : mesurer son apport sur une suite, pas sur des exemples.
+⏳ LoRA sur GPU : PyTorch ROCm (TheRock, gfx1151) en conteneur, à essayer ; servir un adaptateur par llama-server (`--lora`).
+⏳ DSPy pour optimiser les consignes des rôles à partir des suites d'évaluation.
+⏳ Températures, swap et historique des ressources dans le dashboard.
+⏳ `models_max = 4` : effet sur la RAM système à mesurer sous charge.
+
+## V0.3 — FYGO Creative (directive complémentaire, priorité secondaire)
+⏳ Étude, catalogue, matrice AMD et architecture : docs/CREATIVE.md. Module `fygo/creative.py`, risque Guardian `media`, arbitre de mémoire GPU, démonstrateur image puis vidéo.
