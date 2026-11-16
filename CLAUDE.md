@@ -112,6 +112,35 @@ de skills, pipelines, intégrations MCP, démonstration multi-agents, orchestrat
 gestionnaire de budgets, architecture LoRA, mission de bout en bout, benchmarks reproductibles,
 documentation, sauvegarde vérifiée, retour arrière, et **NIGHT_REPORT.md** à la racine.
 
+## Directive complémentaire V1.4 — extension FYGO Creative, priorité secondaire (propriétaire, 2026-11-16)
+
+Complète la V1.4 sans la remplacer. **Ne jamais interrompre ni ralentir** la livraison de la V0.2,
+les évaluations ou les processus en cours pour elle : elle s'exécute après les objectifs
+prioritaires, ou sur des ressources inutilisées. Si elle ne peut aboutir sans compromettre la
+V0.2 : la reporter explicitement à la V0.3.
+
+Objectif : prévoir un module multimédia souverain, extensible, open source d'abord — génération
+et transformation d'images, retouche (inpainting, outpainting), vidéo (texte ou image vers
+vidéo), agrandissement, adaptateurs LoRA, workflows complexes, skills de pré et post-traitement.
+
+- Rechercher, comparer, auditer l'existant sans le réinventer : ComfyUI, Diffusers, InvokeAI ;
+  Stable Diffusion, FLUX, Qwen-Image ; Wan, LTX-Video, HunyuanVideo ; ControlNet, LoRA,
+  upscaling ; serveurs MCP et API multimédias ; solutions optimisées Strix Halo, ROCm, Vulkan.
+  Vérifier versions, licences **du code et des poids**, restrictions commerciales, dépendances,
+  compatibilité matérielle, maturité.
+- S'appuyer sur Brain, agents, skills, MCP, pipelines, Guardian, Compute, Memory, Evolution,
+  Dashboard ; l'orchestrateur choisit moteur et modèle. Local d'abord ; API externes éventuelles
+  **désactivées par défaut**, sous quotas, budgets et Guardian. Aucune dépense.
+- Prévoir un gestionnaire de ressources arbitrant LLM, RAG et multimédia (mémoire GPU). Ne pas
+  perturber les évaluations LLM. Ni pilotes, ni BIOS, ni système hôte, ni permissions.
+  Environnements isolés, pas de dépendance incompatible.
+- Démonstrateur facultatif, si les priorités sont atteintes : moteur en environnement isolé,
+  première image réellement générée en local, workflow piloté par FYGO OS, vidéo courte si
+  réalisable, mesures (temps, mémoire). Ne jamais présenter une simulation comme opérationnelle.
+- Livrables : proposition d'architecture, catalogue comparatif, matrice de compatibilité AMD,
+  licences, interfaces et tests si réalisables, mesures réelles, dashboard, roadmap, ADR.
+- Ne pas attendre passivement pendant un traitement long : avancer une tâche indépendante.
+
 ## Quand sortir du bac à sable (pratique constatée)
 
 Nécessaire pour : le GPU (`/dev/dri`, `/dev/kfd`), `systemctl --user`, Podman, bwrap
