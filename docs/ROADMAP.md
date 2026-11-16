@@ -27,7 +27,7 @@ Mise à jour : 2026-11-16 (session 4).
 
 ## Jalon 4 — Mémoire et connaissance
 ✅ Ingestion de documents (PDF, XLSX, PPTX, texte), découpage, source citée (ADR-036). 🧪 DOCX.
-⏳ PDF numérisés et tableaux complexes (Docling à évaluer) ; consolidation périodique des leçons.
+✅ PDF à tableaux par Docling (`--quality`, ADR-040). ⏳ PDF numérisés ; consolidation périodique des leçons.
 ⏳ Index vectoriel (sqlite-vec) si le balayage dépasse 100 ms.
 
 ## Jalon 5 — Auto-amélioration encadrée

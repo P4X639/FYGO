@@ -33,12 +33,32 @@ class IngestError(Exception):
     pass
 
 
-def convert(path: Path, cfg, guardian=None, timeout: float = 180) -> str:
+_DOCLING = ("import sys\nfrom docling.document_converter import DocumentConverter\n"
+            "print(DocumentConverter().convert(sys.argv[1]).document.export_to_markdown())")
+
+
+def convert(path: Path, cfg, guardian=None, timeout: float = 180, quality: bool = False) -> str:
+    """`quality` : PDF par Docling (MIT ; titres et tableaux restitués, ≈ 2 s par page sur CPU) s'il est installé."""
     path = Path(path).resolve()
     if not path.is_file():
         raise IngestError(f"fichier introuvable : {path}")
     if path.suffix.lower() in TEXT:
         return path.read_text(errors="replace")
+    dpy = os.path.expanduser(str(cfg.get("ingest.docling_python", "") or ""))
+    if quality and path.suffix.lower() == ".pdf" and dpy and os.path.exists(dpy):
+        cache = os.path.expanduser(str(cfg.get("ingest.docling_cache", "~/models/docling/hf")))
+        cmd = [dpy, "-I", "-c", _DOCLING, str(path)]
+        env = {"PATH": "/usr/bin:/bin", "HOME": "/tmp", "LANG": "C.UTF-8", "HF_HOME": cache, "HF_HUB_OFFLINE": "1"}
+        if guardian is not None and guardian.bwrap_ok():
+            venv = str(Path(dpy).parent.parent)
+            cmd = guardian.bwrap_cmd() + ["--ro-bind", venv, venv, "--ro-bind", cache, cache, "--ro-bind", str(path), str(path)] + cmd
+        try:
+            r = subprocess.run(cmd, capture_output=True, text=True, timeout=max(timeout, 900), env=env)
+        except subprocess.TimeoutExpired:
+            raise IngestError(f"conversion Docling trop longue : {path.name}") from None
+        if r.returncode == 0 and r.stdout.strip():
+            return r.stdout
+        raise IngestError(f"conversion Docling en échec : {path.name} — {r.stderr.strip()[-300:]}")
     py = os.path.expanduser(str(cfg.get("ingest.converter_python", "") or ""))
     if not py or not os.path.exists(py):
         raise IngestError(f"format {path.suffix or '(sans extension)'} : convertisseur absent ([ingest] converter_python)")
@@ -96,9 +116,9 @@ def chunks(text: str, size: int = 1500, overlap: int = 150) -> list[str]:
     return out
 
 
-def ingest(path, cfg, store, memory, guardian=None) -> dict:
+def ingest(path, cfg, store, memory, guardian=None, quality: bool = False) -> dict:
     path = Path(path).resolve()
-    text = convert(path, cfg, guardian)
+    text = convert(path, cfg, guardian, quality=quality)
     sha = hashlib.sha256(path.read_bytes()).hexdigest()
     src = str(path)
     olds = store.rows("SELECT id, meta FROM memories WHERE kind='doc' AND json_extract(meta,'$.source')=?", (src,))

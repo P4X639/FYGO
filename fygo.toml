@@ -112,6 +112,8 @@ model_queries = ["gguf qwen3", "gguf gpt-oss"]
 [ingest]
 converter_python = "~/upstream/venv-tools/bin/python"   # MarkItDown (facultatif) ; absent = formats texte seulement
 chunk_chars = 1500
+docling_python = "~/upstream/venv-docling/bin/python"       # facultatif : `fygo ingest --quality` (PDF à tableaux)
+docling_cache = "~/models/docling/hf"
 
 [agents]
 max_tokens = 8192                 # par appel, raisonnement compris ; 2 048 coupait l'écriture des longs fichiers (mission n°5)

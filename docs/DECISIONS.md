@@ -286,3 +286,21 @@ projet (49 tests) réussit dans cette isolation en 26 s.
 Limite : un agent pourrait affaiblir un test pour le faire passer ; garde-fous actuels :
 consigne, refus d'un candidat ayant moins de tests, relecture humaine avant promotion.
 Statut : boucle testée avec un faux modèle ; **jamais exercée avec un vrai modèle**.
+
+## ADR-040 — Docling pour les PDF à tableaux, en option (2026-11-16)
+
+Mesure sur un article public de 15 pages (arXiv 1706.03762), CPU seul :
+
+| Convertisseur | Durée | Mémoire | Titres | Tableaux |
+|---|---|---|---|---|
+| pypdf 7.1.0 | 0,3 s | négligeable | perdus | lignes de texte à plat |
+| Docling 2.150.1 | 27 à 30 s | 2,4 Gio | 28 sections | tableaux Markdown, en-têtes fusionnés restitués |
+
+Décision : pypdf reste le défaut (rapide) ; `fygo ingest --quality` passe les PDF par
+Docling (MIT), installé à part (`~/upstream/venv-docling`, 1,8 Go, torch CPU ; modèles
+dans `~/models/docling/hf`, 0,5 Go), exécuté sous bwrap sans réseau et hors ligne.
+Les titres restitués améliorent le découpage (chaque morceau porte sa section).
+Non testé : PDF numérisé (reconnaissance de caractères), accélération par GPU.
+Piège : au premier lancement Docling télécharge ses modèles (huggingface.co, modelscope.cn) ;
+un téléchargement incomplet donne un document **tronqué sans erreur** (vu : 17 000 caractères
+au lieu de 49 000). Vérifier la longueur du premier résultat.

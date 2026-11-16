@@ -45,6 +45,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--tests", help="commande de tests du dépôt (défaut : [missions] test_cmd)")
     p = sub.add_parser("ingest", help="ingère des documents (texte, PDF, DOCX, XLSX, PPTX…) dans la mémoire, avec source citée")
     p.add_argument("paths", nargs="+")
+    p.add_argument("--quality", action="store_true", help="PDF : conversion par Docling (titres, tableaux ; plus lent)")
     p = sub.add_parser("memory", help="mémoire persistante")
     p.add_argument("action", choices=["add", "search"]); p.add_argument("text")
     p = sub.add_parser("discover", help="veille open source")
@@ -105,7 +106,7 @@ def main(argv: list[str] | None = None) -> int:
         res = []
         for path in a.paths:
             try:
-                res.append(ingest.ingest(path, s.cfg, s.store, s.memory, s.guardian))
+                res.append(ingest.ingest(path, s.cfg, s.store, s.memory, s.guardian, quality=a.quality))
             except ingest.IngestError as e:
                 res.append({"source": path, "status": "échec", "error": str(e)})
         out(res)

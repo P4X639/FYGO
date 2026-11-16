@@ -98,3 +98,9 @@ Désinstallation : `rm -rf ~/upstream/venv-tools` et vider `[search] extractor_p
 `eca761a812dfa0159d8bba5f898aa209699d45d453f18cbca00ca45abc788147`), licence MIT.
 Suppression : `rm -rf ~/upstream/llama.cpp-b12430-vulkan ~/upstream/llama-b12430-vulkan.tar.gz`.
 
+## Docling (2026-11-16) — `~/upstream/venv-docling` (1,8 Go) et `~/models/docling/hf` (0,5 Go)
+`python3 -m venv ~/upstream/venv-docling` ; `pip install --only-binary :all: torch torchvision --index-url https://download.pytorch.org/whl/cpu` ;
+`pip install --only-binary :all: docling` (docling 2.150.1 MIT, torch 2.15.0+cpu BSD-3, transformers 5.23.0 Apache-2.0, rapidocr 3.10.0 Apache-2.0).
+Modèles téléchargés au premier lancement depuis huggingface.co et modelscope.cn (licences des modèles de mise en page : à relire avant usage commercial).
+Essais : `~/experiments/docling-eval`. Suppression : `rm -rf ~/upstream/venv-docling ~/models/docling ~/experiments/docling-eval`.
+

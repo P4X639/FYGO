@@ -19,7 +19,7 @@
    `--spec-draft-*` (synthèse de la mission n°7, `var/workspace/mission-7/`).
 5. **Mission complexe mêlant document et Web** : ingérer un document, poser une question
    qui exige de le citer et de le recouper en ligne.
-6. **Ingestion** : essayer un DOCX réel, un PDF numérisé, un PDF à tableaux ; évaluer Docling.
+6. **Ingestion** : essayer un DOCX réel et un PDF numérisé ; relire les licences des modèles de Docling (ADR-040).
 7. **Mission réelle sur dépôt** (`--repo`, ADR-038) : jamais faite avec un vrai modèle. Prendre un petit projet à tests (par exemple `evals/long/c2/files`).
 7 ter. **Premier `evolve develop` réel** (ADR-039) : proposer une petite expérience sur le code de FYGO OS, la faire développer par les modèles locaux, mesurer ; ne pas promouvoir sans le propriétaire.
 7 bis. Exercer `fygo mission --resume N` sur une vraie interruption (tuer le processus au milieu) ; étapes indépendantes en parallèle.

@@ -84,3 +84,4 @@ Légende : [T] testé en réel · [S] couvert par tests unitaires seulement.
 - 07:45 llama.cpp b12430 (Vulkan) téléchargé dans `~/upstream/llama.cpp-b12430-vulkan` pour mesure à l'écart (sha256 eca761a8…8147) ; service inchangé.
 - 07:50 [S] `fygo evolve develop NOM` : une mission sur dépôt développe l'expérience, commit seulement si les tests réussissent ; tests des candidats désormais isolés (ADR-039). [T] La suite complète du projet passe sous bwrap sans réseau (49 tests, 26 s). 50 tests verts.
 - 07:51 [T] Passerelle : jetons et débit comptés en diffusion progressive (fragment d'usage relayé seulement si le client le demande) ; vérifié en réel (274 jetons, 72 t/s).
+- 08:13 [T] Docling évalué face à pypdf et intégré en option (`fygo ingest --quality`, ADR-040) ; essai réel isolé et hors ligne : 15 pages, 52 morceaux, 27 s.
