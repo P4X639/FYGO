@@ -6,9 +6,11 @@
 3. Facultatif : étudier une réservation de VRAM plus faible au BIOS (ADR-019) — non touché.
 
 ## Prochain agent
-1. **Lire les passes de la suite longue** (`var/eval-long-<modèle>.json`, unité `fygo-eval-long`
-   lancée le 16/11 à 07 h 32) ; consigner dans BENCHMARKS.md ; si elle départage les modèles,
-   faire router les étapes « complexes » d'après le score `agent_long`.
+1. **Améliorer la boucle d'agent sur la suite longue** (21 à 36 % de réussite, BENCHMARKS.md).
+   Pistes tirées des échecs : outil d'édition partielle ou `apply_patch` (les modèles gpt-oss
+   en écrivent le format spontanément) ; contrôle final « les fichiers demandés existent-ils ? » ;
+   relecture de la consigne avant de conclure. Chaque piste = une expérience Evolution mesurée
+   avec `fygo eval MODELE --suite agentic_long` (80 min par modèle pour 2 essais).
 2. **Juger chaque changement de la boucle d'agent comme expérience Evolution** :
    `evolve propose`, puis `evolve measure NOM --metric "python3 evals/metric.py gpt-oss-20b controle 2"`.
    Premier candidat : borner le raisonnement (`--reasoning-budget`).

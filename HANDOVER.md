@@ -1,12 +1,12 @@
 # HANDOVER — FYGO OS
 
-Dernière mise à jour : 2026-11-16, 07 h 45, session 4 en cours (Claude Fable 5.2).
+Dernière mise à jour : 2026-11-16, 11 h 45, session 4 en cours (Claude Fable 5.2).
 Ce fichier suffit pour reprendre le projet. Règles : `AGENTS.md` et `CLAUDE.md`
 (directives V1.1 et V1.2 : autonomie continue). Commandes : `README.md`.
 
 ## État en une minute
 
-FYGO OS v0.4.0 : un noyau Python sans dépendance (`fygo/`, 47 tests verts) qui tourne en
+FYGO OS v0.4.0 : un noyau Python sans dépendance (`fygo/`, 51 tests verts) qui tourne en
 service sur cette machine, GPU compris.
 
 - Trois services utilisateur actifs : `fygo-llm` (llama-server b12418 en mode routeur,
@@ -27,8 +27,9 @@ service sur cette machine, GPU compris.
   documents `fygo ingest` (ADR-036) ; veille et sauvegarde quotidiennes par minuteries
   (ADR-037) ; serveur MCP vérifié avec le client officiel ; mission n°7 (recherche web) réussie.
 - Outils tiers hors noyau : `~/upstream/venv-tools` (trafilatura, MarkItDown, pypdf, SDK mcp).
-- **En cours** : unité `fygo-eval-long` (3 modèles × 7 tâches longues × 2), résultats dans
-  `var/eval-long-*.json`, fin dans `var/eval-long.done`. Ne pas redémarrer `fygo-llm` avant.
+- Suite agentique longue (7 tâches × 2, 16/11) : gpt-oss-20b 5/14, Qwen3.6 5/14, gpt-oss-120b
+  3/14 — non saturée, mais ne départage pas ; **gpt-oss-120b n'apporte rien non plus sur les
+  tâches longues**. Elle sert de métrique pour améliorer la boucle d'agent (docs/BENCHMARKS.md).
 - Tout l'état est dans `var/fygo.db` ; dernière sauvegarde dans `~/backups`.
 
 ## Ce que la session 3 a appris (à ne pas réapprendre)
@@ -45,7 +46,11 @@ service sur cette machine, GPU compris.
    gpt-oss-20b / Qwen3.6 / gpt-oss-120b, relecture OK). Livrable rejoué à la main :
    `var/workspace/mission-6/main.py` s'exécute sans dépendance et retrouve k = 4.
    Défaut vu sur la n°6 et corrigé ensuite : le relecteur avait aussi écrit du code ; il
-   est maintenant choisi hors de tous les modèles développeurs (non revérifié en mission réelle).
+   est maintenant choisi hors de tous les modèles développeurs (vérifié sur la mission n°7).
+5. Un fichier long écrit d'un seul appel d'outil dépasse la limite de génération même à 8 192
+   jetons : la boucle demande alors au modèle d'écrire en morceaux (`fs_write` avec `append`).
+6. Les modèles gpt-oss écrivent parfois un texte de correctif (« *** Begin Patch ») dans le
+   fichier au lieu du code : ils croient disposer d'un outil `apply_patch` (non traité).
 
 ## Ce qui est vérifié, et comment
 

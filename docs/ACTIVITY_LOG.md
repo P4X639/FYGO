@@ -85,3 +85,6 @@ Légende : [T] testé en réel · [S] couvert par tests unitaires seulement.
 - 07:50 [S] `fygo evolve develop NOM` : une mission sur dépôt développe l'expérience, commit seulement si les tests réussissent ; tests des candidats désormais isolés (ADR-039). [T] La suite complète du projet passe sous bwrap sans réseau (49 tests, 26 s). 50 tests verts.
 - 07:51 [T] Passerelle : jetons et débit comptés en diffusion progressive (fragment d'usage relayé seulement si le client le demande) ; vérifié en réel (274 jetons, 72 t/s).
 - 08:13 [T] Docling évalué face à pypdf et intégré en option (`fygo ingest --quality`, ADR-040) ; essai réel isolé et hors ligne : 15 pages, 52 morceaux, 27 s.
+- 07:32 → 11:36 [T] Passe de la suite longue (7 tâches × 2) : gpt-oss-20b 5/14 (fin 08:59), Qwen3.6 5/14 (10:21), gpt-oss-120b 3/14 (11:36). Suite non saturée, modèles non départagés, aucun avantage du 120B (BENCHMARKS.md).
+- 11:38 [S] Défaut révélé par la passe et corrigé : un appel d'outil coupé faisait tomber la tâche ; le modèle reçoit maintenant la consigne d'écrire en morceaux (`fs_write` avec `append`). 51 tests verts ; vérification réelle ciblée lancée (`fygo-eval-fix`).
+
