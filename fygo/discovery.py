@@ -75,15 +75,14 @@ def discover(query: str, store: Store, memory: Memory | None = None, n: int = 8,
 
 
 def latest_release(repo: str) -> dict:
-    """Dernière version publiée d'un dépôt GitHub (ou dernière étiquette s'il ne publie pas de version)."""
-    try:
-        r = _get(f"https://api.github.com/repos/{repo}/releases/latest")
+    """Publication la plus récente d'un dépôt GitHub, préversions comprises (llama.cpp ne publie ses
+    constructions `bNNNNN` qu'en préversion) ; à défaut de publication, dernière étiquette."""
+    rels = _get(f"https://api.github.com/repos/{repo}/releases?per_page=1")
+    if rels:
+        r = rels[0]
         return {"repo": repo, "tag": r.get("tag_name", ""), "date": (r.get("published_at") or "")[:10], "url": r.get("html_url", "")}
-    except urllib.error.HTTPError as e:
-        if e.code != 404:
-            raise
-        tags = _get(f"https://api.github.com/repos/{repo}/tags?per_page=1")
-        return {"repo": repo, "tag": tags[0]["name"] if tags else "", "date": "", "url": f"https://github.com/{repo}/tags"}
+    tags = _get(f"https://api.github.com/repos/{repo}/tags?per_page=1")
+    return {"repo": repo, "tag": tags[0]["name"] if tags else "", "date": "", "url": f"https://github.com/{repo}/tags"}
 
 
 def watch(cfg, store: Store, memory: Memory | None = None, pause: float = 7.0) -> dict:

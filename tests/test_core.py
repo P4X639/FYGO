@@ -659,8 +659,8 @@ class TestWatch(Base):
         tag = {"v": "b100"}
 
         def fake_get(url, timeout=20):
-            if "/releases/latest" in url:
-                return {"tag_name": tag["v"], "published_at": "2026-11-10T00:00:00Z", "html_url": "https://github.com/o/r/releases"}
+            if "/releases?" in url:
+                return [{"tag_name": tag["v"], "published_at": "2026-11-10T00:00:00Z", "html_url": "https://github.com/o/r/releases"}]
             if "search/repositories" in url:
                 return {"items": [{"full_name": "o/outil", "html_url": "https://github.com/o/outil", "description": "Un outil",
                                    "stargazers_count": 1200, "license": {"spdx_id": "MIT"}, "pushed_at": "2026-11-01T00:00:00Z"}]}
