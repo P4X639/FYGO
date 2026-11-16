@@ -80,7 +80,7 @@ class Agent:
         budget = max_steps or int(self.guardian.cfg.get("guardian.max_tool_calls_per_run", 24))
         messages = [{"role": "system", "content": self.system},
                     {"role": "user", "content": (f"Contexte :\n{context}\n\n" if context else "") + f"Tâche :\n{task}"}]
-        calls, nudged = 0, False
+        calls, nudged, cut = 0, False, 0
         acts = self.role == "developer" and bool(tools)
         model = model or self.brain.pick(self.category, "quality", "tools" if tools else "chat").name
         ctx = self.guardian.cfg.models()[model].ctx or 8192
@@ -94,6 +94,15 @@ class Agent:
             try:
                 r = self.brain.chat(self.category, messages, **kw)
             except LLMError as e:
+                if "parse tool call" in str(e) and cut < 2:
+                    # mesuré (suite longue, 16/11) : un fichier trop long écrit d'un seul bloc dépasse la limite de génération,
+                    # l'appel d'outil arrive coupé et la tâche tombait entière. On demande au modèle de découper.
+                    cut += 1
+                    self.store.event("tool_call_cut", {"model": model, "n": cut}, mission_id, self.role)
+                    messages.append({"role": "user", "content": "Ton dernier appel d'outil était trop long : il a été coupé et rien n'a été "
+                                     "exécuté. Recommence en plus petit : écris le fichier en plusieurs appels fs_write (le premier crée le "
+                                     "fichier, les suivants avec append=true), au plus 150 lignes par appel, ou un code py_run plus court."})
+                    continue
                 if "Context size" not in str(e) or not compact(messages, int(ctx * 0.25), keep=0):
                     raise
                 self.store.event("context_compacted", {"model": model, "tokens_after": _size(messages)}, mission_id, self.role)

@@ -239,6 +239,23 @@ class TestAgents(Base):
         self.assertEqual((self.sys.guardian.ws / "resultat.txt").read_text(), "fait")
         self.assertEqual(self.fake.requests[-1]["messages"][-1]["role"], "tool")
 
+    def test_cut_tool_call_is_recovered_by_writing_in_pieces(self):
+        from fygo.llm import LLMError
+        real, state = self.sys.brain.chat, {"n": 0}
+
+        def chat(category, messages, **kw):
+            state["n"] += 1
+            if state["n"] == 1:
+                raise LLMError("HTTP 500: Failed to parse tool call arguments as JSON: missing closing quote")
+            return real(category, messages, **kw)
+        self.sys.brain.chat = chat
+        seq = iter([tool_call("fs_write", {"path": "gros.txt", "content": "a\n"}),
+                    tool_call("fs_write", {"path": "gros.txt", "content": "b\n", "append": True}), {"content": "fini"}])
+        self.fake.responder = lambda p: next(seq)
+        r = Agent("developer", self.sys.brain, self.sys.guardian, self.sys.store).run("écris gros.txt")
+        self.assertEqual((r["content"], (self.sys.guardian.ws / "gros.txt").read_text()), ("fini", "a\nb\n"))
+        self.assertIn("append=true", self.fake.requests[0]["messages"][-1]["content"])      # le modèle a reçu la consigne de découper
+
     def test_denied_tool_is_reported_to_model(self):
         Agent("researcher", self.sys.brain, self.sys.guardian, self.sys.store).run("écris le fichier")
         self.assertIn("REFUSÉ", self.fake.requests[-1]["messages"][-1]["content"])

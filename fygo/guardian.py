@@ -37,7 +37,7 @@ TOOLS = {  # nom -> (risque, schéma)
     "fs_list": ("read", _fn("fs_list", "Liste un dossier de l'espace de travail.", {"path": S}, [])),
     "fs_read": ("read", _fn("fs_read", "Lit un fichier texte de l'espace de travail (8 000 caractères par appel ; `offset` pour lire la suite).",
                             {"path": S, "offset": {"type": "integer"}}, ["path"])),
-    "fs_write": ("write", _fn("fs_write", "Écrit un fichier texte dans l'espace de travail.", {"path": S, "content": S}, ["path", "content"])),
+    "fs_write": ("write", _fn("fs_write", "Écrit un fichier texte dans l'espace de travail (remplace le fichier ; append=true ajoute à la fin, pour écrire un long fichier en plusieurs appels).", {"path": S, "content": S, "append": {"type": "boolean"}}, ["path", "content"])),
     "fs_grep": ("read", _fn("fs_grep", "Cherche une expression régulière dans les fichiers texte de l'espace de travail (ou d'un sous-dossier). Retourne fichier:ligne: texte.", {"pattern": S, "path": S}, ["pattern"])),
     "tests_run": ("exec", _fn("tests_run", "Lance la suite de tests du projet (commande fixée par la mission) et retourne la fin de sa sortie.", {}, [])),
     "py_run": ("exec", _fn("py_run", "Exécute du code Python isolé (sans réseau) dans l'espace de travail et retourne sa sortie.", {"code": S}, ["code"])),
@@ -154,9 +154,13 @@ class Guardian:
                      "Pour un fichier de données, préfère un calcul avec py_run plutôt qu'une lecture intégrale.]")
         return part
 
-    def _t_fs_write(self, path: str, content: str) -> str:
+    def _t_fs_write(self, path: str, content: str, append: bool = False) -> str:
         p = self._path(path)
         p.parent.mkdir(parents=True, exist_ok=True)
+        if append and p.exists():
+            with p.open("a") as f:
+                f.write(content)
+            return f"ajouté: {p.relative_to(self.ws)} (+{len(content)} caractères, {p.stat().st_size} octets au total)"
         p.write_text(content)
         return f"écrit: {p.relative_to(self.ws)} ({len(content)} caractères)"
 

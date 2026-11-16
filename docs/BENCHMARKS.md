@@ -127,6 +127,39 @@ Lecture :
 - La suite plafonne vers 90 % : elle sert de garde-fou contre les régressions, pas encore à
   classer les modèles. Il faut des tâches plus dures (NEXT_STEPS).
 
+### Suite agentique longue (7 tâches à plusieurs fichiers × 2 essais, 16 novembre, Vulkan)
+
+`evals/agentic_long.json` (ADR-034), 40 appels d'outils permis. Commande :
+`SUITE=agentic_long scripts/eval-all.sh long 2 gpt-oss-20b qwen3.6-35b-a3b gpt-oss-120b` ;
+détail dans `var/eval-long-<modèle>.json`. Score enregistré sous `agent_long`.
+
+| Modèle | Réussite (14 essais) | Durée | Appels d'outils | c1 | c2 | c3 | c4 | c5 | c6 | c7 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| gpt-oss-20b | 5/14 = 36 % | 5 265 s | 336 | 0/2 | 0/2 | 0/2 | 2/2 | 1/2 | 1/2 | 1/2 |
+| qwen3.6-35b-a3b | 5/14 = 36 % | 4 923 s | 129 | 0/2 | 1/2 | 0/2 | 2/2 | 0/2 | 1/2 | 1/2 |
+| gpt-oss-120b | 3/14 = 21 % | 4 499 s | 201 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 1/2 | 2/2 |
+
+Lecture :
+- **La suite n'est plus saturée** (21 à 36 % contre ≈ 90 % sur la suite courte), mais avec
+  14 essais par modèle elle **ne départage toujours pas** : l'écart entre 5/14 et 3/14 n'est
+  pas significatif. Elle sert maintenant de métrique pour améliorer la boucle d'agent.
+- **gpt-oss-120b ne montre aucun avantage sur les tâches longues non plus** ; il est même
+  dernier ici. Rien ne justifie de lui confier par défaut les étapes « complexes ».
+- c1 (cinq défauts répartis dans un interpréteur) et c3 (moteur de requêtes d'après une
+  spécification) : 0/6, aucun modèle n'y arrive.
+- Une part des échecs vient de la boucle d'agent ou d'habitudes d'outillage, pas du raisonnement :
+  - appel d'outil coupé par la limite de génération, qui fait tomber la tâche entière
+    (Qwen3.6, c1 et c3, 0 appel abouti) — la limite de 8 192 jetons ne suffit pas quand le
+    modèle écrit un gros fichier d'un seul bloc ;
+  - fin sans avoir écrit le fichier demandé (gpt-oss-120b, c4 deux fois ; Qwen3.6, c5 deux fois) ;
+  - fichier rempli d'un texte de correctif (« *** Begin Patch », « @@ ») au lieu du code
+    (gpt-oss-20b, c5 et c6) : le modèle croit disposer d'un outil d'application de correctif ;
+  - consigne explicite ignorée (gpt-oss-120b utilise `difflib` malgré l'interdiction, c5 deux fois).
+- Les autres échecs sont des erreurs de réalisation face à la spécification (nom de méthode
+  changé, format de sortie à deux champs au lieu de trois, cas limites).
+- L'outil `fs_grep` a été ajouté après le lancement de cette passe : une passe ultérieure
+  ne sera pas strictement comparable.
+
 Conséquence sur le routage : les scores `agent` enregistrés sont 0,935 / 0,913 / 0,891 ;
 le routeur prend donc Qwen3.6 en « qualité » et gpt-oss-20b en « vitesse » (écart < 0,1).
 
@@ -147,5 +180,5 @@ le routeur prend donc Qwen3.6 en « qualité » et gpt-oss-20b en « vitesse » 
 
 ## 4. Non mesuré
 
-Consommation électrique ; débit en requêtes parallèles ; tâches agentiques longues (plusieurs fichiers, plus de 20 appels d'outils) ;
+Consommation électrique ; débit en requêtes parallèles ;
 décodage spéculatif et variantes MTP ; temps de chargement à froid par backend.
