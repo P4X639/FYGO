@@ -111,6 +111,12 @@ class Guardian:
         self.mcp = None                # registre des serveurs MCP externes (fixé par System)
         self.test_cmd: list[str] | None = None   # commande de tests d'une mission sur dépôt (fixée par l'orchestrateur, jamais par l'agent)
 
+    def child(self, workspace) -> "Guardian":
+        """Guardian d'une mission : même politique et mêmes services (bases, skills, MCP), espace de travail propre."""
+        g = Guardian(self.cfg, self.store, self.memory, workspace=workspace)
+        g.knowledge, g.skills, g.mcp = self.knowledge, self.skills, self.mcp
+        return g
+
     # --- politique -----------------------------------------------------------------
     def allowed(self, role: str) -> set[str]:
         return set(self.cfg.get(f"guardian.roles.{role}", []) or [])

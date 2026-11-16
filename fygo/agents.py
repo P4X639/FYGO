@@ -281,7 +281,7 @@ class Orchestrator:
             subprocess.run(["git", "clone", "--quiet", "--local", "--no-hardlinks", str(src), str(ws)], check=True, capture_output=True)
             subprocess.run(["git", "-C", str(ws), "remote", "remove", "origin"], check=True, capture_output=True)   # aucun lien vers l'origine
             base = subprocess.run(["git", "-C", str(ws), "rev-parse", "HEAD"], check=True, capture_output=True, text=True).stdout.strip()
-        g = Guardian(self.guardian.cfg, self.store, self.memory, workspace=ws)
+        g = self.guardian.child(ws)
         if repo is not None:
             g.test_cmd = shlex.split(test_cmd or str(self.brain.cfg.get("missions.test_cmd", "python3 -m unittest discover -s tests -t .")))
         own = Orchestrator(self.brain, g, self.memory, self.store)
@@ -331,7 +331,7 @@ class Orchestrator:
         plan = next((e["data"]["steps"] for e in ev if e["kind"] == "plan"), None)
         done = {e["data"]["n"]: e["data"] for e in ev if e["kind"] == "step"}
         ws = Path(start.get("workspace") or self.guardian.cfg.workspace / f"mission-{mid}")
-        g = Guardian(self.guardian.cfg, self.store, self.memory, workspace=ws)
+        g = self.guardian.child(ws)
         repo = start.get("repo")
         if repo:
             import shlex

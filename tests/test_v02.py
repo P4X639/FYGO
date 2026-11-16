@@ -137,6 +137,7 @@ class TestCollectiveAgents(Base):
         super().setUp()
         roles = self.sys.cfg.raw["guardian"]["roles"]
         roles.update({"librarian": ["read", "kb"], "expert": ["read"], "verifier": ["read", "kb"], "supervisor": []})
+        self.sys.knowledge.create("demo")
 
     def test_plan_accepts_specialised_roles_and_runs_collection_steps_in_parallel(self):
         plan = [{"role": "librarian", "task": "chercher A", "parallel": True}, {"role": "expert", "task": "avis B", "parallel": True},
@@ -155,6 +156,9 @@ class TestCollectiveAgents(Base):
         par = [d for k, d in kinds if k == "parallel"]
         self.assertEqual((r["status"], [d["role"] for k, d in kinds if k == "step"]), ("done", ["librarian", "expert", "developer"]))
         self.assertEqual((par[0]["steps"], sorted(par[0]["models"])), ([1, 2], ["big", "small"]))     # deux modèles différents, donc réellement simultanés
+        # le Guardian propre à la mission garde l'accès aux bases, aux skills et au registre MCP (défaut constaté sur la mission n°12)
+        first = next(p for p in self.fake.requests if "documentaliste" in p["messages"][0]["content"])
+        self.assertIn("kb_search", [t["function"]["name"] for t in first.get("tools", [])])
 
     def test_panel_gets_two_answers_two_critiques_and_a_verdict(self):
         def script(p):
