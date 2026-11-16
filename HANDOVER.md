@@ -1,6 +1,6 @@
 # HANDOVER — FYGO OS
 
-Dernière mise à jour : 2026-11-16, 17 h 40, session 4 (Claude Fable 5.2).
+Dernière mise à jour : 2026-11-16, 18 h 35, session 4 (Claude Fable 5.2).
 Ce fichier suffit pour reprendre le projet. Règles : `AGENTS.md` et `CLAUDE.md`
 (directives V1.1, V1.2 et **V1.3 : converger vers la V0.1, pas de boucle d'optimisation**).
 Commandes : `README.md`. Périmètre et critères de la V0.1 : `docs/V0.1.md`.
@@ -9,8 +9,9 @@ Commandes : `README.md`. Périmètre et critères de la V0.1 : `docs/V0.1.md`.
 
 FYGO OS 0.5.0, candidate à la livraison « V0.1 » : un noyau Python sans dépendance (`fygo/`,
 57 tests verts) qui tourne en service sur cette machine, GPU compris.
+**Livrée le 16/11 : étiquette Git locale `fygo-os-v0.1`** (retour : `git checkout fygo-os-v0.1`).
 **Les dix critères de fin de la V0.1 sont verts** (`python3 -m fygo release-check`, hors bac
-à sable, 16/11 à 17 h 35). Dashboard architectural sur données réelles :
+à sable, 16/11 à 18 h 36). Dashboard architectural sur données réelles :
 http://127.0.0.1:8090/dashboard (ADR-043).
 
 - Trois services utilisateur actifs : `fygo-llm` (llama-server b12418 en mode routeur,

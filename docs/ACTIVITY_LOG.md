@@ -106,3 +106,4 @@ Légende : [T] testé en réel · [S] couvert par tests unitaires seulement.
 - 17:34 [T] Dashboard architectural (`fygo/dashboard.py`, page `/dashboard`) : collecte exécutée sur le système réel en 0,16 s, rendu vérifié par capture Firefox sans affichage avec les données réelles. Commande `fygo release-check`. 57 tests verts. Jamais regardé par un humain.
 - 18:34 [T] Essai dédié terminé : gpt-oss-20b sans borne de réflexion 3/14, comme avec la borne. Décision : budget unique de 3 072 jetons ; sujet clos pour la V0.1.
 - 18:35 Plus aucune évaluation en cours. `fygo-llm` redémarré sur le réglage retenu.
+- 18:35 [T] `fygo release-check` : dix critères sur dix verts sur la machine réelle. Étiquette locale `fygo-os-v0.1`. Sauvegarde faite.

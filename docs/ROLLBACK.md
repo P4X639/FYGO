@@ -42,3 +42,8 @@ plus les joindre ni utiliser le GPU.
     rm var/compute-plan.json && systemctl --user restart fygo-llm     # retour à la détection matérielle
     python3 -m fygo autotune && systemctl --user restart fygo-llm    # nouveau plan mesuré
     FYGO_PROFILE=cpu python3 -m fygo serve-llm                       # CPU forcé, à la main
+
+## Revenir à la livraison V0.1
+
+`git checkout fygo-os-v0.1` puis `systemctl --user restart fygo-llm fygo-ui` ; base : restaurer
+`~/backups/fygo-20261116-183513.db` vers `var/fygo.db`, services arrêtés.
