@@ -59,6 +59,17 @@ système disponibles et 4 Gio de swap entamés. Processus llama-server en veille
 4,9 et 2,0 Gio de mémoire résidente. Avec deux modèles chargés : 15 Gio disponibles.
 D'où `models_max = 3` (ADR-019).
 
+### llama.cpp b12430 contre b12418 (16/11, Vulkan, 8 threads, 3 répétitions)
+
+| Modèle | Build | Invite 512 | Invite 4 096 | Génération |
+|---|---|---|---|---|
+| gpt-oss-20b | b12418 | 2 387 ± 39 | 2 353 ± 3 | 76,6 ± 0,6 |
+| | b12430 | 2 406 ± 14 | 2 326 ± 25 | 76,1 ± 0,3 |
+| Qwen3.6-35B-A3B | b12418 | 1 635 ± 20 | 1 608 ± 6 | 61,5 ± 0,1 |
+| | b12430 | 1 659 ± 19 | 1 607 ± 8 | 61,6 ± 0,1 |
+
+Aucune différence au-delà de la dispersion : b12418 reste en service.
+
 ## 2. Qualité (suites locales, température 0, 4 096 jetons au plus)
 
 | Modèle | Contexte | `core` (14) | `hard` (19) | Débit en service |
@@ -176,6 +187,8 @@ le routeur prend donc Qwen3.6 en « qualité » et gpt-oss-20b en « vitesse » 
 - Mission n°6 (même objectif, après correctifs) : réussie en 512 s, 36 appels de modèle, 29 appels d'outils ; livrable rejoué à la main.
 - Mission n°7 (recherche web + développement, 16/11) : réussie en ≈ 2 min ; chercheur gpt-oss-20b (4 recherches, 3 pages lues, contexte monté à 12 600 jetons), développeur Qwen3.6, relecteur gpt-oss-20b. Livrable rejoué à la main : `speculatif.py` affiche OK ; options `--spec-draft-*` conformes à notre llama-server, `--fa` douteuse (non relevée par le relecteur).
 - Mission n°9 (16/11, première mission sur dépôt Git, ADR-038) : 11 min 28 s ; plan en 4 étapes (2 de lecture par gpt-oss-20b, 2 de développement par Qwen3.6 : 31 appels de modèle, 6 `fs_edit`, 6 `tests_run`) ; 43 tests verts ; correctif de 513 lignes. Vérification cachée indépendante : une exigence sur une quinzaine manquée (format de `liste`), non détectée par le relecteur. Le planificateur a fait 11 recherches en mémoire pour un seul plan (gaspillage à corriger).
+- Mission n°11 (16/11, document ingéré + Web) : 5 min 29 s, une reprise ; 3 recherches en mémoire, 3 recherches Web, 3 pages lues ; réponses exactes avec citation du morceau ; recoupement Web faible (source circulaire).
+- Mission n°10 (16/11, `evolve develop`) : 5 min ; correctif de 12 lignes correct, tests verts ; relecteurs sans verdict (défaut corrigé ensuite).
 - Mission n°3 (GPU, après correction) : réussie en 1 min 47 s, relue par Qwen3.6-35B
   (indépendant de l'auteur gpt-oss-20b), fichier vérifié par le relecteur lui-même.
 

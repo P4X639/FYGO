@@ -16,11 +16,8 @@
    Premier candidat : borner le raisonnement (`--reasoning-budget`).
 3. **Relecteur** : vérifier en mission réelle qu'il ouvre bien un livrable (consigne ajoutée
    après la mission n°7, où il avait validé sans rien lire).
-4. **llama.cpp b12430** (veille du 16/11 ; b12418 installé) : mesurer à l'écart dans
-   `~/upstream`, sans toucher au service, avant toute bascule. Décodage spéculatif : options
-   `--spec-draft-*` (synthèse de la mission n°7, `var/workspace/mission-7/`).
-5. **Mission complexe mêlant document et Web** : ingérer un document, poser une question
-   qui exige de le citer et de le recouper en ligne.
+4. Décodage spéculatif : options `--spec-draft-*` (synthèse de la mission n°7) — non essayé. (b12430 mesuré le 16/11 : aucun gain, pas de bascule.)
+5. Missions : le recoupement Web cite parfois la source d'origine (circulaire, mission n°11) ; les tests écrits par l'agent ne couvrent pas toute la demande (mission n°9) ; le planificateur multiplie les recherches en mémoire (11 pour un plan). Lire les résultats de `fygo-eval-long2` (`var/eval-long2-*.json`).
 6. **Ingestion** : essayer un DOCX réel et un PDF numérisé ; relire les licences des modèles de Docling (ADR-040).
 7. **Mission réelle sur dépôt** (`--repo`, ADR-038) : jamais faite avec un vrai modèle. Prendre un petit projet à tests (par exemple `evals/long/c2/files`).
 7 ter. **Premier `evolve develop` réel** (ADR-039) : proposer une petite expérience sur le code de FYGO OS, la faire développer par les modèles locaux, mesurer ; ne pas promouvoir sans le propriétaire.
