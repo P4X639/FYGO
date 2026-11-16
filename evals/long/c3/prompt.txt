@@ -1,0 +1,1 @@
+Lis SPEC.md et écris requete.py qui la respecte entièrement (bibliothèque standard uniquement, sans sqlite3). Les fichiers clients.csv et commandes.csv servent d'exemples. Teste chaque règle de la spécification en exécutant du code avant de conclure.

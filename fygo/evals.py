@@ -126,6 +126,11 @@ def run_agentic(brain: Brain, store: Store, model: str, suite: Path = DEFAULT_SU
         g = Guardian(cfg, store, None, workspace=ws)
         t0, calls = time.time(), 0
         try:
+            if t.get("setup"):      # données volumineuses fabriquées sur place, de façon déterministe
+                rc, out = g.run_python(t["setup"], timeout=60)
+                if rc != 0:
+                    raise Denied(f"préparation de la tâche en échec : {out[-200:]}")
+                (ws / ".run.py").unlink(missing_ok=True)
             r = Agent("developer", brain, g, store).run(t["prompt"], model=model, max_steps=max_steps)
             calls = r["tool_calls"]
             rc, out = g.run_python(t["check"] + "\nprint('EVAL_OK')\n")
@@ -137,13 +142,14 @@ def run_agentic(brain: Brain, store: Store, model: str, suite: Path = DEFAULT_SU
         if log:
             log(json.dumps(details[-1], ensure_ascii=False))
     score = sum(d["ok"] for d in details) / max(1, len(details))
+    category = (tasks[0].get("category") if tasks else None) or "agent"      # « agent » (tâches courtes) ou « agent_long »
     if record and not partial:
-        store.score_set(model, "agent", score, len(details), None, suite_id)
+        store.score_set(model, category, score, len(details), None, suite_id)
     by_split, by_task = {}, {}
     for d in details:
         by_split.setdefault(d["split"] or "tout", []).append(d["ok"])
         by_task.setdefault(d["id"], []).append(d["ok"])
-    out = {"model": model, "suite": suite_id, "scores": {"agent": score}, "total": score,
+    out = {"model": model, "suite": suite_id, "scores": {category: score}, "total": score,
            "n": len(details), "repeat": max(1, repeat), "partial": partial,
            "splits": {k: round(sum(v) / len(v), 3) for k, v in by_split.items()},
            "tasks": {k: f"{sum(v)}/{len(v)}" for k, v in by_task.items()},

@@ -1,0 +1,1 @@
+Ce projet (paquet stock/, tests dans tests/) gère un dépôt d'articles. Réalise l'évolution décrite dans DEMANDE.md : toutes ses exigences, dans le dépôt, la persistance et la ligne de commande. Les tests existants doivent continuer à passer. Vérifie ton travail en exécutant du code.

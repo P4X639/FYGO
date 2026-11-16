@@ -24,6 +24,8 @@ ROLES = {
     "reviewer": ("reasoning", "Tu es le relecteur de FYGO OS. Tu vérifies qu'un résultat répond à l'objectif, sans complaisance, "
                  "en t'appuyant sur les preuves : journal des outils fourni et fichiers de l'espace de travail, que tu peux lire. "
                  "N'exige pas que le code soit recopié dans le compte rendu s'il est lisible dans l'espace de travail. "
+                 "Avant ton verdict, ouvre toi-même au moins un livrable avec tes outils : ne te fie pas au seul compte rendu. "
+                 "Réponds en français. "
                  "Ta réponse finale commence par « VERDICT: OK » ou « VERDICT: KO », suivie d'une justification brève."),
     "assistant": ("reasoning", "Tu es l'assistant de FYGO OS. Réponds de façon exacte et concise."),
 }

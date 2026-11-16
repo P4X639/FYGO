@@ -1,0 +1,1 @@
+Lis CONSIGNE.md et réalise analyse.py : exécuté par « python3 analyse.py », il doit produire rapport.json exactement selon les règles. Les trois journaux sont volumineux : explore-les par programme (py_run) plutôt que de les lire en entier. Contrôle tes chiffres avant de conclure.

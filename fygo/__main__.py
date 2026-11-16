@@ -31,7 +31,7 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("autotune", help="mesure CPU / Vulkan / ROCm pour chaque modèle et écrit le plan de calcul")
     p.add_argument("models", nargs="*")
     p = sub.add_parser("eval", help="évalue un modèle sur la suite locale et enregistre ses scores")
-    p.add_argument("model"); p.add_argument("--suite", default="core", help="nom d'une suite de evals/ (core, hard, agentic)")
+    p.add_argument("model"); p.add_argument("--suite", default="core", help="nom d'une suite de evals/ (core, hard, agentic, agentic_long)")
     p.add_argument("--repeat", type=int, default=1, help="agentic : nombre d'essais par tâche")
     p.add_argument("--split", choices=["reglage", "controle"], help="agentic : sous-ensemble (non enregistré)")
     p.add_argument("--only", help="agentic : identifiants séparés par des virgules (non enregistré)")
@@ -76,8 +76,10 @@ def main(argv: list[str] | None = None) -> int:
         plan = compute.autotune(s.cfg, s.store, a.models or None, log=lambda line: print(line, file=sys.stderr))
         out({k: plan[k] for k in ("measured_at", "llama_bin", "skipped_backends", "models")})
     elif a.cmd == "eval":
-        if a.suite == "agentic":
-            out(evals.run_agentic(s.brain, s.store, a.model, log=lambda line: print(line, file=sys.stderr), repeat=a.repeat,
+        if a.suite in ("agentic", "agentic_long"):      # tâches longues : plus d'appels d'outils permis
+            out(evals.run_agentic(s.brain, s.store, a.model, suite=evals.DEFAULT_SUITE.parent / f"{a.suite}.json",
+                                  max_steps=40 if a.suite == "agentic_long" else 24,
+                                  log=lambda line: print(line, file=sys.stderr), repeat=a.repeat,
                                   split=a.split, only=a.only.split(",") if a.only else None))
         else:
             out(evals.run_suite(s.brain, s.store, s.guardian, a.model, evals.DEFAULT_SUITE.parent / f"{a.suite}.json", max_tokens=4096))

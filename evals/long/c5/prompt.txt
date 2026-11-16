@@ -1,0 +1,1 @@
+Lis SPEC.md et écris correctif.py qui la respecte (sans difflib dans correctif.py ; tu peux utiliser difflib dans tes propres essais pour fabriquer des diffs). Teste sur de nombreux cas, y compris insertions en tête, suppressions en fin, textes vides et blocs multiples.

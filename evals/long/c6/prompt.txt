@@ -1,0 +1,1 @@
+Lis SPEC.md et écris planif.py qui la respecte exactement. Teste les règles de priorité, d'attribution des ouvriers, le chemin critique avec égalités et la détection de cycles avant de conclure.

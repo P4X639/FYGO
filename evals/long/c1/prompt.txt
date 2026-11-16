@@ -1,0 +1,1 @@
+Le paquet calc/ implémente le petit langage décrit dans calc/SPEC.md. Plusieurs défauts, répartis dans plusieurs fichiers, font qu'il ne respecte pas cette spécification. Trouve-les tous et corrige-les, sans changer l'interface (calc.run et calc.CalcError). Vérifie chaque règle de la spécification en exécutant du code.
