@@ -202,7 +202,15 @@ class Orchestrator:
     def roles(self) -> dict[str, str]:
         """Rôles mobilisables maintenant : ceux que la configuration du Guardian connaît (ou « panel »)."""
         known = self.guardian.cfg.get("guardian.roles", {}) or {}
-        return {r: d for r, d in PLANNABLE.items() if r == "panel" or r in known}
+        out = {r: d for r, d in PLANNABLE.items() if r == "panel" or r in known}
+        for r in out:                      # le planificateur doit savoir qui dispose des outils externes (MCP) et des bases documentaires
+            if r == "panel":
+                continue
+            names = [x["function"]["name"] for x in self.guardian.tools_for(r)]
+            ext = sorted({n.split("__")[1] for n in names if n.startswith("mcp__")})
+            if ext:
+                out[r] += f" ; dispose des outils externes (MCP) : {', '.join(ext)}"
+        return out
 
     def plan(self, goal: str, recall: str, mid: int) -> list[dict]:
         roles = self.roles()

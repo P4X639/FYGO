@@ -265,3 +265,42 @@ Une seule passe, un seul modèle.
 
 6 273 vecteurs de dimension 1 024, 40 voisins : sqlite-vec 0.1.9, 4,5 ms par requête ; balayage Python
 (`math.sumprod`), 40,7 ms ; mêmes 40 premiers résultats. Décision : rester sur le balayage (ADR-044).
+
+## V0.2 — Adaptation : un entraînement LoRA réel sur CPU (2026-11-16) [T]
+
+But : prouver la chaîne complète (données → entraînement → conversion → service), pas produire un modèle utile.
+Modèle de base : SmolLM2-360M-Instruct. Tâche : traduire une demande en français en commande `fygo`
+(14 intentions, 392 commandes distinctes ; 900 exemples d'entraînement ; 49 exemples de test dont **aucune commande
+n'apparaît à l'entraînement**). LoRA rang 16 sur les projections d'attention : 3,28 M de paramètres entraînés (0,9 %).
+
+| | Modèle initial | Modèle adapté |
+|---|---|---|
+| Commande exacte, PyTorch (49 tests) | 0 / 49 | 46 / 49 (93,9 %) |
+| Commande exacte, llama-server b12418 CPU, GGUF f16 + `--lora` | 0 / 49 | 46 / 49 |
+
+Entraînement : 3 époques, 171 pas, 557 s sur CPU (16 fils, PyTorch 2.15 CPU, pic d'environ 8 Go de RAM), perte 3,14 → 0,002.
+Adaptateur : 13 Mo (safetensors), 6,6 Mo (GGUF). Reproduire : `adapt/make_dataset.py`, `adapt/train_lora.py`,
+scripts de conversion de llama.cpp, `adapt/eval_gguf.py`.
+Lecture : tâche étroite et synthétique, donc un score élevé est attendu ; le résultat prouve que la chaîne fonctionne
+sans CUDA, il ne dit rien de l'adaptation d'un grand modèle. **Non fait** : entraînement sur GPU (ROCm), QLoRA,
+adaptation des modèles de conversation de 20 à 120 milliards de paramètres, service de l'adaptateur par `fygo-llm`.
+L'adaptateur est inscrit au registre (`fygo adapters list`), désactivé.
+
+## V0.2 — Missions multi-agents réelles (2026-11-16) [T]
+
+| Mission | Plan | Durée | Verdict du relecteur indépendant |
+|---|---|---|---|
+| n°12 LoRA contre QLoRA | documentaliste ∥ chercheur (105 s en parallèle, deux modèles), vérificateur, expert, développeur | ≈ 15 min | **KO** deux fois : pas de renvois exacts ; état « à relire ». A révélé le défaut d'héritage du Guardian de mission (corrigé) |
+| n°13 grand défi (inférence sur Strix Halo) | documentaliste ∥ chercheur (181 s), vérificateur, expert, développeur ; 8 recherches documentaires, 10 recherches web, 5 pages lues | 681 s, 51 appels de modèle | **KO** deux fois : chiffres locaux justes mais sans renvoi `[base · document #n/N]`, méthode en partie inventée ; état « à relire » |
+
+Lecture : l'orchestration (rôles, parallélisme, bases, Web, relecture) fonctionne ; la **qualité du livrable final ne
+suit pas** — le rédacteur ne recopie pas les renvois que le documentaliste lui fournit. Le relecteur indépendant a
+détecté le défaut les deux fois, ce qui est son rôle. Livrables : `var/workspace/mission-12/` et `mission-13/rapport.md`.
+
+## V0.2 — Orchestration hybride : démonstration **simulée** (2026-11-16) [S]
+
+`fygo hybrid-demo` (faux fournisseur local, prix fictifs) : neuf appels sur les cinq modes. Distant refusé en
+`local-only`, `offline`, et `local-first` à budget nul ; servi par le fournisseur simulé sur escalade (`local-first`),
+pour le rôle expert (`hybrid`) et en `cloud-first` ; refusé sur un appel confidentiel ; bloqué au quatrième appel par le
+plafond de requêtes, avec repli local. Coût fictif réglé 0,001125 € par appel contre 0,004587 € réservés.
+Aucun service distant réel n'a été contacté.
