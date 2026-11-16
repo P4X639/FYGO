@@ -8,8 +8,9 @@
 4. Facultatif : étudier une réservation de VRAM plus faible au BIOS (ADR-019) — non touché.
 
 ## Prochain agent
-1. **Reporter les passes de nuit** (`var/eval-nuit-*.json`) dans BENCHMARKS.md et
-   HANDOVER.md ; comparer jeux `reglage` et `controle` ; lire les tâches échouées deux fois.
+1. **Durcir la suite agentique** : elle plafonne vers 90 % et ne départage pas les modèles
+   (BENCHMARKS.md). Ajouter des tâches longues (plusieurs fichiers, plus de 20 appels
+   d'outils, reprise d'un projet existant) — c'est là que gpt-oss-120b doit prouver son intérêt.
 2. **Juger chaque changement de la boucle d'agent comme expérience Evolution** :
    `evolve propose`, puis `evolve measure NOM --metric "python3 evals/metric.py gpt-oss-20b controle 2"`.
    Premier candidat : borner le raisonnement (`--reasoning-budget`).

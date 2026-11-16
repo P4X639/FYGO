@@ -96,6 +96,40 @@ Nature des échecs restants : a5 chez gpt-oss-20b = appel d'outil mal formé, de
 suite (contenu avec triples guillemets) ; a9 chez Qwen3.6 = validation du mois oubliée ;
 a7 et a8 = erreurs de réalisation (nom de fonction traduit, clé nulle conservée).
 
+### Suite agentique élargie (23 tâches × 2 essais, nuit du 15 au 16 novembre, Vulkan)
+
+Après les correctifs de la session 3 (limite de génération à 8 192 jetons, un emplacement
+par modèle, compaction du contexte — ADR-028, 029, 031). Commande :
+`scripts/eval-all.sh nuit 2 gpt-oss-20b qwen3.6-35b-a3b gpt-oss-120b` ; détail dans
+`var/eval-nuit-<modèle>.json`. **Non comparable au tableau précédent** (banc différent).
+
+| Modèle | Réussite (46 essais) | Jeu `reglage` (20) | Jeu `controle` (26) | Durée | Appels d'outils | Tâches non réussies deux fois |
+|---|---|---|---|---|---|---|
+| qwen3.6-35b-a3b | 43/46 = 93 % | 90 % | 96 % | 3 279 s | 213 | a9 0/2, b8 1/2 |
+| gpt-oss-120b | 42/46 = 91 % | 90 % | 92 % | 3 156 s | 232 | a5, a6, b7, b9 : 1/2 chacune |
+| gpt-oss-20b | 41/46 = 89 % | 85 % | 92 % | 3 078 s | 322 | a7, a8, a10, b2, b12 : 1/2 chacune |
+
+Lecture :
+- **Les trois modèles ne sont pas départagés.** Un à deux essais d'écart sur 46 ; l'intervalle
+  d'incertitude d'un taux de 90 % sur 46 essais est d'environ ±9 points. Dire que Qwen3.6
+  « bat » gpt-oss-120b serait une surinterprétation.
+- **gpt-oss-120b n'apporte pas de gain mesurable sur ces tâches**, qui tiennent en un fichier
+  ou deux. Son intérêt éventuel sur des tâches plus longues reste à mesurer (mission n°6 :
+  il a mené à bien les étapes « complexes », un seul cas).
+- Le jeu `controle`, jamais utilisé pour régler la boucle d'agent, n'est pas plus dur que
+  `reglage` : pas de signe de sur-ajustement de la boucle aux tâches a1–a10.
+- Seul échec systématique : a9 pour Qwen3.6 (mois 13 accepté comme date valide, 0/2).
+  Tous les autres échecs sont instables d'un essai à l'autre (1/2).
+- Nature des échecs : erreurs de réalisation (logique fausse, nom de fonction changé) ;
+  deux fois gpt-oss-120b s'arrête sans avoir écrit le fichier demandé (a6, b7) ; une fois
+  encore un appel d'outil coupé malgré la limite relevée (b8, Qwen3.6, réponse de plus de
+  13 000 caractères). Plus aucun dépassement de contexte.
+- La suite plafonne vers 90 % : elle sert de garde-fou contre les régressions, pas encore à
+  classer les modèles. Il faut des tâches plus dures (NEXT_STEPS).
+
+Conséquence sur le routage : les scores `agent` enregistrés sont 0,935 / 0,913 / 0,891 ;
+le routeur prend donc Qwen3.6 en « qualité » et gpt-oss-20b en « vitesse » (écart < 0,1).
+
 ## 3. Service et bout en bout (services systemd, Vulkan)
 
 - Les deux modèles de conversation et le modèle d'embedding chargés ensemble :
@@ -105,10 +139,12 @@ a7 et a8 = erreurs de réalisation (nom de fonction traduit, clé nulle conserv�
   indépendant ne voyait que le compte rendu. Défaut corrigé (preuves + accès en lecture).
 - Passerelle : `fygo-fast` et `fygo-auto` répondent via gpt-oss-20b (catégories
   `reasoning` et `code` reconnues) ; requête sans clé refusée (401).
+- Missions n°4 et n°5 (objectif du propriétaire : segmentation de clients) : échecs, causes dans les ADR-029 et 031.
+- Mission n°6 (même objectif, après correctifs) : réussie en 512 s, 36 appels de modèle, 29 appels d'outils ; livrable rejoué à la main.
 - Mission n°3 (GPU, après correction) : réussie en 1 min 47 s, relue par Qwen3.6-35B
   (indépendant de l'auteur gpt-oss-20b), fichier vérifié par le relecteur lui-même.
 
 ## 4. Non mesuré
 
-Consommation électrique ; débit en requêtes parallèles ; répétitions de la suite agentique ;
+Consommation électrique ; débit en requêtes parallèles ; tâches agentiques longues (plusieurs fichiers, plus de 20 appels d'outils) ;
 décodage spéculatif et variantes MTP ; temps de chargement à froid par backend.

@@ -1,6 +1,6 @@
 # HANDOVER — FYGO OS
 
-Dernière mise à jour : 2026-11-15 vers 23 h 30, session 3 en cours (Claude Fable 5.2).
+Dernière mise à jour : 2026-11-16, 03 h 15, fin de session 3 (Claude Fable 5.2).
 Ce fichier suffit pour reprendre le projet. Règles : `AGENTS.md` et `CLAUDE.md`
 (directive d'autonomie V1.1). Commandes : `README.md`.
 
@@ -18,11 +18,10 @@ service sur cette machine, GPU compris.
 - Nouveau en session 3 : suite agentique à 23 tâches ; missions avec routage par
   difficulté, reprise et repli ; recherche web ; serveur MCP (`fygo mcp`) ; interface
   enrichie ; `evolve sync`.
-- **Passes d'évaluation en cours ou terminées** : unité transitoire `fygo-night`
-  (`systemctl --user status fygo-night`), résultats dans `var/eval-nuit-<modèle>.json`,
-  fin de chaque modèle notée dans `var/eval-nuit.done`. Tant que ces fichiers ne sont pas
-  reportés dans BENCHMARKS.md, les scores `agent` du routeur sont ceux d'avant les
-  correctifs (ADR-031) et **sous-estiment** les modèles.
+- Suite agentique (23 tâches × 2 essais, passes terminées le 16/11 à 01 h 55) :
+  Qwen3.6 43/46, gpt-oss-120b 42/46, gpt-oss-20b 41/46 — **écarts dans le bruit**, les
+  trois modèles ne sont pas départagés ; gpt-oss-120b n'apporte pas de gain mesurable sur
+  ces tâches courtes (docs/BENCHMARKS.md). Le routeur prend donc Qwen3.6 en « qualité ».
 - Tout l'état est dans `var/fygo.db` ; dernière sauvegarde dans `~/backups`.
 
 ## Ce que la session 3 a appris (à ne pas réapprendre)
