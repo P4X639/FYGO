@@ -110,6 +110,20 @@ class TestGuardian(Base):
         self.assertIn("REFUSÉ", g.call("developer", "py_run", {"code": "print(1)"}))
 
 
+class TestEditTools(Base):
+    def test_fs_edit_and_patch_text_guard(self):
+        g = self.sys.guardian
+        call = lambda name, **a: g.call("developer", name, a)
+        call("fs_write", path="m.py", content="def f():\n    return 1\n\ndef g():\n    return 1\n")
+        self.assertIn("présent 2 fois", call("fs_edit", path="m.py", old="    return 1", new="    return 2"))
+        self.assertIn("modifié", call("fs_edit", path="m.py", old="def g():\n    return 1", new="def g():\n    return 3"))
+        self.assertEqual((g.ws / "m.py").read_text(), "def f():\n    return 1\n\ndef g():\n    return 3\n")
+        self.assertIn("n'existe pas", call("fs_edit", path="absent.py", old="a", new="b"))
+        self.assertIn("correctif", call("fs_write", path="m.py", content="*** Begin Patch\n*** Update File: m.py\n"))
+        self.assertIn("return 3", (g.ws / "m.py").read_text())                 # rien n'a été écrasé
+        self.assertIn("REFUSÉ", g.call("researcher", "fs_edit", {"path": "m.py", "old": "a", "new": "b"}))
+
+
 class TestOutbound(Base):
     def test_leak_reason(self):
         from fygo.guardian import leak_reason

@@ -40,6 +40,7 @@ TOOLS = {  # nom -> (risque, schéma)
     "fs_write": ("write", _fn("fs_write", "Écrit un fichier texte dans l'espace de travail (remplace le fichier ; append=true ajoute à la fin, pour écrire un long fichier en plusieurs appels).", {"path": S, "content": S, "append": {"type": "boolean"}}, ["path", "content"])),
     "fs_grep": ("read", _fn("fs_grep", "Cherche une expression régulière dans les fichiers texte de l'espace de travail (ou d'un sous-dossier). Retourne fichier:ligne: texte.", {"pattern": S, "path": S}, ["pattern"])),
     "tests_run": ("exec", _fn("tests_run", "Lance la suite de tests du projet (commande fixée par la mission) et retourne la fin de sa sortie.", {}, [])),
+    "fs_edit": ("write", _fn("fs_edit", "Modifie un fichier existant : remplace le passage `old` (texte exact, présent une seule fois) par `new`. À préférer à fs_write pour corriger quelques lignes.", {"path": S, "old": S, "new": S}, ["path", "old", "new"])),
     "py_run": ("exec", _fn("py_run", "Exécute du code Python isolé (sans réseau) dans l'espace de travail et retourne sa sortie.", {"code": S}, ["code"])),
     "web_search": ("net", _fn("web_search", "Recherche sur le Web (métamoteur local). Retourne titres, adresses et extraits.", {"query": S}, ["query"])),
     "web_fetch": ("net", _fn("web_fetch", "Récupère une page HTTPS : hôte de la liste autorisée, ou adresse retournée par web_search.", {"url": S}, ["url"])),
@@ -154,8 +155,24 @@ class Guardian:
                      "Pour un fichier de données, préfère un calcul avec py_run plutôt qu'une lecture intégrale.]")
         return part
 
+    def _t_fs_edit(self, path: str, old: str, new: str) -> str:
+        p = self._path(path)
+        if not p.is_file():
+            return f"ERREUR: {path} n'existe pas (fs_write pour le créer)"
+        text = p.read_text()
+        n = text.count(old) if old else 0
+        if n != 1:
+            return (f"ERREUR: le passage `old` est présent {n} fois dans {path} ; il doit l'être exactement une fois "
+                    "(recopie-le à l'identique, indentation comprise, avec assez de contexte pour être unique)")
+        p.write_text(text.replace(old, new, 1))
+        return f"modifié: {p.relative_to(self.ws)} ({len(old)} caractères remplacés par {len(new)})"
+
     def _t_fs_write(self, path: str, content: str, append: bool = False) -> str:
         p = self._path(path)
+        if content.lstrip().startswith(("*** Begin Patch", "*** Update File", "@@ ")) and p.suffix not in (".patch", ".diff"):
+            # observé (suite longue) : le modèle écrit un correctif dans le fichier, croyant disposer d'un outil apply_patch
+            return ("ERREUR: ce contenu est un correctif, pas le contenu du fichier ; rien n'a été écrit. "
+                    "Donne le contenu complet du fichier, ou modifie un passage avec fs_edit.")
         p.parent.mkdir(parents=True, exist_ok=True)
         if append and p.exists():
             with p.open("a") as f:
