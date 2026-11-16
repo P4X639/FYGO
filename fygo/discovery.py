@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import math
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -65,7 +66,76 @@ def discover(query: str, store: Store, memory: Memory | None = None, n: int = 8,
                               "top": [r["name"] for r in found[:5]]}, actor="discovery")
     if memory:
         for r in found[:5]:
-            if r["source"] == "github":
+            if r["source"] == "github" and not store.rows(     # un dépôt déjà noté n'est pas noté deux fois
+                    "SELECT 1 FROM memories WHERE kind='discovery' AND json_extract(meta,'$.url')=? LIMIT 1", (r["url"],)):
+                r["new"] = True
                 memory.add("discovery", f"{r['name']} — {r['description']} (licence {r['license']}, "
                            f"{r['stars']} étoiles, score {r['score']}, requête « {query} »)", {"url": r["url"]})
     return found
+
+
+def latest_release(repo: str) -> dict:
+    """Dernière version publiée d'un dépôt GitHub (ou dernière étiquette s'il ne publie pas de version)."""
+    try:
+        r = _get(f"https://api.github.com/repos/{repo}/releases/latest")
+        return {"repo": repo, "tag": r.get("tag_name", ""), "date": (r.get("published_at") or "")[:10], "url": r.get("html_url", "")}
+    except urllib.error.HTTPError as e:
+        if e.code != 404:
+            raise
+        tags = _get(f"https://api.github.com/repos/{repo}/tags?per_page=1")
+        return {"repo": repo, "tag": tags[0]["name"] if tags else "", "date": "", "url": f"https://github.com/{repo}/tags"}
+
+
+def watch(cfg, store: Store, memory: Memory | None = None, pause: float = 7.0) -> dict:
+    """Veille planifiée : versions des briques suivies, nouveaux dépôts et modèles pour les requêtes
+    de `[watch]`. Écrit un rapport daté dans `var/reports/` ; n'installe et ne modifie rien."""
+    installed = dict(cfg.get("watch.installed", {}) or {})
+    seen = {}
+    for ev in store.rows("SELECT data FROM events WHERE kind='watch' ORDER BY id DESC LIMIT 1"):
+        seen = json.loads(ev["data"]).get("releases", {})
+    releases, errors, new_repos, models = {}, [], [], []
+    for repo in cfg.get("watch.repos", []) or []:
+        try:
+            rel = latest_release(repo)
+            rel["installed"] = installed.get(repo, "")
+            rel["changed"] = bool(seen.get(repo)) and seen[repo] != rel["tag"]
+            rel["behind"] = bool(rel["installed"]) and rel["installed"] != rel["tag"]
+            releases[repo] = rel
+        except Exception as e:
+            errors.append(f"{repo}: {type(e).__name__}: {e}")
+    for i, q in enumerate(cfg.get("watch.queries", []) or []):
+        if i:
+            time.sleep(pause)           # l'API de recherche GitHub sans compte : 10 requêtes par minute
+        found = discover(q, store, memory, n=6)
+        new_repos += [dict(r, query=q) for r in found if r.get("new")]
+    for q in cfg.get("watch.model_queries", []) or []:
+        try:
+            known = {m for ev in store.rows("SELECT data FROM events WHERE kind='watch' ORDER BY id DESC LIMIT 30")
+                     for m in json.loads(ev["data"]).get("models_seen", [])}
+            models += [dict(m, query=q, new=m["name"] not in known) for m in huggingface(q, 8)]
+        except Exception as e:
+            errors.append(f"huggingface {q}: {type(e).__name__}: {e}")
+    day = time.strftime("%Y-%m-%d")
+    lines = [f"# Veille du {day}", "", "Produit par `fygo watch`. Rien n'a été installé ni modifié.", "", "## Versions des briques suivies", "",
+             "| Dépôt | Dernière version | Date | Installée | À noter |", "|---|---|---|---|---|"]
+    for repo, r in releases.items():
+        note = "nouvelle version depuis la dernière veille" if r["changed"] else ("version installée différente" if r["behind"] else "")
+        lines.append(f"| {repo} | {r['tag']} | {r['date']} | {r['installed'] or '—'} | {note} |")
+    lines += ["", "## Dépôts vus pour la première fois", ""]
+    lines += [f"- [{r['name']}]({r['url']}) — {r['description'][:140]} (licence {r['license']}, {r['stars']} étoiles, "
+              f"score {r['score']}, requête « {r['query']} »)" for r in new_repos] or ["Aucun."]
+    lines += ["", "## Modèles (Hugging Face, par téléchargements)", ""]
+    lines += [f"- {'**nouveau** ' if m['new'] else ''}[{m['name']}]({m['url']}) — {m['downloads']} téléchargements (requête « {m['query']} »)"
+              for m in models] or ["Aucune requête de modèles configurée."]
+    if errors:
+        lines += ["", "## Erreurs", ""] + [f"- {e}" for e in errors]
+    out_dir = cfg.data_dir / "reports"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    report = out_dir / f"veille-{day}.md"
+    report.write_text("\n".join(lines) + "\n")
+    summary = {"report": str(report), "releases": {k: v["tag"] for k, v in releases.items()},
+               "changed": [k for k, v in releases.items() if v["changed"]], "behind": [k for k, v in releases.items() if v["behind"]],
+               "new_repos": [r["name"] for r in new_repos], "models_seen": [m["name"] for m in models],
+               "new_models": [m["name"] for m in models if m["new"]], "errors": errors}
+    store.event("watch", summary, actor="discovery")
+    return summary

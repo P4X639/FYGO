@@ -652,5 +652,32 @@ class TestDiscovery(unittest.TestCase):
         self.assertLessEqual(discovery_score(10**7, 0, "mit"), 1.0)
 
 
+class TestWatch(Base):
+    def test_watch_reports_versions_new_repos_and_dedupes(self):
+        from unittest import mock
+        from fygo import discovery
+        tag = {"v": "b100"}
+
+        def fake_get(url, timeout=20):
+            if "/releases/latest" in url:
+                return {"tag_name": tag["v"], "published_at": "2026-11-10T00:00:00Z", "html_url": "https://github.com/o/r/releases"}
+            if "search/repositories" in url:
+                return {"items": [{"full_name": "o/outil", "html_url": "https://github.com/o/outil", "description": "Un outil",
+                                   "stargazers_count": 1200, "license": {"spdx_id": "MIT"}, "pushed_at": "2026-11-01T00:00:00Z"}]}
+            return [{"id": "org/modele-GGUF", "downloads": 10, "likes": 1}]
+        s = self.sys
+        s.cfg.raw["watch"] = {"repos": ["o/r"], "queries": ["outil local"], "model_queries": ["gguf"], "installed": {"o/r": "b90"}}
+        with mock.patch.object(discovery, "_get", fake_get):
+            a = discovery.watch(s.cfg, s.store, s.memory, pause=0)
+            self.assertEqual((a["releases"], a["behind"], a["changed"], a["new_repos"], a["new_models"]),
+                             ({"o/r": "b100"}, ["o/r"], [], ["o/outil"], ["org/modele-GGUF"]))
+            tag["v"] = "b101"
+            b = discovery.watch(s.cfg, s.store, s.memory, pause=0)
+        self.assertEqual((b["changed"], b["new_repos"], b["new_models"]), (["o/r"], [], []))     # rien n'est signalé deux fois
+        self.assertEqual(len(s.store.rows("SELECT 1 FROM memories WHERE kind='discovery'")), 1)
+        text = Path(b["report"]).read_text()
+        self.assertIn("| o/r | b101 | 2026-11-10 | b90 | nouvelle version depuis la dernière veille |", text)
+
+
 if __name__ == "__main__":
     unittest.main()

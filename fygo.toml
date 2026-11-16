@@ -98,6 +98,17 @@ max_query_chars = 200
 extractor_python = "~/upstream/venv-tools/bin/python"   # trafilatura (facultatif) ; absent = nettoyage simple
 deny_terms = ["fygo", "compte-tiers"]   # jamais transmis à un moteur public (directive V1.2) ; à compléter par le propriétaire
 
+[backup]
+keep = 14            # sauvegardes conservées par `fygo backup` (minuterie quotidienne fygo-backup.timer)
+
+[watch]              # veille planifiée (`fygo watch`, minuterie fygo-watch.timer) — requêtes génériques uniquement
+repos = ["ggml-org/llama.cpp", "adbar/trafilatura", "microsoft/markitdown", "modelcontextprotocol/python-sdk"]
+queries = ["llm agent framework local", "llama.cpp server tools", "mcp server memory", "agent evaluation benchmark coding"]
+model_queries = ["gguf qwen3", "gguf gpt-oss"]
+
+[watch.installed]
+"ggml-org/llama.cpp" = "b12418"
+
 [ingest]
 converter_python = "~/upstream/venv-tools/bin/python"   # MarkItDown (facultatif) ; absent = formats texte seulement
 chunk_chars = 1500

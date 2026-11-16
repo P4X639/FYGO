@@ -1,0 +1,7 @@
+[Unit]
+Description=FYGO OS — veille planifiée (versions, dépôts, modèles) ; n'installe rien
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/workspace/fygo-os
+ExecStart=/usr/bin/python3 -m fygo watch

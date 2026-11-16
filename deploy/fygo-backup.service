@@ -1,0 +1,7 @@
+[Unit]
+Description=FYGO OS — sauvegarde quotidienne de la base (rotation : [backup] keep)
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/workspace/fygo-os
+ExecStart=/usr/bin/python3 -m fygo backup

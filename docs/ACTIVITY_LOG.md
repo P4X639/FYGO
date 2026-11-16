@@ -78,3 +78,4 @@ Légende : [T] testé en réel · [S] couvert par tests unitaires seulement.
 - 07:33 [T] Serveur MCP vérifié avec le client officiel (SDK `mcp` 2.3.0) : initialisation, liste des 7 outils, 4 appels dont une erreur attendue (`scripts/mcp-client-check.py`).
 - 07:34 [T] trafilatura intégré comme extracteur facultatif de `web_fetch`, isolé sans réseau (ADR-035) ; 44 tests verts.
 - 07:36 [T] Ingestion de documents (`fygo ingest`) : conversion isolée (PDF par pypdf, bureautique par MarkItDown), découpage, citations dans `memory_search` (ADR-036) ; 46 tests verts ; essais réels PDF, XLSX, PPTX.
+- 07:39 [T] Veille planifiée (`fygo watch`) et sauvegarde quotidienne avec rotation, minuteries systemd utilisateur installées (ADR-037). Première veille réelle : llama.cpp publie une **v1.0.0** (13/11) alors que b12418 est installé ; 20 dépôts et 16 modèles notés. 47 tests verts.

@@ -244,3 +244,14 @@ conservés ; un extrait rendu à un agent porte `[doc · fichier #n/N]`. Ré-ing
 idempotente par empreinte. pypdfium2 écarté (binaires embarqués à licences multiples).
 Docling reste à évaluer pour les PDF à tableaux et les documents numérisés (non testé).
 Statut : testé en réel (PDF, XLSX, PPTX) ; DOCX non essayé ; aucun PDF numérisé essayé.
+
+## ADR-037 — Veille et sauvegarde planifiées par minuteries systemd utilisateur (2026-11-16)
+
+Contexte : la veille et les sauvegardes n'avaient lieu que lorsqu'un agent y pensait.
+Décision : `fygo watch` (versions publiées des briques suivies, dépôts et modèles vus pour
+la première fois, rapport daté `var/reports/veille-AAAA-MM-JJ.md`) et `fygo backup` avec
+rotation (`[backup] keep = 14`), lancés chaque jour par `fygo-watch.timer` (06 h 15) et
+`fygo-backup.timer` (03 h 30). La veille n'installe et ne modifie rien : elle signale.
+Requêtes génériques fixées dans `fygo.toml` (aucune donnée du projet ne sort).
+Statut : testé en réel (veille lancée par systemd, rapport écrit) ; la rotation est
+écrite mais non exercée (moins de 14 sauvegardes) ; déclenchement à l'heure non encore observé.

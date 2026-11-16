@@ -95,3 +95,8 @@ niveau du système de fichiers n'a pas été observé directement.
 
 Justification : les binaires précompilés suffisent tant qu'aucun correctif local de
 llama.cpp n'est nécessaire ; `sqlite3` n'est qu'un confort.
+
+## 2026-11-16 — minuteries utilisateur
+- Ajout de `~/.config/systemd/user/fygo-backup.{service,timer}` et `fygo-watch.{service,timer}` (sources : `deploy/`), activées (`systemctl --user enable --now`). Aucun privilège administrateur.
+- Ajout de l'environnement virtuel `~/upstream/venv-tools` (voir INSTALLATIONS.md).
+- Retour arrière : `systemctl --user disable --now fygo-backup.timer fygo-watch.timer && rm ~/.config/systemd/user/fygo-{backup,watch}.*` ; `rm -rf ~/upstream/venv-tools`.

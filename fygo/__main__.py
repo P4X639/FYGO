@@ -55,6 +55,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("doctor", help="vérifie l'environnement : moteur, modèles, GPU, isolation, services")
     sub.add_parser("ui", help="interface de supervision locale")
     sub.add_parser("mcp", help="serveur MCP sur stdio (mémoire, missions, état, question routée)")
+    sub.add_parser("watch", help="veille planifiée : versions des briques suivies, nouveaux dépôts et modèles ; rapport daté")
     sub.add_parser("backup", help="sauvegarde cohérente de la base dans le dossier de sauvegardes")
     a = ap.parse_args(argv)
     s = System()
@@ -137,6 +138,8 @@ def main(argv: list[str] | None = None) -> int:
         srv = make_server(s)
         print(f"FYGO OS — supervision sur http://{srv.server_address[0]}:{srv.server_address[1]}")
         srv.serve_forever()
+    elif a.cmd == "watch":
+        out(discovery.watch(s.cfg, s.store, s.memory))
     elif a.cmd == "backup":
         dest_dir = s.cfg.path("backups", "~/backups")
         dest_dir.mkdir(parents=True, exist_ok=True)
@@ -144,6 +147,10 @@ def main(argv: list[str] | None = None) -> int:
         with sqlite3.connect(dest) as dst:
             s.store.db.backup(dst)
         shutil.copy2(s.cfg.file, dest.with_suffix(".toml"))
+        keep = int(s.cfg.get("backup.keep", 14))          # rotation : les `keep` sauvegardes les plus récentes
+        for old in sorted(dest_dir.glob("fygo-*.db"))[:-keep] if keep > 0 else []:
+            old.unlink()
+            old.with_suffix(".toml").unlink(missing_ok=True)
         print(dest)
     return 0
 
