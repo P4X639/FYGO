@@ -22,6 +22,8 @@ class Model:
     source: str = ""
     profiles: list = field(default_factory=list)  # vide = tous les profils
     extra: dict = field(default_factory=dict)
+    price_in: float = 0.0     # euros par million de jetons d'entrée (modèles distants)
+    price_out: float = 0.0    # euros par million de jetons générés
 
 
 class Config:

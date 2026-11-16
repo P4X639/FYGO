@@ -175,6 +175,80 @@ class TestCollectiveAgents(Base):
         self.assertNotIn("recherche-scientifique", self.fake.requests[-1]["messages"][0]["content"])
 
 
+class TestHybridAndBudget(unittest.TestCase):
+    """Fournisseur distant simulé : aucun service extérieur, prix fictifs."""
+
+    def setUp(self):
+        from fygo import simprovider
+        from fygo.system import System
+        from tests.fake import FakeLLM, make_cfg, tmpdir
+        self.tmp, self.fake, self.sim = tmpdir(), FakeLLM(lambda p: {"content": "réponse locale"}), simprovider.serve()
+        self.make = lambda mode="local-first", **budget: System(make_cfg(self.tmp.name, self.fake.url, **{
+            "brain": {"mode": mode, "remote_roles": ["expert"]}, "budget": budget,
+            "endpoints.sim": {"base_url": f"http://127.0.0.1:{self.sim.server_address[1]}/v1", "remote": True, "provider": "simulated"},
+            "models.sim-expert": {"endpoint": "sim", "capabilities": ["chat"], "prior": 0.95, "price_in": 3.0, "price_out": 15.0}}))
+        self.systems = []
+
+    def system(self, *a, **k):
+        s = self.make(*a, **k)
+        self.systems.append(s)
+        return s
+
+    def tearDown(self):
+        for s in self.systems:
+            s.store.db.close()
+        self.fake.close(); self.sim.shutdown(); self.sim.server_close(); self.tmp.cleanup()
+
+    MSG = [{"role": "user", "content": "Question difficile ?"}]
+
+    def test_zero_budget_refuses_and_falls_back_to_local(self):
+        s = self.system("local-first", daily_eur=0.0)
+        r = s.brain.chat("reasoning", self.MSG, escalate=True, actor="expert")
+        self.assertEqual((r["content"], r.get("remote")), ("réponse locale", None))
+        led = s.store.rows("SELECT status, reason FROM budget_ledger")
+        self.assertEqual((led[0]["status"], "daily_eur" in led[0]["reason"]), ("refused", True))
+        self.assertEqual(len(s.store.rows("SELECT 1 FROM events WHERE kind='remote_fallback'")), 1)
+
+    def test_budget_allows_then_blocks_and_counts_real_cost(self):
+        s = self.system("local-first", daily_eur=0.05, daily_requests=3)
+        r = s.brain.chat("reasoning", self.MSG, escalate=True, actor="expert", max_tokens=1000)
+        self.assertTrue(r["remote"] and r["simulated"] and r["content"].startswith("[SIMULATION]"))
+        row = s.store.rows("SELECT status, est_eur, real_eur, simulated FROM budget_ledger")[0]
+        self.assertEqual((row["status"], row["simulated"]), ("settled", 1))
+        self.assertLess(row["real_eur"], row["est_eur"])                    # l'estimation majore toujours le coût réel
+        for _ in range(8):
+            last = s.brain.chat("reasoning", self.MSG, escalate=True, actor="expert", max_tokens=1000)
+        self.assertEqual(last["content"], "réponse locale")                 # plafond de requêtes atteint : blocage puis repli local
+        spent = s.brain.budget.status()["used"]["daily"]["eur"]
+        self.assertLessEqual(spent, 0.05)
+
+    def test_modes_and_confidentiality(self):
+        ask = lambda s, **k: s.brain.chat("reasoning", self.MSG, max_tokens=500, **k).get("remote", False)
+        self.assertFalse(ask(self.system("local-only", daily_eur=1), escalate=True, actor="expert"))
+        self.assertFalse(ask(self.system("offline", daily_eur=1), escalate=True, actor="expert"))
+        self.assertFalse(ask(self.system("local-first", daily_eur=1), actor="expert"))               # sans escalade : local
+        hyb = self.system("hybrid", daily_eur=1)
+        self.assertTrue(ask(hyb, actor="expert"))
+        self.assertFalse(ask(hyb, actor="developer"))
+        self.assertFalse(ask(hyb, actor="expert", confidential=True))                                 # jamais de distant sur du confidentiel
+        self.assertTrue(ask(self.system("cloud-first", daily_eur=1), actor="developer"))
+        self.assertNotIn("sim-expert", [m.name for m in hyb.brain.available("chat")])                 # jamais choisi par le routage ordinaire
+
+    def test_scoped_limits_and_concurrent_reservations_never_overspend(self):
+        from concurrent.futures import ThreadPoolExecutor
+        s = self.system("cloud-first", daily_eur=1.0, limits={"agent": {"expert": {"daily_requests": 3}}})
+        model = s.cfg.models()["sim-expert"]
+        with ThreadPoolExecutor(12) as ex:
+            res = list(ex.map(lambda i: s.brain.budget.reserve(model, "simulated", self.MSG, 1000, "expert"), range(12)))
+        self.assertEqual(sum(r["ok"] for r in res), 3)                      # douze fils, trois réservations : le plafond tient
+        self.assertTrue(s.brain.budget.reserve(model, "simulated", self.MSG, 1000, "developer")["ok"])
+
+    def test_offline_mode_denies_network_tools(self):
+        s = self.system("offline")
+        s.cfg.raw["guardian"]["roles"]["researcher"] = ["read", "net"]
+        self.assertIn("mode OFFLINE", s.guardian.call("researcher", "web_fetch", {"url": "https://example.org"}))
+
+
 class TestMcpClient(unittest.TestCase):
     def system(self, desc=None, **spec):
         import sys

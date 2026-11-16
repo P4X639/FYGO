@@ -156,6 +156,8 @@ class Guardian:
                 return out
             if risk is None:
                 raise Denied(f"outil inconnu: {name}")
+            if risk == "net" and str(self.cfg.get("brain.mode", "")).lower() == "offline":
+                raise Denied("mode OFFLINE : aucun accès réseau")
             if risk not in self.allowed(role):
                 raise Denied(f"le rôle « {role} » n'a pas la permission « {risk} » requise par {name}")
             self._local.role = role

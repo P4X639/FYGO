@@ -9,9 +9,47 @@ from .config import Config, Model
 from .store import Store
 
 
+MODES = ("offline", "local-only", "local-first", "hybrid", "cloud-first")
+
+
 class Brain:
     def __init__(self, cfg: Config, store: Store):
+        from .budget import Budget
         self.cfg, self.store = cfg, store
+        self.budget = Budget(cfg, store)
+
+    # --- local / distant -----------------------------------------------------------
+    @property
+    def mode(self) -> str:
+        """Mode d'orchestration ([brain] mode) : offline, local-only (défaut), local-first, hybrid, cloud-first."""
+        m = str(self.cfg.get("brain.mode", "local-only")).lower().replace("_", "-").replace(" ", "-")
+        return m if m in MODES else "local-only"
+
+    def remote(self, m: Model) -> bool:
+        return bool((self.cfg.get(f"endpoints.{m.endpoint}", {}) or {}).get("remote", False))
+
+    def provider(self, m: Model) -> str:
+        return str((self.cfg.get(f"endpoints.{m.endpoint}", {}) or {}).get("provider", m.endpoint))
+
+    def simulated(self, m: Model) -> bool:
+        return self.provider(m) == "simulated"
+
+    def remote_allowed(self, role: str = "", escalate: bool = False, confidential: bool = False) -> tuple[bool, str]:
+        """Un modèle distant peut-il intervenir pour cet appel ? (décision de principe, avant le contrôle du budget)"""
+        mode = self.mode
+        if confidential:
+            return False, "données confidentielles : local uniquement"
+        if mode in ("offline", "local-only"):
+            return False, f"mode {mode}"
+        if mode == "local-first":
+            return (True, "escalade") if escalate else (False, "mode local-first : distant sur escalade seulement")
+        if mode == "hybrid":
+            roles = self.cfg.get("brain.remote_roles", ["expert", "supervisor"]) or []
+            return (True, "escalade" if escalate else f"rôle {role}") if escalate or role in roles else (False, f"mode hybrid : rôle {role or '?'} servi en local")
+        return True, "mode cloud-first"
+
+    def remote_models(self, capability: str = "chat") -> list[Model]:
+        return [m for n, m in self.cfg.models().items() if capability in m.capabilities and self.remote(m)]
 
     # --- registre ------------------------------------------------------------------
     def available(self, capability: str = "chat") -> list[Model]:
@@ -22,6 +60,8 @@ class Brain:
                 continue
             if m.file and name not in local:
                 continue  # fichier absent ou profil incompatible
+            if self.remote(m):
+                continue  # un modèle distant n'est jamais choisi par le routage ordinaire : il passe par `chat(..., role=…)` et le budget
             out.append(m)
         return out
 
@@ -56,7 +96,23 @@ class Brain:
     # --- appels --------------------------------------------------------------------
     def chat(self, category: str, messages: list, *, tools: list | None = None, model: str | None = None,
              prefer: str = "quality", mission_id: int | None = None, actor: str = "", retry: bool = True, **kw) -> dict:
-        m = self.cfg.models()[model] if model else self.pick(category, prefer, "tools" if tools else "chat")
+        role, escalate, confidential = kw.pop("role", actor), kw.pop("escalate", False), kw.pop("confidential", False)
+        m = self.cfg.models()[model] if model else None
+        if m is not None and self.remote(m) and not self.remote_allowed(role, True, confidential)[0]:
+            m = None                                    # modèle distant demandé mais interdit par le mode : repli local
+        if m is None:
+            ok, why = self.remote_allowed(role, escalate, confidential)
+            cands = sorted(self.remote_models("tools" if tools else "chat"), key=lambda x: -self.quality(x, category)[0]) if ok else []
+            if cands and (self.mode == "cloud-first" or escalate or role in (self.cfg.get("brain.remote_roles", ["expert", "supervisor"]) or [])):
+                m = cands[0]
+            if (escalate or self.mode in ("hybrid", "cloud-first")) and m is None:
+                self.store.event("remote_skipped", {"role": role, "mode": self.mode, "reason": why if not ok else "aucun modèle distant déclaré"}, mission_id, actor)
+        if m is not None and self.remote(m):
+            r = self._remote_chat(m, category, messages, tools, mission_id, actor, kw)
+            if r is not None:
+                return r
+            m = None                                    # budget refusé ou fournisseur en échec : basculement vers le local
+        m = m or self.pick(category, prefer, "tools" if tools else "chat")
         base, key = self.cfg.endpoint(m.endpoint)
         try:
             r = llm.chat(base, m.name, messages, tools=tools, key=key, **kw)
@@ -77,6 +133,27 @@ class Brain:
             # boucle de raisonnement observée à température 0 : un second essai plus chaud en sort le plus souvent
             return self.chat(category, messages, tools=tools, model=m.name, mission_id=mission_id, actor=actor,
                              retry=False, **{**kw, "temperature": 0.7})
+        return r
+
+    def _remote_chat(self, m: Model, category: str, messages: list, tools, mission_id, actor: str, kw: dict) -> dict | None:
+        """Appel d'un modèle distant sous budget : réservation, appel, règlement du coût réel. None = à servir en local."""
+        res = self.budget.reserve(m, self.provider(m), messages, int(kw.get("max_tokens", 2048)), actor, mission_id, self.simulated(m))
+        if not res["ok"]:
+            self.store.event("remote_fallback", {"model": m.name, "reason": res["reason"]}, mission_id, actor)
+            return None
+        base, key = self.cfg.endpoint(m.endpoint)
+        try:
+            r = llm.chat(base, m.name, messages, tools=tools, key=key, **{k: v for k, v in kw.items() if k in ("temperature", "max_tokens", "timeout")})
+        except llm.LLMError as e:
+            self.budget.release(res["id"], str(e))
+            self.store.event("llm_error", {"model": m.name, "category": category, "error": str(e)[:300], "remote": True}, mission_id, actor)
+            self.store.event("remote_fallback", {"model": m.name, "reason": "fournisseur en échec"}, mission_id, actor)
+            return None
+        cost = self.budget.settle(res["id"], m, r["usage"])
+        r.update(remote=True, simulated=self.simulated(m), cost_eur=cost)
+        self.store.event("llm", {"model": m.name, "category": category, "seconds": round(r["seconds"], 2), "tps": r["tps"], "usage": r["usage"],
+                                 "tool_calls": len(r["tool_calls"]), "truncated": r["truncated"], "remote": True, "simulated": self.simulated(m),
+                                 "provider": self.provider(m), "cost_eur": round(cost, 6)}, mission_id, actor)
         return r
 
     def solve(self, category: str, messages: list, validate: Callable[[str], tuple[bool, str]], **kw) -> dict:

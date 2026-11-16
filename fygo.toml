@@ -45,6 +45,22 @@ api_key_file = "var/llm-api-key"   # créé au premier lancement, jamais commit�
 # base_url = "https://example.invalid/v1"
 # api_key_env = "FYGO_REMOTE_KEY"
 
+[brain]
+mode = "local-only"               # offline | local-only | local-first | hybrid | cloud-first (aucun service distant réel n'est configuré)
+remote_roles = ["expert", "supervisor"]   # en mode hybrid : rôles pouvant être servis par un modèle distant, si le budget l'autorise
+
+[budget]                          # plafonds des modèles distants — lus ici seulement ; aucun agent ne peut les modifier
+daily_eur = 0.0                   # budget externe initial : zéro euro (directive V1.4) : tout appel payant est refusé
+weekly_eur = 0.0
+monthly_eur = 0.0
+daily_requests = 0
+alert = 0.8
+
+[endpoints.sim-cloud]             # FOURNISSEUR SIMULÉ (fygo/simprovider.py) : local, gratuit, réponses « [SIMULATION] »
+base_url = "http://127.0.0.1:8095/v1"
+remote = true
+provider = "simulated"
+
 # --- Registre de modèles -------------------------------------------------------------
 # prior = qualité supposée (0..1) tant qu'aucune évaluation locale n'existe ;
 # cost = coût relatif (temps/mémoire) servant à ordonner la chaîne d'escalade.
@@ -80,6 +96,16 @@ cost = 4.0
 license = "Apache-2.0"
 source = "ggml-org/gpt-oss-120b-GGUF"
 profiles = ["gpu"]                # 63 Go
+
+[models."sim-expert"]             # modèle distant SIMULÉ, prix fictifs : sert à démontrer l'escalade et les budgets
+endpoint = "sim-cloud"
+ctx = 200000
+capabilities = ["chat"]
+prior = 0.95
+cost = 6.0
+license = "simulation"
+price_in = 3.0
+price_out = 15.0
 
 [models."embed"]
 endpoint = "local"
