@@ -75,6 +75,43 @@ utilisable — pas à la perfection. Prioritaire sur la poursuite d'optimisation
   données réelles — page `/dashboard` de l'interface locale.
 - Après la V0.1, la plateforme continue d'évoluer : reprise depuis HANDOVER.md et docs/ROADMAP.md.
 
+## Directive V1.4 — Autonomous Intelligence Expansion, vers la V0.2 (propriétaire, 2026-11-16)
+
+La V0.1 (étiquette `fygo-os-v0.1`) est le socle de référence : la préserver, garder le retour
+arrière. Objectif : concevoir, intégrer, expérimenter et valider la V0.2, en architecte,
+ingénieur IA et chercheur — pas seulement améliorer le code ou mesurer des LLM.
+
+Principes : rechercher avant de développer ; open source existant d'abord ; choix justifiés par
+l'expérience ; modulaire et interopérable ; **ne jamais présenter une simulation comme une
+fonction opérationnelle** ; ne pas attendre une validation pour les travaux autorisés ; aucune
+dépense ; toutes les restrictions de sécurité V1.1 à V1.3 restent en vigueur.
+
+Chantiers : Discovery (veille active, évaluation maturité / licence / compatibilité Strix Halo) ·
+Memory (vrai RAG : bases multiples cloisonnées, hybride lexical + sémantique, reranking,
+citations, doublons, mise à jour incrémentale, GraphRAG à étudier, corpus public de
+démonstration, comparaison avec / sans RAG) · Skills (format SKILL.md, catalogue, versions,
+tests, permissions, sélection automatique, dix skills de démonstration) · Pipeline (pré et
+post-traitement par skills, pipelines réutilisables ; préserver provenance et traçabilité) ·
+MCP (serveur **et** client, registre, permissions, contrôle des injections) · Agents (rôles
+dynamiques, délégation, parallèle, critique croisée, arbitrage) · Brain hybride (modes LOCAL
+ONLY / LOCAL FIRST / HYBRID / CLOUD FIRST / OFFLINE, local favorisé) · Budget Manager (budget
+externe **zéro euro**, fournisseurs **simulés**, aucun agent n'augmente ses quotas) ·
+Adaptation (LoRA / QLoRA / PEFT, registre d'adaptateurs, petit entraînement réel si possible,
+ne pas présumer de la compatibilité CUDA) · Compute · Evolution (réévaluer `discovery-score` et
+`tools-by-role`, **sans promotion**) · Guardian · Dashboard unifié (opérationnel / expérimental
+/ simulé / planifié) · Grand défi d'intégration de bout en bout.
+
+Priorités : P0 stabilité V0.1 · P1 RAG, skills, pipelines, MCP, agents · P2 hybride et budgets ·
+P3 démonstration intégrée et dashboard · P4 LoRA, matériel, évolution · P5 évaluations longues.
+Ne pas monopoliser la nuit avec des benchmarks ; quand le GPU est pris, avancer sur le CPU.
+Un blocage d'autorisation ne se contourne pas : documenter, passer à autre chose.
+Les tests unitaires ne prouvent pas le fonctionnement : démonstrations réelles et mesures.
+
+Livrables : V0.2 ou préversion identifiée, dashboard enrichi, RAG de démonstration, catalogue
+de skills, pipelines, intégrations MCP, démonstration multi-agents, orchestrateur hybride,
+gestionnaire de budgets, architecture LoRA, mission de bout en bout, benchmarks reproductibles,
+documentation, sauvegarde vérifiée, retour arrière, et **NIGHT_REPORT.md** à la racine.
+
 ## Quand sortir du bac à sable (pratique constatée)
 
 Nécessaire pour : le GPU (`/dev/dri`, `/dev/kfd`), `systemctl --user`, Podman, bwrap
