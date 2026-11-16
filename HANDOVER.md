@@ -6,7 +6,7 @@ Ce fichier suffit pour reprendre le projet. Règles : `AGENTS.md` et `CLAUDE.md`
 
 ## État en une minute
 
-FYGO OS v0.4.0 : un noyau Python sans dépendance (`fygo/`, 51 tests verts) qui tourne en
+FYGO OS v0.4.0 : un noyau Python sans dépendance (`fygo/`, 53 tests verts) qui tourne en
 service sur cette machine, GPU compris.
 
 - Trois services utilisateur actifs : `fygo-llm` (llama-server b12418 en mode routeur,
@@ -79,6 +79,11 @@ déchargement d'un modèle sous pression mémoire provoqué à dessein.
    `main` et remesurée « eligible » le 15/11 à 23 h 06 (40 tests contre 39). Décision du
    propriétaire : `python3 -m fygo evolve promote discovery-score --approve`, ou la laisser.
    Si `main` a bougé depuis, la promotion est refusée : `evolve sync` puis `evolve measure`.
+1 bis. Expérience `tools-by-role` (décompte des appels d'outils par rôle dans `fygo report`),
+   **développée par les modèles locaux** (mission n°10) : mesurée « eligible » le 16/11 (54 tests
+   contre 53). Correctif de 12 lignes à lire : `git -C ~/experiments/tools-by-role show HEAD`.
+   Promotion : `python3 -m fygo evolve promote tools-by-role --approve` (après `evolve sync` et
+   `evolve measure` si `main` a bougé).
 2. Ouvrir http://127.0.0.1:8090 dans un navigateur et dire si l'interface convient.
 3. Facultatif (BIOS) : 96 Gio sont réservés au GPU et 30 Gio au système ; c'est la RAM
    système qui limite le nombre de modèles chargés (ADR-019). Une réservation fixe plus
