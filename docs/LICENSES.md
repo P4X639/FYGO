@@ -22,6 +22,20 @@ Le code de FYGO OS est propriétaire et confidentiel (aucune licence accordée).
 Les licences des modèles ont été lues dans les métadonnées de l'API Hugging Face le
 2026-11-15 ; relire le texte complet de chaque fiche avant toute exploitation commerciale.
 
+### Ajouts de la V0.2 (2026-11-16)
+
+| Composant | Licence | Usage |
+|---|---|---|
+| Qwen3-Reranker-0.6B (GGUF ggml-org) | Apache-2.0 | reclassement RAG |
+| mcp-server-time, mcp-server-git | MIT | serveurs MCP externes de démonstration, processus séparés |
+| PEFT, Transformers, accelerate, safetensors | Apache-2.0 | entraînement LoRA hors noyau |
+| PyTorch (roue CPU) | BSD-3-Clause | idem |
+| gguf (paquet Python), sources de llama.cpp | MIT | conversion d'adaptateurs |
+| SmolLM2-360M-Instruct | Apache-2.0 | modèle de base de l'essai LoRA |
+| sqlite-vec | Apache-2.0 | essai, non intégré |
+| Format Agent Skills | spécification ouverte | format des skills ; aucun contenu tiers repris |
+| Corpus de démonstration | par document, voir `kb/demo-sources.tsv` | bases de connaissances locales ; **non redistribué** |
+
 ## Règle pour les ajouts
 
 Privilégier MIT, Apache-2.0, BSD. Tout composant sous licence à réciprocité (GPL, AGPL —

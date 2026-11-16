@@ -350,3 +350,69 @@ Limites : pas d'historique des ressources (valeurs instantanées) ; une licence 
 docs/LICENSES.md s'affiche « non consignée » plutôt que d'être devinée.
 Statut : données vérifiées en réel ; rendu vérifié par capture dans Firefox sans affichage ;
 jamais regardé par un humain.
+
+## ADR-044 — Bases de connaissances : RAG hybride dans SQLite, reclassement local (2026-11-16)
+
+**Contexte.** La V0.2 demande un vrai RAG : bases multiples cloisonnées, citations exactes, mise à jour incrémentale.
+**Décision.** `fygo/knowledge.py` : FTS5 (BM25) + embeddings locaux normalisés (Qwen3-Embedding-0.6B), fusion RRF,
+reclassement par Qwen3-Reranker-0.6B servi par llama-server (`/v1/rerank`). Doublons écartés par empreinte du texte,
+documents remplacés quand leur sha256 change, renvois `[base · document #n/N]` contrôlés dans la réponse. L'accès des
+agents passe par l'outil `kb_search` du Guardian, avec une liste de bases par rôle (`[knowledge.access]`).
+**Mesure.** 31 questions, 3 bases, 6 273 extraits : rappel au premier rang 0,86 (lexical), 1,0 (sémantique),
+0,93 (hybride), 0,96 (hybride + reclassement) ; réponses exactes 12/28 sans RAG, 26/28 avec ; 0 citation invalide.
+**Limites.** La métrique au niveau du document est facile (le sémantique seul la sature) ; le reclassement coûte
+0,7 s par requête. sqlite-vec mesuré (4,5 ms contre 40,7 ms) et **non retenu** à cette échelle : le reclassement domine.
+
+## ADR-045 — Skills au format ouvert Agent Skills, exécutés isolés (2026-11-16)
+
+**Décision.** Un skill est un dossier `skills/<nom>/SKILL.md` au format Agent Skills ; les extensions de FYGO vivent
+dans `metadata` (version, étapes pre / post / validate, rôles, mots-clés). Les scripts lisent du JSON sur l'entrée
+standard et tournent sous bwrap sans réseau. Sélection automatique : similarité d'embedding + mots-clés, plancher 0,6
+(mesuré : la similarité de fond entre deux textes sans rapport vaut 0,52 à 0,63). Un skill n'accorde **jamais** de droit :
+il ajoute des consignes ou transforme un texte ; les droits restent ceux du rôle.
+**Conséquence.** Dix skills livrés, chacun avec ses cas de test (`fygo skills test`).
+
+## ADR-046 — Pipelines déclaratifs autour de l'inférence (2026-11-16)
+
+**Décision.** `pipelines/*.toml` : prétraitement → RAG → exécution (conversation, mission ou aucune) → post-traitement →
+validation, une reprise si la validation trouve des défauts. La table de correspondance d'une anonymisation reste en
+mémoire du processus (champ `private`, jamais journalisé) et sert à restaurer les valeurs dans la réponse.
+**Vérifié en réel.** `confidentiel` : le modèle n'a vu que des jetons ; `reponse-sourcee` : citations validées.
+**Limite.** L'anonymisation ne reconnaît pas un nom propre qu'on ne lui fournit pas.
+
+## ADR-047 — Client MCP sous contrôle du Guardian (2026-11-16)
+
+**Décision.** `fygo/mcp_client.py` (stdio, protocole 2025-06-18) : chaque serveur externe est déclaré dans
+`[mcp.servers.*]`, lancé sous bwrap (sans réseau par défaut), avec liste d'outils autorisés et liste de rôles.
+La description et le schéma de chaque outil sont épinglés par empreinte : un changement bloque l'outil jusqu'à
+`fygo mcp-client pin` (parade au « rug pull »). Descriptions et résultats sont analysés pour des consignes injectées ;
+les paramètres sont validés contre le schéma avant l'appel. Les résultats sont présentés au modèle comme des données.
+**Vérifié en réel** avec les serveurs de référence `time` et `git` : appel autorisé, outil refusé, paramètre invalide.
+
+## ADR-048 — Agents dynamiques : rôles spécialisés, parallélisme, délibération (2026-11-16)
+
+**Décision.** Huit rôles s'ajoutent (documentaliste, analyste, expert, testeur, vérificateur, sécurité, superviseur,
+évolution), chacun avec ses droits dans `[guardian.roles]`. Le planificateur choisit parmi les rôles déclarés. Des
+étapes de collecte consécutives marquées `parallel` s'exécutent ensemble sur des modèles **différents** (chaque modèle
+chargé a son emplacement d'inférence). `Orchestrator.panel` : deux modèles répondent, se critiquent, un troisième
+arbitre et consigne les désaccords. Le rôle de l'appel en cours est porté par fil d'exécution dans le Guardian.
+**Constaté.** Mission n°12 : deux étapes en parallèle en 105 s sur deux modèles. Elle a aussi révélé que le Guardian
+propre à une mission n'héritait ni des bases, ni des skills, ni du registre MCP — corrigé (`Guardian.child`).
+
+## ADR-049 — Orchestration hybride et budgets : distant simulé, budget zéro (2026-11-16)
+
+**Décision.** `[brain] mode` : offline, local-only (défaut), local-first, hybrid, cloud-first. Un modèle distant n'est
+jamais choisi par le routage ordinaire : il n'intervient que par escalade ou pour les rôles listés, jamais sur un appel
+marqué confidentiel, et toujours après réservation au gestionnaire de budgets (`fygo/budget.py`). Réservation atomique
+(verrou + transaction), plafonds en euros, jetons et requêtes par jour / semaine / mois, globaux et par fournisseur,
+modèle, agent, mission. Refus = repli sur le local. Les plafonds ne se lisent que dans `fygo.toml`, hors de portée des
+agents. Budget livré : **0 €**, donc tout appel payant est refusé.
+**Simulé.** Aucun fournisseur réel n'est branché. `fygo/simprovider.py` est un faux service local dont les réponses
+commencent par « [SIMULATION] » et dont les prix sont fictifs ; il sert aux tests et aux démonstrations.
+
+## ADR-050 — Adaptation : LoRA par PEFT sur CPU, hors noyau (2026-11-16)
+
+**Contexte.** Unsloth et QLoRA (bitsandbytes) supposent CUDA ; aucune roue PyTorch ROCm n'est validée pour ce GPU.
+**Décision.** Chaîne hors noyau dans `~/upstream/venv-lora` (PyTorch CPU, Transformers, PEFT), scripts dans `adapt/`,
+registre dans `fygo/adaptation.py` (modèle de base, jeu de données, licence, mesures, empreinte du GGUF, état).
+Un adaptateur s'inscrit désactivé. Mesures : docs/BENCHMARKS.md.

@@ -104,3 +104,15 @@ Suppression : `rm -rf ~/upstream/llama.cpp-b12430-vulkan ~/upstream/llama-b12430
 Modèles téléchargés au premier lancement depuis huggingface.co et modelscope.cn (licences des modèles de mise en page : à relire avant usage commercial).
 Essais : `~/experiments/docling-eval`. Suppression : `rm -rf ~/upstream/venv-docling ~/models/docling ~/experiments/docling-eval`.
 
+
+## V0.2 (2026-11-16) — ajouts hors noyau, tous dans l'espace utilisateur
+- `~/models/Qwen3-Reranker-0.6B-Q8_0.gguf` (ggml-org, Apache-2.0) : reclassement, servi par `fygo-llm` (`[models."rerank"]`).
+- `~/upstream/venv-mcp` : `mcp-server-time`, `mcp-server-git` 2026.11.11 (MIT), serveurs MCP de référence lancés sous bwrap.
+- `~/experiments/venv-sqlitevec` : sqlite-vec 0.1.9 (Apache-2.0), essai seulement, non utilisé.
+- `~/experiments/kb-demo` : corpus public de démonstration (liste et licences : `kb/demo-sources.tsv` ; reconstruire : `scripts/kb-demo-fetch.sh` puis `scripts/kb-demo-build.py`).
+- `~/upstream/venv-lora` (1,3 Go) : torch 2.15.0+cpu (BSD-3), transformers 5.23.0, peft 0.21.3, accelerate 1.16.0, safetensors 0.8.0 (Apache-2.0), gguf 0.19.0 (MIT).
+- `~/models/hf` : `HuggingFaceTB/SmolLM2-360M-Instruct` (Apache-2.0, 0,7 Go), modèle de base de l'essai LoRA.
+- `~/upstream/llama.cpp-b12418-src` (192 Mo, MIT) : sources de llama.cpp à la même version que le binaire, pour les scripts de conversion GGUF. Rien n'est compilé.
+- `~/experiments/lora-demo` : jeu de données synthétique (généré par `adapt/make_dataset.py`, CC0) et adaptateurs.
+Suppression : `rm -rf ~/upstream/venv-mcp ~/upstream/venv-lora ~/upstream/llama.cpp-b12418-src ~/experiments/{venv-sqlitevec,kb-demo,lora-demo} ~/models/hf ~/models/Qwen3-Reranker-0.6B-Q8_0.gguf`
+(puis retirer `[models."rerank"]` et `[mcp.servers.*]` de `fygo.toml`).

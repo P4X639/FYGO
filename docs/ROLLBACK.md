@@ -47,3 +47,12 @@ plus les joindre ni utiliser le GPU.
 
 `git checkout fygo-os-v0.1` puis `systemctl --user restart fygo-llm fygo-ui` ; base : restaurer
 `~/backups/fygo-20261116-183513.db` vers `var/fygo.db`, services arrêtés.
+
+## Revenir de la V0.2 à la V0.1
+1. `systemctl --user stop fygo-ui fygo-llm`
+2. `git checkout fygo-os-v0.1` (ou `git switch -c retour-v0.1 fygo-os-v0.1`). L'étiquette `fygo-os-v0.2-pre` reste disponible.
+3. Base : la V0.2 n'ajoute que des tables (`kb*`, `mcp_tools`, `budget_ledger`, `adapters`) ; la V0.1 les ignore. Pour revenir
+   aussi sur les données : restaurer `~/backups/fygo-20261116-183513.db` (sauvegarde de la livraison V0.1) à la place de `var/fygo.db`.
+4. `systemctl --user start fygo-llm fygo-ui` puis `python3 -m fygo release-check`.
+Désactiver une brique sans revenir en arrière : `[knowledge] rerank = false` ; `fygo skills disable <nom>` ; `enabled = false` dans
+`[mcp.servers.<nom>]` ; `[brain] mode = "local-only"` (défaut) ; `fygo adapters disable <nom>`.

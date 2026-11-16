@@ -65,6 +65,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("action", choices=["list", "show", "register", "enable", "disable"]); p.add_argument("name", nargs="?"); p.add_argument("path", nargs="?")
     for opt in ("base-model", "specialty", "dataset", "license", "version", "gguf", "compatibility"):
         p.add_argument("--" + opt, default="")
+    p = sub.add_parser("panel", help="délibération : deux modèles répondent, se critiquent, un arbitre tranche")
+    p.add_argument("question")
+    p = sub.add_parser("hybrid-demo", help="SIMULATION : parcourt les cinq modes et les budgets avec un faux fournisseur distant local")
     p = sub.add_parser("budget", help="état des budgets et du grand livre des appels distants")
     p = sub.add_parser("memory", help="mémoire persistante")
     p.add_argument("action", choices=["add", "search"]); p.add_argument("text")
@@ -199,6 +202,27 @@ def main(argv: list[str] | None = None) -> int:
                             version=a.version or "1", gguf=a.gguf, compatibility=a.compatibility))
         else:
             out(ad.set_enabled(a.name, a.action == "enable"))
+    elif a.cmd == "panel":
+        r = s.orchestrator.panel(a.question)
+        out({k: r[k] for k in ("experts", "model", "agreement", "content", "critiques")})
+    elif a.cmd == "hybrid-demo":
+        # Démonstration étiquetée : faux fournisseur dans ce processus, plafonds changés en mémoire seulement (fygo.toml intact).
+        from . import simprovider
+        srv = simprovider.serve()
+        s.cfg.raw.setdefault("endpoints", {})["sim-cloud"] = {"base_url": f"http://127.0.0.1:{srv.server_address[1]}/v1", "remote": True, "provider": "simulated"}
+        msg = [{"role": "user", "content": "En une phrase : pourquoi borner le budget d'un modèle distant ?"}]
+        rows = []
+        for mode, budget, kw in (("local-only", 0.0, {"escalate": True}), ("offline", 1.0, {"escalate": True}), ("local-first", 0.0, {"escalate": True}),
+                                 ("local-first", 0.01, {}), ("local-first", 0.01, {"escalate": True}), ("hybrid", 0.01, {}),
+                                 ("hybrid", 0.01, {"confidential": True}), ("cloud-first", 0.01, {}), ("cloud-first", 0.01, {})):
+            s.cfg.raw["brain"] = {"mode": mode, "remote_roles": ["expert"]}
+            s.cfg.raw["budget"] = {"daily_eur": budget, "daily_requests": 3}
+            r = s.brain.chat("reasoning", msg, actor="expert", max_tokens=300, **kw)
+            rows.append({"mode": mode, "budget_jour_eur": budget, **kw, "servi_par": r["model"], "distant_simule": bool(r.get("simulated")),
+                         "cout_fictif_eur": round(r.get("cost_eur", 0.0), 6), "debut": r["content"][:70]})
+        srv.shutdown()
+        out({"SIMULATION": "aucun fournisseur réel, prix fictifs, plafonds de démonstration en mémoire", "appels": rows,
+             "grand_livre": s.brain.budget.status()["last"][:9]})
     elif a.cmd == "budget":
         out({"mode": s.brain.mode, **s.brain.budget.status()})
     elif a.cmd == "ingest":

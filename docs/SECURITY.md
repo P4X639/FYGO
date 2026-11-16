@@ -98,6 +98,25 @@ propriétaire (`git apply mission-N.patch` après lecture). Limite : hors bwrap 
 client la mémoire (lecture et ajout) et le lancement de missions : ne le brancher que sur
 un client de confiance. Chaque appel est journalisé (événement `mcp`).
 
+## V0.2 : nouvelles surfaces et parades (2026-11-16)
+
+- **Bases de connaissances.** Un extrait est une donnée : il est présenté au modèle comme tel, et les rôles n'accèdent
+  qu'aux bases de `[knowledge.access]`. Le contenu téléchargé n'est jamais exécuté.
+- **Skills.** Un skill n'accorde aucun droit. Les scripts tournent sous bwrap sans réseau ; la table de correspondance
+  d'une anonymisation n'est ni journalisée ni renvoyée par le serveur MCP.
+- **Client MCP.** Serveurs déclarés un par un, isolés (bwrap, sans réseau par défaut), outils en liste blanche,
+  description et schéma épinglés par empreinte, analyse des consignes injectées, paramètres validés. Limite : l'analyse
+  d'injection repose sur des motifs ; un texte hostile bien tourné peut passer — d'où la liste blanche et l'isolation.
+- **Serveur MCP de FYGO.** stdio seulement (pas de port). `fygo_skill_run` et `fygo_kb_*` héritent des mêmes contrôles.
+- **Agents parallèles.** Le rôle de l'appel en cours est porté par fil d'exécution ; les rôles qui écrivent ne
+  s'exécutent jamais en parallèle.
+- **Modèles distants.** Aucun n'est configuré. Mode livré : `local-only`, budget 0 €. Un appel marqué confidentiel ne
+  sort jamais, quel que soit le mode. Les plafonds vivent dans `fygo.toml`, hors de tout espace de travail d'agent ;
+  aucun outil ne les modifie. Les clés d'API éventuelles suivent le mécanisme existant (fichier ou variable, jamais journalisées).
+- **Mode OFFLINE.** Le Guardian refuse tout outil réseau.
+- **Entraînement LoRA.** Hors noyau, hors ligne (`HF_HUB_OFFLINE=1`), sur des données générées localement.
+- **Démonstration hybride.** `fygo hybrid-demo` inscrit des lignes au grand livre des budgets : elles portent `simulated = 1`.
+
 ## Incidents
 
 Aucun incident de sécurité. Deux anomalies de fonctionnement sans conséquence :

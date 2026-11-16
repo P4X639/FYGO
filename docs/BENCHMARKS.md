@@ -236,3 +236,32 @@ le routeur prend donc Qwen3.6 en « qualité » et gpt-oss-20b en « vitesse » 
 
 Consommation électrique ; débit en requêtes parallèles ;
 décodage spéculatif et variantes MTP ; temps de chargement à froid par backend.
+
+## V0.2 — RAG : recherche et réponses avec ou sans bases de connaissances (2026-11-16) [T]
+
+Corpus public de démonstration : trois bases, 127 documents, 6 273 extraits (construction complète en 136 s,
+embeddings compris). 31 questions (`evals/rag_demo.json`), dont 3 sans réponse dans le corpus.
+Reproduire : `scripts/kb-demo-fetch.sh`, `scripts/kb-demo-build.py`, `python3 evals/rag_eval.py`.
+
+| Recherche (28 questions avec réponse) | Bon document au 1er rang | Dans les 5 premiers | Médiane |
+|---|---|---|---|
+| Lexicale (BM25) | 0,857 | 0,929 | 0,7 ms |
+| Sémantique (embeddings) | 1,0 | 1,0 | 65 ms |
+| Hybride (RRF) | 0,929 | 1,0 | 64 ms |
+| Hybride + reclassement | 0,964 | 1,0 | 732 ms |
+
+| Réponses (gpt-oss-20b) | Sans RAG | Avec RAG |
+|---|---|---|
+| Exactes (28 questions) | 12 | 26 (25 comptées par le script ; un faux négatif du contrôle, corrigé depuis) |
+| Abstention sur les 3 questions hors corpus | 3/3 | 3/3 |
+| Citations invalides | — | 0 |
+| Durée médiane | 4,3 s | 3,4 s |
+
+Lecture : le gain de fidélité est net (12 → 26). La métrique de recherche, au niveau du document, est trop facile
+pour départager les modes (le sémantique seul la sature) ; il faudrait une métrique au niveau de l'extrait.
+Une seule passe, un seul modèle.
+
+## V0.2 — sqlite-vec contre balayage Python (2026-11-16) [T]
+
+6 273 vecteurs de dimension 1 024, 40 voisins : sqlite-vec 0.1.9, 4,5 ms par requête ; balayage Python
+(`math.sumprod`), 40,7 ms ; mêmes 40 premiers résultats. Décision : rester sur le balayage (ADR-044).
