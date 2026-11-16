@@ -131,8 +131,9 @@ function render(d){
   table('mcp',['Serveur','État','Isolation','Rôles autorisés','Outils autorisés / connus','Appels#'],v.mcp.map(m=>[`<code>${esc(m.server)}</code>`,m.enabled?st('good','activé'):st('idle','désactivé'),esc(m.sandbox),esc(m.roles.join(', ')),
     `<span data-tip="${esc(m.tools.filter(x=>x.status=='autorisé').map(x=>x.name).join(', '))}">${m.tools.filter(x=>x.status=='autorisé').length} / ${m.tools.length}</span>`+(m.tools.some(x=>x.status.startsWith('bloqué'))?' '+st('crit','outil bloqué'):''),num(m.calls)]));
   const b=v.budget,L=b.limits;
-  $('hyb').innerHTML=tile('Mode d\'orchestration',v.mode,'local favorisé')+tile('Budget du jour',`${num(b.used.daily.eur)} / ${num(L.daily_eur??0)} €`,`${num(b.used.daily.requests)} requêtes distantes`,L.daily_eur?b.used.daily.eur/L.daily_eur:0)+
-    tile('Budget du mois',`${num(b.used.monthly.eur)} / ${num(L.monthly_eur??0)} €`,`alerte à ${Math.round(b.alert*100)} %`,L.monthly_eur?b.used.monthly.eur/L.monthly_eur:0)+
+  $('hyb').innerHTML=tile('Mode d\'orchestration',v.mode,'local favorisé')+tile('Dépense réelle du jour',`${num(b.used_real.daily.eur)} / ${num(L.daily_eur??0)} €`,`${num(b.used_real.daily.requests)} requêtes distantes réelles`,L.daily_eur?b.used_real.daily.eur/L.daily_eur:0)+
+    tile('Dépense réelle du mois',`${num(b.used_real.monthly.eur)} / ${num(L.monthly_eur??0)} €`,`alerte à ${Math.round(b.alert*100)} %`,L.monthly_eur?b.used_real.monthly.eur/L.monthly_eur:0)+
+    tile('Démonstrations simulées (mois)',`${num(b.used.monthly.requests-b.used_real.monthly.requests)} appels`,`${num(b.used.monthly.eur-b.used_real.monthly.eur)} € fictifs, rien de dépensé`)+
     tile('Délibérations',num(v.panels),'deux experts, un arbitre')+tile('Groupes parallèles',num(v.parallel_groups),'étapes simultanées');
   table('remote',['Modèle','Fournisseur','Nature','Prix entrée / sortie (€ par million)','Joignable'],v.remote_models.map(m=>[`<code>${esc(m.name)}</code>`,esc(m.provider),m.simulated?st('idle','simulé'):st('warn','réel'),`${num(m.price_in)} / ${num(m.price_out)}`,m.reachable?st('good','oui'):st('idle','arrêté')]));
   table('ledger',['Quand','Fournisseur','Modèle','Agent','État','Estimé#','Réel#','Motif'],b.last.map(x=>[esc(new Date(x.ts*1000).toLocaleString('fr-FR')),esc(x.provider)+(x.simulated?' (simulé)':''),`<code>${esc(x.model)}</code>`,esc(x.agent),

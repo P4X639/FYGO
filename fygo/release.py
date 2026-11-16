@@ -62,7 +62,7 @@ def criteria(s) -> list[tuple[str, bool, str]]:
         " ; ".join(f"{k} : n°{min(v)}" if v else f"{k} : aucune" for k, v in kinds.items()))
 
     scores = store.scores()
-    missing = [f"{n}/{c}" for n, mod in cfg.models().items() if "chat" in mod.capabilities for c in ("agent", "agent_long") if c not in scores.get(n, {})]
+    missing = [f"{n}/{c}" for n, mod in cfg.models().items() if "chat" in mod.capabilities and mod.file for c in ("agent", "agent_long") if c not in scores.get(n, {})]
     add("5. Scores agent et agent_long par modèle", not missing, ", ".join(missing))
 
     backups = sorted(cfg.path("backups", "~/backups").glob("fygo-*.db"))

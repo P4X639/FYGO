@@ -1,9 +1,24 @@
 # HANDOVER — FYGO OS
 
-Dernière mise à jour : 2026-11-16, 18 h 35, session 4 (Claude Fable 5.2).
-Ce fichier suffit pour reprendre le projet. Règles : `AGENTS.md` et `CLAUDE.md`
-(directives V1.1, V1.2 et **V1.3 : converger vers la V0.1, pas de boucle d'optimisation**).
-Commandes : `README.md`. Périmètre et critères de la V0.1 : `docs/V0.1.md`.
+Dernière mise à jour : 2026-11-16, 23 h, session 5 (Claude Fable 5.2).
+Ce fichier suffit pour reprendre le projet. Règles : `AGENTS.md` et `CLAUDE.md` (directives V1.1 à
+V1.4, plus l'extension secondaire « FYGO Creative »). Commandes : `README.md`.
+Périmètres : `docs/V0.1.md` (livrée) et **`docs/V0.2.md` (préversion, état réel de chaque fonction)**.
+Compte rendu de la nuit du 16/11 : `NIGHT_REPORT.md`.
+
+## V0.2 en une minute (préversion, étiquette `fygo-os-v0.2-pre`, version 0.6.0)
+
+- **Opérationnel** (exécuté en réel) : bases de connaissances `fygo kb` (4 bases, RAG hybride + reclassement,
+  12/28 → 26/28 réponses exactes) ; dix skills `fygo skills` ; pipelines `fygo pipeline` ; client MCP
+  `fygo mcp-client` (serveurs `time`, `git` sous bwrap) et serveur MCP à 12 outils ; dashboard enrichi.
+- **Expérimental** : 13 rôles d'agents, étapes parallèles, délibération `fygo panel` ; LoRA sur CPU
+  (`adapt/`, `fygo adapters`, 0/49 → 46/49 sur une tâche jouet).
+- **Simulé** : tout ce qui est distant. Aucun fournisseur réel ; `[brain] mode = "local-only"`, budget 0 €.
+  `fygo hybrid-demo` et `fygo budget` montrent le circuit avec un faux fournisseur local.
+- **Point faible mesuré** : les missions multi-agents n°12 et 13 s'exécutent de bout en bout mais leur rapport
+  final est rejeté par le relecteur (renvois exacts absents). La n°14 (outils MCP externes) est réussie.
+- Retour à la V0.1 : docs/ROLLBACK.md. `fygo release-check` (critères de la V0.1) reste vert.
+- Après modification de `fygo/` : `systemctl --user restart fygo-ui` (fait à 22 h 55).
 
 ## État en une minute
 
@@ -107,6 +122,15 @@ déchargement d'un modèle sous pression mémoire provoqué à dessein.
    système qui limite le nombre de modèles chargés (ADR-019). Une réservation fixe plus
    faible avec allocation dynamique est à étudier — non testé, décision du propriétaire.
 
+4. **Promotions** : `discovery-score` et `tools-by-role` remesurées « eligible » le 16/11 au soir sur la version
+   actuelle (83 tests contre 82). Toujours non promues.
+5. **Fournisseurs distants réels** : rien n'est branché. Pour en brancher un : déclarer `[endpoints.<nom>]` avec
+   `remote = true` et un fichier de clé, un modèle avec ses prix, choisir `[brain] mode` et des plafonds `[budget]`.
+   C'est une dépense : décision du propriétaire uniquement.
+6. **FYGO Creative** : étude dans docs/CREATIVE.md ; dire si le démonstrateur image (stable-diffusion.cpp Vulkan,
+   modèle sous Apache-2.0) doit être poursuivi, et relire la licence des poids avant tout usage commercial.
+7. `models_max = 4` (au lieu de 2) depuis l'ajout du reclassement : swap à 2 Gio le 16/11 au soir, à surveiller.
+
 ## Pièges connus
 
 - Bac à sable Claude Code : pas de GPU, pas de systemd, pas de Podman, services locaux
@@ -143,6 +167,9 @@ déchargement d'un modèle sous pression mémoire provoqué à dessein.
 | Rapports de veille | `var/reports/veille-AAAA-MM-JJ.md` |
 | Images ROCm (à ne pas redistribuer, licence non clarifiée) et SearXNG | stockage Podman utilisateur (docs/INSTALLATIONS.md) |
 | Clones d'expériences / sauvegardes | `~/experiments` / `~/backups` |
+| Corpus RAG de démonstration / essai LoRA | `~/experiments/kb-demo` / `~/experiments/lora-demo` |
+| Environnements V0.2 hors noyau | `~/upstream/venv-mcp`, `~/upstream/venv-lora`, `~/upstream/llama.cpp-b12418-src` |
+| Skills / pipelines | `skills/` / `pipelines/` |
 
 ## Machine
 

@@ -114,10 +114,12 @@ class Budget:
     def status(self) -> dict:
         with self.store.lock:
             used = {w: self._used(s) for w, s in WINDOWS.items()}
+        with self.store.lock:               # dépense réelle seule : les appels au fournisseur simulé n'ont rien coûté
+            real = {w: self._used(s, " AND simulated=0") for w, s in WINDOWS.items()}
         lim = self.limits()
         rows = self.store.rows("SELECT provider, model, status, COUNT(*) AS n, ROUND(COALESCE(SUM(real_eur),0),6) AS real_eur, ROUND(SUM(est_eur),6) AS est_eur, "
                                "COALESCE(SUM(tokens_in+tokens_out),0) AS tokens, MAX(simulated) AS simulated FROM budget_ledger GROUP BY 1,2,3 ORDER BY 1,2,3")
-        return {"limits": lim, "used": {w: {k: round(v, 6) for k, v in u.items()} for w, u in used.items()}, "ledger": rows,
+        return {"limits": lim, "used_real": {w: {k: round(v, 6) for k, v in u.items()} for w, u in real.items()}, "used": {w: {k: round(v, 6) for k, v in u.items()} for w, u in used.items()}, "ledger": rows,
                 "scoped_limits": (self.cfg.get("budget.limits", {}) or {}), "alert": float(self.cfg.get("budget.alert", 0.8)),
                 "last": self.store.rows("SELECT ts, provider, model, agent, status, ROUND(est_eur,6) AS est_eur, ROUND(real_eur,6) AS real_eur, simulated, reason "
                                         "FROM budget_ledger ORDER BY id DESC LIMIT 15")}

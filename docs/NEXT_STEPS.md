@@ -1,23 +1,18 @@
-# NEXT_STEPS — mis à jour le 2026-11-16 (directive V1.3 : convergence vers la V0.1)
+# NEXT_STEPS — mis à jour le 2026-11-16 à 23 h (préversion V0.2 livrée, directive V1.4)
 
 ## Propriétaire
-1. Ouvrir http://127.0.0.1:8090/dashboard (architecture, composants, performances) et
-   http://127.0.0.1:8090 (missions) : ni l'une ni l'autre n'a été regardée par un humain.
-2. Trancher les expériences `discovery-score` et `tools-by-role` (HANDOVER.md) — non promues.
-3. Redémarrer la machine un jour et vérifier que tout repart seul (`python3 -m fygo release-check`).
-4. Facultatif : réservation de VRAM au BIOS (ADR-019) — non touché.
+1. Lire `NIGHT_REPORT.md`, puis ouvrir http://127.0.0.1:8090/dashboard (sections V0.2).
+2. Décider : promotion de `discovery-score` et `tools-by-role` ; fournisseurs distants réels ou non ; suite de FYGO Creative.
+3. Relire un livrable de mission multi-agents (`var/workspace/mission-13/rapport.md`) pour juger du niveau réel.
 
-## Prochain agent
-1. `python3 -m fygo release-check` (hors bac à sable) : les dix critères de docs/V0.1.md
-   doivent rester verts après tout changement.
-2. Ne pas rouvrir de boucle d'optimisation : les sujets reportés sont dans docs/ROADMAP.md,
-   section « Après la V0.1 ». En prendre un seul à la fois, une mesure, une décision.
-3. Premier sujet conseillé : une passe de nuit de la suite longue à 4 essais par tâche
-   (`SUITE=agentic_long scripts/eval-all.sh nuit 4 qwen3.6-35b-a3b gpt-oss-20b`, environ 7 h),
-   seule façon de juger les corrections ADR-041 et ADR-042.
-4. Petits restes : DOCX réel, PDF numérisé, licences des modèles de Docling ; `--resume` sur
-   une vraie interruption ; historique des ressources pour le dashboard.
+## Prochain agent (dans l'ordre)
+1. Qualité des rapports de mission : faire recopier au rédacteur les renvois `[base · document #n/N]` du documentaliste
+   (passer les extraits cités dans le contexte, contrôler les renvois avant relecture, comme `Knowledge.answer`). Mesure : missions n°12 et 13 rejouées.
+2. FYGO Creative, démonstrateur image : binaire Vulkan de stable-diffusion.cpp en dossier isolé, Z-Image Turbo GGUF (Apache-2.0),
+   une image réelle, mesures ; GPU libre exigé (docs/CREATIVE.md).
+3. Métrique RAG au niveau de l'extrait ; anonymisation des noms propres.
+4. Mesurer l'apport de `panel` sur une suite ; mesurer `models_max = 4` sous charge.
+5. Reste de docs/ROADMAP.md.
 
 ## Questions ouvertes pour le propriétaire
-- Des points d'accès distants (modèles payants) sont-ils souhaités ? Aucun n'est configuré.
-- L'image ROCm (6 Go, licence non indiquée) est conservée sans redistribution, comme demandé.
+- Voir HANDOVER.md, « En attente du propriétaire » (points 1 à 7).

@@ -107,3 +107,18 @@ Légende : [T] testé en réel · [S] couvert par tests unitaires seulement.
 - 18:34 [T] Essai dédié terminé : gpt-oss-20b sans borne de réflexion 3/14, comme avec la borne. Décision : budget unique de 3 072 jetons ; sujet clos pour la V0.1.
 - 18:35 Plus aucune évaluation en cours. `fygo-llm` redémarré sur le réglage retenu.
 - 18:35 [T] `fygo release-check` : dix critères sur dix verts sur la machine réelle. Étiquette locale `fygo-os-v0.1`. Sauvegarde faite.
+
+### Session 5 — directive V1.4 (soirée du 2026-11-16). Heures : commits Git et journal ; [T] testé en réel, [S] simulé.
+- [T] Bases de connaissances : RAG hybride + reclassement local, 3 bases publiques de démonstration, évaluation 31 questions (commit 80cceca).
+- [T] Skills (format Agent Skills, dix skills), pipelines, client MCP sous Guardian avec deux serveurs de référence (a6de768).
+- [T] Agents dynamiques : huit rôles, étapes parallèles, délibération (3e7c9bd). Mission n°12 : échec utile (relecteur KO ; défaut d'héritage du Guardian trouvé et corrigé, 974c9dc).
+- [S] Orchestration hybride et budgets : fournisseur distant simulé, budget 0 € (cbc232c) ; `fygo hybrid-demo` exécuté.
+- [T] LoRA : PyTorch CPU + PEFT, SmolLM2-360M, 557 s, 0/49 → 46/49 ; conversion GGUF ; même score dans llama-server avec `--lora` ; adaptateur inscrit, désactivé.
+- [T] Mission n°13 (grand défi) : 681 s, chaîne complète exécutée, livrable rejeté deux fois par le relecteur (« à relire »).
+- [T] Mission n°14 : un agent utilise les outils MCP externes `time` et `git` (appel hors périmètre refusé par le serveur), relecture OK.
+- [T] Délibération réelle : gpt-oss-20b et Qwen3.6 en experts, gpt-oss-120b en arbitre, désaccords consignés (`var/panel-1.json`).
+- [T] Serveur MCP de FYGO porté à 12 outils, vérifié avec le client officiel.
+- [T] Evolution : `discovery-score` et `tools-by-role` resynchronisées et remesurées « eligible » (83 tests contre 82). Non promues.
+- [T] Dashboard : sections V0.2 servies par `fygo-ui` redémarré (API relue : 25 fonctions, 10 skills, 4 bases, 2 serveurs MCP, 1 adaptateur).
+- Directive complémentaire « FYGO Creative » reçue pendant la mission : inscrite dans CLAUDE.md, étude dans docs/CREATIVE.md, reportée après la V0.2.
+- Relevé matériel à 22 h 53 : RAM 15/30 Gio utilisés, swap 2/7 Gio, CPU 58 °C, GPU 55 °C (après l'entraînement LoRA et trois missions).
