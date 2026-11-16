@@ -119,7 +119,7 @@ def gateway_chat(system: System, body: dict) -> dict:
 
 def gateway_stream(system: System, body: dict):
     """Diffusion progressive : le modèle est choisi par le routeur, puis le flux SSE du serveur
-    d'inférence est relayé tel quel (pas de second essai possible une fois le flux commencé)."""
+    d'inférence est relayé (pas de second essai possible une fois le flux commencé) ; les jetons sont comptés."""
     from . import llm
     name = body.get("model") or "fygo-auto"
     messages, tools = body.get("messages") or [], body.get("tools")
@@ -132,18 +132,31 @@ def gateway_stream(system: System, body: dict):
         raise KeyError(name)
     base, key = system.cfg.endpoint(m.endpoint)
     payload = {k: v for k, v in body.items() if k in ("messages", "tools", "temperature", "max_tokens", "top_p", "stop", "tool_choice")}
+    wants_usage = bool((body.get("stream_options") or {}).get("include_usage"))
     t0 = time.time()
-    lines = llm.stream(base, {**payload, "model": m.name}, key=key)
+    # le décompte des jetons est toujours demandé au serveur ; le fragment qui le porte n'est relayé que si le client l'a demandé
+    lines = llm.stream(base, {**payload, "model": m.name, "stream_options": {"include_usage": True}}, key=key)
 
     def relay():
-        n = 0
+        n, usage, tps = 0, {}, None
         try:
             for line in lines:
-                n += line.startswith(b"data: {")
+                if line.startswith(b"data: {"):
+                    n += 1
+                    if b'"usage"' in line or b'"timings"' in line:
+                        try:
+                            d = json.loads(line[6:])
+                        except ValueError:
+                            d = {}
+                        usage = d.get("usage") or usage
+                        tps = (d.get("timings") or {}).get("predicted_per_second") or tps
+                        if d.get("usage") and not d.get("choices") and not wants_usage:
+                            n -= 1
+                            continue
                 yield line
         finally:
-            system.store.event("llm", {"model": m.name, "category": category, "seconds": round(time.time() - t0, 2), "tps": None,
-                                       "usage": {}, "tool_calls": 0, "truncated": False, "stream_chunks": n}, actor="gateway")
+            system.store.event("llm", {"model": m.name, "category": category, "seconds": round(time.time() - t0, 2), "tps": tps,
+                                       "usage": usage, "tool_calls": 0, "truncated": False, "stream_chunks": n}, actor="gateway")
     return m.name, relay()
 
 

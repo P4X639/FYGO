@@ -25,7 +25,7 @@
 7 bis. Exercer `fygo mission --resume N` sur une vraie interruption (tuer le processus au milieu) ; étapes indépendantes en parallèle.
 8 bis. Mémoire : le balayage vectoriel coûte 18 µs par morceau (mesuré) ; au-delà d'environ 5 000 morceaux, évaluer sqlite-vec (vérifier d'abord que le sqlite3 de Python charge les extensions).
 8. Vérifier le lancement automatique des services et des minuteries après un redémarrage.
-9. Passerelle : second essai et comptage des jetons en diffusion progressive.
+9. Passerelle : pas de second essai en diffusion progressive (les jetons, eux, sont comptés depuis le 16/11).
 10. Débit : Qwen3.6-35B en Q6 ou Q8, `parallel = 2` avec contexte doublé.
 
 ## Questions ouvertes pour le propriétaire

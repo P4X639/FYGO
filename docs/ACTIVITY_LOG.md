@@ -83,3 +83,4 @@ Légende : [T] testé en réel · [S] couvert par tests unitaires seulement.
 - 07:45 [S] Reprise d'une mission interrompue ou en échec (`fygo mission --resume N`) : même plan, étapes terminées conservées ; `fygo report` signale les missions restées « running ». 49 tests verts ; pas encore exercée sur une vraie interruption.
 - 07:45 llama.cpp b12430 (Vulkan) téléchargé dans `~/upstream/llama.cpp-b12430-vulkan` pour mesure à l'écart (sha256 eca761a8…8147) ; service inchangé.
 - 07:50 [S] `fygo evolve develop NOM` : une mission sur dépôt développe l'expérience, commit seulement si les tests réussissent ; tests des candidats désormais isolés (ADR-039). [T] La suite complète du projet passe sous bwrap sans réseau (49 tests, 26 s). 50 tests verts.
+- 07:51 [T] Passerelle : jetons et débit comptés en diffusion progressive (fragment d'usage relayé seulement si le client le demande) ; vérifié en réel (274 jetons, 72 t/s).

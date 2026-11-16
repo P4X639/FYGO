@@ -609,6 +609,10 @@ class TestGateway(Base):
             parts = [json.loads(l[6:])["choices"][0]["delta"]["content"] for l in sse.splitlines() if l.startswith("data: {")]
             self.assertEqual((len(parts), "".join(parts)), (2, "réponse de small"))    # flux relayé fragment par fragment
             self.assertTrue(sse.rstrip().endswith("data: [DONE]"))
+            ev = [e for e in self.sys.store.events(None, 50) if e["kind"] == "llm" and e["actor"] == "gateway" and "stream_chunks" in e["data"]][0]
+            self.assertEqual((ev["data"]["usage"]["total_tokens"], ev["data"]["tps"], ev["data"]["stream_chunks"]), (10, 42.0, 2))   # jetons comptés, fragment d'usage non relayé
+            sse = self.post(base, {"model": "fygo-fast", "messages": msg, "stream": True, "stream_options": {"include_usage": True}}).read().decode()
+            self.assertIn('"usage"', sse)                                # relayé quand le client le demande
             for body, key, code in (({"model": "fygo-auto", "messages": msg}, "faux", 401), ({"model": "inconnu", "messages": msg}, "k3y", 404)):
                 with self.assertRaises(urllib.error.HTTPError) as cm:
                     self.post(base, body, key)

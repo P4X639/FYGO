@@ -58,7 +58,7 @@ les services locaux ; dedans, seuls l'état et la mémoire plein texte réponden
 | `fygo mission "…"` | mission multi-agents (plan → étapes → revue → leçon) |
 | `fygo memory add\|search "…"` | mémoire persistante hybride |
 | `fygo discover "…" [--models]` | veille GitHub / Hugging Face |
-| `fygo evolve propose\|sync\|measure\|promote\|rollback\|list` | expérimentation contrôlée (`--metric "python3 evals/metric.py MODELE"` pour une métrique agentique) |
+| `fygo evolve propose\|develop\|sync\|measure\|promote\|rollback\|list` | expérimentation contrôlée (`--metric "python3 evals/metric.py MODELE"` pour une métrique agentique) |
 | `fygo mission "…" --repo CHEMIN` | mission sur un clone d'un dépôt Git : tests comme critère d'arrêt, correctif en sortie |
 | `fygo mission --resume N` | reprend une mission interrompue ou en échec |
 | `fygo ingest FICHIER…` | verse des documents (texte, PDF, DOCX, XLSX, PPTX) dans la mémoire, source citée |

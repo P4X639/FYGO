@@ -51,7 +51,11 @@ class FakeLLM:
                     text = msg["content"]
                     parts = [text[:len(text) // 2], text[len(text) // 2:]]
                     data = "".join("data: " + json.dumps({"model": p["model"], "choices": [{"index": 0, "delta": {"content": c}}]}) + "\n\n"
-                                   for c in parts) + "data: [DONE]\n\n"
+                                   for c in parts)
+                    if (p.get("stream_options") or {}).get("include_usage"):
+                        data += "data: " + json.dumps({"model": p["model"], "choices": [], "usage": {"prompt_tokens": 7, "completion_tokens": 3, "total_tokens": 10},
+                                                       "timings": {"predicted_per_second": 42.0}}) + "\n\n"
+                    data += "data: [DONE]\n\n"
                     self.send_response(200)
                     self.send_header("Content-Type", "text/event-stream")
                     self.end_headers()
