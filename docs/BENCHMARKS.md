@@ -435,3 +435,9 @@ Proposition par le modèle du chat : 2,9 à 4,4 s. Refus (mesure en cours, « no
 | Extraits hors des bases du document | 5 | 4 |
 
 Recherche : 742 ms médiane (dont reclassement). Les 3 questions sans réponse : aucune base au-dessus de 0,3.
+
+## FYGO s'explique lui-même (17/11, 18 h 40, `python3 -m chat.eval_fygo_docs`, par l'adaptateur)
+
+12 questions d'administration (evals/fygo_docs.json) ; juste = commandes attendues + renvoi fygo-docs + bon document.
+Assistant consigne seule : 10 / 12 ; avec documentation fournie d'office : 11 / 12 (renvois
+12 / 12, témoins 2/2) ; FYGO RAG : 12 / 12. Base fygo-docs : 31 documents, 323 extraits, indexés en 6,5 s.

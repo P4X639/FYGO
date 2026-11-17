@@ -1,0 +1,14 @@
+[
+ {"q": "Comment ajouter une nouvelle base documentaire pour le RAG ?", "doc": "ADMINISTRATION.md", "keys": ["kb create", "kb add"]},
+ {"q": "Comment ajouter un nouveau modèle de langage local à FYGO ?", "doc": "ADMINISTRATION.md", "keys": ["models.", "restart fygo-llm"]},
+ {"q": "Comment vérifier qu'un skill fonctionne ?", "doc": "ADMINISTRATION.md", "keys": ["skills test"]},
+ {"q": "Comment ajouter un serveur MCP et que faire si la description d'un outil change ?", "doc": "ADMINISTRATION.md", "keys": ["mcp.servers", "pin"]},
+ {"q": "Comment exécuter un pipeline sur un texte ?", "doc": "ADMINISTRATION.md", "keys": ["pipeline run"]},
+ {"q": "Comment faire une sauvegarde complète de FYGO et vérifier qu'elle se restaure ?", "doc": "ADMINISTRATION.md", "keys": ["fygo-snapshot.py", "--verify"]},
+ {"q": "Comment révoquer toutes les sessions du compte administrateur de FYGO Chat ?", "doc": "ADMINISTRATION.md", "keys": ["openwebui-revoke-sessions.py"]},
+ {"q": "Comment désactiver la génération d'images dans le chat ?", "doc": "ADMINISTRATION.md", "keys": ["media", "restart fygo-chat-adapter"]},
+ {"q": "Comment revenir à la version 0.6.0 en cas de régression ?", "doc": "ROLLBACK.md", "keys": ["v0.6.0", "fygo-chat"]},
+ {"q": "Comment restreindre les bases visibles par le chat ?", "doc": "ADMINISTRATION.md", "keys": ["knowledge.access"]},
+ {"q": "Comment afficher la version de FYGO OS installée ?", "doc": "ADMINISTRATION.md", "keys": ["fygo version"]},
+ {"q": "Quelles options accepte la commande fygo kb ?", "doc": "REFERENCE-CLI.md", "keys": ["--license", "--mode"]}
+]

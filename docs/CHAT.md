@@ -388,3 +388,45 @@ Essai réel par l'adaptateur, **sans Open WebUI** (`python3 -m chat.validate_cho
 — choix automatique expliqué, `@python-docs`, deux bases, modèle choisi, relance, abstention, renvois de l'assistant ;
 tous les liens ouverts et fidèles. La validation par Open WebUI attend le nouveau mot de passe administrateur (changé
 par le propriétaire le 17/11 à 17 h 07 ; `var/openwebui/admin-credentials` n'est plus à jour).
+
+## 14. FYGO s'explique lui-même — base « fygo-docs » (17/11, 18 h 45 ; V0.8, lots A et B)
+
+**Constat du propriétaire, reproduit** : « Comment ajouter une nouvelle base documentaire pour le RAG ? » → « Les sources
+ne permettent pas de répondre ». Cause vérifiée : la documentation de FYGO n'était indexée nulle part (seul BENCHMARKS.md,
+dans `defi-inference`) ; la recherche allait vers `ia-recherche` (articles sur le RAG). Et la procédure n'était écrite
+nulle part : seules des mentions de `fygo kb add`.
+
+**Fait** :
+- docs/ADMINISTRATION.md — procédures (bases RAG, modèles, skills, MCP, pipelines, sauvegardes, comptes, version,
+  images) ; chaque bloc `sh` est **exécuté tel quel** par `scripts/check-admin-guide.py` (`var/admin-guide-check.json`) ;
+  affirmations vérifiées dans le code (formats lus, remplacement d'un document modifié, approbation des outils MCP).
+- docs/REFERENCE-CLI.md — générée depuis l'aide réelle des 29 commandes (`scripts/cli-reference.py`).
+- Base **fygo-docs** (`scripts/kb-fygo-docs.py`) : 31 fichiers d'une liste explicite (procédures, référence, architecture,
+  décisions, chat, sécurité, `fygo.toml`, skills, pipelines) ; journaux, notes de travail, `var/` exclus ; contrôle de
+  secrets avant indexation (motifs : jetons, clés, mots de passe, longues valeurs hexadécimales hors empreintes, courriels
+  réels ; **et** comparaison aux valeurs des secrets locaux réels, en mémoire) : 0 fichier écarté ; mise à jour
+  incrémentale (un fichier modifié est réindexé, les autres non). 31 documents, 323 extraits, 6,5 s.
+- FYGO Assistant, point d'entrée : consigne « pour FYGO lui-même, la documentation seulement, commandes recopiées et
+  citées, ne jamais inventer ; commande documentée d'abord » ; extraits pertinents de fygo-docs **fournis d'office**
+  (reclassement ≥ 0,5), montrés dans les sources. Modèle par défaut et premier du sélecteur : `scripts/openwebui-models.py`
+  et `DEFAULT_MODELS=fygo-assistant` (pris au prochain redémarrage d'Open WebUI). Choix manuel (`@base`, `@modèle`,
+  FYGO RAG) inchangé.
+
+**Mesures** (`python3 -m chat.eval_fygo_docs`, 12 questions d'administration + 2 témoins, par l'adaptateur, sans Open WebUI) :
+
+| Mode | Réponse juste (commandes attendues + renvoi fygo-docs + bon document) | Renvoi | Témoins | Durée médiane |
+|---|---|---|---|---|
+| Assistant, avant (pas de base fygo-docs) | question exacte : procédure **inventée** (interface, S3, SharePoint) | — | — | 9,3 s |
+| Assistant, consigne seule | 10 / 12 | 11 / 12 | — | 8.3 s |
+| Assistant, consigne + documentation fournie d'office (**retenu**) | 11 / 12 | 12 / 12 | 2/2 | 7.1 s |
+| FYGO RAG, choix automatique des bases | 12 / 12 | 12 / 12 | 2/2 | 5.8 s |
+
+Échec restant de l'assistant : « Comment vérifier qu'un skill fonctionne ? » — il décrit son outil `skill_test` (vrai) au
+lieu de la commande `fygo skills test`. Non-régression RAG : les 28 questions de référence donnent exactement les mêmes
+résultats (152 extraits du bon document, 28 / 28 couvertes).
+
+Défaut trouvé et corrigé en chemin : l'exemple du guide finissait par `kb drop` (nettoyage de l'essai) et l'assistant le
+recopiait dans la procédure ; création et suppression sont maintenant deux blocs distincts, la suppression signalée
+irréversible ; l'assistant ne la présente plus que comme une option.
+
+**Reste à faire** : la question exacte et le banc par Open WebUI (identifiants à jour nécessaires, HANDOVER point 13).

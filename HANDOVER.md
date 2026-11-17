@@ -1,6 +1,6 @@
 # HANDOVER — FYGO OS
 
-Dernière mise à jour : 2026-11-17, 18 h 10, session 6 (Claude Opus 5.5) — V0.8 : A et B faits (validation Open WebUI en attente), G préparé ; points 13 et 14.
+Dernière mise à jour : 2026-11-17, 18 h 50, session 6 (Claude Opus 5.5) — V0.8 : A, B (+ fygo-docs) faits par l'adaptateur, G préparé ; **identifiants Open WebUI à mettre à jour** (point 13).
 Ce fichier suffit pour reprendre le projet. Règles : `AGENTS.md` et `CLAUDE.md` (directives V1.1 à
 V1.4, plus l'extension secondaire « FYGO Creative »). Commandes : `README.md`.
 Périmètres : `docs/V0.1.md` (livrée) et **`docs/V0.2.md` (préversion, état réel de chaque fonction)**.

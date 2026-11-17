@@ -88,5 +88,8 @@ Périmètre et état réel de chaque fonction : docs/V0.2.md. Rien de la V0.1 n'
 - Lots A et B (en cours) : choix des bases (automatique ou manuel) et du modèle expliqués sous chaque réponse ; documents
   utilisés ; renvois de l'assistant cliquables, extraits consultés montrés ; progression des missions ; sélecteur réduit
   (script, non appliqué). Règle de restriction des bases mesurée et écartée (`chat/eval_autobase.py`).
+- FYGO s'explique lui-même : docs/ADMINISTRATION.md (commandes exécutées par `scripts/check-admin-guide.py`),
+  docs/REFERENCE-CLI.md (générée), base `fygo-docs` (contrôle de secrets), documentation fournie d'office à l'assistant,
+  assistant modèle par défaut ; ADR-061.
 - Lot G (préparé, désactivé) : identité signée d'Open WebUI vérifiée par l'adaptateur (`chat/identity.py`), rôle Guardian par
   compte, isolation des bases, liens, outils, propositions, images, missions ; `[chat]` dans fygo.toml ; ADR-060.

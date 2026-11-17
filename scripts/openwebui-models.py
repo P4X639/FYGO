@@ -37,6 +37,10 @@ def token() -> str:
     return json.load(urllib.request.urlopen(req, timeout=30))["token"]
 
 
+def entries_ids(tok: str) -> list[str]:
+    return [m["id"] for m in call("/api/models", tok)["data"]]
+
+
 def S(title: str, sub: str, content: str) -> dict:
     return {"title": [title, sub], "content": content}
 
@@ -62,9 +66,10 @@ def plan(models: list[dict], kb_desc: dict, local: list[str]) -> dict[str, dict]
                       "suggestions": [S("Liste", f"les documents de {kb}", f"Liste les documents de {kb}"), S("Aide", "mode d'emploi", "aide")]}
         elif i == "fygo-assistant":
             out[i] = {"name": "FYGO Assistant", "tags": ["Assistant"], "hidden": False,
-                      "description": "Skills, pipelines, outils MCP, recherche documentaire, missions multi-agents et images : "
-                                     "toute action lourde est proposée puis lancée seulement sur votre « oui ».",
-                      "suggestions": [S("Que peux-tu faire ?", "outils et droits réels", "Que peux-tu faire ? Liste tes outils réels."),
+                      "description": "Point d'entrée : explique FYGO (documentation fygo-docs, commandes vérifiées), cherche dans vos bases, "
+                                     "applique skills, pipelines et outils MCP ; missions et images seulement sur votre « oui ».",
+                      "suggestions": [S("Administrer FYGO", "ajouter une base documentaire", "Comment ajouter une nouvelle base documentaire pour le RAG ?"),
+                                      S("Que peux-tu faire ?", "outils et droits réels", "Que peux-tu faire ? Liste tes outils réels."),
                                       S("Une image", "paysage, en PNG", "Génère une image paysage en PNG : un phare au lever du soleil, aquarelle."),
                                       S("Anonymiser", "un texte", "Anonymise ce texte : écrire à jeanne.martin@example.org ou au 06 12 34 56 78."),
                                       S("Où en est", "la dernière mission ?", "Où en est la dernière mission ?")]}
@@ -113,6 +118,12 @@ def main(argv: list[str]) -> int:
             call("/api/v1/models/create", tok, form)
             created += 1
     print(f"{created} fiche(s) créée(s), {updated} mise(s) à jour")
+    # FYGO Assistant : choix par défaut et premier du sélecteur (réglage à chaud ; scripts/openwebui.sh le reprend au redémarrage)
+    conf = call("/api/v1/configs/models", tok)
+    order = [i for i in ["fygo-assistant", "fygo-rag"] + sorted(k for k in entries_ids(tok) if k.startswith("fygo-rag:")) + ["fygo-auto"]]
+    conf.update({"DEFAULT_MODELS": "fygo-assistant", "MODEL_ORDER_LIST": order})
+    call("/api/v1/configs/models", tok, conf)
+    print("modèle par défaut : fygo-assistant ; ordre :", ", ".join(order))
     return main(["--check"])
 
 

@@ -181,3 +181,7 @@ Légende : [T] testé en réel · [S] couvert par tests unitaires seulement.
 - 17:40 → 18:10 [T] Lot G préparé : `chat/identity.py` (jeton HS256 d'Open WebUI vérifié, rôle par compte, garde-fous), isolation
   dans l'adaptateur et l'assistant, 11 tests anti-fuite (contrôlés par mutation), `scripts/openwebui.sh` prêt (désactivé),
   docs/MULTI-UTILISATEURS.md, ADR-060 ; non-régression réelle par l'adaptateur : choix 7 / 7, assistant 10 / 10 ; 173 tests.
+- 18:15 → 18:50 [T] FYGO s'explique lui-même : constat reproduit (documentation non indexée, procédure non écrite) ; guide
+  d'administration (commandes exécutées 13 / 14, release-check en échec attendu sur arbre non commité), référence générée,
+  base fygo-docs (31 fichiers, contrôle de secrets, 0 écarté), documentation fournie d'office ; banc 11 / 12 assistant,
+  12 / 12 RAG, RAG de référence inchangé. Identifiants Open WebUI toujours non à jour : validation par l'interface en attente.

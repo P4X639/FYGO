@@ -567,3 +567,15 @@ préfixé `chat`, risques de chat seulement, `[knowledge.access]` explicite. Out
 Propositions liées au compte ; liens d'extraits signés avec le rôle. Désactivé par défaut (`identity = "off"`).
 **Écarté.** En-têtes `X-OpenWebUI-User-*` non signés ; une instance d'adaptateur par compte (lourd, ne passe pas à
 l'échelle) ; les groupes d'Open WebUI comme source des droits FYGO (absents du jeton ; une seule source : fygo.toml).
+
+## ADR-061 — FYGO s'explique lui-même : base fygo-docs, documentation fournie d'office à l'assistant (2026-11-17)
+
+**Contexte.** Le chat ne savait pas expliquer FYGO (documentation non indexée, procédures non écrites) ; l'assistant
+inventait une procédure plausible. **Décision.** Pas de nouveau composant : une base RAG de plus (`fygo-docs`), construite
+depuis une liste explicite de fichiers vérifiés, avec contrôle de secrets bloquant ; un guide d'administration dont les
+commandes sont exécutées par un vérificateur ; une référence générée depuis le code. Dans l'assistant : extraits de
+fygo-docs fournis d'office quand le reclassement les juge pertinents (≥ 0,5), et consigne « documentation seulement ».
+Mesuré : 11 / 12 contre 10 / 12 (consigne seule) ; renvois 12 / 12 contre 11 / 12 ; témoins intacts ; RAG inchangé
+sur les 28 questions de référence. **Écarté.** Indexer tout `docs/` (journaux et notes de travail : bruit, informations
+internes) ; une règle de mots-clés pour détecter « question sur FYGO » (fragile) — le seuil de reclassement en tient lieu.
+**Droits.** fygo-docs suit `[knowledge.access]` comme toute base (lot G : à déclarer explicitement par rôle).
