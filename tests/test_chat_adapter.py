@@ -77,7 +77,7 @@ class TestChatAdapter(AdapterCase):
         d = json.loads(out)
         msg = d["choices"][0]["message"]
         self.assertIn("Le port est 8080 [1]", msg["content"])                  # renvoi 【1…】 réécrit
-        self.assertIn("**Sources** citées — base interrogée : alpha", msg["content"])
+        self.assertIn("**Sources** citées — 1 extrait cité sur 1 fourni au modèle — base interrogée : alpha", msg["content"])
         self.assertIn("sans extrait correspondant : n° 9", msg["content"])       # renvoi inventé signalé, jamais lié
         self.assertEqual(len(msg["annotations"]), 1)
         link = re.search(r"\((http://[^)]+/extrait/\d+\?s=[0-9a-f]+)\)", msg["content"]).group(1)
@@ -204,7 +204,8 @@ class TestInventoryAndDuplicates(AdapterCase):
         code, out = self.ask("fygo-rag", "Quels documents sont disponibles dans mes bases RAG ?")
         text = json.loads(out)["choices"][0]["message"]["content"]
         self.assertEqual(code, 200)
-        self.assertIn("### alpha — 1 documents", text)
+        self.assertIn("| **alpha** | 1 | 1 |", text)
+        self.assertIn("<summary>alpha — 1 document (", text)
         self.assertIn("`a.md` (1)", text)
         self.assertIn("`b.md`", text)
         self.assertIn("@base", text)                                         # dit comment choisir les bases
@@ -274,3 +275,22 @@ class TestFormInstructionsLeaveTheSearch(AdapterCase):
         self.ask("fygo-rag", "Quel est le port par défaut ? Cite précisément les sources utilisées.")
         self.assertNotIn("Cite", seen["q"])
         self.assertIn("Cite précisément les sources utilisées", self.fake.requests[-1]["messages"][-1]["content"])
+
+
+class TestHelpAndSelection(AdapterCase):
+    def test_help_is_immediate_and_read_on_the_system(self):
+        before = len(self.fake.requests)
+        text = json.loads(self.ask("fygo-rag:beta", "aide")[1])["choices"][0]["message"]["content"]
+        self.assertEqual(len(self.fake.requests), before)                         # sans modèle
+        self.assertIn("Choix actuel : base **beta**", text)
+        self.assertIn("`@alpha votre question`", text)
+        self.assertIn("`@small`", text)                                            # modèles locaux réels
+
+    def test_sources_block_says_cited_and_provided(self):
+        self.fake.responder = lambda p: {"content": "Le port est 8080 [1]."}
+        text = json.loads(self.ask("fygo-rag", "@alpha @beta Quel est le port par défaut ?")[1])["choices"][0]["message"]["content"]
+        self.assertRegex(text, r"1 extrait cité sur \d fournis? au modèle — bases interrogées : alpha, beta")
+
+    def test_selector_names_say_bases_and_model(self):
+        names = {m["id"]: m["name"] for m in json.loads(self.call("/v1/models")[1])["data"]}
+        self.assertEqual(names["fygo-rag/small"], "FYGO RAG · toutes les bases · small")

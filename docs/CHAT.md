@@ -320,3 +320,18 @@ corrects ; validation complète par Open WebUI 28/28 exactes, 47/47 liens fidèl
 Non reproduit comme défaut : « port 9931 » de llama-server — c'est la valeur écrite dans la copie indexée de server-README.md.
 Tests ajoutés : `tests/test_chat_adapter.py` (TestInventoryAndDuplicates, TestCitationForms), `tests/test_chat_assistant.py`
 (TestDocumentsCatalogue). Pour une question large : choisir la base (`@ia-recherche …`) ou FYGO Assistant (plusieurs recherches).
+
+## 11. Ergonomie : choisir les bases, lire les sources (17/11, 15 h 20)
+
+Constaté sur l'interface réelle avant modification : sélecteur à 17 entrées dont « FYGO RAG · gpt-oss-20b » sans dire les
+bases ; pastille « 6 Sources » d'Open WebUI à côté de « Sources citées » qui en listait 3 ; inventaire en bloc dense.
+
+| Ajout | Où | Preuve |
+|---|---|---|
+| `aide` (ou `/aide`, `?`) : choix actuel, tableau des bases avec la syntaxe `@base` à copier, modèles locaux, exemples — immédiat, sans modèle | FYGO RAG | capture `docs/img/chat/11-aide.png` ; test `TestHelpAndSelection` |
+| Inventaire : tableau des bases d'abord, documents en sections repliables (dépliées pour une seule base) | FYGO RAG | `12-inventaire.png` |
+| Bloc Sources : « n extraits cités sur m fournis au modèle » (la pastille d'Open WebUI compte les m extraits : elle en a besoin pour ses renvois [n]) | FYGO RAG | `13-sources.png` |
+| Sélecteur : « FYGO RAG · toutes les bases · modèle », « FYGO Assistant · modèle … » | adaptateur | test |
+
+Non fait : cases à cocher de bases dans l'interface (demanderait de modifier Open WebUI) ; renumérotation des renvois pour ne
+transmettre que les extraits cités (impossible en flux : les renvois sont déjà affichés quand la liste arrive).

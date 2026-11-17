@@ -50,6 +50,10 @@ INVENTORY = re.compile(
     r"|\b(?:liste[rz]?|énumère[rz]?|montre[rz]?|affiche[rz]?)\b.{0,25}\b(?:documents?|fichiers|bases?)\b"
     r"|\bque\s+contien(?:t|nent)\s+(?:ma|la|mes|les|cette|ces)\s+bases?\b"
     r"|\b(?:inventaire|contenu)\s+(?:de\s+)?(?:ma|la|mes|des|les)\s+bases?\b", re.I | re.S)
+SELECT_HINT = ("**Choisir les bases** : commencer la question par `@base` (plusieurs possibles : `@python-docs @ia-recherche …`), "
+               "ou choisir « FYGO RAG · base » dans le sélecteur. **Choisir le modèle** : `@gpt-oss-120b …`, ou « FYGO RAG · toutes les bases · modèle ». "
+               "Le choix est gardé pour la suite de la conversation. `aide` : rappel de tout ceci.")
+HELP = re.compile(r"^\s*(?:/?aide|/?help|\?|que (?:puis|peux)-je (?:faire|demander)\s*\??|comment (?:choisir|sélectionner) (?:les |une |mes )?bases?\s*\??)\s*$", re.I)
 K = 6                 # extraits transmis au modèle
 # Consignes de forme : utiles au modèle, nuisibles à la recherche (17/11 : « … Compare-les et cite précisément les sources
 # utilisées. » ramenait la spécification GGUF au lieu des mesures). Retirées de la seule requête de recherche ; le modèle
@@ -143,10 +147,10 @@ class Adapter:
             for kb in kbs:
                 out.append({"id": f"{PREFIX}:{kb}", "name": f"FYGO RAG · {kb}"})
             for name in self.local_models():
-                out.append({"id": f"{PREFIX}/{name}", "name": f"FYGO RAG · {name}"})
+                out.append({"id": f"{PREFIX}/{name}", "name": f"FYGO RAG · toutes les bases · {name}"})
         from chat.assistant import NAME
         out.append({"id": NAME, "name": "FYGO Assistant · skills, pipelines, outils, missions"})
-        out += [{"id": f"{NAME}/{n}", "name": f"FYGO Assistant · {n}"} for n in self.local_models()]
+        out += [{"id": f"{NAME}/{n}", "name": f"FYGO Assistant · modèle {n}"} for n in self.local_models()]
         out += [{"id": n, "name": f"Sans documents · {n}"} for n in ALIASES]
         out += [{"id": n, "name": f"Sans documents · {n}"} for n in self.local_models()]
         return [{**m, "object": "model", "owned_by": "fygo"} for m in out]
@@ -236,7 +240,9 @@ class Adapter:
         plural = "s" if len(ctx["kbs"]) > 1 else ""
         text = ""
         if lines:
-            text = f"{SOURCES_MARK} citées — base{plural} interrogée{plural} : {', '.join(ctx['kbs'])}\n" + "\n".join(lines)
+            # la pastille d'Open WebUI compte tous les extraits fournis (elle en a besoin pour ses renvois [n]) : on dit les deux nombres
+            text = (f"{SOURCES_MARK} citées — {len(valid)} extrait{'s' if len(valid) > 1 else ''} cité{'s' if len(valid) > 1 else ''} sur "
+                    f"{len(hits)} fourni{'s' if len(hits) > 1 else ''} au modèle — base{plural} interrogée{plural} : {', '.join(ctx['kbs'])}\n" + "\n".join(lines))
         elif hits and not abstained:
             # le modèle a répondu sans renvoi exploitable : on montre quand même ce qu'il a reçu, en le disant
             text = (f"{SOURCES_MARK} — ⚠ réponse sans renvoi vérifiable ; extraits fournis au modèle ({', '.join(ctx['kbs'])}) :\n"
@@ -253,24 +259,49 @@ class Adapter:
         if not msgs:
             return None
         picked, _, question = self.parse_prefix(text_of(msgs[-1]["content"]).strip())
+        if HELP.match(question):
+            return self.help(body)
         if not INVENTORY.search(question):
             return None
         allowed = self.allowed()
         named = [k for k in allowed if re.search(rf"(?<![\w-]){re.escape(k)}(?![\w-])", question)]      # « liste les documents de python-docs »
         kbs = [k for k in (picked or named or self.parse_model(str(body.get("model") or PREFIX))[0] or allowed) if k in allowed]
-        info = {k["name"]: k for k in self.system.knowledge.list()}
         out = [f"**Bases et documents réellement indexés** (lus dans l'index de FYGO à l'instant, sans modèle ; "
-               f"{len(kbs)} base{'s' if len(kbs) > 1 else ''} sur {len(allowed)} autorisée{'s' if len(allowed) > 1 else ''})"]
+               f"{len(kbs)} base{'s' if len(kbs) > 1 else ''} sur {len(allowed)} autorisée{'s' if len(allowed) > 1 else ''})\n", self.bases_table(kbs)]
         for k in kbs:
             docs = self.system.knowledge.documents(k)
-            out.append(f"\n### {k} — {len(docs)} documents, {sum(d['chunks'] for d in docs)} extraits\n"
-                       + (f"_{info[k]['description']}_\n\n" if info.get(k, {}).get("description") else "\n")
-                       + ", ".join(f"`{d['name']}` ({d['chunks']})" for d in docs))
-        out.append("\n---\n**Choisir les bases** : commencer la question par `@base` (plusieurs possibles : `@python-docs @ia-recherche …`), "
-                   "ou choisir « FYGO RAG · base » dans le sélecteur. **Choisir le modèle** : `@gpt-oss-120b …`. "
-                   "Le choix est gardé pour la suite de la conversation. Entre parenthèses : nombre d'extraits du document.")
+            listing = ", ".join(f"`{d['name']}` ({d['chunks']})" for d in docs)
+            title = f"{k} — {len(docs)} document{'s' if len(docs) > 1 else ''} (entre parenthèses : nombre d'extraits)"
+            # une seule base : liste dépliée ; plusieurs : repliées, le tableau suffit pour choisir
+            out.append(f"\n**{title}**\n\n{listing}" if len(kbs) == 1 else f"\n<details>\n<summary>{title}</summary>\n\n{listing}\n\n</details>")
+        out.append("\n" + SELECT_HINT)
         self.system.store.event("chat_rag", {"kbs": kbs, "question": question[:200], "inventory": True, "hits": [], "cited": []}, actor="chat")
         return "\n".join(out)
+
+    def bases_table(self, kbs: list[str]) -> str:
+        info = {k["name"]: k for k in self.system.knowledge.list()}
+        rows = ["| Base | Documents | Extraits | Contenu | Pour l'interroger |", "|---|---|---|---|---|"]
+        for k in kbs:
+            docs = self.system.knowledge.documents(k)
+            rows.append(f"| **{k}** | {len(docs)} | {sum(d['chunks'] for d in docs)} | {(info.get(k, {}).get('description') or '').replace('|', '/')} | `@{k} votre question` |")
+        return "\n".join(rows)
+
+    def help(self, body: dict) -> str:
+        """Aide immédiate (sans modèle) : bases, modèles, façons de choisir, exemples — lus sur le système."""
+        allowed = self.allowed()
+        picked, llm = self.parse_model(str(body.get("model") or PREFIX))
+        local = self.local_models()
+        return "\n".join([
+            "**FYGO RAG — aide** (réponse immédiate, sans modèle)\n",
+            f"Choix actuel : base{'s' if not picked or len(picked) > 1 else ''} **{', '.join(picked) or 'toutes'}**, modèle **{llm or 'choisi automatiquement'}**.\n",
+            self.bases_table(allowed),
+            f"\n**Modèles locaux** : {', '.join(f'`@{m}`' for m in local)}\n",
+            SELECT_HINT,
+            "\n**Exemples** : `@python-docs Comment vider le cache de lru_cache ?` · `@ia-recherche @defi-inference Que propose QLoRA ?` · "
+            "`@gpt-oss-120b Compare LoRA et QLoRA` · « Quels documents sont disponibles ? » · « Liste les documents de python-docs ».\n",
+            "Chaque réponse se termine par ses **sources** : un lien par extrait cité, vers le texte exact utilisé. "
+            "« Les sources ne permettent pas de répondre » signifie qu'aucun extrait des bases choisies ne contient la réponse.",
+        ])
 
     def rag_chat(self, body: dict) -> dict:
         inv = self.inventory(body)
