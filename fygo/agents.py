@@ -48,6 +48,9 @@ ROLES = {
                  "exécution de code non fiable, droits excessifs, injection de consignes, dépendances. Tu classes chaque constat par gravité."),
     "supervisor": ("reasoning", "Tu es le superviseur de FYGO OS. Tu arbitres entre des avis divergents : tu retiens ce qui est étayé, tu "
                    "écartes ce qui ne l'est pas, tu rends une réponse unique et tu consignes les désaccords qui subsistent."),
+    "creator": ("agent", "Tu es le créateur visuel de FYGO OS. Tu traduis la demande en une consigne d'image précise, en anglais (sujet, cadre, lumière, "
+                "style), tu génères l'image avec media_generate, puis tu rapportes le fichier, le modèle, sa licence, la graine et la durée tels que l'outil "
+                "les retourne. Tu ne décris jamais une image que tu n'as pas générée."),
     "evolution": ("reasoning", "Tu es l'agent d'évolution de FYGO OS. À partir du journal, tu repères une limite récurrente, tu formules une "
                   "hypothèse vérifiable et tu décris l'expérience qui la trancherait. Tu ne modifies rien toi-même."),
 }
@@ -61,6 +64,7 @@ PLANNABLE = {
     "tester": "écrit et exécute des tests pour mettre un travail en défaut",
     "verifier": "contrôle indépendamment les affirmations des étapes précédentes (bases de connaissances, Web)",
     "security": "relit le travail sous l'angle des risques de sécurité",
+    "creator": "génère une image en local à partir d'une consigne (outil media_generate) ; ne rédige pas de document",
     "panel": "délibération : deux modèles répondent séparément, se critiquent, un arbitre tranche — pour une question difficile ou controversée",
 }
 WRITERS = {"developer", "analyst", "tester"}                 # rôles qui produisent des fichiers : jamais en parallèle, jamais relecteurs d'eux-mêmes

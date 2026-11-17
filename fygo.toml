@@ -202,6 +202,7 @@ verifier = ["read", "kb", "net", "mcp"]
 security = ["read"]
 supervisor = []
 evolution = ["read", "memory"]
+creator = ["read", "media"]          # FYGO Creative : génération d'image locale, écrite dans l'espace de travail
 
 # --- FYGO Creative (extension secondaire V1.4, expérimental) : génération multimédia locale, voir docs/CREATIVE.md ---
 [creative]
