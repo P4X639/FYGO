@@ -41,3 +41,24 @@ class TestSecretFilter(unittest.TestCase):
             self.assertNotIn(banned, names)
         self.assertFalse(any(n.startswith("var/") for n in names))
         self.assertEqual([n for n in names if kbdocs.secrets_in(ROOT / n)], [])
+
+
+class TestDocumentedCommands(unittest.TestCase):
+    """Filet de l'assistant : commandes recopiées de la documentation, jamais inventées, seulement si la réponse n'en a pas."""
+    DOC = [{"cite": "[fygo-docs · ADMINISTRATION.md #6/13]", "text": "Vérifier : `python3 -m fygo skills test NOM`.\n```sh\npython3 -m fygo skills list\n```"}]
+
+    def setUp(self):
+        from chat.assistant import documented_commands
+        self.f = documented_commands
+
+    def test_added_when_a_howto_answer_has_no_command(self):
+        out = self.f("Comment vérifier qu'un skill fonctionne ?", "Utilisez l'outil skill_test.", self.DOC)
+        self.assertIn("`python3 -m fygo skills test NOM`", out)
+        self.assertIn("`python3 -m fygo skills list`", out)
+        self.assertIn("[fygo-docs · ADMINISTRATION.md #6/13]", out)
+
+    def test_nothing_when_answer_has_a_command_or_not_howto_or_no_docs(self):
+        self.assertEqual(self.f("Comment vérifier ?", "Lancez `python3 -m fygo skills test x`.", self.DOC), "")
+        self.assertEqual(self.f("Quels skills existent ?", "Trois.", self.DOC), "")
+        self.assertEqual(self.f("Comment vérifier ?", "x", []), "")
+        self.assertEqual(self.f("Comment vérifier ?", "x", [{"cite": "[c]", "text": "aucune commande ici"}]), "")

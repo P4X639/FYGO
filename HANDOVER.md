@@ -1,6 +1,6 @@
 # HANDOVER — FYGO OS
 
-Dernière mise à jour : 2026-11-17, 19 h 20, session 6 (Claude Opus 5.5) — V0.8 : A, B (+ fygo-docs, assistant 12/12) ; validation par Open WebUI prête, **attend `scripts/openwebui-test-account.py create`** (point 13) ; G préparé.
+Dernière mise à jour : 2026-11-17, 21 h 55, session 6 (Claude Opus 5.5) — V0.8 lots A et B **validés par Open WebUI** ; compte de test révoqué, **suppression à faire par le propriétaire** (`openwebui-test-account.py delete`) ; G préparé ; chantier « Intelligence & Optimization » : plan proposé (docs/INTELLIGENCE.md), non commencé.
 Ce fichier suffit pour reprendre le projet. Règles : `AGENTS.md` et `CLAUDE.md` (directives V1.1 à
 V1.4, plus l'extension secondaire « FYGO Creative »). Commandes : `README.md`.
 Périmètres : `docs/V0.1.md` (livrée) et **`docs/V0.2.md` (préversion, état réel de chaque fonction)**.

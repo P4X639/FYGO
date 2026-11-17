@@ -31,8 +31,12 @@ def call(path: str, tok: str, body=None):
 
 
 def token() -> str:
-    raw = (ROOT / "var" / "openwebui" / "admin-credentials").read_text()
-    cred = {"email": re.search(r"courriel : (\S+)", raw).group(1), "password": re.search(r"mot de passe : (\S+)", raw).group(1)}
+    """Session d'administration : mot de passe saisi sans écho, jamais enregistré (décision du propriétaire, 17/11)."""
+    import getpass
+    f = ROOT / "var" / "openwebui" / "admin-credentials"
+    known = re.search(r"courriel : (\S+)", f.read_text()).group(1) if f.exists() else ""
+    email = input(f"Courriel administrateur [{known}] : ").strip() or known
+    cred = {"email": email, "password": getpass.getpass("Mot de passe administrateur (non affiché, non enregistré) : ")}
     req = urllib.request.Request(UI + "/api/v1/auths/signin", json.dumps(cred).encode(), {"Content-Type": "application/json"})
     return json.load(urllib.request.urlopen(req, timeout=30))["token"]
 

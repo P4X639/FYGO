@@ -37,18 +37,24 @@ python3 -m fygo kb remove essai-procedure ROLLBACK.md
 python3 -m fygo kb drop essai-procedure
 ```
 
-**Rendre la base visible dans FYGO Chat.** Par défaut, le chat voit toutes les bases : rien à faire. Pour restreindre
-(rôle `chat` ou autres rôles), section `[knowledge.access]` de `fygo.toml` (« * » = toutes) :
+La base est alors utilisable **aussitôt** dans FYGO Chat, **sans redémarrage ni modification de configuration**
+(l'adaptateur relit la liste des bases à chaque requête) : `@ma-base votre question`, ou la recherche automatique de
+FYGO RAG et de FYGO Assistant. Vérifier ce qui est indexé, depuis le chat : « Quels documents sont disponibles ? ».
+Facultatif : donner une fiche (nom, description) à son entrée « FYGO RAG · ma-base » du sélecteur :
+`python3 -I scripts/openwebui-models.py` (demande le mot de passe administrateur, sans écho).
+
+### Facultatif — restreindre les bases visibles par un rôle (pas nécessaire pour ajouter une base)
+
+À ne faire que pour **limiter** l'accès : par défaut le rôle `chat` voit toutes les bases. Section `[knowledge.access]`
+de `fygo.toml` (« * » = toutes), puis redémarrage de l'adaptateur pour relire la configuration :
 
 ```bash
-# fygo.toml
+# fygo.toml — seulement pour restreindre
 [knowledge.access]
 chat = ["python-docs", "ma-base"]
 ```
 
-puis `systemctl --user restart fygo-chat-adapter`. Dans le chat : `@ma-base votre question`, ou l'entrée « FYGO RAG ·
-ma-base » du sélecteur ; donner une fiche (nom, description) à la nouvelle entrée : `python3 -I scripts/openwebui-models.py`.
-Vérifier ce qui est indexé, depuis le chat : « Quels documents sont disponibles ? ».
+`systemctl --user restart fygo-chat-adapter` — après cette modification de `fygo.toml` uniquement.
 
 ## 2. Modèles de langage
 

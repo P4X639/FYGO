@@ -75,6 +75,36 @@ def shot(d, name: str):
     print(name, flush=True)
 
 
+if "--v08" in sys.argv:                # V0.8, lots A et B : point d'entrée, sélecteur, FYGO s'explique lui-même, choix des bases
+    d = browser(1440, 1000)
+    try:
+        login(d, "light")
+        d.get(UI + "/")
+        time.sleep(6)
+        dismiss(d)
+        shot(d, "11-accueil-assistant-par-defaut.png")
+        for sel in ("button[aria-label*='odèle']", "button[id^='model-selector']"):
+            found = d.find_elements(By.CSS_SELECTOR, sel)
+            if found:
+                d.execute_script('arguments[0].click()', found[0])
+                time.sleep(2)
+                break
+        shot(d, "12-selecteur-v08.png")
+        q = "Comment ajouter une nouvelle base documentaire pour le RAG ?"
+        converse(d, "fygo-assistant", q, wait=180)
+        time.sleep(20)                                   # l'assistant n'affiche pas « bases interrogées » : marge fixe
+        shot(d, "13-assistant-question-administration.png")
+        d.execute_script("window.scrollTo(0, document.body.scrollHeight); for (const e of document.querySelectorAll('*')) if (e.scrollHeight > e.clientHeight + 50) e.scrollTop = e.scrollHeight;")
+        time.sleep(2)
+        shot(d, "14-assistant-sources-et-actions.png")
+        converse(d, "fygo-rag", q)
+        d.execute_script("window.scrollTo(0, document.body.scrollHeight); for (const e of document.querySelectorAll('*')) if (e.scrollHeight > e.clientHeight + 50) e.scrollTop = e.scrollHeight;")
+        time.sleep(2)
+        shot(d, "15-rag-choix-des-bases.png")
+    finally:
+        d.quit()
+    sys.exit(0)
+
 if "--assistant" in sys.argv:          # captures de FYGO Assistant seulement (ADR-055)
     d = browser(1440, 1000)
     try:

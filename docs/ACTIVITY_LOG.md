@@ -189,3 +189,7 @@ Légende : [T] testé en réel · [S] couvert par tests unitaires seulement.
   close / delete), session de validation sans `admin-credentials`, révocation par mot de passe jeté (session_stamp) ;
   cycle complet essayé sur une instance Open WebUI jetable (8093, supprimée). Échec restant (skills) corrigé : assistant
   12 / 12. 182 tests. En attente : `create` par le propriétaire, puis validation sur l'instance réelle.
+- 20:35 → 21:55 [T] Validation réelle par Open WebUI avec le compte de test du propriétaire : 12/12 assistant et RAG,
+  question exacte 2/2, bases 5/5, non-régression RAG/images/assistant/skills ; trois anomalies corrigées (commandes
+  documentées, guide « restreindre » séparé, mot de passe du sélecteur) ; captures 11-15 ; compte révoqué (close 5/5),
+  suppression définitive en attente du propriétaire.

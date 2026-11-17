@@ -446,3 +446,8 @@ Assistant consigne seule : 10 / 12 ; avec documentation fournie d'office : 11 / 
 
 Assistant (documentation fournie d'office) : 12 / 12 (était 11) ; consigne seule : 11 / 12 ; FYGO RAG :
 11 / 12 (critère strict du document cité ; commandes 12 / 12, renvois 12 / 12) ; témoins 2/2.
+
+## V0.8 lots A et B par Open WebUI (17/11, 21 h 45, compte de test, `python3 -m chat.validate_v08`)
+
+Administration 12 / 12 assistant, 12 / 12 RAG ; question exacte 2 / 2 (liens fidèles 9 / 9) ; choix des bases 5 / 5 ;
+non-régression : RAG 28 / 28 bon document, 40 / 40 liens, isolation 0 fuite ; images 7 / 7 ; assistant 10 / 10 ; skills 25 / 25.

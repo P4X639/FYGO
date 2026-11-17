@@ -47,6 +47,21 @@ SYSTEM = ("Tu es FYGO Assistant, la porte d'entrée de FYGO OS. Tu réponds en f
           "kb_search, pipeline_run…) ne sont pas des commandes : n'écris jamais « fygo skill_test » ; une commande FYGO commence par "
           "« python3 -m fygo » et figure dans la documentation.")
 DOCS_BASE = "fygo-docs"
+HOWTO = re.compile(r"(?i)\b(comment|how|procédure|étapes|quelle commande|que faire)\b")
+FYGO_CMD = re.compile(r"python3 (?:-I )?(?:-m fygo|-m chat\.[a-z_]+|scripts/[\w.-]+\.py)(?: [^`\n#]*[^`\n# ])?")
+
+
+def documented_commands(question: str, answer: str, docs: list[dict]) -> str:
+    """Filet déterministe (17/11, validation par Open WebUI) : à une question « comment faire » sur FYGO dont la réponse ne
+    contient aucune commande, ajoute les commandes de l'extrait de documentation le plus pertinent, recopiées telles quelles
+    et citées. Rien n'est inventé : sans commande dans l'extrait, rien n'est ajouté."""
+    if not docs or not HOWTO.search(question) or FYGO_CMD.search(answer):
+        return ""
+    cmds = list(dict.fromkeys(m.group(0).strip() for m in FYGO_CMD.finditer(docs[0]["text"])))[:6]
+    if not cmds:
+        return ""
+    return ("\n\n**Commandes documentées** (recopiées de la documentation FYGO " + docs[0]["cite"] + ") :\n"
+            + "\n".join(f"- `{c}`" for c in cmds))
 DOCS_MIN = float(os.environ.get("FYGO_ASSISTANT_DOCS_MIN", "0.5"))      # pertinence minimale d'un extrait fourni d'office
 JOURNAL = {"skills": ("skill_run",), "pipelines": ("pipeline_run",), "mcp": ("mcp_call",), "missions": ("mission_start", "mission_end", "checks", "review"),
            "chat": ("chat_assistant", "chat_proposal", "chat_mission", "chat_error"), "refus": ("budget_refused",)}
@@ -503,6 +518,7 @@ class Assistant:
                     d = json.loads(row[0]["data"]) if row else {}
                     proposals.append((pid, d.get("goal", args.get("goal", "")), d.get("kind")))
                 messages.append({"role": "tool", "tool_call_id": tc.get("id", ""), "content": out})
+        final += documented_commands(text_of(msgs[-1]["content"]), final, docs) if final else ""
         final, cites = self.a.linkify(final) if final else (final, [])
         yield "\n" + (final or (f"_(Le modèle {model} a échoué : {error}. Aucune réponse n'a été inventée ; les actions déjà faites sont listées ci-dessous.)_"
                                  if error else "_(Le modèle n'a pas conclu.)_"))

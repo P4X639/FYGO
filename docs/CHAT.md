@@ -468,3 +468,40 @@ justes. Le RAG n'a pas changé de code ; ses résultats varient d'une exécution
 
 **Reste** : le passage par l'instance réelle d'Open WebUI (`python3 -m chat.validate_v08` et non-régression) dès que le
 propriétaire a lancé `create`.
+
+## 16. Validation réelle par Open WebUI — V0.8 lots A et B (17/11, 20 h 30 → 21 h 50)
+
+Compte technique de test `essai-5e87d5@fygo.local` (rôle user, créé par le propriétaire avec `openwebui-test-account.py
+create`), instance réelle (127.0.0.1:8092) ; le mot de passe du propriétaire n'a été ni lu ni enregistré.
+
+| Contrôle (`chat.validate_v08`, passage final) | Résultat |
+|---|---|
+| Point d'entrée : modèle par défaut, premier de la liste, entrées visibles du compte | FYGO Assistant, FYGO Assistant, 8 entrées FYGO ; administration refusée |
+| « Comment ajouter une nouvelle base documentaire pour le RAG ? » — assistant / RAG | réussi / réussi : `kb create`, `kb add`, `kb docs`, aucune suppression dans la procédure ; liens d'extraits fidèles 5/5 et 4/4 |
+| 12 questions d'administration — assistant / RAG | **12 / 12** / **12 / 12** (durées médianes 8.3 s / 6.9 s) |
+| Choix des bases (3 automatiques, 2 manuels) | 5 / 5 |
+| Assistant, tâches existantes (recherche, skill, catalogue) | 3 / 3 |
+
+Non-régression : RAG par l'interface (`chat.validate`, 31 questions) — 28/28 citent le bon document, 40/40 liens fidèles,
+cloisonnement 0 source étrangère, 3 abstentions attendues, `@modèle` 3/3, deux bases 3/3 ; « exactes » 26/28 (référence
+16 h 32 : 28 ; passages antérieurs 25 à 28) : les deux écarts sont des réponses justes refusées par le correcteur
+(« Wikipédia » accentué ; β écrit `0{,}9` en LaTeX), sur `ia-recherche` seule, sans lien avec fygo-docs. Images par
+l'interface 7 / 7. Assistant par l'adaptateur 10 / 10. Skills : 7 skills à cas de test, 25 / 25 cas ; 3 skills sans cas de
+test (inchangé). Captures : `docs/img/chat/11` à `15`.
+
+**Anomalies trouvées et corrigées pendant la validation**
+1. Question « vérifier un skill » : réussie hors interface (12/12), échouée par l'interface (« utilisez l'outil
+   skill_test ») : la consigne seule ne suffit pas face à la variabilité du modèle. Correction déterministe :
+   `documented_commands` — à une question « comment faire » dont la réponse n'a aucune commande, FYGO ajoute les commandes
+   de l'extrait de documentation le plus pertinent, recopiées et citées ; rien sans commande dans l'extrait (tests
+   unitaires). Sur les réponses réelles, il ne se déclenche que pour skills et MCP.
+2. L'assistant ajoutait « redémarrer l'adaptateur » et « déclarer la base dans fygo.toml » à la procédure : le guide
+   mêlait la restriction d'accès (facultative) à la création. Vérifié dans le code : les bases sont relues à chaque
+   requête. Guide restructuré (sous-section « Facultatif — restreindre ») ; sur 3 essais, le redémarrage n'apparaît plus
+   que comme option de restriction.
+3. `scripts/openwebui-models.py` seul lisait encore le mot de passe enregistré : saisie sans écho.
+4. Critère de choix des bases trop étroit (même document `server-README.md` dans deux bases) : réponse juste ; noté.
+
+**Compte de test** : `close` 5 / 5 (conversations supprimées, mot de passe jeté, ancien mot de passe et jeton refusés,
+fichier effacé). Le compte existe encore, inutilisable, avec ses 15 droits de lecture : sa suppression exige
+l'administrateur — `python3 -I scripts/openwebui-test-account.py delete` (propriétaire).
