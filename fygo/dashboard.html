@@ -1,8 +1,8 @@
 <!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FYGO OS — architecture</title><style>
 :root{--bg:#f9f9f7;--card:#fcfcfb;--fg:#0b0b0b;--sec:#52514e;--mut:#898781;--line:#e1e0d9;--axis:#c3c2b7;--s1:#2a78d6;--s1soft:#cde2fb;
---good:#0ca30c;--warn:#fab219;--serious:#ec835a;--crit:#d03b3b}
-@media(prefers-color-scheme:dark){:root{--bg:#0d0d0d;--card:#1a1a19;--fg:#f0efec;--sec:#c3c2b7;--line:#2c2c2a;--axis:#383835;--s1:#3987e5;--s1soft:#104281}}
+--good:#0ca30c;--warn:#fab219;--serious:#ec835a;--crit:#d03b3b;--rag:#7a4fd0;--ragsoft:#ece4fb}
+@media(prefers-color-scheme:dark){:root{--bg:#0d0d0d;--card:#1a1a19;--fg:#f0efec;--sec:#c3c2b7;--line:#2c2c2a;--axis:#383835;--s1:#3987e5;--s1soft:#104281;--rag:#a888f0;--ragsoft:#2d2147}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,sans-serif}
 main{max-width:1180px;margin:0 auto;padding:16px}h1{font-size:20px;margin:4px 0 2px}h2{font-size:13px;margin:0 0 10px;color:var(--sec);text-transform:uppercase;letter-spacing:.04em}
 h3{font-size:13px;margin:14px 0 6px;color:var(--sec)}a{color:var(--s1)}
@@ -21,6 +21,14 @@ svg text{font:11px system-ui,sans-serif;fill:var(--fg);pointer-events:none}svg .
 .node rect{fill:var(--card);stroke:var(--axis);rx:6}.node{cursor:pointer}.node.ext rect{stroke-dasharray:4 3}
 .node.on rect{stroke:var(--s1);stroke-width:2;fill:var(--s1soft)}.node.rel rect{stroke:var(--s1);stroke-width:2}.dim{opacity:.22}
 .edge{stroke:var(--axis);stroke-width:1;fill:none}.edge.on{stroke:var(--s1);stroke-width:2}
+.node.rag rect{stroke:var(--rag);stroke-width:2}.node.ragfold rect{fill:var(--ragsoft);stroke:var(--rag);stroke-width:2}.edge.ragon{stroke:var(--rag);stroke-width:2}.edge.rt{stroke:var(--rag);stroke-dasharray:5 4;stroke-width:1.5}
+.bar2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.btn{font:inherit;font-size:13px;padding:4px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg);cursor:pointer}
+.btn[aria-pressed=true]{border-color:var(--rag);background:var(--ragsoft)}.sw{display:inline-block;width:12px;height:12px;border:2px solid var(--rag);border-radius:3px;vertical-align:-2px;margin-right:4px}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch;list-style:none;padding:0;margin:8px 0}.flow li{display:contents}
+.stage{flex:1 1 150px;max-width:220px;border:1px solid var(--line);border-left:3px solid var(--rag);border-radius:8px;padding:8px;cursor:pointer;background:var(--card);text-align:left;font:inherit;color:inherit}
+.stage:hover,.stage.on{background:var(--ragsoft)}.stage b{display:block;font-size:13px}.stage small{display:block;color:var(--sec);font-size:12px;margin-top:4px}
+.arrow{align-self:center;color:var(--mut);font-size:16px}#ragdetail{border-top:1px solid var(--line);margin-top:8px;padding-top:8px;min-height:40px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{border:1px solid var(--line);border-radius:14px;padding:3px 10px;font-size:12px}
 #detail{min-height:44px;border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
 #tip{position:fixed;display:none;background:var(--fg);color:var(--bg);padding:4px 8px;border-radius:6px;font-size:12px;pointer-events:none;z-index:5}
 .chart{display:flex;align-items:flex-end;gap:2px;height:120px;border-bottom:1px solid var(--axis);padding-top:16px}
@@ -30,14 +38,22 @@ svg text{font:11px system-ui,sans-serif;fill:var(--fg);pointer-events:none}svg .
 </style><main>
 <h1>FYGO OS — architecture et supervision</h1>
 <div class="mut" id="head">chargement…</div>
-<nav><a href="#s-res">Ressources</a><a href="#s-arch">Architecture</a><a href="#s-svc">Services</a><a href="#s-mod">Modèles</a><a href="#s-agents">Agents</a>
-<a href="#s-v02">Skills</a><a href="#s-kb">Connaissances</a><a href="#s-mcp">MCP</a><a href="#s-hyb">Hybride et budgets</a><a href="#s-creative">Creative</a><a href="#s-perf">Performances</a><a href="#s-comp">Composants</a><a href="#s-mat">Maturité</a><a href="#s-evo">Évolutions</a><a href="#s-hist">Historique</a>
+<nav><a href="#s-res">Ressources</a><a href="#s-arch">Architecture</a><a href="#s-rag">RAG</a><a href="#s-svc">Services</a><a href="#s-mod">Modèles</a><a href="#s-agents">Agents</a>
+<a href="#s-v02">Skills</a><a href="#s-mcp">MCP</a><a href="#s-hyb">Hybride et budgets</a><a href="#s-creative">Creative</a><a href="#s-perf">Performances</a><a href="#s-comp">Composants</a><a href="#s-mat">Maturité</a><a href="#s-evo">Évolutions</a><a href="#s-hist">Historique</a>
 <a href="#s-inc">Incidents</a><a href="/">Supervision des missions</a></nav>
 <section id="s-res"><h2>Ressources matérielles</h2><div class="tiles" id="res"></div></section>
 <section id="s-arch"><h2>Architecture — modules du noyau et ce qu'ils utilisent</h2>
 <div class="mut">Dépendances lues dans le code (imports) et dans la configuration. Une flèche descend du module vers ce dont il dépend. Cliquer un nœud pour isoler ses liens.</div>
-<div class="scroll"><svg id="map" width="1140" height="10"></svg></div><div id="detail" class="sec">Aucun nœud sélectionné.</div>
+<div class="bar2"><button class="btn" id="raghl" aria-pressed="false">Mettre en évidence le RAG</button><button class="btn" id="ragfold" aria-pressed="false">Regrouper le RAG</button><span class="mut"><span class="sw"></span>module du sous-système RAG (lu dans le code : <a href="#s-rag">détail</a>)</span></div><div class="scroll"><svg id="map" width="1140" height="10"></svg></div><div id="detail" class="sec">Aucun nœud sélectionné.</div>
 <details><summary class="mut">Vue en tableau</summary><div class="scroll"><table id="modt"></table></div></details></section>
+<section id="s-rag"><h2>Sous-système RAG — des sources à la réponse sourcée</h2>
+<div class="mut" id="ragnote">Chaque étape nomme les fonctions qui la réalisent ; le dashboard vérifie à chaque lecture qu'elles existent dans le code et qu'elles s'appellent bien entre elles. Cliquer une étape pour le détail.</div>
+<ol class="flow" id="ragflow"></ol><div id="ragdetail" class="sec">Aucune étape sélectionnée.</div>
+<h3>Qui utilise le RAG (appels lus dans le code)</h3><div class="scroll"><table id="ragcallers"></table></div>
+<h3>Bases documentaires</h3><div class="scroll"><table id="kbs"></table></div>
+<div class="cols"><div><h3>Méthodes de recherche — mesure enregistrée</h3><div class="mut" id="ragevaldate"></div><div class="scroll"><table id="ragmethods"></table></div></div>
+<div><h3>Évaluations de bout en bout</h3><div class="tiles" id="ragevals"></div></div></div>
+<h3>Fonctions liées au RAG, pas encore opérationnelles</h3><div class="scroll"><table id="ragplanned"></table></div></section>
 <section id="s-svc"><h2>Services et minuteries</h2><div class="scroll"><table id="units"></table></div></section>
 <section id="s-mod"><h2>Modèles</h2><div class="scroll"><table id="models"></table></div></section>
 <section id="s-agents"><h2>Agents</h2><div class="scroll"><table id="agents"></table></div></section>
@@ -46,7 +62,6 @@ svg text{font:11px system-ui,sans-serif;fill:var(--fg);pointer-events:none}svg .
 <div class="scroll"><table id="feat"></table></div></section>
 <section id="s-v02"><h2>Catalogue de skills</h2><div class="scroll"><table id="skills"></table></div>
 <h3>Pipelines de pré et post-traitement</h3><div class="scroll"><table id="pipes"></table></div></section>
-<section id="s-kb"><h2>Bases de connaissances (RAG)</h2><div class="scroll"><table id="kbs"></table></div></section>
 <section id="s-mcp"><h2>Serveurs MCP externes</h2><div class="scroll"><table id="mcp"></table></div></section>
 <section id="s-hyb"><h2>Orchestration hybride, budgets, adaptateurs</h2><div class="tiles" id="hyb"></div>
 <h3>Modèles distants déclarés</h3><div class="scroll"><table id="remote"></table></div>
@@ -80,35 +95,84 @@ const table=(id,head,rows)=>{$(id).innerHTML='<tr>'+head.map(h=>`<th${h.endsWith
 const tile=(label,value,sub,frac)=>`<div class="tile"><small>${esc(label)}</small><b>${esc(value)}</b><small>${esc(sub||'')}</small>${frac==null?'':`<div class="meter"><i style="width:${Math.min(100,Math.round(frac*100))}%"></i></div>`}</div>`;
 const tip=$('tip');document.addEventListener('mousemove',e=>{const t=e.target.closest('[data-tip]');if(!t){tip.style.display='none';return}
   tip.textContent=t.dataset.tip;tip.style.display='block';tip.style.left=Math.min(e.clientX+12,innerWidth-tip.offsetWidth-8)+'px';tip.style.top=(e.clientY+14)+'px'});
-let selected=null;
+let selected=null,ragHL=false,ragFold=false,lastD=null,ragSel=null;
+function ragView(d){ // modules tels qu'affichés : le cœur du RAG peut être replié en un seul nœud « RAG »
+  const R=d.rag?d.rag.modules:{core:[],support:[],callers:[]},core=new Set(R.core);
+  if(!ragFold||!R.core.length)return{mods:d.modules,externals:d.externals,R,core};
+  const inC=d.modules.filter(m=>core.has(m.name)),fold={name:'RAG',role:`Sous-système RAG replié : ${R.core.join(', ')} (cliquer pour déplier)`,
+    lines:inC.reduce((s,m)=>s+m.lines,0),deps:[...new Set(inC.flatMap(m=>m.deps).filter(x=>!core.has(x)))],modified:inC.map(m=>m.modified).sort().pop(),folded:true};
+  const mods=d.modules.filter(m=>!core.has(m.name)).map(m=>({...m,deps:[...new Set(m.deps.map(x=>core.has(x)?'RAG':x))]})).concat([fold]);
+  const externals=d.externals.map(e=>({...e,used_by:[...new Set(e.used_by.map(u=>core.has(u)?'RAG':u))]}));
+  return{mods,externals,R,core}}
 function drawMap(d){
-  const W=1140,BH=30,RG=58,mods=d.modules,byName=Object.fromEntries(mods.map(m=>[m.name,m]));
+  lastD=d;const V=ragView(d);
+  const W=1140,BH=30,RG=58,mods=V.mods,byName=Object.fromEntries(mods.map(m=>[m.name,m]));
+  const ragSet=new Set([...V.R.core,...V.R.support,...V.R.callers,'RAG']),ragCore=new Set([...V.R.core,'RAG']),ragUse=new Set([...V.R.core,...V.R.support,'RAG']);
+  V.externals.forEach(e=>e.used_by.some(u=>ragUse.has(u))&&ragSet.add('ext:'+e.name));
   const depth={},seen=new Set();const dep=n=>{if(n in depth)return depth[n];if(seen.has(n))return 0;seen.add(n);
     return depth[n]=1+Math.max(-1,...byName[n].deps.filter(x=>byName[x]).map(dep))};
   mods.forEach(m=>dep(m.name));const maxd=Math.max(...Object.values(depth));
   const rows=[];for(let k=maxd;k>=0;k--)rows.push(mods.filter(m=>depth[m.name]==k).map(m=>({id:m.name,label:m.name,ext:false})));
-  const ext=d.externals.map(e=>({id:'ext:'+e.name,label:e.name,ext:true,e}));for(let i=0;i<ext.length;i+=5)rows.push(ext.slice(i,i+5));
+  const ext=V.externals.map(e=>({id:'ext:'+e.name,label:e.name,ext:true,e}));for(let i=0;i<ext.length;i+=5)rows.push(ext.slice(i,i+5));
   const pos={};let y=20,svg='',nodes='';
   rows.forEach((row,ri)=>{const bw=Math.min(row[0].ext?210:130,(W-20-(row.length-1)*10)/row.length),tot=row.length*bw+(row.length-1)*10,x0=(W-tot)/2;
     if(row[0].ext&&!rows[ri-1][0].ext){svg+=`<text class="lbl" x="10" y="${y+4}">Hors noyau : services, données, outils tiers, Internet</text>`;y+=16}
     row.forEach((n,i)=>{pos[n.id]={x:x0+i*(bw+10),y,w:bw};
-      nodes+=`<g class="node${n.ext?' ext':''}" data-id="${esc(n.id)}"><rect x="${pos[n.id].x}" y="${y}" width="${bw}" height="${BH}"></rect><text x="${pos[n.id].x+bw/2}" y="${y+19}" text-anchor="middle">${esc(n.label.length>bw/6.2?n.label.slice(0,Math.floor(bw/6.2)-1)+'…':n.label)}</text></g>`});
+      nodes+=`<g class="node${n.ext?' ext':''}${ragCore.has(n.id)?' rag':''}${n.id=='RAG'?' ragfold':''}" data-id="${esc(n.id)}"><rect x="${pos[n.id].x}" y="${y}" width="${bw}" height="${BH}"></rect><text x="${pos[n.id].x+bw/2}" y="${y+19}" text-anchor="middle">${esc(n.label.length>bw/6.2?n.label.slice(0,Math.floor(bw/6.2)-1)+'…':n.label)}</text></g>`});
     y+=row[0].ext&&rows[ri+1]&&rows[ri+1][0].ext?BH+14:RG});
-  const edges=[];mods.forEach(m=>m.deps.forEach(t=>byName[t]&&edges.push([m.name,t])));d.externals.forEach(e=>e.used_by.forEach(u=>byName[u]&&edges.push([u,'ext:'+e.name])));
+  const edges=[];mods.forEach(m=>m.deps.forEach(t=>byName[t]&&edges.push([m.name,t])));V.externals.forEach(e=>e.used_by.forEach(u=>byName[u]&&edges.push([u,'ext:'+e.name])));
   svg+=edges.map(([a,b])=>{const p=pos[a],q=pos[b],x1=p.x+p.w/2,y1=p.y+BH,x2=q.x+q.w/2,y2=q.y,my=(y1+y2)/2;
-    return `<path class="edge" data-a="${esc(a)}" data-b="${esc(b)}" d="M${x1},${y1} C${x1},${my} ${x2},${my} ${x2},${y2}"></path>`}).join('')+nodes;
+    return `<path class="edge" data-a="${esc(a)}" data-b="${esc(b)}" d="M${x1},${y1} C${x1},${my} ${x2},${my} ${x2},${y2}"></path>`}).join('');
+  const fold=x=>ragFold&&V.core.has(x)?'RAG':x,rt=(ragHL||ragFold)&&d.rag?d.rag.runtime.map(([a,b,w])=>[fold(a),fold(b),w]).filter(([a,b])=>a!=b&&pos[a]&&pos[b]):[];
+  svg+=rt.map(([a,b,w])=>{const p=pos[a],q=pos[b],up=q.y<p.y,x1=p.x+p.w/2,y1=up?p.y:p.y+BH,x2=q.x+q.w/2,y2=up?q.y+BH:q.y,my=(y1+y2)/2;
+    return `<path class="edge rt" data-a="${esc(a)}" data-b="${esc(b)}" data-tip="${esc(a)} → ${esc(b)} : ${esc(w)} (appel à l'exécution, lu dans le code)" style="pointer-events:stroke" d="M${x1},${y1} C${x1},${my} ${x2},${my} ${x2},${y2}"></path>`}).join('')+nodes;
   const el=$('map');el.setAttribute('height',y-RG+BH+24);el.setAttribute('viewBox',`0 0 ${W} ${y-RG+BH+24}`);el.innerHTML=svg;
-  const info=id=>{if(id.startsWith('ext:')){const e=d.externals.find(x=>'ext:'+x.name==id);
+  const info=id=>{if(id.startsWith('ext:')){const e=V.externals.find(x=>'ext:'+x.name==id);
       return `<b>${esc(e.name)}</b> — ${esc(e.kind)} · <code>${esc(e.where)}</code> · état : ${esc(e.state)} · utilisé par : ${esc(e.used_by.join(', '))}`}
     const m=byName[id],users=mods.filter(x=>x.deps.includes(id)).map(x=>x.name);
-    return `<b>fygo/${esc(m.name)}.py</b> — ${esc(m.role)}<br><span class="mut">${num(m.lines)} lignes · modifié le ${esc(m.modified)} · dépend de : ${esc(m.deps.join(', ')||'rien')} · utilisé par : ${esc(users.join(', ')||'la ligne de commande')}</span>`};
-  const paint=()=>{const rel=new Set();el.querySelectorAll('.edge').forEach(e=>{const on=selected&&(e.dataset.a==selected||e.dataset.b==selected);
-      e.classList.toggle('on',!!on);e.classList.toggle('dim',!!selected&&!on);if(on){rel.add(e.dataset.a);rel.add(e.dataset.b)}});
-    el.querySelectorAll('.node').forEach(n=>{const id=n.dataset.id;n.classList.toggle('on',id==selected);n.classList.toggle('rel',rel.has(id)&&id!=selected);n.classList.toggle('dim',!!selected&&!rel.has(id)&&id!=selected)});
-    $('detail').innerHTML=selected&&pos[selected]?info(selected):'Aucun nœud sélectionné.'};
-  el.onclick=e=>{const n=e.target.closest('.node');selected=n&&n.dataset.id!=selected?n.dataset.id:null;paint()};
+    if(m.folded)return `<b>Sous-système RAG</b> — ${esc(m.role)}<br><span class="mut">${num(m.lines)} lignes · dépend de : ${esc(m.deps.join(', '))} · utilisé par : ${esc(users.join(', ')||'—')} · <a href="#s-rag">parcours détaillé</a></span>`;
+    return `<b>fygo/${esc(m.name)}.py</b> — ${esc(m.role)}${ragCore.has(m.name)?' <span class="sw"></span>RAG':''}<br><span class="mut">${num(m.lines)} lignes · modifié le ${esc(m.modified)} · dépend de : ${esc(m.deps.join(', ')||'rien')} · utilisé par : ${esc(users.join(', ')||'la ligne de commande')}</span>`};
+  const inRag=id=>ragSet.has(id);
+  const paint=()=>{const rel=new Set();el.querySelectorAll('.edge').forEach(e=>{const on=selected&&(e.dataset.a==selected||e.dataset.b==selected),
+      rag=!selected&&ragHL&&inRag(e.dataset.a)&&inRag(e.dataset.b);
+      e.classList.toggle('on',!!on);e.classList.toggle('ragon',!!rag);e.classList.toggle('dim',(!!selected&&!on)||(!selected&&ragHL&&!rag));if(on){rel.add(e.dataset.a);rel.add(e.dataset.b)}});
+    el.querySelectorAll('.node').forEach(n=>{const id=n.dataset.id;n.classList.toggle('on',id==selected);n.classList.toggle('rel',rel.has(id)&&id!=selected);
+      n.classList.toggle('dim',(!!selected&&!rel.has(id)&&id!=selected)||(!selected&&ragHL&&!inRag(id)))});
+    $('detail').innerHTML=selected&&pos[selected]?info(selected):ragHL?`Mis en évidence : cœur du RAG (${esc(V.R.core.join(', '))}), modules qu'il utilise (${esc(V.R.support.join(', '))}), modules qui l'appellent (${esc(V.R.callers.filter(x=>byName[x]).join(', '))}) et services ou outils hors noyau qu'ils emploient. Traits pleins : imports ; pointillés : appels à l'exécution par objets injectés (lus dans le code). <a href="#s-rag">Parcours détaillé</a>`:'Aucun nœud sélectionné.'};
+  el.onclick=e=>{const n=e.target.closest('.node');if(n&&n.dataset.id=='RAG'){ragFold=false;$('ragfold').setAttribute('aria-pressed','false');selected=null;drawMap(lastD);return}
+    selected=n&&n.dataset.id!=selected?n.dataset.id:null;paint()};
   if(selected&&!pos[selected])selected=null;paint();
   table('modt',['Module','Rôle','Lignes#','Dépend de','Modifié'],mods.map(m=>[`<code>${esc(m.name)}</code>`,esc(m.role),num(m.lines),esc(m.deps.join(', ')),esc(m.modified)]));
+}
+function drawRag(d){
+  const g=d.rag;if(!g)return;const fs={'opérationnel':'good','expérimental':'warn','simulé':'idle','planifié':'idle'};
+  $('ragnote').innerHTML=`Chaque étape nomme les fonctions qui la réalisent ; à chaque lecture, le dashboard vérifie dans le code qu'elles existent et s'appellent bien entre elles : `+
+    (g.verified?st('good','parcours conforme au code'):st('crit','écart entre ce schéma et le code'))+'. Cliquer une étape pour le détail.';
+  $('ragflow').innerHTML=g.stages.map((s,i)=>`<li><button class="stage${ragSel==s.id?' on':''}" data-st="${esc(s.id)}"><b>${i+1}. ${esc(s.label)}</b>`+
+    `${st(fs[s.state]||'idle',s.state)} ${s.verified?'':st('crit','écart')}<small>${esc(s.does)}</small><small>${esc(s.usage)}</small></button></li>`+
+    (i<g.stages.length-1?'<li class="arrow" aria-hidden="true">→</li>':'')).join('');
+  const show=()=>{const s=g.stages.find(x=>x.id==ragSel);$('ragdetail').innerHTML=!s?'Aucune étape sélectionnée.':
+    `<b>${esc(s.label)}</b> — ${esc(s.does)}<br>Code : ${s.code.length?s.code.map(c=>`<code>fygo/${esc(c.split('.')[0])}.py · ${esc(c.split('.').slice(1).join('.'))}</code>`).join(', '):'<span class="mut">données (tables kb_docs, kb_chunks)</span>'}`+
+    (s.links.length?`<br>Appels vérifiés : ${s.links.map(l=>`<code>${esc(l)}</code>`).join(', ')}`:'')+
+    (s.missing.length?`<br>${st('crit','introuvable dans le code')} ${s.missing.map(esc).join(', ')}`:'')+
+    `<br>Composants : ${s.components.map(esc).join(' · ')}<br>Usage réel : ${esc(s.usage)}<br><span class="mut">État déclaré (docs/V0.2.md) : ${esc(s.state)} — « ${esc(s.feature)} »</span>`};
+  $('ragflow').onclick=e=>{const b=e.target.closest('.stage');if(!b)return;ragSel=ragSel==b.dataset.st?null:b.dataset.st;
+    $('ragflow').querySelectorAll('.stage').forEach(x=>x.classList.toggle('on',x.dataset.st==ragSel));show()};show();
+  table('ragcallers',['Fichier','Appelle','Rôle','Place'],g.callers.map(c=>[`<code>${esc(c.file)}</code>`,c.calls.map(x=>`<code>${esc(x)}</code>`).join(', '),esc(c.what),c.core?'noyau':'hors noyau']));
+  table('kbs',['Base','Documents#','Extraits#','Vecteurs#','Caractères#','Formats','Licences','Ouverte au chat','Questions du chat (30 j)#','Recherches d\'agents#'],g.knowledge.map(k=>[`<code data-tip="${esc(k.description)}" style="white-space:nowrap">${esc(k.name)}</code>`,num(k.docs),num(k.chunks),num(k.embedded),num(k.chars),
+    esc(Object.entries(k.types).map(([x,n])=>`${x} ${n}`).join(', ')),`<span data-tip="${esc(Object.entries(k.licenses).map(([x,n])=>`${x} : ${n}`).join(' · '))}">${Object.keys(k.licenses).length} licence(s)</span>`,
+    k.access?st('good','oui'):st('idle','non'),num(k.asked_30d),num(k.agent_searches)]));
+  const re=g.evals.rag_eval,ch=g.evals.chat,pc=x=>x==null?'—':Math.round(x*100)+' %';
+  $('ragevaldate').textContent=re?`evals/rag_eval.py, ${re.date} (${re.file}) — 28 questions avec réponse dans le corpus`:'aucune mesure enregistrée (python3 evals/rag_eval.py)';
+  table('ragmethods',['Méthode','Bon document en tête#','Dans les 5 premiers#','MRR#','Durée médiane#'],re&&re.retrieval?Object.entries(re.retrieval).map(([m,x])=>[esc(m),pc(x['hit@1']),pc(x['hit@5']),String(x.mrr).replace('.',','),num(x.ms_median)+' ms']):[]);
+  const rs=re&&re.summary,cs=ch&&ch.summary;
+  $('ragevals').innerHTML=(rs?tile('Réponses exactes, avec RAG',`${rs.exact_rag} / ${rs.avec_reponse}`,`sans RAG : ${rs.exact_sans_rag} · ${re.date}`,rs.exact_rag/rs.avec_reponse)+
+      tile('Renvois inventés (RAG)',num(rs.citations_invalides),`fidélité : ${rs.fidelite_rag} / ${rs.avec_reponse} citent le bon document`):'')+
+    (cs?tile('FYGO Chat : réponses exactes',`${cs.ui_exact} / ${cs.with_answer}`,`noyau : ${cs.core_exact} · ${cs.date}`,cs.ui_exact/cs.with_answer)+
+      tile('Liens de source fidèles',`${cs.links_exact} / ${cs.links_checked}`,'texte servi = extrait en base',cs.links_checked?cs.links_exact/cs.links_checked:0)+
+      tile('Fuites entre bases',num(cs.isolation.foreign_sources),`${cs.isolation.asked} questions posées dans une autre base`)+
+      tile('Durée d\'une réponse (chat)',`${String(cs.latency.total_s_median).replace('.',',')} s`,`premier fragment : ${String(cs.latency.first_fragment_s_median).replace('.',',')} s`):'')||'<span class="mut">aucune évaluation enregistrée</span>';
+  table('ragplanned',['Fonction','État','Preuve'],g.planned.map(f=>[esc(f.feature),st(fs[f.state]||'idle',f.state),esc(f.evidence)]));
 }
 function render(d){
   $('head').textContent=`Version ${d.version} · commit ${d.head} · données lues sur le système le ${d.generated_at} · actualisation toutes les 15 s`;
@@ -130,7 +194,7 @@ function render(d){
     k.errors.length?st('crit','invalide'):k.enabled?st('good','activé'):st('idle','désactivé'),num(k.tests),num(k.runs),num(k.selected),`<span data-tip="${esc(k.description)}">${esc(k.description.slice(0,90))}…</span>`]));
   table('pipes',['Pipeline','Prétraitement','RAG','Exécution','Post-traitement','Validation','Exécutions#'],v.pipelines.map(p=>{const r=v.pipeline_runs.find(x=>x.pipeline==p.name);
     return [`<code>${esc(p.name)}</code>${p.errors.length?' '+st('crit','invalide'):''}`,esc(p.pre.join(', ')||'—'),esc(p.rag.join(', ')||'—'),esc(p.exec),esc(p.post.join(', ')||'—'),esc(p.validate.join(', ')||'—'),r?`${num(r.ok)} validées / ${num(r.n)}`:'0']}));
-  table('kbs',['Base','Documents#','Extraits#','Avec embedding#','Caractères#','Modèle d\'embedding','Description'],v.knowledge.map(k=>[`<code>${esc(k.name)}</code>`,num(k.docs),num(k.chunks),num(k.embedded),num(k.chars),esc(k.embed_model||'—'),esc(k.description)]));
+  drawRag(d);
   table('mcp',['Serveur','État','Isolation','Rôles autorisés','Outils autorisés / connus','Appels#'],v.mcp.map(m=>[`<code>${esc(m.server)}</code>`,m.enabled?st('good','activé'):st('idle','désactivé'),esc(m.sandbox),esc(m.roles.join(', ')),
     `<span data-tip="${esc(m.tools.filter(x=>x.status=='autorisé').map(x=>x.name).join(', '))}">${m.tools.filter(x=>x.status=='autorisé').length} / ${m.tools.length}</span>`+(m.tools.some(x=>x.status.startsWith('bloqué'))?' '+st('crit','outil bloqué'):''),num(m.calls)]));
   const b=v.budget,L=b.limits;
@@ -169,6 +233,8 @@ function render(d){
   table('commits',['Commit','Quand','Objet'],d.commits.map(c=>[`<code>${esc(c.hash)}</code>`,esc(c.when),esc(c.subject)]));
   table('inc',['Quand','Nature','Acteur','Mission#','Détail'],d.incidents.map(i=>[esc(i.when),esc(i.kind),esc(i.actor||''),i.mission??'—',`<code>${esc(i.detail)}</code>`]));
 }
+$('raghl').onclick=()=>{ragHL=!ragHL;$('raghl').setAttribute('aria-pressed',String(ragHL));selected=null;lastD&&drawMap(lastD)};
+$('ragfold').onclick=()=>{ragFold=!ragFold;$('ragfold').setAttribute('aria-pressed',String(ragFold));selected=null;lastD&&drawMap(lastD)};
 async function tick(){try{const r=await fetch('/api/dashboard');if(!r.ok)throw new Error(r.status);render(await r.json())}catch(e){$('head').textContent='Données indisponibles ('+e.message+') — nouvel essai dans 15 s'}}
 tick();setInterval(tick,15000);
 </script></html>

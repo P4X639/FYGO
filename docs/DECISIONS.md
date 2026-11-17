@@ -445,3 +445,22 @@ est recopiée de `Knowledge.answer` (le noyau ne l'exporte pas) : à tenir align
 réactiver ses fonctions propres depuis ses réglages. Le conteneur garde un accès réseau sortant (mode hors ligne et
 télémétrie coupés par configuration, pas par le réseau). Mise en service : faite le 17/11 à la demande du propriétaire
 (« finaliser l'intégration »), inscriptions fermées et compte administrateur créé d'emblée.
+
+## ADR-053 — Sous-système RAG rendu visible dans le dashboard, à partir du code (2026-11-17)
+
+**Contexte.** Consigne du propriétaire : le RAG n'apparaît pas comme tel dans le graphe d'architecture. Il est réparti entre
+`knowledge` et `ingest`, et ses liens avec `brain`, `store`, `guardian` passent par des objets injectés : le graphe des
+imports ne les montre pas (`knowledge` n'importe que `ingest`).
+**Décision.** Pas de nouveau module ni de réécriture du moteur. `fygo/dashboard.py` gagne `rag(system)` : huit étapes
+(sources → ingestion → indexation → recherche → reranking → contexte → LLM → réponse sourcée) dont **seuls l'ordre et
+l'intitulé sont écrits** ; chaque étape nomme les fonctions qui la réalisent et les appels qui la relient, et `rag()`
+vérifie à chaque lecture, par `ast`, que ces fonctions existent et s'appellent bien (sinon « écart » affiché en rouge).
+Composants lus dans la configuration et le code (modèles d'embedding et de reranking disponibles, tokeniseur FTS5,
+constante RRF, budget de contexte, plafond de jetons), usage lu dans le journal (`chat_rag`, `kb_add`, `kb_search`),
+mesures lues dans `var/rag-eval.json` et `var/chat-validation.json`, état déclaré lu dans docs/V0.2.md. Les appelants
+(`guardian`, `mcp`, `pipeline`, CLI, chat) sont repérés dans le code ; les liens par injection sont tracés en
+pointillés. Dans le graphe : bouton « Mettre en évidence le RAG » et « Regrouper le RAG » (nœud dépliable au clic).
+**Écarté.** Un schéma statique (contraire à la directive : rien de non lu sur le système) ; ajouter des imports artificiels
+pour faire apparaître les liens.
+**Limites.** La correspondance étape → fonctions reste une liste écrite à la main : elle est vérifiée, pas déduite. Les
+évaluations affichées sont les dernières enregistrées, pas une mesure en direct.

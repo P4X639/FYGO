@@ -63,6 +63,8 @@ Périmètre et état réel de chaque fonction : docs/V0.2.md. Rien de la V0.1 n'
 - Correctif : le Guardian d'une mission hérite des bases, des skills et du registre MCP.
 
 ## Après 0.6.0 — 2026-11-17 (sur `main`, non étiqueté)
+- Dashboard : section « Sous-système RAG » (parcours sources → réponse sourcée vérifié dans le code, composants, usage, bases,
+  méthodes de recherche mesurées, évaluations) et RAG mis en évidence ou regroupé dans le graphe d'architecture (ADR-053).
 - FYGO Creative (texte → image, texte → vidéo), correctifs des renvois dans les missions : voir docs/CREATIVE.md et NIGHT_REPORT.md.
 - FYGO Chat (prototype, hors noyau) : `chat/adapter.py` (adaptateur compatible OpenAI vers le RAG existant, droits du rôle
   `chat`, liens d'extraits signés), `scripts/openwebui.sh` (Open WebUI v0.13.3 en conteneur sans privilège),

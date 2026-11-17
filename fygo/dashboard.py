@@ -333,6 +333,207 @@ def v02(system) -> dict:
             "features": features()}
 
 
+# --- sous-système RAG ------------------------------------------------------------------------
+def _funcs(path: Path) -> dict[str, ast.AST]:
+    """Fonctions et méthodes d'un fichier source, par nom qualifié (`Classe.méthode` ou `fonction`)."""
+    out = {}
+    try:
+        tree = ast.parse(path.read_text())
+    except (OSError, SyntaxError):
+        return out
+    for node in tree.body:
+        if isinstance(node, ast.FunctionDef):
+            out[node.name] = node
+        elif isinstance(node, ast.ClassDef):
+            out.update({f"{node.name}.{f.name}": f for f in node.body if isinstance(f, ast.FunctionDef)})
+    return out
+
+
+def _calls(fn: ast.AST) -> set[str]:
+    """Appels écrits dans le corps d'une fonction, sous forme pointée (`self.brain.embed`, `_ingest.convert`)."""
+    out = set()
+    for n in ast.walk(fn):
+        if isinstance(n, ast.Call):
+            parts, f = [], n.func
+            while isinstance(f, ast.Attribute):
+                parts.append(f.attr)
+                f = f.value
+            if isinstance(f, ast.Name):
+                parts.append(f.id)
+                out.add(".".join(reversed(parts)))
+    return out
+
+
+def _default(fn: ast.AST, arg: str):
+    a = fn.args
+    named = a.args[len(a.args) - len(a.defaults):]
+    for x, d in zip(named, a.defaults):
+        if x.arg == arg and isinstance(d, ast.Constant):
+            return d.value
+    return None
+
+
+# Parcours du RAG. Seuls l'ordre des étapes et leur intitulé sont écrits ici ; chaque étape nomme les fonctions qui la
+# réalisent et les appels qui la relient à la suivante : rag() vérifie dans le code que les uns et les autres existent.
+RAG_STAGES = [
+    {"id": "sources", "label": "Sources", "does": "documents publics déposés dans une base, avec origine et licence",
+     "code": [], "calls": {}},
+    {"id": "ingestion", "label": "Ingestion", "does": "conversion en texte (PDF, DOCX, HTML…), structure, découpage en extraits",
+     "code": ["ingest.convert", "knowledge.structure", "ingest.chunks"],
+     "calls": {"knowledge.Knowledge.add": ["_ingest.convert", "structure", "_ingest.chunks"]}},
+    {"id": "indexation", "label": "Indexation", "does": "doublons écartés, plein texte FTS5, vecteurs d'embedding, SQLite",
+     "code": ["knowledge.Knowledge.add", "knowledge.Knowledge._embed", "brain.Brain.embed"],
+     "calls": {"knowledge.Knowledge.add": ["self._embed"], "knowledge.Knowledge._embed": ["self.brain.embed"], "brain.Brain.embed": ["llm.embed"]}},
+    {"id": "recherche", "label": "Recherche", "does": "lexicale (BM25) + sémantique (cosinus), fusion des rangs (RRF)",
+     "code": ["knowledge.Knowledge.search", "knowledge.Knowledge._vectors"],
+     "calls": {"knowledge.Knowledge.search": ["self.brain.embed", "self._vectors"]}},
+    {"id": "reranking", "label": "Reranking", "does": "réordonne les meilleurs candidats avec un modèle de reranking local",
+     "code": ["brain.Brain.rerank", "llm.rerank"],
+     "calls": {"knowledge.Knowledge.search": ["self.brain.rerank"], "brain.Brain.rerank": ["llm.rerank"]}},
+    {"id": "contexte", "label": "Contexte", "does": "extraits numérotés, dans la limite d'un budget de caractères",
+     "code": ["knowledge.Knowledge.context"], "calls": {"knowledge.Knowledge.answer": ["self.context"]}},
+    {"id": "llm", "label": "LLM", "does": "modèle local choisi par le routeur (ou imposé), sur llama-server",
+     "code": ["brain.Brain.chat", "llm.chat"], "calls": {"knowledge.Knowledge.answer": ["self.brain.chat"]}},
+    {"id": "reponse", "label": "Réponse sourcée", "does": "renvois [n] contrôlés : chaque renvoi doit désigner un extrait fourni",
+     "code": ["knowledge.Knowledge.answer"], "calls": {"knowledge.Knowledge.answer": ["self.search"]}},
+]
+# Fonctions de la V0.2 (docs/V0.2.md) qui donnent l'état déclaré de chaque étape (recherche par mots du libellé).
+RAG_FEATURES = {"sources": "Bases de connaissances multiples", "ingestion": "Bases de connaissances multiples",
+                "indexation": "Bases de connaissances multiples", "recherche": "Recherche hybride", "reranking": "Recherche hybride",
+                "contexte": "Réponses citées", "llm": "Réponses citées", "reponse": "Réponses citées"}
+RAG_PLANNED = ("GraphRAG", "FYGO Chat : ajout de documents", "Anonymisation")
+
+
+def _median(xs):
+    xs = sorted(x for x in xs if isinstance(x, (int, float)))
+    return round(xs[len(xs) // 2], 1) if xs else None
+
+
+def rag(system) -> dict:
+    """Sous-système RAG lu sur le système réel : étapes vérifiées dans le code, composants, bases, usage, évaluations."""
+    cfg, store = system.cfg, system.store
+    src = {m: _funcs(ROOT / "fygo" / f"{m}.py") for m in ("knowledge", "ingest", "brain", "llm")}
+
+    def find(qual: str):
+        mod, name = qual.split(".", 1)
+        return src.get(mod, {}).get(name)
+
+    feats = features()
+    stages = []
+    for s in RAG_STAGES:
+        missing = [q for q in s["code"] if find(q) is None]
+        absent = [f"{fn} → {c}" for fn, cs in s["calls"].items() for c in cs if find(fn) is None or c not in _calls(find(fn))]
+        feat = next((f for f in feats if f["feature"].startswith(RAG_FEATURES[s["id"]])), None)
+        stages.append({**{k: s[k] for k in ("id", "label", "does", "code")},
+                       "links": [f"{fn} → {c}" for fn, cs in s["calls"].items() for c in cs],
+                       "verified": not missing and not absent, "missing": missing + absent,
+                       "state": feat["state"] if feat else "non déclaré", "feature": feat["feature"] if feat else ""})
+
+    # composants réellement configurés ou écrits dans le code
+    emb = system.brain.available("embedding")
+    rer = system.brain.available("rerank")
+    ksrc = (ROOT / "fygo" / "knowledge.py").read_text()
+    tok = re.search(r"USING fts5\([^)]*tokenize='([^']+)'", ksrc)
+    rrf = re.search(r"1 / \((\d+) \+ rank\)", ksrc)
+    ans = find("knowledge.Knowledge.answer")
+    mt = next((k.value.value for n in ast.walk(ans) if isinstance(n, ast.Call) for k in n.keywords
+               if k.arg == "max_tokens" and isinstance(k.value, ast.Constant)), None) if ans else None
+    conv = [(label, os.path.expanduser(str(cfg.get(key, "") or ""))) for key, label in
+            (("ingest.converter_python", "MarkItDown / pypdf"), ("ingest.docling_python", "Docling (PDF à tableaux)"))]
+    components = {
+        "sources": [f"{store.rows('SELECT COUNT(*) AS n FROM kb_docs')[0]['n']} documents dans {len(system.knowledge.names())} bases"],
+        "ingestion": [f"{label} ({'présent' if py and os.path.exists(py) else 'absent'})" for label, py in conv if py]
+                     + [f"extraits de {cfg.get('knowledge.chunk_chars', 1200)} caractères"],
+        "indexation": [f"SQLite {cfg.db_path.name} : tables kb_docs, kb_chunks", f"FTS5, tokeniseur « {tok.group(1) if tok else '?'} »",
+                       f"embedding : {emb[0].name} ({emb[0].file or 'distant'})" if emb else "embedding : aucun modèle disponible"],
+        "recherche": ["BM25 (FTS5)", "cosinus sur vecteurs normalisés (balayage Python)", f"fusion RRF, k = {rrf.group(1) if rrf else '?'}"],
+        "reranking": ([f"{rer[0].name} ({rer[0].file})" if rer else "aucun modèle de reranking disponible"]
+                      + [f"{'activé' if cfg.get('knowledge.rerank', True) else 'désactivé'}, {cfg.get('knowledge.rerank_pool', 24)} candidats"]),
+        "contexte": [f"budget {_default(find('knowledge.Knowledge.context'), 'budget') or '?'} caractères, extraits numérotés [1]…[k]",
+                     f"k = {_default(ans, 'k') if ans else '?'} extraits par question"],
+        "llm": [f"llama-server {cfg.get('llm_server.host', '127.0.0.1')}:{cfg.get('llm_server.port', 8080)}",
+                f"plafond {mt} jetons" if mt else "plafond non lu", f"mode d'orchestration : {system.brain.mode}"],
+        "reponse": ["renvois [n] vérifiés contre les extraits fournis", "abstention imposée sans extrait pertinent"],
+    }
+    for s in stages:
+        s["components"] = components.get(s["id"], [])
+
+    # usage réel (journal)
+    since = time.time() - 30 * 86400
+    chat = [json.loads(r["data"]) for r in store.rows("SELECT data FROM events WHERE kind='chat_rag' AND ts > ? ORDER BY id DESC LIMIT 500", (since,))]
+    tim = lambda k: str(_median([(c.get("timings") or {}).get(k) for c in chat])).replace(".", ",")
+    adds = store.rows("SELECT COUNT(*) AS n, MAX(ts) AS last, SUM(json_extract(data,'$.duplicates')) AS dup, "
+                      "SUM(json_extract(data,'$.embedded')) AS emb, SUM(json_extract(data,'$.chunks')) AS chunks FROM events WHERE kind='kb_add'")[0]
+    tools = store.rows("SELECT COUNT(*) AS n FROM events WHERE kind='tool' AND json_extract(data,'$.tool')='kb_search'")[0]["n"]
+    rag_llm = store.rows("SELECT json_extract(data,'$.model') AS model, COUNT(*) AS n, AVG(json_extract(data,'$.seconds')) AS s "
+                         "FROM events WHERE kind='llm' AND actor='rag' GROUP BY 1 ORDER BY 2 DESC")
+    models = {}
+    for c in chat:
+        models[c.get("model")] = models.get(c.get("model"), 0) + 1
+    usage = {
+        "sources": f"dernier ajout : {time.strftime('%d/%m %H:%M', time.localtime(adds['last']))}" if adds["last"] else "aucun ajout journalisé",
+        "ingestion": f"{adds['n']} documents ajoutés ou remplacés (journal)",
+        "indexation": f"{adds['chunks'] or 0} extraits indexés, {adds['emb'] or 0} vecteurs, {adds['dup'] or 0} doublons écartés",
+        "recherche": f"{len(chat)} questions du chat (30 j) · médiane {tim('total_ms')} ms (lexical {tim('lexical_ms')}, embedding {tim('embed_ms')}, balayage {tim('scan_ms')}) · {tools} recherches d'agents",
+        "reranking": f"médiane {tim('rerank_ms')} ms, appliqué à {sum(bool((c.get('timings') or {}).get('reranked')) for c in chat)} questions sur {len(chat)}",
+        "contexte": f"{_median([len(c.get('hits') or []) for c in chat])} extraits fournis par question (médiane)",
+        "llm": ", ".join(f"{m} : {n}" for m, n in sorted(models.items(), key=lambda x: -x[1])) + " (chat, 30 j)" if models else "aucun appel du chat",
+        "reponse": (f"{sum(bool(c.get('cited')) for c in chat)} réponses sur {len(chat)} avec au moins un renvoi valide, "
+                    f"{sum(bool(c.get('invalid')) for c in chat)} avec un renvoi inventé" if chat else "aucune réponse journalisée"),
+    }
+    for s in stages:
+        s["usage"] = usage.get(s["id"], "")
+
+    # qui appelle le RAG (lecture du code : appels à knowledge.search / answer / add / context)
+    callers = []
+    pat = re.compile(r"\b(?:knowledge|kb)\.(search|answer|add|context)\(")
+    for f in sorted([*(ROOT / "fygo").glob("*.py"), *(ROOT / "chat").glob("*.py")]):
+        if f.name in ("knowledge.py", "dashboard.py"):
+            continue
+        found = sorted(set(pat.findall(f.read_text())))
+        if found:
+            rel = str(f.relative_to(ROOT))
+            callers.append({"file": rel, "calls": found, "core": rel.startswith("fygo/"),
+                            "what": {"fygo/guardian.py": "outil kb_search des agents (droits par rôle)", "fygo/mcp.py": "serveur MCP : fygo_kb_search, fygo_kb_ask",
+                                     "fygo/pipeline.py": "pipelines déclaratifs (étape rag)", "fygo/__main__.py": "ligne de commande fygo kb",
+                                     "chat/adapter.py": "FYGO Chat (Open WebUI), hors noyau", "chat/validate.py": "validation du chat (comparaison)"}.get(rel, "")})
+
+    # bases : volumes, types de documents, licences, usage
+    kbs = []
+    for k in system.knowledge.list():
+        docs = store.rows("SELECT name, license FROM kb_docs WHERE kb=?", (k["name"],))
+        types, lic = {}, {}
+        for d in docs:
+            ext = (Path(d["name"]).suffix.lstrip(".") or "?").lower()
+            types[ext] = types.get(ext, 0) + 1
+            lic[d["license"] or "non indiquée"] = lic.get(d["license"] or "non indiquée", 0) + 1
+        kbs.append({**k, "types": types, "licenses": lic, "access": "chat" if k["name"] in system.guardian.kb_allowed("chat") else "",
+                    "asked_30d": sum(k["name"] in (c.get("kbs") or []) for c in chat),
+                    "agent_searches": store.rows("SELECT COUNT(*) AS n FROM events WHERE kind='tool' AND json_extract(data,'$.tool')='kb_search' "
+                                                 "AND json_extract(data,'$.args.kb')=?", (k["name"],))[0]["n"]})
+
+    # évaluations enregistrées (fichiers produits par evals/rag_eval.py et chat/validate.py)
+    evals = {}
+    for key, rel in (("rag_eval", "rag-eval.json"), ("chat", "chat-validation.json")):
+        f = cfg.path("data", "var") / rel
+        try:
+            d = json.loads(f.read_text())
+            evals[key] = {"file": f"var/{rel}", "date": d.get("date") or (d.get("summary") or {}).get("date"),
+                          "retrieval": d.get("retrieval"), "summary": d.get("summary")}
+        except (OSError, ValueError):
+            evals[key] = None
+
+    # liens d'exécution : le noyau injecte brain, store et guardian dans Knowledge et passe par system.knowledge ; ces
+    # liens n'apparaissent donc pas dans les imports. Ils sont lus ici dans le code (attributs appelés, appelants).
+    kcalls = set().union(*(_calls(f) for q, f in src["knowledge"].items() if q.startswith("Knowledge.")))
+    runtime = [["knowledge", m, f"self.{m}.*"] for m in ("brain", "store", "guardian") if any(c.startswith(f"self.{m}.") for c in kcalls)]
+    runtime += [[Path(c["file"]).stem, "knowledge", ", ".join(c["calls"])] for c in callers if c["core"] and Path(c["file"]).stem != "__main__"]
+    planned = [f for f in feats if any(f["feature"].startswith(p) for p in RAG_PLANNED) or "RAG" in f["feature"] and f["state"] not in ("opérationnel",)]
+    return {"stages": stages, "verified": all(s["verified"] for s in stages), "callers": callers, "runtime": runtime, "knowledge": kbs, "evals": evals,
+            "planned": planned, "modules": {"core": ["knowledge", "ingest"], "support": ["brain", "llm", "store"],
+                                            "callers": sorted({Path(c["file"]).stem for c in callers if c["core"]})}}
+
+
 def snapshot(system) -> dict:
     """Toutes les sections du dashboard, mesurées maintenant."""
     cfg, store = system.cfg, system.store
@@ -342,5 +543,5 @@ def snapshot(system) -> dict:
             "modules": modules(), "externals": externals(cfg, u), "components": components(cfg), "units": u,
             "models": st["models"], "endpoints": st["endpoints"], "resources": resources(cfg), "performance": performance(store),
             "incidents": incidents(store), "experiments": system.evolution.list(), "decisions": decisions(), "commits": commits(),
-            "maturity": maturity(store), "roadmap": roadmap(), "v02": v02(system),
+            "maturity": maturity(store), "roadmap": roadmap(), "v02": v02(system), "rag": rag(system),
             "agents": {role: sorted(cfg.get(f"guardian.roles.{role}", []) or []) for role in (cfg.get("guardian.roles", {}) or {})}}

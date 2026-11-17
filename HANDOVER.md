@@ -31,7 +31,8 @@ FYGO OS 0.5.0, candidate à la livraison « V0.1 » : un noyau Python sans dépe
 **Livrée le 16/11 : étiquette Git locale `fygo-os-v0.1`** (retour : `git checkout fygo-os-v0.1`).
 **Les dix critères de fin de la V0.1 sont verts** (`python3 -m fygo release-check`, hors bac
 à sable, 16/11 à 18 h 36). Dashboard architectural sur données réelles :
-http://127.0.0.1:8090/dashboard (ADR-043).
+http://127.0.0.1:8090/dashboard (ADR-043). Le RAG y a sa section (parcours en huit étapes vérifié dans le code à chaque
+lecture, bases, méthodes mesurées, évaluations) et peut être mis en évidence ou regroupé dans le graphe (ADR-053).
 
 - Trois services utilisateur actifs : `fygo-llm` (llama-server b12418 en mode routeur,
   Vulkan, 127.0.0.1:8080), `fygo-ui` (supervision + passerelle OpenAI, 127.0.0.1:8090),

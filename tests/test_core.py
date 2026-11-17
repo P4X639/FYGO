@@ -861,6 +861,23 @@ class TestDashboard(unittest.TestCase):
 
 
 class TestDashboardJournal(Base):
+    def test_rag_view_matches_the_code(self):
+        from fygo import dashboard
+        self.sys.store.event("chat_rag", {"kbs": ["k"], "model": "m", "hits": [1, 2], "cited": [1], "invalid": [],
+                                          "timings": {"total_ms": 12.5, "rerank_ms": 4.0, "reranked": True}}, actor="chat")
+        r = dashboard.rag(self.sys)
+        self.assertEqual([s["id"] for s in r["stages"]][:1] + [s["id"] for s in r["stages"]][-1:], ["sources", "reponse"])
+        self.assertTrue(r["verified"], [s["missing"] for s in r["stages"]])        # chaque fonction nommée existe et s'appelle
+        self.assertIn(["knowledge", "brain", "self.brain.*"], r["runtime"])
+        self.assertIn("pipeline", r["modules"]["callers"])
+        self.assertIn("12,5", next(s["usage"] for s in r["stages"] if s["id"] == "recherche"))
+        old = dashboard.RAG_STAGES[3]["calls"]
+        try:                                                                      # un appel disparu du code est signalé
+            dashboard.RAG_STAGES[3]["calls"] = {"knowledge.Knowledge.search": ["self.brain.n_existe_pas"]}
+            self.assertFalse(dashboard.rag(self.sys)["verified"])
+        finally:
+            dashboard.RAG_STAGES[3]["calls"] = old
+
     def test_snapshot_counts_the_journal(self):
         from fygo import dashboard
         self.sys.store.event("llm", {"model": "m", "usage": {"prompt_tokens": 10, "completion_tokens": 5}, "seconds": 1.0, "tps": 5.0}, None, "developer")
