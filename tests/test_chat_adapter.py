@@ -154,3 +154,32 @@ class TestNormalizer(Base):
         n = Normalizer()
         out = "".join(n.feed(p) for p in ["abc 【", "1†L3", "-L5】 d", "ef 【2】"]) + n.flush()
         self.assertEqual(out, "abc [1] def [2]")
+
+
+class TestChatAdapterModels(AdapterCase):
+    def test_rag_model_can_be_chosen(self):
+        ids = [m["id"] for m in json.loads(self.call("/v1/models")[1])["data"]]
+        self.assertIn("fygo-rag/big", ids)
+        self.assertEqual(self.ask("fygo-rag:alpha/big", "Quel est le port par défaut du serveur ?")[0], 200)
+        self.assertEqual(self.fake.requests[-1]["model"], "big")
+        self.assertEqual(self.ask("fygo-rag", "@small @alpha Quel est le port par défaut du serveur ?")[0], 200)
+        self.assertEqual(self.fake.requests[-1]["model"], "small")
+        self.assertIn("8080", self.fake.requests[-1]["messages"][-1]["content"])
+        self.assertEqual(self.ask("fygo-rag/inexistant", "Quel est le port ?")[0], 404)
+
+    def test_follow_up_keeps_bases_and_model(self):
+        code, _ = self.call("/v1/chat/completions", {"model": "fygo-rag", "messages": [
+            {"role": "user", "content": "@beta @small Que dit la base sur la typographie ?"},
+            {"role": "assistant", "content": "Elle parle d'espaces [1]."},
+            {"role": "user", "content": "Et sur le port par défaut ?"}]})
+        self.assertEqual(code, 200)
+        sent = self.fake.requests[-1]
+        self.assertEqual(sent["model"], "small")
+        self.assertNotIn("8080", sent["messages"][-1]["content"])          # toujours la seule base beta
+        self.assertIn("typographie", sent["messages"][-1]["content"])
+
+    def test_unexposed_models_are_refused(self):
+        self.sys.cfg.raw["models"]["remote-x"] = {"endpoint": "distant", "capabilities": ["chat"], "prior": 0.9}
+        self.assertEqual(self.ask("remote-x", "Bonjour")[0], 404)
+        self.assertEqual(self.ask("fygo-rag/remote-x", "Bonjour")[0], 404)
+        self.assertEqual(self.ask("small", "Bonjour")[0], 200)

@@ -2,7 +2,7 @@
 # Lance (ou arrête) Open WebUI dans un conteneur Podman sans privilège, lié à 127.0.0.1.
 # L'interface ne connaît que l'adaptateur FYGO (chat/adapter.py, 127.0.0.1:8091) et sa clé propre ;
 # son RAG interne, Ollama, la recherche web, la génération d'images et les appels sortants sont désactivés.
-# Usage : scripts/openwebui.sh start|run|stop|status|purge   (hors bac à sable ; run = premier plan, pour systemd)
+# Usage : scripts/openwebui.sh start|run|admin|stop|status|purge   (hors bac à sable ; run = premier plan, pour systemd)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 NAME=fygo-openwebui
@@ -25,10 +25,11 @@ ENABLE_PERSISTENT_CONFIG=false
 WEBUI_NAME=FYGO Chat
 WEBUI_URL=http://127.0.0.1:$PORT
 WEBUI_AUTH=true
-ENABLE_SIGNUP=${FYGO_OPENWEBUI_SIGNUP:-true}
+ENABLE_SIGNUP=${FYGO_OPENWEBUI_SIGNUP:-false}
 DEFAULT_USER_ROLE=pending
 DEFAULT_LOCALE=fr-FR
 DEFAULT_MODELS=fygo-rag
+DEFAULT_PROMPT_SUGGESTIONS=[{"title": ["Interroger la documentation Python", "compréhensions de liste"], "content": "@python-docs Comment fonctionne une compréhension de liste ? Donne un exemple."}, {"title": ["Régler llama-server", "couches sur le GPU"], "content": "@inference-locale Quelle option de llama-server fixe le nombre de couches placées sur le GPU ?"}, {"title": ["Résumer un article", "LoRA"], "content": "@ia-recherche Que propose la méthode LoRA et quel gain mesure-t-elle ?"}, {"title": ["Comparer deux bases", "inférence sur Strix Halo"], "content": "@defi-inference @inference-locale Quels réglages accélèrent l'inférence sur Strix Halo ?"}]
 TASK_MODEL_EXTERNAL=fygo-fast
 ENABLE_TITLE_GENERATION=true
 ENABLE_TAGS_GENERATION=false
@@ -64,10 +65,21 @@ EOF
     fi
     podman run -d "${args[@]}" >/dev/null
     echo "FYGO Chat (Open WebUI) : http://127.0.0.1:$PORT" ;;
+  admin)  # crée le compte administrateur s'il n'existe pas ; identifiants dans var/openwebui/admin-credentials (0600)
+    CRED=var/openwebui/admin-credentials
+    [ -f "$CRED" ] && { echo "déjà créé : $CRED"; exit 0; }
+    for i in $(seq 1 60); do curl -sf "http://127.0.0.1:$PORT/health" >/dev/null && break; sleep 2; done
+    pass=$(python3 -c 'import secrets; print(secrets.token_urlsafe(18))')
+    email=${FYGO_OPENWEBUI_ADMIN:-proprietaire@fygo.local}
+    code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "http://127.0.0.1:$PORT/api/v1/auths/signup" -H 'Content-Type: application/json' \
+           --data-binary @- <<<"{\"name\":\"Propriétaire\",\"email\":\"$email\",\"password\":\"$pass\"}")
+    [ "$code" = 200 ] || { echo "création refusée (HTTP $code) : un compte existe déjà ?" >&2; exit 1; }
+    (umask 077; printf 'courriel : %s\nmot de passe : %s\n(à changer dans Réglages > Compte après la première connexion)\n' "$email" "$pass" > "$CRED")
+    echo "compte administrateur créé ; identifiants : $CRED" ;;
   stop) podman rm -f "$NAME" >/dev/null 2>&1 || true; echo "arrêté" ;;
   status) podman ps --filter "name=$NAME" --format '{{.Names}} {{.Status}} {{.Ports}}' ;;
   purge)  # efface comptes et conversations de l'interface (pas les bases FYGO)
     podman rm -f "$NAME" >/dev/null 2>&1 || true
     podman unshare rm -rf "$DATA"; echo "données de l'interface effacées : $DATA" ;;
-  *) echo "usage: $0 start|run|stop|status|purge" >&2; exit 2 ;;
+  *) echo "usage: $0 start|run|admin|stop|status|purge" >&2; exit 2 ;;
 esac

@@ -92,17 +92,45 @@ class Adapter:
         return f"{self.public}/extrait/{chunk_id}?s={self.sign(chunk_id)}"
 
     # --- modèles ----------------------------------------------------------------------------
+    def local_models(self) -> list[str]:
+        """Modèles de conversation locaux réellement disponibles (jamais un fournisseur distant, même simulé)."""
+        return [m.name for m in self.system.brain.available("chat") if m.endpoint == "local"]
+
     def models(self) -> list[dict]:
+        """Identifiants : `fygo-rag[:base][/modèle]` pour le RAG, puis les alias et modèles locaux sans documents."""
         out = []
         kbs = self.allowed()
         if kbs:
             out.append({"id": PREFIX, "name": "FYGO RAG · toutes les bases"})
             for kb in kbs:
                 out.append({"id": f"{PREFIX}:{kb}", "name": f"FYGO RAG · {kb}"})
+            for name in self.local_models():
+                out.append({"id": f"{PREFIX}/{name}", "name": f"FYGO RAG · toutes les bases · {name}"})
         out += [{"id": n, "name": f"FYGO · {n} (sans documents)"} for n in ALIASES]
-        out += [{"id": m.name, "name": f"{m.name} (sans documents)"} for m in self.system.brain.available("chat")
-                if m.endpoint == "local"]
+        out += [{"id": n, "name": f"{n} (sans documents)"} for n in self.local_models()]
         return [{**m, "object": "model", "owned_by": "fygo"} for m in out]
+
+    def plain_allowed(self, name: str) -> bool:
+        return name in ALIASES or name in self.local_models()
+
+    def parse_model(self, model: str) -> tuple[list[str], str | None]:
+        """`fygo-rag:base/modèle` → ([base], modèle) ; base et modèle facultatifs."""
+        rest = model[len(PREFIX):]
+        llm = None
+        if "/" in rest:
+            rest, llm = rest.split("/", 1)
+        return ([rest[1:]] if rest.startswith(":") and rest[1:] else []), llm
+
+    def parse_prefix(self, text: str) -> tuple[list[str], str | None, str]:
+        """Jetons `@…` en tête de message : une base (`@python-docs`) ou un modèle local (`@gpt-oss-120b`)."""
+        kbs, llm, local = [], None, set(self.local_models())
+        while (m := re.match(r"@([\w.-]+)\s+", text + " ")):
+            if m.group(1) in local:
+                llm = m.group(1)
+            else:
+                kbs.append(m.group(1))
+            text = text[m.end():].strip()
+        return kbs, llm, text
 
     # --- RAG ----------------------------------------------------------------------------------
     def prepare(self, body: dict) -> dict:
@@ -112,21 +140,27 @@ class Adapter:
         msgs = [m for m in body.get("messages") or [] if m.get("role") in ("user", "assistant")]
         if not msgs or msgs[-1]["role"] != "user":
             raise ValueError("question manquante")
-        question = text_of(msgs[-1]["content"]).strip()
-        picked = []
-        while (m := re.match(r"@([\w.-]+)\s+", question + " ")):
-            picked.append(m.group(1))
-            question = question[m.end():].strip()
-        if not picked and ":" in model:
-            picked = [model.split(":", 1)[1]]
+        picked, llm, question = self.parse_prefix(text_of(msgs[-1]["content"]).strip())
+        history = msgs[:-1][-4:]
+        # une relance sans `@` garde les bases et le modèle choisis plus tôt dans la conversation
+        earlier = [self.parse_prefix(text_of(m["content"]).strip()) for m in msgs[:-1] if m["role"] == "user"]
+        for kbs_e, llm_e, _ in reversed(earlier):
+            if not picked and kbs_e:
+                picked = kbs_e
+            if not llm and llm_e:
+                llm = llm_e
+        model_kbs, model_llm = self.parse_model(model)
+        picked = picked or model_kbs
+        llm = llm or model_llm
+        if llm and llm not in self.local_models():
+            raise KeyError(llm)
         kbs = picked or allowed
         refused = [k for k in kbs if k not in allowed]
         if refused:
             raise PermissionError(f"base non autorisée ou inconnue : {', '.join(refused)} (bases disponibles : {', '.join(allowed) or 'aucune'})")
         if not question:
             raise ValueError("question manquante")
-        history = msgs[:-1][-4:]
-        previous = next((text_of(m["content"]) for m in reversed(history) if m["role"] == "user"), "")
+        previous = earlier[-1][2] if earlier else ""
         query = f"{previous[:300]}\n{question}" if previous else question      # une relance (« et pour le second ? ») garde son sujet
         found = self.system.knowledge.search(query, kbs, k=6)
         hits = found["hits"]
@@ -134,7 +168,7 @@ class Adapter:
         for m in history:
             prompt.append({"role": m["role"], "content": text_of(m["content"]).split(SOURCES_MARK)[0][:1500]})
         prompt.append({"role": "user", "content": f"Extraits :\n\n{self.system.knowledge.context(hits)}\n\nQuestion : {question}"})
-        return {"kbs": kbs, "hits": hits, "timings": found["timings"], "messages": prompt, "question": question}
+        return {"kbs": kbs, "hits": hits, "timings": found["timings"], "messages": prompt, "question": question, "llm": llm or "fygo-auto"}
 
     def tail(self, ctx: dict, answer: str) -> tuple[str, list[dict], dict]:
         """Bloc « Sources » ajouté à la réponse : uniquement les extraits réellement cités, chacun avec son lien vérifiable."""
@@ -166,7 +200,7 @@ class Adapter:
     def rag_chat(self, body: dict) -> dict:
         ctx = self.prepare(body)
         t0 = time.time()
-        out = gateway_chat(self.system, {"model": "fygo-auto", "messages": ctx["messages"], "max_tokens": body.get("max_tokens") or 1200})
+        out = gateway_chat(self.system, {"model": ctx["llm"], "messages": ctx["messages"], "max_tokens": body.get("max_tokens") or 1200})
         msg = out["choices"][0]["message"]
         answer = BRACKET.sub(r"[\1]", msg.get("content") or "")
         text, notes, meta = self.tail(ctx, answer)
@@ -180,7 +214,7 @@ class Adapter:
     def rag_stream(self, body: dict):
         ctx = self.prepare(body)
         t0 = time.time()
-        model, lines = gateway_stream(self.system, {"model": "fygo-auto", "messages": ctx["messages"], "stream": True,
+        model, lines = gateway_stream(self.system, {"model": ctx["llm"], "messages": ctx["messages"], "stream": True,
                                                     "max_tokens": body.get("max_tokens") or 1200,
                                                     "stream_options": body.get("stream_options") or {}})
         norm, parts = Normalizer(), []
@@ -310,7 +344,10 @@ def make_server(adapter: Adapter, host: str, port: int) -> ThreadingHTTPServer:
                 body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
                 if not isinstance(body, dict):
                     raise ValueError
-                rag = str(body.get("model") or "").split(":", 1)[0] == PREFIX
+                name = str(body.get("model") or "")
+                rag = name == PREFIX or name.startswith((PREFIX + ":", PREFIX + "/"))
+                if not rag and not adapter.plain_allowed(name):
+                    raise KeyError(name)          # jamais un modèle non exposé (fournisseur distant, même simulé)
                 if body.get("stream"):
                     model, chunks = adapter.rag_stream(body) if rag else gateway_stream(adapter.system, body)
                     self.send_response(200)

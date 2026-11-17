@@ -21,7 +21,7 @@
 {"q":"Que sont les SOP dans MetaGPT ?","doc":"metagpt.pdf","keys":["Standard"]},
 {"q":"Quelle technique de normalisation Ioffe et Szegedy proposent-ils pour réduire le décalage de covariable interne ?","doc":"dropout-batchnorm.pdf","keys":["Batch Normalization|normalisation par lot"]},
 {"q":"Quelle option de llama-server active le point d'accès de reranking ?","doc":"server-README.md","keys":["--rerank"]},
-{"q":"Sur quel port llama-server écoute-t-il par défaut ?","doc":"server-README.md","keys":["8080"]},
+{"q":"Sur quel port llama-server écoute-t-il par défaut ?","doc":"server-README.md","keys":["9931"]},
 {"q":"Dans la spécification Agent Skills, quelle est la longueur maximale du champ name et celle du champ description ?","doc":"agent-skills-specification.md","keys":["64","1024"]},
 {"q":"Dans le cycle de vie MCP, quelle notification le client envoie-t-il après la réponse à initialize ?","doc":"mcp-lifecycle.mdx","keys":["initialized"]},
 {"q":"Quelle fonction du module statistics de Python calcule une moyenne en flottants plus rapidement que mean() ?","doc":"statistics.txt","keys":["fmean"]},
