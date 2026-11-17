@@ -410,3 +410,15 @@ les sources. ») : 140 recherches par mode.
 
 Décision : conservé (équivalent sur le jeu de référence, meilleur sur la question large). Désactivable :
 `FYGO_CHAT_FORM_STRIP=0` dans l'environnement de l'adaptateur. Résultats : `var/form-strip-eval.json`.
+
+## Images depuis FYGO Chat (17/11, 16 h, Open WebUI → adaptateur → Guardian → stable-diffusion.cpp Vulkan, z-image-turbo Q4_K, 8 pas)
+
+| Image | Format | Durée de génération | Mémoire GPU libre avant |
+|---|---|---|---|
+| 1024 × 768 (essai préalable) | PNG | 25,9 s | 79,2 Gio |
+| 1024 × 1024 | PNG | 34,1 s | — |
+| 1216 × 832 | WebP | 33,1 s | — |
+| 832 × 1216 | JPEG | 33,1 s | — |
+| 1216 × 832 (capture Firefox) | PNG | 32,9 s | 58,3 Gio (modèles LLM chargés) |
+
+Proposition par le modèle du chat : 2,9 à 4,4 s. Refus (mesure en cours, « non ») : < 1 s, rien sur le GPU.

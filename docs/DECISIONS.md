@@ -552,3 +552,5 @@ mesure en cours, pas d'autre génération ; refus motivé sinon. Les missions ga
 imposée à `generate`, pour ne rien régresser).
 **Écarté.** Décharger d'office les modèles du LLM pour faire de la place : utile quand la mémoire manque, mais
 interromprait les conversations ; à mesurer en V0.8 (docs/V0.8.md, lot 3) si l'admission refuse souvent.
+Mise à jour (17/11, 16 h) : activé par le propriétaire (`chat = ["kb", "mcp", "media"]`) ; format, cadrage, résolution et
+modèle au choix, contrôlés avant la confirmation ; outil Guardian `media_generate` : paramètre `model` facultatif ajouté.

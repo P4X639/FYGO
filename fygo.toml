@@ -193,7 +193,7 @@ researcher = ["read", "net", "memory", "kb", "mcp"]
 developer = ["read", "write", "exec", "memory", "kb"]
 reviewer = ["read", "memory", "kb", "mcp"]
 assistant = ["read", "memory", "kb", "mcp"]
-chat = ["kb", "mcp"]              # FYGO Chat et FYGO Assistant : bases ([knowledge.access]) et outils MCP des serveurs qui listent « chat » (ADR-055)
+chat = ["kb", "mcp", "media"]     # FYGO Chat et FYGO Assistant : bases ([knowledge.access]), outils MCP des serveurs qui listent « chat » (ADR-055), images sur confirmation (« media » = media_generate seul ; activé par le propriétaire le 17/11, ADR-059)
 # rôles spécialisés de la V0.2 (instanciés à la demande par l'orchestrateur)
 librarian = ["read", "kb", "memory"]
 analyst = ["read", "write", "exec", "kb", "mcp"]

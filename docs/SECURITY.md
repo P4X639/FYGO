@@ -182,3 +182,9 @@ de 22 Go (configuration désormais écartée automatiquement).
 - Le mot de passe n'a pas fui ; son changement par le propriétaire reste recommandé (NEXT_STEPS, point 1).
 - **Prévention** : scripts ad hoc de l'agent écrits dans le dossier de session et lancés en mode isolé (`python3 -I`), jamais
   depuis /tmp ; aucun script d'aide qui affiche un jeton.
+
+## Images depuis le chat (17/11, 16 h)
+- Droit `media` accordé au rôle `chat` sur décision du propriétaire ; il ne couvre que `media_generate` ; le modèle du chat
+  n'en voit qu'une proposition (`image_propose`), exécutée seulement sur « oui », une fois, après contrôle d'admission.
+- Moteur sous bwrap sans réseau ; sortie confinée à `var/media/chat/` ; liens signés (HMAC, clé de l'adaptateur), nom de
+  fichier contrôlé par expression régulière ; chemins internes jamais renvoyés (historique vérifié par test).

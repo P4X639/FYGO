@@ -51,7 +51,8 @@ TOOLS = {  # nom -> (risque, schéma)
     "media_generate": ("media", _fn("media_generate", "Génère une image en local à partir d'une consigne (en anglais de préférence) et l'écrit dans l'espace de travail. "
                                     "Retourne le fichier, le modèle, sa licence et la durée.",
                                     {"prompt": S, "file": {"type": "string", "description": "nom du fichier .png (défaut image.png)"},
-                                     "width": {"type": "integer"}, "height": {"type": "integer"}, "seed": {"type": "integer"}}, ["prompt"])),
+                                     "width": {"type": "integer"}, "height": {"type": "integer"}, "seed": {"type": "integer"},
+                                     "model": {"type": "string", "description": "modèle d'image (facultatif : le moins gourmand prêt)"}}, ["prompt"])),
     "memory_save": ("memory", _fn("memory_save", "Enregistre une connaissance durable.", {"text": S}, ["text"])),
 }
 
@@ -212,11 +213,11 @@ class Guardian:
         return out
 
     # --- outils --------------------------------------------------------------------
-    def _t_media_generate(self, prompt: str, file: str = "image.png", width: int = 0, height: int = 0, seed: int = 42) -> str:
+    def _t_media_generate(self, prompt: str, file: str = "image.png", width: int = 0, height: int = 0, seed: int = 42, model: str = "") -> str:
         if self.creative is None:
             raise Denied("génération multimédia indisponible")
         target = self._path(Path(file).name)
-        r = self.creative.generate("txt2img", prompt, self.ws, name=target.name, width=int(width or 0), height=int(height or 0), seed=int(seed or 42),
+        r = self.creative.generate("txt2img", prompt, self.ws, name=target.name, width=int(width or 0), height=int(height or 0), seed=int(seed or 42), model=model or None,
                                    actor=getattr(self._local, "role", ""), mission_id=getattr(self._local, "mission", None))
         return json.dumps({k: r[k] for k in ("file", "model", "license", "width", "height", "seed", "seconds", "sha256")}, ensure_ascii=False)
 

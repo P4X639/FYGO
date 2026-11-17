@@ -425,7 +425,8 @@ class Adapter:
 
     # --- page d'un extrait ---------------------------------------------------------------------
     # --- images générées depuis le chat (FYGO Assistant, après confirmation) -----------------------
-    MEDIA_NAME = re.compile(r"^P-[0-9a-f]{12}\.png$")
+    MEDIA_NAME = re.compile(r"^P-[0-9a-f]{12}\.(png|jpg|webp)$")
+    MEDIA_TYPES = {"png": "image/png", "jpg": "image/jpeg", "webp": "image/webp"}
 
     def media_dir(self) -> Path:
         return self.system.cfg.base / "var" / "media" / "chat"
@@ -477,13 +478,15 @@ def make_server(adapter: Adapter, host: str, port: int) -> ThreadingHTTPServer:
         def log_message(self, *a):
             pass
 
-        def _send(self, code: int, body, ctype: str = "application/json"):
+        def _send(self, code: int, body, ctype: str = "application/json", headers: dict | None = None):
             binary = isinstance(body, bytes)
             data = body if binary else body.encode() if isinstance(body, str) else json.dumps(body, ensure_ascii=False, default=str).encode()
             self.send_response(code)
             self.send_header("Content-Type", ctype if binary else ctype + "; charset=utf-8")
             self.send_header("Content-Length", str(len(data)))
             self.send_header("X-Content-Type-Options", "nosniff")
+            for k, v in (headers or {}).items():
+                self.send_header(k, v)
             self.end_headers()
             self.wfile.write(data)
 
@@ -505,8 +508,12 @@ def make_server(adapter: Adapter, host: str, port: int) -> ThreadingHTTPServer:
                     page = None
                 return self._send(200, page, "text/html") if page else self._send(404, {"error": "extrait introuvable ou lien invalide"})
             if u.path.startswith("/media/"):
-                img = adapter.media(u.path.rsplit("/", 1)[1], parse_qs(u.query).get("s", [""])[0])
-                return self._send(200, img, "image/png") if img else self._send(404, {"error": "image introuvable ou lien invalide"})
+                name, qs = u.path.rsplit("/", 1)[1], parse_qs(u.query)
+                img = adapter.media(name, qs.get("s", [""])[0])
+                if not img:
+                    return self._send(404, {"error": "image introuvable ou lien invalide"})
+                return self._send(200, img, adapter.MEDIA_TYPES[name.rsplit(".", 1)[1]],
+                                  {"Content-Disposition": f'attachment; filename="fygo-image-{name}"'} if qs.get("dl") == ["1"] else None)
             if u.path == "/v1/models":
                 if not self._authorized():
                     return self._send(401, {"error": "clé d'API requise"})

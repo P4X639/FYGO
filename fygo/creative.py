@@ -61,6 +61,11 @@ class Creative:
                 return m
         raise CreativeError(f"aucun modèle prêt pour la tâche « {task} » (fichiers ou moteur absents, ou tâche non prise en charge)")
 
+    def check_size(self, w: int, h: int) -> None:
+        cap = int(self.cfg.get("creative.max_pixels", 1536 * 1536))
+        if w % 16 or h % 16 or w * h > cap or min(w, h) < 256:
+            raise CreativeError(f"dimensions refusées ({w} × {h}) : multiples de 16, 256 au moins, {cap} pixels au plus")
+
     def admission(self, task: str = "txt2img", model: str | None = None) -> dict:
         """Peut-on générer maintenant, sans gêner le LLM ni une mesure en cours ? Lecture seule, rien n'est réservé.
         Mémoire GPU libre et RAM disponible (le modèle déborde sur la RAM avec --offload-to-cpu) ≥ besoin déclaré du modèle
@@ -137,8 +142,7 @@ class Creative:
         m = self.pick(task, model)
         eng = self.engine(m["engine"])
         w, h = int(width or m.get("width", 768)), int(height or m.get("height", 768))
-        if w % 16 or h % 16 or w * h > int(self.cfg.get("creative.max_pixels", 1536 * 1536)) or min(w, h) < 256:
-            raise CreativeError("dimensions refusées : multiples de 16, 256 au moins, surface plafonnée par [creative] max_pixels")
+        self.check_size(w, h)
         out_dir = Path(out_dir).resolve()
         out = out_dir / Path(name).name                      # jamais de sous-chemin fourni par l'appelant
         video = task in ("txt2vid", "img2vid")

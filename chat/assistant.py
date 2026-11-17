@@ -28,6 +28,8 @@ from fygo.llm import LLMError
 ROLE = "chat"
 NAME = "fygo-assistant"
 MAX_STEPS = 6
+FORMATS = {"png": "png", "jpg": "jpg", "jpeg": "jpg", "webp": "webp"}
+FRAMES = {"carré": (1024, 1024), "paysage": (1216, 832), "portrait": (832, 1216)}
 STALE_S = 1800        # mission « running » sans aucun événement depuis 30 min, et sans unité active : interrompue
 ROOT = __import__("pathlib").Path(__file__).resolve().parent.parent
 SYSTEM = ("Tu es FYGO Assistant, la porte d'entrée de FYGO OS. Tu réponds en français, brièvement. Tu utilises tes outils pour agir : "
@@ -86,7 +88,11 @@ class Assistant:
                                     for d in s.knowledge.documents(k)] for k in kbs}          # sans base : compact (148 documents)
         if section in ("tout", "images"):
             out["images"] = {"droit_media_du_chat": "media" in s.guardian.allowed(ROLE), "creative_active": s.creative.enabled(),
-                             "admission_maintenant": s.creative.admission("txt2img")}
+                             "modeles": [{k: m.get(k) for k in ("name", "license", "memory_gb", "ready")} for m in s.creative.models().values()
+                                         if "txt2img" in (m.get("tasks") or [])],
+                             "formats": sorted(set(FORMATS.values())), "cadrages": {k: f"{w}×{h}" for k, (w, h) in FRAMES.items()},
+                             "admission_maintenant": {k: v for k, v in s.creative.admission("txt2img").items() if k != "margin_gb"},
+                             "historique": self.history()}
         if section in ("tout", "skills"):
             out["skills_executables"] = [{"nom": n, "version": x.version, "description": x.public().get("description", "")[:200],
                                           "etapes": x.stages, "outils_requis": x.allowed_tools, "tests": len(x.cases())} for n, x in self.skills().items()]
@@ -126,10 +132,16 @@ class Assistant:
         out.append(_fn("fygo_plan", "Explique sans rien exécuter quelles ressources FYGO retiendrait pour une demande (modèle, bases, skills, pipeline, "
                        "agents, distant ou local, budget) et pourquoi.", {"request": S}, ["request"]))
         if "media" in self.s.guardian.allowed(ROLE) and self.s.creative.enabled():
+            ready = [n for n, m in self.s.creative.models().items() if "txt2img" in (m.get("tasks") or []) and m["ready"]]
             out.append(_fn("image_propose", "Propose de générer une image en local (modèle open source, GPU). Elle ne sera générée qu'après "
-                           "confirmation de l'utilisateur et si les ressources GPU le permettent.",
+                           "confirmation de l'utilisateur et si les ressources GPU le permettent. Reprends le format, le cadrage, la résolution "
+                           "et le modèle demandés par l'utilisateur ; sinon laisse les valeurs par défaut.",
                            {"prompt": {"type": "string", "description": "description de l'image, en anglais de préférence"},
-                            "width": {"type": "integer"}, "height": {"type": "integer"}}, ["prompt"]))
+                            "format": {"type": "string", "enum": ["png", "jpg", "webp"], "description": "défaut png"},
+                            "cadrage": {"type": "string", "enum": list(FRAMES), "description": "carré 1024×1024, paysage 1216×832, portrait 832×1216"},
+                            "width": {"type": "integer", "description": "largeur précise (multiple de 16), à la place du cadrage"},
+                            "height": {"type": "integer", "description": "hauteur précise (multiple de 16)"},
+                            "model": {"type": "string", "enum": ready}}, ["prompt"]))
         out.append(_fn("mission_resume", "Propose de reprendre une mission interrompue (redémarrage, panne) là où son journal s'arrête. "
                        "Elle ne reprendra qu'après confirmation de l'utilisateur.", {"id": {"type": "integer"}}, ["id"]))
         out.append(_fn("mission_status", "État d'une mission (statut, contrôles automatiques, verdict du relecteur).", {"id": {"type": "integer"}}, ["id"]))
@@ -170,11 +182,24 @@ class Assistant:
                 prompt = str(args.get("prompt", "")).strip()[:1000]
                 if len(prompt) < 3:
                     raise ValueError("description de l'image trop courte")
-                adm = s.creative.admission("txt2img")
+                fmt = FORMATS.get(str(args.get("format") or "png").lower().strip("."))
+                if not fmt:
+                    raise ValueError(f"format non pris en charge : {args.get('format')} (png, jpg ou webp)")
+                model = str(args.get("model") or "") or None
+                if model and model not in s.creative.models():
+                    raise ValueError(f"modèle d'image inconnu : {model} (disponibles : {', '.join(s.creative.models())})")
+                if str(args.get("width", "")).isdigit() and str(args.get("height", "")).isdigit():
+                    w, h = int(args["width"]), int(args["height"])
+                elif args.get("cadrage") in FRAMES:
+                    w, h = FRAMES[args["cadrage"]]
+                else:
+                    w, h = FRAMES["carré"]
+                s.creative.check_size(w, h)                                   # refus avant la confirmation, pas après
+                adm = s.creative.admission("txt2img", model)
                 pid = "P-" + secrets.token_hex(6)
-                size = {k: int(args[k]) for k in ("width", "height") if str(args.get(k, "")).isdigit()}
-                goal = f"Générer une image ({adm.get('model', '?')}) : {prompt}"
-                s.store.event("chat_proposal", {"id": pid, "goal": goal, "kind": "image", "prompt": prompt, **size, "convo": convo}, actor="chat")
+                goal = f"Générer une image {w} × {h} en {fmt.upper()} ({adm.get('model') or model or '?'}) : {prompt}"
+                s.store.event("chat_proposal", {"id": pid, "goal": goal, "kind": "image", "prompt": prompt, "width": w, "height": h,
+                                                "format": fmt, "model": model, "convo": convo}, actor="chat")
                 now = "possible maintenant" if adm["ok"] else "impossible maintenant : " + " ; ".join(adm["reasons"])
                 return (f"Proposition enregistrée ({pid}). Génération {now}. Rien n'est généré tant que l'utilisateur ne répond pas « oui ». "
                         "Présente-lui la description et demande-lui de confirmer."), f"proposée ({pid})"
@@ -275,22 +300,36 @@ class Assistant:
                 f"Elle dure en général plusieurs minutes. Demandez « où en est la mission {mid} ? », ou suivez-la sur http://127.0.0.1:8090/ . "
                 "Son statut final tient compte des contrôles automatiques des livrables, pas seulement de l'avis du relecteur.")
 
+    def history(self, n: int = 20) -> list[dict]:
+        """Images générées depuis le chat : description, modèle, licence, taille, durée, date, lien signé — jamais de chemin interne."""
+        rows = self.s.store.rows("SELECT ts, data FROM events WHERE kind='media_generated' AND actor=? ORDER BY id DESC LIMIT ?", (ROLE, n))
+        out = []
+        for r in rows:
+            d = json.loads(r["data"])
+            if not self.a.MEDIA_NAME.match(d.get("file", "")):
+                continue
+            out.append({"date": time.strftime("%Y-%m-%d %H:%M", time.localtime(r["ts"])), "description": d.get("prompt", "")[:200],
+                        "modele": d.get("model"), "licence": d.get("license"), "taille": f"{d.get('width')}×{d.get('height')}",
+                        "secondes": d.get("seconds"), "lien": self.a.media_link(d["file"])})
+        return out
+
     def _image(self, pid: str, data: dict) -> str:
         """Image confirmée : droits (Guardian, rôle chat), ressources GPU (admission) revérifiés au moment de générer."""
-        adm = self.s.creative.admission("txt2img")
+        adm = self.s.creative.admission("txt2img", data.get("model"))
         if not adm["ok"]:
             self.s.store.event("chat_media_refused", {"proposal": pid, "reasons": adm["reasons"]}, actor=ROLE)
             return (f"Image **non générée** (proposition {pid}) : " + " ; ".join(adm["reasons"]) +
-                    ". Réessayez plus tard en répondant de nouveau « oui » à une nouvelle proposition.")
+                    ". Rien n'a été lancé ; cette proposition reste valable : répondez de nouveau « oui » plus tard pour réessayer.")
         g = self.s.guardian.child(self.a.media_dir())
         self.a.media_dir().mkdir(parents=True, exist_ok=True)
         self.s.store.event("chat_mission", {"proposal": pid, "kind": "image", "approved_by": "utilisateur du chat"}, None, ROLE)
-        out = g.call(ROLE, "media_generate", {"prompt": data["prompt"], "file": f"{pid}.png",
-                                              **{k: data[k] for k in ("width", "height") if k in data}})
+        out = g.call(ROLE, "media_generate", {"prompt": data["prompt"], "file": f"{pid}.{data.get('format', 'png')}",
+                                              **{k: data[k] for k in ("width", "height", "model") if data.get(k)}})
         if out.startswith(("REFUSÉ", "ERREUR")):
             return f"Image non générée (proposition {pid}) : {out[:400]}"
         r = json.loads(out)
-        return (f"![{data['prompt'][:80]}]({self.a.media_link(r['file'])})\n\n"
+        link = self.a.media_link(r["file"])
+        return (f"![{data['prompt'][:80]}]({link})\n\n[Télécharger l'image ({r['file'].rsplit('.', 1)[1].upper()})]({link}&dl=1)\n\n"
                 f"Image générée en local après votre confirmation (proposition {pid}) : modèle **{r['model']}** ({r['license']}), "
                 f"{r['width']} × {r['height']}, graine {r['seed']}, {r['seconds']} s. Empreinte SHA-256 `{r['sha256'][:16]}…`. "
                 f"Mémoire GPU libre avant : {adm.get('vram_free_gb')} Gio (besoin {adm.get('need_gb'):g} + marge {adm.get('margin_gb'):g}).")

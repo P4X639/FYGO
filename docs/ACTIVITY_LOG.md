@@ -167,3 +167,6 @@ Légende : [T] testé en réel · [S] couvert par tests unitaires seulement.
   noms du sélecteur ; vérifié par captures réelles (11 à 13).
 - 15:25 → 15:50 [T] Images depuis le chat préparées (ADR-059) : droit Guardian, confirmation, admission GPU, lien signé ;
   essai réel z-image-turbo 25,9 s (droit en mémoire seulement) ; **non activé** dans le service.
+- 16:00 → 16:30 [T] Images activées dans FYGO Chat (droit `media` du rôle `chat`, validé par le propriétaire) : format, cadrage,
+  résolution, modèle, téléchargement, historique ; validation réelle par Open WebUI 7 / 7 ; image affichée dans Firefox ;
+  non-régression : assistant 10 / 10, RAG 45 / 45 liens, 0 fuite. docs/RAPPORT-VALIDATION-V0.7.md.

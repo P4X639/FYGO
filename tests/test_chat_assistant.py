@@ -253,3 +253,45 @@ class TestAdmission(AssistantCase):
             self.assertIn("illisible", cr.admission()["reasons"][0])                # prudence : sans mesure, pas de génération
         finally:
             compute.system_status = orig
+
+
+class TestImageChoicesAndHistory(TestImagesFromChat):
+    # tests de la classe parente : exécutés là-bas, pas une seconde fois ici (le droit media est accordé dans setUp)
+    test_without_media_right_nothing_is_offered_or_run = test_confirmation_then_generation_with_signed_link = None
+    test_resources_refused_at_confirmation_time = None
+
+    def setUp(self):
+        super().setUp()
+        self.sys.cfg.raw["guardian"]["roles"]["chat"] = ["kb", "mcp", "media"]
+        self.sys.creative.models = lambda: {"z-image-turbo": {"name": "z-image-turbo", "tasks": ["txt2img"], "ready": True, "license": "Apache-2.0", "memory_gb": 8}}
+
+    def run_image(self, args):
+        self.script = [tool_call("image_propose", args), {"content": "Confirmez-vous ?"}]
+        first = self.talk(("user", "image"))
+        return first, (self.talk(("user", "image"), ("assistant", first), ("user", "oui")) if "Proposition d'image" in first else "")
+
+    def test_format_frame_and_download(self):
+        first, done = self.run_image({"prompt": "a red fox", "format": "webp", "cadrage": "paysage"})
+        self.assertIn("1216 × 832 en WEBP", first)
+        link = re.search(r"\((http://[^)]+/media/P-[0-9a-f]{12}\.webp\?s=[0-9a-f]+)&dl=1\)", done)
+        self.assertTrue(link, done)
+        r = urllib.request.urlopen(link.group(1).replace(self.adapter.public, self.url) + "&dl=1")
+        self.assertEqual(r.headers["Content-Type"], "image/webp")
+        self.assertIn("attachment", r.headers["Content-Disposition"])
+
+    def test_invalid_size_or_model_refused_before_confirmation(self):
+        first, _ = self.run_image({"prompt": "a red fox", "width": 1000, "height": 777})
+        self.assertIn("`image_propose` — erreur", first)
+        first, _ = self.run_image({"prompt": "a red fox", "model": "inconnu"})
+        self.assertIn("`image_propose` — erreur", first)
+        first, _ = self.run_image({"prompt": "a red fox", "format": "gif"})
+        self.assertIn("`image_propose` — erreur", first)
+        self.assertEqual(self.generated, [])
+
+    def test_history_has_links_but_no_internal_paths(self):
+        self.sys.store.event("media_generated", {"file": "P-0123456789ab.png", "model": "z-image-turbo", "license": "Apache-2.0", "prompt": "a fox",
+                                                 "width": 1024, "height": 1024, "seconds": 20.0}, None, "chat")
+        h = self.adapter.assistant.history()
+        self.assertEqual(h[0]["description"], "a fox")
+        self.assertIn("/media/P-0123456789ab.png?s=", h[0]["lien"])
+        self.assertNotIn(str(self.sys.cfg.base), json.dumps(h))

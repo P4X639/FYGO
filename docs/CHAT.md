@@ -336,7 +336,7 @@ bases ; pastille « 6 Sources » d'Open WebUI à côté de « Sources citées »
 Non fait : cases à cocher de bases dans l'interface (demanderait de modifier Open WebUI) ; renumérotation des renvois pour ne
 transmettre que les extraits cités (impossible en flux : les renvois sont déjà affichés quand la liste arrive).
 
-## 12. Images depuis le chat — préparées, **non activées** (17/11, 15 h 45, ADR-059)
+## 12. Images depuis le chat — **activées le 17/11 à 16 h** à la demande du propriétaire (ADR-059)
 
 - Outil `image_propose` de FYGO Assistant, proposé **seulement si** le rôle `chat` a le droit `media` (`fygo.toml`,
   `[guardian.roles] chat`) — aujourd'hui non : décision du propriétaire.
@@ -350,4 +350,11 @@ transmettre que les extraits cités (impossible en flux : les renvois sont déj�
 - **Essai réel** (droit accordé en mémoire seulement, dans un processus d'essai) : proposition par gpt-oss-20b en 3,9 s ;
   « oui » → z-image-turbo, 1024 × 768, 25,9 s ; mémoire GPU libre avant : 79,2 Gio ; image servie par l'adaptateur en
   service (200, 1,5 Mo), fausse signature et chemin hors dossier refusés (404). Tests : `TestImagesFromChat`, `TestAdmission`.
-- Pour activer : ajouter `"media"` à `[guardian.roles] chat`, puis `systemctl --user restart fygo-chat-adapter`.
+- Activé : `[guardian.roles] chat = ["kb", "mcp", "media"]` (« media » ne couvre que `media_generate`). Désactiver : retirer
+  `"media"` puis `systemctl --user restart fygo-chat-adapter`.
+- Choix de l'utilisateur : format PNG, JPEG ou WebP ; cadrage carré (1024 × 1024), paysage (1216 × 832), portrait
+  (832 × 1216) ou résolution précise (multiples de 16, 256 au moins, 1536 × 1536 au plus), vérifiée **avant** la
+  confirmation ; modèle parmi les modèles d'image prêts. Lien « Télécharger » (`&dl=1`). Historique : « montre l'historique
+  de mes images » (dates, descriptions, modèles, liens ; aucun chemin interne).
+- Validation réelle par Open WebUI : 7 / 7 (`python3 -I chat/validate_images.py`) ; affichage dans la conversation vérifié
+  dans Firefox (captures 14 et 15). Détail : docs/RAPPORT-VALIDATION-V0.7.md.
