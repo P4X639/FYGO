@@ -38,6 +38,8 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("ask", help="question simple, routée automatiquement")
     p.add_argument("question"); p.add_argument("--category", default="reasoning")
     p.add_argument("--prefer", default="quality", choices=["quality", "speed"]); p.add_argument("--check", action="store_true")
+    p = sub.add_parser("plan", help="orchestrateur : ressources qui seraient retenues pour une demande, et pourquoi (rien n'est exécuté)")
+    p.add_argument("request"); p.add_argument("--confidential", action="store_true", default=None)
     p = sub.add_parser("mission", help="exécute une mission multi-agents")
     p.add_argument("goal", nargs="?", default="")
     p.add_argument("--resume", type=int, metavar="ID", help="reprend une mission interrompue ou en échec là où son journal s'arrête")
@@ -128,6 +130,9 @@ def main(argv: list[str] | None = None) -> int:
         if a.check:
             v = s.brain.cross_check(a.question, r["content"], a.category, author=r["model"])
             print(f"[validation croisée par {v['judge']} (indépendant: {v['independent']}) : {'OK' if v['ok'] else 'KO'}]", file=sys.stderr)
+    elif a.cmd == "plan":
+        from .plan import explain
+        out(explain(s, a.request, a.confidential))
     elif a.cmd == "mission":
         if a.verify is not None:
             from . import checks

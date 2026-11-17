@@ -22,7 +22,8 @@ NUMS = {"un": 1, "une": 1, "deux": 2, "trois": 3, "quatre": 4, "cinq": 5, "six":
 NUM = r"(\d+|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix)"
 COUNTED = r"(phrases?|recommandations?|expériences?|points?|étapes?|questions?|exemples?|commits?)"
 FILE = re.compile(r"(?<![\w/.-])([\w-]+\.(?:md|txt|py|json|csv|html|toml|png|jpg|webp))\b")
-WRITE_VERBS = r"(?:écris|rédige|crée|produis|enregistre|sauvegarde)\b[^.;]{0,30}$|(?:^|[,:]\s*)(?:fichier|livrable)\s*$"
+WRITE_VERBS = (r"(?:écri(?:s|re|vez)|rédig(?:e|er|ez)|cré(?:e|er|ez)|produi(?:s|re|sez)|génèr(?:e|er)|enregistr(?:e|er|ez)|sauvegard(?:e|er|ez))\b[^.;]{0,30}$"
+               r"|(?:^|[,:]\s*|\b(?:un|nouveau|du|au)\s+)(?:fichier|livrable)\s*$")
 
 
 def _n(word: str) -> int:
@@ -121,6 +122,11 @@ def check(goal: str, ws: Path, store, *, provided: set[str] | None = None, brain
     if not req["files"]:
         add("livrable", None, "aucun nom de fichier reconnu dans la consigne", False)
     docs = {f: t for f, t in texts.items() if t is not None and Path(f).suffix in (".md", ".txt")}
+    if not req["files"] and ws.is_dir() and not (ws / ".git").exists():
+        # aucun nom reconnu dans la consigne : les textes produits sont contrôlés quand même (renvois, affirmations)
+        docs = {x.name: x.read_text(errors="replace") for x in sorted(ws.glob("*")) if x.is_file() and x.suffix in (".md", ".txt")}
+        if docs:
+            found[-1]["detail"] += f" ; textes produits contrôlés : {', '.join(docs)}"
 
     for f, t in docs.items():
         if req["max_words"]:

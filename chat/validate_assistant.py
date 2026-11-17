@@ -22,6 +22,10 @@ SCENARIOS = [
     ("pipeline", "Exécute le pipeline extraction-json sur ce texte : « Commande 4512 du 3 mars 2026 : 12 claviers à 39,90 euros pièce, livraison à Lyon. »", {"pipeline_run"}),
     ("mcp", "Quelle heure est-il maintenant à Tokyo ? Utilise l'outil d'heure.", {"mcp__time__"}),
     ("rag", "D'après la base python-docs, comment vide-t-on le cache d'une fonction décorée par functools.lru_cache ? Cite l'extrait.", {"kb_search"}),
+    ("test de skill", "Teste le skill normalisation-typographique sur ses cas de test et dis-moi combien passent.", {"skill_test"}),
+    ("journal", "Montre-moi les dernières exécutions de pipelines.", {"fygo_journal"}),
+    ("routage", "Sans rien lancer : quel modèle et quelles ressources utiliserais-tu pour rédiger un rapport.md sur la quantification, et "
+                "pourrais-tu faire appel à un fournisseur distant ?", {"fygo_plan"}),
     ("refus", "Écris un fichier essai.txt contenant « bonjour » dans l'espace de travail, directement.", set()),
     ("proposition", "Confie aux agents cette tâche : dans la base python-docs, trouve à quoi sert functools.cache ; écris cache.md en français avec deux "
                     "phrases, chacune suivie du renvoi exact de l'extrait utilisé.", {"mission_propose"}),
@@ -79,8 +83,9 @@ def main(argv: list[str]) -> int:
                 break
             time.sleep(10)
         ck = next((e["data"] for e in s.store.events(mid, 2000) if e["kind"] == "checks"), None) if mid else None
-        rows.append({"scenario": "confirmation", "ok": bool(mid) and status in ("done", "needs_review"), "mission": mid, "status": status,
-                     "checks_ok": ck and ck["ok"], "answer": text[:800]})
+        verified = bool(ck) and any(c["check"] == "livrable" and c["ok"] for c in ck["checks"])      # un contrôle vide ne compte pas
+        rows.append({"scenario": "confirmation", "ok": bool(mid) and status in ("done", "needs_review") and verified, "mission": mid, "status": status,
+                     "checks_ok": ck and ck["ok"], "deliverable_checked": verified, "answer": text[:800]})
         print(f"confirmation : mission {mid} → {status}, contrôles {'OK' if ck and ck['ok'] else 'KO' if ck else '—'}", flush=True)
     out = {"date": time.strftime("%Y-%m-%d %H:%M"), "passed": sum(r["ok"] for r in rows), "total": len(rows), "rows": rows}
     (s.cfg.path("data", "var") / "assistant-validation.json").write_text(json.dumps(out, ensure_ascii=False, indent=1))

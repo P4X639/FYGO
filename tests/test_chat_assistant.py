@@ -84,3 +84,15 @@ class TestAssistant(AssistantCase):
         self.assertEqual(row[0]["status"], "needs_review")       # note.md jamais écrit : les contrôles l'empêchent d'être « done »
         again = self.talk(("user", "fais un rapport"), ("assistant", first), ("user", "oui"))
         self.assertIn("déjà été lancée", again)
+
+
+class TestAssistantSkillsAndJournal(AssistantCase):
+    def test_skill_test_and_journal(self):
+        skills = sorted(self.adapter.assistant.skills())
+        self.assertTrue(skills)
+        self.script = [tool_call("skill_test", {"skill": skills[0]}), tool_call("fygo_journal", {"kind": "skills"}, "c2"), {"content": "Fait."}]
+        text = self.talk(("user", "teste un skill puis montre le journal"))
+        self.assertIn("`skill_test` — ok", text)
+        tool_msgs = [m["content"] for m in self.fake.requests[-1]["messages"] if m["role"] == "tool"]
+        self.assertIn('"passed"', tool_msgs[0])
+        self.assertIn('"skill_run"', tool_msgs[1])                  # le test a réellement exécuté le skill, et le journal le montre

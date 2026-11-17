@@ -140,3 +140,34 @@ class TestMemoryDocReference(Base):
                                (time.time(), "doc", "Attention is all you need.", json.dumps({"name": "attention.pdf", "chunk": 3, "of": 52})))
         self.assertEqual(checks.resolve(self.sys.store, "[doc · attention.pdf #3/52]"), "Attention is all you need.")
         self.assertIsNone(checks.resolve(self.sys.store, "[doc · attention.pdf #4/52]"))
+
+
+class TestPlan(Base):
+    def test_explain_reads_the_real_rules(self):
+        from fygo.plan import explain
+        r = explain(self.sys, "Écris synthese.md avec trois recommandations")
+        self.assertEqual((r["forme"], r["categorie"], r["exigences"]["files"]), ("mission", "agent", ["synthese.md"]))
+        self.assertEqual(r["modele_retenu"], self.sys.brain.pick("agent", "quality", "tools").name)
+        self.assertIn("Distant : non", r["decision"])
+        r = explain(self.sys, "Résume ce courriel personnel avec mon IBAN")
+        self.assertEqual((r["forme"], r["confidentiel"], r["pipeline"]), ("pipeline", True, "confidentiel"))
+        self.assertIn("données confidentielles", r["decision"])
+        self.assertEqual(self.sys.store.rows("SELECT COUNT(*) AS n FROM events WHERE kind='llm'")[0]["n"], 0)   # rien n'est généré
+
+    def test_remote_is_refused_by_a_zero_budget(self):
+        from fygo.plan import explain
+        self.sys.cfg.raw["brain"] = {"mode": "hybrid"}
+        self.sys.cfg.raw["budget"] = {"daily_eur": 0.0}
+        self.sys.cfg.raw["endpoints"]["cloud"] = {"base_url": "http://127.0.0.1:9/v1", "remote": True, "provider": "payant"}
+        self.sys.cfg.raw["models"]["cloud-xl"] = {"endpoint": "cloud", "capabilities": ["chat", "tools"], "price_in": 3.0, "price_out": 15.0}
+        r = explain(self.sys, "Explique la relativité")
+        self.assertEqual(len(r["distant"]), 1)
+        self.assertIn("plafond", r["distant"][0]["refus_budget"])
+        self.assertIn("refusé par le budget", r["decision"])
+
+
+class TestRequirementsWording(unittest.TestCase):
+    def test_infinitive_and_indefinite_forms(self):
+        self.assertEqual(checks.requirements("Créer un fichier cache.md contenant deux phrases")["files"], ["cache.md"])
+        self.assertEqual(checks.requirements("Rédiger notes.txt puis produire un fichier data.json")["files"], ["notes.txt", "data.json"])
+        self.assertEqual(checks.requirements("Lis le fichier BENCHMARKS.md des mesures et réponds")["files"], [])
