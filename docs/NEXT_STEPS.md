@@ -1,28 +1,22 @@
-# NEXT_STEPS — mis à jour le 2026-11-17 à 12 h 40 (mission V0.7 : intégration, orchestration, expérience utilisateur)
+# NEXT_STEPS — mis à jour le 2026-11-18 (nuit, mission Intelligence & Optimization)
 
 ## Propriétaire
-1. **FYGO Chat** : se connecter sur http://127.0.0.1:8092 avec `var/openwebui/admin-credentials`, changer le mot de passe,
-   supprimer le fichier. Essayer « FYGO Assistant » (sélecteur de modèles) : « que peux-tu faire ? », « anonymise ce texte… »,
-   « exécute le pipeline extraction-json sur… », « confie aux agents : écris note.md… » puis « oui ».
-2. Ouvrir http://127.0.0.1:8090/dashboard : sections « RAG », « Chat », colonne « Contrôles des livrables » des missions.
-3. Décider : statut des missions n°14, 19 et 21 (`done` d'origine, contrôles en échec a posteriori — docs/BENCHMARKS.md, V0.7) ;
-   promotion de `discovery-score` et `tools-by-role` ; fournisseurs distants réels ou non (aujourd'hui : aucun, budget 0 €) ;
-   suite de FYGO Creative.
+1. Ouvrir http://127.0.0.1:8090/dashboard → « Intelligence & Optimisation » ; parcourir Veille IA, Innovations,
+   Optimisation (pondérations), Inventaire, Bancs. Garder / ignorer des éléments ; adopter / rejeter des recommandations.
+2. Retirer les 15 droits orphelins : `python3 -I scripts/openwebui-test-account.py delete`.
+3. Décisions en attente : HANDOVER.md, « En attente du propriétaire », points 15 et 16 (ancienne veille, base `veille-ia`,
+   essais de mise à jour llama.cpp / Open WebUI, sources).
 
 ## Prochain agent (dans l'ordre)
-1. Qualité des missions : les contrôles indépendants existent (ADR-054). Mesurer leur effet sur une suite : trois tâches
-   `agentic_long` à consignes vérifiables (fichier nommé, nombre d'éléments, renvois exigés), avant / après, une mesure.
-   Choisir le juge de la confrontation phrase / extrait par la vitesse (16,8 s par phrase aujourd'hui).
-2. FYGO Assistant : faire tourner les missions lancées depuis le chat hors du processus de l'adaptateur (unité
-   `systemd-run --user` par mission) pour qu'un redémarrage ne les interrompe pas ; afficher la progression dans le chat.
-3. Recherche Web et génération d'image depuis l'assistant : aujourd'hui par mission seulement ; à ouvrir sous Guardian
-   (rôle `chat` sans `net` : décision du propriétaire, ou passage obligé par une mission confirmée).
-4. Chat : ajout de documents sous validation (dépôt → `fygo kb add` après accord) ; cases à cocher pour les bases ; exporter la
-   consigne RAG depuis le noyau ; couper l'accès sortant du conteneur au niveau réseau ; vérifier la première sauvegarde
-   nocturne `chat.backup`.
-5. FYGO Creative vers la V0.3 (secondaire, sans gêner le LLM) : arbitrage mémoire GPU, image → image et agrandissement
-   (sd.cpp), puis ComfyUI en service séparé pour la vidéo (docs/CREATIVE.md).
-6. Métrique RAG au niveau de l'extrait ; anonymisation des noms propres ; reste de docs/ROADMAP.md.
+1. Observer la première exécution planifiée (18/11, 6 h 15 puis 7 h) : `python3 -m fygo intel status`, page Bancs et
+   exécutions, `journalctl --user -u fygo-intel-collect -u fygo-intel-synthesis`. Corriger ce qui a échoué.
+2. Mesurer l'utilité de la veille sur quelques jours : part d'éléments gardés / ignorés ; ajuster les intérêts par défaut
+   (une mesure, une décision).
+3. Si le propriétaire l'accepte : exclusion de `veille-ia` dans l'adaptateur du chat, puis création de la base à partir des
+   éléments gardés (pas de toute la collecte).
+4. Avec accord : essai isolé de llama.cpp plus récent (dossier à côté, `[backends]` d'un profil d'essai), banc avant /
+   après lié à la recommandation (champ `measured`) — c'est ce qui confirmera ou non un gain.
+5. Reste de la V0.8 : docs/V0.8.md (lot G désactivé, attente des décisions du propriétaire) ; docs/ROADMAP.md.
 
 ## Questions ouvertes pour le propriétaire
 - Voir HANDOVER.md, « En attente du propriétaire ».

@@ -94,5 +94,9 @@ Périmètre et état réel de chaque fonction : docs/V0.2.md. Rien de la V0.1 n'
 - Validation par Open WebUI sans le mot de passe du propriétaire : compte technique de test temporaire
   (`scripts/openwebui-test-account.py`, `chat/owui_session.py`), mot de passe administrateur saisi sans écho, jamais
   enregistré ; `chat/validate_v08.py` ; ADR-062. Assistant 12 / 12 sur les questions d'administration.
+- FYGO Intelligence & Optimization (`fygo/intel/`, ADR-063) : inventaire daté et comparable, veille quotidienne sur 48
+  sources publiques approuvées, recommandations explicables par nature de preuve (pondérations modifiables), banc
+  reproductible, pages Veille IA / Innovations / Optimisation / Inventaire / Bancs dans le dashboard, « Demander à FYGO »,
+  minuteries 6 h 15 et 7 h avec reprise. docs/INTELLIGENCE.md section 8.
 - Lot G (préparé, désactivé) : identité signée d'Open WebUI vérifiée par l'adaptateur (`chat/identity.py`), rôle Guardian par
   compte, isolation des bases, liens, outils, propositions, images, missions ; `[chat]` dans fygo.toml ; ADR-060.

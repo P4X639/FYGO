@@ -1,10 +1,19 @@
 # HANDOVER — FYGO OS
 
-Dernière mise à jour : 2026-11-17, 21 h 55, session 6 (Claude Opus 5.5) — V0.8 lots A et B **validés par Open WebUI** ; compte de test révoqué, **suppression à faire par le propriétaire** (`openwebui-test-account.py delete`) ; G préparé ; chantier « Intelligence & Optimization » : plan proposé (docs/INTELLIGENCE.md), non commencé.
+Dernière mise à jour : 2026-11-18, nuit, session 6 (Claude Opus 5.5) — **FYGO Intelligence & Optimization en service** (lots A à F : inventaire, veille quotidienne, recommandations explicables, bancs, pages du dashboard, minuteries 6 h 15 / 7 h) ; compte de test supprimé mais **15 droits orphelins à retirer par le propriétaire** ; V0.7.0 stable, V0.8 non publiée. Rapport : docs/RAPPORT-NUIT.md.
 Ce fichier suffit pour reprendre le projet. Règles : `AGENTS.md` et `CLAUDE.md` (directives V1.1 à
 V1.4, plus l'extension secondaire « FYGO Creative »). Commandes : `README.md`.
 Périmètres : `docs/V0.1.md` (livrée) et **`docs/V0.2.md` (préversion, état réel de chaque fonction)**.
 Compte rendu de la nuit du 16/11 : `NIGHT_REPORT.md`.
+
+## Intelligence & Optimization en une minute (nuit du 17 au 18/11 ; docs/INTELLIGENCE.md section 8, ADR-063)
+
+- Point d'entrée : http://127.0.0.1:8090/dashboard → section « Intelligence & Optimisation » ; pages `/dashboard/veille`,
+  `/innovations`, `/optimisation`, `/inventaire`, `/bancs`. « Demander à FYGO » préremplit FYGO Assistant (non envoyé).
+- Code `fygo/intel/`, données `var/intel.db` (séparée), CLI `python3 -m fygo intel inventory|collect|analyze|summarize|run|status|bench`.
+- Minuteries `fygo-intel-collect.timer` (6 h 15, sans GPU) et `fygo-intel-synthesis.timer` (7 h, 9 h : résumés si le modèle
+  est libre, synthèse `var/reports/intel-JOUR.md`, reprise). Première exécution planifiée **non encore observée** (18/11).
+- Rien n'est installé, téléchargé ni exécuté automatiquement : une recommandation adoptée est une décision notée, pas une action.
 
 ## V0.7 en une minute (17/11, sur `main`, non étiqueté ; rapport : docs/RAPPORT-V0.7.md)
 
@@ -176,6 +185,16 @@ déchargement d'un modèle sous pression mémoire provoqué à dessein.
     courriel y est encore lu).
 14. **Plusieurs comptes (lot G)** : prêt, désactivé. Décisions : comptes, rôles, bases, droits images et missions ;
     procédure : docs/MULTI-UTILISATEURS.md section 5.
+15. **Droits orphelins Open WebUI** (18/11) : le compte de test est supprimé, mais 15 droits de lecture qui le visaient
+    restent sur les fiches FYGO (sans effet : le compte n'existe plus). Les retirer, dans le terminal du propriétaire :
+    `python3 -I scripts/openwebui-test-account.py delete` — attendu : « droits de compte restants sur les fiches : 0 ».
+16. **Veille (Intelligence & Optimization)** — décisions :
+    a) retirer l'ancienne veille `fygo-watch.timer` (redondante, même heure) : `systemctl --user disable --now fygo-watch.timer` ;
+    b) créer une base RAG `veille-ia` (demande d'abord d'exclure cette base de la sélection automatique du chat : modification
+       de l'adaptateur, service stable) ;
+    c) pour toute recommandation « Mettre à jour … » : accord pour télécharger la nouvelle version **à côté** de l'actuelle,
+       puis banc avant / après (page Bancs) ; aujourd'hui : llama.cpp b12418 → b12483, Open WebUI v0.13.3 → v0.13.4 ;
+    d) relire et ajuster la liste des sources (sources.py, `DEFAULT_SOURCES`) et les pondérations (page Optimisation).
 12. **Images depuis le chat** : **activées** le 17/11 sur décision du propriétaire, validées 7 / 7 (docs/CHAT.md section 12).
     Désactiver : retirer `"media"` de `[guardian.roles] chat`, redémarrer `fygo-chat-adapter`.
 

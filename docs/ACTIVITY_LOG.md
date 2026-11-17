@@ -196,3 +196,12 @@ Légende : [T] testé en réel · [S] couvert par tests unitaires seulement.
 - 22:20 → 22:45 [T] Vérification de la suppression du compte de test : compte supprimé, 15 droits orphelins restants ;
   défaut du script (export vide, droits ignorés par /model/update, contrôle « dry » qui comptait 0) corrigé et essayé sur
   instance jetable. En attente : `delete` relancé par le propriétaire.
+
+## 2026-11-17 → 18 (nuit) — mission autonome FYGO Intelligence & Optimization
+- 22:25 [T] Audit : Git propre (d69be56), services actifs, 0 mission, 185 tests ; compte de test supprimé, 15 droits
+  orphelins restants (action du propriétaire).
+- 22:30 → 22:40 [T] Lots A, C, B : inventaire (0,4 s), collecte réelle 48 sources / 713 éléments / 0 erreur, 31
+  recommandations. Commit 7a62260.
+- 22:40 → 22:55 [T] Lot D : banc gpt-oss-20b (75,1 t/s, premier jeton 0,14 s, qualité 5/5, RAG 2/3). Lot E : cinq pages,
+  section du dashboard, « Demander à FYGO » ; captures ; `fygo-ui` redémarré. Lot F : minuteries installées ; cycle
+  complet essayé par systemd (collecte 1 min 41, 25 résumés en 1 min 58, synthèse).

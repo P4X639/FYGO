@@ -591,3 +591,19 @@ compte. **Écarté.** Créer le compte en écrivant directement dans la base d'O
 d'accès) ; l'authentification par en-tête de confiance (n'importe quel processus local pourrait se faire passer pour
 l'administrateur) ; un jeton d'API permanent (secret durable). **Limite.** Le compte de test n'a pas d'identité FYGO propre
 (lot G non activé) : côté FYGO, il a le rôle `chat`, comme l'interface aujourd'hui.
+
+## ADR-063 — FYGO Intelligence & Optimization : module du noyau, base séparée, aucune action automatique (2026-11-18)
+
+**Contexte.** Le propriétaire veut une veille quotidienne (actualité IA, innovations, versions, modèles, publications) et
+des recommandations d'optimisation explicables, consultables depuis le dashboard. **Décision.** Un paquet `fygo/intel/`
+sans dépendance nouvelle (bibliothèque standard : urllib, ElementTree, sqlite3) ; base `var/intel.db` séparée de
+`var/fygo.db` et des bases RAG privées ; pages servies par `fygo-ui` (aucun nouveau service réseau) ; deux minuteries
+utilisateur (6 h 15 sans GPU, 7 h et 9 h avec résumés si le modèle est libre). Chaque critère du score porte sa nature de
+preuve ; inconnu = 0 avec couverture affichée ; un gain n'est « confirmé » que par une mesure locale (banc lot D). Les
+décisions du propriétaire (adopter, rejeter, reporter) sont mémorisées et **n'exécutent rien**. **Écarté.** Un agrégateur
+existant (FreshRSS, Miniflux : un service et une base de plus pour 14 flux ; à reconsidérer si les flux se multiplient) ;
+l'API GitHub pour les versions (quota de 60 requêtes / h sans jeton, alors que les flux Atom des versions n'en ont pas) ;
+une base RAG `veille-ia` dès maintenant (elle entrerait dans la sélection automatique du chat ; exclusion à faire d'abord
+dans l'adaptateur, service stable). **Sécurité.** Hôtes en liste blanche, https, 3 Mo par réponse, XML à entités refusé,
+texte reçu nettoyé et traité comme donnée (consigne explicite au modèle des résumés), `search.deny_terms` vérifié sur
+chaque URL, aucun code des dépôts suivis téléchargé ni exécuté ; écritures de l'API en JSON avec contrôle d'origine.

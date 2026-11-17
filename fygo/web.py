@@ -196,6 +196,12 @@ def make_server(system: System, host: str | None = None, port: int | None = None
             if u.path == "/dashboard":
                 from .config import ROOT
                 return self._send(200, (ROOT / "fygo" / "dashboard.html").read_text(), "text/html")
+            if u.path in ("/dashboard/veille", "/dashboard/innovations", "/dashboard/optimisation", "/dashboard/inventaire", "/dashboard/bancs"):
+                from .intel.web import page
+                return self._send(200, page(), "text/html")
+            if u.path.startswith("/api/intel/"):
+                from .intel.web import handle_get
+                return self._send(*handle_get(system, u.path, q))
             if u.path == "/api/dashboard":
                 from .dashboard import snapshot
                 return self._send(200, snapshot(system))
@@ -251,6 +257,20 @@ def make_server(system: System, host: str | None = None, port: int | None = None
                 except (ValueError, TypeError, AttributeError):
                     return self._send(400, {"error": "requête invalide"})
                 return self._send(200, out)
+            if path.startswith("/api/intel/"):                  # veille et optimisation : mêmes règles que /api/missions
+                if "application/json" not in (self.headers.get("Content-Type") or ""):
+                    return self._send(415, {"error": "Content-Type application/json requis"})
+                try:
+                    body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
+                    if not isinstance(body, dict):
+                        raise ValueError
+                except ValueError:
+                    return self._send(400, {"error": "JSON invalide"})
+                from .intel.web import handle_post
+                try:
+                    return self._send(*handle_post(system, path, body, self.headers.get("Origin"), self.server.server_address))
+                except (KeyError, ValueError, TypeError):
+                    return self._send(400, {"error": "requête invalide"})
             if path != "/api/missions":
                 return self._send(404, {"error": "introuvable"})
             # les navigateurs n'envoient du JSON inter-origines qu'après pré-vérification CORS,

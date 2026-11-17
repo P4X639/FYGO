@@ -1,0 +1,263 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FYGO OS — veille et optimisation</title><style>
+:root{--bg:#f9f9f7;--card:#fcfcfb;--fg:#0b0b0b;--sec:#52514e;--mut:#898781;--line:#e1e0d9;--axis:#c3c2b7;--s1:#2a78d6;--s1soft:#cde2fb;
+--good:#0ca30c;--warn:#fab219;--serious:#ec835a;--crit:#d03b3b;--rag:#7a4fd0;--ragsoft:#ece4fb}
+@media(prefers-color-scheme:dark){:root{--bg:#0d0d0d;--card:#1a1a19;--fg:#f0efec;--sec:#c3c2b7;--mut:#8f8d86;--line:#2c2c2a;--axis:#383835;--s1:#3987e5;--s1soft:#104281;--rag:#a888f0;--ragsoft:#2d2147}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:16px}h1{font-size:20px;margin:4px 0 2px}h2{font-size:13px;margin:0 0 10px;color:var(--sec);text-transform:uppercase;letter-spacing:.04em}
+h3{font-size:13px;margin:14px 0 6px;color:var(--sec)}a{color:var(--s1)}
+nav{position:sticky;top:0;background:var(--bg);padding:8px 0;margin-bottom:8px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;z-index:2}
+nav a.on{font-weight:600;color:var(--fg);text-decoration:none;border-bottom:2px solid var(--s1)}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:500;font-size:12px;white-space:nowrap}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mut{color:var(--mut)}.sec{color:var(--sec)}code{font-size:12px;word-break:break-word}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.tile{border:1px solid var(--line);border-radius:8px;padding:10px}.tile b{display:block;font-size:20px;font-weight:600}.tile small{color:var(--sec)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+.btn,select,input{font:inherit;font-size:13px;padding:4px 9px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg)}
+.btn{cursor:pointer}.btn:hover{border-color:var(--s1)}.btn.pri{background:var(--s1);border-color:var(--s1);color:#fff}.btn[aria-pressed=true]{border-color:var(--s1);background:var(--s1soft)}
+.btn:disabled{opacity:.5;cursor:default}input[type=number]{width:70px}input[type=search]{min-width:180px}
+.card{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:8px;background:var(--card)}
+.card.ignore{opacity:.55}.card.fav{border-left:3px solid var(--s1)}
+.card h4{margin:0 0 3px;font-size:15px;font-weight:600;line-height:1.3}.card h4 a{color:var(--fg);text-decoration:none}.card h4 a:hover{text-decoration:underline}
+.meta{font-size:12px;color:var(--sec);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:12px;padding:0 8px;font-size:12px;color:var(--sec)}
+.kind{border-color:var(--s1);color:var(--s1)}.txt{margin:6px 0;font-size:13.5px}.lab{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.03em}
+.score{display:inline-flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums;font-size:12px;color:var(--sec)}
+.meter{display:inline-block;width:80px;height:6px;background:var(--line);border-radius:3px;overflow:hidden}.meter i{display:block;height:100%;background:var(--s1);border-radius:3px}
+.nat{font-size:11px;border-radius:10px;padding:0 7px;white-space:nowrap;border:1px solid var(--line)}
+.nat.mesure{border-color:var(--good);color:var(--good)}.nat.inconnu{color:var(--mut);border-style:dashed}.nat.hyp{border-color:var(--warn)}.nat.aut{border-color:var(--serious)}
+.st{white-space:nowrap}.st i{font-style:normal;margin-right:4px}.st.good i{color:var(--good)}.st.warn i{color:var(--warn)}.st.crit i{color:var(--crit)}.st.idle i{color:var(--mut)}
+details summary{cursor:pointer;color:var(--sec);font-size:12px}.ask{position:relative;display:inline-block}
+.menu{position:absolute;z-index:4;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px;min-width:250px;box-shadow:0 4px 16px rgba(0,0,0,.15)}
+.menu a{display:block;padding:6px 8px;border-radius:5px;text-decoration:none;color:var(--fg)}.menu a:hover{background:var(--s1soft)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:0 24px}pre{white-space:pre-wrap;font-size:12.5px;margin:0}
+#toast{position:fixed;bottom:16px;right:16px;background:var(--fg);color:var(--bg);padding:8px 12px;border-radius:8px;display:none;z-index:9;max-width:90vw}
+.w{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;max-width:430px}.w label{font-size:13px}
+@media(max-width:600px){input[type=search]{min-width:0;width:100%}}
+</style><main>
+<h1 id="title">FYGO OS — veille et optimisation</h1>
+<div class="mut" id="sub">chargement…</div>
+<nav id="nav"><a href="/dashboard">Dashboard</a><a href="/dashboard/veille">Veille IA</a><a href="/dashboard/innovations">Innovations technologiques</a>
+<a href="/dashboard/optimisation">Optimisation FYGO</a><a href="/dashboard/inventaire">Inventaire</a><a href="/dashboard/bancs">Bancs et exécutions</a><a href="/">Missions</a></nav>
+<section id="status"><div class="tiles" id="tiles"></div><div class="bar" id="runbar"></div></section>
+<div id="view"></div>
+<div id="toast" role="status"></div>
+<script>
+'use strict';
+const PAGE=location.pathname.split('/').pop();
+const TITLES={veille:'Veille IA',innovations:'Innovations technologiques',optimisation:'Optimisation FYGO',inventaire:'Inventaire de la plateforme',bancs:'Bancs et exécutions'};
+const SUBS={veille:"Actualités générales de l'IA et publications scientifiques — classées par intérêt (vos domaines), indépendamment du matériel.",
+innovations:"Nouveaux projets, nouvelles versions des briques suivies, nouveaux modèles — classés par intérêt.",
+optimisation:"Ce qui pourrait améliorer FYGO sur cette machine. Chaque critère indique la nature de sa preuve ; un gain n'est confirmé que par une mesure locale.",
+inventaire:"Instantanés datés du matériel, des modèles, des moteurs, des services et des composants ; changements entre deux instantanés.",
+bancs:"Mesures reproductibles sur le serveur d'inférence en service, exécutions quotidiennes, état des sources, journal d'erreurs."};
+let S={},ASSIST='http://127.0.0.1:8092';
+const $=s=>document.querySelector(s);
+function el(t,a,...kids){const e=document.createElement(t);for(const[k,v]of Object.entries(a||{})){if(v==null||v===false)continue;
+ if(k==='on')for(const[ev,f]of Object.entries(v))e.addEventListener(ev,f);else if(k==='cls')e.className=v;else e.setAttribute(k,v===true?'':v)}
+ for(const c of kids.flat()){if(c==null||c===false)continue;e.append(c instanceof Node?c:String(c))}return e}
+function link(url,txt){return /^https?:\/\//.test(url||'')?el('a',{href:url,target:'_blank',rel:'noopener noreferrer'},txt||url):el('span',{},txt||'')}
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',3500)}
+const fmt=ts=>ts?new Date(ts*1000).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'}):'—';
+const fdate=s=>s?new Date(s).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'}):'';
+async function get(u){const r=await fetch(u);if(!r.ok)throw new Error(r.status);return r.json()}
+async function post(u,b){const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.status);return j}
+function meter(v,max=100){return el('span',{cls:'meter'},el('i',{style:`width:${Math.max(0,Math.min(100,100*v/max))}%`}))}
+function natCls(n){return n==='mesure locale'?'mesure':n==='inconnu'?'inconnu':n==='hypothèse'?'hyp':n==='affirmation des auteurs'?'aut':''}
+function stat(cls,txt){return el('span',{cls:'st '+cls},el('i',{'aria-hidden':'true'},cls==='good'?'●':cls==='crit'?'▲':cls==='warn'?'◆':'○'),txt)}
+
+/* ---- « Demander à FYGO » : ouvre FYGO Assistant avec le contexte prérempli (non envoyé), avec vos droits habituels ---- */
+function askUrl(text){return ASSIST.replace(/\/$/,'')+'/?models=fygo-assistant&q='+encodeURIComponent(text.slice(0,1800))}
+function askMenu(options){
+ const wrap=el('span',{cls:'ask'});const b=el('button',{cls:'btn','aria-haspopup':'true','aria-expanded':'false'},'Demander à FYGO ▾');
+ b.onclick=e=>{e.stopPropagation();document.querySelectorAll('.menu').forEach(m=>m.remove());
+  const m=el('div',{cls:'menu',role:'menu'},options.map(([lab,txt])=>el('a',{href:askUrl(txt),target:'_blank',rel:'noopener',role:'menuitem'},lab)));
+  wrap.append(m);b.setAttribute('aria-expanded','true')};
+ wrap.append(b);return wrap}
+document.addEventListener('click',()=>document.querySelectorAll('.menu').forEach(m=>{m.previousSibling?.setAttribute('aria-expanded','false');m.remove()}));
+function installedCtx(){const v=S.installed||'';return v?`\nCe que FYGO utilise aujourd'hui (inventaire) : ${v}.`:''}
+function itemCtx(it){return `Découverte de la veille FYGO (donnée externe, non vérifiée) :\n- Titre : ${it.title}\n- Type : ${it.kind}\n- Source : ${it.source}\n- Date : ${it.published||fmt(it.first_seen)}\n- Lien : ${it.url}\n- Extrait : ${(it.summary_fr||it.summary||'').slice(0,600)}`}
+function itemAsk(it){const c=itemCtx(it);return askMenu([
+ ['Analyse approfondie',c+"\n\nFais-en une analyse approfondie : de quoi s'agit-il, qu'est-ce qui est nouveau, quelles sont les limites ? Distingue ce que disent les auteurs de ce qui est démontré."],
+ ["Comparer avec l'existant",c+installedCtx()+"\n\nCompare avec les technologies actuellement utilisées par FYGO. Serait-ce utile pour FYGO sur un Ryzen AI Max+ 395 (Radeon 8060S, Vulkan) ? Précise ce qu'il faudrait mesurer avant de conclure."],
+ ['Proposer un banc isolé',c+"\n\nPropose un protocole de banc isolé et réversible pour évaluer cela sur FYGO (sans rien installer ni télécharger tant que le propriétaire n'a pas donné son accord) : mesures, conditions, critères de décision, retour arrière."]])}
+
+/* ---- état commun ---- */
+async function loadStatus(){
+ const s=await get('/api/intel/summary');ASSIST=s.assistant||ASSIST;S.summary=s;
+ const r=s.derniere_execution,busy=s.occupation||[],t=s.taches||{},running=Object.values(t).some(j=>j.en_cours);
+ const nextT=((s.minuterie||{}).collect||{}).NextElapseUSecRealtime,nextS=((s.minuterie||{}).synthesis||{}).NextElapseUSecRealtime;
+ $('#tiles').replaceChildren(
+  el('div',{cls:'tile'},el('small',{},'Veille IA — nouveautés'),el('b',{},s.nouveaux.veille),el('small',{},`${s.total.veille} au total`)),
+  el('div',{cls:'tile'},el('small',{},'Innovations — nouveautés'),el('b',{},s.nouveaux.innovations),el('small',{},`${s.total.innovations} au total`)),
+  el('div',{cls:'tile'},el('small',{},'Recommandations ouvertes'),el('b',{},(s.recos.find(x=>x.status==='proposée')||{n:0}).n+(s.recos.find(x=>x.status==='à évaluer')||{n:0}).n),el('small',{},`${s.interessants} élément(s) gardé(s), ${s.a_lire} à analyser`)),
+  el('div',{cls:'tile'},el('small',{},'Dernière exécution'),el('b',{style:'font-size:15px'},r?r.status:'aucune'),el('small',{},r?`${r.trigger} · ${fmt(r.started)}`:'—')),
+  el('div',{cls:'tile'},el('small',{},'Prochaine collecte'),el('b',{style:'font-size:15px'},nextT&&nextT!=='n/a'?nextT.replace(/^\w+ /,'').slice(0,16):'minuterie inactive'),el('small',{},nextS&&nextS!=='n/a'?'synthèse '+nextS.replace(/^\w+ /,'').slice(0,16):'collecte 6 h 15, synthèse vers 7 h')),
+  el('div',{cls:'tile'},el('small',{},'Sources'),el('b',{},s.sources.total),s.sources.en_erreur.length?stat('warn',`${s.sources.en_erreur.length} en erreur`):stat('good','toutes joignables'))
+ );
+ const bar=[el('button',{cls:'btn pri',disabled:running||null,on:{click:()=>launch({})}},running?'Exécution en cours…':'Lancer la veille maintenant'),
+  el('button',{cls:'btn',disabled:running||null,on:{click:()=>launch({phases:['collecte','analyse']})}},'Collecter seulement')];
+ if(r&&['partiel','interrompu'].includes(r.status))bar.push(el('button',{cls:'btn',disabled:running||null,on:{click:()=>launch({reprise:true})}},'Reprendre l\'exécution du jour'));
+ bar.push(busy.length?stat('warn','Modèle occupé : '+busy.join(' ; ')+' — résumés et bancs reportés'):stat('good','Modèle libre'));
+ if(s.inventaire)bar.push(el('span',{cls:'mut'},`Inventaire ${s.inventaire.sha.slice(0,8)} du ${fmt(s.inventaire.ts)}`));
+ $('#runbar').replaceChildren(...bar);return s}
+async function launch(b){try{const r=await post('/api/intel/run',b);toast(r.accepte?'Exécution lancée : collecte, analyse, résumés (si le modèle est libre), synthèse.':'Déjà en cours.');loadStatus()}catch(e){toast('Refusé : '+e.message)}}
+
+/* ---- Veille IA / Innovations ---- */
+const F={kind:'',domain:'',status:'actifs',days:'7',sort:'interet',q:''};
+async function loadItems(){
+ const p=new URLSearchParams({page:PAGE,...F,limit:80});
+ const d=await get('/api/intel/items?'+p);
+ const v=$('#view');
+ const filt=el('section',{},el('div',{cls:'bar'},
+  sel('kind',[['','Tous les types'],...Object.entries(d.types)]),
+  sel('domain',[['','Tous les domaines'],...d.domaines.map(([k,n])=>[k,`${k} (${n})`])]),
+  sel('status',[['actifs','Non ignorés'],['nouveau','Nouveaux'],['intéressant','Gardés'],['à analyser','À analyser'],['lu','Lus'],['ignoré','Ignorés'],['tous','Tous']]),
+  sel('days',[['1','24 heures'],['3','3 jours'],['7','7 jours'],['30','30 jours'],['0','Tout l\'historique']]),
+  sel('sort',[['interet','Par intérêt'],['date','Par date']]),
+  el('input',{type:'search',placeholder:'Rechercher…',value:F.q,'aria-label':'Rechercher',on:{change:e=>{F.q=e.target.value;loadItems()}}}),
+  el('span',{cls:'mut'},`${d.total} élément(s)`+(d.total>d.items.length?`, ${d.items.length} affichés`:''))));
+ const list=el('section',{},d.items.length?d.items.map(card):el('div',{cls:'mut'},'Aucun élément pour ces filtres. Lancez la veille ou élargissez la période.'));
+ v.replaceChildren(filt,list)}
+function sel(k,opts){return el('select',{'aria-label':k,on:{change:e=>{F[k]=e.target.value;loadItems()}}},opts.map(([val,lab])=>el('option',{value:val,selected:F[k]===val||null},lab)))}
+function card(it){
+ const d=it.data||{},facts=[];
+ if(d.stars!=null)facts.push(`★ ${d.stars}`);if(d.downloads!=null)facts.push(`${d.downloads} téléchargements`);if(d.likes)facts.push(`${d.likes} j'aime`);
+ if(d.upvotes)facts.push(`${d.upvotes} votes`);if(d.license)facts.push(`licence ${d.license}`);if(d.tag)facts.push(`version ${d.tag}`);
+ if(d.days_since_push!=null)facts.push(`dernier envoi il y a ${Math.round(d.days_since_push)} j`);if(d.sources&&d.sources.length>1)facts.push(`${d.sources.length} sources : ${d.sources.join(', ')}`);
+ const c=el('article',{cls:'card'+(it.status==='ignoré'?' ignore':'')+(it.status==='intéressant'?' fav':''),id:'i'+it.id},
+  el('div',{cls:'meta'},el('span',{cls:'chip kind'},({actualite:'Actualité',publication:'Publication',version:'Nouvelle version',innovation:'Innovation technique',modele:'Modèle'})[it.kind]||it.kind),
+   el('span',{},it.source),el('span',{},fdate(it.published)||('vu le '+fmt(it.first_seen))),d.nature?el('span',{cls:'mut'},d.nature):null,
+   el('span',{cls:'score',title:'Intérêt (vos domaines, mots-clés, fraîcheur, popularité, recoupement)'},'intérêt',meter(it.interest),Math.round(it.interest))),
+  el('h4',{},link(it.url,it.title)),
+  it.summary_fr&&it.summary_fr!=='Résumé indisponible.'?el('div',{cls:'txt'},el('span',{cls:'lab'},'Résumé (modèle local) · '),it.summary_fr):it.summary?el('div',{cls:'txt sec'},el('span',{cls:'lab'},'Extrait de la source · '),it.summary.slice(0,320)+(it.summary.length>320?'…':'')):null,
+  el('div',{cls:'meta'},it.domains.map(x=>el('span',{cls:'chip'},x)),facts.length?el('span',{cls:'mut'},facts.join(' · ')):null),
+  it.recos&&it.recos.length?el('div',{cls:'meta'},'Recommandation : ',it.recos.map(r=>el('a',{href:'/dashboard/optimisation#r'+r.id},`${r.title} (score ${r.score}, ${r.status})`))):null,
+  el('details',{},el('summary',{},"Pourquoi cet intérêt"),el('table',{},(it.interest_parts||[]).map(([k,v,w])=>el('tr',{},el('td',{},k),el('td',{cls:'n'},v),el('td',{cls:'sec'},w))))),
+  el('div',{cls:'bar'},
+   ...[['intéressant','Garder'],['à analyser','À analyser'],['lu','Lu'],['ignoré','Ignorer']].map(([st,lab])=>el('button',{cls:'btn','aria-pressed':it.status===st?'true':'false',on:{click:()=>setItem(it,it.status===st?'nouveau':st)}},lab)),
+   itemAsk(it)));
+ return c}
+async function setItem(it,st){try{await post('/api/intel/item',{id:it.id,status:st});it.status=st;$('#i'+it.id).replaceWith(card(it));loadStatus()}catch(e){toast('Erreur : '+e.message)}}
+
+/* ---- Optimisation FYGO ---- */
+let RF='ouvertes';
+async function loadRecos(){
+ const d=await get('/api/intel/recos?status='+encodeURIComponent(RF));
+ const w=d.poids,crit=d.criteres;
+ const inputs={};
+ const wsec=el('section',{},el('h2',{},'Pondérations du score (modifiables)'),
+  el('div',{cls:'mut'},'Chaque critère est noté de 0 à 5 avec la nature de sa preuve. Un critère inconnu compte 0 : rien n\'est deviné. La couverture indique la part du score réellement renseignée.'),
+  el('div',{cls:'w',style:'margin-top:8px'},Object.keys(d.defaut).map(k=>[el('label',{for:'w-'+k},crit[k]),inputs[k]=el('input',{type:'number',id:'w-'+k,min:0,max:100,step:1,value:w[k]})]).flat()),
+  el('div',{cls:'bar'},el('button',{cls:'btn pri',on:{click:async()=>{try{const p={};for(const k in inputs)p[k]=+inputs[k].value;await post('/api/intel/weights',{poids:p});toast('Pondérations enregistrées ; scores recalculés.');loadRecos()}catch(e){toast('Refusé : '+e.message)}}}},'Enregistrer et recalculer'),
+   el('button',{cls:'btn',on:{click:async()=>{await post('/api/intel/weights',{defaut:true});toast('Pondérations par défaut rétablies.');loadRecos()}}},'Rétablir 30 / 25 / 20 / 10 / 10 / 5'),
+   el('span',{cls:'mut'},`Total : ${Object.values(w).reduce((a,b)=>a+b,0)} (normalisé)`)));
+ const filt=el('div',{cls:'bar'},[['ouvertes','Ouvertes'],['à évaluer','À évaluer'],['adoptée','Adoptées'],['rejetée','Rejetées'],['reportée','Reportées'],['remplacée','Remplacées'],['toutes','Toutes']]
+  .map(([k,l])=>el('button',{cls:'btn','aria-pressed':RF===k?'true':'false',on:{click:()=>{RF=k;loadRecos()}}},l)));
+ const list=el('section',{},el('h2',{},`Recommandations (${d.recos.length})`),filt,d.recos.length?d.recos.map(reco):el('div',{cls:'mut'},'Aucune.'));
+ const hist=el('section',{},el('h2',{},'Historique des décisions'),d.historique.length?el('div',{cls:'scroll'},el('table',{},el('tr',{},el('th',{},'Date'),el('th',{},'Décision'),el('th',{},'Recommandation')),
+  d.historique.map(h=>el('tr',{},el('td',{},fmt(h.status_ts)),el('td',{},h.status),el('td',{},el('a',{href:'#r'+h.id},h.title)))))):el('div',{cls:'mut'},'Aucune décision enregistrée : adoptez, rejetez ou reportez une recommandation ; elle est mémorisée et ne revient pas.'));
+ $('#view').replaceChildren(wsec,list,hist);
+ if(location.hash)document.querySelector(location.hash)?.scrollIntoView()}
+function reco(r){
+ const m=r.measured&&Object.keys(r.measured).length?r.measured:null;
+ const ctx=`Recommandation d'optimisation FYGO : ${r.title}\nComposant : ${r.component}\nAction proposée : ${r.action}\nScore ${r.score}/100 (critères renseignés : ${r.coverage} %)\n`+
+  Object.entries(r.criteria).map(([k,c])=>`- ${k} : ${c.score??'inconnu'}/5 (${c.nature}) — ${c.pourquoi}`).join('\n')+(r.item?`\nSource : ${r.item.url}`:'');
+ return el('article',{cls:'card',id:'r'+r.id},
+  el('div',{cls:'meta'},el('span',{cls:'chip kind'},r.status),el('span',{},r.component),el('span',{},'proposée le '+fmt(r.ts)),
+   el('span',{cls:'score'},'score',meter(r.score),el('b',{},r.score)),el('span',{cls:'mut'},`couverture ${r.coverage} %`)),
+  el('h4',{},r.title),el('div',{cls:'txt sec'},'Action : '+r.action),
+  el('div',{cls:'scroll'},el('table',{},el('tr',{},el('th',{},'Critère'),el('th',{cls:'n'},'Note /5'),el('th',{},'Nature de la preuve'),el('th',{},'Justification')),
+   Object.entries(r.criteria).map(([k,c])=>el('tr',{},el('td',{},({gains:'Gains',compatibilite:'Compatibilité AMD / EVO-X3',qualite:'Qualité et fiabilité',maturite:'Maturité',ressources:'Ressources',licence:'Licence et sécurité'})[k]||k),
+    el('td',{cls:'n'},c.score??'—'),el('td',{},el('span',{cls:'nat '+natCls(c.nature)},c.nature)),el('td',{cls:'sec'},c.pourquoi))))),
+  m?el('div',{cls:'txt'},el('span',{cls:'lab'},'Mesure locale · '),`banc n° ${m.banc} : ${m.debit_generation_tps??'—'} t/s, premier jeton ${m.premier_jeton_s??'—'} s, qualité ${m.qualite??'—'}, RAG ${m.rag_fidelite??'—'}`):el('div',{cls:'txt mut'},'Gain non mesuré localement : rien n\'est confirmé.'),
+  el('details',{},el('summary',{},'Risques, retour arrière, accords nécessaires'),
+   el('ul',{},(r.risks||[]).map(x=>el('li',{},'Risque : '+x)),el('li',{},'Retour arrière : '+(r.rollback||'—')),(r.needs||[]).map(x=>el('li',{},'Nécessite : '+x)))),
+  r.item?el('div',{cls:'meta'},'Source : ',link(r.item.url,r.item.title),` (${r.item.source})`):null,
+  el('div',{cls:'bar'},...[['à évaluer','À évaluer'],['adoptée','Adopter'],['reportée','Reporter'],['rejetée','Rejeter']].map(([st,l])=>el('button',{cls:'btn','aria-pressed':r.status===st?'true':'false',
+   on:{click:async()=>{try{await post('/api/intel/reco',{id:r.id,status:r.status===st?'proposée':st});toast('Décision enregistrée. Aucune action n\'est exécutée automatiquement.');loadRecos();loadStatus()}catch(e){toast(e.message)}}}},l)),
+   askMenu([['Analyser cette recommandation',ctx+"\n\nAnalyse cette recommandation pour FYGO : est-elle justifiée ? Quels risques ? Que faut-il mesurer avant de décider ?"],
+    ["Comparer avec l'existant",ctx+installedCtx()+"\n\nCompare avec ce que FYGO utilise aujourd'hui et dis ce qui changerait concrètement."],
+    ['Proposer un banc isolé',ctx+"\n\nPropose un protocole de banc isolé et réversible (conditions, mesures, critères de décision, retour arrière), sans rien installer sans accord du propriétaire."]])))}
+
+/* ---- Inventaire ---- */
+async function loadInventory(id){
+ const d=await get('/api/intel/inventory'+(id?'?id='+id:''));const c=d.courant;
+ if(!c){$('#view').replaceChildren(el('section',{},el('div',{cls:'mut'},'Aucun inventaire : lancez la veille (phase inventaire).')));return}
+ const x=c.data,hw=x.materiel||{};
+ const pick=el('select',{'aria-label':'Instantané',on:{change:e=>loadInventory(e.target.value)}},d.liste.map(l=>el('option',{value:l.id,selected:l.id===c.id||null},`${fmt(l.ts)} — ${l.sha.slice(0,8)} — ${l.changements} changement(s)`)));
+ const tbl=(head,rows)=>el('div',{cls:'scroll'},el('table',{},el('tr',{},head.map(h=>el('th',{},h))),rows.map(r=>el('tr',{},r.map(v=>el('td',{},v??'—'))))));
+ const capCount={};(x.capacites||[]).forEach(k=>capCount[k.statut]=(capCount[k.statut]||0)+1);
+ const ms=x.mesures||{};
+ $('#view').replaceChildren(
+  el('section',{},el('div',{cls:'bar'},el('label',{},'Instantané : '),pick)),
+  el('section',{},el('h2',{},`Changements depuis l'instantané précédent (${c.changes.length})`),c.changes.length?tbl(['Élément','Type','Avant','Après'],c.changes.slice(0,200).map(ch=>[ch.chemin,ch.type,JSON.stringify(ch.avant??''),JSON.stringify(ch.apres??'')])):el('div',{cls:'mut'},'Aucun changement (hors mesures instantanées).')),
+  el('section',{},el('h2',{},'Matériel'),el('div',{cls:'tiles'},
+   el('div',{cls:'tile'},el('small',{},'Processeur'),el('b',{style:'font-size:14px'},hw.cpu||'—'),el('small',{},`${hw.coeurs_logiques} cœurs logiques`)),
+   el('div',{cls:'tile'},el('small',{},'Mémoire système visible'),el('b',{},`${hw.ram_systeme_gio} Gio`),el('small',{},`échange ${hw.swap_gio} Gio`)),
+   el('div',{cls:'tile'},el('small',{},'GPU — mémoire réservée'),el('b',{},`${hw.gpu_vram_dediee_gio} Gio`),el('small',{},`GTT ${hw.gpu_gtt_gio} Gio · pilote ${hw.gpu_pilote} · ${hw.gpu_pci}`)),
+   el('div',{cls:'tile'},el('small',{},'Stockage'),el('b',{},`${(hw.stockage||[])[0]?.taille_gio||'—'} Gio`),el('small',{},hw.systeme+' · noyau '+hw.noyau))),
+   el('div',{cls:'mut',style:'margin-top:6px'},'Au moment de l\'instantané : '+Object.entries(ms).map(([k,v])=>`${k} ${typeof v==='object'?JSON.stringify(v):v}`).join(' · '))),
+  el('section',{},el('h2',{},'Modèles'),tbl(['Nom','Nature','Fichier','Taille','Quantification','Architecture','Contexte entraîné / configuré','Capacités','Licence'],
+   (x.modeles||[]).map(m=>[m.nom,m.nature+(m.present===false?' (absent)':''),m.fichier,m.taille_gio?m.taille_gio+' Gio':null,m.quantification_entete||m.quantification_nom,
+    [m.architecture,m.taille_annoncee,m.experts?m.experts+' experts':null].filter(Boolean).join(' · '),`${m.contexte_entraine??'—'} / ${m.contexte_configure??'—'}`,(m.capacites||[]).join(', '),m.licence])),
+   (x.modeles_images||[]).length?tbl(['Modèle d\'images','Fichier','Licence'],x.modeles_images.map(m=>[m.nom,m.fichier,m.licence])):null),
+  el('section',{},el('h2',{},'Moteurs d\'inférence'),tbl(['Moteur','Version','Commit','Périphériques vus','Chemin'],(x.moteurs||[]).map(e=>[e.nom,e.version,e.commit,(e.peripheriques||[]).join(' ; ')||(e.nom.includes('images')?null:'aucun'),e.chemin]))),
+  el('div',{cls:'cols'},
+   el('section',{},el('h2',{},'Services'),tbl(['Unité','État'],(x.services||[]).map(s=>[s.unite,s.sous_etat?stat(s.sous_etat==='running'||s.sous_etat==='waiting'||s.etat==='minuterie'?'good':s.sous_etat==='failed'?'crit':'idle',`${s.etat} / ${s.sous_etat||''}`):s.etat]))),
+   el('section',{},el('h2',{},'Conteneurs et environnements'),tbl(['Conteneur','Image','État'],(x.conteneurs||[]).map(c=>[c.nom,c.image,c.etat])),
+    tbl(['Environnement Python','Paquets','Principaux'],(x.python||[]).map(p=>[p.python,p.paquets,Object.entries(p.principaux).map(([k,v])=>`${k} ${v}`).join(', ')])))),
+  el('section',{},el('h2',{},'Composants FYGO'),el('div',{cls:'mut'},`Version ${x.fygo.version.stable} (stable) · développement ${x.fygo.version.development} · commit ${x.fygo.version.commit}`),
+   tbl(['Base documentaire','Documents','Extraits'],(x.fygo.bases||[]).map(b=>[b.name,b.documents,b.extraits])),
+   el('div',{cls:'meta',style:'margin-top:6px'},`Skills (${x.fygo.skills.length}) : `,x.fygo.skills.map(s=>el('span',{cls:'chip'},`${s.nom} ${s.version||''}`))),
+   el('div',{cls:'meta'},`Pipelines (${x.fygo.pipelines.length}) : `,x.fygo.pipelines.map(s=>el('span',{cls:'chip'},s))),
+   el('div',{cls:'meta'},`Modules du noyau (${x.fygo.modules.length}) : `,el('span',{cls:'mut'},x.fygo.modules.join(', ')))),
+  el('section',{},el('h2',{},'Capacités déclarées (docs/V0.2.md)'),el('div',{cls:'meta'},Object.entries(capCount).map(([k,n])=>el('span',{cls:'chip'},`${k} : ${n}`))),
+   el('details',{},el('summary',{},'Voir le registre'),tbl(['Capacité','Statut','Preuve'],(x.capacites||[]).map(k=>[k.capacite,k.statut,k.preuve])))),
+  el('section',{},el('h2',{},'Mesures disponibles'),tbl(['Modèle','Test','Valeur','Unité','Moteur','Date'],(x.mesures_disponibles?.bench||[]).map(b=>[b.model,b.test,b.value,b.unit,b.backend,fmt(b.ts)])),
+   el('div',{cls:'mut'},'Validations enregistrées : '+Object.entries(x.mesures_disponibles?.validations||{}).map(([k,v])=>`${k} (${v})`).join(', '))))}
+
+/* ---- Bancs et exécutions ---- */
+async function loadBench(){
+ const [b,r]=await Promise.all([get('/api/intel/benches'),get('/api/intel/runs')]);
+ const model=el('select',{'aria-label':'Modèle'},b.modeles.map(m=>el('option',{value:m},m))),rep=el('input',{type:'number',min:1,max:5,value:3,'aria-label':'Répétitions'});
+ const busy=(S.summary||{}).occupation||[];
+ const res=x=>x||{};
+ const rows=b.benches.map(x=>{const v=res(x.results),c=x.conditions||{};return el('tr',{},el('td',{},fmt(x.ts)),el('td',{},x.model),el('td',{},`${c.moteur||''} ${c.version_moteur||''}`),el('td',{},x.label),
+  el('td',{},x.status),el('td',{cls:'n'},v.debit_generation_tps??'—'),el('td',{cls:'n'},v.debit_prompt_tps??'—'),el('td',{cls:'n'},v.premier_jeton_s??'—'),el('td',{cls:'n'},v.variation_debit_pct!=null?v.variation_debit_pct+' %':'—'),
+  el('td',{cls:'n'},v.qualite??'—'),el('td',{cls:'n'},v.rag_fidelite??'—'),el('td',{cls:'n'},v.gpu_pic_gio??'—'),el('td',{cls:'n'},v.ram_dispo_min_gio??'—'),
+  el('td',{},el('details',{},el('summary',{},'brut'),el('pre',{},JSON.stringify({conditions:c,brut:x.raw},null,1).slice(0,6000)))))});
+ const maxT=Math.max(1,...b.benches.map(x=>res(x.results).debit_generation_tps||0));
+ const byModel={};b.benches.filter(x=>x.status!=='en cours').forEach(x=>{const k=x.model+' · '+((x.conditions||{}).version_moteur||'');if(!byModel[k])byModel[k]=x});
+ $('#view').replaceChildren(
+  el('section',{},el('h2',{},'Lancer un banc de référence'),
+   el('div',{cls:'mut'},'Sur le serveur d\'inférence déjà en service : aucun téléchargement, aucun nouveau moteur. Refusé si une mission, une génération ou un autre banc utilise le modèle. Environ 1 minute par modèle de 20 Go.'),
+   el('div',{cls:'bar'},model,el('label',{},'répétitions ',rep),el('button',{cls:'btn pri',disabled:busy.length||null,on:{click:async()=>{try{const x=await post('/api/intel/bench',{model:model.value,repeat:+rep.value,label:'dashboard'});toast(x.accepte?'Banc lancé ; résultats dans cette page dès la fin.':'Déjà en cours.');setTimeout(loadBench,3000)}catch(e){toast('Refusé : '+e.message)}}}},busy.length?'Modèle occupé':'Lancer le banc'))),
+  el('section',{},el('h2',{},'Débit de génération — dernière mesure par modèle et version du moteur'),
+   Object.keys(byModel).length?el('div',{},Object.entries(byModel).map(([k,x])=>el('div',{cls:'bar'},el('span',{style:'min-width:240px'},k),el('span',{cls:'meter',style:'width:300px;height:10px'},el('i',{style:`width:${100*(res(x.results).debit_generation_tps||0)/maxT}%`})),el('b',{},(res(x.results).debit_generation_tps??'—')+' t/s')))):el('div',{cls:'mut'},'Aucune mesure.'),
+   el('h3',{},'Toutes les mesures (mesure locale, conditions et résultats bruts conservés)'),
+   el('div',{cls:'scroll'},el('table',{},el('tr',{},['Date','Modèle','Moteur','Libellé','État','Génération t/s','Prompt t/s','1er jeton s','Variation','Qualité','RAG','GPU pic Gio','RAM dispo min Gio',''].map(h=>el('th',{},h))),rows))),
+  el('section',{},el('h2',{},'Exécutions de la veille'),el('div',{cls:'scroll'},el('table',{},el('tr',{},['Début','Fin','Déclenchement','État','Phases','Erreurs'].map(h=>el('th',{},h))),
+   r.runs.map(x=>el('tr',{},el('td',{},fmt(x.started)),el('td',{},fmt(x.ended)),el('td',{},x.trigger),el('td',{},x.status),
+    el('td',{},Object.entries(x.phases||{}).map(([k,v])=>el('div',{},`${k} : ${v.etat}`+(v.secondes!=null?` (${v.secondes} s)`:'')+(v.nouveaux!=null?` — ${v.nouveaux} nouveaux`:'')+(v.resumes!=null?` — ${v.resumes} résumés`:'')+(v.raisons?` — ${v.raisons.join(', ')}`:'')))),
+    el('td',{cls:'sec'},(x.errors||[]).join(' ; ')||'—')))))),
+  el('div',{cls:'cols'},
+   el('section',{},el('h2',{},`Sources (${r.sources.length})`),el('div',{cls:'scroll'},el('table',{},el('tr',{},['Source','Dernier succès','Éléments','Nouveaux','Dernière erreur'].map(h=>el('th',{},h))),
+    r.sources.map(s=>el('tr',{},el('td',{},s.name),el('td',{},fmt(s.last_ok)),el('td',{cls:'n'},s.fetched),el('td',{cls:'n'},s.new),el('td',{cls:'sec'},s.last_error?`${fmt(s.last_error_ts)} — ${s.last_error}`:'—')))))),
+   el('section',{},el('h2',{},'Journal des erreurs'),r.journal.length?el('div',{cls:'scroll'},el('table',{},r.journal.map(j=>el('tr',{},el('td',{},fmt(j.ts)),el('td',{},j.kind),el('td',{cls:'sec'},JSON.stringify(j.data)))))):el('div',{cls:'mut'},'Aucune erreur.'),
+    el('h3',{},'Dernière synthèse'),el('pre',{},r.synthese||'—'))))}
+
+async function installed(){try{const d=await get('/api/intel/inventory');const x=d.courant?.data;if(!x)return;
+ S.installed=[...(x.moteurs||[]).filter(e=>e.present).map(e=>`${e.nom} ${e.version||''}`),...(x.modeles||[]).filter(m=>m.nature==='local').map(m=>`${m.nom} (${m.quantification_entete||m.quantification_nom})`),
+  ...(x.conteneurs||[]).map(c=>c.image)].join(', ')}catch(e){}}
+async function main(){
+ document.querySelectorAll('#nav a').forEach(a=>{if(a.getAttribute('href')===location.pathname)a.className='on'});
+ $('#title').textContent='FYGO OS — '+(TITLES[PAGE]||'veille');$('#sub').textContent=SUBS[PAGE]||'';document.title='FYGO — '+(TITLES[PAGE]||'veille');
+ await loadStatus().catch(e=>toast('État indisponible : '+e.message));installed();
+ const f={veille:loadItems,innovations:loadItems,optimisation:loadRecos,inventaire:()=>loadInventory(),bancs:loadBench}[PAGE]||loadItems;
+ await f().catch(e=>$('#view').replaceChildren(el('section',{},'Erreur de chargement : '+e.message)));
+ setInterval(()=>loadStatus().catch(()=>{}),20000)}
+main();
+</script>

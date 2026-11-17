@@ -1,0 +1,12 @@
+[Unit]
+Description=FYGO OS — veille : résumés par le modèle local (si libre) et synthèse ; reprend une exécution interrompue
+After=fygo-intel-collect.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/workspace/fygo-os
+ExecStartPre=/usr/bin/python3 -c "import sys; sys.path.insert(0, '.'); from fygo.system import System; from fygo.intel.core import Intel; Intel(System()).mark_stale()"
+ExecStart=/usr/bin/python3 -m fygo intel run --trigger reprise
+Nice=10
+MemoryMax=2G
+TimeoutStartSec=45min

@@ -26,6 +26,12 @@ CRITERIA = {"gains": "Gains attendus ou mesurés", "compatibilite": "Compatibili
 DEFAULT_INTERESTS = {"inférence": 1.0, "matériel AMD": 1.0, "quantification": 0.9, "RAG": 0.9, "agents": 0.8, "MCP": 0.8,
                      "modèles": 0.7, "multimodal": 0.6, "open source": 0.6, "réglementation": 0.5, "recherche": 0.4, "usages": 0.3}
 DEFAULT_KEYWORDS = ["llama.cpp", "gguf", "strix halo", "gfx1151", "vulkan", "rocm", "qwen", "gpt-oss", "mxfp4", "open webui", "docling"]
+TRUSTED_HF = {"ggml-org", "unsloth", "bartowski", "lmstudio-community", "Qwen", "openai", "mistralai", "google", "meta-llama", "microsoft",
+              "ibm-granite", "nvidia", "deepseek-ai", "HuggingFaceTB", "allenai"}
+OFFICIAL_HF = {"Qwen", "openai", "mistralai", "google", "meta-llama", "microsoft", "ibm-granite", "nvidia", "deepseek-ai", "HuggingFaceTB",
+               "allenai", "ggml-org"}
+DERIVED_RX = re.compile(r"(?i)(uncensored|abliterat|heretic|zerorefusal|refusal|merge|finetune|fine-tune|roleplay|\brp\b|npc|distill|lora|sft|dpo)")
+UNAVAILABLE = "Résumé indisponible."
 BUSY_UNITS = ("fygo-bench*", "fygo-eval*", "fygo-autotune*", "fygo-mission-*", "fygo-media*")
 PERF_RX = re.compile(r"(?i)\b(perf\w*|faster|speed\w*|speedup|optimi[sz]\w*|throughput|latency|memory|mémoire|t/s|tokens/s|kv cache|flash)\b")
 AMD_RX = re.compile(r"(?i)\b(vulkan|rocm|hip|amd|radeon|gfx11\d\d|strix|rdna)\b")
@@ -109,7 +115,11 @@ class Intel:
         src, searx = self.sources(), self.s.cfg.get("search.url", "") or ""
         f = Fetcher(hosts_of(src, searx), self.s.cfg.get("search.deny_terms", []) or [])
         stats = {"sources": 0, "erreurs": 0, "elements": 0, "nouveaux": 0, "doublons": 0}
-        for name, job in plan(src, searx):
+        jobs = plan(src, searx)
+        if not only:                                          # sources retirées des réglages : leur ligne d'état disparaît
+            names = [n for n, _ in jobs]
+            self.db.execute(f"DELETE FROM sources WHERE name NOT IN ({','.join('?' * len(names))})", tuple(names))
+        for name, job in jobs:
             if only and not any(name.startswith(o) for o in only):
                 continue
             stats["sources"] += 1
@@ -167,7 +177,7 @@ class Intel:
         parts = []
         dom = max([prefs["domaines"].get(d, 0.2) for d in it["domains"]] or [0.1])
         parts.append(["domaines", round(dom * 40, 1), ", ".join(it["domains"]) or "aucun domaine reconnu"])
-        kw = [k for k in prefs["mots"] if k.lower() in text]
+        kw = [k for k in prefs["mots"] if k.lower() in text and not (it["kind"] == "modele" and k == "gguf")]
         parts.append(["mots-clés", round(min(len(kw), 3) * 6, 1), ", ".join(kw) or "—"])
         ref = it.get("published") or ""
         try:
@@ -184,6 +194,13 @@ class Intel:
         elif d.get("upvotes"):
             pop = min(10.0, 3 * math.log10(d["upvotes"] + 1))
         parts.append(["popularité", round(pop, 1), "étoiles, téléchargements ou votes (source)" if pop else "—"])
+        if it["kind"] == "modele":
+            if (d.get("downloads") or 0) < 100 and (d.get("likes") or 0) < 3 and d.get("author") not in TRUSTED_HF:
+                parts.append(["faible adoption", -15, "moins de 100 téléchargements, auteur non reconnu"])
+            if d.get("author") in OFFICIAL_HF:
+                parts.append(["éditeur d'origine", 10, d["author"]])
+            elif DERIVED_RX.search(it["title"]):
+                parts.append(["variante dérivée", -15, "réglage fin, fusion ou retrait des garde-fous d'un modèle existant"])
         multi = min(10.0, 5.0 * (len(d.get("sources", [])) - 1))
         parts.append(["plusieurs sources", multi, f"{len(d.get('sources', []))} source(s)"])
         if it.get("status") == "intéressant":
@@ -282,7 +299,7 @@ class Intel:
         fixes = FIX_RX.findall(notes)
         gains = ev(3 if amd else 2 if perf else 1, "affirmation des auteurs",
                    f"{len(ahead)} version(s) depuis {cur} ; notes : {len(perf)} passage(s) sur les performances, dont {len(amd)} sur AMD/Vulkan/ROCm, "
-                   f"{len(fixes)} mention(s) de correctifs — gain **non mesuré** ici" + (f" ; ex. « {amd[0][:140]} »" if amd else ""))
+                   f"{len(fixes)} mention(s) de correctifs — gain non mesuré ici" + (f" ; ex. « {amd[0][:140]} »" if amd else ""))
         compat = ev(None, "inconnu", "non vérifiée")
         if comp["type"] == "moteur" and repo == "ggml-org/llama.cpp":
             vk = [e for e in data.get("moteurs", []) if e["nom"] == "llama.cpp (vulkan)" and e.get("peripheriques")]
@@ -391,7 +408,9 @@ class Intel:
                     {"role": "user", "content": f"Type : {KINDS.get(r['kind'], r['kind'])}\nSource : {r['source']}\nTitre : {r['title']}\nTexte : {r['summary'][:1200]}"}]
             try:
                 out = self.s.brain.chat("chat", msgs, model=model, actor="intel", max_tokens=1500)
-                txt = re.sub(r"\s+", " ", (out.get("content") or "").strip())[:500]
+                txt = re.sub(r"\s+", " ", (out.get("content") or "").strip())
+                if len(txt) > 600:                          # coupé à la dernière phrase complète, jamais au milieu d'un mot
+                    txt = txt[:600].rsplit(". ", 1)[0].rstrip(".") + "."
                 if txt:
                     self.db.execute("UPDATE items SET summary_fr=? WHERE id=?", (txt, r["id"]))
                     done += 1
@@ -406,7 +425,7 @@ class Intel:
     def synthesis(self, since: float) -> str:
         top = lambda kinds, n: self.db.rows(f"SELECT * FROM items WHERE kind IN ({','.join('?' * len(kinds))}) AND first_seen >= ? AND status!='ignoré' "
                                             "ORDER BY interest DESC LIMIT ?", (*kinds, since, n))
-        line = lambda it: f"- [{it['title']}]({it['url']}) — {it['source']}" + (f" : {it['summary_fr']}" if it["summary_fr"] else "")
+        line = lambda it: f"- [{it['title']}]({it['url']}) — {it['source']}" + (f" : {it['summary_fr']}" if it["summary_fr"] and it["summary_fr"] != UNAVAILABLE else "")
         recos = self.db.rows("SELECT * FROM recos WHERE status IN ('proposée','à évaluer') ORDER BY score DESC LIMIT 5")
         day = time.strftime("%Y-%m-%d")
         n = self.db.one("SELECT COUNT(*) AS n FROM items WHERE first_seen >= ?", (since,))["n"]
@@ -431,7 +450,7 @@ class Intel:
         try:
             day = time.strftime("%Y-%m-%d")
             run = self.db.one("SELECT * FROM runs WHERE day=? ORDER BY id DESC LIMIT 1", (day,))
-            if run and run["status"] in ("terminé",) and trigger == "minuterie":
+            if run and run["status"] == "terminé" and trigger in ("minuterie", "reprise"):
                 return {"etat": "déjà fait aujourd'hui", "id": run["id"]}
             resume = bool(run) and run["status"] in ("en cours", "interrompu", "partiel") and trigger in ("minuterie", "reprise")
             if resume:
@@ -468,7 +487,7 @@ class Intel:
                     errors.append(f"{ph}: {done[ph]['erreur']}")
                     self.db.log("erreur_phase", {"phase": ph, "erreur": done[ph]["erreur"]})
                 self.db.execute("UPDATE runs SET phases=? WHERE id=?", (json.dumps(done, ensure_ascii=False, default=str), rid))
-            status = "terminé" if all(done.get(p, {}).get("etat") == "fait" for p in phases) else "partiel"
+            status = "terminé" if all(done.get(p, {}).get("etat") == "fait" for p in PHASES) else "partiel"   # 6 h 15 sans GPU : partiel jusqu'à 7 h
             self.db.execute("UPDATE runs SET status=?, ended=?, errors=? WHERE id=?", (status, time.time(), json.dumps(errors, ensure_ascii=False), rid))
             try:
                 self.s.store.event("intel_run", {"id": rid, "etat": status, "phases": {k: v.get("etat") for k, v in done.items()}}, actor="intel")

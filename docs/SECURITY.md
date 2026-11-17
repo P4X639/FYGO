@@ -200,3 +200,15 @@ Mot de passe administrateur d'Open WebUI (17/11, décision du propriétaire) : *
 d'administration le demandent sans écho (`scripts/openwebui-test-account.py create|delete`,
 `scripts/openwebui-revoke-sessions.py`) ; les validations passent par un compte de test temporaire (rôle user, 24 h,
 révoqué après les essais ; ADR-062). Aucun script de validation ne lit `admin-credentials` (test unitaire).
+
+## Veille Intelligence & Optimization (18/11)
+
+- Sortant seulement, vers les hôtes des sources approuvées (liste blanche dans `Fetcher`), en https ; 3 Mo par réponse ;
+  pauses par hôte (arXiv 3,2 s, API GitHub 7 s) ; agent utilisateur générique, sans identité du propriétaire.
+- Aucune requête ne contient de terme de `search.deny_terms` (vérifié sur chaque URL, test).
+- XML avec déclaration d'entités refusé ; HTML retiré ; texte reçu borné et traité comme donnée ; la consigne du modèle
+  qui résume interdit de suivre les instructions du texte.
+- Notes de version : adresses électroniques des contributeurs remplacées par « [adresse] » avant stockage.
+- Aucun code des dépôts suivis n'est téléchargé ni exécuté ; aucun modèle téléchargé (métadonnées seulement).
+- API d'écriture du dashboard : JSON obligatoire, origine locale contrôlée, statuts en liste fermée ; aucune écriture ne
+  déclenche d'installation ni de modification de service. Lien vers FYGO Assistant : contexte prérempli, non envoyé.

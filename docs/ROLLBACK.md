@@ -84,3 +84,14 @@ Restauration complète sur une autre arborescence (perte du disque, corruption) 
 --verify DOSSIER` montre la marche à suivre et la vérifie (clone du `repo.bundle`, extraction de `var.tar.gz`, copie des
 deux bases, unités de `systemd.tar.gz` dans `~/.config/systemd/user`, puis `systemctl --user daemon-reload`). Les modèles
 (`~/models`) ne sont pas dans la sauvegarde : leur liste est dans `MANIFEST.json`.
+
+## Retirer FYGO Intelligence & Optimization (V0.8, 18/11)
+
+Le module n'écrit que dans `var/intel.db`, `var/intel.lock` et `var/reports/intel-*.md` ; il ne change ni `fygo.db`, ni les
+bases RAG, ni les modèles, ni la configuration.
+1. `systemctl --user disable --now fygo-intel-collect.timer fygo-intel-synthesis.timer`
+2. `rm ~/.config/systemd/user/fygo-intel-{collect,synthesis}.{service,timer} && systemctl --user daemon-reload`
+3. Pages : revenir au commit précédent l'intégration de `fygo/web.py` et `fygo/dashboard.html`, puis
+   `systemctl --user restart fygo-ui` (ou laisser : sans `var/intel.db`, les pages sont simplement vides).
+4. Données (facultatif, après copie si on veut garder l'historique) : `rm var/intel.db var/intel.db-wal var/intel.db-shm`.
+Exercé en partie : une base vide est recréée et les pages répondent (tests `tests/test_intel.py`).

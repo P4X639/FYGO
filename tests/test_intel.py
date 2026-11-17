@@ -159,6 +159,38 @@ class TestIntel(unittest.TestCase):
         self.assertEqual(self.it.run(trigger="minuterie", log=lambda m: None)["etat"], "déjà fait aujourd'hui")
         self.assertTrue((Path(self.tmp.name) / "reports" / f"intel-{time.strftime('%Y-%m-%d')}.md").exists())
 
+    def test_morning_split_collect_then_synthesis(self):
+        """6 h 15 : phases sans GPU (partiel) ; 7 h : reprise, résumés et synthèse ; ensuite « déjà fait »."""
+        calls = []
+        self.it.inventory = lambda: calls.append("i") or {"sha": "x", "changements": [], "premier": True}
+        self.it.collect = lambda: calls.append("c") or {}
+        self.it.analyze = lambda: calls.append("a") or {}
+        self.it.summarize = lambda: calls.append("r") or {"etat": "fait"}
+        r = self.it.run(("inventaire", "collecte", "analyse"), "minuterie", log=lambda m: None)
+        self.assertEqual(r["etat"], "partiel")
+        r = self.it.run(trigger="reprise", log=lambda m: None)
+        self.assertEqual((r["etat"], r["reprise"]), ("terminé", True))
+        self.assertEqual(calls, ["i", "c", "a", "r"])
+        self.assertEqual(self.it.run(trigger="reprise", log=lambda m: None)["etat"], "déjà fait aujourd'hui")
+
+    def test_web_post_rules(self):
+        from fygo.intel import web
+        web._intel["i"] = self.it
+        try:
+            self.it.store([src.item("actualite", "S", "Titre", "https://a.org/1")])
+            iid = self.it.db.one("SELECT id FROM items")["id"]
+            hp = ("127.0.0.1", 8090)
+            self.assertEqual(web.handle_post(None, "/api/intel/item", {"id": iid, "status": "lu"}, "https://autre.example", hp)[0], 403)
+            self.assertEqual(web.handle_post(None, "/api/intel/item", {"id": iid, "status": "supprimé"}, None, hp)[0], 400)
+            self.assertEqual(web.handle_post(None, "/api/intel/item", {"id": iid, "status": "intéressant"}, "http://127.0.0.1:8090", hp)[0], 200)
+            self.assertEqual(self.it.db.one("SELECT status FROM items")["status"], "intéressant")
+            self.assertEqual(web.handle_post(None, "/api/intel/item", {"id": 999, "status": "lu"}, None, hp)[0], 404)
+            self.assertEqual(web.handle_post(None, "/api/intel/weights", {"poids": {"gains": "x"}}, None, hp)[0], 400)
+            self.assertEqual(web.handle_post(None, "/api/intel/weights", {"defaut": True}, None, hp)[1]["poids"], {k: float(v) for k, v in DEFAULT_WEIGHTS.items()})
+            self.assertEqual(web.handle_post(None, "/api/intel/inconnu", {}, None, hp)[0], 404)
+        finally:
+            web._intel.clear()
+
 
 if __name__ == "__main__":
     unittest.main()

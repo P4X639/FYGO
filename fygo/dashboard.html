@@ -38,9 +38,12 @@ svg text{font:11px system-ui,sans-serif;fill:var(--fg);pointer-events:none}svg .
 </style><main>
 <h1>FYGO OS — architecture et supervision</h1>
 <div class="mut" id="head">chargement…</div>
-<nav><a href="#s-res">Ressources</a><a href="#s-arch">Architecture</a><a href="#s-rag">RAG</a><a href="#s-chat">Chat</a><a href="#s-svc">Services</a><a href="#s-mod">Modèles</a><a href="#s-agents">Agents</a>
+<nav><a href="#s-intel"><b>Veille et optimisation</b></a><a href="#s-res">Ressources</a><a href="#s-arch">Architecture</a><a href="#s-rag">RAG</a><a href="#s-chat">Chat</a><a href="#s-svc">Services</a><a href="#s-mod">Modèles</a><a href="#s-agents">Agents</a>
 <a href="#s-v02">Skills</a><a href="#s-mcp">MCP</a><a href="#s-hyb">Hybride et budgets</a><a href="#s-creative">Creative</a><a href="#s-perf">Performances</a><a href="#s-comp">Composants</a><a href="#s-mat">Maturité</a><a href="#s-evo">Évolutions</a><a href="#s-hist">Historique</a>
 <a href="#s-inc">Incidents</a><a href="/">Supervision des missions</a></nav>
+<section id="s-intel"><h2>Intelligence &amp; Optimisation — veille, innovations, recommandations</h2>
+<div class="bar2"><a class="btn" href="/dashboard/veille">Veille IA</a><a class="btn" href="/dashboard/innovations">Innovations technologiques</a><a class="btn" href="/dashboard/optimisation">Optimisation FYGO</a><a class="btn" href="/dashboard/inventaire">Inventaire</a><a class="btn" href="/dashboard/bancs">Bancs et exécutions</a></div>
+<div class="tiles" id="intel"><span class="mut">chargement…</span></div><div class="mut" id="intelnote" style="margin-top:6px"></div></section>
 <section id="s-res"><h2>Ressources matérielles</h2><div class="tiles" id="res"></div></section>
 <section id="s-arch"><h2>Architecture — modules du noyau et ce qu'ils utilisent</h2>
 <div class="mut">Dépendances lues dans le code (imports) et dans la configuration. Une flèche descend du module vers ce dont il dépend. Cliquer un nœud pour isoler ses liens.</div>
@@ -254,5 +257,11 @@ function render(d){
 $('raghl').onclick=()=>{ragHL=!ragHL;$('raghl').setAttribute('aria-pressed',String(ragHL));selected=null;lastD&&drawMap(lastD)};
 $('ragfold').onclick=()=>{ragFold=!ragFold;$('ragfold').setAttribute('aria-pressed',String(ragFold));selected=null;lastD&&drawMap(lastD)};
 async function tick(){try{const r=await fetch('/api/dashboard');if(!r.ok)throw new Error(r.status);render(await r.json())}catch(e){$('head').textContent='Données indisponibles ('+e.message+') — nouvel essai dans 15 s'}}
-tick();setInterval(tick,15000);
+async function intel(){try{const s=await (await fetch('/api/intel/summary')).json(),T=(l,v,sub,href)=>`<a class="tile" href="${href}" style="text-decoration:none;color:inherit"><small>${esc(l)}</small><b>${esc(v)}</b><small>${esc(sub)}</small></a>`;
+  const open=s.recos.filter(r=>['proposée','à évaluer'].includes(r.status)).reduce((a,r)=>a+r.n,0),r=s.derniere_execution,top=s.top_reco[0];
+  $('intel').innerHTML=T('Veille IA — nouveautés',s.nouveaux.veille,`${s.total.veille} éléments suivis`,'/dashboard/veille')+T('Innovations — nouveautés',s.nouveaux.innovations,`${s.total.innovations} éléments suivis`,'/dashboard/innovations')+
+   T('Recommandations ouvertes',open,top?`meilleure : ${top.title} (${top.score})`:'aucune','/dashboard/optimisation')+T('Dernière exécution',r?r.status:'aucune',r?new Date(r.started*1000).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})+' · '+r.trigger:'—','/dashboard/bancs')+
+   T('Dernier banc',s.dernier_banc&&s.dernier_banc.results?(s.dernier_banc.results.debit_generation_tps??'—')+' t/s':'aucun',s.dernier_banc?s.dernier_banc.model:'—','/dashboard/bancs');
+  $('intelnote').textContent=(s.sources.en_erreur.length?`${s.sources.en_erreur.length} source(s) en erreur. `:'Toutes les sources joignables. ')+(s.occupation.length?'Modèle occupé : résumés et bancs reportés.':'')}catch(e){$('intel').textContent='Veille indisponible ('+e.message+')'}}
+tick();setInterval(tick,15000);intel();setInterval(intel,60000);
 </script></html>

@@ -451,3 +451,19 @@ Assistant (documentation fournie d'office) : 12 / 12 (était 11) ; consigne seul
 
 Administration 12 / 12 assistant, 12 / 12 RAG ; question exacte 2 / 2 (liens fidèles 9 / 9) ; choix des bases 5 / 5 ;
 non-régression : RAG 28 / 28 bon document, 40 / 40 liens, isolation 0 fuite ; images 7 / 7 ; assistant 10 / 10 ; skills 25 / 25.
+
+## 2026-11-17, 22 h 39 et 22 h 53 — banc de référence Intelligence & Optimization (`fygo intel bench`, lot D)
+
+Mesure locale, serveur `fygo-llm` en service (llama.cpp b12418 Vulkan, profil gpu), température 0, aucune autre charge
+(occupation vérifiée vide). Conditions et résultats bruts : `var/intel.db`, table `benches` (n° 1 et 2), page Bancs.
+Génération : 2 consignes (courte, ~250 mots) × répétitions ; qualité : 5 questions vérifiables de evals/core.json ;
+RAG : 3 premières questions de evals/rag_demo.json sur la base ia-recherche (réponse attendue **et** renvois valides).
+
+| Modèle | Répét. | Génération t/s (médiane) | Lecture t/s | 1er jeton s | Variation | Qualité | RAG | GPU pic Gio | Durée |
+|---|---|---|---|---|---|---|---|---|---|
+| gpt-oss-20b (MXFP4) | 2 | 75,12 | 230,2 | 0,14 | 0,4 % | 5/5 | 2/3 | 17,95 | 60 s |
+| qwen3.6-35b-a3b (UD-Q4_K_M) | 3 | 61,48 | 267,2 | 0,15 | 0,2 % | 5/5 | 3/3 | 39,59 | 232 s |
+
+Lecture : gpt-oss-20b est 22 % plus rapide en génération ; qwen3.6 fait mieux en fidélité RAG sur cet échantillon (3
+questions : **indicatif**, pas une évaluation). Stabilité excellente (variation < 0,5 %). Le pic GPU inclut les autres
+modèles chargés par le routeur (embeddings, reclassement), pas le seul modèle mesuré.

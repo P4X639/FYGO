@@ -1,4 +1,7 @@
-# FYGO Intelligence & Optimization — plan technique (proposition, **non commencé**)
+# FYGO Intelligence & Optimization — plan technique et état
+
+> **État au 18/11/2026 (nuit)** : lots A, C, B, E, D, F **développés, en service et essayés sur données réelles** — voir la
+> section 8. Le plan d'origine (sections 1 à 7) est conservé tel que validé.
 
 Demande du propriétaire du 17/11/2026 au soir. Ce document est le plan à valider **avant** tout développement lourd ;
 rien n'est installé ni modifié. Les validations V0.8 en cours sont terminées (lots A et B, docs/CHAT.md section 16) ;
@@ -112,3 +115,33 @@ portent les risques et viennent quand le reste est stable.
 
 Sécurité, inchangée : aucune API payante, aucun accès entrant, aucun secret dans les requêtes (`deny_terms`), aucune
 exécution de code téléchargé pendant la veille, rien d'installé ni changé sans accord.
+
+## 8. État au 18/11/2026 — ce qui fonctionne (mission de nuit)
+
+Code : `fygo/intel/` (≈ 1 400 lignes) — `inventory.py` (A), `sources.py` (C), `core.py` (B, C, F), `bench.py` (D),
+`web.py` et `intel.html` (E). Base séparée `var/intel.db` ; `var/fygo.db` n'est pas modifiée (un seul événement
+`intel_run` par exécution dans le journal du noyau). Tests : `tests/test_intel.py` (15).
+
+| Lot | Statut | Preuve |
+|---|---|---|
+| A — inventaire | **opérationnel** | `fygo intel inventory` : matériel (/proc, sysfs), 6 modèles avec quantification lue dans l'en-tête GGUF (`general.file_type`, architecture, contexte entraîné, experts), 3 moteurs (version et commit lus par `--version`, GPU vus par `--list-devices`), 11 unités, 2 conteneurs, 2 environnements Python, composants FYGO, 45 capacités déclarées, mesures disponibles. 0,4 s. Changements entre instantanés (mesures instantanées exclues) : vu en réel (`fygo.version.commit` d69be56 → 7a62260). |
+| C — collecte | **opérationnel** | 48 sources (14 flux d'annonces, presse, analyses indépendantes et réglementation ; 13 dépôts suivis par leur flux Atom de versions ; 5 requêtes arXiv ; Hugging Face Daily Papers ; 6 requêtes Hugging Face ; 8 recherches GitHub ; 4 recherches d'actualités SearXNG). Première collecte : 713 éléments, 700 nouveaux, 0 erreur, 1 min 43. Deuxième : 3 nouveaux, 710 doublons reconnus. |
+| B — analyse | **opérationnel** | 31 recommandations, chaque critère noté 0-5 avec sa nature de preuve ; inconnu = 0 et couverture affichée ; pondérations modifiables depuis la page (recalcul immédiat) ; décisions mémorisées (une recommandation rejetée ou adoptée garde son statut aux analyses suivantes ; une version plus récente remplace la proposition non décidée). |
+| E — pages | **opérationnel** | `/dashboard/veille`, `/innovations`, `/optimisation`, `/inventaire`, `/bancs` servies par `fygo-ui` (8090) ; section « Intelligence & Optimisation » et lien en tête de la navigation de `/dashboard`. Captures : docs/img/intel/. |
+| D — banc | **opérationnel** | `fygo intel bench` ou bouton de la page Bancs : premier jeton, débit génération et lecture, variation entre répétitions, mémoire GPU et RAM (échantillonnées), qualité (questions vérifiables de evals/core.json), fidélité RAG (evals/rag_demo.json). Conditions (inventaire, version du moteur, profil) et résultats bruts conservés. Mesures : docs/BENCHMARKS.md. |
+| F — automatisation | **opérationnel** (minuteries actives ; première exécution planifiée le 18/11 à 6 h 15 — **pas encore observée**) | `fygo-intel-collect.timer` 6 h 15 (inventaire, collecte, analyse ; sans GPU ; Nice 10, 1 CPU, 2 Go max) puis `fygo-intel-synthesis.timer` 7 h et 9 h (résumés par le modèle local s'il est libre, synthèse, reprise d'une exécution interrompue). Verrou de fichier, reprise par phase, journal d'erreurs, synthèse `var/reports/intel-JOUR.md`. Essayé en réel par `systemctl --user start` : collecte 1 min 41, puis 25 résumés en 1 min 58 et synthèse. |
+
+**« Demander à FYGO »** (chaque découverte et chaque recommandation) : ouvre FYGO Assistant (Open WebUI, 8092) avec le
+contexte prérempli et **non envoyé** — analyse approfondie, comparaison avec l'existant (versions installées tirées de
+l'inventaire), protocole de banc isolé. Aucun droit supplémentaire : l'assistant agit avec la session de l'utilisateur.
+
+**Non fait / limites** (à ne pas présenter comme fonctionnel) :
+- Base RAG `veille-ia` : **non créée**. Il faut d'abord l'exclure de la sélection automatique de l'adaptateur du chat
+  (service stable) ; la veille reste donc dans `var/intel.db`, séparée des bases privées.
+- Résumés : modèle local, 2 phrases, à vérifier à la source ; « Résumé indisponible » quand le texte source est vide.
+- Gains des mises à jour : lus dans les notes de version (**affirmation des auteurs**) ; aucun n'est confirmé tant qu'un
+  banc n'a pas mesuré la nouvelle version — ce qui demande de la télécharger (**accord requis**).
+- Classement des modèles Hugging Face : beaucoup de variantes communautaires ; pondéré (adoption, éditeur d'origine,
+  variantes dérivées), une mesure, réglage arrêté (directive V1.3).
+- Redondance : l'ancienne veille `fygo-watch.timer` (6 h 15, `fygo watch`) tourne toujours ; la retirer est une
+  décision du propriétaire (service stable de la V0.7).

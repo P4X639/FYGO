@@ -50,8 +50,10 @@ DEFAULT_SOURCES = {
                  "modelcontextprotocol/python-sdk", "searxng/searxng", "lemonade-sdk/lemonade", "ggml-org/whisper.cpp"],
     "github_queries": ["llm inference vulkan", "rocm gfx1151", "strix halo llm", "speculative decoding gguf", "rag reranker local",
                        "mcp server", "llm agent framework local", "quantization llm 4-bit"],
-    "hf_queries": [{"search": "gguf", "sort": "trendingScore"}, {"search": "gguf qwen", "sort": "createdAt"},
-                   {"search": "gguf gpt-oss", "sort": "createdAt"}],
+    # tendances générales, puis nouveautés des quantificateurs reconnus (les nouveautés « tous auteurs » sont surtout du bruit)
+    "hf_queries": [{"search": "gguf", "sort": "trendingScore"}, {"search": "", "sort": "trendingScore", "limit": 20},
+                   {"author": "ggml-org", "sort": "createdAt"}, {"author": "unsloth", "search": "gguf", "sort": "createdAt"},
+                   {"author": "bartowski", "sort": "createdAt"}, {"author": "lmstudio-community", "sort": "createdAt"}],
     "arxiv": ["abs:\"retrieval-augmented generation\"", "abs:\"LLM agents\"", "abs:quantization AND abs:\"large language model\"",
               "abs:\"speculative decoding\"", "abs:\"Model Context Protocol\""],
     "hf_daily_papers": True,
@@ -222,7 +224,8 @@ def c_github_search(f: Fetcher, query: str) -> list[dict]:
 
 
 def c_hf(f: Fetcher, q: dict) -> list[dict]:
-    params = urllib.parse.urlencode({"search": q["search"], "sort": q.get("sort", "trendingScore"), "limit": q.get("limit", 15), "full": "false"})
+    params = urllib.parse.urlencode({k: v for k, v in {"search": q.get("search", ""), "author": q.get("author", ""), "sort": q.get("sort", "trendingScore"),
+                                                        "limit": q.get("limit", 15), "full": "false"}.items() if v != ""})
     out = []
     for m in f.json(f"https://huggingface.co/api/models?{params}"):
         mid = m.get("id") or m.get("modelId")
@@ -230,8 +233,8 @@ def c_hf(f: Fetcher, q: dict) -> list[dict]:
         lic = next((t.split(":", 1)[1] for t in tags if t.startswith("license:")), "inconnue")
         out.append(item("modele", "Hugging Face", mid, f"https://huggingface.co/{mid}", " ".join(t for t in tags if ":" not in t)[:300],
                         iso(m.get("createdAt") or ""), model=mid, downloads=m.get("downloads", 0), likes=m.get("likes", 0),
-                        license=lic, gguf="gguf" in [t.lower() for t in tags], pipeline=m.get("pipeline_tag"), query=q["search"],
-                        trending=m.get("trendingScore"), nature="métadonnées Hugging Face"))
+                        license=lic, gguf="gguf" in [t.lower() for t in tags], pipeline=m.get("pipeline_tag"), query=q.get("search") or q.get("author"),
+                        trending=m.get("trendingScore"), author=mid.split("/")[0], nature="métadonnées Hugging Face"))
     return out
 
 
@@ -270,7 +273,7 @@ def plan(sources: dict, searx: str) -> list[tuple[str, callable]]:
     jobs += [(f"arxiv:{q}", (lambda q: lambda f: c_arxiv(f, q))(q)) for q in sources.get("arxiv", [])]
     if sources.get("hf_daily_papers"):
         jobs.append(("hf:daily_papers", c_daily_papers))
-    jobs += [(f"hf:{q['search']}/{q.get('sort')}", (lambda q: lambda f: c_hf(f, q))(q)) for q in sources.get("hf_queries", [])]
+    jobs += [(f"hf:{q.get('author') or ''}{'/' if q.get('author') else ''}{q.get('search') or '*'}/{q.get('sort')}", (lambda q: lambda f: c_hf(f, q))(q)) for q in sources.get("hf_queries", [])]
     jobs += [(f"github:{q}", (lambda q: lambda f: c_github_search(f, q))(q)) for q in sources.get("github_queries", [])]
     if searx:
         jobs += [(f"searxng:{q}", (lambda q: lambda f: c_searxng(f, searx, q))(q)) for q in sources.get("searxng_news", [])]

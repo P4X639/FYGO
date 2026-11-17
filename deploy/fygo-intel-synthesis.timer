@@ -1,0 +1,10 @@
+[Unit]
+Description=FYGO OS — synthèse de la veille vers 7 h (nouvel essai à 9 h si le modèle était occupé)
+
+[Timer]
+OnCalendar=*-*-* 07:00:00
+OnCalendar=*-*-* 09:00:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

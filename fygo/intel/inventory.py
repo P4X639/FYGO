@@ -258,7 +258,7 @@ def snapshot(s) -> dict:
     models_dir = cfg.path("models", "~/models")
     data = {"materiel": hardware(),
             "modeles": [model_entry(n, m, models_dir) for n, m in cfg.models().items()],
-            "modeles_images": [{"nom": n, "fichier": (m.get("file") or m.get("diffusion_model")), "licence": m.get("license")}
+            "modeles_images": [{"nom": n, "fichier": Path(str((m.get("files") or {}).get("diffusion-model") or "")).name or None, "licence": m.get("license")}
                                for n, m in (cfg.get("creative.models", {}) or {}).items()],
             "moteurs": engines(cfg), "services": services(), "conteneurs": containers(), "python": python_envs(cfg),
             "fygo": fygo_components(s), "capacites": capabilities(), "mesures_disponibles": benchmarks(s),

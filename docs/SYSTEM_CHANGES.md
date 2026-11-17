@@ -105,3 +105,9 @@ llama.cpp n'est nécessaire ; `sqlite3` n'est qu'un confort.
 - Planification d'une évaluation de nuit par minuterie systemd transitoire : refusée par le contrôle d'autorisations de Claude Code. Non relancée.
 - Lecture directe de `/sys/class/drm/*/device/mem_info_*` et de l'état des modèles hors bac à sable : refusée. Les mesures passent par le dashboard de FYGO ; la mémoire GPU pendant une génération multimédia n'est pas mesurée.
 Aucune modification du système hôte pendant la session 5 : tout est dans l'espace utilisateur (docs/INSTALLATIONS.md).
+
+## 2026-11-18 (nuit) — minuteries de la veille (espace utilisateur)
+- Ajout de `fygo-intel-collect.{service,timer}` (6 h 15) et `fygo-intel-synthesis.{service,timer}` (7 h et 9 h) dans
+  `~/.config/systemd/user` (copies de `deploy/`), activées. Limites : Nice 10, `MemoryMax=2G`, `CPUQuota=100%` pour la collecte.
+- Redémarrage de `fygo-ui` pour servir les pages de la veille (aucun changement de configuration).
+- Aucun paquet installé, aucun téléchargement de modèle, rien hors de l'espace utilisateur. Retour arrière : docs/ROLLBACK.md.
