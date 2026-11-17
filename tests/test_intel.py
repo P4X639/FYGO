@@ -1,0 +1,164 @@
+"""FYGO Intelligence & Optimization : en-tête GGUF, comparaison d'inventaires, sources (flux, dédoublonnage, hôtes),
+score explicable, reprise d'une exécution interrompue. Aucun accès réseau : les collecteurs sont remplacés."""
+import json
+import struct
+import tempfile
+import time
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+
+from fygo.intel import inventory as inv
+from fygo.intel import sources as src
+from fygo.intel.core import DEFAULT_WEIGHTS, Intel
+from fygo.intel.db import IntelDB
+
+
+def gguf(path: Path, kv: list[tuple[str, int, object]]) -> None:
+    def s(x: str) -> bytes:
+        b = x.encode()
+        return struct.pack("<Q", len(b)) + b
+    out = b"GGUF" + struct.pack("<IQQ", 3, 7, len(kv))
+    for k, t, v in kv:
+        out += s(k) + struct.pack("<I", t)
+        if t == 8:
+            out += s(v)
+        elif t == 9:                                   # tableau de chaînes (vocabulaire)
+            out += struct.pack("<IQ", 8, len(v)) + b"".join(s(x) for x in v)
+        else:
+            out += struct.pack(inv.GGUF_TYPES[t], v)
+    path.write_bytes(out)
+
+
+class TestInventory(unittest.TestCase):
+    def test_gguf_header_skips_vocabulary(self):
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "m-Q4_K_M.gguf"
+            gguf(f, [("general.architecture", 8, "qwen3"), ("general.name", 8, "Essai"), ("qwen3.context_length", 4, 32768),
+                     ("tokenizer.ggml.tokens", 9, ["a", "bb", "ccc"]), ("general.file_type", 4, 15)])
+            h = inv.gguf_header(f)
+            self.assertEqual((h["general.architecture"], h["qwen3.context_length"], h["general.file_type"]), ("qwen3", 32768, 15))
+            self.assertEqual(h["tensors"], 7)
+            (Path(d) / "x.gguf").write_bytes(b"NOPE")
+            self.assertIn("erreur", inv.gguf_header(Path(d) / "x.gguf"))
+
+    def test_quant_from_name(self):
+        q = lambda n: inv.QUANT_RX.search(n).group(1).upper()
+        self.assertEqual(q("Qwen3.6-35B-A3B-UD-Q4_K_M.gguf"), "UD-Q4_K_M")
+        self.assertEqual(q("gpt-oss-20b-MXFP4.gguf"), "MXFP4")
+        self.assertEqual(q("Qwen3-Embedding-0.6B-Q8_0.gguf"), "Q8_0")
+
+    def test_diff_ignores_volatile_measures(self):
+        a = {"materiel": {"cpu": "X"}, "modeles": [{"nom": "m", "taille_gio": 1}], "mesures": {"ram_libre": 1}}
+        b = json.loads(json.dumps(a)) | {"mesures": {"ram_libre": 2}}
+        self.assertEqual(inv.diff(a, b), [])
+        self.assertEqual(inv.digest(a), inv.digest(b))
+        b["modeles"].append({"nom": "n", "taille_gio": 2})
+        b["materiel"]["cpu"] = "Y"
+        ch = {c["chemin"]: c["type"] for c in inv.diff(a, b)}
+        self.assertEqual(ch, {"materiel.cpu": "modifié", "modeles[n].nom": "ajouté", "modeles[n].taille_gio": "ajouté"})
+
+
+class TestSources(unittest.TestCase):
+    RSS = b"""<?xml version="1.0"?><rss><channel><item><title>Nouveau &lt;b&gt;moteur&lt;/b&gt; Vulkan</title>
+    <link>https://exemple.org/a?utm_source=x</link><description>&lt;script&gt;alert(1)&lt;/script&gt;Inference plus rapide</description>
+    <pubDate>Mon, 16 Nov 2026 10:00:00 GMT</pubDate></item></channel></rss>"""
+
+    def test_feed_cleaned_and_normalized(self):
+        e = src.parse_feed(self.RSS)[0]
+        self.assertEqual(e["title"], "Nouveau moteur Vulkan")
+        self.assertNotIn("alert", e["summary"])
+        self.assertEqual(e["published"], "2026-11-16T10:00:00Z")
+        self.assertEqual(src.norm_url(e["url"]), "exemple.org/a")
+        self.assertEqual(src.norm_url("https://arxiv.org/abs/2611.01234v3"), "arxiv:2611.01234")
+        self.assertIn("matériel AMD", src.domains(e["title"]))
+
+    def test_entities_refused(self):
+        with self.assertRaises(src.SourceError):
+            src.parse_feed(b'<?xml version="1.0"?><!DOCTYPE r [<!ENTITY a "b">]><rss/>')
+
+    def test_fetcher_allowlist_and_deny_terms(self):
+        f = src.Fetcher({"exemple.org"}, ["fygo"])
+        with self.assertRaises(src.SourceError):
+            f.get("https://autre.org/x")
+        with self.assertRaises(src.SourceError):
+            f.get("https://exemple.org/search?q=fygo")
+        with self.assertRaises(src.SourceError):
+            f.get("http://exemple.org/x")
+
+    def test_release_notes_trimmed(self):
+        s = "fix vulkan speed (#1) Co-authored-by: A a@b.org Website: https://x macOS/iOS: ..."
+        self.assertEqual(src.EMAIL.sub("[adresse]", src.RELEASE_ASSETS.split(s, 1)[0].strip()), "fix vulkan speed (#1) Co-authored-by: A [adresse]")
+
+
+class FakeStore:
+    def rows(self, sql, args=()):
+        return [{"n": 0}]
+
+    def event(self, *a, **k):
+        pass
+
+
+class TestIntel(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        cfg = SimpleNamespace(data_dir=Path(self.tmp.name), get=lambda k, d=None: d)
+        self.it = Intel(SimpleNamespace(cfg=cfg, store=FakeStore()), IntelDB(Path(self.tmp.name) / "intel.db"))
+        self.it.busy = lambda: []
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_dedup_by_url_and_title(self):
+        a = src.item("actualite", "S1", "Big model released today", "https://a.org/x?utm_campaign=z")
+        b = src.item("actualite", "S2", "Big model released today", "https://b.org/y")
+        c = src.item("actualite", "S3", "Autre chose", "https://a.org/x")
+        self.assertEqual(self.it.store([a]), (1, 0))
+        self.assertEqual(self.it.store([b, c]), (0, 2))
+        row = self.it.db.one("SELECT seen, data FROM items")
+        self.assertEqual((row["seen"], row["data"]["sources"]), (3, ["S1", "S2", "S3"]))
+
+    def test_score_unknown_counts_zero_and_coverage(self):
+        crit = {k: {"score": None} for k in DEFAULT_WEIGHTS} | {"gains": {"score": 5}}
+        self.assertEqual(Intel.score(crit, dict(DEFAULT_WEIGHTS)), (30.0, 30))
+        full = {k: {"score": 5} for k in DEFAULT_WEIGHTS}
+        self.assertEqual(Intel.score(full, dict(DEFAULT_WEIGHTS)), (100.0, 100))
+
+    def test_weights_editable_and_bounded(self):
+        w = self.it.set_weights({"gains": 500, "licence": 0})
+        self.assertEqual((w["gains"], w["licence"], w["compatibilite"]), (100.0, 0.0, 25.0))
+        with self.assertRaises(ValueError):
+            self.it.set_weights({"inconnu": 3})
+
+    def test_decision_kept_on_reanalysis(self):
+        crit = {k: {"score": 3, "nature": "hypothèse", "pourquoi": ""} for k in DEFAULT_WEIGHTS}
+        r = self.it.save_reco("k1", title="t", component="c", action="a", criteria=crit)
+        self.it.db.execute("UPDATE recos SET status='rejetée' WHERE id=?", (r["id"],))
+        self.assertFalse(self.it.save_reco("k1", title="t2", component="c", action="a", criteria=crit)["nouvelle"])
+        self.assertEqual(self.it.db.one("SELECT status, title FROM recos")["status"], "rejetée")
+
+    def test_newer(self):
+        self.assertTrue(Intel.newer("b12483", "b12418"))
+        self.assertFalse(Intel.newer("v0.13.3", "v0.13.3"))
+        self.assertIsNone(Intel.newer("nightly", "b1"))
+
+    def test_run_resumes_after_failure(self):
+        calls = []
+        self.it.inventory = lambda: calls.append("i") or {"sha": "x", "changements": [], "premier": True}
+        self.it.collect = lambda: (_ for _ in ()).throw(RuntimeError("réseau"))
+        self.it.analyze = lambda: calls.append("a") or {}
+        self.it.summarize = lambda: {"etat": "en attente", "raisons": ["mission"]}
+        r = self.it.run(trigger="minuterie", log=lambda m: None)
+        self.assertEqual((r["etat"], r["phases"]["collecte"]["etat"], r["phases"]["resumes"]["etat"]), ("partiel", "erreur", "en attente"))
+        self.it.collect = lambda: calls.append("c") or {}
+        self.it.summarize = lambda: {"etat": "fait"}
+        r2 = self.it.run(trigger="minuterie", log=lambda m: None)
+        self.assertTrue(r2["reprise"])
+        self.assertEqual(r2["etat"], "terminé")
+        self.assertEqual(calls, ["i", "a", "c", "a"])        # inventaire non refait ; collecte reprise, puis la suite refaite
+        self.assertEqual(self.it.run(trigger="minuterie", log=lambda m: None)["etat"], "déjà fait aujourd'hui")
+        self.assertTrue((Path(self.tmp.name) / "reports" / f"intel-{time.strftime('%Y-%m-%d')}.md").exists())
+
+
+if __name__ == "__main__":
+    unittest.main()
