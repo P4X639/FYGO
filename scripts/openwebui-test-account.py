@@ -146,13 +146,15 @@ def delete() -> int:
         users = [u for u in (page or {}).get("users", []) if u["email"].startswith(PREFIX) and u["email"].endswith(DOMAIN) and u["role"] != "admin"]
         ids = {u["id"] for u in users}
         owm = models_module()
-        cleaned = owm.revoke_readers(tok, ids)
         for u in users:
             ok = call(f"/api/v1/users/{u['id']}", tok, method="DELETE")[0] == 200
             print(("OK  " if ok else "KO  ") + f"supprimé : {u['email']}")
-        journal("openwebui_test_account_supprime", {"comptes": [u["email"] for u in users], "fiches_nettoyees": cleaned})
         if not users:
             print("aucun compte de test à supprimer")
+        cleaned = owm.revoke_readers(tok, ids, orphans=True)       # droits des comptes supprimés, y compris d'anciens orphelins
+        left = owm.revoke_readers(tok, ids, orphans=True, dry=True)    # contrôle : plus aucun droit de compte supprimé
+        print(f"{'OK  ' if left == 0 else 'KO  '}droits retirés : {cleaned} ; droits de compte restants sur les fiches : {left}")
+        journal("openwebui_test_account_supprime", {"comptes": [u["email"] for u in users], "droits_retires": cleaned, "droits_restants": left})
         if FILE.exists():
             FILE.unlink()
     finally:

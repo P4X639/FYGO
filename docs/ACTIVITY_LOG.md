@@ -193,3 +193,6 @@ Légende : [T] testé en réel · [S] couvert par tests unitaires seulement.
   question exacte 2/2, bases 5/5, non-régression RAG/images/assistant/skills ; trois anomalies corrigées (commandes
   documentées, guide « restreindre » séparé, mot de passe du sélecteur) ; captures 11-15 ; compte révoqué (close 5/5),
   suppression définitive en attente du propriétaire.
+- 22:20 → 22:45 [T] Vérification de la suppression du compte de test : compte supprimé, 15 droits orphelins restants ;
+  défaut du script (export vide, droits ignorés par /model/update, contrôle « dry » qui comptait 0) corrigé et essayé sur
+  instance jetable. En attente : `delete` relancé par le propriétaire.

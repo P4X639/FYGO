@@ -505,3 +505,16 @@ test (inchangé). Captures : `docs/img/chat/11` à `15`.
 **Compte de test** : `close` 5 / 5 (conversations supprimées, mot de passe jeté, ancien mot de passe et jeton refusés,
 fichier effacé). Le compte existe encore, inutilisable, avec ses 15 droits de lecture : sa suppression exige
 l'administrateur — `python3 -I scripts/openwebui-test-account.py delete` (propriétaire).
+
+### 16 bis. Suppression du compte de test : défaut de nettoyage des droits, corrigé (17/11, 22 h 20 → 22 h 45)
+
+Le propriétaire a supprimé `essai-5e87d5@fygo.local` (`delete`, 22 h 19) : compte absent, connexion refusée. Mais **15
+droits de lecture orphelins** sont restés (ils désignent l'identifiant du compte supprimé : inertes, aucun compte ne les
+porte). Causes, vérifiées dans le code d'Open WebUI 0.13.3 et sur instance jetable : `/models/export` renvoie une liste
+**vide** à l'administrateur dans cette configuration, et `/model/update` ignore les droits. Corrections
+(`scripts/openwebui-models.py`) : fiches et droits lus une à une (`GET /model?id=`), écrits par `/model/access/update` ;
+`delete` retire aussi les droits **orphelins** (comptes inexistants, toutes pages de comptes lues ; droits de groupe et
+de comptes existants conservés) et contrôle le reste ; ce contrôle comptait toujours 0 (défaut révélé par le test
+unitaire, corrigé). Essai sur instance jetable (port 8093, supprimée) : 15 orphelins → 0 ; cycle complet sur fiches
+existantes : droits donnés (le compte voit les entrées), `close` 5/5, `delete` → 0 droit, 0 orphelin (lecture de la base).
+**Reste** : relancer `delete` sur l'instance réelle (propriétaire) pour retirer les 15 orphelins.

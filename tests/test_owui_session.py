@@ -67,3 +67,28 @@ class TestNoValidationReadsOwnerPassword(unittest.TestCase):
         self.assertNotRegex(src, r"admin-credentials\"\)\.write|write_text\(.*getpass")
         self.assertIn('"role": "user"', src)                     # compte de test jamais administrateur
         self.assertIn("auths/signout", src)                      # session d'administration fermée
+
+
+class TestGrantCleanup(unittest.TestCase):
+    """Nettoyage des droits (17/11) : ceux des comptes supprimés et les orphelins partent ; ceux des comptes existants et
+    des groupes restent ; le contrôle `dry` ne change rien."""
+
+    def test_orphans_go_existing_accounts_and_groups_stay(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("owm", ROOT / "scripts" / "openwebui-models.py")
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        grants = {"fygo-rag": [{"principal_type": "user", "principal_id": "parti", "permission": "read"},
+                               {"principal_type": "user", "principal_id": "present", "permission": "read"},
+                               {"principal_type": "group", "principal_id": "equipe", "permission": "read"}]}
+        written = {}
+        pages = {1: {"users": [{"id": "present"}]}, 2: {"users": []}}
+        m.fiches = lambda tok: ["fygo-rag"]
+        m.get_grants = lambda tok, i: [dict(g) for g in grants[i]]
+        m.set_grants = lambda tok, i, g: written.__setitem__(i, g)
+        m.call = lambda path, tok, body=None: pages[int(path.split("page=")[1])]
+        self.assertEqual(m.revoke_readers("t", set(), orphans=True, dry=True), 1)
+        self.assertEqual(written, {})
+        self.assertEqual(m.revoke_readers("t", set(), orphans=True), 1)
+        self.assertEqual({g["principal_id"] for g in written["fygo-rag"]}, {"present", "equipe"})
+        self.assertEqual(m.revoke_readers("t", {"present"}), 1)

@@ -90,16 +90,51 @@ def grants_for(readers: list[str]) -> list[dict]:
     return [{"principal_type": "user", "principal_id": u, "permission": "read"} for u in readers]
 
 
-def revoke_readers(tok: str, ids: set[str]) -> int:
-    """Retire de toutes les fiches FYGO les droits de lecture donnés aux comptes `ids` (fin d'un compte de test)."""
+def get_grants(tok: str, i: str) -> list[dict]:
+    """Droits d'une fiche : se lisent par `GET /model?id=` et s'écrivent par `POST /model/access/update`. Constats du
+    17/11 (Open WebUI 0.13.3) : `/model/update` ignore les droits, et `/models/export` peut renvoyer une liste vide à
+    l'administrateur (BYPASS_ADMIN_ACCESS_CONTROL désactivé) — il n'est plus utilisé."""
+    g = (fiche(tok, i) or {}).get("access_grants") or []
+    return [{k: x[k] for k in ("principal_type", "principal_id", "permission")} for x in g]
+
+
+def fiche(tok: str, i: str) -> dict | None:
+    try:
+        return call(f"/api/v1/models/model?id={urllib.parse.quote(i, safe='')}", tok)
+    except urllib.error.HTTPError as e:
+        if e.code in (401, 404):
+            return None
+        raise
+
+
+def fiches(tok: str) -> list[str]:
+    """Identifiants servis qui ont une fiche Open WebUI (ceux de l'adaptateur et les autres)."""
+    return [i for i in entries_ids(tok) if fiche(tok, i)]
+
+
+def set_grants(tok: str, i: str, grants: list[dict]) -> None:
+    call("/api/v1/models/model/access/update", tok, {"id": i, "access_grants": grants})
+
+
+def revoke_readers(tok: str, ids: set[str], orphans: bool = False, dry: bool = False) -> int:
+    """Retire des fiches les droits donnés aux comptes `ids` ; avec `orphans`, aussi ceux de tout compte qui n'existe plus.
+    Renvoie le nombre de droits retirés (avec `dry` : à retirer, sans rien changer)."""
+    existing: set[str] = set()
+    page = 1
+    while orphans:                                        # toutes les pages : un compte existant ne doit jamais passer pour orphelin
+        users = (call(f"/api/v1/users/?page={page}", tok) or {}).get("users", [])
+        if not users:
+            break
+        existing |= {u["id"] for u in users}
+        page += 1
     n = 0
-    for i, e in {m["id"]: m for m in call("/api/v1/models/export", tok)}.items():
-        g = e.get("access_grants") or []
-        keep = [x for x in g if x.get("principal_id") not in ids]
+    for i in fiches(tok):
+        g = get_grants(tok, i)
+        keep = [x for x in g if not (x["principal_type"] == "user" and (x["principal_id"] in ids or (orphans and x["principal_id"] not in existing)))]
         if len(keep) != len(g):
-            form = {k: e.get(k) for k in ("id", "base_model_id", "name", "params", "meta")} | {"access_grants": keep}
-            call(f"/api/v1/models/model/update?id={urllib.parse.quote(i, safe='')}", tok, form)
-            n += 1
+            n += len(g) - len(keep)                       # compté aussi en contrôle (`dry`) : sinon « 0 restant » ne prouve rien
+            if not dry:
+                set_grants(tok, i, keep)
     return n
 
 
@@ -114,7 +149,7 @@ def main(argv: list[str], tok: str | None = None, readers: list[str] | None = No
         for m in vis:
             print(f"- {m['name']}  ({m['id']})")
         return 0
-    entries = {m["id"]: m for m in call("/api/v1/models/export", tok)} if True else {}
+    entries = set(fiches(tok))
     if "--reset" in argv:
         n = 0
         for i in entries:
@@ -140,6 +175,9 @@ def main(argv: list[str], tok: str | None = None, readers: list[str] | None = No
         else:
             call("/api/v1/models/create", tok, form)
             created += 1
+        if readers:                                       # /model/update ignore les droits : ajout explicite, sans effacer les autres
+            g = get_grants(tok, i)
+            set_grants(tok, i, g + [x for x in grants_for(readers) if x not in g])
     print(f"{created} fiche(s) créée(s), {updated} mise(s) à jour")
     # FYGO Assistant : choix par défaut et premier du sélecteur (réglage à chaud ; scripts/openwebui.sh le reprend au redémarrage)
     conf = call("/api/v1/configs/models", tok)
