@@ -166,3 +166,19 @@ de 22 Go (configuration désormais écartée automatiquement).
 - **Contrôles de missions** : le juge de la confrontation phrase / extrait ne voit que la phrase et l'extrait, présentés
   comme des données ; un contrôle en panne compte comme un échec.
 - **Distant** : `fygo plan` estime et vérifie le budget sans réserver ; aucun fournisseur payant n'est configuré (budget 0 €).
+
+## Incident du 17/11 : jeton de session Open WebUI affiché (traité le 17/11, 14 h 45)
+
+- **Fait** : à 13 h 46, un script d'aide oublié par l'agent dans /tmp (`token.py`) a masqué le module standard `token` de
+  Python lors d'une commande lancée depuis /tmp, et a affiché un jeton de session administrateur d'Open WebUI dans la sortie
+  (transcription de la session ; aucun fichier du projet ni journal). Portée : 127.0.0.1:8092 seulement.
+- **Constat** : `/api/v1/auths/signout` n'invalide pas le jeton (pas de Redis) — vérifié, toujours accepté.
+- **Révocation** (méthode d'Open WebUI 0.13, `revoke_sessions_by_user_id`) : `POST /api/v1/users/{id}/sessions/revoke`
+  renouvelle le `session_stamp` du compte ; tout jeton antérieur est refusé. **Testé** : jeton compromis 200 avant, 401 après ;
+  jeton de la session de révocation 401 ; nouvelle connexion 200. Seul compte de l'instance : l'administrateur.
+  Script reproductible : `python3 -I scripts/openwebui-revoke-sessions.py` (n'affiche ni n'écrit aucun secret).
+- Autre voie constatée dans l'image : sans `WEBUI_SECRET_KEY`, la clé de signature est créée dans le conteneur à chaque
+  démarrage (`--replace`) ; redémarrer `fygo-chat` invalide donc aussi tous les jetons.
+- Le mot de passe n'a pas fui ; son changement par le propriétaire reste recommandé (NEXT_STEPS, point 1).
+- **Prévention** : scripts ad hoc de l'agent écrits dans le dossier de session et lancés en mode isolé (`python3 -I`), jamais
+  depuis /tmp ; aucun script d'aide qui affiche un jeton.

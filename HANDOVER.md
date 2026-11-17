@@ -160,10 +160,8 @@ déchargement d'un modèle sous pression mémoire provoqué à dessein.
 
 9. **Missions n°14, 19, 21** : reclassées `needs_review` le 17/11 à la demande du propriétaire (`fygo mission --reclassify`,
    événements `mission_reclassified`, livrables conservés).
-10. **Jeton de session Open WebUI exposé** (17/11, 13 h 46, sortie d'une commande de l'agent, transcription locale) : valide
-    jusqu'au ~17/12, seulement sur 127.0.0.1 ; la déconnexion ne l'invalide pas. À faire par le propriétaire : changer le mot
-    de passe administrateur (point 1 de NEXT_STEPS) puis vérifier que l'ancien jeton est refusé ; à défaut, changer la clé de
-    signature d'Open WebUI (`WEBUI_SECRET_KEY`, toutes les sessions tombent).
+10. **Jeton de session Open WebUI exposé** (17/11, 13 h 46) : **révoqué** à 14 h 45 (toutes les sessions du compte,
+    `scripts/openwebui-revoke-sessions.py`), refus vérifié (401). Reste conseillé : changer le mot de passe (docs/SECURITY.md).
 11. **FYGO RAG, questions larges** (docs/CHAT.md section 10) : retirer ou non les consignes de forme de la requête de
     recherche ; publier ou non la V0.7 (docs/V0.8.md).
 
