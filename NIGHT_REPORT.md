@@ -142,3 +142,18 @@ La session a été suspendue de 23 h 10 à 3 h 20 (quota d'utilisation de l'agen
   fichier mal nommé ; le relecteur s'est lui-même trompé sur un extrait). J'arrête d'itérer : quatre missions de ce type,
   quatre rejets. **Les missions multi-agents longues ne produisent pas encore un livrable fiable sans relecture humaine.**
   Bilan des missions de la nuit : n°14 (MCP) et n°17 (image) réussies ; n°12, 13, 16, 18 à relire ; n°15 interrompue par moi.
+
+## Interface conversationnelle RAG (ajout du 17/11 à 8 h 55, directive complémentaire reçue à 7 h)
+
+- **Recommandation** : Open WebUI (un seul conteneur, RAG interne désactivable, affiche les sources reçues) plutôt que
+  LibreChat (cinq à six services, MongoDB, RAG propre qui ferait doublon). Comparaison complète : docs/CHAT.md.
+- **Prototype [T]** : Open WebUI v0.13.3 en conteneur sans privilège sur 127.0.0.1:8092, relié au RAG existant par un
+  adaptateur hors noyau (`chat/adapter.py`, 127.0.0.1:8091). Aucune réindexation, aucune ligne de `fygo/` modifiée,
+  clé du routeur non exposée, bases visibles selon le rôle `chat`.
+- **Validation réelle [T]**, 31 questions à travers l'interface : 26 réponses exactes sur 28 (le RAG du noyau : 25 sur le
+  même passage, 27 sur les deux précédents), 47 liens de source sur 47 fidèles à l'extrait en base, aucune source d'une autre
+  base, 4,2 s par réponse en médiane, 0,35 Go de RAM pour le conteneur, mémoire GPU inchangée. Huit captures dans `docs/img/chat/`.
+- **Non fait** : mise en service (prototype arrêté, compte d'essai effacé — c'est votre décision) ; cases à cocher pour
+  choisir plusieurs bases (on écrit `@base1 @base2`) ; ajout de documents, agents, recherche web et Creative depuis le chat.
+- **À savoir** : la licence d'Open WebUI interdit de retirer sa marque au-delà de 50 utilisateurs ; tant qu'aucun compte
+  n'existe, le premier visiteur local de l'interface en devient administrateur.

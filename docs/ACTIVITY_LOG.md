@@ -127,3 +127,6 @@ Légende : [T] testé en réel · [S] couvert par tests unitaires seulement.
 - 23:10 → 03:20 (17/11) Session suspendue (quota de l'agent). Mission n°16 terminée entre-temps : 38 renvois, relecteur KO.
 - 03:21 [T] Première image locale (34,5 s). 03:24 [T] Mission n°17 (rôle créateur) réussie. 03:28 [T] Vidéo courte Wan 2.1 1.3B (102 s), contrôlée image par image : qualité limitée.
 - Refus du contrôle d'autorisations sur la lecture des compteurs mémoire du pilote GPU : non contourné (docs/SYSTEM_CHANGES.md).
+
+- 17/11 07:00 Directive complémentaire « interface conversationnelle RAG » reçue : inscrite dans CLAUDE.md et ROADMAP, traitée (aucun traitement en cours).
+- 07:05 → 08:50 [T] Comparaison (Open WebUI, LibreChat, AnythingLLM, chat-ui, Chainlit), image Open WebUI v0.13.3-slim téléchargée, adaptateur `chat/adapter.py` écrit (noyau inchangé), prototype lancé sur 127.0.0.1:8091 et :8092, trois passages de validation sur 31 questions, huit captures d'écran regardées, quatre défauts d'affichage des renvois corrigés. Prototype arrêté, compte d'essai effacé. Détail : docs/CHAT.md.

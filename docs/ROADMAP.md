@@ -67,3 +67,9 @@ Mise à jour : 2026-11-16 (session 4, directive V1.3 : périmètre et critères 
 ✅ Étude, catalogue, matrice AMD, architecture (docs/CREATIVE.md) ; module `fygo/creative.py`, risque Guardian `media`, rôle créateur ; texte → image réel ; texte → vidéo réel (qualité limitée) ; dashboard.
 ⏳ Arbitre de mémoire GPU entre LLM, RAG et multimédia ; image → image, retouche, agrandissement, LoRA d'image, image → vidéo.
 ⏳ ComfyUI en service séparé (PyTorch ROCm en conteneur) pour les workflows complexes et la vidéo de qualité ; pipelines `exec = "media"` ; outil MCP.
+
+## Interface conversationnelle RAG (directive complémentaire du 2026-11-17, priorité secondaire)
+✅ Comparaison Open WebUI / LibreChat / alternatives, recommandation, architecture (docs/CHAT.md, ADR-052).
+✅ Prototype isolé : Open WebUI en conteneur sans privilège (127.0.0.1:8092) + adaptateur `chat/adapter.py` (127.0.0.1:8091) branché sur le RAG existant, sans réindexation ; validation réelle sur les quatre bases.
+⏳ Mise en service permanente : **décision du propriétaire** (création de son compte, activation des deux services).
+⏳ Ensuite : sélection des bases par cases à cocher (fonction « filtre » d'Open WebUI), ajout de documents depuis l'interface sous validation, accès aux agents FYGO, à la recherche web et à FYGO Creative par le serveur MCP de FYGO.

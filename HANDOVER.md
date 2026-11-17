@@ -135,6 +135,12 @@ déchargement d'un modèle sous pression mémoire provoqué à dessein.
    ComfyUI / la retouche / l'arbitrage mémoire (V0.3) ; relire les licences des poids (docs/LICENSES.md) avant tout usage commercial.
 7. `models_max = 4` (au lieu de 2) depuis l'ajout du reclassement : swap à 2 Gio le 16/11 au soir, à surveiller.
 
+8. **FYGO Chat** (directive du 17/11) : prototype Open WebUI + adaptateur validé en réel puis **arrêté** ; rien n'est
+   installé comme service. Décision : mise en service ou non (docs/CHAT.md, section 7). Pour l'essayer :
+   `systemd-run --user --unit fygo-chat-adapter --collect --working-directory="$PWD" /usr/bin/python3 -m chat.adapter`,
+   puis `scripts/openwebui.sh start`, puis http://127.0.0.1:8092 (le premier compte créé est administrateur :
+   ne pas laisser tourner l'interface sans compte).
+
 ## Pièges connus
 
 - Dans `fygo.toml`, un nom de table ne doit pas contenir de point (`wan21-t2v-1.3b` devient deux niveaux) : écrire `1_3b`.
@@ -161,6 +167,10 @@ déchargement d'un modèle sous pression mémoire provoqué à dessein.
 - Un PDF converti par MarkItDown peut perdre toutes ses espaces : les PDF passent par pypdf (ADR-036).
 - L'API GitHub « releases/latest » ignore les préversions ; llama.cpp ne publie que des préversions `bNNNNN`.
 - `systemctl --user` est en état `degraded` à cause d'une unité snap sans rapport.
+
+- FYGO Chat : Open WebUI apparie un renvoi `[n]` du texte à la n-ième source reçue en annotation — l'adaptateur envoie donc
+  tous les extraits fournis, dans l'ordre. Le paramètre d'URL `q` remplit la saisie sans l'envoyer. Le conteneur rejoint
+  l'adaptateur par `pasta -T` (boucle locale de l'hôte, ce seul port). `allowed_domains` ne s'emploie pas avec une commande hors bac à sable.
 
 ## Où sont les choses
 

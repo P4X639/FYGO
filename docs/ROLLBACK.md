@@ -26,6 +26,9 @@ Une promotion Evolution : `python3 -m fygo evolve rollback <nom>` (testé automa
     podman rmi docker.io/kyuz0/amd-strix-halo-toolboxes:rocm-10.0 docker.io/library/alpine:3.22   # images
 Rien d'autre n'a été installé sur le système (voir SYSTEM_CHANGES.md).
 
+## Retirer FYGO Chat (interface conversationnelle)
+Voir docs/CHAT.md, section 5 : `scripts/openwebui.sh stop`, `scripts/openwebui.sh purge`, `podman rmi ghcr.io/open-webui/open-webui:v0.13.3-slim`, `rm -f var/chat-adapter-key`. Le noyau n'est pas touché.
+
 ## Retirer l'environnement virtuel d'outils
 `rm -rf ~/upstream/venv-tools` ; vider `[search] extractor_python` dans `fygo.toml` (sinon repli automatique, sans erreur).
 

@@ -1,0 +1,14 @@
+[Unit]
+Description=FYGO OS — interface de chat Open WebUI (conteneur sans privilège, 127.0.0.1:8092)
+After=fygo-chat-adapter.service
+Requires=fygo-chat-adapter.service
+
+[Service]
+WorkingDirectory=%h/workspace/fygo-os
+ExecStart=%h/workspace/fygo-os/scripts/openwebui.sh run
+ExecStop=%h/workspace/fygo-os/scripts/openwebui.sh stop
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=default.target

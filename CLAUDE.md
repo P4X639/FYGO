@@ -141,6 +141,26 @@ vidéo), agrandissement, adaptateurs LoRA, workflows complexes, skills de pré e
   licences, interfaces et tests si réalisables, mesures réelles, dashboard, roadmap, ADR.
 - Ne pas attendre passivement pendant un traitement long : avancer une tâche indépendante.
 
+## Directive complémentaire — interface conversationnelle RAG, priorité secondaire (propriétaire, 2026-11-17)
+
+Ajouter une interface de chatbot open source (porte d'entrée conversationnelle ; le dashboard reste la
+supervision), **sans interrompre ni compromettre** les travaux en cours.
+
+- Étudier d'abord l'existant (Open WebUI, LibreChat, alternatives) ; ne pas écrire une nouvelle interface
+  si un projet mûr et maintenu convient.
+- **Critère essentiel : le chatbot exploite le RAG FYGO existant** (quatre bases, recherche hybride,
+  reclassement, embeddings, renvois, droits, routeur, passerelle). Aucune réindexation, aucune seconde
+  plateforme RAG ; au besoin un adaptateur léger.
+- Service indépendant, réversible, isolé ; noyau non modifié ; boucle locale seulement ; authentification
+  et droits conservés ; clé interne du routeur jamais exposée ; Guardian non contourné ; pas de sudo ;
+  aucun abonnement ni API payante.
+- Avant toute proposition de mise en service : connexion réelle, conversations sur chacune des quatre
+  bases, fidélité des renvois, cloisonnement, comparaison avec le RAG existant, mesures (RAM, CPU,
+  latence, GPU), services FYGO intacts, désinstallation documentée.
+- Livrables : comparaison, recommandation, architecture, prototype isolé, captures de l'interface réelle,
+  rapport de tests, documentation d'exploitation et de retour arrière — docs/CHAT.md.
+- La mise en service définitive est **proposée** au propriétaire, pas décidée par l'agent.
+
 ## Quand sortir du bac à sable (pratique constatée)
 
 Nécessaire pour : le GPU (`/dev/dri`, `/dev/kfd`), `systemctl --user`, Podman, bwrap

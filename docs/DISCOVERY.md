@@ -33,7 +33,9 @@ qu'il tourne sans CUDA, sans privilège et sans service payant.
 | DSPy | MIT | 39 k | étudié | Python pur | intéressant pour optimiser les consignes des rôles à partir des suites d'évaluation ; reporté (ROADMAP) |
 | Promptfoo | MIT | 27 k | étudié | Node.js (absent de la machine) | non retenu : suites d'évaluation du noyau |
 | Langfuse | MIT hors dossier « ee » | 38 k | étudié | pile de conteneurs (Postgres, ClickHouse…) | disproportionné ; le journal d'événements et le dashboard couvrent l'observabilité |
-| Open WebUI | licence propre (clause de marque) | 159 k | étudié | conteneur | compatible avec la passerelle OpenAI de FYGO ; non installé, décision du propriétaire |
+| Open WebUI (v0.13.3) | licence propre (clause de marque) | 159 k | essayé (prototype validé en réel le 17/11, arrêté ensuite) | conteneur Podman sans privilège, 0,35 à 0,4 Go de RAM | retenu comme interface de chat, RAG interne désactivé, derrière `chat/adapter.py` ; mise en service : décision du propriétaire (docs/CHAT.md) |
+| LibreChat | MIT | 47 k | étudié | cinq à six conteneurs (MongoDB, Meilisearch, pgvector…) | écarté : pile lourde, son RAG ferait doublon |
+| AnythingLLM | MIT | 68 k | étudié | un conteneur | écarté : plateforme RAG à part entière |
 | OpenHands | MIT | — (dépôt déplacé) | étudié | conteneurs Docker, privilèges à vérifier | non retenu : exige un démon de conteneurs que Podman sans privilège ne remplace pas à coup sûr |
 | n8n | licence « Sustainable Use » (non libre) | 211 k | étudié | Node.js | écarté : licence restrictive, Node absent |
 

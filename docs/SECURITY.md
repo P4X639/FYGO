@@ -117,6 +117,28 @@ un client de confiance. Chaque appel est journalisé (événement `mcp`).
 - **Entraînement LoRA.** Hors noyau, hors ligne (`HF_HUB_OFFLINE=1`), sur des données générées localement.
 - **Démonstration hybride.** `fygo hybrid-demo` inscrit des lignes au grand livre des budgets : elles portent `simulated = 1`.
 
+## FYGO Chat : interface conversationnelle (2026-11-17, prototype)
+
+- **Ports.** Adaptateur 127.0.0.1:8091, interface 127.0.0.1:8092 ; les deux refusent toute autre adresse d'écoute.
+  Comme pour les autres services, tout compte local de la machine peut joindre ces ports : d'où l'authentification.
+- **Authentification.** Comptes d'Open WebUI (le premier créé est administrateur, les suivants sont en attente
+  d'approbation ; inscriptions fermables). Tant qu'aucun compte n'existe, le premier visiteur local devient
+  administrateur : **ne pas laisser tourner l'interface sans compte** — le prototype est arrêté après validation.
+- **Clés.** L'interface ne détient que la clé de l'adaptateur (fichier 0600, passée au conteneur par un fichier
+  d'environnement temporaire, jamais en ligne de commande). La clé interne du routeur ne quitte pas FYGO.
+- **Droits sur les bases.** Rôle `chat` de `[knowledge.access]`, appliqué par l'adaptateur à la liste des modèles, à
+  chaque question et à chaque lien d'extrait. Les liens d'extraits sont signés (HMAC) : on n'ouvre que des extraits
+  que l'adaptateur a lui-même servis. Limite : les droits sont ceux du service, pas de chaque utilisateur de
+  l'interface — tous les comptes voient les mêmes bases.
+- **Guardian.** Aucun outil d'agent n'est exposé au chat : pas d'exécution, pas d'écriture, pas de réseau. Les extraits
+  sont présentés au modèle comme des données. Chaque question laisse un événement `chat_rag`.
+- **Conteneur.** Sans privilège, `no-new-privileges`, mémoire et processus plafonnés ; de l'hôte, il ne joint que le port
+  de l'adaptateur. Il garde un accès sortant à Internet : le mode hors ligne, la vérification de version, la
+  télémétrie et le partage communautaire sont coupés par configuration, pas par le réseau.
+- **Surface résiduelle.** Un administrateur de l'interface peut y réactiver des fonctions (connexions, outils,
+  téléversement de fichiers dans le RAG interne d'Open WebUI). Les questions et les réponses sont stockées en clair
+  dans `var/openwebui/data/webui.db`.
+
 ## Incidents
 
 Aucun incident de sécurité. Deux anomalies de fonctionnement sans conséquence :

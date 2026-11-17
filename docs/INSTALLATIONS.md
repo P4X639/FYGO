@@ -48,6 +48,7 @@ Changer de version de llama.cpp : décompresser la nouvelle archive à côté et
 |---|---|---|---|
 | `docker.io/kyuz0/amd-strix-halo-toolboxes:rocm-10.0` (id `5dcd2260f3d9`) | 6,1 Go | llama.cpp b12418 + ROCm 10.0 sur Fedora 44, pour mesurer ROCm sans rien installer sur l'hôte | image communautaire non auditée, licence non indiquée par le dépôt : exécutée sans réseau, modèles en lecture seule, uniquement pour des mesures ; à ne pas redistribuer |
 | `docker.io/library/alpine:3.22` | 8,6 Mo | essai de Podman | — |
+| `ghcr.io/open-webui/open-webui:v0.13.3-slim` (2026-11-17) | 627 Mo | interface de chat FYGO Chat (docs/CHAT.md), 127.0.0.1:8092 | version épinglée ; lancée par `scripts/openwebui.sh` (sans privilège, mémoire plafonnée à 3 Go, ne voit de l'hôte que le port de l'adaptateur) ; licence à clause de marque |
 
 Commande type : `podman run --rm --network none --userns keep-id --group-add keep-groups --device /dev/kfd --device /dev/dri -v ~/models:/models:ro <image> llama-bench …`
 Le profil seccomp par défaut a été conservé (l'option `seccomp=unconfined` suggérée par le dépôt n'a pas été nécessaire).
@@ -121,3 +122,12 @@ Suppression : `rm -rf ~/upstream/venv-mcp ~/upstream/venv-lora ~/upstream/llama.
 - `~/upstream/sdcpp-master-532d2c1/` : `sd.zip` (sha256 `ca30fe17…`) depuis les versions GitHub de leejet/stable-diffusion.cpp, extrait dans `bin/`. Rien de compilé, rien d'installé dans le système.
 - `~/models/creative/` (13 Go) : `z_image_turbo-Q4_K.gguf`, `Qwen3-4B-Instruct-2507-Q4_K_M.gguf`, `ae.safetensors`, `wan2.1_t2v_1.3B_fp16.safetensors`, `wan_2.1_vae.safetensors`, `umt5-xxl-encoder-Q4_K_M.gguf` (Hugging Face, dépôts publics non restreints).
 Suppression : `rm -rf ~/upstream/sdcpp-master-532d2c1 ~/models/creative` puis `[creative] enabled = false` (ou retirer la section) dans `fygo.toml`.
+
+## FYGO Chat (2026-11-17) — interface conversationnelle, prototype non mis en service
+
+- Image `ghcr.io/open-webui/open-webui:v0.13.3-slim` (627 Mo, stockage Podman de l'utilisateur).
+- Selenium 4.52 ajouté à `~/upstream/venv-tools` (captures d'écran avec le Firefox déjà présent ; rien d'autre installé).
+- Données d'essai : `~/experiments/openwebui/` (compte jetable, effacé après validation). Données de service prévues :
+  `var/openwebui/data` (hors Git). Clé de l'adaptateur : `var/chat-adapter-key` (0600, hors Git).
+- Aucune unité systemd installée : `deploy/fygo-chat-adapter.service` et `deploy/fygo-chat.service` sont des propositions.
+- Suppression : docs/CHAT.md, section 5.

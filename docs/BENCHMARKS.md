@@ -333,3 +333,19 @@ Même objectif, une exécution par ligne ; la variance d'un plan à l'autre est 
 Décision (directive V1.3, une mesure puis une décision) : les deux correctifs sont gardés — les renvois arrivent bien au
 rédacteur — et l'itération s'arrête là. Le défaut restant est la tenue des consignes par le rédacteur et la fiabilité du
 relecteur lui-même, pas la tuyauterie : sujet inscrit dans docs/NEXT_STEPS.md, à traiter avec une suite d'évaluation et non au coup par coup.
+
+## FYGO Chat — interface conversationnelle sur le RAG existant (2026-11-17, 8 h 05 à 8 h 50) [T]
+
+Open WebUI v0.13.3 (conteneur) → adaptateur `chat/adapter.py` → RAG du noyau, modèle gpt-oss-20b. Protocole et détail :
+docs/CHAT.md, section 6 ; reproduction : `python3 -m chat.validate`. Troisième passage (code livré), 31 questions :
+
+| Mesure | Interface | RAG du noyau |
+|---|---|---|
+| Réponses exactes (28 questions avec réponse) | 26 | 25 |
+| Abstentions correctes (3 questions sans réponse) | 3 | 3 |
+| Document attendu cité | 27 | 28 |
+| Durée d'une réponse, médiane | 4,2 s (premier fragment : 3,7 s) | 3,9 s |
+
+Liens de source fidèles à l'extrait en base : 47 sur 47. Sources venues d'une autre base que celle choisie : 0 (6 essais
+croisés, 3 multi-bases). Conteneur : 350 Mo de RAM, 1,4 % d'un cœur au maximum ; adaptateur : 336 Mo ; mémoire GPU inchangée
+(16,7 Go). Sur trois passages, l'interface obtient 25, 26, 26 et le noyau 27, 27, 25 : même niveau, variation du modèle.

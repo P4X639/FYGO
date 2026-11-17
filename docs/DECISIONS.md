@@ -428,3 +428,19 @@ Poids sous Apache-2.0 seulement ; HunyuanVideo et les variantes non commerciales
 **Mesuré.** Image 1024² en 34,5 s (Z-Image Turbo) ; vidéo de 33 images en 102 s (Wan 2.1 1.3B), qualité limitée.
 **Limites.** Pas d'arbitrage de mémoire GPU avec llama-server ; un seul moteur ; une seule exécution par mesure.
 ComfyUI reste la voie à étudier pour les workflows complexes et la vidéo de qualité (service séparé, GPL-3.0).
+
+## ADR-052 — Interface de chat : Open WebUI derrière un adaptateur, RAG du noyau inchangé (2026-11-17)
+
+**Contexte.** Directive complémentaire : une interface conversationnelle open source sur les quatre bases existantes, sans
+seconde plateforme RAG, sans modifier le noyau. Open WebUI, LibreChat et quatre alternatives comparés (docs/CHAT.md).
+**Décision.** Open WebUI v0.13.3 (image « slim » épinglée) en conteneur Podman sans privilège, toutes ses fonctions
+propres (RAG, Ollama, recherche web, images, code, mémoires) désactivées. Entre lui et FYGO, un adaptateur
+compatible OpenAI (`chat/adapter.py`, hors du paquet `fygo/`) qui appelle `Knowledge.search`, la passerelle et
+`Guardian.kb_allowed("chat")`. Une base = une entrée du sélecteur de modèles ; plusieurs bases par `@base`.
+Les sources sont des liens signés vers l'extrait exact. L'interface ne reçoit que la clé de l'adaptateur.
+**Écarté.** LibreChat (MongoDB, Meilisearch, pgvector, cinq services ; son RAG ferait doublon) ; AnythingLLM (plateforme
+RAG à part entière) ; écrire une interface maison (contraire à la directive).
+**Limites.** Licence d'Open WebUI à clause de marque (pas de renommage au-delà de 50 utilisateurs). La consigne de réponse
+est recopiée de `Knowledge.answer` (le noyau ne l'exporte pas) : à tenir alignée. Un administrateur de l'interface peut
+réactiver ses fonctions propres depuis ses réglages. Le conteneur garde un accès réseau sortant (mode hors ligne et
+télémétrie coupés par configuration, pas par le réseau). Mise en service permanente : décision du propriétaire.

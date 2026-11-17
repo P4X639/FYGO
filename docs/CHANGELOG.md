@@ -61,3 +61,9 @@ Périmètre et état réel de chaque fonction : docs/V0.2.md. Rien de la V0.1 n'
 - Adaptation : entraînement LoRA hors noyau (`adapt/`), registre d'adaptateurs (`fygo adapters`).
 - Dashboard : skills, bases, MCP, pipelines, budgets, adaptateurs, état déclaré de chaque fonction.
 - Correctif : le Guardian d'une mission hérite des bases, des skills et du registre MCP.
+
+## Après 0.6.0 — 2026-11-17 (sur `main`, non étiqueté)
+- FYGO Creative (texte → image, texte → vidéo), correctifs des renvois dans les missions : voir docs/CREATIVE.md et NIGHT_REPORT.md.
+- FYGO Chat (prototype, hors noyau) : `chat/adapter.py` (adaptateur compatible OpenAI vers le RAG existant, droits du rôle
+  `chat`, liens d'extraits signés), `scripts/openwebui.sh` (Open WebUI v0.13.3 en conteneur sans privilège),
+  `chat/validate.py`, `chat/screenshots.py`, unités proposées dans `deploy/`, 11 tests. Aucune ligne de `fygo/` modifiée. ADR-052, docs/CHAT.md.

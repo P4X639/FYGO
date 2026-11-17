@@ -1,0 +1,12 @@
+[Unit]
+Description=FYGO OS — adaptateur de chat vers le RAG (127.0.0.1:8091)
+After=fygo-llm.service
+
+[Service]
+WorkingDirectory=%h/workspace/fygo-os
+ExecStart=/usr/bin/python3 -m chat.adapter
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

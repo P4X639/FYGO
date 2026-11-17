@@ -49,6 +49,13 @@ Les licences des modèles ont été lues dans les métadonnées de l'API Hugging
 
 Les licences des poids sont relevées sur les fiches des dépôts, par l'API publique ; à relire par le propriétaire avant tout usage commercial des contenus générés.
 
+## FYGO Chat (2026-11-17)
+
+| Composant | Licence | Mode d'usage | Usage commercial |
+|---|---|---|---|
+| Open WebUI v0.13.3 | « Open WebUI License » (BSD-3-Clause + clause 4 : interdiction de retirer ou remplacer la marque « Open WebUI », sauf déploiement de 50 utilisateurs au plus sur 30 jours, accord écrit ou licence entreprise) — fichier `LICENSE` lu le 17/11 | image officielle non modifiée, service séparé ; seul le nom affiché est réglé par la variable prévue (`WEBUI_NAME`), le logo et la mention d'origine restent | permis ; **ne pas renommer ni redistribuer au-delà de 50 utilisateurs sans relire la clause** |
+| Selenium 4.52 | Apache-2.0 | outil de capture d'écran, hors noyau | permis |
+
 ## Règle pour les ajouts
 
 Privilégier MIT, Apache-2.0, BSD. Tout composant sous licence à réciprocité (GPL, AGPL —
