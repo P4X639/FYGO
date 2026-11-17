@@ -171,3 +171,20 @@ class TestRequirementsWording(unittest.TestCase):
         self.assertEqual(checks.requirements("Créer un fichier cache.md contenant deux phrases")["files"], ["cache.md"])
         self.assertEqual(checks.requirements("Rédiger notes.txt puis produire un fichier data.json")["files"], ["notes.txt", "data.json"])
         self.assertEqual(checks.requirements("Lis le fichier BENCHMARKS.md des mesures et réponds")["files"], [])
+
+
+class TestReclassify(Base):
+    def test_reclassification_is_traced_and_keeps_evidence(self):
+        mid = self.sys.store.mission_create("Écris note.md")
+        self.sys.store.event("review", {"ok": True, "text": "VERDICT: OK"}, mid, "reviewer")
+        self.sys.store.mission_finish(mid, "done", "résultat")
+        orch = self.sys.orchestrator
+        with self.assertRaises(ValueError):
+            orch.reclassify(mid, "needs_review", "")                        # motif obligatoire
+        r = orch.reclassify(mid, "needs_review", "contrôles indépendants en échec a posteriori")
+        self.assertEqual((r["from"], r["to"]), ("done", "needs_review"))
+        row = self.sys.store.rows("SELECT status, result FROM missions WHERE id=?", (mid,))[0]
+        self.assertEqual((row["status"], row["result"]), ("needs_review", "résultat"))
+        kinds = [e["kind"] for e in self.sys.store.events(mid)]
+        self.assertIn("review", kinds)                                       # la preuve d'origine reste
+        self.assertIn("mission_reclassified", kinds)

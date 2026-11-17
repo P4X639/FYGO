@@ -344,6 +344,25 @@ class Orchestrator:
         self.store.event("tests", res, mid)
         return res
 
+    def reclassify(self, mid: int, status: str, reason: str, by: str = "propriétaire") -> dict:
+        """Décision humaine sur le statut d'une mission terminée. Rien n'est effacé : livrables, journal et ancien statut
+        restent ; un événement `mission_reclassified` et une leçon en mémoire disent qui a changé quoi, et pourquoi."""
+        rows = self.store.rows("SELECT status FROM missions WHERE id=?", (mid,))
+        if not rows:
+            raise ValueError(f"mission {mid} inconnue")
+        if status not in ("done", "needs_review", "failed"):
+            raise ValueError(f"statut invalide : {status!r}")
+        if rows[0]["status"] == "running":
+            raise ValueError(f"mission {mid} en cours : rien à reclasser")
+        if len(reason.strip()) < 10:
+            raise ValueError("motif obligatoire (10 caractères au moins)")
+        before = rows[0]["status"]
+        self.store.execute("UPDATE missions SET status=? WHERE id=?", (status, mid))
+        self.store.event("mission_reclassified", {"from": before, "to": status, "reason": reason.strip()[:500], "by": by}, mid, "human")
+        self.memory.add("lesson", f"Mission n°{mid} reclassée de « {before} » en « {status} » par {by} : {reason.strip()[:300]}",
+                        {"mission_id": mid, "status": status, "reclassified": True})
+        return {"mission_id": mid, "from": before, "to": status, "reason": reason.strip()}
+
     def resume(self, mid: int) -> dict:
         """Reprend une mission interrompue (processus tué, redémarrage) ou en échec, là où le journal s'arrête :
         même plan, étapes déjà terminées conservées, même espace de travail."""

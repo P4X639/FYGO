@@ -47,6 +47,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--repo", help="dépôt Git local : la mission travaille sur un clone, les tests décident de la fin, le résultat est un correctif")
     p.add_argument("--tests", help="commande de tests du dépôt (défaut : [missions] test_cmd)")
     p.add_argument("--verify", type=int, metavar="ID", help="contrôle a posteriori les livrables d'une mission (contrôles indépendants, ADR-054)")
+    p.add_argument("--reclassify", type=int, metavar="ID", help="change le statut d'une mission terminée (décision humaine tracée ; livrables et journal conservés)")
+    p.add_argument("--status", choices=["done", "needs_review", "failed"], help="avec --reclassify : nouveau statut")
+    p.add_argument("--reason", default="", help="avec --reclassify : motif (obligatoire)")
     p.add_argument("--no-model", action="store_true", help="avec --verify : contrôles déterministes seulement, sans confrontation phrase / extrait")
     p = sub.add_parser("ingest", help="ingère des documents (texte, PDF, DOCX, XLSX, PPTX…) dans la mémoire, avec source citée")
     p.add_argument("paths", nargs="+")
@@ -142,6 +145,9 @@ def main(argv: list[str] | None = None) -> int:
         from .plan import explain
         out(explain(s, a.request, a.confidential))
     elif a.cmd == "mission":
+        if a.reclassify is not None:
+            out(s.orchestrator.reclassify(a.reclassify, a.status or "", a.reason))
+            return 0
         if a.verify is not None:
             from . import checks
             row = s.store.rows("SELECT goal FROM missions WHERE id=?", (a.verify,))
