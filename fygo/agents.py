@@ -57,12 +57,12 @@ ROLES = {
 # Rôles que le planificateur peut mobiliser, avec ce qu'il doit en savoir ; « panel » est une délibération (voir Orchestrator.panel).
 PLANNABLE = {
     "researcher": "cherche sur le Web et lit des fichiers ; ne peut ni écrire de fichier ni exécuter de code",
-    "librarian": "interroge les bases de connaissances documentaires et cite les extraits ; ne peut ni écrire ni exécuter",
+    "librarian": "interroge les bases de connaissances documentaires, recopie les chiffres avec leurs unités et le renvoi de chaque extrait ; ne peut ni écrire ni exécuter",
     "developer": "écrit des fichiers et exécute du Python (bibliothèque standard, sans réseau) ; rédige aussi le rapport final",
     "analyst": "analyse des données par le calcul (py_run) et écrit ses résultats dans un fichier",
     "expert": "donne un avis technique argumenté à partir des notes des étapes précédentes ; aucun fichier écrit",
     "tester": "écrit et exécute des tests pour mettre un travail en défaut",
-    "verifier": "contrôle indépendamment les affirmations des étapes précédentes (bases de connaissances, Web)",
+    "verifier": "contrôle indépendamment les affirmations chiffrées des étapes précédentes (bases de connaissances, Web) ; à placer APRÈS les étapes qui produisent les chiffres, jamais en parallèle avec elles",
     "security": "relit le travail sous l'angle des risques de sécurité",
     "creator": "génère une image en local à partir d'une consigne (outil media_generate) ; ne rédige pas de document",
     "panel": "délibération : deux modèles répondent séparément, se critiquent, un arbitre tranche — pour une question difficile ou controversée",
@@ -441,6 +441,11 @@ class Orchestrator:
                     results = [do_step(group[0] + 1, steps[group[0]], context)]
                 for j, r in zip(group, results):
                     s = steps[j]
+                    r["content"], nfix, nunk = self.guardian.fix_cites(r["content"])       # renvois recopiés de travers : rétablis ; inconnus : signalés
+                    if nfix or nunk:
+                        self.store.event("cites_checked", {"n": j + 1, "role": s["role"], "fixed": nfix, "unknown": nunk}, mid, s["role"])
+                    if nunk:
+                        r["content"] += f"\n[Contrôle automatique : {nunk} renvoi(s) ne correspondent à aucun extrait fourni par kb_search.]"
                     last_model = r["model"]
                     if s["role"] in WRITERS:
                         authors.add(r["model"])

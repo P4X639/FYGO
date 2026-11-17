@@ -167,6 +167,14 @@ class TestCollectiveAgents(Base):
         self.assertIn("[defi · BENCHMARKS.md #4/22]", d)
         self.assertLess(len(d), 16500)
 
+    def test_miscopied_citations_are_restored_and_unknown_ones_counted(self):
+        g = self.sys.guardian
+        g.cites = {"[defi · BENCHMARKS.md #2/22]", "[defi · a b.pdf #1/9]"}
+        text, fixed, unknown = g.fix_cites("75,9 t/s [doc · BENCHMARKS.md #2/22], [defi · a b.pdf #1/9], [doc · inventé.md #3/4], [1] et [note].")
+        self.assertEqual((fixed, unknown), (1, 1))
+        self.assertIn("[defi · BENCHMARKS.md #2/22]", text)
+        self.assertIn("[doc · inventé.md #3/4]", text)
+
     def test_panel_gets_two_answers_two_critiques_and_a_verdict(self):
         def script(p):
             user = p["messages"][-1]["content"]

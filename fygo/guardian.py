@@ -112,6 +112,7 @@ class Guardian:
         self._local = threading.local()   # rôle de l'appel en cours, par fil (étapes parallèles)
         self.skills = None             # catalogue de skills (fixé par System)
         self.creative = None           # génération multimédia locale (fixée par System)
+        self.cites: set[str] = set()   # renvois retournés par kb_search à ce Guardian (une mission)
         self.knowledge = None          # bases de connaissances (fixé par System)
         self.mcp = None                # registre des serveurs MCP externes (fixé par System)
         self.test_cmd: list[str] | None = None   # commande de tests d'une mission sur dépôt (fixée par l'orchestrateur, jamais par l'agent)
@@ -135,6 +136,28 @@ class Guardian:
         if "mcp" in ok and self.mcp is not None:
             tools += self.mcp.tools_for(role)
         return tools
+
+    def fix_cites(self, text: str) -> tuple[str, int, int]:
+        """Rétablit les renvois qu'un modèle a recopiés de travers (« [doc · x.md #2/22] » pour « [ma-base · x.md #2/22] »).
+        Retourne (texte, renvois rétablis, renvois ne correspondant à aucun extrait fourni)."""
+        index = {}
+        for c in self.cites:
+            m = re.fullmatch(r"\[(.+?) · (.+) #(\d+)/(\d+)\]", c)
+            if m:
+                index.setdefault((m.group(2), m.group(3), m.group(4)), c)
+        fixed = unknown = 0
+
+        def sub(m):
+            nonlocal fixed, unknown
+            if m.group(0) in self.cites:
+                return m.group(0)
+            good = index.get((m.group(2).strip(), m.group(3), m.group(4)))
+            if good:
+                fixed += 1
+                return good
+            unknown += 1
+            return m.group(0)
+        return re.sub(r"\[([^\[\]\n·]{1,60}) · ([^\[\]\n]{1,120}?) #(\d+)/(\d+)\]", sub, text), fixed, unknown
 
     def kb_allowed(self, role: str) -> list[str]:
         """Bases de connaissances lisibles par ce rôle ([knowledge.access] ; « * » = toutes)."""
@@ -399,6 +422,7 @@ class Guardian:
         if not allowed:
             return "(aucune base de connaissances accessible)"
         hits = self.knowledge.search(query, [kb] if kb else allowed, k=5)["hits"]
+        self.cites.update(h["cite"] for h in hits)        # renvois réellement fournis pendant cette mission (voir fix_cites)
         return UNTRUSTED + "\n\n".join(f"{h['cite']}{' (' + h['section'] + ')' if h['section'] else ''}\n{h['text'][:1500]}" for h in hits) if hits else "(aucun résultat)"
 
     def _t_memory_save(self, text: str) -> str:
