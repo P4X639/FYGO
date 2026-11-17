@@ -80,7 +80,7 @@ class Creative:
         return cmd + ["--bind", str(out_dir), str(out_dir), "--chdir", str(out_dir)]
 
     def generate(self, task: str, prompt: str, out_dir: Path, *, name: str = "image.png", width: int = 0, height: int = 0, steps: int = 0,
-                 seed: int = 42, model: str | None = None, negative: str = "", mission_id: int | None = None, actor: str = "") -> dict:
+                 seed: int = 42, model: str | None = None, negative: str = "", frames: int = 0, mission_id: int | None = None, actor: str = "") -> dict:
         if not self.enabled():
             raise CreativeError("FYGO Creative est désactivé ([creative] enabled = false)")
         if task not in TASKS:
@@ -94,16 +94,20 @@ class Creative:
             raise CreativeError("dimensions refusées : multiples de 16, 256 au moins, surface plafonnée par [creative] max_pixels")
         out_dir = Path(out_dir).resolve()
         out = out_dir / Path(name).name                      # jamais de sous-chemin fourni par l'appelant
-        if out.suffix.lower() not in (".png", ".jpg", ".webp"):
+        video = task in ("txt2vid", "img2vid")
+        if out.suffix.lower() not in ((".webm", ".webp", ".avi") if video else (".png", ".jpg", ".webp")):
             raise CreativeError("extension de sortie refusée")
+        frames = max(5, min(int(frames or m.get("frames", 33)), int(self.cfg.get("creative.max_frames", 81)))) if video else 0
         binp = self._x(eng["bin"]).resolve()
         args = [str(binp)]
         for k, v in m["files"].items():
             args += [f"--{k}", v]
         args += ["-p", prompt, "-o", str(out), "-W", str(w), "-H", str(h), "--steps", str(int(steps or m.get("steps", 20))),
                  "--cfg-scale", str(m.get("cfg_scale", 1.0)), "-s", str(int(seed)), *[str(a) for a in (m.get("extra_args") or [])]]
-        if negative:
-            args += ["-n", negative]
+        if negative or m.get("negative"):
+            args += ["-n", negative or str(m["negative"])]
+        if video:
+            args += ["-M", "vid_gen", "--video-frames", str(frames), "--fps", str(int(m.get("fps", 16)))]
         cmd = self._sandbox(binp.parent, {Path(v).parent for v in m["files"].values()}, out_dir) + args
         lock = self.cfg.base / "var" / "gpu-heavy.lock"      # une seule charge lourde multimédia à la fois
         lock.parent.mkdir(parents=True, exist_ok=True)
@@ -121,7 +125,7 @@ class Creative:
             self.store.event("media_error", {"model": m["name"], "task": task, "code": p.returncode, "tail": tail}, mission_id, actor)
             raise CreativeError(f"le moteur a échoué (code {p.returncode}) : {tail[-300:]}")
         info = {"task": task, "model": m["name"], "engine": m["engine"], "license": m.get("license", ""), "prompt": prompt[:500], "seed": int(seed),
-                "width": w, "height": h, "steps": int(steps or m.get("steps", 20)), "seconds": round(dt, 1), "file": out.name,
+                "width": w, "height": h, "steps": int(steps or m.get("steps", 20)), "frames": frames, "seconds": round(dt, 1), "file": out.name,
                 "bytes": out.stat().st_size, "sha256": hashlib.sha256(out.read_bytes()).hexdigest()}
         self.store.event("media_generated", info, mission_id, actor)
         return {**info, "path": str(out), "log_tail": (p.stderr or p.stdout or "")[-1500:]}

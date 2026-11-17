@@ -304,3 +304,18 @@ détecté le défaut les deux fois, ce qui est son rôle. Livrables : `var/works
 pour le rôle expert (`hybrid`) et en `cloud-first` ; refusé sur un appel confidentiel ; bloqué au quatrième appel par le
 plafond de requêtes, avec repli local. Coût fictif réglé 0,001125 € par appel contre 0,004587 € réservés.
 Aucun service distant réel n'a été contacté.
+
+## FYGO Creative — démonstrateur image et vidéo (2026-11-17) [T]
+
+Moteur : stable-diffusion.cpp `master-1106-532d2c1`, binaire Vulkan officiel pour Ubuntu 26.04, lancé sous bwrap sans
+réseau par `fygo creative generate`. GPU : Radeon 8060S (RADV). Une seule exécution par ligne ; chargement du modèle compris.
+
+| Tâche | Modèle (poids) | Réglages | Durée | Résultat |
+|---|---|---|---|---|
+| Texte → image | Z-Image Turbo Q4_K + Qwen3-4B Q4_K_M + VAE FLUX (Apache-2.0) | 1024 × 1024, 8 pas | 34,5 s | image nette et conforme à la consigne (`var/creative/phare-1.png`), regardée |
+| Texte → image, dans une mission | idem | 768 × 768, 8 pas | 19,4 s | mission n°17 : rôle créateur + rédaction d'une fiche de provenance ; relecteur indépendant OK ; empreinte vérifiée |
+| Texte → vidéo | Wan 2.1 T2V 1.3B fp16 + umT5-XXL Q4_K_M | 480 × 320, 33 images, 20 pas | 102,4 s | vidéo WebM lisible (`var/creative/voilier-1.webm`), sujet conforme ; **qualité limitée** : presque pas de mouvement entre la première et la dernière image, stries horizontales sur l'eau |
+
+Non mesuré : mémoire GPU pendant la génération (la lecture directe des compteurs du pilote a été refusée par le
+contrôle d'autorisations ; avant le lancement, le dashboard indiquait 37 Gio de VRAM utilisés sur 96). Non essayé :
+image → image, retouche, agrandissement, LoRA d'image, image → vidéo, ComfyUI, backend ROCm, modèles plus gros.

@@ -64,4 +64,6 @@ Mise à jour : 2026-11-16 (session 4, directive V1.3 : périmètre et critères 
 ⏳ `models_max = 4` : effet sur la RAM système à mesurer sous charge.
 
 ## V0.3 — FYGO Creative (directive complémentaire, priorité secondaire)
-⏳ Étude, catalogue, matrice AMD et architecture : docs/CREATIVE.md. Module `fygo/creative.py`, risque Guardian `media`, arbitre de mémoire GPU, démonstrateur image puis vidéo.
+✅ Étude, catalogue, matrice AMD, architecture (docs/CREATIVE.md) ; module `fygo/creative.py`, risque Guardian `media`, rôle créateur ; texte → image réel ; texte → vidéo réel (qualité limitée) ; dashboard.
+⏳ Arbitre de mémoire GPU entre LLM, RAG et multimédia ; image → image, retouche, agrandissement, LoRA d'image, image → vidéo.
+⏳ ComfyUI en service séparé (PyTorch ROCm en conteneur) pour les workflows complexes et la vidéo de qualité ; pipelines `exec = "media"` ; outil MCP.

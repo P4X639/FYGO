@@ -208,7 +208,7 @@ creator = ["read", "media"]          # FYGO Creative : génération d'image loca
 [creative]
 enabled = true
 max_pixels = 2359296              # 1536 × 1536
-timeout = 900
+timeout = 1200
 
 [creative.engines.sdcpp]          # stable-diffusion.cpp (MIT), binaire Vulkan officiel, lancé sous bwrap sans réseau
 bin = "~/upstream/sdcpp-master-532d2c1/bin/sd-cli"
@@ -229,3 +229,21 @@ extra_args = ["--offload-to-cpu"]
 diffusion-model = "~/models/creative/z_image_turbo-Q4_K.gguf"
 vae = "~/models/creative/ae.safetensors"
 llm = "~/models/creative/Qwen3-4B-Instruct-2507-Q4_K_M.gguf"
+
+[creative.models.wan21-t2v-1_3b]  # Wan 2.1 T2V 1.3B (Apache-2.0 d'après le dépôt d'origine) : vidéo courte depuis un texte
+engine = "sdcpp"
+tasks = ["txt2vid"]
+license = "Apache-2.0 (dépôt d'origine Wan-Video ; fiche du reconditionnement à relire)"
+memory_gb = 10
+steps = 20
+cfg_scale = 6.0
+width = 480
+height = 320
+frames = 33
+fps = 16
+negative = "static, blurry, low quality, jpeg artifacts, deformed, subtitles, overexposed"
+extra_args = ["--sampling-method", "euler", "--flow-shift", "3.0", "--offload-to-cpu"]
+[creative.models.wan21-t2v-1_3b.files]
+diffusion-model = "~/models/creative/wan2.1_t2v_1.3B_fp16.safetensors"
+vae = "~/models/creative/wan_2.1_vae.safetensors"
+t5xxl = "~/models/creative/umt5-xxl-encoder-Q4_K_M.gguf"

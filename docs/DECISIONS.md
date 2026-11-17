@@ -416,3 +416,15 @@ commencent par « [SIMULATION] » et dont les prix sont fictifs ; il sert aux te
 **Décision.** Chaîne hors noyau dans `~/upstream/venv-lora` (PyTorch CPU, Transformers, PEFT), scripts dans `adapt/`,
 registre dans `fygo/adaptation.py` (modèle de base, jeu de données, licence, mesures, empreinte du GGUF, état).
 Un adaptateur s'inscrit désactivé. Mesures : docs/BENCHMARKS.md.
+
+## ADR-051 — FYGO Creative : stable-diffusion.cpp sur Vulkan comme premier moteur (2026-11-17)
+
+**Contexte.** Extension secondaire de la V1.4. ComfyUI, Diffusers et InvokeAI passent par PyTorch, donc par ROCm, dont la
+stabilité sur ce GPU n'est pas vérifiée ici. stable-diffusion.cpp partage la pile ggml / Vulkan déjà validée pour les LLM
+et publie un binaire pour Ubuntu 26.04.
+**Décision.** Un module `fygo/creative.py` à interface unique (`generate(task, …)`), des moteurs déclarés comme des
+programmes locaux lancés isolés, des modèles déclarés avec tâches, licence et fichiers. Premier moteur : sd.cpp Vulkan.
+Poids sous Apache-2.0 seulement ; HunyuanVideo et les variantes non commerciales de FLUX écartés. Aucun fournisseur distant.
+**Mesuré.** Image 1024² en 34,5 s (Z-Image Turbo) ; vidéo de 33 images en 102 s (Wan 2.1 1.3B), qualité limitée.
+**Limites.** Pas d'arbitrage de mémoire GPU avec llama-server ; un seul moteur ; une seule exécution par mesure.
+ComfyUI reste la voie à étudier pour les workflows complexes et la vidéo de qualité (service séparé, GPL-3.0).

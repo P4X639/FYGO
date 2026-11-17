@@ -116,3 +116,8 @@ Essais : `~/experiments/docling-eval`. Suppression : `rm -rf ~/upstream/venv-doc
 - `~/experiments/lora-demo` : jeu de données synthétique (généré par `adapt/make_dataset.py`, CC0) et adaptateurs.
 Suppression : `rm -rf ~/upstream/venv-mcp ~/upstream/venv-lora ~/upstream/llama.cpp-b12418-src ~/experiments/{venv-sqlitevec,kb-demo,lora-demo} ~/models/hf ~/models/Qwen3-Reranker-0.6B-Q8_0.gguf`
 (puis retirer `[models."rerank"]` et `[mcp.servers.*]` de `fygo.toml`).
+
+## FYGO Creative (2026-11-16 et 17) — moteur et poids multimédias
+- `~/upstream/sdcpp-master-532d2c1/` : `sd.zip` (sha256 `ca30fe17…`) depuis les versions GitHub de leejet/stable-diffusion.cpp, extrait dans `bin/`. Rien de compilé, rien d'installé dans le système.
+- `~/models/creative/` (13 Go) : `z_image_turbo-Q4_K.gguf`, `Qwen3-4B-Instruct-2507-Q4_K_M.gguf`, `ae.safetensors`, `wan2.1_t2v_1.3B_fp16.safetensors`, `wan_2.1_vae.safetensors`, `umt5-xxl-encoder-Q4_K_M.gguf` (Hugging Face, dépôts publics non restreints).
+Suppression : `rm -rf ~/upstream/sdcpp-master-532d2c1 ~/models/creative` puis `[creative] enabled = false` (ou retirer la section) dans `fygo.toml`.

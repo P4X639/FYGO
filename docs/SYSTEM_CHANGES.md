@@ -100,3 +100,8 @@ llama.cpp n'est nécessaire ; `sqlite3` n'est qu'un confort.
 - Ajout de `~/.config/systemd/user/fygo-backup.{service,timer}` et `fygo-watch.{service,timer}` (sources : `deploy/`), activées (`systemctl --user enable --now`). Aucun privilège administrateur.
 - Ajout de l'environnement virtuel `~/upstream/venv-tools` (voir INSTALLATIONS.md).
 - Retour arrière : `systemctl --user disable --now fygo-backup.timer fygo-watch.timer && rm ~/.config/systemd/user/fygo-{backup,watch}.*` ; `rm -rf ~/upstream/venv-tools`.
+
+## 2026-11-16 et 17 — blocages d'autorisation (non contournés)
+- Planification d'une évaluation de nuit par minuterie systemd transitoire : refusée par le contrôle d'autorisations de Claude Code. Non relancée.
+- Lecture directe de `/sys/class/drm/*/device/mem_info_*` et de l'état des modèles hors bac à sable : refusée. Les mesures passent par le dashboard de FYGO ; la mémoire GPU pendant une génération multimédia n'est pas mesurée.
+Aucune modification du système hôte pendant la session 5 : tout est dans l'espace utilisateur (docs/INSTALLATIONS.md).

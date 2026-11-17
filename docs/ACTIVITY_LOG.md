@@ -122,3 +122,8 @@ Légende : [T] testé en réel · [S] couvert par tests unitaires seulement.
 - [T] Dashboard : sections V0.2 servies par `fygo-ui` redémarré (API relue : 25 fonctions, 10 skills, 4 bases, 2 serveurs MCP, 1 adaptateur).
 - Directive complémentaire « FYGO Creative » reçue pendant la mission : inscrite dans CLAUDE.md, étude dans docs/CREATIVE.md, reportée après la V0.2.
 - Relevé matériel à 22 h 53 : RAM 15/30 Gio utilisés, swap 2/7 Gio, CPU 58 °C, GPU 55 °C (après l'entraînement LoRA et trois missions).
+- 23:05 [T] Correctif de transmission des notes entre étapes ; mission n°15 interrompue volontairement (premier correctif défectueux), n°16 relancée.
+- 23:06 Téléchargement du binaire Vulkan de stable-diffusion.cpp et des poids Z-Image Turbo ; module `fygo/creative.py` écrit et testé avec un moteur factice.
+- 23:10 → 03:20 (17/11) Session suspendue (quota de l'agent). Mission n°16 terminée entre-temps : 38 renvois, relecteur KO.
+- 03:21 [T] Première image locale (34,5 s). 03:24 [T] Mission n°17 (rôle créateur) réussie. 03:28 [T] Vidéo courte Wan 2.1 1.3B (102 s), contrôlée image par image : qualité limitée.
+- Refus du contrôle d'autorisations sur la lecture des compteurs mémoire du pilote GPU : non contourné (docs/SYSTEM_CHANGES.md).

@@ -72,6 +72,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("action", choices=["list", "generate"]); p.add_argument("prompt", nargs="?", default="")
     p.add_argument("--out", default="var/creative"); p.add_argument("--file", default="image.png"); p.add_argument("--model", default="")
     p.add_argument("--width", type=int, default=0); p.add_argument("--height", type=int, default=0); p.add_argument("--steps", type=int, default=0); p.add_argument("--seed", type=int, default=42)
+    p.add_argument("--task", default="txt2img"); p.add_argument("--frames", type=int, default=0)
     p = sub.add_parser("budget", help="état des budgets et du grand livre des appels distants")
     p = sub.add_parser("memory", help="mémoire persistante")
     p.add_argument("action", choices=["add", "search"]); p.add_argument("text")
@@ -233,7 +234,7 @@ def main(argv: list[str] | None = None) -> int:
         else:
             from pathlib import Path
             d = Path(a.out).resolve(); d.mkdir(parents=True, exist_ok=True)
-            out(s.creative.generate("txt2img", a.prompt, d, name=a.file, width=a.width, height=a.height, steps=a.steps, seed=a.seed, model=a.model or None, actor="propriétaire"))
+            out(s.creative.generate(a.task, a.prompt, d, name=a.file, frames=a.frames, width=a.width, height=a.height, steps=a.steps, seed=a.seed, model=a.model or None, actor="propriétaire"))
     elif a.cmd == "budget":
         out({"mode": s.brain.mode, **s.brain.budget.status()})
     elif a.cmd == "ingest":

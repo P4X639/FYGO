@@ -119,3 +119,21 @@ Exécutées le 16/11 à 23 h 01, hors bac à sable, sur la machine réelle :
 - `python3 -m fygo release-check` : **les dix critères de la V0.1 sont verts** (services, diagnostic, écoute locale seulement, aucun dépôt distant, arbre propre).
 - Sauvegarde `~/backups/fygo-20261116-230112.db`, contrôle d'intégrité SQLite « ok ». Sauvegarde de la V0.1 conservée : `fygo-20261116-183513.db`.
 - Étiquette Git locale `fygo-os-v0.2-pre`. Retour arrière : docs/ROLLBACK.md, « Revenir de la V0.2 à la V0.1 ».
+
+## Extension Creative et suites (ajout du 17/11 à 3 h 30, après l'étiquette `fygo-os-v0.2-pre`)
+
+La session a été suspendue de 23 h 10 à 3 h 20 (quota d'utilisation de l'agent) ; aucun traitement n'a tourné pendant ce temps.
+
+- **Qualité des rapports de mission, une correction mesurée** : les notes transmises au rédacteur étaient coupées par la
+  fin, donc sans les extraits du documentaliste. Corrigé. Grand défi rejoué (mission n°16) : **38 renvois** dans le rapport
+  contre 0, et une rubrique honnête « ce qui n'a pas été fait ». Le relecteur le rejette encore (vérification indépendante
+  jugée insuffisante) : progrès réel, problème non clos. La mission n°15 a été interrompue par moi (premier correctif
+  défectueux, attrapé par le test).
+- **FYGO Creative [T]** : première image générée en local (Z-Image Turbo, 1024 × 1024, 34,5 s, regardée : conforme) ;
+  mission n°17 où l'orchestrateur confie l'image à un rôle « créateur » puis fait rédiger la fiche de provenance
+  (relecture OK) ; une vidéo courte (Wan 2.1 1.3B, 33 images, 102 s) techniquement réussie mais de **qualité limitée**
+  (presque immobile, stries). Tout le reste de Creative est planifié : docs/CREATIVE.md, section 6.
+- Refus du contrôle d'autorisations : lecture directe des compteurs de mémoire du pilote GPU. Non contourné ; la mémoire
+  GPU pendant une génération n'est donc pas mesurée.
+- Nouveaux éléments à relire par vous : licences des poids multimédias (docs/LICENSES.md) ; `var/creative/phare-1.png`
+  et `voilier-1.webm`.

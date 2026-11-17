@@ -36,6 +36,19 @@ Les licences des modèles ont été lues dans les métadonnées de l'API Hugging
 | Format Agent Skills | spécification ouverte | format des skills ; aucun contenu tiers repris |
 | Corpus de démonstration | par document, voir `kb/demo-sources.tsv` | bases de connaissances locales ; **non redistribué** |
 
+### Ajouts FYGO Creative (2026-11-17)
+
+| Composant | Licence | Usage |
+|---|---|---|
+| stable-diffusion.cpp (binaire officiel) | MIT | moteur multimédia, processus séparé |
+| Z-Image Turbo (GGUF leejet) | Apache-2.0 (fiche du dépôt) | texte → image |
+| Qwen3-4B-Instruct-2507 (GGUF unsloth) | Apache-2.0 (fiche du dépôt) | encodeur de texte de Z-Image |
+| VAE FLUX `ae.safetensors` (dépôt Comfy-Org/Z-Image-Turbo) | Apache-2.0 (fiche du dépôt) | décodeur d'image |
+| Wan 2.1 T2V 1.3B et son VAE (reconditionnement Comfy-Org) | Apache-2.0 d'après le dépôt d'origine Wan-Video ; **fiche du reconditionnement non relue** | texte → vidéo |
+| umT5-XXL encodeur (GGUF city96) | Apache-2.0 (fiche du dépôt) | encodeur de texte de Wan |
+
+Les licences des poids sont relevées sur les fiches des dépôts, par l'API publique ; à relire par le propriétaire avant tout usage commercial des contenus générés.
+
 ## Règle pour les ajouts
 
 Privilégier MIT, Apache-2.0, BSD. Tout composant sous licence à réciprocité (GPL, AGPL —

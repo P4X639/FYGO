@@ -1,6 +1,6 @@
 # HANDOVER — FYGO OS
 
-Dernière mise à jour : 2026-11-16, 23 h, session 5 (Claude Fable 5.2).
+Dernière mise à jour : 2026-11-17, 3 h 35, session 5 (Claude Fable 5.2).
 Ce fichier suffit pour reprendre le projet. Règles : `AGENTS.md` et `CLAUDE.md` (directives V1.1 à
 V1.4, plus l'extension secondaire « FYGO Creative »). Commandes : `README.md`.
 Périmètres : `docs/V0.1.md` (livrée) et **`docs/V0.2.md` (préversion, état réel de chaque fonction)**.
@@ -17,6 +17,10 @@ Compte rendu de la nuit du 16/11 : `NIGHT_REPORT.md`.
   `fygo hybrid-demo` et `fygo budget` montrent le circuit avec un faux fournisseur local.
 - **Point faible mesuré** : les missions multi-agents n°12 et 13 s'exécutent de bout en bout mais leur rapport
   final est rejeté par le relecteur (renvois exacts absents). La n°14 (outils MCP externes) est réussie.
+- **Après l'étiquette** (branche `main`, 17/11) : correctif des notes entre étapes (mission n°16 : 38 renvois contre 0,
+  encore rejetée) ; **FYGO Creative expérimental** : `fygo creative generate "…"` (image Z-Image Turbo en 35 s ;
+  vidéo Wan 2.1 avec `--task txt2vid --file x.webm`, qualité limitée) ; rôle `creator` ; mission n°17 réussie.
+  Détail et limites : docs/CREATIVE.md, section 6.
 - Retour à la V0.1 : docs/ROLLBACK.md. `fygo release-check` (critères de la V0.1) reste vert.
 - Après modification de `fygo/` : `systemctl --user restart fygo-ui` (fait à 22 h 55).
 
@@ -127,11 +131,15 @@ déchargement d'un modèle sous pression mémoire provoqué à dessein.
 5. **Fournisseurs distants réels** : rien n'est branché. Pour en brancher un : déclarer `[endpoints.<nom>]` avec
    `remote = true` et un fichier de clé, un modèle avec ses prix, choisir `[brain] mode` et des plafonds `[budget]`.
    C'est une dépense : décision du propriétaire uniquement.
-6. **FYGO Creative** : étude dans docs/CREATIVE.md ; dire si le démonstrateur image (stable-diffusion.cpp Vulkan,
-   modèle sous Apache-2.0) doit être poursuivi, et relire la licence des poids avant tout usage commercial.
+6. **FYGO Creative** : démonstrateur image et vidéo fait (docs/CREATIVE.md, section 6). À décider : poursuivre vers
+   ComfyUI / la retouche / l'arbitrage mémoire (V0.3) ; relire les licences des poids (docs/LICENSES.md) avant tout usage commercial.
 7. `models_max = 4` (au lieu de 2) depuis l'ajout du reclassement : swap à 2 Gio le 16/11 au soir, à surveiller.
 
 ## Pièges connus
+
+- Dans `fygo.toml`, un nom de table ne doit pas contenir de point (`wan21-t2v-1.3b` devient deux niveaux) : écrire `1_3b`.
+- Une mission arrêtée par `systemctl --user stop` reste « running » en base : la marquer `failed` à la main.
+- Enchaîner `tests | tail && commit` ne protège de rien (`tail` réussit toujours) : tester le mot « OK » avant de commiter.
 
 - Bac à sable Claude Code : pas de GPU, pas de systemd, pas de Podman, services locaux
   injoignables. Pour ces besoins, commande hors bac à sable (voir CLAUDE.md) ; sinon
@@ -170,6 +178,7 @@ déchargement d'un modèle sous pression mémoire provoqué à dessein.
 | Corpus RAG de démonstration / essai LoRA | `~/experiments/kb-demo` / `~/experiments/lora-demo` |
 | Environnements V0.2 hors noyau | `~/upstream/venv-mcp`, `~/upstream/venv-lora`, `~/upstream/llama.cpp-b12418-src` |
 | Skills / pipelines | `skills/` / `pipelines/` |
+| Moteur et poids multimédias / sorties | `~/upstream/sdcpp-master-532d2c1`, `~/models/creative` / `var/creative` |
 
 ## Machine
 

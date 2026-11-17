@@ -1,7 +1,7 @@
 # FYGO Creative — proposition d'architecture et catalogue (extension secondaire de la V1.4)
 
-État au 2026-11-16 : **planifié**. Ce document est une étude ; ce qui a été réellement exécuté sur
-la machine est rapporté dans la dernière section, et nulle part ailleurs. Priorité secondaire :
+État au 2026-11-17 : **expérimental** pour texte → image et texte → vidéo (section 6), **planifié** pour tout le
+reste. Ce qui a été réellement exécuté sur la machine est rapporté dans la dernière section, et nulle part ailleurs. Priorité secondaire :
 rien ici ne passe avant la V0.2 (CLAUDE.md, directive complémentaire).
 
 Sources du relevé : API publique GitHub (licence du code, activité, 16/11), dépôts et fiches des
@@ -90,7 +90,15 @@ mémoire du modèle (registre), demande à llama-server de décharger les modèl
 ne suffit pas, refuse si une évaluation est en cours (`fygo-eval` actif) ; les LLM se rechargent à
 la demande ensuite. Une seule génération à la fois. Non développé.
 
-## 6. Ce qui a été réellement fait
+## 6. Ce qui a été réellement fait (2026-11-17)
 
-Voir docs/BENCHMARKS.md, section « FYGO Creative », si elle existe. Sans cette section : rien
-n'a été installé ni généré, tout ce qui précède est une étude.
+- `fygo/creative.py` : registre de moteurs et de modèles (`[creative]` dans `fygo.toml`), choix du modèle prêt le moins
+  gourmand pour la tâche, exécution du moteur sous bwrap (sans réseau, comptes utilisateurs masqués, écriture dans le
+  seul dossier de sortie), verrou « une génération à la fois », provenance journalisée (modèle, licence, consigne,
+  graine, empreinte). Outil Guardian `media_generate` (risque `media`), rôle `creator`, commande `fygo creative`,
+  section du dashboard.
+- Mesures réelles : docs/BENCHMARKS.md, « FYGO Creative ». Image : bonne. Vidéo : produite, qualité limitée.
+- **Pas fait** (sections 4 et 5 restent des propositions) : arbitrage de mémoire avec llama-server (le verrou ne protège
+  que des générations concurrentes), image → image, retouche, agrandissement, LoRA d'image, pipelines `exec = "media"`,
+  exposition par le serveur MCP, choix automatique entre plusieurs moteurs (un seul est installé), ComfyUI, ROCm.
+- Vérifié sur cette machine dans la matrice (section 3) : la voie « sd.cpp + Vulkan » seulement.
