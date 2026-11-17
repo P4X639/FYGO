@@ -208,6 +208,14 @@ def performance(store) -> dict:
         "SELECT m.id, m.status, substr(m.goal,1,90) AS goal, m.ts, ROUND(MAX(e.ts)-MIN(e.ts)) AS seconds, "
         "SUM(e.kind='llm') AS llm_calls, SUM(e.kind='tool') AS tool_calls FROM missions m LEFT JOIN events e ON e.mission_id=m.id "
         "GROUP BY m.id ORDER BY m.id DESC LIMIT 15")
+    for m in missions:          # contrôles indépendants (ADR-054) et verdict du relecteur, derniers enregistrés
+        ev = {r["kind"]: json.loads(r["data"]) for r in store.rows(
+            "SELECT kind, data FROM events WHERE mission_id=? AND kind IN ('checks','review','chat_mission') ORDER BY id", (m["id"],))}
+        ck, rv = ev.get("checks"), ev.get("review")
+        m["checks"] = None if ck is None else {"ok": ck["ok"], "failed": [f"{c['check']} : {c['detail']}" for c in ck["checks"] if c.get("blocking")],
+                                                "n": len(ck["checks"]), "a_posteriori": bool(ck.get("a_posteriori"))}
+        m["reviewer_ok"] = None if rv is None else rv.get("reviewer_ok", rv.get("ok"))
+        m["from_chat"] = "chat_mission" in ev
     return {"models": per, "tokens_by_day": dict(sorted(days.items())), "tools": tools, "missions": missions,
             "mission_status": {r["status"]: r["n"] for r in store.rows("SELECT status, COUNT(*) AS n FROM missions GROUP BY 1")},
             "bench": store.rows("SELECT model, backend, test, ROUND(value,1) AS value, unit FROM bench WHERE id IN "
@@ -534,6 +542,29 @@ def rag(system) -> dict:
                                             "callers": sorted({Path(c["file"]).stem for c in callers if c["core"]})}}
 
 
+def chat(system) -> dict:
+    """FYGO Chat et FYGO Assistant : usage réel (journal) et dernières validations enregistrées."""
+    store, since = system.store, time.time() - 30 * 86400
+    acts = {}
+    for r in store.rows("SELECT data FROM events WHERE kind='chat_assistant' AND ts > ?", (since,)):
+        for a in json.loads(r["data"])["actions"]:
+            k = acts.setdefault(a["tool"], {"ok": 0, "other": 0})
+            k["ok" if a["verdict"] == "ok" or a["verdict"].startswith("proposée") else "other"] += 1
+    count = lambda kind: store.rows("SELECT COUNT(*) AS n FROM events WHERE kind=? AND ts > ?", (kind, since))[0]["n"]
+    val = {}
+    for key, rel in (("rag", "chat-validation.json"), ("assistant", "assistant-validation.json")):
+        try:
+            d = json.loads((system.cfg.path("data", "var") / rel).read_text())
+            val[key] = {"file": f"var/{rel}", "date": d.get("date") or (d.get("summary") or {}).get("date"),
+                        **({"passed": d["passed"], "total": d["total"], "rows": [{k: r.get(k) for k in ("scenario", "ok", "tools", "seconds")} for r in d["rows"]]}
+                           if key == "assistant" else {"ui_exact": d["summary"]["ui_exact"], "with_answer": d["summary"]["with_answer"]})}
+        except (OSError, ValueError, KeyError):
+            val[key] = None
+    return {"rag_questions": count("chat_rag"), "assistant_turns": count("chat_assistant"), "actions": acts,
+            "proposals": count("chat_proposal"), "launched": count("chat_mission"), "validation": val,
+            "chat_tools": [t["function"]["name"] for t in system.guardian.tools_for("chat")]}
+
+
 def snapshot(system) -> dict:
     """Toutes les sections du dashboard, mesurées maintenant."""
     cfg, store = system.cfg, system.store
@@ -543,5 +574,5 @@ def snapshot(system) -> dict:
             "modules": modules(), "externals": externals(cfg, u), "components": components(cfg), "units": u,
             "models": st["models"], "endpoints": st["endpoints"], "resources": resources(cfg), "performance": performance(store),
             "incidents": incidents(store), "experiments": system.evolution.list(), "decisions": decisions(), "commits": commits(),
-            "maturity": maturity(store), "roadmap": roadmap(), "v02": v02(system), "rag": rag(system),
+            "maturity": maturity(store), "roadmap": roadmap(), "v02": v02(system), "rag": rag(system), "chat": chat(system),
             "agents": {role: sorted(cfg.get(f"guardian.roles.{role}", []) or []) for role in (cfg.get("guardian.roles", {}) or {})}}

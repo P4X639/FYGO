@@ -10,6 +10,7 @@ import re
 from pathlib import Path
 
 from .brain import Brain
+from . import checks
 from .guardian import Denied, Guardian
 from .llm import LLMError
 from .memory import Memory
@@ -459,7 +460,21 @@ class Orchestrator:
                 report = digest(notes)
                 if tests:
                     report += f"\n\nSuite de tests lancée par l'orchestrateur : {'RÉUSSIE' if tests['ok'] else 'EN ÉCHEC'}\n{tests['tail'][-800:]}"
+                # contrôles indépendants des livrables (fygo/checks.py) : le relecteur les voit, mais ne peut pas les lever
+                try:
+                    ck = checks.check(goal, ws, self.store, provided=set(self.guardian.cites), brain=self.brain,
+                                      authors=authors or {last_model}, mission_id=mid)
+                except Exception as e:                 # un contrôle en panne ne vaut jamais réussite
+                    ck = {"ok": False, "checks": [{"check": "contrôles", "ok": False, "detail": f"en panne : {str(e)[:200]}", "blocking": True}],
+                          "blocking": [{"check": "contrôles", "detail": f"en panne : {str(e)[:200]}"}], "support": [], "unverifiable": []}
+                self.store.event("checks", {"ok": ck["ok"], "checks": ck["checks"], "support": ck["support"]}, mid, "checker")
+                report += "\n\n" + checks.summary(ck)
                 rv = self.review(goal, report, authors or {last_model}, mid)
+                rv["reviewer_ok"], rv["checks_ok"] = rv["ok"], ck["ok"]
+                if not ck["ok"]:
+                    rv["ok"] = False
+                    rv["text"] = ("Contrôles automatiques en échec (bloquants, indépendants du relecteur) :\n"
+                                  + "\n".join(f"- {x['check']} : {x['detail']}" for x in ck["blocking"]) + "\n\n" + rv["text"])
                 if tests:
                     rv["tests_ok"] = tests["ok"]
                     if not tests["ok"]:

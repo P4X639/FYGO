@@ -43,6 +43,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--resume", type=int, metavar="ID", help="reprend une mission interrompue ou en échec là où son journal s'arrête")
     p.add_argument("--repo", help="dépôt Git local : la mission travaille sur un clone, les tests décident de la fin, le résultat est un correctif")
     p.add_argument("--tests", help="commande de tests du dépôt (défaut : [missions] test_cmd)")
+    p.add_argument("--verify", type=int, metavar="ID", help="contrôle a posteriori les livrables d'une mission (contrôles indépendants, ADR-054)")
+    p.add_argument("--no-model", action="store_true", help="avec --verify : contrôles déterministes seulement, sans confrontation phrase / extrait")
     p = sub.add_parser("ingest", help="ingère des documents (texte, PDF, DOCX, XLSX, PPTX…) dans la mémoire, avec source citée")
     p.add_argument("paths", nargs="+")
     p.add_argument("--quality", action="store_true", help="PDF : conversion par Docling (titres, tableaux ; plus lent)")
@@ -127,6 +129,17 @@ def main(argv: list[str] | None = None) -> int:
             v = s.brain.cross_check(a.question, r["content"], a.category, author=r["model"])
             print(f"[validation croisée par {v['judge']} (indépendant: {v['independent']}) : {'OK' if v['ok'] else 'KO'}]", file=sys.stderr)
     elif a.cmd == "mission":
+        if a.verify is not None:
+            from . import checks
+            row = s.store.rows("SELECT goal FROM missions WHERE id=?", (a.verify,))
+            if not row:
+                raise SystemExit(f"mission {a.verify} inconnue")
+            r = checks.check(row[0]["goal"], s.cfg.workspace / f"mission-{a.verify}", s.store, brain=None if a.no_model else s.brain, mission_id=a.verify)
+            s.store.event("checks", {"ok": r["ok"], "checks": r["checks"], "support": r["support"], "a_posteriori": True}, a.verify, "checker")
+            print(checks.summary(r))
+            for x in r["support"]:
+                print(f"  {x['verdict']:<11} {x['cite']} « {x['sentence'][:90]} » — {x['why']}")
+            raise SystemExit(0 if r["ok"] else 1)
         if a.resume is None and not a.goal:
             raise SystemExit("fygo mission : un objectif ou --resume ID est requis")
         out(s.orchestrator.resume(a.resume) if a.resume is not None else s.orchestrator.run(a.goal, repo=a.repo, test_cmd=a.tests))

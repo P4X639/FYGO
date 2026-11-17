@@ -174,12 +174,12 @@ net_allow_hosts = ["api.github.com", "huggingface.co", "github.com", "raw.github
 
 [mcp.servers.time]                # serveur MCP de référence (MIT) : heure et fuseaux — sans réseau
 command = ["~/upstream/venv-mcp/bin/mcp-server-time", "--local-timezone", "Europe/Paris"]
-roles = ["researcher", "assistant", "analyst"]
+roles = ["researcher", "assistant", "analyst", "chat"]
 sandbox = "bwrap"
 
 [mcp.servers.git]                 # serveur MCP de référence (MIT) : lecture d'un dépôt Git — sans réseau, dépôt en lecture seule
 command = ["~/upstream/venv-mcp/bin/mcp-server-git", "--repository", "~/experiments/demo-stock"]
-roles = ["researcher", "reviewer", "analyst"]
+roles = ["researcher", "reviewer", "analyst", "chat"]
 allow_tools = ["git_status", "git_log", "git_show", "git_diff", "git_branch"]
 read_only = ["~/experiments/demo-stock"]
 sandbox = "bwrap"
@@ -193,6 +193,7 @@ researcher = ["read", "net", "memory", "kb", "mcp"]
 developer = ["read", "write", "exec", "memory", "kb"]
 reviewer = ["read", "memory", "kb", "mcp"]
 assistant = ["read", "memory", "kb", "mcp"]
+chat = ["kb", "mcp"]              # FYGO Chat et FYGO Assistant : bases ([knowledge.access]) et outils MCP des serveurs qui listent « chat » (ADR-055)
 # rôles spécialisés de la V0.2 (instanciés à la demande par l'orchestrateur)
 librarian = ["read", "kb", "memory"]
 analyst = ["read", "write", "exec", "kb", "mcp"]

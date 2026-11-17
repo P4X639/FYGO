@@ -38,7 +38,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--fg);pointer-events:none}svg .
 </style><main>
 <h1>FYGO OS — architecture et supervision</h1>
 <div class="mut" id="head">chargement…</div>
-<nav><a href="#s-res">Ressources</a><a href="#s-arch">Architecture</a><a href="#s-rag">RAG</a><a href="#s-svc">Services</a><a href="#s-mod">Modèles</a><a href="#s-agents">Agents</a>
+<nav><a href="#s-res">Ressources</a><a href="#s-arch">Architecture</a><a href="#s-rag">RAG</a><a href="#s-chat">Chat</a><a href="#s-svc">Services</a><a href="#s-mod">Modèles</a><a href="#s-agents">Agents</a>
 <a href="#s-v02">Skills</a><a href="#s-mcp">MCP</a><a href="#s-hyb">Hybride et budgets</a><a href="#s-creative">Creative</a><a href="#s-perf">Performances</a><a href="#s-comp">Composants</a><a href="#s-mat">Maturité</a><a href="#s-evo">Évolutions</a><a href="#s-hist">Historique</a>
 <a href="#s-inc">Incidents</a><a href="/">Supervision des missions</a></nav>
 <section id="s-res"><h2>Ressources matérielles</h2><div class="tiles" id="res"></div></section>
@@ -54,6 +54,10 @@ svg text{font:11px system-ui,sans-serif;fill:var(--fg);pointer-events:none}svg .
 <div class="cols"><div><h3>Méthodes de recherche — mesure enregistrée</h3><div class="mut" id="ragevaldate"></div><div class="scroll"><table id="ragmethods"></table></div></div>
 <div><h3>Évaluations de bout en bout</h3><div class="tiles" id="ragevals"></div></div></div>
 <h3>Fonctions liées au RAG, pas encore opérationnelles</h3><div class="scroll"><table id="ragplanned"></table></div></section>
+<section id="s-chat"><h2>FYGO Chat et FYGO Assistant</h2>
+<div class="mut">Interface : <a href="http://127.0.0.1:8092">http://127.0.0.1:8092</a> (Open WebUI). Usage lu dans le journal sur 30 jours ; validations : dernières exécutions enregistrées de <code>chat/validate.py</code> et <code>chat/validate_assistant.py</code>.</div>
+<div class="tiles" id="chattiles"></div><div class="cols"><div><h3>Actions demandées depuis le chat (30 j)</h3><div class="scroll"><table id="chatacts"></table></div></div>
+<div><h3>Validation de l'assistant sur le service réel</h3><div class="mut" id="chatvaldate"></div><div class="scroll"><table id="chatval"></table></div></div></div></section>
 <section id="s-svc"><h2>Services et minuteries</h2><div class="scroll"><table id="units"></table></div></section>
 <section id="s-mod"><h2>Modèles</h2><div class="scroll"><table id="models"></table></div></section>
 <section id="s-agents"><h2>Agents</h2><div class="scroll"><table id="agents"></table></div></section>
@@ -174,6 +178,18 @@ function drawRag(d){
       tile('Durée d\'une réponse (chat)',`${String(cs.latency.total_s_median).replace('.',',')} s`,`premier fragment : ${String(cs.latency.first_fragment_s_median).replace('.',',')} s`):'')||'<span class="mut">aucune évaluation enregistrée</span>';
   table('ragplanned',['Fonction','État','Preuve'],g.planned.map(f=>[esc(f.feature),st(fs[f.state]||'idle',f.state),esc(f.evidence)]));
 }
+function drawChat(d){
+  const c=d.chat;if(!c)return;const v=c.validation||{},a=v.assistant,r=v.rag;
+  $('chattiles').innerHTML=tile('Questions RAG (30 j)',num(c.rag_questions),'modèles « FYGO RAG »')+tile('Échanges avec l\'assistant (30 j)',num(c.assistant_turns),`${num(Object.values(c.actions).reduce((s,x)=>s+x.ok+x.other,0))} actions`)+
+    tile('Missions proposées / lancées',`${num(c.proposals)} / ${num(c.launched)}`,'lancement seulement après « oui »')+
+    (r?tile('RAG via le chat : réponses exactes',`${r.ui_exact} / ${r.with_answer}`,r.date,r.ui_exact/r.with_answer):'')+
+    (a?tile('Assistant : scénarios réussis',`${a.passed} / ${a.total}`,a.date,a.passed/a.total):'')+
+    tile('Outils du rôle chat',num(c.chat_tools.length+5),'Guardian + catalogue, skills, pipelines, missions');
+  table('chatacts',['Outil','Exécutés#','Refusés ou en erreur#'],Object.entries(c.actions).sort((x,y)=>y[1].ok-x[1].ok).map(([k,x])=>[`<code>${esc(k)}</code>`,num(x.ok),num(x.other)]));
+  $('chatvaldate').textContent=a?`${a.file}, ${a.date}`:'aucune validation enregistrée (python3 -m chat.validate_assistant)';
+  table('chatval',['Scénario','Résultat','Outils exécutés (journal)','Durée#'],a?a.rows.map(x=>[esc(x.scenario),x.ok?st('good','réussi'):st('crit','échoué'),
+    esc(Object.entries(x.tools||{}).map(([k,v])=>`${k} : ${v}`).join(', ')||'aucun'),x.seconds==null?'—':String(x.seconds).replace('.',',')+' s']):[]);
+}
 function render(d){
   $('head').textContent=`Version ${d.version} · commit ${d.head} · données lues sur le système le ${d.generated_at} · actualisation toutes les 15 s`;
   const r=d.resources,g=r.gpu||{},ru=r.ram_total_gib-r.ram_available_gib;
@@ -194,7 +210,7 @@ function render(d){
     k.errors.length?st('crit','invalide'):k.enabled?st('good','activé'):st('idle','désactivé'),num(k.tests),num(k.runs),num(k.selected),`<span data-tip="${esc(k.description)}">${esc(k.description.slice(0,90))}…</span>`]));
   table('pipes',['Pipeline','Prétraitement','RAG','Exécution','Post-traitement','Validation','Exécutions#'],v.pipelines.map(p=>{const r=v.pipeline_runs.find(x=>x.pipeline==p.name);
     return [`<code>${esc(p.name)}</code>${p.errors.length?' '+st('crit','invalide'):''}`,esc(p.pre.join(', ')||'—'),esc(p.rag.join(', ')||'—'),esc(p.exec),esc(p.post.join(', ')||'—'),esc(p.validate.join(', ')||'—'),r?`${num(r.ok)} validées / ${num(r.n)}`:'0']}));
-  drawRag(d);
+  drawRag(d);drawChat(d);
   table('mcp',['Serveur','État','Isolation','Rôles autorisés','Outils autorisés / connus','Appels#'],v.mcp.map(m=>[`<code>${esc(m.server)}</code>`,m.enabled?st('good','activé'):st('idle','désactivé'),esc(m.sandbox),esc(m.roles.join(', ')),
     `<span data-tip="${esc(m.tools.filter(x=>x.status=='autorisé').map(x=>x.name).join(', '))}">${m.tools.filter(x=>x.status=='autorisé').length} / ${m.tools.length}</span>`+(m.tools.some(x=>x.status.startsWith('bloqué'))?' '+st('crit','outil bloqué'):''),num(m.calls)]));
   const b=v.budget,L=b.limits;
@@ -221,7 +237,9 @@ function render(d){
   const tl=Object.entries(d.performance.tools),tm=Math.max(1,...tl.map(x=>x[1].n));
   table('tools',['Outil','Appels#','','Refus#','Erreurs#'],tl.map(([k,t])=>[`<code>${esc(k)}</code>`,num(t.n),`<span class="bar" style="width:${Math.round(t.n/tm*110)}px" data-tip="${esc(k)} : ${num(t.n)} appels"></span>`,num(t.denied),num(t.errors)]));
   table('bench',['Modèle','Moteur','Mesure','Valeur#'],d.performance.bench.filter(b=>b.test.startsWith('generation')).map(b=>[`<code>${esc(b.model)}</code>`,esc(b.backend),esc(b.test),num(b.value)+' '+esc(b.unit||'')]));
-  table('missions',['N°#','État','Objectif','Durée#','Appels modèle#','Appels outil#'],d.performance.missions.map(m=>[m.id,st(m.status=='done'?'good':m.status=='running'?'idle':'warn',m.status),esc(m.goal),m.seconds==null?'—':num(m.seconds)+' s',num(m.llm_calls),num(m.tool_calls)]));
+  table('missions',['N°#','État','Contrôles des livrables','Relecteur','Objectif','Durée#','Appels modèle#','Appels outil#'],d.performance.missions.map(m=>[m.id,st(m.status=='done'?'good':m.status=='running'?'idle':'warn',m.status),
+    m.checks==null?'<span class="mut">non contrôlée</span>':`<span data-tip="${esc(m.checks.failed.join(' · ')||'aucun échec bloquant')}">${m.checks.ok?st('good','conformes'):st('crit',m.checks.failed.length+' échec(s)')}</span>${m.checks.a_posteriori?' <span class="mut">(a posteriori)</span>':''}`,
+    m.reviewer_ok==null?'—':m.reviewer_ok?'OK':'KO',esc(m.goal)+(m.from_chat?' <span class="mut">(lancée depuis le chat)</span>':''),m.seconds==null?'—':num(m.seconds)+' s',num(m.llm_calls),num(m.tool_calls)]));
   table('comp',['Composant','Nature','Version','Licence','Emplacement / taille','Lu dans'],d.components.map(c=>[`<code>${esc(c.name)}</code>`,esc(c.kind),esc(c.version),c.license?esc(c.license):'<span class="mut">non consignée</span>',esc(c.where),`<span class="mut">${esc(c.source)}</span>`]));
   table('mat',['Fonction','Maturité','Preuve','Journal#'],d.maturity.map(m=>[esc(m.feature),st(/tests seulement/.test(m.maturity)?'warn':/réel|officiel|manuel/.test(m.maturity)?'good':'idle',m.maturity),esc(m.evidence),m.journal_count==null?'—':num(m.journal_count)]));
   table('exp',['Expérience','État','Verdict','Hypothèse'],d.experiments.map(e=>[`<code>${esc(e.name)}</code>`,esc(e.status),esc(e.verdict||'—'),esc((e.hypothesis||'').slice(0,220))]));

@@ -84,6 +84,8 @@ class Adapter:
     def __init__(self, system: System, public: str):
         self.system, self.public = system, public.rstrip("/")
         self.key = load_key(system)
+        from chat.assistant import Assistant
+        self.assistant = Assistant(self)
 
     # --- droits ---------------------------------------------------------------------------
     def allowed(self) -> list[str]:
@@ -110,6 +112,9 @@ class Adapter:
                 out.append({"id": f"{PREFIX}:{kb}", "name": f"FYGO RAG · {kb}"})
             for name in self.local_models():
                 out.append({"id": f"{PREFIX}/{name}", "name": f"FYGO RAG · {name}"})
+        from chat.assistant import NAME
+        out.append({"id": NAME, "name": "FYGO Assistant · skills, pipelines, outils, missions"})
+        out += [{"id": f"{NAME}/{n}", "name": f"FYGO Assistant · {n}"} for n in self.local_models()]
         out += [{"id": n, "name": f"Sans documents · {n}"} for n in ALIASES]
         out += [{"id": n, "name": f"Sans documents · {n}"} for n in self.local_models()]
         return [{**m, "object": "model", "owned_by": "fygo"} for m in out]
@@ -276,6 +281,36 @@ class Adapter:
                 lines.close()
         return model, relay()
 
+    def assistant_stream(self, body: dict):
+        """FYGO Assistant en flux compatible OpenAI (fragments de texte au fil des actions)."""
+        from chat.assistant import NAME
+        model = str(body.get("model") or NAME)
+        gen = self.assistant.answer(body, model.split("/", 1)[1] if "/" in model else None)
+        first = next(gen)                                   # erreurs de requête levées avant l'envoi des en-têtes
+
+        def chunk(delta: dict, finish=None) -> bytes:
+            d = {"id": NAME, "object": "chat.completion.chunk", "created": int(time.time()), "model": model,
+                 "choices": [{"index": 0, "delta": delta, "finish_reason": finish}]}
+            return b"data: " + json.dumps(d, ensure_ascii=False).encode() + b"\n\n"
+
+        def relay():
+            try:
+                yield chunk({"role": "assistant", "content": first})
+                for piece in gen:
+                    yield chunk({"content": piece})
+            except LLMError as e:
+                yield chunk({"content": f"\n\n_(Erreur du modèle : {str(e)[:200]})_"})
+            yield chunk({}, "stop")
+            yield b"data: [DONE]\n\n"
+        return model, relay()
+
+    def assistant_chat(self, body: dict) -> dict:
+        from chat.assistant import NAME
+        model = str(body.get("model") or NAME)
+        text = "".join(self.assistant.answer(body, model.split("/", 1)[1] if "/" in model else None))
+        return {"id": NAME, "object": "chat.completion", "created": int(time.time()), "model": model,
+                "choices": [{"index": 0, "message": {"role": "assistant", "content": text}, "finish_reason": "stop"}]}
+
     # --- page d'un extrait ---------------------------------------------------------------------
     def excerpt(self, chunk_id: int, sig: str) -> str | None:
         if not hmac.compare_digest(sig, self.sign(chunk_id)):
@@ -354,10 +389,11 @@ def make_server(adapter: Adapter, host: str, port: int) -> ThreadingHTTPServer:
                     raise ValueError
                 name = str(body.get("model") or "")
                 rag = name == PREFIX or name.startswith((PREFIX + ":", PREFIX + "/"))
-                if not rag and not adapter.plain_allowed(name):
+                agent = name == "fygo-assistant" or name.startswith("fygo-assistant/")
+                if not rag and not agent and not adapter.plain_allowed(name):
                     raise KeyError(name)          # jamais un modèle non exposé (fournisseur distant, même simulé)
                 if body.get("stream"):
-                    model, chunks = adapter.rag_stream(body) if rag else gateway_stream(adapter.system, body)
+                    model, chunks = adapter.assistant_stream(body) if agent else adapter.rag_stream(body) if rag else gateway_stream(adapter.system, body)
                     self.send_response(200)
                     self.send_header("Content-Type", "text/event-stream; charset=utf-8")
                     self.send_header("Cache-Control", "no-cache")
@@ -371,7 +407,7 @@ def make_server(adapter: Adapter, host: str, port: int) -> ThreadingHTTPServer:
                     except (BrokenPipeError, ConnectionResetError):
                         chunks.close()
                     return
-                out = adapter.rag_chat(body) if rag else gateway_chat(adapter.system, body)
+                out = adapter.assistant_chat(body) if agent else adapter.rag_chat(body) if rag else gateway_chat(adapter.system, body)
             except PermissionError as e:
                 return self._send(403, {"error": {"message": str(e), "type": "permission"}})
             except KeyError as e:
