@@ -18,6 +18,7 @@ import hashlib
 import hmac
 import html
 import json
+from pathlib import Path
 import os
 import re
 import secrets
@@ -423,6 +424,22 @@ class Adapter:
                 "choices": [{"index": 0, "message": {"role": "assistant", "content": text}, "finish_reason": "stop"}]}
 
     # --- page d'un extrait ---------------------------------------------------------------------
+    # --- images générées depuis le chat (FYGO Assistant, après confirmation) -----------------------
+    MEDIA_NAME = re.compile(r"^P-[0-9a-f]{12}\.png$")
+
+    def media_dir(self) -> Path:
+        return self.system.cfg.base / "var" / "media" / "chat"
+
+    def media_link(self, name: str) -> str:
+        sig = hmac.new(self.key.encode(), f"media:{name}".encode(), hashlib.sha256).hexdigest()[:24]
+        return f"{self.public}/media/{name}?s={sig}"
+
+    def media(self, name: str, sig: str) -> bytes | None:
+        if not self.MEDIA_NAME.match(name) or not hmac.compare_digest(self.media_link(name).rsplit("=", 1)[1], sig):
+            return None
+        f = self.media_dir() / name
+        return f.read_bytes() if f.is_file() else None
+
     def excerpt(self, chunk_id: int, sig: str) -> str | None:
         if not hmac.compare_digest(sig, self.sign(chunk_id)):
             return None
@@ -461,9 +478,10 @@ def make_server(adapter: Adapter, host: str, port: int) -> ThreadingHTTPServer:
             pass
 
         def _send(self, code: int, body, ctype: str = "application/json"):
-            data = body.encode() if isinstance(body, str) else json.dumps(body, ensure_ascii=False, default=str).encode()
+            binary = isinstance(body, bytes)
+            data = body if binary else body.encode() if isinstance(body, str) else json.dumps(body, ensure_ascii=False, default=str).encode()
             self.send_response(code)
-            self.send_header("Content-Type", ctype + "; charset=utf-8")
+            self.send_header("Content-Type", ctype if binary else ctype + "; charset=utf-8")
             self.send_header("Content-Length", str(len(data)))
             self.send_header("X-Content-Type-Options", "nosniff")
             self.end_headers()
@@ -486,6 +504,9 @@ def make_server(adapter: Adapter, host: str, port: int) -> ThreadingHTTPServer:
                 except ValueError:
                     page = None
                 return self._send(200, page, "text/html") if page else self._send(404, {"error": "extrait introuvable ou lien invalide"})
+            if u.path.startswith("/media/"):
+                img = adapter.media(u.path.rsplit("/", 1)[1], parse_qs(u.query).get("s", [""])[0])
+                return self._send(200, img, "image/png") if img else self._send(404, {"error": "image introuvable ou lien invalide"})
             if u.path == "/v1/models":
                 if not self._authorized():
                     return self._send(401, {"error": "clé d'API requise"})

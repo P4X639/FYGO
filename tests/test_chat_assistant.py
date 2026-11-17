@@ -1,7 +1,11 @@
 """FYGO Assistant (chat/assistant.py) : outils réellement disponibles, droits du rôle chat, journal, approbation humaine."""
 import json
 import os
+import re
 import time
+import urllib.error
+import urllib.request
+from pathlib import Path
 
 os.environ["FYGO_CHAT_MISSIONS"] = "thread"      # jamais d'unité systemd réelle depuis les tests
 
@@ -169,3 +173,83 @@ class TestDocumentsCatalogue(AssistantCase):
         self.assertNotIn("b.md", tool_msgs[0])
         self.assertTrue(tool_msgs[1].startswith("REFUSÉ"))                      # base non autorisée
         self.assertIn("`fygo_catalogue` — refusé", text)
+
+
+class TestImagesFromChat(AssistantCase):
+    """Préparation des images depuis le chat : droit `media` (Guardian), confirmation obligatoire, admission GPU au moment de générer."""
+
+    def setUp(self):
+        super().setUp()
+        self.generated = []
+        cr = self.sys.creative
+        cr.enabled = lambda: True
+        self.admit = {"ok": True, "reasons": [], "model": "z-image-turbo", "need_gb": 8.0, "margin_gb": 4.0, "vram_free_gb": 50.0}
+        cr.admission = lambda task="txt2img", model=None: dict(self.admit)
+
+        def generate(task, prompt, out_dir, *, name="image.png", **kw):
+            (Path(out_dir) / name).write_bytes(b"\x89PNG fausse image")
+            self.generated.append(prompt)
+            return {"file": name, "model": "z-image-turbo", "license": "Apache-2.0", "width": 1024, "height": 1024, "seed": 42,
+                    "seconds": 1.0, "sha256": "0" * 64, "path": str(Path(out_dir) / name), "log_tail": ""}
+        cr.generate = generate
+
+    def propose(self):
+        self.script = [tool_call("image_propose", {"prompt": "a lighthouse at dawn"}), {"content": "Je propose cette image. Confirmez-vous ?"}]
+        return self.talk(("user", "Dessine un phare à l'aube"))
+
+    def test_without_media_right_nothing_is_offered_or_run(self):
+        names = [t["function"]["name"] for t in self.adapter.assistant.tools()]
+        self.assertNotIn("image_propose", names)                                 # rôle chat = kb, mcp : pas d'image
+        text = self.propose()
+        self.assertIn("`image_propose` — refusé", text)
+        self.assertEqual(self.generated, [])
+
+    def test_confirmation_then_generation_with_signed_link(self):
+        self.sys.cfg.raw["guardian"]["roles"]["chat"] = ["kb", "mcp", "media"]
+        first = self.propose()
+        self.assertIn("**Proposition d'image `P-", first)
+        self.assertEqual(self.generated, [])                                     # rien avant « oui »
+        done = self.talk(("user", "Dessine un phare à l'aube"), ("assistant", first), ("user", "oui"))
+        self.assertEqual(self.generated, ["a lighthouse at dawn"])
+        link = re.search(r"\((http://[^)]+/media/(P-[0-9a-f]{12}\.png)\?s=[0-9a-f]+)\)", done)
+        self.assertTrue(link, done)
+        self.assertEqual(urllib.request.urlopen(link.group(1).replace(self.adapter.public, self.url)).read(), b"\x89PNG fausse image")
+        with self.assertRaises(urllib.error.HTTPError):
+            urllib.request.urlopen(f"{self.url}/media/{link.group(2)}?s=000000000000000000000000")
+        ev = self.sys.store.rows("SELECT data FROM events WHERE kind='tool' AND json_extract(data,'$.tool')='media_generate'")
+        self.assertEqual(len(ev), 1)                                             # passé par Guardian, journalisé
+        again = self.talk(("user", "Dessine un phare à l'aube"), ("assistant", first), ("user", "oui"))
+        self.assertIn("déjà été lancée", again)
+        self.assertEqual(len(self.generated), 1)
+
+    def test_resources_refused_at_confirmation_time(self):
+        self.sys.cfg.raw["guardian"]["roles"]["chat"] = ["kb", "mcp", "media"]
+        first = self.propose()
+        self.admit = {"ok": False, "reasons": ["mémoire GPU libre insuffisante : 3.0 Gio pour 12 nécessaires (8 + marge 4)"]}
+        done = self.talk(("user", "Dessine un phare à l'aube"), ("assistant", first), ("user", "oui"))
+        self.assertIn("non générée", done)
+        self.assertIn("mémoire GPU libre insuffisante", done)
+        self.assertEqual(self.generated, [])
+
+
+class TestAdmission(AssistantCase):
+    def test_admission_reads_gpu_ram_and_busy_units(self):
+        from fygo import compute, creative
+        cr = creative.Creative(self.sys.cfg, self.sys.store)
+        cr.enabled = lambda: True
+        cr.pick = lambda task, model=None: {"name": "m", "memory_gb": 8}
+        orig = compute.system_status
+        try:
+            compute.system_status = lambda: {"vram_total_gb": 96.0, "vram_used_gb": 90.0, "ram_available_gb": 30.0}
+            r = cr.admission()
+            self.assertFalse(r["ok"])
+            self.assertIn("mémoire GPU libre insuffisante : 6.0 Gio pour 12 nécessaires", r["reasons"][0])
+            compute.system_status = lambda: {"vram_total_gb": 96.0, "vram_used_gb": 40.0, "ram_available_gb": 30.0}
+            self.sys.cfg.raw.setdefault("creative", {})["busy_units"] = []
+            self.assertTrue(cr.admission()["ok"])
+            compute.system_status = lambda: {"vram_total_gb": 96.0, "vram_used_gb": 40.0, "ram_available_gb": 5.0}
+            self.assertIn("RAM disponible insuffisante", cr.admission()["reasons"][0])
+            compute.system_status = lambda: {"ram_available_gb": 30.0}
+            self.assertIn("illisible", cr.admission()["reasons"][0])                # prudence : sans mesure, pas de génération
+        finally:
+            compute.system_status = orig

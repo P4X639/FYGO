@@ -69,6 +69,8 @@ Périmètre et état réel de chaque fonction : docs/V0.2.md. Rien de la V0.1 n'
   écart déclaré dans le livrable laissé à un humain ; missions du chat dans une unité systemd à part, interruption
   détectée, reprise sur confirmation (`mission_resume`), erreurs du modèle signalées, `fygo-chat` en `Wants=` (ADR-058) ;
   `chat/validate_resilience.py` ; docs/V0.8.md.
+- Révocation des sessions Open WebUI (incident du jeton) ; consignes de forme retirées de la requête RAG ; aide, inventaire,
+  sources « citées sur fournies » ; images depuis le chat préparées, non activées (ADR-059).
 - Mission V0.7 : contrôles indépendants des livrables (`fygo/checks.py`, `fygo mission --verify`, ADR-054) ; FYGO Assistant
   dans le chat (`chat/assistant.py`, `chat/validate_assistant.py`, ADR-055) ; routage expliqué (`fygo plan`, ADR-056) ;
   dashboard : section « Chat », contrôles des missions ; rôle Guardian `chat`.

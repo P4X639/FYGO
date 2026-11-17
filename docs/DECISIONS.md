@@ -541,3 +541,14 @@ n'est plus active, ou, sans unité connue, sans événement depuis 30 min ; elle
 (4) Une erreur du modèle pendant une réponse est dite à l'utilisateur, avec la liste des actions déjà faites ; journal
 `chat_error`. (5) `fygo-chat.service` : `Wants=` au lieu de `Requires=`.
 **Écarté.** Une file de travaux (Celery, RQ…) : dépendance et service de plus pour une mission à la fois.
+
+## ADR-059 — Images depuis le chat : droit Guardian, confirmation, admission GPU au moment de générer (2026-11-17)
+
+**Décision.** Pas de nouvelle voie d'exécution : le chat appelle l'outil Guardian existant `media_generate` sous le rôle
+`chat` ; sans le droit `media` (état actuel), l'outil n'est ni proposé ni exécuté. La génération n'a lieu qu'au « oui »
+de l'utilisateur, sur une proposition enregistrée côté serveur (même mécanisme que les missions, ADR-055). Contrôle
+d'admission en lecture seule (`Creative.admission`) au moment de générer : mémoire GPU et RAM ≥ besoin + marge, pas de
+mesure en cours, pas d'autre génération ; refus motivé sinon. Les missions gardent leur comportement (pas d'admission
+imposée à `generate`, pour ne rien régresser).
+**Écarté.** Décharger d'office les modèles du LLM pour faire de la place : utile quand la mémoire manque, mais
+interromprait les conversations ; à mesurer en V0.8 (docs/V0.8.md, lot 3) si l'admission refuse souvent.

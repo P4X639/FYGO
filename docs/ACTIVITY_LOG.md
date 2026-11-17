@@ -159,3 +159,11 @@ Légende : [T] testé en réel · [S] couvert par tests unitaires seulement.
   Incident : un script d'aide oublié dans /tmp (`token.py`, du matin) a masqué le module standard `token` et affiché un jeton de
   session Open WebUI dans la sortie ; fichier supprimé, scripts désormais lancés en mode isolé (`python3 -I`) depuis le dossier
   de session ; la déconnexion n'invalide pas le jeton (expiration 28 jours, 127.0.0.1 seulement) → HANDOVER, propriétaire.
+- 14:35 → 14:50 [T] Incident du jeton : révocation par `POST /api/v1/users/{id}/sessions/revoke` (session_stamp) ; jeton exposé
+  200 → 401, nouvelle connexion 200 ; `scripts/openwebui-revoke-sessions.py`. docs/SECURITY.md.
+- 14:50 → 15:05 [T] Consignes de forme retirées de la requête de recherche ; banc `chat/eval_form.py` : 140/140 et 140/140,
+  premier rang 134 → 135, question large 0/3 → 3/3 ; conservé.
+- 15:05 → 15:25 [T] Ergonomie du chat : `aide`, inventaire en tableau et sections repliables, sources « citées sur fournies »,
+  noms du sélecteur ; vérifié par captures réelles (11 à 13).
+- 15:25 → 15:50 [T] Images depuis le chat préparées (ADR-059) : droit Guardian, confirmation, admission GPU, lien signé ;
+  essai réel z-image-turbo 25,9 s (droit en mémoire seulement) ; **non activé** dans le service.

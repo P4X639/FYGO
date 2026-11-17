@@ -40,7 +40,7 @@ SYSTEM = ("Tu es FYGO Assistant, la porte d'entrée de FYGO OS. Tu réponds en f
 JOURNAL = {"skills": ("skill_run",), "pipelines": ("pipeline_run",), "mcp": ("mcp_call",), "missions": ("mission_start", "mission_end", "checks", "review"),
            "chat": ("chat_assistant", "chat_proposal", "chat_mission", "chat_error"), "refus": ("budget_refused",)}
 CONFIRM = re.compile(r"^\s*(oui|confirme|je confirme|lance|lance-la|vas-y|ok|d'accord)\b", re.I)
-PROPOSAL = re.compile(r"proposition de mission `(P-[0-9a-f]{12})`", re.I)
+PROPOSAL = re.compile(r"proposition (?:de mission|d'image) `(P-[0-9a-f]{12})`", re.I)
 
 
 def _fn(name: str, desc: str, props: dict, required: list) -> dict:
@@ -84,6 +84,9 @@ class Assistant:
                 raise PermissionError(f"base inconnue ou non autorisée : {base}")
             out["documents"] = {k: [{"nom": d["name"], "extraits": d["chunks"], **({"licence": d["license"], "source": d["url"] or d["source"]} if base else {})}
                                     for d in s.knowledge.documents(k)] for k in kbs}          # sans base : compact (148 documents)
+        if section in ("tout", "images"):
+            out["images"] = {"droit_media_du_chat": "media" in s.guardian.allowed(ROLE), "creative_active": s.creative.enabled(),
+                             "admission_maintenant": s.creative.admission("txt2img")}
         if section in ("tout", "skills"):
             out["skills_executables"] = [{"nom": n, "version": x.version, "description": x.public().get("description", "")[:200],
                                           "etapes": x.stages, "outils_requis": x.allowed_tools, "tests": len(x.cases())} for n, x in self.skills().items()]
@@ -102,7 +105,7 @@ class Assistant:
         sk, pl = sorted(self.skills()), sorted(self.pipelines())
         out = [_fn("fygo_catalogue", "Ce qui est réellement disponible dans FYGO OS. section=documents : liste des documents indexés "
                    "(facultatif : base=nom d'une base).",
-                   {"section": {"type": "string", "enum": ["tout", "modeles", "bases", "documents", "skills", "pipelines", "outils_mcp", "agents"]},
+                   {"section": {"type": "string", "enum": ["tout", "modeles", "bases", "documents", "images", "skills", "pipelines", "outils_mcp", "agents"]},
                     "base": {"type": "string", "description": "avec section=documents : une seule base"}}, [])]
         if self.a.allowed():
             out.append(_fn("kb_search", "Cherche dans les bases documentaires (recherche hybride + reranking). Retourne des extraits avec leur renvoi.",
@@ -122,6 +125,11 @@ class Assistant:
                        {"goal": {"type": "string", "description": "objectif complet, avec le livrable attendu (nom de fichier)"}}, ["goal"]))
         out.append(_fn("fygo_plan", "Explique sans rien exécuter quelles ressources FYGO retiendrait pour une demande (modèle, bases, skills, pipeline, "
                        "agents, distant ou local, budget) et pourquoi.", {"request": S}, ["request"]))
+        if "media" in self.s.guardian.allowed(ROLE) and self.s.creative.enabled():
+            out.append(_fn("image_propose", "Propose de générer une image en local (modèle open source, GPU). Elle ne sera générée qu'après "
+                           "confirmation de l'utilisateur et si les ressources GPU le permettent.",
+                           {"prompt": {"type": "string", "description": "description de l'image, en anglais de préférence"},
+                            "width": {"type": "integer"}, "height": {"type": "integer"}}, ["prompt"]))
         out.append(_fn("mission_resume", "Propose de reprendre une mission interrompue (redémarrage, panne) là où son journal s'arrête. "
                        "Elle ne reprendra qu'après confirmation de l'utilisateur.", {"id": {"type": "integer"}}, ["id"]))
         out.append(_fn("mission_status", "État d'une mission (statut, contrôles automatiques, verdict du relecteur).", {"id": {"type": "integer"}}, ["id"]))
@@ -156,6 +164,20 @@ class Assistant:
                 s.store.event("chat_proposal", {"id": pid, "goal": goal, "convo": convo}, actor="chat")
                 return (f"Proposition enregistrée ({pid}). Elle ne sera lancée que si l'utilisateur répond « oui ». "
                         "Présente-lui l'objectif et demande-lui de confirmer."), f"proposée ({pid})"
+            elif name == "image_propose":
+                if "media" not in g.allowed(ROLE):
+                    raise PermissionError("le rôle « chat » n'a pas le droit « media » (décision du propriétaire, fygo.toml [guardian.roles])")
+                prompt = str(args.get("prompt", "")).strip()[:1000]
+                if len(prompt) < 3:
+                    raise ValueError("description de l'image trop courte")
+                adm = s.creative.admission("txt2img")
+                pid = "P-" + secrets.token_hex(6)
+                size = {k: int(args[k]) for k in ("width", "height") if str(args.get(k, "")).isdigit()}
+                goal = f"Générer une image ({adm.get('model', '?')}) : {prompt}"
+                s.store.event("chat_proposal", {"id": pid, "goal": goal, "kind": "image", "prompt": prompt, **size, "convo": convo}, actor="chat")
+                now = "possible maintenant" if adm["ok"] else "impossible maintenant : " + " ; ".join(adm["reasons"])
+                return (f"Proposition enregistrée ({pid}). Génération {now}. Rien n'est généré tant que l'utilisateur ne répond pas « oui ». "
+                        "Présente-lui la description et demande-lui de confirmer."), f"proposée ({pid})"
             elif name == "mission_resume":
                 mid = int(args.get("id", 0))
                 st = self.status(mid)
@@ -223,6 +245,9 @@ class Assistant:
             return f"La proposition {pid} est introuvable : rien n'a été lancé."
         if self.s.store.rows("SELECT 1 FROM events WHERE kind='chat_mission' AND json_extract(data,'$.proposal')=?", (pid,)):
             return f"La proposition {pid} a déjà été lancée : rien n'a été relancé."
+        data = json.loads(prop[0]["data"])
+        if data.get("kind") == "image":
+            return self._image(pid, data)
         with self._lock:
             busy = [r["id"] for r in self.s.store.rows("SELECT id FROM missions WHERE status='running'") if not self.interrupted(r["id"])]
             if busy:
@@ -249,6 +274,26 @@ class Assistant:
         return (f"Mission n° {mid} lancée après votre confirmation (proposition {pid} ; exécution : {how}).\n\n> {goal}\n\n"
                 f"Elle dure en général plusieurs minutes. Demandez « où en est la mission {mid} ? », ou suivez-la sur http://127.0.0.1:8090/ . "
                 "Son statut final tient compte des contrôles automatiques des livrables, pas seulement de l'avis du relecteur.")
+
+    def _image(self, pid: str, data: dict) -> str:
+        """Image confirmée : droits (Guardian, rôle chat), ressources GPU (admission) revérifiés au moment de générer."""
+        adm = self.s.creative.admission("txt2img")
+        if not adm["ok"]:
+            self.s.store.event("chat_media_refused", {"proposal": pid, "reasons": adm["reasons"]}, actor=ROLE)
+            return (f"Image **non générée** (proposition {pid}) : " + " ; ".join(adm["reasons"]) +
+                    ". Réessayez plus tard en répondant de nouveau « oui » à une nouvelle proposition.")
+        g = self.s.guardian.child(self.a.media_dir())
+        self.a.media_dir().mkdir(parents=True, exist_ok=True)
+        self.s.store.event("chat_mission", {"proposal": pid, "kind": "image", "approved_by": "utilisateur du chat"}, None, ROLE)
+        out = g.call(ROLE, "media_generate", {"prompt": data["prompt"], "file": f"{pid}.png",
+                                              **{k: data[k] for k in ("width", "height") if k in data}})
+        if out.startswith(("REFUSÉ", "ERREUR")):
+            return f"Image non générée (proposition {pid}) : {out[:400]}"
+        r = json.loads(out)
+        return (f"![{data['prompt'][:80]}]({self.a.media_link(r['file'])})\n\n"
+                f"Image générée en local après votre confirmation (proposition {pid}) : modèle **{r['model']}** ({r['license']}), "
+                f"{r['width']} × {r['height']}, graine {r['seed']}, {r['seconds']} s. Empreinte SHA-256 `{r['sha256'][:16]}…`. "
+                f"Mémoire GPU libre avant : {adm.get('vram_free_gb')} Gio (besoin {adm.get('need_gb'):g} + marge {adm.get('margin_gb'):g}).")
 
     def _launch(self, args: list[str], pid: str) -> tuple[str | None, str]:
         """Processus à part (unité systemd --user transitoire) : un redémarrage de l'adaptateur n'interrompt plus la mission.
@@ -328,18 +373,20 @@ class Assistant:
                 yield f"_⚙ {name}({', '.join(f'{k}={str(v)[:60]!r}' for k, v in args.items() if k != 'text')}) …_\n"
                 out, verdict = self.execute(name, args, convo)
                 actions.append((name, args, verdict))
-                if name in ("mission_propose", "mission_resume") and verdict.startswith("proposée"):
+                if name in ("mission_propose", "mission_resume", "image_propose") and verdict.startswith("proposée"):
                     pid = verdict[10:-1]
                     row = self.s.store.rows("SELECT data FROM events WHERE kind='chat_proposal' AND json_extract(data,'$.id')=?", (pid,))
-                    proposals.append((pid, json.loads(row[0]["data"])["goal"] if row else args.get("goal", "")))
+                    d = json.loads(row[0]["data"]) if row else {}
+                    proposals.append((pid, d.get("goal", args.get("goal", "")), d.get("kind")))
                 messages.append({"role": "tool", "tool_call_id": tc.get("id", ""), "content": out})
         yield "\n" + (final or (f"_(Le modèle {model} a échoué : {error}. Aucune réponse n'a été inventée ; les actions déjà faites sont listées ci-dessous.)_"
                                  if error else "_(Le modèle n'a pas conclu.)_"))
-        for pid, goal in proposals:
-            yield (f"\n\n**Proposition de mission `{pid}`** — rien n'est lancé tant que vous ne répondez pas **oui** :\n\n> {goal[:1500]}")
+        for pid, goal, kind in proposals:
+            what = "Proposition d'image" if kind == "image" else "Proposition de mission"
+            yield (f"\n\n**{what} `{pid}`** — rien n'est lancé tant que vous ne répondez pas **oui** :\n\n> {goal[:1500]}")
         lines = [f"- `{n}` — {v}" + (f" (`{a.get('skill') or a.get('pipeline') or a.get('kb') or a.get('section') or ''}`)" if any(a.get(k) for k in ("skill", "pipeline", "kb", "section")) else "")
                  for n, a, v in actions]
         yield ("\n\n---\n**Actions exécutées** (modèle " + model + f", {time.time() - t0:.1f} s) :\n" + "\n".join(lines)) if lines else \
               f"\n\n---\n_Réponse générale du modèle {model}, sans outil ni document consulté._"
         self.s.store.event("chat_assistant", {"model": model, "actions": [{"tool": n, "verdict": v} for n, _, v in actions],
-                                              "seconds": round(time.time() - t0, 2), "proposals": [p for p, _ in proposals], "error": error}, actor=ROLE)
+                                              "seconds": round(time.time() - t0, 2), "proposals": [p for p, _, _ in proposals], "error": error}, actor=ROLE)

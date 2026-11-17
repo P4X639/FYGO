@@ -1,6 +1,6 @@
 # HANDOVER — FYGO OS
 
-Dernière mise à jour : 2026-11-17, 14 h 25, session 6 (Claude Opus 5.5) — consolidation V0.7, diagnostic FYGO RAG, voir points 9 à 11.
+Dernière mise à jour : 2026-11-17, 15 h 50, session 6 (Claude Opus 5.5) — jeton révoqué, RAG du chat, images préparées, voir points 10 à 12.
 Ce fichier suffit pour reprendre le projet. Règles : `AGENTS.md` et `CLAUDE.md` (directives V1.1 à
 V1.4, plus l'extension secondaire « FYGO Creative »). Commandes : `README.md`.
 Périmètres : `docs/V0.1.md` (livrée) et **`docs/V0.2.md` (préversion, état réel de chaque fonction)**.
@@ -162,8 +162,9 @@ déchargement d'un modèle sous pression mémoire provoqué à dessein.
    événements `mission_reclassified`, livrables conservés).
 10. **Jeton de session Open WebUI exposé** (17/11, 13 h 46) : **révoqué** à 14 h 45 (toutes les sessions du compte,
     `scripts/openwebui-revoke-sessions.py`), refus vérifié (401). Reste conseillé : changer le mot de passe (docs/SECURITY.md).
-11. **FYGO RAG, questions larges** (docs/CHAT.md section 10) : retirer ou non les consignes de forme de la requête de
-    recherche ; publier ou non la V0.7 (docs/V0.8.md).
+11. Publier ou non la V0.7 (`__version__ = "0.7.0"`, étiquette `v0.7.0`) ; la version stable affichée reste 0.6.0.
+12. **Images depuis le chat** : prêtes, testées en réel, **non activées**. Activer = ajouter `"media"` à `[guardian.roles] chat`
+    puis redémarrer `fygo-chat-adapter` (docs/CHAT.md section 12, ADR-059).
 
 ## Pièges connus
 

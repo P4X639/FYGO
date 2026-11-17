@@ -61,6 +61,53 @@ class Creative:
                 return m
         raise CreativeError(f"aucun modèle prêt pour la tâche « {task} » (fichiers ou moteur absents, ou tâche non prise en charge)")
 
+    def admission(self, task: str = "txt2img", model: str | None = None) -> dict:
+        """Peut-on générer maintenant, sans gêner le LLM ni une mesure en cours ? Lecture seule, rien n'est réservé.
+        Mémoire GPU libre et RAM disponible (le modèle déborde sur la RAM avec --offload-to-cpu) ≥ besoin déclaré du modèle
+        (`memory_gb`) + marge ; aucune évaluation ni autoréglage en cours ; aucune autre génération (verrou)."""
+        from . import compute
+        reasons, info = [], {}
+        try:
+            m = self.pick(task, model)
+            need = float(m.get("memory_gb", 8))
+            info.update(model=m["name"], need_gb=need)
+        except CreativeError as e:
+            return {"ok": False, "reasons": [str(e)]}
+        if not self.enabled():
+            reasons.append("FYGO Creative est désactivé")
+        margin = float(self.cfg.get("creative.gpu_margin_gb", 4))
+        st = compute.system_status()
+        if st.get("vram_total_gb") is not None:
+            free = round(st["vram_total_gb"] - st["vram_used_gb"], 1)
+            info.update(vram_free_gb=free, vram_total_gb=st["vram_total_gb"])
+            if free < need + margin:
+                reasons.append(f"mémoire GPU libre insuffisante : {free} Gio pour {need + margin:g} nécessaires ({need:g} + marge {margin:g})")
+        else:
+            reasons.append("mémoire GPU illisible : génération refusée par prudence")
+        ram = st.get("ram_available_gb")
+        info["ram_available_gb"] = ram
+        if ram is not None and ram < need + margin:
+            reasons.append(f"RAM disponible insuffisante : {ram} Gio pour {need + margin:g} nécessaires")
+        busy = []
+        for pat in self.cfg.get("creative.busy_units", ["fygo-eval*", "fygo-autotune*", "fygo-bench*"]) or []:
+            try:
+                r = subprocess.run(["systemctl", "--user", "list-units", "--state=active", "--no-legend", "--plain", pat],
+                                   capture_output=True, text=True, timeout=10)
+                busy += [l.split()[0] for l in r.stdout.splitlines() if l.strip()]
+            except (OSError, subprocess.SubprocessError):
+                pass
+        if busy:
+            reasons.append("mesure en cours sur le GPU : " + ", ".join(busy))
+        lock = self.cfg.base / "var" / "gpu-heavy.lock"
+        if lock.exists():
+            with open(lock) as fh:
+                try:
+                    fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    fcntl.flock(fh, fcntl.LOCK_UN)
+                except OSError:
+                    reasons.append("une génération multimédia est déjà en cours")
+        return {"ok": not reasons, "reasons": reasons, "margin_gb": margin, **info}
+
     def catalog(self) -> dict:
         runs = self.store.rows("SELECT json_extract(data,'$.model') AS model, COUNT(*) AS n, ROUND(AVG(json_extract(data,'$.seconds')),1) AS seconds "
                                "FROM events WHERE kind='media_generated' GROUP BY 1")
