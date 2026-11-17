@@ -51,6 +51,29 @@ INVENTORY = re.compile(
     r"|\bque\s+contien(?:t|nent)\s+(?:ma|la|mes|les|cette|ces)\s+bases?\b"
     r"|\b(?:inventaire|contenu)\s+(?:de\s+)?(?:ma|la|mes|des|les)\s+bases?\b", re.I | re.S)
 K = 6                 # extraits transmis au modèle
+# Consignes de forme : utiles au modèle, nuisibles à la recherche (17/11 : « … Compare-les et cite précisément les sources
+# utilisées. » ramenait la spécification GGUF au lieu des mesures). Retirées de la seule requête de recherche ; le modèle
+# reçoit toujours la question entière.
+_SRC = r"(?:les |tes |vos |des )?(?:sources?|références?|renvois?|citations?|extraits?)(?: utilisée?s?| exacte?s?| précises?)?"
+FORM = re.compile("|".join([
+    rf"\b(?:et\s+)?(?:cite[rsz]?|indique[rsz]?|donne[rsz]?|mentionne[rsz]?|précise[rsz]?|ajoute[rsz]?)\s+(?:précisément\s+|systématiquement\s+|toujours\s+)?{_SRC}",
+    rf"\b(?:en\s+citant|avec)\s+(?:précisément\s+)?{_SRC}",
+    r"\b(?:et\s+)?compare[rsz]?-les\b", r"\bcompare[rsz]?\s+(?:les|entre eux|entre elles)\b(?=\s*[.,;!?]|\s+et\b|$)",
+    r"\b(?:réponds?|répondez|rédige[sz]?|présente[sz]?)\s+(?:en\s+français|brièvement|de\s+façon\s+\w+|en\s+\w+\s+phrases?|sous\s+forme\s+de\s+\w+)",
+    r"\bsous\s+forme\s+(?:de\s+|d')(?:tableau|liste|puces|points)\b", r"\ben\s+(?:un\s+)?tableau\b",
+    r"\bsois\s+(?:bref|brève|concis|concise|précis|précise)\b", r"\bde\s+façon\s+(?:concise|brève|précise|détaillée)\b",
+    r"\bne\s+présente\s+que\s+les\s+informations\s+[\w\s]{0,30}accessibles\b",
+]), re.I)
+
+
+def search_query(question: str) -> str:
+    """La question sans ses consignes de forme ; identique si elle n'en contient pas."""
+    if not FORM.search(question):
+        return question
+    q = FORM.sub(" ", question)
+    q = re.sub(r"\s+([.,;!?])", r"\1", re.sub(r"\s{2,}", " ", q))
+    q = re.sub(r"(?:^|(?<=[.!?]))\s*(?:et\s*)?[.,;!?]+", "", q).strip()
+    return q if len(q) >= 8 else question
 
 
 def load_key(system: System) -> str:
@@ -179,7 +202,8 @@ class Adapter:
         if not question:
             raise ValueError("question manquante")
         previous = earlier[-1][2] if earlier else ""
-        query = f"{previous[:300]}\n{question}" if previous else question      # une relance (« et pour le second ? ») garde son sujet
+        sq = search_query(question) if os.environ.get("FYGO_CHAT_FORM_STRIP", "1") == "1" else question
+        query = f"{previous[:300]}\n{sq}" if previous else sq      # une relance (« et pour le second ? ») garde son sujet
         # plusieurs bases peuvent contenir le même document (20 documents sur 128 le 17/11) : sans dédoublonnage, 10 % des
         # extraits transmis étaient des copies ; on cherche plus large et on écarte les textes identiques
         found = self.system.knowledge.search(query, kbs, k=2 * K if len(kbs) > 1 else K)

@@ -247,3 +247,30 @@ class TestCitationForms(AdapterCase):
         text = json.loads(self.ask("fygo-rag", "Quel est le port par défaut ?")[1])["choices"][0]["message"]["content"]
         self.assertIn("**Sources** citées", text)
         self.assertNotIn("sans renvoi vérifiable", text)
+
+
+class TestFormInstructionsLeaveTheSearch(AdapterCase):
+    """Consignes de forme retirées de la seule requête de recherche (banc du 17/11 : chat/eval_form.py)."""
+
+    def test_reference_questions_are_untouched(self):
+        from chat.adapter import search_query
+        for q in json.loads((Path(__file__).resolve().parent.parent / "evals" / "rag_demo.json").read_text()):
+            self.assertEqual(search_query(q["q"]), q["q"])
+        for q in ("Compare LoRA et QLoRA.", "Comment citer une source dans un article ?", "Explique la gestion des extraits dans vLLM."):
+            self.assertEqual(search_query(q), q)                              # le sujet de la question n'est jamais retiré
+
+    def test_form_instructions_are_removed(self):
+        from chat.adapter import search_query
+        self.assertEqual(search_query("Quelles sont les caractéristiques des modèles IA présents dans ma base documentaire ? "
+                                      "Compare-les et cite précisément les sources utilisées."),
+                         "Quelles sont les caractéristiques des modèles IA présents dans ma base documentaire?")
+        self.assertEqual(search_query("Que propose LoRA ? Réponds en français, sous forme de tableau, en citant tes sources."), "Que propose LoRA?")
+
+    def test_model_still_gets_the_whole_question(self):
+        seen = {}
+        orig = self.sys.knowledge.search
+        self.sys.knowledge.search = lambda query, *a, **k: seen.setdefault("q", query) and orig(query, *a, **k)
+        self.fake.responder = lambda p: {"content": "Le port est 8080 [1]."}
+        self.ask("fygo-rag", "Quel est le port par défaut ? Cite précisément les sources utilisées.")
+        self.assertNotIn("Cite", seen["q"])
+        self.assertIn("Cite précisément les sources utilisées", self.fake.requests[-1]["messages"][-1]["content"])

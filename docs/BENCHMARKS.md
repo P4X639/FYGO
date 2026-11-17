@@ -391,3 +391,22 @@ consécutifs (9/10 avant précision de la consigne) ; 2 à 13 s par échange ; 1
 **Routage expliqué** (`fygo plan`, sans génération) : question llama-server → RAG sur `defi-inference`, `inference-locale`
 (reranking 0,995) ; « Écris rapport.md… » → mission, qwen3.6-35b-a3b (qualité « agent » 0,93 mesurée) ; courriel avec
 IBAN → pipeline `confidentiel`, distant interdit ; blague → conversation, gpt-oss-20b ; actualité Web → recherche.
+
+## FYGO Chat : consignes de forme retirées de la requête de recherche (17/11, 15 h, `python3 -m chat.eval_form [--answers]`)
+
+Toutes les bases, 28 questions à réponse connue de `evals/rag_demo.json`, telles quelles et suivies de 4 consignes de forme
+(« Compare-les et cite précisément les sources utilisées. », « Réponds en français, sous forme de tableau, en citant tes
+sources. », « Sois concis et indique les références exactes. », « Ne présente que les informations réellement accessibles, avec
+les sources. ») : 140 recherches par mode.
+
+| Mesure | Avant (requête = question) | Après (consignes retirées) |
+|---|---|---|
+| Document attendu parmi les 6 extraits | 140 / 140 | 140 / 140 |
+| … au premier rang | 134 | 135 |
+| Rang moins bon / meilleur | — | 3 (une seule question, le port de llama-server : le mot « sources » aidait par hasard) / 2 |
+| Questions de référence modifiées par le nettoyage | — | 0 / 31 |
+| Bout en bout, 16 variantes (4 questions × 4 consignes) : réponse exacte | 16 / 16 | 15 / 16 — l'échec rejoué 4 fois : 4 / 4 dans les deux modes (mêmes extraits) : variabilité du modèle |
+| Bout en bout, question large du propriétaire (3 essais) : réponse sourcée | 0 / 3 (abstention) | 3 / 3 |
+
+Décision : conservé (équivalent sur le jeu de référence, meilleur sur la question large). Désactivable :
+`FYGO_CHAT_FORM_STRIP=0` dans l'environnement de l'adaptateur. Résultats : `var/form-strip-eval.json`.
