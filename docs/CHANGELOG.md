@@ -62,7 +62,7 @@ Périmètre et état réel de chaque fonction : docs/V0.2.md. Rien de la V0.1 n'
 - Dashboard : skills, bases, MCP, pipelines, budgets, adaptateurs, état déclaré de chaque fonction.
 - Correctif : le Guardian d'une mission hérite des bases, des skills et du registre MCP.
 
-## 0.7 — en développement (sur `main`, non publiée ; version stable : 0.6.0)
+## 0.7.0 — 2026-11-17 (publiée, étiquette `v0.7.0` ; validation : docs/RAPPORT-VALIDATION-V0.7.md)
 - Consolidation (17/11 après-midi) : version unique stable / développement / commit (`fygo/version.py`, `fygo version`,
   `/api/version`, étiquette `v0.6.0`, critère 11 de `release-check`, ADR-057) ; reclassement tracé des missions
   (`fygo mission --reclassify`, n°14, 19, 21 → `needs_review`) ; contrôles : juge le plus rapide des meilleurs non-auteurs,
@@ -80,3 +80,5 @@ Périmètre et état réel de chaque fonction : docs/V0.2.md. Rien de la V0.1 n'
 - FYGO Chat (prototype, hors noyau) : `chat/adapter.py` (adaptateur compatible OpenAI vers le RAG existant, droits du rôle
   `chat`, liens d'extraits signés), `scripts/openwebui.sh` (Open WebUI v0.13.3 en conteneur sans privilège),
   `chat/validate.py`, `chat/screenshots.py`, unités proposées dans `deploy/`, 11 tests. Aucune ligne de `fygo/` modifiée. ADR-052, docs/CHAT.md.
+- Publication : numéro 0.7.0 (`fygo/__init__.py`), étiquette annotée `v0.7.0` ; sauvegarde complète restaurable
+  (`scripts/fygo-snapshot.py`, vérifiée 14 / 14) ; retour à la 0.6.0 documenté et exercé dans un clone (docs/ROLLBACK.md).

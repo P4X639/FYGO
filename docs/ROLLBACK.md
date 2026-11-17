@@ -59,3 +59,28 @@ plus les joindre ni utiliser le GPU.
 4. `systemctl --user start fygo-llm fygo-ui` puis `python3 -m fygo release-check`.
 Désactiver une brique sans revenir en arrière : `[knowledge] rerank = false` ; `fygo skills disable <nom>` ; `enabled = false` dans
 `[mcp.servers.<nom>]` ; `[brain] mode = "local-only"` (défaut) ; `fygo adapters disable <nom>`.
+
+## Revenir de la V0.7.0 à la V0.6.0 (en cas de régression)
+
+Exercé le 17/11 **dans un clone** (pas sur les services en marche) : code `v0.6.0` + copie de la base actuelle → 82 / 82
+tests, `fygo kb list` et recherche RAG corrects. Aucun changement de schéma entre `v0.6.0` et `v0.7.0` : les données de la
+0.7 se relisent en 0.6. **La 0.6.0 n'a pas FYGO Chat** (ni `chat/`, ni adaptateur, ni images depuis le chat) : il faut
+l'arrêter.
+
+1. Sauvegarde de l'état présent (sert aussi à revenir en 0.7) : `python3 -I scripts/fygo-snapshot.py`.
+2. Arrêter ce qui dépend de la 0.7 : `systemctl --user stop fygo-chat-adapter fygo-chat fygo-ui`
+   (les conversations restent dans `var/openwebui/data/webui.db`, intactes).
+3. Code : `git switch -c retour-v0.6.0 v0.6.0` (l'étiquette `v0.7.0` et `main` restent disponibles). `fygo.toml` revient
+   avec le code : le rôle `chat` et son droit `media` disparaissent avec lui.
+4. Redémarrer : `systemctl --user restart fygo-llm fygo-ui` ; ne pas relancer `fygo-chat*` (leur code n'existe pas en 0.6).
+5. Vérifier : `python3 -m fygo release-check` ; `python3 -m fygo doctor` ; dashboard http://127.0.0.1:8090.
+6. Données : rien à faire en général. Si la régression vient des données, restaurer `fygo.db` d'une sauvegarde complète,
+   services arrêtés : `cp ~/backups/fygo-full-…/fygo.db var/fygo.db` (supprimer `var/fygo.db-wal` et `-shm` d'abord).
+
+Revenir ensuite en 0.7.0 : `systemctl --user stop fygo-ui` ; `git switch main` (ou `git switch --detach v0.7.0`) ;
+`systemctl --user start fygo-ui fygo-chat fygo-chat-adapter` ; `python3 -m fygo version`.
+
+Restauration complète sur une autre arborescence (perte du disque, corruption) : `python3 -I scripts/fygo-snapshot.py
+--verify DOSSIER` montre la marche à suivre et la vérifie (clone du `repo.bundle`, extraction de `var.tar.gz`, copie des
+deux bases, unités de `systemd.tar.gz` dans `~/.config/systemd/user`, puis `systemctl --user daemon-reload`). Les modèles
+(`~/models`) ne sont pas dans la sauvegarde : leur liste est dans `MANIFEST.json`.

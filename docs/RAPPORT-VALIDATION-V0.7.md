@@ -1,12 +1,26 @@
-# Rapport de validation — FYGO OS, développement V0.7 (17/11/2026, 16 h 30)
+# Rapport de validation — FYGO OS V0.7.0 (17/11/2026 ; publiée à 17 h)
 
-Version affichée : **FYGO OS 0.6.0 (stable) · Développement V0.7** — la V0.7 n'est **pas publiée** (décision du
-propriétaire). Tout est local ; aucune API payante ; aucune protection du système modifiée ; aucun service exposé hors
+**Publiée le 17/11 sur décision du propriétaire** : `__version__ = "0.7.0"`, étiquette annotée `v0.7.0` ; la version
+précédente reste disponible (`v0.6.0`, retour : docs/ROLLBACK.md). Tout est local ; aucune API payante ; aucune protection du système modifiée ; aucun service exposé hors
 127.0.0.1. Les preuves sont reproductibles : la commande ou le fichier de résultats est donné à chaque ligne.
 
 Légende — **opérationnel** : exécuté en réel ici, avec les vrais modèles et services, de façon répétée ·
 **expérimental** : fonctionne en réel, peu éprouvé (peu d'exécutions, pas d'usage humain prolongé) · **simulé** : démontré
 avec un faux service, aucune fonction réelle derrière · **planifié** : conçu, pas développé.
+
+## 0. Contrôles avant publication (17/11, 16 h 15 → 17 h)
+
+| Contrôle | Résultat |
+|---|---|
+| Tests unitaires | 152 / 152 |
+| FYGO Assistant par Open WebUI (catalogue, skill, pipeline, MCP, RAG cité, test de skill, journal, routage, refus, proposition) | 10 / 10 |
+| FYGO RAG par Open WebUI, 31 questions | 28 / 28 exactes ; 3 / 3 abstentions attendues ; 41 / 41 liens fidèles ; 0 renvoi invalide ; 0 fuite (6 / 6) ; modèle choisi 3 / 3 ; plusieurs bases 3 / 3. Noyau seul : 27 / 28 (Mixture-of-Agents : « 65,8 % » au lieu de 65,1 %, erreur de lecture du modèle, non reproduite par l'interface) |
+| Images par Open WebUI | 7 / 7 (carré PNG, paysage WebP, portrait JPEG avec modèle choisi, « non », 1000 × 777, mesure en cours, historique) |
+| Compte administrateur | seul compte ; inscription fermée (403) ; mauvais mot de passe refusé ; jeton forgé refusé (401) ; révocation des sessions : jeton antérieur refusé (401), nouvelle connexion 200 ; jetons valables 4 semaines, clé de signature renouvelée à chaque redémarrage du conteneur ; mot de passe de 24 caractères (3 classes) |
+| Secrets | 3 fichiers locaux en 600, ignorés par Git ; 0 secret dans tout l'historique Git ; aucun dépôt distant |
+| Exposition réseau | services FYGO sur 127.0.0.1 seulement (8080, 8090, 8091, 8092, 8888) ; le seul port ouvert hors boucle locale (24800) appartient à un autre utilisateur, hors FYGO |
+| Retour à la 0.6.0 | exercé dans un clone avec les données actuelles : 82 / 82 tests, bases RAG lisibles (aucun changement de schéma) |
+| Sauvegarde complète | `scripts/fygo-snapshot.py` puis `--verify` : voir section 5 |
 
 ## 1. Validation du jour (17/11, après-midi)
 
@@ -79,6 +93,7 @@ génération) ; exécution sous bwrap sans réseau ; lien signé, nom de fichier
   **149**. Les 152 d'aujourd'hui incluent les 3 tests ajoutés pour les choix d'image et l'historique.
 
 ## 4. Décisions du propriétaire
-1. Publier la V0.7 (`__version__ = "0.7.0"`, `__development__ = "0.8"`, étiquette `v0.7.0`) — non fait, à ta demande.
-2. Changer le mot de passe administrateur de FYGO Chat (conseillé après l'incident du jeton, révoqué).
-3. Suite de la V0.8 : docs/V0.8.md.
+1. Publication de la V0.7.0 : **faite** le 17/11.
+2. Changer le mot de passe administrateur de FYGO Chat : conseillé (le mot de passe n'a pas fuité ; le jeton exposé est
+   révoqué et refusé).
+3. V0.8 : docs/V0.8.md (lots indépendants, décisions par lot).
