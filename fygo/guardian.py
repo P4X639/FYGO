@@ -196,6 +196,7 @@ class Guardian:
             if risk not in self.allowed(role):
                 raise Denied(f"le rôle « {role} » n'a pas la permission « {risk} » requise par {name}")
             self._local.role = role
+            self._local.mission = mission_id
             out = getattr(self, "_t_" + name)(**args)
             verdict = "ok"
         except Denied as e:
@@ -216,7 +217,7 @@ class Guardian:
             raise Denied("génération multimédia indisponible")
         target = self._path(Path(file).name)
         r = self.creative.generate("txt2img", prompt, self.ws, name=target.name, width=int(width or 0), height=int(height or 0), seed=int(seed or 42),
-                                   actor=getattr(self._local, "role", ""))
+                                   actor=getattr(self._local, "role", ""), mission_id=getattr(self._local, "mission", None))
         return json.dumps({k: r[k] for k in ("file", "model", "license", "width", "height", "seed", "seconds", "sha256")}, ensure_ascii=False)
 
     def _t_fs_list(self, path: str = ".") -> str:
