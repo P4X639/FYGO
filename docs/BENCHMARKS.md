@@ -319,3 +319,17 @@ réseau par `fygo creative generate`. GPU : Radeon 8060S (RADV). Une seule exéc
 Non mesuré : mémoire GPU pendant la génération (la lecture directe des compteurs du pilote a été refusée par le
 contrôle d'autorisations ; avant le lancement, le dashboard indiquait 37 Gio de VRAM utilisés sur 96). Non essayé :
 image → image, retouche, agrandissement, LoRA d'image, image → vidéo, ComfyUI, backend ROCm, modèles plus gros.
+
+## V0.2 — Grand défi rejoué après correctifs (2026-11-17) [T]
+
+Même objectif, une exécution par ligne ; la variance d'un plan à l'autre est forte, ces lignes ne sont pas une mesure statistique.
+
+| Mission | Correctif en place | Renvois exacts `[base · document #n/N]` dans le rapport | Verdict du relecteur |
+|---|---|---|---|
+| n°13 | aucun | 0 | KO (pas de renvois, méthode en partie inventée) |
+| n°16 | notes transmises par parts égales | 38, mais préfixe recopié de travers (`[doc · …]`) | KO (vérification indépendante jugée absente) |
+| n°18 | + renvois rétablis après chaque étape, consignes du vérificateur | 12, préfixe exact, 0 `[doc · …]` | KO (quatre recommandations au lieu de trois, fichier nommé `report.md` ; le relecteur affirme aussi à tort que l'extrait #2/22 n'existe pas) |
+
+Décision (directive V1.3, une mesure puis une décision) : les deux correctifs sont gardés — les renvois arrivent bien au
+rédacteur — et l'itération s'arrête là. Le défaut restant est la tenue des consignes par le rédacteur et la fiabilité du
+relecteur lui-même, pas la tuyauterie : sujet inscrit dans docs/NEXT_STEPS.md, à traiter avec une suite d'évaluation et non au coup par coup.

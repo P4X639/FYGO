@@ -137,3 +137,8 @@ La session a été suspendue de 23 h 10 à 3 h 20 (quota d'utilisation de l'agen
   GPU pendant une génération n'est donc pas mesurée.
 - Nouveaux éléments à relire par vous : licences des poids multimédias (docs/LICENSES.md) ; `var/creative/phare-1.png`
   et `voilier-1.webm`.
+- **Dernière mesure (3 h 50)** : grand défi rejoué une troisième fois (mission n°18) avec le rétablissement automatique des
+  renvois : 12 renvois exacts, plus aucun préfixe faux, mais toujours rejeté (quatre recommandations au lieu de trois,
+  fichier mal nommé ; le relecteur s'est lui-même trompé sur un extrait). J'arrête d'itérer : quatre missions de ce type,
+  quatre rejets. **Les missions multi-agents longues ne produisent pas encore un livrable fiable sans relecture humaine.**
+  Bilan des missions de la nuit : n°14 (MCP) et n°17 (image) réussies ; n°12, 13, 16, 18 à relire ; n°15 interrompue par moi.
