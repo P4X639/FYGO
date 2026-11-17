@@ -295,3 +295,32 @@ class TestImageChoicesAndHistory(TestImagesFromChat):
         self.assertEqual(h[0]["description"], "a fox")
         self.assertIn("/media/P-0123456789ab.png?s=", h[0]["lien"])
         self.assertNotIn(str(self.sys.cfg.base), json.dumps(h))
+
+
+class TestCitesAndProgress(AssistantCase):
+    def test_assistant_cites_are_clickable(self):
+        self.script = [tool_call("kb_search", {"query": "port par défaut", "kb": "alpha"}), {"content": "Le port est 8080 [alpha · a.md #1/1]."}]
+        out = self.talk(("user", "Quel est le port par défaut ?"))
+        self.assertRegex(out, r"\[alpha · a\.md #1/1\]\(http://[^)]+/extrait/\d+\?s=[0-9a-f]+\)")
+        self.assertIn("**Sources citées**", out)
+
+    def test_mission_progress_is_read_in_the_journal(self):
+        st = self.sys.store
+        mid = st.mission_create("objectif de test assez long")
+        a = self.adapter.assistant
+        self.assertEqual(a.progress(mid, "running"), "planification en cours")
+        st.event("plan", {"steps": [{"role": "librarian"}, {"role": "developer"}, {"role": "writer"}]}, mid)
+        st.event("step", {"n": 1}, mid)
+        self.assertEqual(a.progress(mid, "running"), "étape 2 / 3 en cours (1 terminée)")
+        st.event("step", {"n": 2}, mid)
+        st.event("step", {"n": 3}, mid)
+        self.assertEqual(a.progress(mid, "running"), "3 / 3 étapes faites, contrôles automatiques en cours")
+        st.event("checks", {"checks": []}, mid)
+        self.assertIn("relecture en cours", a.progress(mid, "running"))
+        self.assertEqual(a.progress(mid, "done"), "done — 3 étapes sur 3")
+
+    def test_consulted_extracts_are_shown_even_when_the_model_cites_nothing(self):
+        self.script = [tool_call("kb_search", {"query": "port par défaut", "kb": "alpha"}), {"content": "Le port est 8080."}]
+        out = self.talk(("user", "Quel est le port par défaut ?"))
+        self.assertIn("Extraits consultés par le modèle (il ne les a pas recopiés", out)
+        self.assertRegex(out, r"\[alpha · a\.md #1/1\]\(http://[^)]+/extrait/\d+\?s=[0-9a-f]+\)")

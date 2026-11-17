@@ -84,4 +84,7 @@ Périmètre et état réel de chaque fonction : docs/V0.2.md. Rien de la V0.1 n'
   (`scripts/fygo-snapshot.py`, vérifiée 14 / 14) ; retour à la 0.6.0 documenté et exercé dans un clone (docs/ROLLBACK.md).
 
 ## 0.8 — en développement (sur `main`, non publiée ; version stable : 0.7.0)
-- Plan par lots indépendants : docs/V0.8.md. Rien de développé à ce jour.
+- Plan par lots indépendants : docs/V0.8.md.
+- Lots A et B (en cours) : choix des bases (automatique ou manuel) et du modèle expliqués sous chaque réponse ; documents
+  utilisés ; renvois de l'assistant cliquables, extraits consultés montrés ; progression des missions ; sélecteur réduit
+  (script, non appliqué). Règle de restriction des bases mesurée et écartée (`chat/eval_autobase.py`).

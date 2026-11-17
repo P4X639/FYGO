@@ -422,3 +422,16 @@ Décision : conservé (équivalent sur le jeu de référence, meilleur sur la qu
 | 1216 × 832 (capture Firefox) | PNG | 32,9 s | 58,3 Gio (modèles LLM chargés) |
 
 Proposition par le modèle du chat : 2,9 à 4,4 s. Refus (mesure en cours, « non ») : < 1 s, rien sur le GPU.
+
+## Choix automatique des bases (17/11, 17 h 10, `python3 -m chat.eval_autobase`)
+
+28 questions à document connu (+ 3 sans réponse), recherche hybride + reclassement sur les 4 bases du chat.
+
+| Mesure | Toutes les bases (actuel, conservé) | Restriction aux bases pertinentes (écartée) |
+|---|---|---|
+| Base du bon document en tête de pertinence | 27 / 28 | — |
+| Questions avec ≥ 1 extrait du bon document transmis | **28 / 28** | 27 / 28 |
+| Extraits du bon document parmi les 6 transmis (total) | 152 | 150 |
+| Extraits hors des bases du document | 5 | 4 |
+
+Recherche : 742 ms médiane (dont reclassement). Les 3 questions sans réponse : aucune base au-dessus de 0,3.

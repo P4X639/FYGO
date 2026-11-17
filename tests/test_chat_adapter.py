@@ -294,3 +294,64 @@ class TestHelpAndSelection(AdapterCase):
     def test_selector_names_say_bases_and_model(self):
         names = {m["id"]: m["name"] for m in json.loads(self.call("/v1/models")[1])["data"]}
         self.assertEqual(names["fygo-rag/small"], "FYGO RAG · toutes les bases · small")
+
+
+class TestChoiceExplained(AdapterCase):
+    """Lot B (V0.8) : bases et modèle choisis — automatiquement ou par l'utilisateur — et documents utilisés, dits en clair."""
+
+    def setUp(self):
+        super().setUp()
+        self.fake.responder = lambda p: {"content": "Le port est 8080 [1]."}
+
+    def text(self, model, q):
+        return json.loads(self.ask(model, q)[1])["choices"][0]["message"]["content"]
+
+    def test_automatic_choice_is_explained(self):
+        t = self.text("fygo-rag", "Quel est le port par défaut du serveur ?")
+        self.assertIn("**Choix des bases** : automatique", t)
+        self.assertIn("**Documents utilisés** : `a.md` (alpha, 1 extrait cité)", t)
+        self.assertRegex(t, r"\*\*Modèle\*\* : \S+ — choisi automatiquement")
+        self.assertIn("`@base votre question`", t)
+
+    def test_manual_choices_are_kept_and_said(self):
+        t = self.text("fygo-rag", "@alpha @small Quel est le port par défaut du serveur ?")
+        self.assertIn("**Choix des bases** : par vous, dans ce message — alpha.", t)
+        self.assertIn("**Modèle** : small — choisi par vous, dans ce message", t)
+        self.assertIn("`@big`", t)                                                   # l'autre modèle, pour changer
+        t = self.text("fygo-rag:beta", "Quel est le port par défaut du serveur ?")
+        self.assertIn("**Choix des bases** : par le sélecteur — beta.", t)
+        t = self.text("fygo-rag", "@alpha @beta Quel est le port par défaut ?")
+        self.assertIn("par vous, dans ce message — alpha, beta.", t)
+
+    def test_follow_up_keeps_the_bases_chosen_earlier(self):
+        code, out = self.call("/v1/chat/completions", {"model": "fygo-rag", "messages": [
+            {"role": "user", "content": "@alpha Quel est le port ?"}, {"role": "assistant", "content": "8080 [1]"},
+            {"role": "user", "content": "Et par défaut ?"}]})
+        self.assertIn("par vous, plus tôt dans la conversation — alpha.", json.loads(out)["choices"][0]["message"]["content"])
+
+    def test_abstention_says_what_was_searched_without_sources(self):
+        self.fake.responder = lambda p: {"content": "Les sources ne permettent pas de répondre."}
+        t = self.text("fygo-rag:alpha", "Quelle est la capitale du Pérou ?")
+        self.assertNotIn("Sources", t)
+        self.assertIn("**Recherche**", t)
+        self.assertIn("par le sélecteur — alpha.", t)
+
+    def test_relevance_is_the_best_rerank_per_base(self):
+        from chat.adapter import relevance
+        self.assertEqual(relevance([{"kb": "a", "rerank": 0.2}, {"kb": "a", "rerank": 0.9}, {"kb": "b", "rerank": 0.5}]), {"a": 0.9, "b": 0.5})
+        self.assertEqual(relevance([{"kb": "a", "rerank": None}]), {})
+
+
+class TestLinkify(AdapterCase):
+    def test_real_cites_become_signed_links_others_do_not(self):
+        text, found = self.adapter.linkify("Voir [alpha · a.md #1/1] et [alpha · inventé.md #3/9].")
+        link = re.search(r"\[alpha · a\.md #1/1\]\((http://[^)]+/extrait/\d+\?s=[0-9a-f]+)\)", text).group(1)
+        self.assertIn("Le port par défaut", urllib.request.urlopen(link).read().decode())
+        self.assertIn("[alpha · inventé.md #3/9].", text)
+        self.assertEqual([u == "" for _, u in found], [False, True])
+
+    def test_cite_of_a_base_not_allowed_is_not_linked(self):
+        self.sys.cfg.raw.setdefault("knowledge", {})["access"] = {"chat": ["beta"]}
+        text, found = self.adapter.linkify("Voir [alpha · a.md #1/1].")
+        self.assertNotIn("/extrait/", text)
+        self.assertEqual(found, [("[alpha · a.md #1/1]", "")])

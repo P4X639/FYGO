@@ -174,3 +174,7 @@ Légende : [T] testé en réel · [S] couvert par tests unitaires seulement.
   Open WebUI ; compte et jetons vérifiés (révocation, jeton forgé, inscription fermée) ; `__version__ = "0.7.0"`, étiquette annotée
   `v0.7.0` ; version vérifiée dans CLI, API, adaptateur, MCP et dashboard (Firefox) ; sauvegarde complète
   `scripts/fygo-snapshot.py` vérifiée 14 / 14 ; retour à la 0.6.0 exercé dans un clone (82 / 82). Plan V0.8 par lots.
+- 16:55 → 17:35 [T] V0.8 lots A et B : banc du choix automatique (restriction écartée, 28 / 28 contre 27 / 28) ; choix et documents
+  expliqués ; renvois cliquables de l'assistant ; progression des missions ; script du sélecteur ; 162 tests ; essai réel par
+  l'adaptateur 7 / 7. **Bloqué** : connexion à Open WebUI refusée — mot de passe changé par le propriétaire à 17 h 07 ;
+  aucune tentative de contournement ; validation par l'interface et sélecteur en attente.

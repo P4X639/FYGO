@@ -358,3 +358,33 @@ transmettre que les extraits cités (impossible en flux : les renvois sont déj�
   de mes images » (dates, descriptions, modèles, liens ; aucun chemin interne).
 - Validation réelle par Open WebUI : 7 / 7 (`python3 -I chat/validate_images.py`) ; affichage dans la conversation vérifié
   dans Firefox (captures 14 et 15). Détail : docs/RAPPORT-VALIDATION-V0.7.md.
+
+## 13. V0.8, lots A et B — choix des bases et du modèle, documents et citations (17/11, 17 h 30 ; en développement)
+
+**Choix automatique des bases, mesuré avant d'être décidé** (`python3 -m chat.eval_autobase` → `var/autobase-eval.json`, 28
+questions à document connu, recherche réelle sur les 4 bases) : la base du bon document est en tête 27 fois sur 28. Une
+règle qui **restreint** la recherche aux bases les plus pertinentes a été essayée et **écartée** : 27 / 28 questions avec
+un extrait du bon document transmis au modèle, contre 28 / 28 sans restriction (« Sur quel port llama-server écoute-t-il
+par défaut ? » : python-docs l'emporte, les deux bons extraits disparaissent). Le choix automatique reste donc le
+classement fusionné de toutes les bases ; ce qui change, c'est qu'il est **montré**.
+
+Sous chaque réponse de FYGO RAG (bloc Sources, ou bloc « Recherche » en cas d'abstention) :
+- **Documents utilisés** : chaque document cité, sa base, le nombre d'extraits cités ;
+- **Choix des bases** : « automatique — retenues d'après la pertinence des extraits : defi-inference (4 extraits,
+  pertinence 1,00), ia-recherche (2…) ; non retenues : … », ou « par vous, dans ce message », « plus tôt dans la
+  conversation », « par le sélecteur » ; la sélection manuelle (`@base`, plusieurs possibles) est inchangée ;
+- **Modèle** : celui qui a répondu, comment il a été choisi, et les `@modèle` pour changer.
+
+FYGO Assistant : les renvois `[base · document #n/m]` deviennent des liens vers l'extrait exact (seulement s'ils
+désignent un extrait réel d'une base autorisée) ; les extraits consultés par `kb_search` mais non recopiés par le modèle
+sont listés quand même, signalés. `mission_status` donne la progression (« étape 2 / 4 en cours », « contrôles
+automatiques », « relecture »), lue dans le journal de la mission.
+
+Sélecteur (lot A) : `scripts/openwebui-models.py` — fiches de modèle d'Open WebUI (nom, description, étiquettes,
+suggestions d'accueil) et variantes masquées (`meta.hidden`, toujours utilisables par `@modèle`) : 7 entrées visibles au
+lieu de 17. Réversible : `--reset`. **Pas encore appliqué** (voir plus bas).
+
+Essai réel par l'adaptateur, **sans Open WebUI** (`python3 -m chat.validate_choice`, vrais modèles et vraies bases) : 7 / 7
+— choix automatique expliqué, `@python-docs`, deux bases, modèle choisi, relance, abstention, renvois de l'assistant ;
+tous les liens ouverts et fidèles. La validation par Open WebUI attend le nouveau mot de passe administrateur (changé
+par le propriétaire le 17/11 à 17 h 07 ; `var/openwebui/admin-credentials` n'est plus à jour).

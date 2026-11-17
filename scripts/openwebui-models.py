@@ -1,0 +1,124 @@
+#!/usr/bin/env python3
+"""Sélecteur de FYGO Chat (lot A, V0.8) : noms, descriptions, étiquettes, suggestions d'accueil, entrées secondaires masquées.
+
+Passe uniquement par l'API d'administration d'Open WebUI (fiches de modèle, `meta.hidden`), sans toucher à l'adaptateur :
+une entrée masquée reste utilisable (`@modèle` dans le message, ou son identifiant par l'API). Idempotent.
+Les fiches sont privées (aucun droit accordé à d'autres comptes) : les droits par utilisateur sont l'objet du lot G.
+
+  python3 -I scripts/openwebui-models.py            appliquer
+  python3 -I scripts/openwebui-models.py --check    lister ce que voit le sélecteur, sans rien changer
+  python3 -I scripts/openwebui-models.py --reset    supprimer les fiches FYGO : retour à la liste brute de l'adaptateur
+Hors bac à sable, services lancés. Le jeton de session est obtenu en mémoire et jamais affiché.
+"""
+import json
+import re
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+UI = "http://127.0.0.1:8092"
+OWNED = re.compile(r"^(fygo-rag|fygo-assistant|fygo-auto|fygo-fast)([:/].*)?$")
+
+
+def call(path: str, tok: str, body=None):
+    req = urllib.request.Request(UI + path, json.dumps(body).encode() if body is not None else None,
+                                 {"Content-Type": "application/json", "Authorization": "Bearer " + tok})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return json.load(r)
+
+
+def token() -> str:
+    raw = (ROOT / "var" / "openwebui" / "admin-credentials").read_text()
+    cred = {"email": re.search(r"courriel : (\S+)", raw).group(1), "password": re.search(r"mot de passe : (\S+)", raw).group(1)}
+    req = urllib.request.Request(UI + "/api/v1/auths/signin", json.dumps(cred).encode(), {"Content-Type": "application/json"})
+    return json.load(urllib.request.urlopen(req, timeout=30))["token"]
+
+
+def S(title: str, sub: str, content: str) -> dict:
+    return {"title": [title, sub], "content": content}
+
+
+def plan(models: list[dict], kb_desc: dict, local: list[str]) -> dict[str, dict]:
+    """Fiche voulue pour chaque identifiant servi par l'adaptateur (aucun identifiant n'est inventé)."""
+    at = " · ".join(f"@{m}" for m in local)
+    out = {}
+    for m in models:
+        i = m["id"]
+        if i == "fygo-rag":
+            out[i] = {"name": "FYGO RAG · bases automatiques", "tags": ["Documents"], "hidden": False,
+                      "description": "Répond à partir de vos documents et cite chaque extrait. Choisit les bases pertinentes ; "
+                                     f"@base pour les choisir (plusieurs possibles), {at} pour changer de modèle. « aide » : mode d'emploi.",
+                      "suggestions": [S("Aide", "bases, modèles, exemples", "aide"),
+                                      S("Quels documents", "sont disponibles ?", "Quels documents sont disponibles ?"),
+                                      S("@python-docs", "À quoi sert functools.lru_cache ?", "@python-docs À quoi sert functools.lru_cache et comment vider son cache ?"),
+                                      S("Comparer", "deux bases à la fois", "@ia-recherche @defi-inference Que propose QLoRA pour affiner un grand modèle ?")]}
+        elif i.startswith("fygo-rag:") and "/" not in i:
+            kb = i.split(":", 1)[1]
+            out[i] = {"name": f"FYGO RAG · {kb}", "tags": ["Documents", "Une base"], "hidden": False,
+                      "description": f"Seulement la base {kb} : {kb_desc.get(kb, '')}".strip(" :"),
+                      "suggestions": [S("Liste", f"les documents de {kb}", f"Liste les documents de {kb}"), S("Aide", "mode d'emploi", "aide")]}
+        elif i == "fygo-assistant":
+            out[i] = {"name": "FYGO Assistant", "tags": ["Assistant"], "hidden": False,
+                      "description": "Skills, pipelines, outils MCP, recherche documentaire, missions multi-agents et images : "
+                                     "toute action lourde est proposée puis lancée seulement sur votre « oui ».",
+                      "suggestions": [S("Que peux-tu faire ?", "outils et droits réels", "Que peux-tu faire ? Liste tes outils réels."),
+                                      S("Une image", "paysage, en PNG", "Génère une image paysage en PNG : un phare au lever du soleil, aquarelle."),
+                                      S("Anonymiser", "un texte", "Anonymise ce texte : écrire à jeanne.martin@example.org ou au 06 12 34 56 78."),
+                                      S("Où en est", "la dernière mission ?", "Où en est la dernière mission ?")]}
+        elif i == "fygo-auto":
+            out[i] = {"name": "Sans documents · modèle automatique", "tags": ["Sans documents"], "hidden": False,
+                      "description": "Conversation libre avec le meilleur modèle local mesuré, sans base documentaire ni outil.", "suggestions": []}
+        elif OWNED.match(i) or i in local:
+            out[i] = {"name": m.get("name") or i, "tags": ["Avancé"], "hidden": True,
+                      "description": "Variante masquée : utilisable par @modèle dans le message.", "suggestions": []}
+    return out
+
+
+def main(argv: list[str]) -> int:
+    tok = token()
+    raw = call("/api/models", tok)["data"]
+    if "--check" in argv:
+        vis = [m for m in raw if not ((m.get("info") or {}).get("meta") or {}).get("hidden")]
+        print(f"{len(vis)} entrées visibles sur {len(raw)} :")
+        for m in vis:
+            print(f"- {m['name']}  ({m['id']})")
+        return 0
+    entries = {m["id"]: m for m in call("/api/v1/models/export", tok)} if True else {}
+    if "--reset" in argv:
+        n = 0
+        for i in entries:
+            if OWNED.match(i) or i in [m["id"] for m in raw if (m.get("owned_by") == "fygo")]:
+                call(f"/api/v1/models/model/delete?id={urllib.parse.quote(i, safe='')}", tok, {})
+                n += 1
+        print(f"{n} fiche(s) supprimée(s) : le sélecteur montre de nouveau la liste brute de l'adaptateur")
+        return 0
+    sys.path.insert(0, str(ROOT))
+    from fygo.system import System
+    s = System()
+    kb_desc = {k["name"]: k.get("description") or "" for k in s.knowledge.list()}
+    local = [m.name for m in s.brain.available("chat") if m.endpoint == "local"]
+    adapter_models = [m for m in raw if m.get("owned_by") == "fygo" or OWNED.match(m["id"])]
+    created = updated = 0
+    for i, p in plan(adapter_models, kb_desc, local).items():
+        form = {"id": i, "base_model_id": None, "name": p["name"], "params": {}, "access_grants": [],
+                "meta": {"description": p["description"], "tags": [{"name": t} for t in p["tags"]], "hidden": p["hidden"],
+                         "suggestion_prompts": p["suggestions"] or None}}
+        if i in entries:
+            call(f"/api/v1/models/model/update?id={urllib.parse.quote(i, safe='')}", tok, form)
+            updated += 1
+        else:
+            call("/api/v1/models/create", tok, form)
+            created += 1
+    print(f"{created} fiche(s) créée(s), {updated} mise(s) à jour")
+    return main(["--check"])
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except urllib.error.HTTPError as e:
+        print(f"Open WebUI a refusé : {e.code} {e.read()[:300]!r}")
+        sys.exit(1)

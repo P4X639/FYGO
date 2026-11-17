@@ -251,9 +251,28 @@ class Assistant:
         r = rows[0]
         ev = {e["kind"]: e["data"] for e in reversed(self.s.store.events(mid, 2000)) if e["kind"] in ("checks", "review")}
         stop = self.interrupted(mid) if r["status"] == "running" else None
-        return {"id": mid, "statut": r["status"], **({"interrompue": stop, "reprise": "mission_resume (après confirmation de l'utilisateur)"} if stop else {}), "objectif": r["goal"][:300], "resultat": (r["result"] or "")[:1500],
+        prog = self.progress(mid, r["status"])
+        return {"id": mid, "statut": r["status"], "progression": prog, **({"interrompue": stop, "reprise": "mission_resume (après confirmation de l'utilisateur)"} if stop else {}), "objectif": r["goal"][:300], "resultat": (r["result"] or "")[:1500],
                 "controles_automatiques": [f"{'OK' if c['ok'] else 'ÉCHEC' if c['ok'] is False else '?'} {c['check']} : {c['detail']}" for c in (ev.get("checks") or {}).get("checks", [])],
                 "relecteur": (ev.get("review") or {}).get("text", "")[:600], "suivi": "http://127.0.0.1:8090/"}
+
+    def progress(self, mid: int, status: str) -> str:
+        """« étape 2 / 4 (developer) », « contrôles automatiques », « relecture », « terminée » — lu dans le journal de la mission."""
+        ev = self.s.store.rows("SELECT kind, data FROM events WHERE mission_id=? AND kind IN ('plan','step','checks','review','mission_end') ORDER BY id", (mid,))
+        steps = next((len(json.loads(e["data"]).get("steps") or []) for e in reversed(ev) if e["kind"] == "plan"), 0)
+        done = len({json.loads(e["data"]).get("n") for e in ev if e["kind"] == "step"})
+        kinds = [e["kind"] for e in ev]
+        if status != "running":
+            return f"{status} — {done} étape{'s' if done > 1 else ''} sur {steps}" if steps else status
+        if "review" in kinds:
+            return f"relecture terminée, conclusion en cours ({done} / {steps} étapes)"
+        if "checks" in kinds:
+            return f"contrôles automatiques faits, relecture en cours ({done} / {steps} étapes)"
+        if not steps:
+            return "planification en cours"
+        if done >= steps:
+            return f"{done} / {steps} étapes faites, contrôles automatiques en cours"
+        return f"étape {done + 1} / {steps} en cours ({done} terminée{'s' if done > 1 else ''})"
 
     # --- approbation humaine d'une mission ---------------------------------------------------------
     def confirmation(self, msgs: list[dict]) -> str | None:
@@ -385,8 +404,8 @@ class Assistant:
         model = model or self.s.brain.pick("agent", "speed", "tools").name
         convo = str(body.get("chat_id") or "")[:64]
         messages = [{"role": "system", "content": SYSTEM}] + [
-            {"role": m["role"], "content": text_of(m["content"]).split("\n\n---\n**Actions")[0][:3000]} for m in msgs[-8:]]
-        tools, actions, proposals = self.tools(), [], []
+            {"role": m["role"], "content": text_of(m["content"]).split("\n\n---\n**Actions")[0].split("\n\n---\n**Sources citées")[0][:3000]} for m in msgs[-8:]]
+        tools, actions, proposals, consulted = self.tools(), [], [], []
         t0 = time.time()
         final = ""
         error = None
@@ -412,17 +431,32 @@ class Assistant:
                 yield f"_⚙ {name}({', '.join(f'{k}={str(v)[:60]!r}' for k, v in args.items() if k != 'text')}) …_\n"
                 out, verdict = self.execute(name, args, convo)
                 actions.append((name, args, verdict))
+                if name == "kb_search" and verdict == "ok":
+                    consulted += [m.group(0) for m in self.a.CITE.finditer(out) if m.group(0) not in consulted]
                 if name in ("mission_propose", "mission_resume", "image_propose") and verdict.startswith("proposée"):
                     pid = verdict[10:-1]
                     row = self.s.store.rows("SELECT data FROM events WHERE kind='chat_proposal' AND json_extract(data,'$.id')=?", (pid,))
                     d = json.loads(row[0]["data"]) if row else {}
                     proposals.append((pid, d.get("goal", args.get("goal", "")), d.get("kind")))
                 messages.append({"role": "tool", "tool_call_id": tc.get("id", ""), "content": out})
+        final, cites = self.a.linkify(final) if final else (final, [])
         yield "\n" + (final or (f"_(Le modèle {model} a échoué : {error}. Aucune réponse n'a été inventée ; les actions déjà faites sont listées ci-dessous.)_"
                                  if error else "_(Le modèle n'a pas conclu.)_"))
         for pid, goal, kind in proposals:
             what = "Proposition d'image" if kind == "image" else "Proposition de mission"
             yield (f"\n\n**{what} `{pid}`** — rien n'est lancé tant que vous ne répondez pas **oui** :\n\n> {goal[:1500]}")
+        cited = {c for c, _ in cites}
+        unused = [c for c in consulted if c not in cited]
+        if cites or unused:
+            ok = [(c, u) for c, u in cites if u]
+            block = "\n\n---\n**Sources citées** (lien vers l'extrait exact) :\n" + "\n".join(f"- {c}({u})" for c, u in ok) if ok else "\n\n---\n**Sources**"
+            block += "".join(f"\n- ⚠ {c} : aucun extrait correspondant" for c, u in cites if not u)
+            if unused:
+                _, links = self.a.linkify(" ".join(unused))
+                block += (f"\n\nExtraits consultés{' mais non cités' if cites else ''} par le modèle "
+                          f"({'il ne les a pas recopiés : vérifiez la réponse' if not cites else 'non utilisés dans la réponse'}) :\n"
+                          + "\n".join(f"- {c}({u})" for c, u in links if u))
+            yield block
         lines = [f"- `{n}` — {v}" + (f" (`{a.get('skill') or a.get('pipeline') or a.get('kb') or a.get('section') or ''}`)" if any(a.get(k) for k in ("skill", "pipeline", "kb", "section")) else "")
                  for n, a, v in actions]
         yield ("\n\n---\n**Actions exécutées** (modèle " + model + f", {time.time() - t0:.1f} s) :\n" + "\n".join(lines)) if lines else \
