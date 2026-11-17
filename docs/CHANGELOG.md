@@ -88,3 +88,5 @@ Périmètre et état réel de chaque fonction : docs/V0.2.md. Rien de la V0.1 n'
 - Lots A et B (en cours) : choix des bases (automatique ou manuel) et du modèle expliqués sous chaque réponse ; documents
   utilisés ; renvois de l'assistant cliquables, extraits consultés montrés ; progression des missions ; sélecteur réduit
   (script, non appliqué). Règle de restriction des bases mesurée et écartée (`chat/eval_autobase.py`).
+- Lot G (préparé, désactivé) : identité signée d'Open WebUI vérifiée par l'adaptateur (`chat/identity.py`), rôle Guardian par
+  compte, isolation des bases, liens, outils, propositions, images, missions ; `[chat]` dans fygo.toml ; ADR-060.

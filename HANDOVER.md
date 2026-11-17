@@ -1,6 +1,6 @@
 # HANDOVER — FYGO OS
 
-Dernière mise à jour : 2026-11-17, 17 h 40, session 6 (Claude Opus 5.5) — V0.8 lots A et B en cours ; **en attente : identifiants Open WebUI** (point 13).
+Dernière mise à jour : 2026-11-17, 18 h 10, session 6 (Claude Opus 5.5) — V0.8 : A et B faits (validation Open WebUI en attente), G préparé ; points 13 et 14.
 Ce fichier suffit pour reprendre le projet. Règles : `AGENTS.md` et `CLAUDE.md` (directives V1.1 à
 V1.4, plus l'extension secondaire « FYGO Creative »). Commandes : `README.md`.
 Périmètres : `docs/V0.1.md` (livrée) et **`docs/V0.2.md` (préversion, état réel de chaque fonction)**.
@@ -167,6 +167,8 @@ déchargement d'un modèle sous pression mémoire provoqué à dessein.
 13. **Identifiants de FYGO Chat** : le mot de passe administrateur a été changé (17/11, 17 h 07) ; les validations par
     l'interface et `scripts/openwebui-models.py` ont besoin de `var/openwebui/admin-credentials` à jour (droits 600, deux
     lignes `courriel : …` et `mot de passe : …`), ou d'un compte de validation dédié. À faire par le propriétaire.
+14. **Plusieurs comptes (lot G)** : prêt, désactivé. Décisions : comptes, rôles, bases, droits images et missions ;
+    procédure : docs/MULTI-UTILISATEURS.md section 5.
 12. **Images depuis le chat** : **activées** le 17/11 sur décision du propriétaire, validées 7 / 7 (docs/CHAT.md section 12).
     Désactiver : retirer `"media"` de `[guardian.roles] chat`, redémarrer `fygo-chat-adapter`.
 

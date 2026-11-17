@@ -178,3 +178,6 @@ Légende : [T] testé en réel · [S] couvert par tests unitaires seulement.
   expliqués ; renvois cliquables de l'assistant ; progression des missions ; script du sélecteur ; 162 tests ; essai réel par
   l'adaptateur 7 / 7. **Bloqué** : connexion à Open WebUI refusée — mot de passe changé par le propriétaire à 17 h 07 ;
   aucune tentative de contournement ; validation par l'interface et sélecteur en attente.
+- 17:40 → 18:10 [T] Lot G préparé : `chat/identity.py` (jeton HS256 d'Open WebUI vérifié, rôle par compte, garde-fous), isolation
+  dans l'adaptateur et l'assistant, 11 tests anti-fuite (contrôlés par mutation), `scripts/openwebui.sh` prêt (désactivé),
+  docs/MULTI-UTILISATEURS.md, ADR-060 ; non-régression réelle par l'adaptateur : choix 7 / 7, assistant 10 / 10 ; 173 tests.

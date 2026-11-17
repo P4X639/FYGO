@@ -248,3 +248,8 @@ extra_args = ["--sampling-method", "euler", "--flow-shift", "3.0", "--offload-to
 diffusion-model = "~/models/creative/wan2.1_t2v_1.3B_fp16.safetensors"
 vae = "~/models/creative/wan_2.1_vae.safetensors"
 t5xxl = "~/models/creative/umt5-xxl-encoder-Q4_K_M.gguf"
+
+[chat]                            # FYGO Chat (adaptateur d'Open WebUI)
+identity = "off"                  # lot G (V0.8, préparé) : "jwt" = identité signée d'Open WebUI exigée ; docs/MULTI-UTILISATEURS.md
+default_role = ""                 # rôle d'un compte non listé dans [chat.users] ; vide = refusé
+[chat.users]                      # courriel du compte Open WebUI → rôle de chat ([guardian.roles], [knowledge.access] explicite)

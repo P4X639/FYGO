@@ -23,6 +23,7 @@ import os
 import re
 import secrets
 import sys
+import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
@@ -134,18 +135,32 @@ class Adapter:
     def __init__(self, system: System, public: str):
         self.system, self.public = system, public.rstrip("/")
         self.key = load_key(system)
+        from chat import identity
+        self._who = threading.local()
+        self.identity_secret = identity.load_secret(system.cfg.path("data", "var")) if system.cfg.get("chat.identity", "off") == "jwt" else None
         from chat.assistant import Assistant
         self.assistant = Assistant(self)
 
     # --- droits ---------------------------------------------------------------------------
-    def allowed(self) -> list[str]:
-        return self.system.guardian.kb_allowed(ROLE)
+    def who(self):
+        """Utilisateur de la requête en cours (lot G) ; sans identité configurée : l'utilisateur unique, rôle « chat »."""
+        from chat.identity import ANONYMOUS
+        return getattr(self._who, "p", None) or ANONYMOUS
 
-    def sign(self, chunk_id: int) -> str:
-        return hmac.new(self.key.encode(), f"extrait:{chunk_id}".encode(), hashlib.sha256).hexdigest()[:24]
+    def role(self) -> str:
+        return self.who().role
 
-    def link(self, chunk_id: int) -> str:
-        return f"{self.public}/extrait/{chunk_id}?s={self.sign(chunk_id)}"
+    def allowed(self, role: str | None = None) -> list[str]:
+        return self.system.guardian.kb_allowed(role or self.role())
+
+    def sign(self, chunk_id: int, role: str = ROLE) -> str:
+        # le rôle fait partie de la signature : un lien d'extrait ne donne accès qu'aux bases du compte qui l'a reçu
+        msg = f"extrait:{chunk_id}" if role == ROLE else f"extrait:{role}:{chunk_id}"
+        return hmac.new(self.key.encode(), msg.encode(), hashlib.sha256).hexdigest()[:24]
+
+    def link(self, chunk_id: int, role: str | None = None) -> str:
+        role = role or self.role()
+        return f"{self.public}/extrait/{chunk_id}?s={self.sign(chunk_id, role)}" + (f"&r={role}" if role != ROLE else "")
 
     # --- modèles ----------------------------------------------------------------------------
     def local_models(self) -> list[str]:
@@ -302,7 +317,7 @@ class Adapter:
         extra = self.choice_lines(ctx, served, valid) if (lines or (hits and not abstained) or served) else ""
         if extra:
             text += ("\n\n" if text else (SEARCH_MARK if abstained or not hits else SOURCES_MARK) + "\n") + extra
-        meta = {"how": ctx.get("how"), "relevance": ctx.get("relevance"), "kbs": ctx["kbs"], "question": ctx["question"][:200], "hits": [h["id"] for h in hits], "cited": valid, "invalid": invalid,
+        meta = {"user": self.who().tag, "role": self.role(), "how": ctx.get("how"), "relevance": ctx.get("relevance"), "kbs": ctx["kbs"], "question": ctx["question"][:200], "hits": [h["id"] for h in hits], "cited": valid, "invalid": invalid,
                 "timings": ctx["timings"]}
         return text, notes, meta
 
@@ -512,19 +527,19 @@ class Adapter:
         f = self.media_dir() / name
         return f.read_bytes() if f.is_file() else None
 
-    def excerpt(self, chunk_id: int, sig: str) -> str | None:
-        if not hmac.compare_digest(sig, self.sign(chunk_id)):
+    def excerpt(self, chunk_id: int, sig: str, role: str = ROLE) -> str | None:
+        if not re.fullmatch(r"chat[\w-]*", role) or not hmac.compare_digest(sig, self.sign(chunk_id, role)):
             return None
         rows = self.system.store.rows(
             "SELECT c.id, c.kb, c.n, c.of, c.section, c.text, c.doc_id, d.name, d.url, d.license, d.source, d.sha256 "
             "FROM kb_chunks c JOIN kb_docs d ON d.id=c.doc_id WHERE c.id=?", (chunk_id,))
-        if not rows or rows[0]["kb"] not in self.allowed():
+        if not rows or rows[0]["kb"] not in self.allowed(role):
             return None
         r = rows[0]
         near = {x["n"]: x["id"] for x in self.system.store.rows(
             "SELECT id, n FROM kb_chunks WHERE doc_id=? AND n IN (?,?)", (r["doc_id"], r["n"] - 1, r["n"] + 1))}
         e = html.escape
-        nav = " · ".join(f'<a href="{e(self.link(near[n]))}">{label}</a>' for n, label in ((r["n"] - 1, "← extrait précédent"), (r["n"] + 1, "extrait suivant →")) if n in near)
+        nav = " · ".join(f'<a href="{e(self.link(near[n], role))}">{label}</a>' for n, label in ((r["n"] - 1, "← extrait précédent"), (r["n"] + 1, "extrait suivant →")) if n in near)
         origin = f'<a href="{e(r["url"])}" rel="noreferrer">{e(r["url"])}</a>' if r["url"].startswith(("http://", "https://")) else e(r["url"] or "—")
         return f"""<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(r['name'])} — extrait {r['n']}/{r['of']}</title>
@@ -574,7 +589,8 @@ def make_server(adapter: Adapter, host: str, port: int) -> ThreadingHTTPServer:
                 return self._send(200, info())
             if u.path.startswith("/extrait/"):
                 try:
-                    page = adapter.excerpt(int(u.path.rsplit("/", 1)[1]), parse_qs(u.query).get("s", [""])[0])
+                    qs = parse_qs(u.query)
+                    page = adapter.excerpt(int(u.path.rsplit("/", 1)[1]), qs.get("s", [""])[0], qs.get("r", [ROLE])[0])
                 except ValueError:
                     page = None
                 return self._send(200, page, "text/html") if page else self._send(404, {"error": "extrait introuvable ou lien invalide"})
@@ -596,6 +612,18 @@ def make_server(adapter: Adapter, host: str, port: int) -> ThreadingHTTPServer:
                 return self._send(404, {"error": "introuvable"})
             if not self._authorized():
                 return self._send(401, {"error": "clé d'API requise"})
+            from chat.identity import IdentityError, principal
+            try:
+                adapter._who.p = principal(adapter.system.cfg, self.headers, adapter.identity_secret)
+            except IdentityError as e:
+                adapter.system.store.event("chat_identity_refused", {"reason": str(e)}, actor=ROLE)
+                return self._send(403, {"error": {"message": str(e), "type": "identity"}})
+            try:
+                return self._complete()
+            finally:
+                adapter._who.p = None
+
+        def _complete(self):
             try:
                 body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
                 if not isinstance(body, dict):

@@ -55,6 +55,12 @@ ANONYMIZED_TELEMETRY=false
 DO_NOT_TRACK=true
 SCARF_NO_ANALYTICS=true
 EOF
+    # Lot G (V0.8, préparé, désactivé) : identité de l'utilisateur transmise à l'adaptateur dans un jeton signé (HS256, 300 s).
+    # Activer : FYGO_CHAT_IDENTITY=1 dans l'environnement du service ET [chat] identity = "jwt" dans fygo.toml (docs/MULTI-UTILISATEURS.md).
+    if [ "${FYGO_CHAT_IDENTITY:-0}" = 1 ]; then
+      [ -f var/chat-identity-key ] || { echo "var/chat-identity-key absent : démarrer d'abord l'adaptateur avec [chat] identity = \"jwt\"" >&2; exit 1; }
+      printf 'ENABLE_FORWARD_USER_INFO_HEADERS=true\nFORWARD_USER_INFO_HEADER_JWT_SECRET=%s\n' "$(cat var/chat-identity-key)" >> "$envfile"
+    fi
     # pasta -T : le 127.0.0.1:$ADAPTER_PORT du conteneur rejoint celui de l'hôte, et rien d'autre de l'hôte.
     args=(--replace --name "$NAME" --network "pasta:-T,$ADAPTER_PORT" -p "127.0.0.1:$PORT:8080"
           --env-file "$envfile" -v "$DATA:/app/backend/data"

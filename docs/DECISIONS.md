@@ -554,3 +554,16 @@ imposée à `generate`, pour ne rien régresser).
 interromprait les conversations ; à mesurer en V0.8 (docs/V0.8.md, lot 3) si l'admission refuse souvent.
 Mise à jour (17/11, 16 h) : activé par le propriétaire (`chat = ["kb", "mcp", "media"]`) ; format, cadrage, résolution et
 modèle au choix, contrôlés avant la confirmation ; outil Guardian `media_generate` : paramètre `model` facultatif ajouté.
+
+## ADR-060 — Plusieurs comptes dans FYGO Chat : identité signée d'Open WebUI, rôle Guardian par compte (2026-11-17)
+
+**Contexte.** Lot G de la V0.8. Open WebUI isole déjà les conversations et filtre les modèles par droits ; FYGO doit
+isoler ce qu'il sert lui-même : bases, extraits, outils, propositions, images, missions, journal.
+**Décision.** Open WebUI transmet l'utilisateur dans un jeton HS256 signé (`FORWARD_USER_INFO_HEADER_JWT_SECRET`, 300 s)
+— pas dans de simples en-têtes, falsifiables par quiconque détient la clé de l'adaptateur. L'adaptateur le vérifie
+(bibliothèque standard), associe le courriel à un **rôle Guardian de chat** (`[chat.users]`) et applique les droits
+existants (`[guardian.roles]`, `[knowledge.access]`) : pas de second système de droits. Garde-fous dans le code : rôle
+préfixé `chat`, risques de chat seulement, `[knowledge.access]` explicite. Outils non proposés = non exécutables.
+Propositions liées au compte ; liens d'extraits signés avec le rôle. Désactivé par défaut (`identity = "off"`).
+**Écarté.** En-têtes `X-OpenWebUI-User-*` non signés ; une instance d'adaptateur par compte (lourd, ne passe pas à
+l'échelle) ; les groupes d'Open WebUI comme source des droits FYGO (absents du jeton ; une seule source : fygo.toml).

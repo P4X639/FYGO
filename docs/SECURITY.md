@@ -188,3 +188,10 @@ de 22 Go (configuration désormais écartée automatiquement).
   n'en voit qu'une proposition (`image_propose`), exécutée seulement sur « oui », une fois, après contrôle d'admission.
 - Moteur sous bwrap sans réseau ; sortie confinée à `var/media/chat/` ; liens signés (HMAC, clé de l'adaptateur), nom de
   fichier contrôlé par expression régulière ; chemins internes jamais renvoyés (historique vérifié par test).
+
+## Plusieurs comptes (lot G, préparé, 17/11, 18 h)
+Identité signée (HS256, 300 s, secret `var/chat-identity-key` en 600) vérifiée à chaque requête quand `[chat] identity =
+"jwt"` ; désactivée aujourd'hui. Isolation des bases, liens, outils, propositions, images, missions et journal par compte :
+`tests/test_chat_identity.py` (11 tests ; chaque protection retirée fait échouer 2 à 3 tests). Détail : docs/MULTI-UTILISATEURS.md.
+Observation : `ENABLE_PERSISTENT_CONFIG=false` dans `scripts/openwebui.sh` — les réglages modifiés dans l'administration
+d'Open WebUI (comme ceux du 17/11 à 17 h 06) sont perdus au redémarrage du conteneur ; les comptes et mots de passe non.
