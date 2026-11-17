@@ -305,7 +305,7 @@ def roadmap() -> list[dict]:
 
 def features() -> list[dict]:
     """État déclaré de chaque fonction de la V0.2 (docs/V0.2.md) : opérationnel, expérimental, simulé ou planifié."""
-    return [{"feature": c[0], "state": c[1].replace("**", "").lower(), "evidence": c[2] if len(c) > 2 else ""} for c in _table(ROOT / "docs" / "V0.2.md", "Fonction")]
+    return [{"feature": c[0].replace("`", ""), "state": c[1].replace("**", "").lower(), "evidence": (c[2] if len(c) > 2 else "").replace("**", "").replace("`", "")} for c in _table(ROOT / "docs" / "V0.2.md", "Fonction")]
 
 
 def v02(system) -> dict:
