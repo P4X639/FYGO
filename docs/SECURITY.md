@@ -123,7 +123,12 @@ un client de confiance. Chaque appel est journalisé (événement `mcp`).
   Comme pour les autres services, tout compte local de la machine peut joindre ces ports : d'où l'authentification.
 - **Authentification.** Comptes d'Open WebUI (le premier créé est administrateur, les suivants sont en attente
   d'approbation ; inscriptions fermables). Tant qu'aucun compte n'existe, le premier visiteur local devient
-  administrateur : **ne pas laisser tourner l'interface sans compte** — le prototype est arrêté après validation.
+  administrateur : **ne pas laisser tourner l'interface sans compte**. En service depuis le 17/11 : le compte
+  administrateur a été créé par `scripts/openwebui.sh admin` dans la minute du premier démarrage (mot de passe aléatoire
+  dans `var/openwebui/admin-credentials`, 0600, à changer) ; inscriptions fermées par défaut, une seconde inscription
+  a été refusée (403) au contrôle.
+- **Modèles servis.** Seuls les modèles locaux exposés ; un modèle distant du registre, même simulé, est refusé (404).
+- **Sauvegarde.** `~/backups/openwebui-*.db` en 0600 : les conversations y sont en clair.
 - **Clés.** L'interface ne détient que la clé de l'adaptateur (fichier 0600, passée au conteneur par un fichier
   d'environnement temporaire, jamais en ligne de commande). La clé interne du routeur ne quitte pas FYGO.
 - **Droits sur les bases.** Rôle `chat` de `[knowledge.access]`, appliqué par l'adaptateur à la liste des modèles, à

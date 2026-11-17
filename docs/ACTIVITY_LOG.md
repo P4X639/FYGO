@@ -130,3 +130,8 @@ Légende : [T] testé en réel · [S] couvert par tests unitaires seulement.
 
 - 17/11 07:00 Directive complémentaire « interface conversationnelle RAG » reçue : inscrite dans CLAUDE.md et ROADMAP, traitée (aucun traitement en cours).
 - 07:05 → 08:50 [T] Comparaison (Open WebUI, LibreChat, AnythingLLM, chat-ui, Chainlit), image Open WebUI v0.13.3-slim téléchargée, adaptateur `chat/adapter.py` écrit (noyau inchangé), prototype lancé sur 127.0.0.1:8091 et :8092, trois passages de validation sur 31 questions, huit captures d'écran regardées, quatre défauts d'affichage des renvois corrigés. Prototype arrêté, compte d'essai effacé. Détail : docs/CHAT.md.
+
+- 17/11 10:20 Reprise par Claude Opus 5.5 (consigne du propriétaire : finaliser le chat, corriger, vérifier skills / MCP / agents / pipelines). État vérifié : arbre propre, 98 tests verts, services actifs, sauvegarde intègre.
+- 10:25 [T] FYGO Chat mis en service (unités utilisateur, inscriptions fermées, compte administrateur créé, sauvegarde nocturne des conversations). Choix du modèle local en mode RAG, relances, modèles non exposés refusés.
+- 10:36 → 10:55 [T] Validation sur le service (passages 4 et 5) ; corrigés : réponses vides avec Qwen3.6 (chat et noyau), renvois [^n], gabarit [n] recopié, libellés tronqués ; clé d'évaluation fausse (port 9931).
+- 10:30 → 10:50 [T] Skills (21/21), pipelines (3/3), MCP serveur et client, mission n°19 (OK du relecteur, deux défauts vus à la relecture humaine).

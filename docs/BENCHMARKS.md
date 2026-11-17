@@ -349,3 +349,19 @@ docs/CHAT.md, section 6 ; reproduction : `python3 -m chat.validate`. Troisième 
 Liens de source fidèles à l'extrait en base : 47 sur 47. Sources venues d'une autre base que celle choisie : 0 (6 essais
 croisés, 3 multi-bases). Conteneur : 350 Mo de RAM, 1,4 % d'un cœur au maximum ; adaptateur : 336 Mo ; mémoire GPU inchangée
 (16,7 Go). Sur trois passages, l'interface obtient 25, 26, 26 et le noyau 27, 27, 25 : même niveau, variation du modèle.
+
+### FYGO Chat sur le service en place, et vérification des autres fonctions (2026-11-17, 10 h 25 à 11 h 00) [T]
+
+- Chat, passage 5 (code livré) : 27/28 exactes (noyau 28/28), 40/40 liens fidèles, 0 fuite entre bases, 3/3 modèles choisis
+  servis et justes, relance correcte, 4,1 s médiane. Détail et défauts corrigés : docs/CHAT.md, section 6.
+- Jeu `evals/rag_demo.json` corrigé : port par défaut de llama-server b12418 = 9931 (vérifié sur le binaire) ; « 2 × » accepté.
+- RAG du noyau avec Qwen3.6 : réponse coupée au plafond de 1 200 jetons → plafond 4 096, réponse complète et citée.
+- Skills : 21 cas sur 21 (7 skills à script ; 3 skills d'instructions sans cas de test).
+- Pipelines : `confidentiel` (courriel et téléphone masqués avant le modèle, rétablis après), `reponse-sourcee`,
+  `extraction-json` (JSON valide, 4 clés) — tous « validé », 2 à 4 s.
+- MCP : serveur FYGO, 12 outils vérifiés par le client officiel ; client : `time` répond, `git` sert le dépôt autorisé et
+  refuse deux autres chemins.
+- Agents, mission n°19 (base python-docs + outil MCP `time` + écriture) : terminée, relecteur indépendant « OK », 18 appels
+  de modèle. **Relecture humaine : deux défauts non vus par le relecteur** — un contresens (« fonctions pures comme time() ou
+  random() » : l'extrait dit l'inverse) et un renvoi vers une page web au lieu d'un extrait de la base. Constat inchangé :
+  un livrable multi-agents doit être relu par un humain.

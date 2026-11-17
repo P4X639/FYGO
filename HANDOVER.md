@@ -1,6 +1,6 @@
 # HANDOVER — FYGO OS
 
-Dernière mise à jour : 2026-11-17, 3 h 35, session 5 (Claude Fable 5.2).
+Dernière mise à jour : 2026-11-17, 11 h 00, session 6 (Claude Opus 5.5) — FYGO Chat en service, voir point 8.
 Ce fichier suffit pour reprendre le projet. Règles : `AGENTS.md` et `CLAUDE.md` (directives V1.1 à
 V1.4, plus l'extension secondaire « FYGO Creative »). Commandes : `README.md`.
 Périmètres : `docs/V0.1.md` (livrée) et **`docs/V0.2.md` (préversion, état réel de chaque fonction)**.
@@ -135,11 +135,11 @@ déchargement d'un modèle sous pression mémoire provoqué à dessein.
    ComfyUI / la retouche / l'arbitrage mémoire (V0.3) ; relire les licences des poids (docs/LICENSES.md) avant tout usage commercial.
 7. `models_max = 4` (au lieu de 2) depuis l'ajout du reclassement : swap à 2 Gio le 16/11 au soir, à surveiller.
 
-8. **FYGO Chat** (directive du 17/11) : prototype Open WebUI + adaptateur validé en réel puis **arrêté** ; rien n'est
-   installé comme service. Décision : mise en service ou non (docs/CHAT.md, section 7). Pour l'essayer :
-   `systemd-run --user --unit fygo-chat-adapter --collect --working-directory="$PWD" /usr/bin/python3 -m chat.adapter`,
-   puis `scripts/openwebui.sh start`, puis http://127.0.0.1:8092 (le premier compte créé est administrateur :
-   ne pas laisser tourner l'interface sans compte).
+8. **FYGO Chat** (directive du 17/11) : **en service** depuis le 17/11 à 10 h 25 (unités `fygo-chat-adapter` et
+   `fygo-chat`, http://127.0.0.1:8092). À faire par le propriétaire : se connecter avec
+   `var/openwebui/admin-credentials`, changer le mot de passe, supprimer ce fichier. Arrêt ou désinstallation :
+   docs/CHAT.md, section 5. Toute nouvelle installation : lancer `scripts/openwebui.sh admin` aussitôt (le premier
+   compte créé devient administrateur, même inscriptions fermées).
 
 ## Pièges connus
 

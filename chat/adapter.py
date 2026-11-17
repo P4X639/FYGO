@@ -109,9 +109,9 @@ class Adapter:
             for kb in kbs:
                 out.append({"id": f"{PREFIX}:{kb}", "name": f"FYGO RAG · {kb}"})
             for name in self.local_models():
-                out.append({"id": f"{PREFIX}/{name}", "name": f"FYGO RAG · toutes les bases · {name}"})
-        out += [{"id": n, "name": f"FYGO · {n} (sans documents)"} for n in ALIASES]
-        out += [{"id": n, "name": f"{n} (sans documents)"} for n in self.local_models()]
+                out.append({"id": f"{PREFIX}/{name}", "name": f"FYGO RAG · {name}"})
+        out += [{"id": n, "name": f"Sans documents · {n}"} for n in ALIASES]
+        out += [{"id": n, "name": f"Sans documents · {n}"} for n in self.local_models()]
         return [{**m, "object": "model", "owned_by": "fygo"} for m in out]
 
     def plain_allowed(self, name: str) -> bool:

@@ -443,4 +443,5 @@ RAG à part entière) ; écrire une interface maison (contraire à la directive)
 **Limites.** Licence d'Open WebUI à clause de marque (pas de renommage au-delà de 50 utilisateurs). La consigne de réponse
 est recopiée de `Knowledge.answer` (le noyau ne l'exporte pas) : à tenir alignée. Un administrateur de l'interface peut
 réactiver ses fonctions propres depuis ses réglages. Le conteneur garde un accès réseau sortant (mode hors ligne et
-télémétrie coupés par configuration, pas par le réseau). Mise en service permanente : décision du propriétaire.
+télémétrie coupés par configuration, pas par le réseau). Mise en service : faite le 17/11 à la demande du propriétaire
+(« finaliser l'intégration »), inscriptions fermées et compte administrateur créé d'emblée.

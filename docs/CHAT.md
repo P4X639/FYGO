@@ -1,7 +1,9 @@
 # FYGO Chat — interface conversationnelle sur le RAG existant
 
-Directive complémentaire du 2026-11-17 (priorité secondaire). État : **prototype validé en réel, non mis en
-service** — la mise en service permanente est une décision du propriétaire (section 7).
+Directive complémentaire du 2026-11-17 (priorité secondaire). État : **expérimental, en service** depuis le 17/11 à
+10 h 25 (services utilisateur `fygo-chat-adapter` et `fygo-chat`, inscriptions fermées, compte administrateur créé),
+à la demande du propriétaire de « finaliser l'intégration ». Validé en réel sur le service (section 6) ; jamais utilisé
+par un humain à ce jour.
 Ce qui est écrit « mesuré » a été exécuté sur cette machine le 17/11 ; le reste est signalé comme lu ou prévu.
 
 ## 1. Comparaison des solutions
@@ -55,14 +57,23 @@ navigateur ──► Open WebUI (conteneur, 127.0.0.1:8092)        comptes, conv
               llama-server (127.0.0.1:8080)      SQLite var/fygo.db (les 7 352 extraits, inchangés)
 ```
 
-- **Le noyau n'est pas modifié** : `chat/` est un dossier à part ; `fygo/` n'a pas changé d'une ligne.
+- **Le noyau n'est pas réécrit** : `chat/` est un dossier à part. Deux corrections du noyau ont été faites à cause
+  de défauts vus dans le chat et présents aussi dans le noyau (17/11 après-midi) : plafond de jetons du RAG porté de
+  1 200 à 4 096, et consigne de renvoi sans gabarit `[n]` (section 6).
 - **Une seule source de vérité** : l'interface ne stocke aucun document et aucun vecteur. Son RAG interne, Ollama, la
   recherche web, la génération d'images, l'interpréteur de code, les mémoires, les connexions directes et la
   vérification de mise à jour sont désactivés par configuration.
 - **Choix des bases** : le sélecteur de modèles propose « FYGO RAG · toutes les bases » et une entrée par base
   autorisée ; pour interroger plusieurs bases précises, commencer la question par `@base1 @base2`.
-- **Choix du modèle** : en mode RAG, le routeur de FYGO choisit le modèle local. Les modèles locaux sont aussi
-  proposés un par un, « sans documents », pour une conversation libre.
+- **Choix du modèle** : par défaut, le routeur de FYGO choisit le modèle local. Le sélecteur propose aussi
+  « FYGO RAG · <modèle> » (toutes les bases, ce modèle) pour chaque modèle local, et `@<modèle>` en tête de question fonctionne
+  avec n'importe quelle entrée RAG (ex. `@gpt-oss-120b @python-docs …`). Open WebUI refuse un identifiant qu'il n'a pas
+  listé : la combinaison base + modèle passe donc par `@`. Les modèles locaux sont aussi proposés « sans documents ».
+  Coût : `gpt-oss-120b` occupe environ 60 Go de mémoire GPU une fois chargé ; son premier appel prend environ 30 s.
+- **Relances** : une question sans `@` garde les bases et le modèle choisis plus tôt dans la conversation ; la
+  recherche tient compte de la question précédente (« et comment vider ce cache ? »).
+- **Seuls les modèles exposés sont servis** : un modèle distant du registre (même simulé, comme `sim-expert`) est
+  refusé (404), même demandé directement à l'API de l'adaptateur.
 - **Sources** : seuls les extraits réellement cités par le modèle sont listés ; chaque source est un lien vers la page
   de l'extrait exact (texte indexé, base, document, origine, licence, extraits voisins). Un renvoi vers un extrait
   qui n'a pas été fourni est signalé, jamais lié.
@@ -74,23 +85,32 @@ navigateur ──► Open WebUI (conteneur, 127.0.0.1:8092)        comptes, conv
 
 ## 4. Exploitation
 
+**Première connexion** : http://127.0.0.1:8092, avec les identifiants de `var/openwebui/admin-credentials` (fichier
+0600, compte `proprietaire@fygo.local`). Changer le mot de passe dans Réglages › Compte, puis supprimer ce fichier.
+
 ```bash
-# démarrer (hors bac à sable)
-systemd-run --user --unit fygo-chat-adapter --collect --working-directory="$PWD" /usr/bin/python3 -m chat.adapter
-scripts/openwebui.sh start          # puis ouvrir http://127.0.0.1:8092 ; le premier compte créé est administrateur
-scripts/openwebui.sh status | stop
-# fermer les inscriptions une fois le compte du propriétaire créé
-FYGO_OPENWEBUI_SIGNUP=false scripts/openwebui.sh start
-# validation et captures
+# état, arrêt, redémarrage (hors bac à sable)
+systemctl --user status fygo-chat-adapter fygo-chat
+systemctl --user restart fygo-chat-adapter fygo-chat
+# installation telle qu'elle a été faite le 17/11
+cp deploy/fygo-chat-adapter.service deploy/fygo-chat.service ~/.config/systemd/user/
+mkdir -p ~/.config/systemd/user/fygo-backup.service.d && cp deploy/fygo-backup.service.d/chat.conf ~/.config/systemd/user/fygo-backup.service.d/
+systemctl --user daemon-reload && systemctl --user enable --now fygo-chat-adapter fygo-chat
+scripts/openwebui.sh admin          # IMMÉDIATEMENT : le premier compte créé devient administrateur, même inscriptions fermées
+# ouvrir les inscriptions (comptes « en attente » à approuver par l'administrateur), le temps d'en créer
+FYGO_OPENWEBUI_SIGNUP=true scripts/openwebui.sh start      # hors service ; ou Environment= dans l'unité
+# validation et captures (jeton : connexion à /api/v1/auths/signin)
 OWUI_TOKEN=… python3 -m chat.validate > var/chat-validation.json
 OWUI_TOKEN=… ~/upstream/venv-tools/bin/python chat/screenshots.py docs/img/chat
 ```
 
-Mise en service permanente (non faite) : copier `deploy/fygo-chat-adapter.service` et `deploy/fygo-chat.service` dans
-`~/.config/systemd/user/`, puis `systemctl --user enable --now fygo-chat-adapter fygo-chat`.
+Réglages : `FYGO_CHAT_MAX_TOKENS` (adaptateur, 4 096 par défaut) ; suggestions d'accueil et fonctions désactivées dans
+`scripts/openwebui.sh`. Comme `ENABLE_PERSISTENT_CONFIG=false`, ces variables l'emportent sur les réglages faits dans
+l'interface à chaque redémarrage.
 
-Sauvegardes : `fygo backup` continue de couvrir la base FYGO. Les conversations de l'interface sont dans
-`var/openwebui/data/webui.db` (hors dépôt Git, **non couvertes** par `fygo backup` : à ajouter si le service est adopté).
+Sauvegardes : `fygo backup` couvre la base FYGO ; la minuterie quotidienne appelle ensuite `python3 -m chat.backup`
+(complément `fygo-backup.service.d/chat.conf`), qui copie `var/openwebui/data/webui.db` (comptes, conversations) dans
+`~/backups/openwebui-*.db` (0600, intégrité vérifiée, rotation `[backup] keep`).
 
 ## 5. Retour arrière et désinstallation
 
@@ -100,14 +120,15 @@ systemctl --user stop fygo-chat-adapter         # arrête l'adaptateur
 scripts/openwebui.sh purge                      # efface comptes et conversations de l'interface (pas les bases FYGO)
 podman rmi ghcr.io/open-webui/open-webui:v0.13.3-slim
 rm -f var/chat-adapter-key
-# si les unités ont été installées :
-systemctl --user disable --now fygo-chat fygo-chat-adapter; rm ~/.config/systemd/user/fygo-chat*.service
+systemctl --user disable --now fygo-chat fygo-chat-adapter
+rm ~/.config/systemd/user/fygo-chat*.service ~/.config/systemd/user/fygo-backup.service.d/chat.conf
+systemctl --user daemon-reload
 ```
 
-Rien d'autre n'a été touché : ni `fygo/`, ni `fygo.toml`, ni les services `fygo-llm`, `fygo-ui`, `fygo-search`,
-ni la base. Retirer le code : `git revert` du commit qui ajoute `chat/`.
+`purge` efface définitivement comptes et conversations : à ne faire qu'après une sauvegarde (`python3 -m chat.backup`).
+Ni `fygo.toml`, ni les services `fygo-llm`, `fygo-ui`, `fygo-search`, ni la base FYGO ne dépendent du chat.
 
-## 6. Rapport de tests et de performances (mesuré le 17/11, 8 h 05 à 8 h 50)
+## 6. Rapport de tests et de performances (mesuré le 17/11, 8 h 05 à 11 h 00)
 
 Protocole : `python3 -m chat.validate`. Les 31 questions du jeu RAG existant (`evals/rag_demo.json` : 28 avec réponse dans
 le corpus, 3 sans) sont posées **à travers l'API d'Open WebUI**, en flux, sur la base de leur document ; puis la même
@@ -152,8 +173,45 @@ Lecture :
 - **Coût.** L'interface n'ajoute pas de charge GPU : elle n'appelle que les modèles déjà chargés. Elle ajoute environ
   0,4 Go de RAM pour le conteneur et 0,3 Go pour l'adaptateur.
 - **Services FYGO.** `fygo-llm`, `fygo-ui` et `fygo-search` sont restés actifs ; `fygo release-check` est vert après commit.
-- **Ce qui n'a pas été testé** : plusieurs utilisateurs simultanés ; une conversation longue (la relance s'appuie sur la
-  question précédente, essayée à la main seulement) ; un redémarrage de la machine ; un usage par un humain.
+- **Ce qui n'a pas été testé** : plusieurs utilisateurs simultanés ; une conversation de plus de deux tours ; un
+  redémarrage de la machine ; un usage par un humain.
+
+### Validation sur le service en place (17/11, 10 h 25 à 11 h 00)
+
+Mêmes 31 questions, posées au service installé (compte administrateur), plus trois contrôles : modèle choisi (F),
+relance sans `@` (G), et le jeu d'évaluation corrigé (le port par défaut de llama-server b12418 est 9931, vérifié sur le
+binaire : l'ancienne clé « 8080 » était fausse, le modèle avait raison).
+
+| Mesure | Passage 4 | **Passage 5 (code livré)** |
+|---|---|---|
+| Réponses exactes, interface / noyau (sur 28) | 27 / 27 | **27 / 28** |
+| Document attendu parmi les sources citées, interface (sur 28) | 27 | **28** |
+| Liens de source fidèles à l'extrait en base | 48 / 48 | **40 / 40** |
+| Réponses sans renvoi exploitable / avec gabarit `[n]` recopié | 1 / 0 | **0 / 0** |
+| Cloisonnement : sources venues d'une autre base (6 essais) ; abstentions | 0 ; 5 | **0 ; 6** |
+| Deux bases dans une question : réponse exacte, sources étrangères (3 essais) | 3, 0 | **3, 0** |
+| Modèle demandé = modèle servi (gpt-oss-20b, Qwen3.6, gpt-oss-120b) ; réponse exacte | 3 ; 2 | **3 ; 3** |
+| Relance « Et comment vider ce cache ? » : reste sur python-docs, cite `cache_clear()` | oui | **oui** |
+| Durée médiane d'une réponse (premier fragment) | 3,6 s (3,1 s) | **4,1 s (3,4 s)** |
+| Mémoire : conteneur / adaptateur | 328 / 328 Mo | **328 / 328 Mo** |
+
+Défauts trouvés et corrigés pendant ces passages :
+
+1. **Réponse vide avec Qwen3.6** (passage 4) : la réflexion du modèle consommait tout le plafond de 1 200 jetons (il en
+   fallait 1 451). Le même plafond coupait la réponse du RAG du noyau en plein milieu, sans renvoi. Plafond porté à
+   4 096 dans l'adaptateur et dans `Knowledge.answer` ; message explicite si une réponse reste vide.
+2. **Renvois en note de bas de page** (`[^1]`) non reconnus : réponse marquée « sans renvoi vérifiable ». Reconnus.
+3. **Gabarit `[n]` recopié tel quel** par le modèle (1 réponse sur 31 dans deux passages, et dans le pipeline
+   `reponse-sourcee`) : les consignes du chat, du noyau et du pipeline donnent désormais des exemples (`[1]`, `[2]`).
+4. **Modèles non exposés** : l'adaptateur servait, par son API, n'importe quel modèle du registre, y compris le
+   fournisseur distant simulé. Refusés désormais (404).
+5. **Libellés tronqués** dans le sélecteur pour les entrées « base + modèle » : raccourcis (capture 04).
+
+Écart restant au passage 5 : Mixture-of-Agents sur AlpacaEval 2.0, 65,8 % au lieu de 65,1 % — l'article donne les deux
+chiffres (deux variantes) ; le noyau a répondu juste sur le même passage. Variation du modèle, pas de l'interface.
+
+Coût d'un choix de modèle : demander `gpt-oss-120b` le charge (mémoire GPU de 37,6 à 85,7 Go pendant le passage 5) ;
+le premier appel à Qwen3.6 ou gpt-oss-120b prend environ 27 s (chargement).
 
 ### Captures de l'interface réelle (`docs/img/chat/`, prises par `chat/screenshots.py`, regardées une à une)
 
@@ -178,13 +236,13 @@ listant que ceux qu'il a cités.
 | Questions en langage naturel, réponses avec sources exactes et vérifiables, extraits affichés | **fait, mesuré** |
 | Choisir une ou plusieurs bases autorisées | **fait** : une base ou toutes par le sélecteur ; plusieurs par `@base` (pas de cases à cocher) |
 | Historique conservé et recherchable | **fait** (fonction d'Open WebUI, vue sur capture) |
-| Choix entre modèles locaux | **partiel** : oui en conversation libre ; en mode RAG, c'est le routeur de FYGO qui choisit |
+| Choix entre modèles locaux | **fait, mesuré** : routeur par défaut, ou modèle choisi (sélecteur ou `@modèle`), en RAG comme sans documents |
 | Responsive, français, clair et sombre | **fait** (captures) ; traduction française d'Open WebUI incomplète par endroits |
 | Ajout ultérieur de documents sous validation | **prévu, non fait** : l'ingestion reste `fygo kb add` ; rien n'est téléversé par l'interface |
 | Agents FYGO, recherche web, FYGO Creative | **prévu, non fait** : par le serveur MCP de FYGO, qu'Open WebUI sait appeler |
 | Service indépendant, réversible, isolé, noyau non modifié, local seulement | **fait** |
-| Mise en service | **non faite** : prototype arrêté, compte d'essai effacé, aucune unité installée |
+| Mise en service | **faite le 17/11 à 10 h 25** : services utilisateur actifs au démarrage, inscriptions fermées, compte administrateur créé, conversations sauvegardées chaque nuit |
 
-**Proposition de mise en service** (à décider par le propriétaire) : lancer les deux commandes de la section 4, créer
-votre compte sur http://127.0.0.1:8092 (le premier compte est administrateur), relancer avec
-`FYGO_OPENWEBUI_SIGNUP=false`, puis installer les deux unités si l'interface convient.
+**À faire par le propriétaire** : se connecter avec `var/openwebui/admin-credentials`, changer le mot de passe, supprimer
+ce fichier. Les conversations d'essai créées par `chat/screenshots.py` figurent dans l'historique de ce compte
+(« Compréhension de liste », « llama-server… », « Transformer BLEU ») : à garder comme exemples ou à supprimer.
