@@ -31,7 +31,7 @@ svg text{font:11px system-ui,sans-serif;fill:var(--fg);pointer-events:none}svg .
 <h1>FYGO OS — architecture et supervision</h1>
 <div class="mut" id="head">chargement…</div>
 <nav><a href="#s-res">Ressources</a><a href="#s-arch">Architecture</a><a href="#s-svc">Services</a><a href="#s-mod">Modèles</a><a href="#s-agents">Agents</a>
-<a href="#s-v02">Skills</a><a href="#s-kb">Connaissances</a><a href="#s-mcp">MCP</a><a href="#s-hyb">Hybride et budgets</a><a href="#s-perf">Performances</a><a href="#s-comp">Composants</a><a href="#s-mat">Maturité</a><a href="#s-evo">Évolutions</a><a href="#s-hist">Historique</a>
+<a href="#s-v02">Skills</a><a href="#s-kb">Connaissances</a><a href="#s-mcp">MCP</a><a href="#s-hyb">Hybride et budgets</a><a href="#s-creative">Creative</a><a href="#s-perf">Performances</a><a href="#s-comp">Composants</a><a href="#s-mat">Maturité</a><a href="#s-evo">Évolutions</a><a href="#s-hist">Historique</a>
 <a href="#s-inc">Incidents</a><a href="/">Supervision des missions</a></nav>
 <section id="s-res"><h2>Ressources matérielles</h2><div class="tiles" id="res"></div></section>
 <section id="s-arch"><h2>Architecture — modules du noyau et ce qu'ils utilisent</h2>
@@ -52,6 +52,9 @@ svg text{font:11px system-ui,sans-serif;fill:var(--fg);pointer-events:none}svg .
 <h3>Modèles distants déclarés</h3><div class="scroll"><table id="remote"></table></div>
 <h3>Grand livre des appels distants (derniers)</h3><div class="scroll"><table id="ledger"></table></div>
 <h3>Adaptateurs LoRA</h3><div class="scroll"><table id="adapters"></table></div></section>
+<section id="s-creative"><h2>FYGO Creative (expérimental)</h2>
+<div class="mut">Génération multimédia locale. Seules les tâches d'un modèle « prêt » existent réellement ; les autres sont planifiées (docs/CREATIVE.md).</div>
+<div class="scroll"><table id="cmodels"></table></div><h3>Dernières générations</h3><div class="scroll"><table id="cruns"></table></div></section>
 <section id="s-perf"><h2>Performances et consommation de jetons</h2>
 <h3>Jetons traités par jour (7 derniers jours, invite + génération)</h3><div class="chart" id="days"></div><div class="axis" id="daysx"></div>
 <h3>Par modèle (7 jours)</h3><div class="scroll"><table id="perfm"></table></div>
@@ -140,6 +143,11 @@ function render(d){
     st(x.status=='settled'?'good':x.status=='refused'?'warn':'idle',x.status),num(x.est_eur)+' €',x.real_eur==null?'—':num(x.real_eur)+' €',esc(x.reason)]));
   table('adapters',['Adaptateur','Version','Modèle de base','Spécialité','Jeu de données','Licence','Avant → après','État'],v.adapters.map(a=>[`<code>${esc(a.name)}</code>`,esc(a.version),esc(a.base_model),esc(a.specialty),esc(a.dataset),esc(a.license),
     a.metrics.accuracy_base==null?'—':`${Math.round(a.metrics.accuracy_base*100)} % → ${Math.round(a.metrics.accuracy_adapted*100)} %`,a.enabled?st('good','activé'):st('idle','désactivé')]));
+  const c=v.creative;
+  table('cmodels',['Modèle','Moteur','Tâches réelles','Licence des poids','Mémoire estimée#','État','Générations#','Durée moyenne#'],c.models.map(m=>{const r=c.runs.find(x=>x.model==m.name);
+    return [`<code>${esc(m.name)}</code>`,esc(m.engine)+' '+esc((c.engines[m.engine]||{}).version||''),esc((m.tasks||[]).join(', ')),esc(m.license),num(m.memory_gb)+' Go',
+    !c.enabled?st('idle','désactivé'):m.ready?st('good','prêt'):st('warn','fichiers manquants : '+m.missing.join(', ')),num(r?r.n:0),r?num(r.seconds)+' s':'—']}));
+  table('cruns',['Quand','Modèle','Tâche','Dimensions','Durée#','Fichier'],c.last.map(x=>[esc(new Date(x.ts*1000).toLocaleString('fr-FR')),`<code>${esc(x.model)}</code>`,esc(x.task),`${x.width} × ${x.height}`,num(x.seconds)+' s',esc(x.file)]));
   const pm=d.performance.models,roles={};Object.values(pm).forEach(m=>Object.entries(m.roles).forEach(([k,v])=>roles[k]=(roles[k]||0)+v));
   table('agents',['Rôle','Droits accordés par le Guardian','Mobilisable par le planificateur','Modèle','Appels (7 j)#','En ce moment'],v.agent_roles.map(a=>[`<code>${esc(a.role)}</code>`,esc(a.rights.join(', ')||'aucun outil'),a.plannable?'oui':'—',esc(a.model),num(a.calls_7d),a.active?st('good','actif'):st('idle','au repos')]));
   const days=Object.entries(d.performance.tokens_by_day),mx=Math.max(1,...days.map(x=>x[1]));

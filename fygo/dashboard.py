@@ -325,7 +325,10 @@ def v02(system) -> dict:
                "active": count("SELECT COUNT(*) AS n FROM events WHERE kind='llm' AND actor=? AND ts > ?", (r, time.time() - 300)) > 0} for r, v in roles.items()]
     return {"mode": s.brain.mode, "skills": skills, "mcp": s.mcp.catalog(), "knowledge": kbs, "pipelines": s.pipelines.catalog(),
             "pipeline_runs": store.rows("SELECT json_extract(data,'$.pipeline') AS pipeline, COUNT(*) AS n, SUM(json_extract(data,'$.ok')) AS ok FROM events WHERE kind='pipeline_run' GROUP BY 1"),
-            "adapters": s.adapters.list(), "budget": s.brain.budget.status(), "remote_models": remote, "agent_roles": agents,
+            "adapters": s.adapters.list(), "creative": {**s.creative.catalog(), "last": store.rows(
+                "SELECT ts, json_extract(data,'$.model') AS model, json_extract(data,'$.task') AS task, json_extract(data,'$.width') AS width, "
+                "json_extract(data,'$.height') AS height, json_extract(data,'$.seconds') AS seconds, json_extract(data,'$.file') AS file "
+                "FROM events WHERE kind='media_generated' ORDER BY id DESC LIMIT 8")}, "budget": s.brain.budget.status(), "remote_models": remote, "agent_roles": agents,
             "panels": count("SELECT COUNT(*) AS n FROM events WHERE kind='panel'"), "parallel_groups": count("SELECT COUNT(*) AS n FROM events WHERE kind='parallel'"),
             "features": features()}
 
