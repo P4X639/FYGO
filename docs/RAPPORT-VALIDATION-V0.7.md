@@ -97,3 +97,15 @@ génération) ; exécution sous bwrap sans réseau ; lien signé, nom de fichier
 2. Changer le mot de passe administrateur de FYGO Chat : conseillé (le mot de passe n'a pas fuité ; le jeton exposé est
    révoqué et refusé).
 3. V0.8 : docs/V0.8.md (lots indépendants, décisions par lot).
+
+## 5. Publication vérifiée (17/11, 16 h 36 → 16 h 45)
+
+| Vérification | Résultat |
+|---|---|
+| Étiquette | `v0.7.0` annotée (`git cat-file -t` : tag) sur le commit `083ac74` ; `v0.6.0` conservée |
+| `python3 -m fygo release-check` sur le commit étiqueté, arbre propre | tous les critères satisfaits ; critère 11 : « FYGO OS 0.7.0 (stable) · commit 083ac74 » |
+| CLI `fygo version` · API `/api/version` et `/api/status` · adaptateur `/version` · serveur MCP `serverInfo` | 0.7.0 (stable) partout, canal `stable`, étiquette `v0.7.0` |
+| Dashboard dans Firefox | « FYGO OS 0.7.0 (stable) · commit 083ac74 », plus aucune mention de 0.6.0 (capture `docs/img/dashboard-v0.7.0.png`) |
+| Sauvegarde complète `~/backups/fygo-full-20261117-164023` (62 Mio, dossier 700, fichiers 600, hors Git) | `--verify` : 14 / 14 — empreintes, dépôt et étiquettes, intégrité et comptes des deux bases (4 bases RAG, 148 documents, 7 352 extraits ; 1 compte, 19 conversations), secrets restaurés en 600, `fygo kb list` et recherche RAG dans l'instance restaurée, unités systemd |
+
+Après ce commit, `main` repasse en « 0.7.0 (stable) · Développement V0.8 » : c'est voulu (plan V0.8 commité ensuite).

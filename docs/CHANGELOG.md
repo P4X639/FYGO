@@ -82,3 +82,6 @@ Périmètre et état réel de chaque fonction : docs/V0.2.md. Rien de la V0.1 n'
   `chat/validate.py`, `chat/screenshots.py`, unités proposées dans `deploy/`, 11 tests. Aucune ligne de `fygo/` modifiée. ADR-052, docs/CHAT.md.
 - Publication : numéro 0.7.0 (`fygo/__init__.py`), étiquette annotée `v0.7.0` ; sauvegarde complète restaurable
   (`scripts/fygo-snapshot.py`, vérifiée 14 / 14) ; retour à la 0.6.0 documenté et exercé dans un clone (docs/ROLLBACK.md).
+
+## 0.8 — en développement (sur `main`, non publiée ; version stable : 0.7.0)
+- Plan par lots indépendants : docs/V0.8.md. Rien de développé à ce jour.

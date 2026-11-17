@@ -40,7 +40,7 @@ def sha(p: Path) -> str:
 
 
 def counts(db: Path, tables: list[str]) -> dict:
-    c = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+    c = sqlite3.connect(f"file:{db}?mode=ro&immutable=1", uri=True)
     try:
         return {t: c.execute(f'SELECT COUNT(*) FROM "{t}"').fetchone()[0] for t in tables}
     finally:
@@ -66,6 +66,7 @@ def create() -> Path:
         src = sqlite3.connect(f"file:{ROOT / rel}?mode=ro", uri=True)
         dst = sqlite3.connect(out / name)
         src.backup(dst)
+        dst.execute("PRAGMA journal_mode=DELETE")              # copie autonome : pas de fichiers -wal / -shm à côté
         dst.close(); src.close()
     with tarfile.open(out / "var.tar.gz", "w:gz") as t:
         t.add(ROOT / "var", arcname="var", filter=keep)

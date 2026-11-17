@@ -170,3 +170,7 @@ Légende : [T] testé en réel · [S] couvert par tests unitaires seulement.
 - 16:00 → 16:30 [T] Images activées dans FYGO Chat (droit `media` du rôle `chat`, validé par le propriétaire) : format, cadrage,
   résolution, modèle, téléchargement, historique ; validation réelle par Open WebUI 7 / 7 ; image affichée dans Firefox ;
   non-régression : assistant 10 / 10, RAG 45 / 45 liens, 0 fuite. docs/RAPPORT-VALIDATION-V0.7.md.
+- 16:10 → 16:50 [T] **Publication de la V0.7.0** : 152 tests ; assistant 10 / 10, RAG 28 / 28 (41 liens fidèles), images 7 / 7 par
+  Open WebUI ; compte et jetons vérifiés (révocation, jeton forgé, inscription fermée) ; `__version__ = "0.7.0"`, étiquette annotée
+  `v0.7.0` ; version vérifiée dans CLI, API, adaptateur, MCP et dashboard (Firefox) ; sauvegarde complète
+  `scripts/fygo-snapshot.py` vérifiée 14 / 14 ; retour à la 0.6.0 exercé dans un clone (82 / 82). Plan V0.8 par lots.
