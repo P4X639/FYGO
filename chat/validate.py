@@ -44,10 +44,10 @@ def kb_of(doc: str) -> str:
     return s.store.rows("SELECT kb FROM kb_docs WHERE name=? LIMIT 1", (doc,))[0]["kb"]
 
 
-def ask(model: str, question: str) -> dict:
+def ask(model: str, question: str, history: list | None = None) -> dict:
     """Question posée à l'API d'Open WebUI, en flux : texte, délai du premier fragment, durée totale."""
     req = urllib.request.Request(UI + "/api/chat/completions", method="POST",
-                                 data=json.dumps({"model": model, "stream": True, "messages": [{"role": "user", "content": question}]}).encode(),
+                                 data=json.dumps({"model": model, "stream": True, "messages": (history or []) + [{"role": "user", "content": question}]}).encode(),
                                  headers={"Authorization": f"Bearer {TOKEN}", "Content-Type": "application/json"})
     t0, first, parts, notes = time.time(), None, [], 0
     with urllib.request.urlopen(req, timeout=600) as r:
@@ -146,6 +146,25 @@ for kb, qs in list(by_kb.items()):
     multi.append({"q": qs[-1]["q"], "kbs": [kb, other], "ok": has(ui["answer"], qs[-1]["keys"]), **fid})
     log(f"E   @{kb} @{other}: réponse={'OK' if multi[-1]['ok'] else 'KO'} liens={fid['exact']}/{fid['links']} étrangers={fid['foreign']}")
 
+# F. modèle local choisi en mode RAG : le modèle réellement servi est relu dans le journal d'événements de FYGO
+chosen = []
+local = [m.name for m in s.brain.available("chat") if m.endpoint == "local"]
+for name in local:
+    q = next(q for q in Q if q["doc"])
+    ui = ask(f"fygo-rag/{name}", f"@{kb_of(q['doc'])} {q['q']}")    # Open WebUI n'accepte que les identifiants qu'il a listés
+    ev = s.store.rows("SELECT data FROM events WHERE kind='chat_rag' ORDER BY id DESC LIMIT 1")[0]
+    served = json.loads(ev["data"]).get("model")
+    chosen.append({"asked": name, "served": served, "ok": has(ui["answer"], q["keys"]), "total_s": ui["total_s"]})
+    log(f"F   modèle demandé {name} → servi {served} : réponse={'OK' if chosen[-1]['ok'] else 'KO'} {ui['total_s']}s")
+
+# G. relance : la seconde question, sans @, doit rester sur la base choisie au premier tour
+first = "@python-docs Que fait functools.lru_cache ?"
+ui1 = ask("fygo-rag", first)
+ui2 = ask("fygo-rag", "Et comment vider ce cache ?", [{"role": "user", "content": first}, {"role": "assistant", "content": ui1["text"]}])
+kbs2 = {s.store.rows("SELECT kb FROM kb_chunks WHERE id=?", (int(c),))[0]["kb"] for _, c in ui2["links"]}
+follow = {"answer": ui2["answer"][:300], "kbs": sorted(kbs2), "mentions_cache_clear": "cache_clear" in ui2["answer"]}
+log(f"G   relance : bases des sources {sorted(kbs2)} ; cache_clear cité : {follow['mentions_cache_clear']}")
+
 stop.set()
 answerable = [r for r in rows if r["doc"]]
 med = lambda k, src=rows: round(statistics.median([r[k] for r in src]), 2) if src else None
@@ -160,6 +179,8 @@ summary = {
     "answers_with_invalid_ref": sum(r["ui_invalid"] for r in rows), "answers_without_ref": sum(r["ui_no_ref"] for r in rows),
     "isolation": {"asked": len(iso), "foreign_sources": sum(x["foreign"] for x in iso), "abstained": sum(x["abstained"] for x in iso),
                   "answered_with_keys": sum(x["answered_with_keys"] for x in iso)},
+    "model_choice": {"asked": len(chosen), "served_as_asked": sum(c["asked"] == c["served"] for c in chosen), "ok": sum(c["ok"] for c in chosen)},
+    "follow_up": follow,
     "multi_kb": {"asked": len(multi), "ok": sum(x["ok"] for x in multi), "foreign_sources": sum(x["foreign"] for x in multi)},
     "latency": {"first_fragment_s_median": med("first_s"), "total_s_median": med("total_s"), "total_s_max": max(r["total_s"] for r in rows),
                 "core_total_s_median": med("core_s")},
@@ -170,4 +191,4 @@ summary = {
                   "ram_available_gb_min": min((x["ram_available_gb"] for x in samples if x.get("ram_available_gb") is not None), default=None)},
 }
 log(json.dumps(summary, ensure_ascii=False, indent=1))
-print(json.dumps({"summary": summary, "rows": rows, "isolation": iso, "multi": multi, "samples": samples}, ensure_ascii=False, indent=1))
+print(json.dumps({"summary": summary, "rows": rows, "isolation": iso, "multi": multi, "chosen": chosen, "samples": samples}, ensure_ascii=False, indent=1))

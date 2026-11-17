@@ -4,7 +4,7 @@
 {"q":"Combien de temps a duré l'entraînement du grand modèle Transformer et sur quel matériel ?","doc":"attention-is-all-you-need.pdf","keys":["3.5|3,5","P100"]},
 {"q":"QLoRA permet d'affiner un modèle de 65 milliards de paramètres sur un GPU de quelle capacité mémoire ?","doc":"qlora.pdf","keys":["48"]},
 {"q":"What is the name of the new 4-bit data type introduced by QLoRA?","doc":"qlora.pdf","keys":["NF4|NormalFloat"]},
-{"q":"Which model was used to demonstrate speculative decoding and what acceleration was reported?","doc":"speculative-decoding.pdf","keys":["T5","2X|2x|2×|deux|2-3|2 à 3"]},
+{"q":"Which model was used to demonstrate speculative decoding and what acceleration was reported?","doc":"speculative-decoding.pdf","keys":["T5","2X|2x|2×|2 ×|deux|2-3|2 à 3"]},
 {"q":"Quelle technique vLLM introduit-il pour gérer la mémoire du cache clé-valeur, et de quel concept des systèmes d'exploitation s'inspire-t-elle ?","doc":"vllm-pagedattention.pdf","keys":["PagedAttention","pagin|paging|virtual"]},
 {"q":"How long does GPTQ take to quantize GPT models with 175 billion parameters?","doc":"gptq.pdf","keys":["four|4|quatre"]},
 {"q":"Sur quels jeux d'évaluation de prise de décision interactive ReAct est-il évalué ?","doc":"react.pdf","keys":["ALFWorld","WebShop"]},

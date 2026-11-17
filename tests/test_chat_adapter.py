@@ -183,3 +183,13 @@ class TestChatAdapterModels(AdapterCase):
         self.assertEqual(self.ask("remote-x", "Bonjour")[0], 404)
         self.assertEqual(self.ask("fygo-rag/remote-x", "Bonjour")[0], 404)
         self.assertEqual(self.ask("small", "Bonjour")[0], 200)
+
+    def test_footnote_refs_and_empty_answers(self):
+        self.fake.responder = lambda p: {"content": "Le port est 8080 [^1]."}
+        msg = json.loads(self.ask("fygo-rag:alpha", "Quel est le port par défaut du serveur ?")[1])["choices"][0]["message"]
+        self.assertIn("n° 1 —", msg["content"])
+        self.assertEqual(self.fake.requests[-1]["max_tokens"], 4096)
+        self.fake.responder = lambda p: {"content": ""}
+        for stream in (False, True):
+            code, out = self.ask("fygo-rag:alpha", "Quel est le port par défaut du serveur ?", stream=stream)
+            self.assertIn("aucune réponse", out)

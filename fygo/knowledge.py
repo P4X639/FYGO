@@ -268,7 +268,7 @@ class Knowledge:
         t0 = time.time()
         r = self.brain.chat(category, [{"role": "system", "content": system},
                                        {"role": "user", "content": f"Extraits :\n\n{self.context(hits)}\n\nQuestion : {question}"}],
-                            model=model, actor="rag", max_tokens=1200)
+                            model=model, actor="rag", max_tokens=4096)   # 1 200 : réponse coupée par la réflexion de Qwen3.6 (mesuré le 17/11)
         text = re.sub(r"【(\d{1,2})[^】]*】", r"[\1]", r.get("content") or "")       # les modèles gpt-oss écrivent leurs renvois 【n】
         cited = sorted({int(n) for n in re.findall(r"\[(\d{1,2})\]", text)})
         valid = [n for n in cited if 1 <= n <= len(hits)]
