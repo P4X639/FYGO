@@ -1,6 +1,6 @@
 # HANDOVER — FYGO OS
 
-Dernière mise à jour : 2026-11-17, 12 h 40, session 6 (Claude Opus 5.5) — mission V0.7, voir « V0.7 en une minute » et points 8 et 9.
+Dernière mise à jour : 2026-11-17, 14 h 25, session 6 (Claude Opus 5.5) — consolidation V0.7, diagnostic FYGO RAG, voir points 9 à 11.
 Ce fichier suffit pour reprendre le projet. Règles : `AGENTS.md` et `CLAUDE.md` (directives V1.1 à
 V1.4, plus l'extension secondaire « FYGO Creative »). Commandes : `README.md`.
 Périmètres : `docs/V0.1.md` (livrée) et **`docs/V0.2.md` (préversion, état réel de chaque fonction)**.
@@ -158,9 +158,14 @@ déchargement d'un modèle sous pression mémoire provoqué à dessein.
    docs/CHAT.md, section 5. Toute nouvelle installation : lancer `scripts/openwebui.sh admin` aussitôt (le premier
    compte créé devient administrateur, même inscriptions fermées).
 
-9. **Missions n°14, 19, 21** : statut `done` donné avant les contrôles indépendants ; les contrôles a posteriori échouent
-   (consigne impossible pour la 14, renvoi Web et contresens pour la 19, phrase non étayée pour la 21). Laisser tel quel
-   (historique) ou repasser en `needs_review` : décision du propriétaire.
+9. **Missions n°14, 19, 21** : reclassées `needs_review` le 17/11 à la demande du propriétaire (`fygo mission --reclassify`,
+   événements `mission_reclassified`, livrables conservés).
+10. **Jeton de session Open WebUI exposé** (17/11, 13 h 46, sortie d'une commande de l'agent, transcription locale) : valide
+    jusqu'au ~17/12, seulement sur 127.0.0.1 ; la déconnexion ne l'invalide pas. À faire par le propriétaire : changer le mot
+    de passe administrateur (point 1 de NEXT_STEPS) puis vérifier que l'ancien jeton est refusé ; à défaut, changer la clé de
+    signature d'Open WebUI (`WEBUI_SECRET_KEY`, toutes les sessions tombent).
+11. **FYGO RAG, questions larges** (docs/CHAT.md section 10) : retirer ou non les consignes de forme de la requête de
+    recherche ; publier ou non la V0.7 (docs/V0.8.md).
 
 ## Pièges connus
 

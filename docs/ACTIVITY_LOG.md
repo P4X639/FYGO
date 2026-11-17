@@ -141,3 +141,21 @@ Légende : [T] testé en réel · [S] couvert par tests unitaires seulement.
 - 11:55 → 12:30 [T] Chantiers 1 et 3 : FYGO Assistant dans le chat (`chat/assistant.py`) : catalogue, RAG, skills (exécution, tests), pipelines, journal, MCP, missions sur confirmation humaine. 10/10 scénarios réels ; mission n°21 lancée depuis le chat sur « oui ». Défaut trouvé dans les contrôles (« Créer un fichier » non reconnu) : corrigé, mission 21 revérifiée (1 phrase non étayée). ADR-055.
 - 12:10 → 12:20 [T] Chantier 2 : `fygo plan` (routage expliqué à partir des règles réelles de Brain, Budget, Skills, Pipelines, Guardian). ADR-056.
 - 12:15 → 12:35 [T] Chantier 5 : dashboard, section « Chat » (usage, actions, validation) et colonne « Contrôles des livrables » des missions ; ARCHITECTURE.md réécrite ; captures 09 et 10 d'Open WebUI.
+
+### 2026-11-17 après-midi — consolidation V0.7 (Claude Opus 5.5)
+- 13:15 → 13:30 [T] Version : le « 0.6.0 » du dashboard venait de `fygo/__init__.py`, importé au démarrage, sans étiquette Git
+  correspondante ni distinction stable / développement. `fygo/version.py` (relu à chaque appel), étiquette `v0.6.0` sur le
+  commit de `fygo-os-v0.2-pre`, dashboard / API / CLI / chat / MCP / release-check. Défaut trouvé en vérifiant par capture
+  (double `const v` : page bloquée) ; test ajouté. ADR-057.
+- 13:30 [T] Missions n°14, 19, 21 reclassées `needs_review` (`fygo mission --reclassify`, sauvegarde préalable).
+- 13:35 [T] Contrôles : juge plus rapide (mission 19 revérifiée en 19 s), écart déclaré laissé à un humain, consigne des rédacteurs ;
+  tests de non-régression.
+- 13:35 → 14:10 [T] Robustesse du chat : missions en unité systemd, détection d'interruption, reprise sur « oui », erreurs du
+  modèle ; défaut trouvé pendant l'essai : redémarrer l'adaptateur redémarrait Open WebUI (`Requires=`) → `Wants=`.
+  `chat/validate_resilience.py` 3/3 (missions n°22, 23) ; FYGO Assistant 10/10 (troisième passage). ADR-058.
+- 14:00 → 14:20 [T] Diagnostic FYGO RAG demandé par le propriétaire (abstentions) : moteur sain (28/28, 47/47) ; questions
+  d'inventaire sans chemin → réponse d'inventaire lue dans l'index + section `documents` de l'assistant ; doublons entre bases
+  (10 % des extraits) → dédoublonnage ; renvois `[#n]` reconnus. Question 1 : limite de la recherche, laissée au propriétaire.
+  Incident : un script d'aide oublié dans /tmp (`token.py`, du matin) a masqué le module standard `token` et affiché un jeton de
+  session Open WebUI dans la sortie ; fichier supprimé, scripts désormais lancés en mode isolé (`python3 -I`) depuis le dossier
+  de session ; la déconnexion n'invalide pas le jeton (expiration 28 jours, 127.0.0.1 seulement) → HANDOVER, propriétaire.

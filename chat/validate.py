@@ -2,7 +2,7 @@
 """Validation réelle de l'interface de chat : Open WebUI → adaptateur → RAG FYGO.
 
 Usage (hors bac à sable, services lancés) :
-    OWUI_TOKEN=$(cat ~/experiments/openwebui/test-token) python3 -m chat.validate > var/chat-validation.json
+    OWUI_TOKEN=<jeton d'une session Open WebUI, voir docs/CHAT.md section 4> python3 -m chat.validate > var/chat-validation.json
 Le tableau lisible part sur la sortie d'erreur. Mesures :
 - A. chaque question du jeu `evals/rag_demo.json` posée à travers l'interface, sur la base de son document ;
 - B. la même question posée directement au RAG du noyau (`Knowledge.answer`) : comparaison ;

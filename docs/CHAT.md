@@ -288,3 +288,37 @@ avant correction de la consigne) — il ne peut jamais dépasser les droits du r
 le processus de l'adaptateur (un redémarrage de `fygo-chat-adapter` les interrompt : `fygo mission --resume ID`) ;
 pas de recherche Web ni de génération d'image en direct depuis le chat.
 
+## 9. Robustesse : interruption, redémarrage, erreurs (17/11, ADR-058)
+
+| Situation | Comportement | Preuve |
+|---|---|---|
+| Redémarrage de l'adaptateur pendant une mission lancée du chat | la mission continue (unité `fygo-mission-p-…` à part) | mission n°22, `done` |
+| Redémarrage de l'adaptateur | Open WebUI n'est plus redémarré (`Wants=` au lieu de `Requires=`) | horodatage de démarrage de `fygo-chat` inchangé |
+| Processus de mission arrêté (panne, `systemctl --user stop`) | « interrompue » dans `mission_status` ; ne bloque plus les lancements ; reprise **proposée**, lancée sur « oui », étapes terminées conservées | mission n°23, `done` après reprise |
+| Serveur de modèles indisponible au milieu d'une réponse | message d'échec explicite, actions déjà faites listées, événement `chat_error` ; rien d'inventé | test unitaire seulement |
+| Outil en erreur ou refusé | verdict « erreur » / « refusé » montré au modèle et à l'utilisateur | tests unitaires ; en réel, refus d'un pipeline inexistant |
+| Redémarrage d'Open WebUI | conversations conservées (base d'Open WebUI, sauvegarde nocturne) | 8 conversations relues par l'API après deux redémarrages |
+
+Exploitation : missions du chat en cours `systemctl --user list-units 'fygo-mission-*'` ; arrêter une mission
+`systemctl --user stop fygo-mission-p-…` ; reprendre en ligne de commande `python3 -m fygo mission --resume N`.
+Validation reproductible : `python3 -m chat.validate_resilience` (hors bac à sable ; redémarre l'adaptateur ; deux
+missions courtes) → `var/resilience-validation.json`.
+
+## 10. Diagnostic du 17/11 après-midi : « Les sources ne permettent pas de répondre » (premiers essais du propriétaire)
+
+Questions posées à 13 h 43 et 13 h 44 avec « FYGO RAG · toutes les bases », retrouvées dans le journal (`chat_rag`) avec les
+extraits réellement transmis. Moteur RAG **sain** : 4 bases, 148 documents, 7 352 extraits, droits du rôle `chat`
+corrects ; validation complète par Open WebUI 28/28 exactes, 47/47 liens fidèles, 0 fuite (14 h 07).
+
+| Constat | Cause démontrée | Correction |
+|---|---|---|
+| « Quels documents sont disponibles dans mes bases RAG ? » → abstention ; reformulée → « un dump Wikipedia de 21 millions de documents » (le corpus décrit dans l'article RAG indexé) | question d'**inventaire** : la recherche porte sur le texte des extraits, aucun ne liste les documents ; aucun chemin catalogue dans FYGO RAG ; l'outil catalogue de l'assistant ne donnait que le nombre de documents | FYGO RAG reconnaît les questions d'inventaire (7/7 formulations, 0 faux positif sur 34 questions de contenu) et répond par la **liste réelle lue dans l'index, sans modèle**, avec la façon de choisir bases et modèle ; FYGO Assistant : `fygo_catalogue(section="documents", base=…)` |
+| 3 extraits distincts sur 6 transmis pour la question 1 | 20 documents sur 128 présents dans plusieurs bases : 19 extraits sur 192 en double (10 %), 8 questions sur 32 touchées | recherche élargie puis textes identiques écartés : 0 doublon sur 192 |
+| Une réponse juste mais sans source listée | forme de renvoi `[#1]` non reconnue | reconnue |
+| « Quelles sont les caractéristiques des modèles IA présents dans ma base documentaire ? Compare-les et cite précisément les sources utilisées. » → abstention (2/2, reproductible) | la consigne de fin entre dans la requête de recherche : extraits de la spécification GGUF et de l'API `/v1/models`, qui ne décrivent pas de modèles ; sans la consigne, réponse sourcée (BENCHMARKS.md). Question aussi très large (des dizaines de modèles dans 148 documents, 6 extraits) | **non corrigé** : décision du propriétaire (voir ci-dessous) |
+
+Non reproduit comme défaut : « port 9931 » de llama-server — c'est la valeur écrite dans la copie indexée de server-README.md.
+Tests ajoutés : `tests/test_chat_adapter.py` (TestInventoryAndDuplicates, TestCitationForms), `tests/test_chat_assistant.py`
+(TestDocumentsCatalogue). Pour une question large : choisir la base (`@ia-recherche …`) ou FYGO Assistant (plusieurs recherches).
+Piste proposée, non faite : retirer de la requête de recherche les consignes de forme (« compare-les », « cite les sources »),
+mesurée avant / après sur `evals/rag_demo.json`.

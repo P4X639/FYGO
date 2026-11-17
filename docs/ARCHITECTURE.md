@@ -81,7 +81,10 @@ avec un lien signé vers chaque extrait. Le détail, vérifié dans le code à c
 **Demande d'action** (chat « FYGO Assistant ») : le modèle choisit un outil ; l'adaptateur l'exécute avec les droits
 du rôle `chat` (Guardian pour la recherche et MCP ; listes blanches pour skills et pipelines) ; chaque appel est
 journalisé et listé sous la réponse. Une mission n'est lancée que si l'humain répond « oui » à une proposition
-enregistrée côté serveur.
+enregistrée côté serveur ; elle tourne alors dans une unité `systemd-run --user` à part (ADR-058).
+
+**Version** : `fygo/__init__.py` (stable, développement) + Git (étiquette, commit), relus à chaque appel par
+`fygo/version.py` ; même libellé dans le dashboard, l'API, la CLI, le chat et MCP (ADR-057).
 
 **Mission** : rappel mémoire → planificateur (1 à 5 étapes, rôles spécialisés, étapes parallèles sans écriture) →
 agents outillés (chaque appel passe par Guardian) → renvois rétablis ou signalés → **contrôles indépendants des
@@ -101,7 +104,7 @@ l'autorise, si la donnée n'est pas confidentielle et si le budget l'accepte. `f
 ## Limites structurelles actuelles
 
 - Recherche vectorielle par balayage complet (≈ 7 000 extraits : 17 ms ; à revoir au-delà de ~10⁵).
-- Missions séquentielles côté chat (une à la fois) ; la reprise d'une mission interrompue existe (`--resume`), pas sa
-  planification automatique.
+- Missions séquentielles côté chat (une à la fois), chacune dans une unité systemd à part (ADR-058) ; une mission
+  interrompue est détectée et sa reprise proposée dans le chat, jamais relancée sans confirmation.
 - Contrôles de livrables heuristiques : ce qu'ils ne savent pas lire est « non vérifiable », jamais « réussi ».
 - Fournisseurs distants : uniquement simulés ; budget réel 0 €.

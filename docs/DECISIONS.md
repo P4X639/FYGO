@@ -526,3 +526,18 @@ ressources (non reproductible).
 **Publier une version** : mettre `__version__` au nouveau numéro et `__development__` à la suivante (ou ""), titrer la
 section du CHANGELOG, commiter, `git tag -a v<numéro>`. L'affichage suit sans redémarrage ni autre fichier à modifier.
 **Écarté.** `setuptools-scm` ou `versioneer` (dépendance et empaquetage inutiles ici) ; un fichier `VERSION` de plus.
+
+## ADR-058 — Missions du chat dans une unité systemd à part ; interruption détectée, reprise sur confirmation (2026-11-17)
+
+**Constat.** Une mission lancée depuis le chat tournait dans un fil de l'adaptateur : tout redémarrage de l'adaptateur la
+tuait, et elle restait `running` pour toujours, ce qui bloquait ensuite tout lancement depuis le chat. Par ailleurs
+`fygo-chat.service` déclarait `Requires=fygo-chat-adapter.service` : redémarrer l'adaptateur redémarrait Open WebUI
+(coupure de 3 s, observée le 17/11 à 13 h 39).
+**Décision.** (1) Sur « oui », l'adaptateur lance `python3 -m fygo mission …` dans une unité transitoire
+`systemd-run --user` (`fygo-mission-p-…`, sans privilège, `--collect`) ; repli sur le fil d'exécution sans systemd ;
+les tests forcent le fil (`FYGO_CHAT_MISSIONS=thread`). (2) Une mission `running` est « interrompue » si son unité
+n'est plus active, ou, sans unité connue, sans événement depuis 30 min ; elle ne bloque plus les lancements.
+(3) Outil `mission_resume` : la reprise (`Orchestrator.resume`, existante) est **proposée**, lancée seulement sur « oui ».
+(4) Une erreur du modèle pendant une réponse est dite à l'utilisateur, avec la liste des actions déjà faites ; journal
+`chat_error`. (5) `fygo-chat.service` : `Wants=` au lieu de `Requires=`.
+**Écarté.** Une file de travaux (Celery, RQ…) : dépendance et service de plus pour une mission à la fois.

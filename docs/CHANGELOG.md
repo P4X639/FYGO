@@ -63,6 +63,12 @@ Périmètre et état réel de chaque fonction : docs/V0.2.md. Rien de la V0.1 n'
 - Correctif : le Guardian d'une mission hérite des bases, des skills et du registre MCP.
 
 ## 0.7 — en développement (sur `main`, non publiée ; version stable : 0.6.0)
+- Consolidation (17/11 après-midi) : version unique stable / développement / commit (`fygo/version.py`, `fygo version`,
+  `/api/version`, étiquette `v0.6.0`, critère 11 de `release-check`, ADR-057) ; reclassement tracé des missions
+  (`fygo mission --reclassify`, n°14, 19, 21 → `needs_review`) ; contrôles : juge le plus rapide des meilleurs non-auteurs,
+  écart déclaré dans le livrable laissé à un humain ; missions du chat dans une unité systemd à part, interruption
+  détectée, reprise sur confirmation (`mission_resume`), erreurs du modèle signalées, `fygo-chat` en `Wants=` (ADR-058) ;
+  `chat/validate_resilience.py` ; docs/V0.8.md.
 - Mission V0.7 : contrôles indépendants des livrables (`fygo/checks.py`, `fygo mission --verify`, ADR-054) ; FYGO Assistant
   dans le chat (`chat/assistant.py`, `chat/validate_assistant.py`, ADR-055) ; routage expliqué (`fygo plan`, ADR-056) ;
   dashboard : section « Chat », contrôles des missions ; rôle Guardian `chat`.

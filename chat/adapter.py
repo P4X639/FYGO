@@ -42,6 +42,15 @@ SOURCES_MARK = "\n\n---\n**Sources**"
 MAX_TOKENS = int(os.environ.get("FYGO_CHAT_MAX_TOKENS", "4096"))
 EMPTY = "_(Le modèle n'a produit aucune réponse : sa réflexion a épuisé le budget de jetons. Reformulez, ou choisissez un autre modèle.)_"
 BRACKET = re.compile(r"【(\d{1,2})[^】]*】")
+# Questions sur le contenu des bases elles-mêmes (inventaire) : la recherche porte sur le texte des extraits, elle ne peut pas y
+# répondre (17/11 : « Quels documents sont disponibles dans mes bases RAG ? » → abstention, ou description du corpus Wikipedia
+# d'un article indexé). Réponse lue dans l'index, sans modèle.
+INVENTORY = re.compile(
+    r"\b(?:quels?|quelles?)\s+(?:sont\s+les\s+)?(?:documents?|fichiers|bases?|sources)\b.{0,60}\b(?:disponibles?|index[ée]+s?|présents?|accessibles?|contien|y a|as-tu|avez-vous|ai-je)"
+    r"|\b(?:liste[rz]?|énumère[rz]?|montre[rz]?|affiche[rz]?)\b.{0,25}\b(?:documents?|fichiers|bases?)\b"
+    r"|\bque\s+contien(?:t|nent)\s+(?:ma|la|mes|les|cette|ces)\s+bases?\b"
+    r"|\b(?:inventaire|contenu)\s+(?:de\s+)?(?:ma|la|mes|des|les)\s+bases?\b", re.I | re.S)
+K = 6                 # extraits transmis au modèle
 
 
 def load_key(system: System) -> str:
@@ -171,8 +180,15 @@ class Adapter:
             raise ValueError("question manquante")
         previous = earlier[-1][2] if earlier else ""
         query = f"{previous[:300]}\n{question}" if previous else question      # une relance (« et pour le second ? ») garde son sujet
-        found = self.system.knowledge.search(query, kbs, k=6)
-        hits = found["hits"]
+        # plusieurs bases peuvent contenir le même document (20 documents sur 128 le 17/11) : sans dédoublonnage, 10 % des
+        # extraits transmis étaient des copies ; on cherche plus large et on écarte les textes identiques
+        found = self.system.knowledge.search(query, kbs, k=2 * K if len(kbs) > 1 else K)
+        seen, hits = set(), []
+        for h in found["hits"]:
+            if h["text"] not in seen:
+                seen.add(h["text"])
+                hits.append(h)
+        hits = hits[:K]
         prompt = [{"role": "system", "content": RAG_SYSTEM}]
         for m in history:
             prompt.append({"role": m["role"], "content": text_of(m["content"]).split(SOURCES_MARK)[0][:1500]})
@@ -183,8 +199,8 @@ class Adapter:
         """Bloc « Sources » ajouté à la réponse : uniquement les extraits réellement cités, chacun avec son lien vérifiable."""
         hits = ctx["hits"]
         prose = re.sub(r"```.*?(?:```|\Z)|`[^`\n]*`", " ", answer, flags=re.S)      # une liste Python dans du code ([0, 2, 4]) n'est pas un renvoi
-        # [1], [1, 3] et les notes de bas de page [^1] qu'écrivent parfois les modèles
-        cited = sorted({int(n) for group in re.findall(r"\[\^?(\d{1,2}(?:\s*[,;]\s*\^?\d{1,2})*)\]", prose) for n in re.split(r"\s*[,;]\s*\^?", group)})
+        # [1], [1, 3], les notes de bas de page [^1] et la forme [#1] qu'écrivent parfois les modèles (validation du 17/11, 14 h 07)
+        cited = sorted({int(n) for group in re.findall(r"\[[\^#]?(\d{1,2}(?:\s*[,;]\s*[\^#]?\d{1,2})*)\]", prose) for n in re.split(r"\s*[,;]\s*[\^#]?", group)})
         valid = [n for n in cited if 1 <= n <= len(hits)]
         invalid = [n for n in cited if n not in valid]
         abstained = "ne permettent pas de répondre" in answer and not valid
@@ -207,7 +223,36 @@ class Adapter:
                 "timings": ctx["timings"]}
         return text, notes, meta
 
+    def inventory(self, body: dict) -> str | None:
+        """Liste réelle des bases et documents interrogeables, si la question porte sur l'inventaire ; sinon None."""
+        msgs = [m for m in body.get("messages") or [] if m.get("role") == "user"]
+        if not msgs:
+            return None
+        picked, _, question = self.parse_prefix(text_of(msgs[-1]["content"]).strip())
+        if not INVENTORY.search(question):
+            return None
+        allowed = self.allowed()
+        named = [k for k in allowed if re.search(rf"(?<![\w-]){re.escape(k)}(?![\w-])", question)]      # « liste les documents de python-docs »
+        kbs = [k for k in (picked or named or self.parse_model(str(body.get("model") or PREFIX))[0] or allowed) if k in allowed]
+        info = {k["name"]: k for k in self.system.knowledge.list()}
+        out = [f"**Bases et documents réellement indexés** (lus dans l'index de FYGO à l'instant, sans modèle ; "
+               f"{len(kbs)} base{'s' if len(kbs) > 1 else ''} sur {len(allowed)} autorisée{'s' if len(allowed) > 1 else ''})"]
+        for k in kbs:
+            docs = self.system.knowledge.documents(k)
+            out.append(f"\n### {k} — {len(docs)} documents, {sum(d['chunks'] for d in docs)} extraits\n"
+                       + (f"_{info[k]['description']}_\n\n" if info.get(k, {}).get("description") else "\n")
+                       + ", ".join(f"`{d['name']}` ({d['chunks']})" for d in docs))
+        out.append("\n---\n**Choisir les bases** : commencer la question par `@base` (plusieurs possibles : `@python-docs @ia-recherche …`), "
+                   "ou choisir « FYGO RAG · base » dans le sélecteur. **Choisir le modèle** : `@gpt-oss-120b …`. "
+                   "Le choix est gardé pour la suite de la conversation. Entre parenthèses : nombre d'extraits du document.")
+        self.system.store.event("chat_rag", {"kbs": kbs, "question": question[:200], "inventory": True, "hits": [], "cited": []}, actor="chat")
+        return "\n".join(out)
+
     def rag_chat(self, body: dict) -> dict:
+        inv = self.inventory(body)
+        if inv is not None:
+            return {"id": "fygo-rag", "object": "chat.completion", "created": int(time.time()), "model": str(body.get("model") or PREFIX),
+                    "choices": [{"index": 0, "message": {"role": "assistant", "content": inv}, "finish_reason": "stop"}]}
         ctx = self.prepare(body)
         t0 = time.time()
         out = gateway_chat(self.system, {"model": ctx["llm"], "messages": ctx["messages"], "max_tokens": body.get("max_tokens") or MAX_TOKENS})
@@ -222,6 +267,17 @@ class Adapter:
         return out
 
     def rag_stream(self, body: dict):
+        inv = self.inventory(body)
+        if inv is not None:
+            model = str(body.get("model") or PREFIX)
+
+            def once():
+                for delta, fin in (({"role": "assistant", "content": inv}, None), ({}, "stop")):
+                    d = {"id": "fygo-rag", "object": "chat.completion.chunk", "created": int(time.time()), "model": model,
+                         "choices": [{"index": 0, "delta": delta, "finish_reason": fin}]}
+                    yield b"data: " + json.dumps(d, ensure_ascii=False).encode() + b"\n\n"
+                yield b"data: [DONE]\n\n"
+            return model, once()
         ctx = self.prepare(body)
         t0 = time.time()
         model, lines = gateway_stream(self.system, {"model": ctx["llm"], "messages": ctx["messages"], "stream": True,

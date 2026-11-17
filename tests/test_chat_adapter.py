@@ -193,3 +193,57 @@ class TestChatAdapterModels(AdapterCase):
         for stream in (False, True):
             code, out = self.ask("fygo-rag:alpha", "Quel est le port par défaut du serveur ?", stream=stream)
             self.assertIn("aucune réponse", out)
+
+
+class TestInventoryAndDuplicates(AdapterCase):
+    """Défauts constatés par le propriétaire le 17/11 : « Quels documents sont disponibles dans mes bases RAG ? » → abstention
+    (ou description du corpus d'un article indexé) ; même document dans plusieurs bases → extraits transmis en double."""
+
+    def test_inventory_question_lists_real_documents_without_model(self):
+        before = len(self.fake.requests)
+        code, out = self.ask("fygo-rag", "Quels documents sont disponibles dans mes bases RAG ?")
+        text = json.loads(out)["choices"][0]["message"]["content"]
+        self.assertEqual(code, 200)
+        self.assertIn("### alpha — 1 documents", text)
+        self.assertIn("`a.md` (1)", text)
+        self.assertIn("`b.md`", text)
+        self.assertIn("@base", text)                                         # dit comment choisir les bases
+        self.assertEqual(len(self.fake.requests), before)                   # aucun appel au modèle : rien d'inventé
+
+    def test_inventory_respects_rights_and_selection(self):
+        self.sys.cfg.raw["knowledge"] = {"access": {"chat": ["alpha"]}}
+        text = json.loads(self.ask("fygo-rag", "Quelles bases as-tu ?")[1])["choices"][0]["message"]["content"]
+        self.assertIn("alpha", text)
+        self.assertNotIn("b.md", text)
+        self.sys.cfg.raw["knowledge"] = {}
+        text = json.loads(self.ask("fygo-rag", "Liste les documents de beta")[1])["choices"][0]["message"]["content"]
+        self.assertIn("`b.md`", text)
+        self.assertNotIn("`a.md`", text)
+
+    def test_inventory_in_stream(self):
+        code, out = self.ask("fygo-rag", "@alpha Que contient ma base ?", stream=True)
+        self.assertEqual(code, 200)
+        self.assertIn("a.md", out)
+        self.assertTrue(out.rstrip().endswith("data: [DONE]"))
+
+    def test_content_question_still_goes_to_rag(self):
+        self.fake.responder = lambda p: {"content": "Le port est 8080 [1]."}
+        text = json.loads(self.ask("fygo-rag", "Quel est le port par défaut ?")[1])["choices"][0]["message"]["content"]
+        self.assertIn("8080 [1]", text)
+        self.assertIn("**Sources** citées", text)
+
+    def test_same_document_in_two_bases_is_sent_once(self):
+        p = Path(self.tmp.name) / "a.md"
+        self.sys.knowledge.add("beta", p, license="MIT", url="https://example.org/a.md")      # copie de a.md dans beta
+        ctx = self.adapter.prepare({"model": "fygo-rag", "messages": [{"role": "user", "content": "port par défaut du serveur"}]})
+        texts = [h["text"] for h in ctx["hits"]]
+        self.assertEqual(len(texts), len(set(texts)))
+        self.assertTrue(any("8080" in t for t in texts))
+
+
+class TestCitationForms(AdapterCase):
+    def test_hash_form_is_a_citation(self):
+        self.fake.responder = lambda p: {"content": "Le port est **8080** [#1]."}
+        text = json.loads(self.ask("fygo-rag", "Quel est le port par défaut ?")[1])["choices"][0]["message"]["content"]
+        self.assertIn("**Sources** citées", text)
+        self.assertNotIn("sans renvoi vérifiable", text)

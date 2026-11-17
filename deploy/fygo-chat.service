@@ -1,7 +1,7 @@
 [Unit]
 Description=FYGO OS — interface de chat Open WebUI (conteneur sans privilège, 127.0.0.1:8092)
 After=fygo-chat-adapter.service
-Requires=fygo-chat-adapter.service
+Wants=fygo-chat-adapter.service
 
 [Service]
 WorkingDirectory=%h/workspace/fygo-os
