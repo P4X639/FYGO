@@ -141,8 +141,12 @@ def check(goal: str, ws: Path, store, *, provided: set[str] | None = None, brain
                 sec = _section(t, noun + "s") or _section(t, noun)
             if sec is not None:
                 got = _items(sec)
-                add("nombre", got == want if got else None, f"{f} : {got} {noun}(s) dans la rubrique, {want} demandé(s)" if got else
-                    f"{f} : rubrique « {noun} » sans liste lisible", got != 0)
+                said = got and got < want and re.search(rf"\b(seul|seule|uniquement|ne (?:contient|compte|comporte) qu|n'en (?:contient|compte|existe) qu|moins de {want}|pas {want}|introuvable)", sec, re.I)
+                if said:          # consigne impossible, dite dans le livrable (mission n°14) : non vérifiable, à trancher par un humain
+                    add("nombre", None, f"{f} : {got} {noun}(s) pour {want} demandé(s), écart déclaré dans le livrable — à trancher", False)
+                else:
+                    add("nombre", got == want if got else None, f"{f} : {got} {noun}(s) dans la rubrique, {want} demandé(s)" if got else
+                        f"{f} : rubrique « {noun} » sans liste lisible", got != 0)
             elif noun == "phrase":
                 got = len([s for s in _sentences(t) if CITE.search(s) or URL.search(s)]) if req["kb_refs_required"] else None
                 if got is not None:
@@ -186,6 +190,9 @@ def check(goal: str, ws: Path, store, *, provided: set[str] | None = None, brain
                         pairs.append((f, s, c, ext))
         models = brain.available("chat")
         judge = [m for m in models if m.name not in authors] or models
+        if judge:            # mesuré le 17/11 : 16,8 s par phrase avec un juge pris au hasard ; on prend le plus rapide parmi les meilleurs
+            best = max(brain.quality(m, "extraction")[0] for m in judge)
+            judge = sorted([m for m in judge if brain.quality(m, "extraction")[0] >= best - 0.1], key=brain.cost)
         for f, s, c, ext in pairs:
             claim = CITE.sub("", s).strip()
             try:

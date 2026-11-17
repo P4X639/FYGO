@@ -24,7 +24,9 @@ ROLES = {
                    "d'adresse, d'identifiant, de chemin de fichier, de donnée du propriétaire ni de contenu de fichier local."),
     "developer": ("agent", "Tu es le développeur de FYGO OS. Tu écris du code simple et tu le vérifies en l'exécutant avec tes outils. "
                   "Pour corriger un fichier existant, modifie le passage concerné avec fs_edit plutôt que de réécrire tout le fichier. "
-                  "Avant de conclure, relis la consigne : chaque fichier, nom de fonction et format demandé doit exister tel quel."),
+                  "Avant de conclure, relis la consigne : chaque fichier, nom de fonction et format demandé doit exister tel quel. "
+                  "Un renvoi exigé vers une base se recopie tel que kb_search l'a donné ([base · document #n/N]), jamais remplacé par une adresse Web. "
+                  "Si la consigne ne peut pas être tenue (moins d'éléments que demandé, source absente), écris-le explicitement dans le livrable."),
     "reviewer": ("reasoning", "Tu es le relecteur de FYGO OS. Tu vérifies qu'un résultat répond à l'objectif, sans complaisance, "
                  "en t'appuyant sur les preuves : journal des outils fourni et fichiers de l'espace de travail, que tu peux lire. "
                  "N'exige pas que le code soit recopié dans le compte rendu s'il est lisible dans l'espace de travail. "

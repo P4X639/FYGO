@@ -188,3 +188,51 @@ class TestReclassify(Base):
         kinds = [e["kind"] for e in self.sys.store.events(mid)]
         self.assertIn("review", kinds)                                       # la preuve d'origine reste
         self.assertIn("mission_reclassified", kinds)
+
+
+class TestValidationDefects(Base):
+    """Défauts de validation relevés le 17/11 (missions 14, 20, 21)."""
+
+    def test_declared_shortfall_is_left_to_a_human(self):
+        g = "Avec l'outil git, relève les trois derniers commits. Écris note.md : la liste des trois commits."
+        (self.ws / "note.md").write_text("# Note\n## Commits\n1. 9e9af48 état initial\n")
+        self.assertFalse(checks.check(g, self.ws, self.sys.store)["ok"])                       # n°14 : écart non dit → échec
+        (self.ws / "note.md").write_text("# Note\n## Commits\nLe dépôt ne contient qu'un seul commit.\n1. 9e9af48 état initial\n")
+        r = checks.check(g, self.ws, self.sys.store)
+        self.assertTrue(r["ok"])
+        self.assertIn("à trancher", r["unverifiable"][0]["detail"])
+
+    def test_judge_is_not_an_author_and_is_the_fastest_good_one(self):
+        (self.ws / "note.md").write_text(TestMission19.NOTE)
+        checks.check(G19, self.ws, self.sys.store, brain=self.sys.brain, authors={"small"})
+        judged = {p["model"] for p in self.fake.requests if "contrôles une citation" in p["messages"][0]["content"]}
+        self.assertEqual(judged, {"big"})
+        self.fake.requests.clear()
+        for m in ("small", "big"):                              # qualité mesurée égale : le plus rapide (coût) l'emporte
+            self.sys.store.score_set(m, "extraction", 1.0, 3, None, "core")
+        checks.check(G19, self.ws, self.sys.store, brain=self.sys.brain, authors=set())
+        judged = {p["model"] for p in self.fake.requests if "contrôles une citation" in p["messages"][0]["content"]}
+        self.assertEqual(judged, {"small"})                     # sans auteur à écompte-tiers : le moins coûteux à qualité égale
+
+
+class TestRepairAfterChecks(Base):
+    """Un échec des contrôles déclenche la reprise, avec le motif ; la reprise réussie mène à `done`."""
+
+    def judge(self, p):
+        sysmsg, user = p["messages"][0]["content"], p["messages"][-1]["content"]
+        if "planificateur" in sysmsg:
+            return {"content": json.dumps([{"role": "developer", "task": "écrire"}])}
+        if "relecteur" in sysmsg:
+            return {"content": "VERDICT: OK"}
+        if "Un relecteur a refusé" in user:
+            self.repair_prompt = user
+            ws = Path(self.tmp.name) / "var" / "workspace"
+            target = sorted(ws.glob("mission-*"))[-1] / "synthese.md"
+            target.write_text("# Synthèse\n- un\n- deux\n- trois\n")
+            return {"content": "corrigé : synthese.md écrit"}
+        return {"content": "fait"}
+
+    def test_failed_checks_trigger_a_repair_that_can_succeed(self):
+        r = self.sys.orchestrator.run("Écris synthese.md avec trois points.")
+        self.assertIn("synthese.md absent", self.repair_prompt)
+        self.assertEqual((r["status"], r["review"]["checks_ok"], r["review"]["repairs"]), ("done", True, 1))
