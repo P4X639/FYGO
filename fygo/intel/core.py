@@ -449,7 +449,9 @@ class Intel:
             return {"etat": "déjà en cours", "phases": {}}
         try:
             day = time.strftime("%Y-%m-%d")
-            run = self.db.one("SELECT * FROM runs WHERE day=? ORDER BY id DESC LIMIT 1", (day,))
+            # l'exécution planifiée du jour ne se confond pas avec un lancement manuel (« Collecter seulement », etc.)
+            run = self.db.one("SELECT * FROM runs WHERE day=? AND trigger IN ('minuterie','reprise') ORDER BY id DESC LIMIT 1", (day,)) \
+                if trigger in ("minuterie", "reprise") else None
             if run and run["status"] == "terminé" and trigger in ("minuterie", "reprise"):
                 return {"etat": "déjà fait aujourd'hui", "id": run["id"]}
             resume = bool(run) and run["status"] in ("en cours", "interrompu", "partiel") and trigger in ("minuterie", "reprise")
@@ -487,7 +489,9 @@ class Intel:
                     errors.append(f"{ph}: {done[ph]['erreur']}")
                     self.db.log("erreur_phase", {"phase": ph, "erreur": done[ph]["erreur"]})
                 self.db.execute("UPDATE runs SET phases=? WHERE id=?", (json.dumps(done, ensure_ascii=False, default=str), rid))
-            status = "terminé" if all(done.get(p, {}).get("etat") == "fait" for p in PHASES) else "partiel"   # 6 h 15 sans GPU : partiel jusqu'à 7 h
+            # planifié : terminé quand toutes les phases sont faites (6 h 15 sans GPU : partiel jusqu'à 7 h) ; manuel : celles demandées
+            want = PHASES if trigger in ("minuterie", "reprise") else phases
+            status = "terminé" if all(done.get(p, {}).get("etat") == "fait" for p in want) else "partiel"
             self.db.execute("UPDATE runs SET status=?, ended=?, errors=? WHERE id=?", (status, time.time(), json.dumps(errors, ensure_ascii=False), rid))
             try:
                 self.s.store.event("intel_run", {"id": rid, "etat": status, "phases": {k: v.get("etat") for k, v in done.items()}}, actor="intel")

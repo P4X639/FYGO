@@ -168,9 +168,10 @@ class TestIntel(unittest.TestCase):
         self.it.summarize = lambda: calls.append("r") or {"etat": "fait"}
         r = self.it.run(("inventaire", "collecte", "analyse"), "minuterie", log=lambda m: None)
         self.assertEqual(r["etat"], "partiel")
+        self.assertEqual(self.it.run(("collecte",), "manuel", log=lambda m: None)["etat"], "terminé")   # n'interfère pas
         r = self.it.run(trigger="reprise", log=lambda m: None)
         self.assertEqual((r["etat"], r["reprise"]), ("terminé", True))
-        self.assertEqual(calls, ["i", "c", "a", "r"])
+        self.assertEqual(calls, ["i", "c", "a", "c", "r"])
         self.assertEqual(self.it.run(trigger="reprise", log=lambda m: None)["etat"], "déjà fait aujourd'hui")
 
     def test_web_post_rules(self):

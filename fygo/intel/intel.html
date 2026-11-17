@@ -93,13 +93,13 @@ async function loadStatus(){
   el('div',{cls:'tile'},el('small',{},'Veille IA — nouveautés'),el('b',{},s.nouveaux.veille),el('small',{},`${s.total.veille} au total`)),
   el('div',{cls:'tile'},el('small',{},'Innovations — nouveautés'),el('b',{},s.nouveaux.innovations),el('small',{},`${s.total.innovations} au total`)),
   el('div',{cls:'tile'},el('small',{},'Recommandations ouvertes'),el('b',{},(s.recos.find(x=>x.status==='proposée')||{n:0}).n+(s.recos.find(x=>x.status==='à évaluer')||{n:0}).n),el('small',{},`${s.interessants} élément(s) gardé(s), ${s.a_lire} à analyser`)),
-  el('div',{cls:'tile'},el('small',{},'Dernière exécution'),el('b',{style:'font-size:15px'},r?r.status:'aucune'),el('small',{},r?`${r.trigger} · ${fmt(r.started)}`:'—')),
+  el('div',{cls:'tile'},el('small',{},'Dernière exécution'),el('b',{style:'font-size:15px'},r?r.status+(r.status==='interrompu'&&r.trigger==='manuel'?' (à relancer)':''):'aucune'),el('small',{},r?`${r.trigger} · ${fmt(r.started)}`:'—')),
   el('div',{cls:'tile'},el('small',{},'Prochaine collecte'),el('b',{style:'font-size:15px'},nextT&&nextT!=='n/a'?nextT.replace(/^\w+ /,'').slice(0,16):'minuterie inactive'),el('small',{},nextS&&nextS!=='n/a'?'synthèse '+nextS.replace(/^\w+ /,'').slice(0,16):'collecte 6 h 15, synthèse vers 7 h')),
   el('div',{cls:'tile'},el('small',{},'Sources'),el('b',{},s.sources.total),s.sources.en_erreur.length?stat('warn',`${s.sources.en_erreur.length} en erreur`):stat('good','toutes joignables'))
  );
  const bar=[el('button',{cls:'btn pri',disabled:running||null,on:{click:()=>launch({})}},running?'Exécution en cours…':'Lancer la veille maintenant'),
   el('button',{cls:'btn',disabled:running||null,on:{click:()=>launch({phases:['collecte','analyse']})}},'Collecter seulement')];
- if(r&&['partiel','interrompu'].includes(r.status))bar.push(el('button',{cls:'btn',disabled:running||null,on:{click:()=>launch({reprise:true})}},'Reprendre l\'exécution du jour'));
+ if(r&&r.trigger!=='manuel'&&['partiel','interrompu'].includes(r.status))bar.push(el('button',{cls:'btn',disabled:running||null,on:{click:()=>launch({reprise:true})}},'Reprendre l\'exécution du jour'));
  bar.push(busy.length?stat('warn','Modèle occupé : '+busy.join(' ; ')+' — résumés et bancs reportés'):stat('good','Modèle libre'));
  if(s.inventaire)bar.push(el('span',{cls:'mut'},`Inventaire ${s.inventaire.sha.slice(0,8)} du ${fmt(s.inventaire.ts)}`));
  $('#runbar').replaceChildren(...bar);return s}
