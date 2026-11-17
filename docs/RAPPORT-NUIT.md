@@ -39,8 +39,9 @@ Le résultat se consulte **dans le navigateur** : http://127.0.0.1:8090/dashboar
 - Classement des modèles Hugging Face : encore beaucoup de variantes communautaires malgré la pondération (une mesure,
   réglage arrêté).
 - Première exécution **planifiée** (18/11, 6 h 15) : pas encore observée.
-- Recommandation « Diagnostiquer le build ROCm » : constat réel (aucun GPU vu), diagnostic non mené (peut demander des
-  paquets système : hors périmètre).
+- Build ROCm de llama.cpp : diagnostic **fait** en lecture seule — aucun GPU vu parce que le runtime ROCm n'est pas
+  installé (`libamdhip64.so.7`, `librocblas.so.5`, `libhipblas.so.3` introuvables ; droits `/dev/kfd` corrects). La
+  recommandation le dit désormais d'elle-même (ldd à chaque analyse). Installation en espace utilisateur : accord requis.
 
 ## 4. Performances et ressources (mesure locale, docs/BENCHMARKS.md)
 
@@ -54,7 +55,7 @@ Coût de la veille : collecte ≈ 1 min 40, CPU négligeable, sans GPU, 48 à 51
 
 ## 5. Tests
 
-- Unitaires : **200 OK** (15 nouveaux dans `tests/test_intel.py` : en-tête GGUF, différences d'inventaire, flux et
+- Unitaires : **201 OK** (16 nouveaux dans `tests/test_intel.py` : en-tête GGUF, différences d'inventaire, flux et
   nettoyage, refus des entités XML, liste d'hôtes et termes interdits, dédoublonnage, score et couverture, pondérations,
   décisions conservées, reprise après échec, découpage 6 h 15 / 7 h, règles d'écriture de l'API). 0 KO.
 - Réels : collecte, analyse, résumés, synthèse, deux bancs, 5 pages et 8 API sur le service réel (200), écritures refusées
@@ -77,7 +78,8 @@ Coût de la veille : collecte ≈ 1 min 40, CPU négligeable, sans GPU, 48 à 51
 2. Retirer l'ancienne veille `fygo-watch.timer` (redondante) : `systemctl --user disable --now fygo-watch.timer`.
 3. Créer la base `veille-ia` (modification de l'adaptateur du chat pour l'exclure de la sélection automatique).
 4. Essais isolés de llama.cpp b12483 et d'Open WebUI v0.13.4 (téléchargement à côté de l'existant, banc avant / après).
-5. Relire les sources et les pondérations.
+5. Runtime ROCm en espace utilisateur (plusieurs Go) pour comparer ROCm à Vulkan.
+6. Relire les sources et les pondérations.
 
 ## 9. Prochaines priorités
 

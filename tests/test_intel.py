@@ -137,6 +137,10 @@ class TestIntel(unittest.TestCase):
         self.assertFalse(self.it.save_reco("k1", title="t2", component="c", action="a", criteria=crit)["nouvelle"])
         self.assertEqual(self.it.db.one("SELECT status, title FROM recos")["status"], "rejetée")
 
+    def test_missing_libs_absent_file(self):
+        from fygo.intel.core import missing_libs
+        self.assertEqual(missing_libs(Path(self.tmp.name) / "absente.so"), [])
+
     def test_newer(self):
         self.assertTrue(Intel.newer("b12483", "b12418"))
         self.assertFalse(Intel.newer("v0.13.3", "v0.13.3"))

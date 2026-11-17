@@ -54,6 +54,18 @@ COMPONENTS = {
 }
 
 
+def missing_libs(lib: Path) -> list[str]:
+    """Bibliothèques introuvables d'une bibliothèque partagée (ldd, lecture seule) ; liste vide si tout est trouvé ou si ldd échoue."""
+    if not lib.exists():
+        return []
+    try:
+        out = subprocess.run(["ldd", str(lib)], capture_output=True, text=True, timeout=10,
+                             env={"LD_LIBRARY_PATH": str(lib.parent), "PATH": "/usr/bin:/bin"}).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return []
+    return sorted({l.split("=>")[0].strip() for l in out.splitlines() if "not found" in l})
+
+
 def ev(score: float | None, nature: str, why: str) -> dict:
     return {"score": score, "nature": nature, "pourquoi": why}
 
@@ -356,17 +368,24 @@ class Intel:
         out = []
         for e in data.get("moteurs", []):
             if e["nom"] == "llama.cpp (rocm)" and e.get("present") and not e.get("peripheriques"):
+                missing = missing_libs(Path(os.path.expanduser(e["chemin"])) / "libggml-hip.so")
+                cause = (f"bibliothèques absentes (ldd) : {', '.join(missing)} — runtime ROCm non installé sur le système"
+                         if missing else "cause non trouvée par ldd")
                 criteria = {"gains": ev(None, "inconnu", "dépend de ce qui bloque ; les mesures ROCm antérieures sont dans `fygo autotune`"),
-                            "compatibilite": ev(1, "mesure locale", "le build ROCm installé ne voit aucun périphérique (`--list-devices`)"),
+                            "compatibilite": ev(1, "mesure locale", f"le build ROCm installé ne voit aucun périphérique (`--list-devices`) ; {cause}"),
                             "qualite": ev(3, "hypothèse", "même modèle, même moteur : qualité inchangée attendue"),
                             "maturite": ev(3, "fait vérifié", "build officiel llama.cpp, même version que le build Vulkan"),
                             "ressources": ev(4, "hypothèse", "diagnostic sans téléchargement"),
                             "licence": ev(5, "fait vérifié", "MIT ; diagnostic en lecture seule")}
                 out.append(self.save_reco("local:rocm-sans-peripherique", component="llama.cpp (rocm)",
-                                          title="Diagnostiquer le build ROCm de llama.cpp : aucun GPU vu",
-                                          action="diagnostic (bibliothèques HIP, variables d'environnement) sans modification système", criteria=criteria,
-                                          risks=["peut nécessiter des paquets système (hors périmètre : sudo interdit)"],
-                                          rollback="aucun changement : diagnostic seulement"))
+                                          title="Build ROCm de llama.cpp : aucun GPU vu" + (" — runtime ROCm absent" if missing else ""),
+                                          action=("installer un runtime ROCm dans l'espace utilisateur (sans sudo), puis banc ROCm contre Vulkan"
+                                                  if missing else "diagnostic (variables d'environnement) sans modification système"),
+                                          criteria=criteria,
+                                          risks=["téléchargement volumineux (plusieurs Go)", "le gain sur Vulkan n'est pas acquis : à mesurer",
+                                                 "paquets système exclus (sudo interdit)"],
+                                          rollback="supprimer le dossier du runtime utilisateur ; Vulkan reste le moteur en service",
+                                          needs=["téléchargement et installation en espace utilisateur (accord requis)"] if missing else []))
         return out
 
     def reco_innovations(self, w: dict) -> list[dict]:

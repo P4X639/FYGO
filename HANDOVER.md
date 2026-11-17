@@ -194,6 +194,9 @@ déchargement d'un modèle sous pression mémoire provoqué à dessein.
        de l'adaptateur, service stable) ;
     c) pour toute recommandation « Mettre à jour … » : accord pour télécharger la nouvelle version **à côté** de l'actuelle,
        puis banc avant / après (page Bancs) ; aujourd'hui : llama.cpp b12418 → b12483, Open WebUI v0.13.3 → v0.13.4 ;
+    e) build ROCm de llama.cpp : aucun GPU vu parce que le runtime ROCm manque (`libamdhip64.so.7`, `librocblas.so.5`,
+       `libhipblas.so.3` introuvables, pas de `/opt/rocm` ; droits `/dev/kfd` corrects). Installer un runtime ROCm en espace
+       utilisateur (plusieurs Go) puis comparer à Vulkan : accord requis ; Vulkan reste le moteur en service ;
     d) relire et ajuster la liste des sources (sources.py, `DEFAULT_SOURCES`) et les pondérations (page Optimisation).
 12. **Images depuis le chat** : **activées** le 17/11 sur décision du propriétaire, validées 7 / 7 (docs/CHAT.md section 12).
     Désactiver : retirer `"media"` de `[guardian.roles] chat`, redémarrer `fygo-chat-adapter`.
