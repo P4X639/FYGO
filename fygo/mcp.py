@@ -13,7 +13,12 @@ from __future__ import annotations
 import json
 import sys
 
-from . import __version__
+from .version import info as _vinfo
+
+
+def _version() -> str:
+    v = _vinfo()
+    return v["stable"] if v["channel"] == "stable" else f"{v['stable']}+dev{v['development'] or ''}.{v['commit'] or ''}"
 from .llm import LLMError
 
 PROTOCOLS = ("2025-06-18", "2025-03-26", "2024-11-05")
@@ -120,7 +125,7 @@ class Server:
         if method == "initialize":
             asked = params.get("protocolVersion")
             return ok({"protocolVersion": asked if asked in PROTOCOLS else PROTOCOLS[0],
-                       "capabilities": {"tools": {}}, "serverInfo": {"name": "fygo-os", "version": __version__}})
+                       "capabilities": {"tools": {}}, "serverInfo": {"name": "fygo-os", "version": _version()}})
         if method == "ping":
             return ok({})
         if method == "tools/list":

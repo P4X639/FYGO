@@ -199,6 +199,9 @@ def make_server(system: System, host: str | None = None, port: int | None = None
             if u.path == "/api/dashboard":
                 from .dashboard import snapshot
                 return self._send(200, snapshot(system))
+            if u.path == "/api/version":
+                from .version import info
+                return self._send(200, info())
             if u.path == "/api/status":
                 return self._send(200, system.status())
             if u.path == "/api/missions":

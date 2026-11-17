@@ -64,7 +64,8 @@ class Assistant:
 
     def catalogue(self, section: str = "tout") -> dict:
         s = self.s
-        out = {}
+        from fygo.version import info
+        out = {"version_fygo_os": info()["label"]}
         if section in ("tout", "modeles"):
             out["modeles_locaux"] = [{"nom": m.name, "capacites": m.capabilities, "licence": m.license} for m in s.brain.available("chat") if m.endpoint == "local"]
             out["mode_orchestration"] = s.brain.mode

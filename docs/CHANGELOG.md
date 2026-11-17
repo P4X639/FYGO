@@ -62,7 +62,7 @@ Périmètre et état réel de chaque fonction : docs/V0.2.md. Rien de la V0.1 n'
 - Dashboard : skills, bases, MCP, pipelines, budgets, adaptateurs, état déclaré de chaque fonction.
 - Correctif : le Guardian d'une mission hérite des bases, des skills et du registre MCP.
 
-## Après 0.6.0 — 2026-11-17 (sur `main`, non étiqueté)
+## 0.7 — en développement (sur `main`, non publiée ; version stable : 0.6.0)
 - Mission V0.7 : contrôles indépendants des livrables (`fygo/checks.py`, `fygo mission --verify`, ADR-054) ; FYGO Assistant
   dans le chat (`chat/assistant.py`, `chat/validate_assistant.py`, ADR-055) ; routage expliqué (`fygo plan`, ADR-056) ;
   dashboard : section « Chat », contrôles des missions ; rôle Guardian `chat`.

@@ -18,7 +18,8 @@ import sys
 import time
 from pathlib import Path
 
-from . import __version__, compute, llm
+from . import compute, llm
+from .version import info as version_info
 from .config import ROOT
 
 UNITS = ("fygo-llm.service", "fygo-ui.service", "fygo-search.service", "fygo-backup.timer", "fygo-watch.timer")
@@ -570,7 +571,7 @@ def snapshot(system) -> dict:
     cfg, store = system.cfg, system.store
     u = units()
     st = system.status()
-    return {"generated_at": time.strftime("%Y-%m-%d %H:%M:%S"), "version": __version__, "head": _run(["git", "rev-parse", "--short", "HEAD"]),
+    return {"generated_at": time.strftime("%Y-%m-%d %H:%M:%S"), "version": version_info(), "head": _run(["git", "rev-parse", "--short", "HEAD"]),
             "modules": modules(), "externals": externals(cfg, u), "components": components(cfg), "units": u,
             "models": st["models"], "endpoints": st["endpoints"], "resources": resources(cfg), "performance": performance(store),
             "incidents": incidents(store), "experiments": system.evolution.list(), "decisions": decisions(), "commits": commits(),

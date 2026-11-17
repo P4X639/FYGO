@@ -22,6 +22,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="fygo", description="FYGO OS")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("status", help="état du système, des modèles et des points d'accès")
+    sub.add_parser("version", help="version stable, version en développement, commit (source unique : fygo/__init__.py, ADR-057)")
     p = sub.add_parser("serve-llm", help="lance llama-server (mode routeur) au premier plan")
     p.add_argument("--profile")
     p.add_argument("--print", action="store_true", help="affiche la commande sans la lancer")
@@ -97,6 +98,13 @@ def main(argv: list[str] | None = None) -> int:
     a = ap.parse_args(argv)
     s = System()
 
+    if a.cmd == "version":
+        from .version import info
+        v = info()
+        print(v["label"])
+        for p in v["problems"]:
+            print("attention :", p, file=sys.stderr)
+        return 0
     if a.cmd == "status":
         out(s.status())
     elif a.cmd == "serve-llm":

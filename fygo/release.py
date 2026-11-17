@@ -99,6 +99,12 @@ def criteria(s) -> list[tuple[str, bool, str]]:
     absent = [f for f in DOCS if not (ROOT / f).exists()]
     age = (time.time() - (ROOT / "HANDOVER.md").stat().st_mtime) / 3600 if (ROOT / "HANDOVER.md").exists() else 1e9
     add("10. Documentation de reprise à jour", not absent and age < 24, ", ".join(absent) or f"HANDOVER.md : {age:.1f} h")
+    from .version import info
+    v = info()
+    log = (ROOT / "docs" / "CHANGELOG.md").read_text()
+    miss = list(v["problems"]) + [f"CHANGELOG sans section {x}" for x in [v["stable"]] + ([v["development"]] if v["development"] else [])
+                                  if not re.search(rf"^## {re.escape(x)}\b", log, re.M)]
+    add("11. Version cohérente (source unique, étiquette Git, CHANGELOG)", not miss, "; ".join(miss) or v["label"])
     return out
 
 

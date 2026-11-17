@@ -366,6 +366,9 @@ def make_server(adapter: Adapter, host: str, port: int) -> ThreadingHTTPServer:
             u = urlparse(self.path)
             if u.path == "/health":
                 return self._send(200, {"ok": True})
+            if u.path == "/version":
+                from fygo.version import info
+                return self._send(200, info())
             if u.path.startswith("/extrait/"):
                 try:
                     page = adapter.excerpt(int(u.path.rsplit("/", 1)[1]), parse_qs(u.query).get("s", [""])[0])

@@ -49,7 +49,8 @@ class System:
         for m in models:
             m["compute"] = {k: plan["models"][m["name"]].get(k) for k in ("backend", "ngl", "threads", "gen_tps", "long_prompt_tps", "latency_s")} \
                 if m["name"] in plan.get("models", {}) else None
-        return {"profile": self.cfg.profile, "effective_profile": compute.effective_profile(self.cfg),
+        from .version import info
+        return {"version": info(), "profile": self.cfg.profile, "effective_profile": compute.effective_profile(self.cfg),
                 "compute_plan": plan.get("measured_at"), "system": compute.system_status(), "endpoints": endpoints,
                 "models": models, "memories": self.memory.count(),
                 "missions": self.store.rows("SELECT COUNT(*) AS n FROM missions")[0]["n"]}

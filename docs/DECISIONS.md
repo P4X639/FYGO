@@ -510,3 +510,19 @@ l'assistant.
 **Écarté.** LiteLLM ou un routeur sémantique (doublon de Brain et du budget, dépendance) ; laisser un LLM choisir les
 ressources (non reproductible).
 **Limites.** La forme d'exécution est déduite d'indices lexicaux (repli : conversation) ; elle conseille, elle ne lance rien.
+
+## ADR-057 — Une seule source de version, relue à chaque appel ; stable et développement distingués (2026-11-17)
+
+**Constat.** Le dashboard affichait « Version 0.6.0 » après les livraisons de la V0.7 : le numéro venait de
+`fygo/__init__.py` (`__version__`), importé une fois au démarrage du processus ; aucune étiquette Git ne portait ce numéro
+(la 0.6.0 était étiquetée `fygo-os-v0.2-pre`) ; rien ne distinguait le stable du développement.
+**Décision.** `fygo/__init__.py` reste le seul endroit où l'on écrit les numéros : `__version__` (stable publiée) et
+`__development__` (en cours). `fygo/version.py` les relit à chaque appel, avec Git : étiquette `v<stable>` (ou l'ancienne
+étiquette équivalente), commits non publiés depuis, arbre modifié, commit et date. Canal « stable » seulement sur le commit
+étiqueté, arbre propre ; sinon « développement ». Libellé unique utilisé par le dashboard, `/api/version` et
+`/api/status`, la CLI `fygo version`, l'adaptateur du chat (`/version`, catalogue de l'assistant), le serveur MCP
+(`0.6.0+dev0.7.<commit>`), et contrôlé par `fygo release-check` (critère 11 : étiquette présente, sections du CHANGELOG).
+Étiquette `v0.6.0` posée sur le commit déjà publié de `fygo-os-v0.2-pre` (rien d'autre ne bouge).
+**Publier une version** : mettre `__version__` au nouveau numéro et `__development__` à la suivante (ou ""), titrer la
+section du CHANGELOG, commiter, `git tag -a v<numéro>`. L'affichage suit sans redémarrage ni autre fichier à modifier.
+**Écarté.** `setuptools-scm` ou `versioneer` (dépendance et empaquetage inutiles ici) ; un fichier `VERSION` de plus.

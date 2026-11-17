@@ -191,7 +191,7 @@ function drawChat(d){
     esc(Object.entries(x.tools||{}).map(([k,v])=>`${k} : ${v}`).join(', ')||'aucun'),x.seconds==null?'—':String(x.seconds).replace('.',',')+' s']):[]);
 }
 function render(d){
-  $('head').textContent=`Version ${d.version} · commit ${d.head} · données lues sur le système le ${d.generated_at} · actualisation toutes les 15 s`;
+  const ver=d.version||{};$('head').innerHTML=`<b>${esc(ver.label||'version inconnue')}</b>`+(ver.commit_date?` du ${esc(ver.commit_date)}`:'')+(ver.problems&&ver.problems.length?' · '+st('warn',ver.problems.join(' ; ')):'')+` · données lues sur le système le ${esc(d.generated_at)} · actualisation toutes les 15 s`;
   const r=d.resources,g=r.gpu||{},ru=r.ram_total_gib-r.ram_available_gib;
   $('res').innerHTML=tile('Mémoire système',`${ru.toFixed(1)} / ${r.ram_total_gib} Gio`,`${r.ram_available_gib} Gio disponibles`,ru/r.ram_total_gib)+
     tile('Échange (swap)',`${r.swap_used_gib} / ${r.swap_total_gib} Gio`,'',r.swap_total_gib?r.swap_used_gib/r.swap_total_gib:0)+
