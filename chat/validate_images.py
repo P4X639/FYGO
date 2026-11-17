@@ -24,10 +24,8 @@ TYPES = {"png": "image/png", "jpg": "image/jpeg", "webp": "image/webp"}
 
 
 def token() -> str:
-    raw = (ROOT / "var" / "openwebui" / "admin-credentials").read_text()
-    cred = {"email": re.search(r"courriel : (\S+)", raw).group(1), "password": re.search(r"mot de passe : (\S+)", raw).group(1)}
-    req = urllib.request.Request(UI + "/api/v1/auths/signin", json.dumps(cred).encode(), {"Content-Type": "application/json"})
-    return json.load(urllib.request.urlopen(req, timeout=30))["token"]
+    from chat.owui_session import token as session        # compte de test ou OWUI_TOKEN ; jamais le mot de passe du propriétaire
+    return session()
 
 
 def main() -> int:

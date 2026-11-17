@@ -195,3 +195,8 @@ Identité signée (HS256, 300 s, secret `var/chat-identity-key` en 600) vérifi�
 `tests/test_chat_identity.py` (11 tests ; chaque protection retirée fait échouer 2 à 3 tests). Détail : docs/MULTI-UTILISATEURS.md.
 Observation : `ENABLE_PERSISTENT_CONFIG=false` dans `scripts/openwebui.sh` — les réglages modifiés dans l'administration
 d'Open WebUI (comme ceux du 17/11 à 17 h 06) sont perdus au redémarrage du conteneur ; les comptes et mots de passe non.
+
+Mot de passe administrateur d'Open WebUI (17/11, décision du propriétaire) : **plus enregistré nulle part**. Les commandes
+d'administration le demandent sans écho (`scripts/openwebui-test-account.py create|delete`,
+`scripts/openwebui-revoke-sessions.py`) ; les validations passent par un compte de test temporaire (rôle user, 24 h,
+révoqué après les essais ; ADR-062). Aucun script de validation ne lit `admin-credentials` (test unitaire).

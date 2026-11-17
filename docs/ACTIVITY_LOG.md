@@ -185,3 +185,7 @@ Légende : [T] testé en réel · [S] couvert par tests unitaires seulement.
   d'administration (commandes exécutées 13 / 14, release-check en échec attendu sur arbre non commité), référence générée,
   base fygo-docs (31 fichiers, contrôle de secrets, 0 écarté), documentation fournie d'office ; banc 11 / 12 assistant,
   12 / 12 RAG, RAG de référence inchangé. Identifiants Open WebUI toujours non à jour : validation par l'interface en attente.
+- 18:55 → 19:20 [T] Refus du propriétaire d'enregistrer son mot de passe : compte technique de test temporaire (create /
+  close / delete), session de validation sans `admin-credentials`, révocation par mot de passe jeté (session_stamp) ;
+  cycle complet essayé sur une instance Open WebUI jetable (8093, supprimée). Échec restant (skills) corrigé : assistant
+  12 / 12. 182 tests. En attente : `create` par le propriétaire, puis validation sur l'instance réelle.

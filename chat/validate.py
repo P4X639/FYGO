@@ -26,7 +26,8 @@ from pathlib import Path
 from fygo.system import System
 
 UI = os.environ.get("OWUI_URL", "http://127.0.0.1:8092")
-TOKEN = os.environ["OWUI_TOKEN"]
+from chat.owui_session import token as _session
+TOKEN = _session()                                     # OWUI_TOKEN, sinon compte de test (chat/owui_session.py)
 LIMIT = int(os.environ.get("LIMIT", "0"))
 s = System()
 Q = json.loads((Path(__file__).resolve().parent.parent / "evals" / "rag_demo.json").read_text())

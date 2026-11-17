@@ -20,7 +20,9 @@ from selenium.webdriver.firefox.options import Options
 from selenium.webdriver.firefox.service import Service
 
 UI = os.environ.get("OWUI_URL", "http://127.0.0.1:8092")
-TOKEN = os.environ["OWUI_TOKEN"]
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from chat.owui_session import token as _session  # noqa: E402
+TOKEN = _session()                                     # OWUI_TOKEN, sinon compte de test (chat/owui_session.py)
 OUT = Path(sys.argv[1])
 OUT.mkdir(parents=True, exist_ok=True)
 VERSION = json.load(urllib.request.urlopen(UI + "/api/config", timeout=20))["version"]

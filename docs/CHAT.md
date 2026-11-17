@@ -430,3 +430,41 @@ recopiait dans la procédure ; création et suppression sont maintenant deux blo
 irréversible ; l'assistant ne la présente plus que comme une option.
 
 **Reste à faire** : la question exacte et le banc par Open WebUI (identifiants à jour nécessaires, HANDOVER point 13).
+
+## 15. Valider par Open WebUI sans le mot de passe du propriétaire ; échec restant corrigé (17/11, 19 h 15)
+
+**Décision du propriétaire** : son mot de passe administrateur n'est plus enregistré en clair. Les validations passent
+par un **compte technique de test** (`scripts/openwebui-test-account.py`, docs/ADMINISTRATION.md section 7) :
+- `create` (propriétaire) : mot de passe administrateur saisi sans écho, jamais écrit ; compte `essai-…@fygo.local`,
+  rôle Open WebUI « user », mot de passe aléatoire (`var/openwebui/test-account`, 600, 24 h), droit de lecture sur les
+  seules fiches FYGO ; applique le sélecteur (FYGO Assistant par défaut et premier).
+- `close` (agent, sans administration) : conversations supprimées, mot de passe remplacé par une valeur jetée — Open
+  WebUI renouvelle alors le `session_stamp` du compte, ce qui invalide tous ses jetons (vérifié dans son code) —, refus
+  vérifiés, fichier effacé. `delete` (propriétaire) : suppression définitive et nettoyage des droits.
+- Les validations (`chat.validate`, `chat.validate_images`, `chat.validate_v08`, captures) prennent la session dans
+  `chat/owui_session.py` : `OWUI_TOKEN` ou le compte de test, **jamais** `admin-credentials` (test unitaire).
+  `scripts/openwebui-revoke-sessions.py` demande désormais le mot de passe sans écho.
+- **Essai complet sur une instance Open WebUI jetable** (conteneur séparé, port 8093, données temporaires, supprimés
+  ensuite ; l'instance réelle n'a pas été touchée) : création OK ; le compte voit 8 entrées, FYGO Assistant par défaut et
+  en tête, administration refusée (401) ; la question exacte posée par cette instance reçoit `kb create` et un renvoi
+  fygo-docs ; `close` 5 / 5 ; `delete` : compte supprimé, 0 droit restant.
+
+**Échec restant sur les 12 questions** : « Comment vérifier qu'un skill fonctionne ? » — l'assistant décrivait son
+outil `skill_test` au lieu de la commande ; sans la documentation, il inventait même « fygo skill_test ». Cause : confusion
+entre noms d'outils du chat et commandes. Correction : (1) le guide dit explicitement « Vérifier qu'un skill fonctionne :
+`python3 -m fygo skills test NOM` » (sortie vérifiée : 4 / 4 cas réussis pour `anonymisation`) ; seule, cette précision
+ne suffisait pas (11 / 12) ; (2) consigne générale : les noms d'outils ne sont pas des commandes, une commande FYGO
+commence par `python3 -m fygo` ; « comment faire » → commandes des extraits d'abord. Mesure après correction :
+
+| Mode | Juste (critère strict : bon document cité) | Commandes attendues | Renvoi fygo-docs | Témoins |
+|---|---|---|---|---|
+| Assistant, documentation fournie d'office (**retenu**) | **12 / 12** | 12 / 12 | 12 / 12 | 2/2 |
+| Assistant, consigne seule | 11 / 12 | 12 / 12 | 12 / 12 | — |
+| FYGO RAG, bases automatiques | 11 / 12 | 12 / 12 | 12 / 12 | 2/2 |
+
+Les deux « faux » restants (consigne seule : version ; RAG : révocation des sessions) donnent la bonne commande avec un
+renvoi fygo-docs, mais citent un autre document que celui attendu (DECISIONS.md, SECURITY.md) : critère strict, réponses
+justes. Le RAG n'a pas changé de code ; ses résultats varient d'une exécution à l'autre (12 puis 11 / 12 sur ce critère).
+
+**Reste** : le passage par l'instance réelle d'Open WebUI (`python3 -m chat.validate_v08` et non-régression) dès que le
+propriétaire a lancé `create`.

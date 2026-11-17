@@ -91,5 +91,8 @@ Périmètre et état réel de chaque fonction : docs/V0.2.md. Rien de la V0.1 n'
 - FYGO s'explique lui-même : docs/ADMINISTRATION.md (commandes exécutées par `scripts/check-admin-guide.py`),
   docs/REFERENCE-CLI.md (générée), base `fygo-docs` (contrôle de secrets), documentation fournie d'office à l'assistant,
   assistant modèle par défaut ; ADR-061.
+- Validation par Open WebUI sans le mot de passe du propriétaire : compte technique de test temporaire
+  (`scripts/openwebui-test-account.py`, `chat/owui_session.py`), mot de passe administrateur saisi sans écho, jamais
+  enregistré ; `chat/validate_v08.py` ; ADR-062. Assistant 12 / 12 sur les questions d'administration.
 - Lot G (préparé, désactivé) : identité signée d'Open WebUI vérifiée par l'adaptateur (`chat/identity.py`), rôle Guardian par
   compte, isolation des bases, liens, outils, propositions, images, missions ; `[chat]` dans fygo.toml ; ADR-060.

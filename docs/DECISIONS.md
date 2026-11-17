@@ -579,3 +579,15 @@ Mesuré : 11 / 12 contre 10 / 12 (consigne seule) ; renvois 12 / 12 contre 11 / 
 sur les 28 questions de référence. **Écarté.** Indexer tout `docs/` (journaux et notes de travail : bruit, informations
 internes) ; une règle de mots-clés pour détecter « question sur FYGO » (fragile) — le seuil de reclassement en tient lieu.
 **Droits.** fygo-docs suit `[knowledge.access]` comme toute base (lot G : à déclarer explicitement par rôle).
+
+## ADR-062 — Valider par Open WebUI avec un compte technique temporaire, sans mot de passe enregistré (2026-11-17)
+
+**Contexte.** Le propriétaire refuse d'enregistrer son mot de passe administrateur en clair ; les validations réelles en
+dépendaient (`admin-credentials`). **Décision.** Un compte de test temporaire, rôle « user », lecture des seules fiches
+FYGO, mot de passe aléatoire en 600, 24 h. L'autorité d'administrateur n'intervient qu'à la création et à la suppression,
+par saisie sans écho dans le terminal du propriétaire. La révocation se fait sans droit d'administrateur : un changement
+de mot de passe vers une valeur jetée renouvelle le `session_stamp` (Open WebUI 0.13.3) et invalide tous les jetons du
+compte. **Écarté.** Créer le compte en écrivant directement dans la base d'Open WebUI (contournement de son contrôle
+d'accès) ; l'authentification par en-tête de confiance (n'importe quel processus local pourrait se faire passer pour
+l'administrateur) ; un jeton d'API permanent (secret durable). **Limite.** Le compte de test n'a pas d'identité FYGO propre
+(lot G non activé) : côté FYGO, il a le rôle `chat`, comme l'interface aujourd'hui.

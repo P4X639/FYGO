@@ -441,3 +441,8 @@ Recherche : 742 ms médiane (dont reclassement). Les 3 questions sans réponse :
 12 questions d'administration (evals/fygo_docs.json) ; juste = commandes attendues + renvoi fygo-docs + bon document.
 Assistant consigne seule : 10 / 12 ; avec documentation fournie d'office : 11 / 12 (renvois
 12 / 12, témoins 2/2) ; FYGO RAG : 12 / 12. Base fygo-docs : 31 documents, 323 extraits, indexés en 6,5 s.
+
+## FYGO s'explique lui-même — après correction de l'échec restant (17/11, 19 h 05)
+
+Assistant (documentation fournie d'office) : 12 / 12 (était 11) ; consigne seule : 11 / 12 ; FYGO RAG :
+11 / 12 (critère strict du document cité ; commandes 12 / 12, renvois 12 / 12) ; témoins 2/2.

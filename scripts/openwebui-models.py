@@ -19,7 +19,7 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-UI = "http://127.0.0.1:8092"
+UI = __import__("os").environ.get("OWUI_URL", "http://127.0.0.1:8092")
 OWNED = re.compile(r"^(fygo-rag|fygo-assistant|fygo-auto|fygo-fast)([:/].*)?$")
 
 
@@ -82,8 +82,27 @@ def plan(models: list[dict], kb_desc: dict, local: list[str]) -> dict[str, dict]
     return out
 
 
-def main(argv: list[str]) -> int:
-    tok = token()
+def grants_for(readers: list[str]) -> list[dict]:
+    return [{"principal_type": "user", "principal_id": u, "permission": "read"} for u in readers]
+
+
+def revoke_readers(tok: str, ids: set[str]) -> int:
+    """Retire de toutes les fiches FYGO les droits de lecture donnés aux comptes `ids` (fin d'un compte de test)."""
+    n = 0
+    for i, e in {m["id"]: m for m in call("/api/v1/models/export", tok)}.items():
+        g = e.get("access_grants") or []
+        keep = [x for x in g if x.get("principal_id") not in ids]
+        if len(keep) != len(g):
+            form = {k: e.get(k) for k in ("id", "base_model_id", "name", "params", "meta")} | {"access_grants": keep}
+            call(f"/api/v1/models/model/update?id={urllib.parse.quote(i, safe='')}", tok, form)
+            n += 1
+    return n
+
+
+def main(argv: list[str], tok: str | None = None, readers: list[str] | None = None) -> int:
+    """`tok` : session d'administration fournie par l'appelant (scripts/openwebui-test-account.py) ; `readers` : comptes
+    qui reçoivent le droit de lecture sur les fiches FYGO (compte de test). Renvoie le nombre de fiches quand `readers`."""
+    tok = tok or token()
     raw = call("/api/models", tok)["data"]
     if "--check" in argv:
         vis = [m for m in raw if not ((m.get("info") or {}).get("meta") or {}).get("hidden")]
@@ -108,7 +127,7 @@ def main(argv: list[str]) -> int:
     adapter_models = [m for m in raw if m.get("owned_by") == "fygo" or OWNED.match(m["id"])]
     created = updated = 0
     for i, p in plan(adapter_models, kb_desc, local).items():
-        form = {"id": i, "base_model_id": None, "name": p["name"], "params": {}, "access_grants": [],
+        form = {"id": i, "base_model_id": None, "name": p["name"], "params": {}, "access_grants": grants_for(readers or []),
                 "meta": {"description": p["description"], "tags": [{"name": t} for t in p["tags"]], "hidden": p["hidden"],
                          "suggestion_prompts": p["suggestions"] or None}}
         if i in entries:
@@ -124,7 +143,9 @@ def main(argv: list[str]) -> int:
     conf.update({"DEFAULT_MODELS": "fygo-assistant", "MODEL_ORDER_LIST": order})
     call("/api/v1/configs/models", tok, conf)
     print("modèle par défaut : fygo-assistant ; ordre :", ", ".join(order))
-    return main(["--check"])
+    if readers is not None:
+        return created + updated
+    return main(["--check"], tok=tok)
 
 
 if __name__ == "__main__":

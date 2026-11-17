@@ -75,6 +75,10 @@ exécuter). Les fournisseurs distants sont **simulés** (`sim-expert`) ; aucun f
 Un skill est un dossier `skills/<nom>/` avec un `SKILL.md` (format Agent Skills), éventuellement un script et des cas de
 test (`tests/cases.json`).
 
+**Vérifier qu'un skill fonctionne** : `python3 -m fygo skills test NOM` exécute ses cas de test et indique, pour chacun,
+réussi ou non (`"ok": true` quand tous passent). `skills list` montre les skills installés, leur version et leur état.
+Depuis FYGO Chat, FYGO Assistant peut lancer les mêmes cas de test (outil `skill_test`).
+
 ```sh
 python3 -m fygo skills list
 python3 -m fygo skills test anonymisation
@@ -129,10 +133,25 @@ Revenir à une version publiée (par exemple la 0.6.0) : docs/ROLLBACK.md.
 
 FYGO Chat (Open WebUI, http://127.0.0.1:8092) a aujourd'hui **un seul compte**, administrateur ; l'inscription est fermée.
 
-- Changer le mot de passe : Open WebUI, Réglages → Compte. Les scripts de validation lisent
-  `var/openwebui/admin-credentials` (droits 600, lignes `courriel : …` et `mot de passe : …`) : le mettre à jour aussi.
+- Changer le mot de passe : Open WebUI, Réglages → Compte. Le mot de passe de l'administrateur **n'est enregistré nulle
+  part** : les commandes qui exigent l'autorité d'administrateur le demandent sans écho et ne le gardent que le temps de
+  la commande (`var/openwebui/admin-credentials` ne sert plus qu'à proposer le courriel).
 - Révoquer toutes les sessions du compte (jeton exposé, poste perdu) et vérifier le refus de l'ancien jeton :
-  `python3 -I scripts/openwebui-revoke-sessions.py`.
+  `python3 -I scripts/openwebui-revoke-sessions.py` (demande le mot de passe).
+
+**Compte technique de test** — pour valider FYGO Chat par l'interface sans le mot de passe du propriétaire. Rôle
+Open WebUI « user » (aucune administration), droit de lecture sur les seules entrées FYGO, mot de passe aléatoire dans
+`var/openwebui/test-account` (600), valable 24 h :
+
+```bash
+python3 -I scripts/openwebui-test-account.py create    # propriétaire, dans son terminal : demande le mot de passe administrateur
+python3 -I scripts/openwebui-test-account.py status
+python3 -m chat.validate_v08                            # validations par Open WebUI avec ce compte (aussi chat.validate, chat.validate_images)
+python3 -I scripts/openwebui-test-account.py close     # révocation, sans droit d'administrateur : conversations supprimées, mot de passe jeté, jetons invalidés
+python3 -I scripts/openwebui-test-account.py delete    # propriétaire : suppression définitive des comptes essai-*@fygo.local et de leurs droits
+```
+
+`create` applique aussi les fiches du sélecteur (FYGO Assistant modèle par défaut et premier de la liste).
 - Plusieurs comptes, chacun avec ses bases et ses outils : préparé, **non activé** — procédure et décisions :
   docs/MULTI-UTILISATEURS.md.
 

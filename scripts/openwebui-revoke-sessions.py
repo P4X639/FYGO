@@ -27,8 +27,13 @@ def call(path: str, tok: str | None = None, body: dict | None = None, method: st
 
 
 def main(argv: list[str]) -> int:
-    raw = (ROOT / "var" / "openwebui" / "admin-credentials").read_text()
-    cred = {"email": re.search(r"courriel : (\S+)", raw).group(1), "password": re.search(r"mot de passe : (\S+)", raw).group(1)}
+    # Mot de passe saisi sans écho, jamais enregistré (17/11 : le propriétaire ne le stocke plus en clair) ; seul le courriel
+    # est repris de var/openwebui/admin-credentials s'il existe.
+    import getpass
+    f = ROOT / "var" / "openwebui" / "admin-credentials"
+    known = re.search(r"courriel : (\S+)", f.read_text()).group(1) if f.exists() else ""
+    email = input(f"Courriel administrateur [{known}] : ").strip() or known
+    cred = {"email": email, "password": getpass.getpass("Mot de passe administrateur (non affiché, non enregistré) : ")}
     old = Path(argv[argv.index("--check") + 1]).read_text().strip() if "--check" in argv else None
     code, s = call("/api/v1/auths/signin", body=cred)
     if code != 200:

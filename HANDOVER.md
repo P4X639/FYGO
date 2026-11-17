@@ -1,6 +1,6 @@
 # HANDOVER — FYGO OS
 
-Dernière mise à jour : 2026-11-17, 18 h 50, session 6 (Claude Opus 5.5) — V0.8 : A, B (+ fygo-docs) faits par l'adaptateur, G préparé ; **identifiants Open WebUI à mettre à jour** (point 13).
+Dernière mise à jour : 2026-11-17, 19 h 20, session 6 (Claude Opus 5.5) — V0.8 : A, B (+ fygo-docs, assistant 12/12) ; validation par Open WebUI prête, **attend `scripts/openwebui-test-account.py create`** (point 13) ; G préparé.
 Ce fichier suffit pour reprendre le projet. Règles : `AGENTS.md` et `CLAUDE.md` (directives V1.1 à
 V1.4, plus l'extension secondaire « FYGO Creative »). Commandes : `README.md`.
 Périmètres : `docs/V0.1.md` (livrée) et **`docs/V0.2.md` (préversion, état réel de chaque fonction)**.
@@ -164,9 +164,16 @@ déchargement d'un modèle sous pression mémoire provoqué à dessein.
     `scripts/openwebui-revoke-sessions.py`), refus vérifié (401). Reste conseillé : changer le mot de passe (docs/SECURITY.md).
 11. V0.7.0 **publiée** le 17/11 (étiquette annotée `v0.7.0`). Retour à la 0.6.0 : docs/ROLLBACK.md. Sauvegarde complète :
     `python3 -I scripts/fygo-snapshot.py` (puis `--verify DOSSIER`).
-13. **Identifiants de FYGO Chat** : le mot de passe administrateur a été changé (17/11, 17 h 07) ; les validations par
-    l'interface et `scripts/openwebui-models.py` ont besoin de `var/openwebui/admin-credentials` à jour (droits 600, deux
-    lignes `courriel : …` et `mot de passe : …`), ou d'un compte de validation dédié. À faire par le propriétaire.
+13. **Validation par Open WebUI sans le mot de passe du propriétaire** (décision du propriétaire, 17/11 : il n'est plus
+    enregistré en clair). Compte technique de test temporaire — une commande, dans le terminal du propriétaire :
+    `python3 -I scripts/openwebui-test-account.py create` (demande le mot de passe sans écho, ne l'enregistre pas ; crée
+    `essai-…@fygo.local`, rôle user, lecture des seules entrées FYGO, 24 h ; applique le sélecteur, FYGO Assistant par
+    défaut). Puis l'agent : `python3 -m chat.validate_v08`, `chat.validate`, `chat.validate_images`, captures, et
+    `… close` (révocation sans droit d'administrateur). Suppression définitive : `… delete` (propriétaire). Cycle complet
+    essayé le 17/11 sur une instance Open WebUI jetable (port 8093, supprimée) : création, vue du compte (8 entrées,
+    administration refusée 401), question réelle, `close` 5/5, `delete`, droits nettoyés. La ligne `mot de passe : …` de
+    `var/openwebui/admin-credentials` est obsolète (refusée depuis 17 h 07) ; le propriétaire peut l'effacer (seul le
+    courriel y est encore lu).
 14. **Plusieurs comptes (lot G)** : prêt, désactivé. Décisions : comptes, rôles, bases, droits images et missions ;
     procédure : docs/MULTI-UTILISATEURS.md section 5.
 12. **Images depuis le chat** : **activées** le 17/11 sur décision du propriétaire, validées 7 / 7 (docs/CHAT.md section 12).
