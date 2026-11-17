@@ -464,3 +464,49 @@ pointillés. Dans le graphe : bouton « Mettre en évidence le RAG » et « Regr
 pour faire apparaître les liens.
 **Limites.** La correspondance étape → fonctions reste une liste écrite à la main : elle est vérifiée, pas déduite. Les
 évaluations affichées sont les dernières enregistrées, pas une mesure en direct.
+
+## ADR-054 — Contrôles indépendants des livrables : le relecteur ne valide plus seul (2026-11-17)
+
+**Contexte.** Missions n°18 et 19 : le relecteur LLM a validé un renvoi Web à la place d'un extrait exigé et un contresens
+(« fonctions pures comme time() »), et n'a pas repéré un fichier mal nommé. Consigne V0.7 : « un rapport ne doit jamais être
+déclaré valide uniquement parce qu'un autre agent affirme qu'il l'est ».
+**Décision.** `fygo/checks.py`, appelé par l'orchestrateur avant la relecture : exigences lues dans la consigne sans modèle
+(fichiers à produire, longueur, rubriques, nombres, bases nommées, renvois exigés, chiffres sourcés), vérifiées dans les
+fichiers ; renvois résolus dans la base (et, pendant la mission, parmi ceux que kb_search a réellement fournis) ; chaque
+phrase citée confrontée au texte de son extrait par un modèle qui n'a rien écrit (ÉTAYÉE / NON ÉTAYÉE / CONTREDITE). Un échec
+bloquant interdit `done` quel que soit le relecteur, et nourrit la reprise. `fygo mission --verify ID` rejoue les contrôles
+a posteriori. Un contrôle qui ne sait pas lire rend « non vérifiable », jamais « réussi » ; un contrôle en panne vaut échec.
+**Écarté.** Un second relecteur LLM (même faiblesse) ; une bibliothèque de vérification de faits (dépendance lourde, modèles
+anglais) ; un format de livrable imposé (les consignes sont libres).
+**Limites.** Lecture heuristique des consignes françaises (formes reconnues : tests de non-régression) ; la confrontation
+phrase / extrait dépend du jugement d'un modèle local (8 phrases au plus par mission) ; une consigne impossible (trois
+commits demandés, un seul dans le dépôt : mission n°14) est signalée comme un échec, à trancher par un humain.
+
+## ADR-055 — FYGO Assistant : les actions du chat passent par FYGO, pas par les outils d'Open WebUI (2026-11-17)
+
+**Contexte.** Consigne V0.7 : depuis le chat, demander l'exécution d'un agent, d'un skill ou d'un outil autorisé, sans
+connaître les commandes. Open WebUI sait exécuter des outils (fonctions Python de son espace de travail, serveurs d'outils
+OpenAPI, MCP).
+**Décision.** Un modèle de plus dans l'adaptateur, `fygo-assistant[/modèle]` (`chat/assistant.py`) : boucle d'outils courte
+d'un modèle local, outils de FYGO exécutés côté FYGO avec le rôle `chat` (`[guardian.roles] chat = ["kb", "mcp"]`, listes
+blanches pour skills et pipelines), journalisés comme ceux des agents, listés sous chaque réponse. Les missions ne sont que
+**proposées** ; l'adaptateur les lance sur un « oui » de l'humain qui suit une proposition enregistrée côté serveur.
+**Écarté.** Les outils d'Open WebUI : leur exécution se ferait dans l'interface (un administrateur de l'interface peut
+les modifier), hors du journal et des refus de Guardian, et il faudrait ouvrir au conteneur l'accès à un autre port.
+Le serveur MCP de FYGO branché sur Open WebUI : même objection, et transport stdio seulement.
+**Limites.** Le choix d'outil dépend du modèle (9/10 puis 10/10 après précision de la consigne) ; il ne peut pas dépasser les
+droits du rôle. Les missions lancées depuis le chat tournent dans le processus de l'adaptateur.
+
+## ADR-056 — Orchestrateur unifié : la décision expliquée avant d'être prise (`fygo plan`) (2026-11-17)
+
+**Contexte.** Consigne V0.7 : un orchestrateur qui connaît modèles, fournisseurs, agents, skills, MCP, pipelines et ressources
+et route selon qualité, latence, ressources et coût, le local par défaut. Ces règles existaient, éparses : `Brain.pick`,
+`Brain.remote_allowed`, `Budget`, `Skills.select`, `Pipelines.auto`, `Guardian.tools_for`.
+**Décision.** Pas de second routeur : `fygo/plan.py` appelle ces règles et rend, sans rien exécuter, la forme d'exécution
+(conversation, RAG, pipeline confidentiel, recherche, mission), le modèle retenu et pourquoi (qualité mesurée, coût = latence
+mesurée), les bases pertinentes (recherche réelle), skills, rôles et leurs outils, ressources libres, et pour chaque modèle
+distant : autorisé par le mode ? refusé par le budget ? (estimation, sans réservation). CLI `fygo plan`, outil `fygo_plan` de
+l'assistant.
+**Écarté.** LiteLLM ou un routeur sémantique (doublon de Brain et du budget, dépendance) ; laisser un LLM choisir les
+ressources (non reproductible).
+**Limites.** La forme d'exécution est déduite d'indices lexicaux (repli : conversation) ; elle conseille, elle ne lance rien.

@@ -63,6 +63,9 @@ Périmètre et état réel de chaque fonction : docs/V0.2.md. Rien de la V0.1 n'
 - Correctif : le Guardian d'une mission hérite des bases, des skills et du registre MCP.
 
 ## Après 0.6.0 — 2026-11-17 (sur `main`, non étiqueté)
+- Mission V0.7 : contrôles indépendants des livrables (`fygo/checks.py`, `fygo mission --verify`, ADR-054) ; FYGO Assistant
+  dans le chat (`chat/assistant.py`, `chat/validate_assistant.py`, ADR-055) ; routage expliqué (`fygo plan`, ADR-056) ;
+  dashboard : section « Chat », contrôles des missions ; rôle Guardian `chat`.
 - Dashboard : section « Sous-système RAG » (parcours sources → réponse sourcée vérifié dans le code, composants, usage, bases,
   méthodes de recherche mesurées, évaluations) et RAG mis en évidence ou regroupé dans le graphe d'architecture (ADR-053).
 - FYGO Creative (texte → image, texte → vidéo), correctifs des renvois dans les missions : voir docs/CREATIVE.md et NIGHT_REPORT.md.

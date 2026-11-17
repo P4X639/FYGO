@@ -365,3 +365,29 @@ croisés, 3 multi-bases). Conteneur : 350 Mo de RAM, 1,4 % d'un cœur au maximum
   de modèle. **Relecture humaine : deux défauts non vus par le relecteur** — un contresens (« fonctions pures comme time() ou
   random() » : l'extrait dit l'inverse) et un renvoi vers une page web au lieu d'un extrait de la base. Constat inchangé :
   un livrable multi-agents doit être relu par un humain.
+
+## V0.7 — Contrôles des livrables, FYGO Assistant, routage expliqué (2026-11-17, 11 h 40 à 12 h 35) [T]
+
+**Contrôles indépendants a posteriori** (`fygo mission --verify`, 12 missions passées) — ce que le relecteur seul laissait passer :
+
+| Mission | Statut d'origine (relecteur) | Contrôles | Échec bloquant |
+|---|---|---|---|
+| 11 | done | conformes | — (renvois `[doc · attention.pdf …]` résolus dans la mémoire) |
+| 13, 16, 18 | needs_review | échec | aucun renvoi de base / 8 renvois inexistants et 38 hors base / `report.md` au lieu de `rapport.md` |
+| 14 | done | échec | 1 commit listé pour 3 demandés (le dépôt n'en a qu'un : consigne impossible, à trancher par un humain) |
+| 19 | done | échec | renvoi Web au lieu d'un extrait ; contresens « fonctions pures comme time() » **CONTREDITE** par gpt-oss-20b |
+| 21 | done (contrôles vides, défaut corrigé depuis) | échec | 1 phrase sur 2 non étayée par l'extrait cité |
+| 6, 7, 9, 10, 12, 17 | — | aucun échec | (consignes sans livrable nommé : « non vérifiable ») |
+
+Mission rejouée avec les contrôles (n°20, même consigne que la n°19) : `done`, livrable conforme (renvois réels et fournis,
+3 phrases confrontées : 2 étayées, 1 non vérifiée faute de réponse du juge — plafond de 1 500 jetons relevé à 4 096 depuis).
+Coût des contrôles : 12 appels du juge sur l'après-midi, 5 667 jetons d'entrée, 11 685 générés, 16,8 s en moyenne par phrase.
+
+**FYGO Assistant sur le service** (`python3 -m chat.validate_assistant`, gpt-oss-20b) : 10/10 scénarios sur deux passages
+consécutifs (9/10 avant précision de la consigne) ; 2 à 13 s par échange ; 100 appels du modèle sur l'après-midi
+(199 867 jetons d'entrée, 14 406 générés, 2,4 s en moyenne). Mission lancée depuis le chat sur « oui » : n°21, 11 appels,
+17 587 + 5 192 jetons. Mémoire : adaptateur 313 Mio (assistant compris), interface et supervision inchangées.
+
+**Routage expliqué** (`fygo plan`, sans génération) : question llama-server → RAG sur `defi-inference`, `inference-locale`
+(reranking 0,995) ; « Écris rapport.md… » → mission, qwen3.6-35b-a3b (qualité « agent » 0,93 mesurée) ; courriel avec
+IBAN → pipeline `confidentiel`, distant interdit ; blague → conversation, gpt-oss-20b ; actualité Web → recherche.

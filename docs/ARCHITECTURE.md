@@ -1,100 +1,107 @@
-# ARCHITECTURE — FYGO OS v0.1
+# ARCHITECTURE — FYGO OS (état du 2026-11-17, après la mission V0.7)
+
+Cette page décrit le code tel qu'il est. La vue vivante, lue sur le système à chaque chargement, est la page
+http://127.0.0.1:8090/dashboard : graphe des modules (imports réels), sous-système RAG vérifié dans le code, services,
+modèles, chat, missions et leurs contrôles. En cas d'écart, le dashboard fait foi.
 
 ## Principe
 
-Un noyau Python petit, sans dépendance, qui coordonne des composants éprouvés par des
-interfaces standard : API compatible OpenAI (modèles), SQLite (état), Git (évolution).
-Chaque brique est remplaçable ; aucun modèle particulier n'est requis. Tous les services
-écoutent sur 127.0.0.1.
+Un noyau Python sans dépendance (`fygo/`, bibliothèque standard seulement) qui coordonne des composants open source
+éprouvés par des interfaces standard : API compatible OpenAI (llama-server), SQLite (état, journal, bases), Git
+(évolution), MCP (outils externes), Agent Skills (`SKILL.md`). Tout écoute sur 127.0.0.1. Les modèles locaux sont le
+choix par défaut ; un fournisseur distant ne passe que par le mode d'orchestration, le budget (0 € aujourd'hui) et Guardian.
 
 ```
-                 CLI (python3 -m fygo)        Interface web (fygo/web.py)
-                          \                        /
-                           +------ System --------+            fygo/system.py
-                                     |
-   +-----------+----------+----------+-----------+-------------+
-   |           |          |          |           |             |
- Agents      Brain     Memory     Guardian   Evolution     Discovery
- rôles,      routeur   FTS5 +     permis-    clone Git,    GitHub / HF,
- boucle      mesuré,   vecteurs   sions,     mesure,       notation
- d'outils    escalade             audit,     accord
-   |           |          |       exécution  humain
-   |           |          |       isolée        |
-   +-----+-----+----------+----------+----------+
-         |                           |
-   llama-server (routeur)       Store : var/fygo.db
-   modèles GGUF à la demande    events, missions, memories,
-   fygo/compute.py              model_scores, bench, experiments
+                        Utilisateur
+             ┌──────────────┼────────────────────────┐
+     Open WebUI :8092   Supervision :8090       CLI python3 -m fygo
+     (conteneur Podman)  (fygo/web.py + /dashboard)   (fygo/__main__.py)
+             │                 │                        │
+     chat/adapter.py :8091 ────┤  (hors noyau : importe FYGO comme une bibliothèque)
+       ├ FYGO RAG     → Knowledge.search + passerelle            │
+       ├ FYGO Assistant → chat/assistant.py (outils du rôle « chat »)
+       └ Sans documents → passerelle compatible OpenAI           │
+                               │                                │
+                        ┌──────┴──────── System (fygo/system.py) ┴──────────────────────────┐
+   Brain ── Budget     Knowledge ── Ingest     Agents (Orchestrator) ── Checks     Pipelines ── Skills
+   routage mesuré,     bases cloisonnées,      planificateur, rôles,   contrôles   pré / RAG / exéc. /
+   modes, distant      hybride + reranking     parallèle, panel,      indépen-    post / validation
+   sous plafonds       renvois vérifiables     relecture, reprise      dants
+        │                    │                        │                               │
+        └──── Guardian : permissions par rôle, chemins confinés, bwrap, refus, journal des outils ──┘
+                 │                 │                    │
+           MCP client (bwrap)   Creative (sd.cpp)   Memory (FTS5 + vecteurs)
+                 │
+   llama-server (mode routeur, :8080) — modèles GGUF à la demande        Store : var/fygo.db (SQLite WAL)
+   SearXNG local (:8888) pour la recherche Web des agents                  journal d'événements en ajout seul
 ```
 
-## Modules
+## Modules du noyau (`fygo/`)
+
+| Module | Rôle |
+|---|---|
+| `system.py` | assemble les sous-systèmes ; un objet `System` par processus |
+| `config.py` | lit `fygo.toml` : chemins, profils, points d'accès, registre de modèles, politique, budgets |
+| `store.py` | base SQLite unique (WAL) : journal d'événements, missions, mémoire, mesures, expériences |
+| `llm.py` | client HTTP minimal compatible OpenAI (conversation, flux, outils, embeddings, reranking) |
+| `compute.py` | pilote llama-server (préréglage du routeur), llama-bench, plan de calcul `autotune` |
+| `brain.py` | choisit le modèle par catégorie (score mesuré, sinon a priori ; coût = latence mesurée), modes LOCAL ONLY → CLOUD FIRST, escalade, validation croisée |
+| `budget.py` | plafonds et quotas des modèles distants (global, fournisseur, modèle, agent, mission), estimation, réservation atomique, refus |
+| `plan.py` | **orchestrateur, volet décision** : explique sans rien exécuter quelles ressources seraient retenues pour une demande (ADR-056) |
+| `knowledge.py` | bases de connaissances cloisonnées : ingestion incrémentale, FTS5 + vecteurs, fusion RRF, reranking, contexte, réponse sourcée |
+| `ingest.py` | conversion de documents (MarkItDown / pypdf, Docling) et découpage |
+| `memory.py` | mémoire persistante hybride (souvenirs, leçons de missions, documents versés) |
+| `guardian.py` | outils des agents et permissions par rôle, confinement, exécution isolée (bwrap), contrôle des renvois, refus et audit |
+| `agents.py` | rôles, boucle d'appel d'outils, orchestration de missions (plan, étapes parallèles, panel, relecture, reprise) |
+| `checks.py` | **contrôles indépendants des livrables** : nom, longueur, rubriques, nombres, renvois réels et fournis, phrases confrontées à leur extrait (ADR-054) |
+| `skills.py` | catalogue Agent Skills : validation, versions, activation, sélection, exécution isolée, tests |
+| `pipeline.py` | pipelines déclaratifs : entrée → prétraitement → RAG / modèle → post-traitement → validation → sortie |
+| `mcp.py` / `mcp_client.py` | serveur MCP de FYGO (stdio) ; client des serveurs MCP externes, isolés et filtrés |
+| `creative.py` | génération d'images locale (stable-diffusion.cpp, Vulkan) derrière une interface unique |
+| `adaptation.py` | registre des adaptateurs LoRA |
+| `evals.py`, `evolution.py`, `discovery.py`, `insight.py`, `doctor.py`, `release.py` | mesures, évolution contrôlée (accord humain), veille, auto-diagnostic, diagnostic, critères de livraison |
+| `web.py`, `dashboard.py` | supervision, passerelle compatible OpenAI (`fygo-auto`, `fygo-fast`), dashboard lu sur le système |
+| `simprovider.py` | fournisseur distant **simulé** (démonstrations sans dépense) |
+
+## Hors noyau (`chat/`)
 
 | Fichier | Rôle |
 |---|---|
-| `config.py` | lit `fygo.toml` : chemins, profils `cpu`/`gpu`, points d'accès, registre de modèles, politique |
-| `store.py` | base SQLite unique (WAL) ; journal d'événements en ajout |
-| `llm.py` | client HTTP minimal compatible OpenAI (conversation, outils, embeddings) |
-| `compute.py` | génère le préréglage du routeur llama-server depuis le registre, lance le serveur, exécute llama-bench, lit RAM/VRAM/disque |
-| `brain.py` | choisit le modèle par catégorie de tâche : score mesuré localement, sinon a priori ; chaîne d'escalade par coût ; validation croisée |
-| `memory.py` | souvenirs typés ; recherche plein texte et vectorielle fusionnées (RRF) |
-| `guardian.py` | outils des agents, permissions par rôle, confinement, exécution isolée, audit |
-| `agents.py` | rôles (planificateur, chercheur, développeur, relecteur), boucle d'appel d'outils, orchestration d'une mission |
-| `evals.py` | suites question-réponse (`core`, `hard`) et suite agentique à tests cachés (`agentic`) → scores par catégorie |
-| `evolution.py` | propose / mesure / promeut (accord humain) / annule une modification du système |
-| `discovery.py` | veille open source avec notation heuristique |
-| `insight.py` | auto-diagnostic déterministe à partir du journal |
-| `doctor.py` | diagnostic de l'environnement |
-| `web.py` | interface et API de supervision ; passerelle compatible OpenAI (`/v1/chat/completions`, `fygo-auto`, `fygo-fast`) |
+| `chat/adapter.py` | API compatible OpenAI pour Open WebUI : modèles `fygo-rag[:base][/modèle]`, `fygo-assistant[/modèle]`, modèles locaux « sans documents » ; liens d'extraits signés |
+| `chat/assistant.py` | FYGO Assistant : boucle d'outils d'un modèle local avec le rôle `chat` (catalogue, RAG, skills, tests de skills, pipelines, journal, routage, outils MCP, missions sur confirmation humaine) |
+| `chat/validate.py`, `chat/validate_assistant.py` | validations reproductibles sur les services réels |
+| `chat/backup.py` | sauvegarde de la base d'Open WebUI (conversations) |
 
-## La boucle qui fait l'intérêt du système
+## Flux principaux
 
-1. `fygo bench` et `fygo eval` mesurent chaque modèle **sur cette machine** et écrivent
-   dans `bench` et `model_scores`.
-2. Brain route d'après ces mesures : qualité par catégorie d'abord, coût ensuite ;
-   l'a priori du registre ne sert qu'en l'absence de mesure.
-3. Les missions laissent un journal complet et une leçon en mémoire, rappelée lors des
-   missions suivantes.
-4. Evolution n'admet une modification du système que si tests et métrique ne régressent
-   pas, et seulement après accord humain ; chaque promotion est un commit de fusion
-   annulable.
+**Question documentaire** (chat « FYGO RAG » ou `fygo kb ask`) : bases autorisées au rôle → `Knowledge.search`
+(BM25 + cosinus → RRF → reranking) → contexte numéroté → modèle local → renvois `[n]` contrôlés → bloc « Sources »
+avec un lien signé vers chaque extrait. Le détail, vérifié dans le code à chaque lecture : section RAG du dashboard.
 
-Ainsi un nouveau modèle ou un nouveau moteur s'intègre en trois gestes : une entrée dans
-`fygo.toml`, `fygo bench`, `fygo eval`. Le routeur l'adopte s'il est meilleur.
+**Demande d'action** (chat « FYGO Assistant ») : le modèle choisit un outil ; l'adaptateur l'exécute avec les droits
+du rôle `chat` (Guardian pour la recherche et MCP ; listes blanches pour skills et pipelines) ; chaque appel est
+journalisé et listé sous la réponse. Une mission n'est lancée que si l'humain répond « oui » à une proposition
+enregistrée côté serveur.
 
-## Sélection automatique des ressources
+**Mission** : rappel mémoire → planificateur (1 à 5 étapes, rôles spécialisés, étapes parallèles sans écriture) →
+agents outillés (chaque appel passe par Guardian) → renvois rétablis ou signalés → **contrôles indépendants des
+livrables** → relecture par un modèle qui n'a rien écrit → statut `done` seulement si les contrôles ET le relecteur
+l'acceptent, sinon une reprise par le modèle le plus fort, puis `needs_review`.
 
-`fygo autotune` mesure chaque modèle local dans chaque configuration utilisable — CPU,
-puis chaque build déclaré dans `[backends]` qui voit un périphérique — avec llama-bench
-(génération, invite de 512 et de 4 096 jetons, pics de mémoire résidente et de VRAM). Une
-configuration qui plante ou dépasse la mémoire est écartée (c'est la mesure de
-stabilité). Le critère de choix est la latence d'un échange type (4 000 jetons d'invite +
-400 générés). Le résultat, `var/compute-plan.json`, fixe le build du serveur et, par
-modèle, `n-gpu-layers` et `threads`. En profil `auto` : `serve-llm` applique le plan, un
-modèle réservé au GPU devient disponible dès qu'il a une configuration validée, et Brain
-utilise la latence mesurée comme coût pour ordonner l'escalade et le mode `--prefer speed`.
-Sans plan, `auto` retombe sur `gpu` si `/dev/dri` existe, sinon `cpu`.
-
-## Déroulement d'une mission
-
-rappel mémoire → planificateur (plan JSON de 1 à 5 étapes) → pour chaque étape un agent
-`researcher` ou `developer` avec ses outils (chaque appel passe par Guardian) → relecture
-sur preuves (journal des outils + lecture de l'espace de travail) par un autre modèle si disponible → statut `done` ou `needs_review` → leçon mémorisée.
+**Routage** : `Brain.pick` (qualité mesurée par catégorie, coût = latence mesurée) ; distant seulement si le mode
+l'autorise, si la donnée n'est pas confidentielle et si le budget l'accepte. `fygo plan "…"` expose la décision.
 
 ## Choix de déploiement
 
-- Un seul llama-server en mode routeur : un port, modèles chargés à la demande, au plus
-  `models_max = 3` à la fois (la RAM système est la ressource rare, voir ADR-019), marge
-  de VRAM, mise en veille après inactivité. Remplace llama-swap et LiteLLM à ce stade.
-- Profils : `cpu` (bac à sable, secours) et `gpu` (cible). Un modèle peut être restreint
-  à un profil (`profiles = ["gpu"]`).
-- Points d'accès distants : même interface (`[endpoints.x]`, clé lue dans
-  l'environnement). Prévu, non exercé. C'est aussi l'amorce de FYGO Cluster : une autre
-  machine exposant llama-server est un point d'accès de plus.
+- Un seul llama-server en mode routeur (port 8080), modèles chargés à la demande (`models_max = 3`), clé interne.
+- Unités `systemd --user` : `fygo-llm`, `fygo-ui`, `fygo-search`, `fygo-chat-adapter`, `fygo-chat`, minuteries
+  `fygo-backup` et `fygo-watch`. Aucune ne demande de privilège ; ports sur 127.0.0.1 : 8080, 8090, 8091, 8092, 8888.
+- Données : `var/` (non versionné) ; sauvegardes : `~/backups/` (base FYGO et base d'Open WebUI, rotation).
 
 ## Limites structurelles actuelles
 
-- Recherche vectorielle par balayage complet (correct jusqu'à ~10⁴ souvenirs).
-- Missions séquentielles, un seul fil ; pas de reprise d'une mission interrompue.
-- Pas de diffusion en continu des réponses ; pas de gestion fine du contexte long.
-- Évaluation agentique encore petite (10 tâches, un passage) : écarts d'une tâche non significatifs.
-- Passerelle sans diffusion progressive réelle.
+- Recherche vectorielle par balayage complet (≈ 7 000 extraits : 17 ms ; à revoir au-delà de ~10⁵).
+- Missions séquentielles côté chat (une à la fois) ; la reprise d'une mission interrompue existe (`--resume`), pas sa
+  planification automatique.
+- Contrôles de livrables heuristiques : ce qu'ils ne savent pas lire est « non vérifiable », jamais « réussi ».
+- Fournisseurs distants : uniquement simulés ; budget réel 0 €.

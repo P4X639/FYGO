@@ -73,6 +73,19 @@ def shot(d, name: str):
     print(name, flush=True)
 
 
+if "--assistant" in sys.argv:          # captures de FYGO Assistant seulement (ADR-055)
+    d = browser(1440, 1000)
+    try:
+        login(d, "light")
+        converse(d, "fygo-assistant", "Quels skills exécutables puis-je utiliser ? Puis teste le skill normalisation-typographique sur ses cas de test.")
+        shot(d, "09-assistant-actions.png")
+        converse(d, "fygo-assistant", "Confie aux agents cette tâche : écris resume.md avec deux phrases sur functools.cache, chacune suivie du renvoi exact "
+                                      "de l'extrait de la base python-docs.")
+        shot(d, "10-assistant-proposition.png")
+    finally:
+        d.quit()
+    sys.exit(0)
+
 d = browser(1440, 1000)
 try:
     d.get(UI + "/auth")

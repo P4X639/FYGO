@@ -224,6 +224,8 @@ le premier appel à Qwen3.6 ou gpt-oss-120b prend environ 27 s (chargement).
 | `06-deux-bases-sombre.png` | question sur deux bases (`@inference-locale @defi-inference`), thème sombre |
 | `07-historique-sombre.png` | recherche dans l'historique des conversations (titres générés par le modèle rapide local) |
 | `08-mobile.png` | largeur de téléphone (420 px) |
+| `09-assistant-actions.png` | FYGO Assistant : catalogue des skills puis test d'un skill sur ses quatre cas, liste « Actions exécutées » |
+| `10-assistant-proposition.png` | FYGO Assistant : mission proposée, rien de lancé avant « oui » |
 
 Défauts vus sur les captures : quelques libellés d'Open WebUI restent en anglais (« Search workspace… ») ; l'en-tête
 indique « 6 Sources » car l'interface compte tous les extraits fournis au modèle, le bloc « Sources citées » ne
@@ -239,10 +241,50 @@ listant que ceux qu'il a cités.
 | Choix entre modèles locaux | **fait, mesuré** : routeur par défaut, ou modèle choisi (sélecteur ou `@modèle`), en RAG comme sans documents |
 | Responsive, français, clair et sombre | **fait** (captures) ; traduction française d'Open WebUI incomplète par endroits |
 | Ajout ultérieur de documents sous validation | **prévu, non fait** : l'ingestion reste `fygo kb add` ; rien n'est téléversé par l'interface |
-| Agents FYGO, recherche web, FYGO Creative | **prévu, non fait** : par le serveur MCP de FYGO, qu'Open WebUI sait appeler |
+| Agents, skills, pipelines, outils MCP depuis le chat | **fait, mesuré (V0.7)** : modèle « FYGO Assistant », section 8 |
+| Recherche Web et FYGO Creative depuis le chat | **non fait** : par une mission (rôles `researcher`, `creator`), pas encore en direct |
 | Service indépendant, réversible, isolé, noyau non modifié, local seulement | **fait** |
 | Mise en service | **faite le 17/11 à 10 h 25** : services utilisateur actifs au démarrage, inscriptions fermées, compte administrateur créé, conversations sauvegardées chaque nuit |
 
 **À faire par le propriétaire** : se connecter avec `var/openwebui/admin-credentials`, changer le mot de passe, supprimer
 ce fichier. Les conversations d'essai créées par `chat/screenshots.py` figurent dans l'historique de ce compte
 (« Compréhension de liste », « llama-server… », « Transformer BLEU ») : à garder comme exemples ou à supprimer.
+
+## 8. FYGO Assistant — demander à FYGO d'agir (mission V0.7, ADR-055)
+
+**État : expérimental, en service** depuis le 17/11 à 12 h 20 (redémarrage de `fygo-chat-adapter`), validé en réel.
+Dans le sélecteur d'Open WebUI : « FYGO Assistant · skills, pipelines, outils, missions » (modèle choisi par le
+routeur) ou « FYGO Assistant · <modèle local> ». L'utilisateur parle normalement ; un modèle local choisit les outils.
+
+| Outil | Ce qu'il fait réellement | Contrôle |
+|---|---|---|
+| `fygo_catalogue` | modèles locaux, bases, skills exécutables, pipelines, outils MCP, rôles d'agents — lus sur le système | lecture seule |
+| `kb_search` | recherche hybride + reranking dans les bases | `Guardian.call("chat", …)` ; bases de `[knowledge.access] chat` |
+| `skill_run`, `skill_test` | applique un skill à un texte ; rejoue ses cas de test | skills à script, activés, permis au rôle `chat` ; exécution bwrap sans réseau ; valeurs masquées par l'anonymisation jamais rendues au modèle |
+| `pipeline_run` | exécute un pipeline de `pipelines/` de bout en bout | pipelines valides seulement |
+| `fygo_journal` | dernières exécutions (skills, pipelines, MCP, missions, chat, refus de budget) | lecture seule |
+| `fygo_plan` | explique quel modèle et quelles ressources seraient retenus, et si un distant serait permis (`fygo plan`) | rien n'est exécuté |
+| `mcp__time__*`, `mcp__git__*` | outils MCP externes autorisés | serveurs qui listent `chat`, isolés bwrap, liste blanche d'outils |
+| `mission_propose`, `mission_status` | propose une mission ; donne son statut, ses contrôles et le verdict du relecteur | **la mission n'est lancée que si l'humain répond « oui »** juste après une proposition enregistrée côté serveur ; une proposition inventée par le modèle, déjà lancée, ou une mission déjà en cours : rien n'est lancé |
+
+Les outils d'agent (`fs_*`, `py_run`, `web_*`) ne sont **pas** donnés au chat : le rôle `chat` n'a que `kb` et `mcp`.
+Chaque réponse se termine par « Actions exécutées » (outil, verdict, modèle, durée) ou par « Réponse générale du
+modèle …, sans outil ni document consulté » : réponses fondées et réponses générales sont distinguées. Chaque appel est
+journalisé (`tool`, acteur `chat` ; `chat_assistant`, `chat_proposal`, `chat_mission`) et compté dans le dashboard
+(section « Chat »).
+
+**Validation réelle** (`python3 -m chat.validate_assistant`, service en place, gpt-oss-20b) : 10/10 scénarios, deux
+passages consécutifs à 12 h 25 — catalogue, anonymisation (aucune fuite des valeurs), pipeline `extraction-json`, heure
+MCP, question documentaire (renvoi `[python-docs · functools.txt #8/27]` vérifié dans la base), test de skill (4/4 cas),
+journal, routage expliqué, refus d'écrire un fichier (rien n'est écrit), proposition de mission (rien de lancé). Avant
+la précision de la consigne, 9/10 : le modèle cherchait lui-même au lieu de proposer la mission. Durées : 2 à 13 s.
+Avec `--mission` (12 h 15) : proposition → « oui » → mission n° 21 → `done`. **Mais** les contrôles de cette exécution
+n'avaient pas reconnu le livrable (« Créer un fichier cache.md ») et n'avaient donc rien vérifié ; défaut corrigé, la
+vérification a posteriori (`fygo mission --verify 21`) trouve une phrase non étayée par l'extrait cité : avec les
+contrôles corrigés, la mission aurait fini en `needs_review`. La validation n'accepte plus un contrôle vide.
+
+**Limites** : une mission à la fois depuis le chat ; le modèle peut choisir un mauvais outil (mesuré : 1 fois sur 10
+avant correction de la consigne) — il ne peut jamais dépasser les droits du rôle `chat` ; les missions tournent dans
+le processus de l'adaptateur (un redémarrage de `fygo-chat-adapter` les interrompt : `fygo mission --resume ID`) ;
+pas de recherche Web ni de génération d'image en direct depuis le chat.
+

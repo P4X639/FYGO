@@ -150,3 +150,19 @@ Aucun incident de sécurité. Deux anomalies de fonctionnement sans conséquence
 un processus llama-server laissé orphelin par une première version du script de
 lancement (corrigé), et environ 3 Gio de swap utilisés pendant une mesure CPU du modèle
 de 22 Go (configuration désormais écartée automatiquement).
+
+## V0.7 : actions depuis le chat et contrôles de missions (2026-11-17)
+
+- **Rôle `chat`** (`[guardian.roles] chat = ["kb", "mcp"]`) : bases de `[knowledge.access]`, outils MCP des seuls serveurs qui
+  listent `chat` (`time`, `git` en lecture seule, isolés bwrap). Aucun outil de fichier, d'exécution ni de réseau : écrire
+  un fichier ou chercher sur le Web passe par une mission, donc par une confirmation humaine.
+- **Skills depuis le chat** : seulement les skills à script activés et permis au rôle (`Skills.permitted`), exécutés sous
+  bwrap sans réseau. Les valeurs réelles masquées par l'anonymisation ne sont jamais rendues au modèle.
+- **Approbation humaine des missions** : le modèle ne peut que proposer ; la proposition est enregistrée côté serveur
+  (identifiant aléatoire) ; seul un « oui » de l'humain juste après la lance. Testé : proposition inventée par le modèle,
+  « non », proposition déjà lancée, mission déjà en cours → rien n'est lancé.
+- **Journal** : chaque action du chat est un événement `tool` (acteur `chat`), plus `chat_assistant`, `chat_proposal`,
+  `chat_mission`. Les arguments sont tronqués à 300 caractères ; aucun secret n'y transite.
+- **Contrôles de missions** : le juge de la confrontation phrase / extrait ne voit que la phrase et l'extrait, présentés
+  comme des données ; un contrôle en panne compte comme un échec.
+- **Distant** : `fygo plan` estime et vérifie le budget sans réserver ; aucun fournisseur payant n'est configuré (budget 0 €).

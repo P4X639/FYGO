@@ -1,10 +1,26 @@
 # HANDOVER — FYGO OS
 
-Dernière mise à jour : 2026-11-17, 11 h 00, session 6 (Claude Opus 5.5) — FYGO Chat en service, voir point 8.
+Dernière mise à jour : 2026-11-17, 12 h 40, session 6 (Claude Opus 5.5) — mission V0.7, voir « V0.7 en une minute » et points 8 et 9.
 Ce fichier suffit pour reprendre le projet. Règles : `AGENTS.md` et `CLAUDE.md` (directives V1.1 à
 V1.4, plus l'extension secondaire « FYGO Creative »). Commandes : `README.md`.
 Périmètres : `docs/V0.1.md` (livrée) et **`docs/V0.2.md` (préversion, état réel de chaque fonction)**.
 Compte rendu de la nuit du 16/11 : `NIGHT_REPORT.md`.
+
+## V0.7 en une minute (17/11, sur `main`, non étiqueté ; rapport : docs/RAPPORT-V0.7.md)
+
+- **FYGO Assistant** (chat, expérimental, en service) : dans Open WebUI, choisir « FYGO Assistant » et parler normalement.
+  Catalogue réel, recherche documentaire, skills (exécution, tests), pipelines, journal, routage expliqué, outils MCP ;
+  missions **proposées**, lancées seulement sur « oui ». Rôle Guardian `chat` = `kb` + `mcp`. 10/10 scénarios réels
+  (`python3 -m chat.validate_assistant`). docs/CHAT.md, section 8 ; ADR-055.
+- **Contrôles indépendants des livrables** (opérationnel) : `fygo/checks.py`, avant le relecteur, bloquants ;
+  `fygo mission --verify ID` a posteriori. Les missions n°14, 19 et 21, `done` selon le relecteur, échouent aux contrôles.
+  ADR-054.
+- **Routage expliqué** (expérimental) : `fygo plan "demande"` — forme d'exécution, modèle et pourquoi, bases, skills,
+  distant autorisé ou refusé par le budget ; rien n'est exécuté. ADR-056.
+- **Dashboard** : sections « RAG » (ADR-053) et « Chat », colonne « Contrôles des livrables » des missions.
+- `docs/ARCHITECTURE.md` décrit enfin le code actuel. Le HANDOVER est à la racine (pas dans `docs/`).
+- Après modification de `chat/` : `systemctl --user restart fygo-chat-adapter` (interrompt une mission lancée depuis le
+  chat : la reprendre par `python3 -m fygo mission --resume ID`).
 
 ## V0.2 en une minute (préversion, étiquette `fygo-os-v0.2-pre`, version 0.6.0)
 
@@ -141,6 +157,10 @@ déchargement d'un modèle sous pression mémoire provoqué à dessein.
    `var/openwebui/admin-credentials`, changer le mot de passe, supprimer ce fichier. Arrêt ou désinstallation :
    docs/CHAT.md, section 5. Toute nouvelle installation : lancer `scripts/openwebui.sh admin` aussitôt (le premier
    compte créé devient administrateur, même inscriptions fermées).
+
+9. **Missions n°14, 19, 21** : statut `done` donné avant les contrôles indépendants ; les contrôles a posteriori échouent
+   (consigne impossible pour la 14, renvoi Web et contresens pour la 19, phrase non étayée pour la 21). Laisser tel quel
+   (historique) ou repasser en `needs_review` : décision du propriétaire.
 
 ## Pièges connus
 
