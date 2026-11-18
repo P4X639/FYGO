@@ -255,3 +255,9 @@ Légende : [T] testé en réel · [S] couvert par tests unitaires seulement.
 - 23:29 [T] Mesure finale lancée sur le jeu indépendant 2 : 7 conditions (production, P1, P2, P1+P2, complet ; RAG production / complet).
 - 23:31 [E] Cinq fiches d'expérimentation issues de la veille (docs/VEILLE-EXPERIMENTATIONS.md) ; rien installé.
 - 23:35 [T] Suite complète : 270 tests OK.
+- 23:35 [T] Garde de reprise : trou trouvé en relecture (groupes parallèles, arrêt entre deux points de reprise) → corrigé,
+  test qui échoue sur l'ancien code (9c1471f). Assistant : message explicite pour une mission suspendue (8bc5c61).
+- 00:17 [T] Mesure finale sur le jeu indépendant n° 2 terminée : 245 réponses relues à la main. Assistant complet 9 → 22
+  (p = 0,002) ; P1 11, P2 15, P1 + P2 14 (non significatifs) ; hallucinations 3 → 3 ; RAG 26 → 27 (n.s.). ADR-071.
+- 00:19 [T] Démonstration réelle SIGKILL (missions 24, 25) : reprise sans rejouer ; reprise suspendue puis confirmée.
+- 00:21 [T] Instances d'essai 8094–8097 arrêtées ; services de production intacts (aucun redémarrage depuis le 18/11 midi).

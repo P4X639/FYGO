@@ -885,3 +885,23 @@ Mesures avant / après, McNemar exact. Données dans `var/reports/p14-*-2026-11-
 | Sans réponse 48 : réponses produites | — | 5 → 4 |
 | Agentique 10 | 10/10 → 10/10 | — |
 | Latence médiane : validation | 10,4 s → 12,4 s | 4,7 s → 7,2 s |
+
+## Nuit du 18 au 19/11 — corrections P1–P4 séparées, routage, missions, espace documentaire
+
+**Jeu indépendant n° 2** (35 questions, relu à la main ; détail : docs/CORRECTIONS-P1-P4.md § 8,
+`evals/validation2_verdicts.json`, `var/reports/nuit-final-validation2*.json`) :
+
+| Condition | Bonnes | p (McNemar / prod) | Non conclues | Hallucinations | Médiane / p95 (s) |
+|---|---|---|---|---|---|
+| Assistant production | 9 | — | 11 | 3 | 9,8 / 29,4 |
+| P1 | 11 | 0,77 | 0 | 2 | 8,6 / 20,8 |
+| P2 | 15 | 0,11 | 4 | 3 | 7,8 / 18,6 |
+| P1 + P2 | 14 | 0,23 | 0 | 4 | 7,4 / 23,0 |
+| P1–P4 | 22 | **0,002** | 0 | 3 | 15,4 / 28,8 |
+| RAG production | 26 | — | 0 | 1 | 5,9 / 9,1 |
+| RAG P3–P4 | 27 | 1,0 | 0 | 2 | 7,2 / 19,5 |
+
+**Routage** (`evals/route_run.py`, état simulé, qualités et latences réelles) : 17 / 17 scénarios (16 / 17 au premier
+passage). **Missions** : 7 tests (dont 3 d'interruption brutale) ; démonstration réelle SIGKILL (missions 24 et 25,
+`var/reports/nuit-demo-mission-kill.txt`) : A reprise sans rejouer l'étape 1 ; B suspendue puis rejouée une fois après
+`--confirm`. **Espace documentaire** : analyse sous bwrap 0,02 s, réseau refusé (`var/reports/nuit-docspace-demo.txt`).

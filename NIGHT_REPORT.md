@@ -1,159 +1,192 @@
-# NIGHT_REPORT — mission du 16 novembre 2026 (directive V1.4)
+# NIGHT_REPORT — mission nocturne du 18 au 19 novembre 2026
 
-Rédigé à 23 h le 16/11 par l'agent de développement (Claude Fable 5.2). Livraison :
-**préversion `fygo-os-v0.2-pre`** (version 0.6.0), pas une V0.2 définitive — la raison est au
-paragraphe « Ce qui ne marche pas encore ». La V0.1 (`fygo-os-v0.1`) est intacte.
+Mission : « fiabilité, nouvelles capacités et autonomie », plus « corrige entre temps les défauts ».
+Rédigé le 19/11 vers 0 h 30 par l'agent de développement (Claude Opus 5.5).
+Le rapport précédent (16/11) reste dans l'historique Git (`git show 25c6004:NIGHT_REPORT.md`).
 
 Convention : **[T]** exécuté en réel sur cette machine · **[S]** simulé · **[E]** étudié, non exécuté.
+**Production V0.7 non modifiée, aucun service redémarré, rien déployé, rien publié, rien téléchargé ni installé.**
 
-## En bref
+## 1. Résumé
 
-- Le RAG, les skills, les pipelines et MCP (client et serveur) fonctionnent en réel et sont mesurés.
-- Les agents savent maintenant se répartir en rôles, travailler à deux en parallèle et délibérer ;
-  la mécanique tourne, **mais les rapports de deux missions sur trois ont été rejetés par le relecteur**.
-- Tout ce qui touche à un modèle distant est **simulé** : aucun fournisseur réel, 0 € dépensé.
-- Un adaptateur LoRA a réellement été entraîné sur le CPU, converti et servi par llama-server.
-- Aucune promotion, aucun sudo, aucune publication, aucun accès hors du compte `compte-dev`.
+- **Les corrections P1 à P4 ont été mesurées séparément** sur un jeu indépendant, figé avant toute correction. 245 réponses ont été relues à la main.
+  - Seule la combinaison complète améliore l'Assistant de façon significative : de 9 à 22 bonnes réponses sur 35, p = 0,002. Ce gain est confirmé sur deux jeux indépendants.
+  - P1 seul, P2 seul et P1 + P2 ne donnent pas de gain significatif. Ma recommandation précédente (« P1 + P2 d'abord ») est donc abandonnée (ADR-071).
+  - **Les hallucinations ne baissent pas** : 3 avant, 3 après.
+  - Pour le RAG expérimental, l'écart n'est pas significatif (26 → 27) et il y a une hallucination de plus. Je ne le propose pas.
+- **Missions persistantes, en extension du moteur existant** :
+  - états, points de reprise, garde contre la réexécution d'une action déjà faite, annulation et historique ;
+  - prouvées par 7 tests (dont 3 d'interruption brutale) et par une **démonstration réelle avec SIGKILL** sur un vrai modèle.
+- **Trois capacités nouvelles, testées en réel** :
+  - routage explicable des modèles, qui décide sans rien charger ;
+  - espace documentaire contrôlé avec analyse Python isolée ;
+  - section « Exploitation » du tableau de bord.
+- **Cinq fiches d'expérimentation** tirées de la veille. Rien n'a été installé.
+- **Défauts trouvés en vérifiant mon propre travail, puis corrigés** :
+  - le reclassement permettait de « terminer » une mission suspendue ;
+  - un arrêt au milieu d'un groupe d'étapes parallèles échappait à la garde de reprise ;
+  - la conversion de documents s'affichait « isolée » alors qu'elle ne l'était pas dans le bac à sable ;
+  - le routage contredisait sa propre règle (16/17 au premier passage).
+- **Défaut trouvé, non corrigé** : des renvois ambigus entre fichiers homonymes (SKILL.md), qui privent 11 réponses justes de leur preuve.
 
-## Ce qui fonctionne réellement [T]
+## 2. Fonctionnalités livrées
 
-| Fonction | Mesure ou preuve |
+| Fonction | État | Preuve |
+|---|---|---|
+| Corrections P1–P4 : 4 défauts corrigés, activables une à une | expérimental, désactivé | 5 tests de régression ; mesure finale § 3 [T] |
+| Missions persistantes : en attente, en cours, suspendue, terminée, échouée, annulée ; `step_begin` ; garde de reprise ; `--cancel` ; `--history` ; `--confirm` | sur `main`, actif au prochain redémarrage | 7 tests (dont 3 d'interruption brutale) ; démonstration SIGKILL [T] |
+| Routage explicable (`fygo route`) : 9 profils, exclusions motivées, score décomposé, mode manuel sans substitution | expérimental, décision seulement | 17/17 scénarios [S, état imposé] ; état réel lu [T] ; 5 tests |
+| Espace documentaire (`fygo docspace`) : périmètre par racines, inventaire multi-format, manifeste SHA-256, analyse isolée | expérimental | démonstration bwrap [T] ; 4 tests |
+| Tableau de bord, section Exploitation | sur `main`, visible au prochain redémarrage de fygo-ui | Firefox sans tête 7/7 sur une instance d'essai :8099 (fermée) [T] ; capture `var/reports/captures/dashboard-exploitation.png` |
+| Fiches veille → expérimentations | [E] | docs/VEILLE-EXPERIMENTATIONS.md |
+
+Pour chaque amélioration, le détail se trouve dans un document dédié : problème, modification, tests, avant / après, limites, retour arrière.
+
+- docs/CORRECTIONS-P1-P4.md § 8 ;
+- docs/ROUTAGE.md ;
+- docs/DOCSPACE.md ;
+- ADR-069 à ADR-072.
+
+## 3. Résultats
+
+### Assistant et RAG, jeu indépendant n° 2
+
+Verdicts relus à la main, grille inchangée.
+
+| Condition | Bonnes / 35 | p (McNemar) | Non conclues | Sans preuve | Hallucinations | Latence médiane / p95 |
+|---|---|---|---|---|---|---|
+| Assistant production | 9 | — | 11 | 11 | 3 | 9,8 / 29,4 s |
+| P1 seul | 11 | 0,77 | 0 | 17 | 2 | 8,6 / 20,8 s |
+| P2 seul | 15 | 0,11 | 4 | 11 | 3 | 7,8 / 18,6 s |
+| P1 + P2 | 14 | 0,23 | 0 | 15 | 4 | 7,4 / 23,0 s |
+| **P1–P4** | **22** | **0,002** | **0** | 7 | 3 | 15,4 / 28,8 s |
+| RAG production | 26 | — | 0 | 3 | 1 | 5,9 / 9,1 s |
+| RAG P3–P4 | 27 | 1,0 | 0 | 0 | 2 | 7,2 / 19,5 s |
+
+- **Gains significatifs** :
+  - Assistant complet, bonnes réponses : +15 / −2 ;
+  - non-conclusions supprimées : 11 → 0, p = 0,001, avec P1 ou toute combinaison qui l'inclut.
+- **Régressions** :
+  - w-prem-01 : l'Assistant complet laisse passer une fausse prémisse ;
+  - w-prem-02 : la correction est juste, mais le renvoi est mal résolu ;
+  - RAG : w-fren-01 devient une hallucination, et w-amb-02 une lecture unique.
+- **Échecs persistants** :
+  - w-fren-06 : confusion d'URL dans les 5 variantes de l'Assistant ;
+  - w-prem-04 : prémisse sur `communicate()` acceptée par 6 conditions sur 7 ;
+  - recherche limitée à fygo-docs sur des questions anglaises.
+- **Agentique** (vérification de développement) : 10/10 scénarios, en 82,8 s cumulées. C'était 130 s avant la correction et c'est 52 s en production.
+
+### Missions persistantes, démonstration réelle
+
+Vrai processus, vrai modèle gpt-oss-20b, SIGKILL réel. Sortie complète : `var/reports/nuit-demo-mission-kill.txt`.
+
+- **Cas A, mission 24** : arrêt juste après le point de reprise de l'étape 1.
+  - Transitions : en attente → en cours → en cours (reprise) → terminée.
+  - Écritures : alpha.txt une seule fois, puis beta.txt. L'étape 1 n'a pas été rejouée.
+- **Cas B, mission 25** : arrêt après l'écriture de beta.txt, avant son point de reprise.
+  - Transitions : en attente → en cours → **suspendue** → en cours → terminée.
+  - La reprise automatique a refusé de continuer. Après `--confirm`, l'étape a été rejouée une seule fois.
+- **Données réelles antérieures** : la mission 15, échouée, a 3 actions réseau (2 recherches web, 1 lecture de page) après son dernier point de reprise. Sa reprise serait désormais suspendue jusqu'à confirmation.
+
+### Routage
+
+Scénarios en état simulé, avec les qualités et latences réelles de la machine.
+
+- 17 scénarios, dont la décision attendue a été écrite avant l'exécution.
+- Premier passage : 16/17. Le code chargeait un modèle pour un simple gain de latence, ce que sa propre règle interdit. Le code a été aligné sur la règle, pas les scénarios : 17/17.
+- Sur l'état réel, la commande voit le modèle « occupé » pendant les évaluations.
+
+### Espace documentaire
+
+Démonstration réelle sur 5 fichiers synthétiques (CSV, XLSX, PDF, Markdown, Python destructeur). Durée : 0,02 s.
+
+- Chiffres vérifiés à la main : Nord 6 200, Sud 4 027,5, 840 unités.
+- Isolation vérifiée :
+  - réseau refusé ;
+  - disque de l'hôte invisible ;
+  - le fichier Python destructeur n'a jamais été exécuté.
+
+### Tests
+
+Suite complète finale : **272 tests OK** (1 ignoré).
+
+## 4. Défauts non résolus
+
+1. **Renvois ambigus entre fichiers homonymes** (plusieurs SKILL.md dans fygo-docs) : 11 réponses justes perdent leur preuve. C'est la correction la plus rentable à faire ensuite.
+2. **Hallucinations non réduites par P1–P4.** Les fausses prémisses portant sur des comportements voisins (`run()` / `communicate()`) passent.
+3. **Confusion d'entités** (w-fren-06) et **recherche cantonnée à fygo-docs** pour les documents anglais.
+4. **Latence** : l'Assistant complet ajoute 5,6 s en médiane, et le p95 du RAG expérimental double.
+5. **Garde de reprise** : une action interrompue avant d'être journalisée reste invisible. La fenêtre est de quelques millisecondes entre l'exécution d'un outil et l'écriture de son événement.
+   - Les actions réseau en lecture seule (web_search, web_fetch) sont traitées comme des effets de bord. C'est prudent, mais cela peut gêner ; à décider.
+6. **Routage** : ses constantes (1,5 s/Gio pour le chargement, poids, seuil de bruit) n'ont pas été mesurées. gpt-oss-120b n'a aucune mesure de qualité en raisonnement ni en code.
+7. **Espace documentaire** :
+   - pas de limite mémoire dans `run_python` ;
+   - le Python isolé n'a pas pandas ;
+   - dans le bac à sable de Claude Code, la conversion n'est pas isolée (bwrap imbriqué indisponible). L'affichage le dit désormais.
+8. **Non mesuré** : P1 + P2 + P3 sans P4.
+
+## 5. Commits de la nuit
+
+Tous locaux, depuis l'étiquette `ref-nuit-2026-11-18` (830f0f7).
+
+| Commit | Objet |
 |---|---|
-| Bases de connaissances (4 bases, 7 352 extraits, documents publics) | réponses exactes 12/28 sans RAG, 26/28 avec ; 0 citation invalide ; bon document au 1er rang : 0,96 |
-| Reclassement local (Qwen3-Reranker-0.6B dans llama-server) | 0,7 s par requête |
-| Dix skills au format Agent Skills, testés | `python3 -m fygo skills test <nom>` |
-| Trois pipelines (anonymisation → modèle → restauration ; réponse sourcée ; extraction JSON) | exécutés en réel ; le modèle n'a vu que des jetons à la place des courriels et téléphones |
-| Client MCP sous Guardian | mission n°14 : un agent appelle `time` (Paris, Tokyo) et `git` ; un appel hors du dépôt autorisé est refusé ; relecture OK |
-| Serveur MCP de FYGO, 12 outils | vérifié avec le client officiel du SDK MCP |
-| Étapes parallèles sur deux modèles | n°12 : 105 s ; n°13 : 181 s ; n°14 : 80 s |
-| Délibération (deux experts, un arbitre) | une exécution : gpt-oss-20b + Qwen3.6, arbitre gpt-oss-120b ; les critiques ont relevé de vraies erreurs |
-| LoRA sur CPU (SmolLM2-360M, tâche jouet) | 557 s ; 0/49 → 46/49, même score dans llama-server avec `--lora` |
-| Evolution | `discovery-score` et `tools-by-role` remesurées « eligible » (83 tests contre 82) |
-| Dashboard | sections V0.2 servies sur données réelles (25 fonctions, 10 skills, 4 bases, 2 serveurs MCP, 1 adaptateur) |
-| Socle V0.1 | `fygo release-check` : voir « Vérifications finales » |
+| ac19d8b | second jeu de validation indépendant, figé avant les corrections |
+| bf1d0b8 | correction des défauts de P1–P4, corrections activables séparément |
+| f797ef4 | missions persistantes : états, garde de reprise, annulation, historique |
+| 92e2c69 | routage explicable, 17 scénarios, ADR-069 et ADR-070 |
+| 282028f | tableau de bord, section Exploitation |
+| 713ccad | espace documentaire contrôlé |
+| f0a6bab | fiches veille → expérimentations |
+| 05e9404 | comparaisons appariées par condition étiquetée |
+| 9c1471f | garde de reprise des groupes parallèles |
+| 8bc5c61 | Assistant : message pour une mission suspendue |
+| cc6e028 | mesure finale sur le jeu n° 2, verdicts relus, démonstration SIGKILL |
+| (dernier) | documentation de fin de nuit : NIGHT_REPORT, HANDOVER, NEXT_STEPS, BENCHMARKS, ADR-071 et ADR-072, journal |
 
-## Ce qui est simulé [S]
+## 6. État Git
 
-- **Fournisseurs distants** (OpenAI, Anthropic, Gemini, Mistral…) : aucun n'est branché. Un faux
-  service local (`fygo/simprovider.py`) répond « [SIMULATION] … » avec des prix fictifs.
-- **Escalade vers un modèle distant, coûts d'API** : démontrés seulement avec ce faux service
-  (`fygo hybrid-demo` : neuf appels sur les cinq modes ; blocage au plafond, repli local).
-- Le gestionnaire de budgets lui-même est réel (réservation atomique vérifiée avec 12 fils concurrents),
-  mais il n'a jamais compté un euro réel. Les lignes de démonstration du grand livre portent `simulated = 1`.
+- Branche `main`, sans dépôt distant, aucun push.
+- Arbre propre après le dernier commit.
+- V0.7.0 reste la version stable ; V0.8 en développement, non publiée.
+- Sauvegarde de début de nuit : `~/backups/fygo-20261118-230456.db` (intégrité vérifiée).
 
-## Ce qui ne marche pas encore
+## 7. État des services
 
-1. **Qualité des livrables multi-agents.** Missions n°12 (LoRA contre QLoRA) et n°13 (grand défi,
-   681 s, 51 appels de modèle) : toute la chaîne s'exécute, mais le rapport final ne reprend pas les
-   renvois exacts fournis par le documentaliste, et la n°13 décrit une méthode en partie inventée
-   (« nous avons exécuté llama-bench »). Le relecteur indépendant les a rejetées deux fois chacune :
-   état « à relire ». Les chiffres locaux cités dans la n°13 sont justes. C'est la raison du mot « préversion ».
-2. **Grand défi incomplet** : pas d'escalade (même simulée) à l'intérieur de la mission, pas d'outil
-   MCP utilisé dans la n°13 (prouvé séparément par la n°14).
-3. L'anonymisation ne reconnaît pas les noms propres.
-4. La sélection automatique des skills n'a été réglée que sur cinq objectifs.
-5. La délibération n'a été exécutée qu'une fois : son apport n'est pas mesuré.
+| Service | État | Démarré | Redémarrages |
+|---|---|---|---|
+| fygo-llm (:8080) | actif | 18/11 12:02 | 0 |
+| fygo-ui (:8090) | actif | 18/11 11:49 | 0 |
+| fygo-chat-adapter (:8091) | actif | 18/11 11:49 | 0 |
+| fygo-search / SearXNG (:8888) | actif | 18/11 11:49 | 0 |
+| fygo-openwebui (:8092) | actif, depuis 13 h | — | — |
 
-## Expériences
+- Instances d'essai 8094 à 8097 (adaptateurs expérimentaux) et :8099 (tableau de bord) : **arrêtées**.
+- Minuteries du 19/11 programmées : sauvegarde, collecte de veille à 6 h 15, synthèse à 7 h.
 
-| Expérience | Résultat |
-|---|---|
-| RAG avec / sans | réussie : +14 réponses exactes sur 28 |
-| sqlite-vec | 9 fois plus rapide que le balayage Python, **non retenu** (le reclassement domine) |
-| Entraînement LoRA CPU + conversion GGUF | réussie |
-| Mission n°12 | échec utile : a révélé que le Guardian d'une mission n'héritait ni des bases, ni des skills, ni de MCP (corrigé, testé) |
-| Mission n°13 (grand défi) | exécution complète, livrable rejeté |
-| Mission n°14 (MCP externe) | réussie |
-| Planification d'une évaluation longue de nuit par minuterie | **refusée par le contrôle d'autorisations** de Claude Code ; non contournée, non relancée |
-| QLoRA, Unsloth, GraphRAG, LightRAG | non essayés (CUDA requis ou coût d'indexation) : docs/DISCOVERY.md |
+**Attention** : les services tournent sur le code d'avant la nuit. Mais les **nouveaux processus** (minuteries, CLI) utilisent déjà le code de `main`.
 
-## Composants intégrés ou installés (tous dans l'espace utilisateur)
+- Le code de la nuit est additif et les 272 tests passent.
+- La collecte de 6 h 15 sera le premier passage d'une minuterie sur ce code.
 
-Qwen3-Reranker-0.6B (Apache-2.0) · serveurs MCP `time` et `git` (MIT) · PyTorch CPU, Transformers, PEFT
-(BSD / Apache-2.0) · SmolLM2-360M (Apache-2.0) · sources de llama.cpp b12418 pour la conversion (MIT) ·
-sqlite-vec (essai). Détail, tailles et commande de suppression : docs/INSTALLATIONS.md, docs/LICENSES.md.
-Évaluation de 24 composants (LangGraph, LiteLLM, Qdrant, DSPy…) : docs/DISCOVERY.md.
+## 8. Propositions soumises à l'accord du propriétaire
 
-## Décisions prises (ADR-044 à 050, docs/DECISIONS.md)
+Rien n'est activé tant que le propriétaire ne l'a pas décidé.
 
-RAG dans SQLite plutôt qu'une base vectorielle externe · format ouvert Agent Skills, un skill ne donne jamais
-de droit · pipelines déclaratifs · serveurs MCP isolés, en liste blanche, épinglés par empreinte · un modèle
-distant ne passe jamais par le routage ordinaire et jamais sur un appel confidentiel · mode livré `local-only`,
-budget 0 € · LoRA hors noyau, sur CPU, sans présumer de CUDA.
+1. **Assistant P1–P4 complet**, en expérimentation surveillée.
+   - Recommandé d'abord : corriger la collision de renvois.
+   - Activation : `FYGO_CHAT_EXPERIMENTAL=1` sur fygo-chat-adapter, puis redémarrage.
+   - Retour arrière : retirer la variable et redémarrer.
+2. **Redémarrer fygo-ui et fygo-chat-adapter** pour activer la section Exploitation, les nouveaux statuts de mission et le message « suspendue ».
+3. **Routage en mode conseil** (fiche E4) : journaliser la décision de `route()` à côté de celle de `Brain.pick`, sans effet sur le choix.
+4. **Expérimentations qui demandent un téléchargement** (docs/VEILLE-EXPERIMENTATIONS.md) : llama.cpp b12511, Open WebUI v0.13.4, ROCm en espace utilisateur.
+5. **À ne pas déployer** : le RAG expérimental (P3 et P4 sur le chemin RAG).
 
-## Ressources consommées (16/11, 17 h à 23 h)
+## 9. Feuille de route
 
-- Modèles locaux : 535 appels, 2,7 millions de jetons lus, 0,36 million générés, environ 103 minutes de calcul GPU.
-- Entraînement LoRA : 557 s sur 16 fils CPU, environ 8 Go de RAM.
-- Disque : `~/models` 94 Go, `~/upstream` 5,5 Go, `~/experiments` 1,4 Go ; 1,7 To libres.
-- À 22 h 53 : RAM 15/30 Gio, swap 2/7 Gio, CPU 58 °C, GPU 55 °C. Aucun incident de stabilité.
-- Dépense : 0 €. Réseau sortant : téléchargements publics (PyPI, Hugging Face, GitHub, PyTorch), recherches
-  web des agents par SearXNG, relevés des API publiques GitHub et Hugging Face ; aucune donnée du projet envoyée.
-
-## Risques
-
-- `models_max = 4` (reclassement + embeddings + deux modèles) : le swap est à 2 Gio ; effet sous charge non mesuré.
-- Le contrôle d'injection MCP repose sur des motifs : la vraie protection est la liste blanche et l'isolation.
-- Le corpus de démonstration est sous licences variées : usage local seulement, non redistribué.
-- Jamais fait : redémarrage de la machine, usage prolongé, regard humain sur l'interface.
-
-## Décisions qui vous reviennent
-
-1. Promouvoir ou non `discovery-score` et `tools-by-role` (`python3 -m fygo evolve promote <nom> --approve`).
-2. Brancher ou non un fournisseur distant réel, et avec quel budget (aujourd'hui : aucun, 0 €).
-3. FYGO Creative (directive reçue pendant la nuit) : l'étude est faite (docs/CREATIVE.md) ; rien n'est
-   installé. Voir « Extension Creative » ci-dessous si une section a été ajoutée après 23 h.
-4. Relancer ou non une évaluation longue de nuit (refusée par le contrôle d'autorisations quand je l'ai planifiée).
-5. Regarder le dashboard et un livrable de mission.
-
-## Prochaines étapes proposées
-
-docs/NEXT_STEPS.md : d'abord la qualité des rapports de mission, puis le démonstrateur image, puis les
-métriques RAG plus fines. Feuille de route : docs/ROADMAP.md.
-
-## Vérifications finales
-
-Exécutées le 16/11 à 23 h 01, hors bac à sable, sur la machine réelle :
-
-- `python3 -m unittest discover -s tests -t .` : 82 tests verts (ils ne valent pas preuve de fonctionnement ; les preuves sont ci-dessus).
-- `python3 -m fygo release-check` : **les dix critères de la V0.1 sont verts** (services, diagnostic, écoute locale seulement, aucun dépôt distant, arbre propre).
-- Sauvegarde `~/backups/fygo-20261116-230112.db`, contrôle d'intégrité SQLite « ok ». Sauvegarde de la V0.1 conservée : `fygo-20261116-183513.db`.
-- Étiquette Git locale `fygo-os-v0.2-pre`. Retour arrière : docs/ROLLBACK.md, « Revenir de la V0.2 à la V0.1 ».
-
-## Extension Creative et suites (ajout du 17/11 à 3 h 30, après l'étiquette `fygo-os-v0.2-pre`)
-
-La session a été suspendue de 23 h 10 à 3 h 20 (quota d'utilisation de l'agent) ; aucun traitement n'a tourné pendant ce temps.
-
-- **Qualité des rapports de mission, une correction mesurée** : les notes transmises au rédacteur étaient coupées par la
-  fin, donc sans les extraits du documentaliste. Corrigé. Grand défi rejoué (mission n°16) : **38 renvois** dans le rapport
-  contre 0, et une rubrique honnête « ce qui n'a pas été fait ». Le relecteur le rejette encore (vérification indépendante
-  jugée insuffisante) : progrès réel, problème non clos. La mission n°15 a été interrompue par moi (premier correctif
-  défectueux, attrapé par le test).
-- **FYGO Creative [T]** : première image générée en local (Z-Image Turbo, 1024 × 1024, 34,5 s, regardée : conforme) ;
-  mission n°17 où l'orchestrateur confie l'image à un rôle « créateur » puis fait rédiger la fiche de provenance
-  (relecture OK) ; une vidéo courte (Wan 2.1 1.3B, 33 images, 102 s) techniquement réussie mais de **qualité limitée**
-  (presque immobile, stries). Tout le reste de Creative est planifié : docs/CREATIVE.md, section 6.
-- Refus du contrôle d'autorisations : lecture directe des compteurs de mémoire du pilote GPU. Non contourné ; la mémoire
-  GPU pendant une génération n'est donc pas mesurée.
-- Nouveaux éléments à relire par vous : licences des poids multimédias (docs/LICENSES.md) ; `var/creative/phare-1.png`
-  et `voilier-1.webm`.
-- **Dernière mesure (3 h 50)** : grand défi rejoué une troisième fois (mission n°18) avec le rétablissement automatique des
-  renvois : 12 renvois exacts, plus aucun préfixe faux, mais toujours rejeté (quatre recommandations au lieu de trois,
-  fichier mal nommé ; le relecteur s'est lui-même trompé sur un extrait). J'arrête d'itérer : quatre missions de ce type,
-  quatre rejets. **Les missions multi-agents longues ne produisent pas encore un livrable fiable sans relecture humaine.**
-  Bilan des missions de la nuit : n°14 (MCP) et n°17 (image) réussies ; n°12, 13, 16, 18 à relire ; n°15 interrompue par moi.
-
-## Interface conversationnelle RAG (ajout du 17/11 à 8 h 55, directive complémentaire reçue à 7 h)
-
-- **Recommandation** : Open WebUI (un seul conteneur, RAG interne désactivable, affiche les sources reçues) plutôt que
-  LibreChat (cinq à six services, MongoDB, RAG propre qui ferait doublon). Comparaison complète : docs/CHAT.md.
-- **Prototype [T]** : Open WebUI v0.13.3 en conteneur sans privilège sur 127.0.0.1:8092, relié au RAG existant par un
-  adaptateur hors noyau (`chat/adapter.py`, 127.0.0.1:8091). Aucune réindexation, aucune ligne de `fygo/` modifiée,
-  clé du routeur non exposée, bases visibles selon le rôle `chat`.
-- **Validation réelle [T]**, 31 questions à travers l'interface : 26 réponses exactes sur 28 (le RAG du noyau : 25 sur le
-  même passage, 27 sur les deux précédents), 47 liens de source sur 47 fidèles à l'extrait en base, aucune source d'une autre
-  base, 4,2 s par réponse en médiane, 0,35 Go de RAM pour le conteneur, mémoire GPU inchangée. Huit captures dans `docs/img/chat/`.
-- **Non fait** : mise en service (prototype arrêté, compte d'essai effacé — c'est votre décision) ; cases à cocher pour
-  choisir plusieurs bases (on écrit `@base1 @base2`) ; ajout de documents, agents, recherche web et Creative depuis le chat.
-- **À savoir** : la licence d'Open WebUI interdit de retirer sa marque au-delà de 50 utilisateurs ; tant qu'aucun compte
-  n'existe, le premier visiteur local de l'interface en devient administrateur.
+1. Rendre les renvois uniques (chemin relatif ou identifiant d'extrait), puis mesurer une seule fois sur un **jeu indépendant n° 3**.
+2. Recherche multi-bases pour les questions sur des documents anglais ; consigne contre la confusion d'entités ; prémisses portant sur des fonctions voisines.
+3. Mesurer P1 + P2 + P3 sans P4, pour réduire la latence.
+4. Missions : limite mémoire de `run_python` ; décider du statut des lectures réseau ; outil Assistant `docspace_inventory` en lecture seule.
+5. Routage : mesurer le temps de chargement réel ; puis mode conseil, si le propriétaire l'accepte.
+6. Observer les minuteries du 19/11. Puis les chantiers hérités : RAG bilingue (ADR-067), banc qwen3.6, utilité de la veille.

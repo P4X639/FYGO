@@ -137,6 +137,14 @@ déchargement d'un modèle sous pression mémoire provoqué à dessein.
 
 ## En attente du propriétaire
 
+- **Mission nocturne du 18 au 19/11 (NIGHT_REPORT.md)** — décisions attendues, rien d'activé ni redémarré :
+  - Assistant P1–P4 complet : 9 → 22 / 35 sur le jeu indépendant n° 2 (p = 0,002) ; P1 / P2 seuls non significatifs
+    (ADR-071, remplace la recommandation « P1 + P2 d'abord ») ; RAG expérimental : ne pas déployer.
+  - Code de la nuit sur `main` (missions persistantes, `fygo route`, `fygo docspace`, section Exploitation du dashboard,
+    message « suspendue » de l'Assistant) : les services en cours tournent sur l'ancien code ; il sera actif au prochain
+    redémarrage de fygo-ui / fygo-chat-adapter, et dès maintenant pour les nouveaux processus (CLI, minuteries).
+  - Expérimentations à autoriser : docs/VEILLE-EXPERIMENTATIONS.md (téléchargements requis).
+
 - **Corrections P1–P4, expérimentales (docs/CORRECTIONS-P1-P4.md, ADR-068)** : décision de mise en production attendue.
   - Le module est désactivé par défaut (`FYGO_CHAT_EXPERIMENTAL=1`).
   - Assistant : validation 13 → 23 / 35 (p = 0,006), 0 non conclue.

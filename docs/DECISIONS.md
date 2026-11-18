@@ -760,3 +760,19 @@ scores mesurés, plan de calcul, `GET /models` et `/slots`, mémoire GPU) ; poli
 `Brain.pick` reste la règle des appels réels. Conséquences : 17 scénarios reproductibles écrits avant exécution
 (17/17 après alignement du code sur la règle « pas de chargement sans gain de qualité », premier passage 16/17) ;
 intégration éventuelle au chemin réel soumise au propriétaire.
+
+## ADR-071 — Corrections P1–P4 : P1 et P2 seuls ne suffisent pas ; seule la combinaison complète est significative (2026-11-19)
+
+Contexte : ADR-068 recommandait « P1 + P2 d'abord » pour l'Assistant, sans mesure séparée. Mesure de la nuit sur le jeu
+indépendant n° 2 (35 questions figées avant les corrections, 245 réponses relues à la main) : production 9, P1 11 (p = 0,77),
+P2 15 (p = 0,11), P1 + P2 14 (p = 0,23), complet 22 (p = 0,002). Décision : retirer la recommandation « P1 + P2 d'abord » ;
+seule la combinaison complète est proposée au propriétaire pour l'Assistant, en expérimentation surveillée, après
+correction de la collision de renvois ; RAG expérimental non proposé. Conséquences : jeu n° 2 désormais consulté ;
+toute nouvelle mesure de validation exige un jeu n° 3.
+
+## ADR-072 — Espace documentaire contrôlé : périmètre par racines, aucun code du dossier exécuté (2026-11-19)
+
+Décision : `fygo/docspace.py` (docs/DOCSPACE.md) réutilise les convertisseurs isolés de `fygo.ingest` et
+`Guardian.run_python` ; seuls des dossiers sous `[docspace] roots` sont lus, les liens symboliques ignorés ou refusés, le
+code Python du dossier n'est jamais exécuté (analyse `ast`), toute analyse est un code approuvé, tracé par empreintes.
+Expérimental, non branché à l'Assistant.
