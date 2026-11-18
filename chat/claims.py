@@ -41,6 +41,15 @@ def norm(t: str) -> str:
     return re.sub(r"\s+", " ", t).casefold()
 
 
+def _tok_in(tok: str, text_norm: str) -> bool:
+    """Ancre présente dans le texte normalisé. Une ancre courte (≤ 4 caractères : sigle, « TS », « SS ») doit être un mot
+    entier : sinon « ts » serait trouvé dans « results » (défaut constaté le 18/11, exp-08)."""
+    t = norm(tok)
+    if len(t) <= 4:
+        return re.search(rf"(?<![\w]){re.escape(t)}(?![\w])", text_norm) is not None
+    return t in text_norm
+
+
 def _numval(s: str) -> str:
     s = s.replace(",", ".")
     try:
@@ -151,7 +160,7 @@ def verify(text: str, resolve, rerank=None, seuil: float = SEUIL, question: str 
             continue
         joined = norm("\n".join(cited))
         nums_text = {_numval(n) for n in NUM_RE.findall(joined)}
-        missing = [t for t in a["tokens"] if norm(t) not in joined] + [n for n in a["nombres"] if not _num_in(n, joined, nums_text)]
+        missing = [t for t in a["tokens"] if not _tok_in(t, joined)] + [n for n in a["nombres"] if not _num_in(n, joined, nums_text)]
         score = None
         if rerank is not None:
             q = CITE_NAMED.sub(" ", CITE_NUM.sub(" ", u["texte"])).strip()[:600]

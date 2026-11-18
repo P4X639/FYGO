@@ -143,27 +143,96 @@ class TestP3Claims(ExpCase):
         self.assertEqual(X.fix_cites("[ia‑recherche · d.pdf #1/2]"), "[ia-recherche · d.pdf #1/2]")
 
 
-class TestP4Premise(ExpCase):
-    def test_contradicted_premise_is_explained_with_verified_evidence(self):
-        class B:
-            def __init__(self, out):
-                self.out = out
+class _Brain:
+    """Faux modèle : rend successivement les réponses données (détection, puis confirmation)."""
+    def __init__(self, *outs):
+        self.outs, self.calls = list(outs), []
 
-            def chat(self, *a, **k):
-                return {"content": self.out}
+    def chat(self, *a, **k):
+        self.calls.append(a[1][-1]["content"] if len(a) > 1 else "")
+        return {"content": self.outs.pop(0) if self.outs else ""}
+
+
+PREM = ("PRÉSUPPOSÉ : le reranking est désactivé dans la configuration\nEXTRAIT : 1\n"
+        "CITATION : rerank = true   # réordonner les candidats\nCORRECTION : le reranking est activé (rerank = true).")
+
+
+class TestP4Premise(ExpCase):
+    def test_contradicted_premise_is_explained_with_verbatim_evidence(self):
         texts = ["[knowledge]\nrerank = true   # réordonner les candidats"]
-        out = X.premise_check(B("CONTREDITE : la question suppose le reranking désactivé ; l'extrait indique rerank = true [1]."), "Pourquoi le reranking est-il désactivé ?", texts)
+        out = X.premise_check(_Brain(PREM, "FAUSSE"), "Pourquoi le reranking est-il désactivé dans la configuration ?", texts)
         self.assertTrue(out.startswith("La question repose sur une prémisse"))
+        self.assertIn("« rerank = true   # réordonner les candidats »", out)                 # preuve recopiée mot pour mot
         self.assertTrue(claims.verify(out, lambda u: [texts[n - 1] for n in u["renvois_num"] if 1 <= n <= len(texts)])["tout_soutenu"])
-        self.assertIsNone(X.premise_check(B("AUCUNE"), "q", texts))
-        self.assertIsNone(X.premise_check(B("CONTREDITE : x"), "q", []))
+        self.assertIsNone(X.premise_check(_Brain("AUCUNE"), "q", texts))
+        self.assertIsNone(X.premise_check(_Brain(PREM), "q", []))
+
+    def test_false_contradiction_is_rejected(self):
+        """Défaut du 18/11 (v-exp-06) : contradiction inventée alors que l'extrait confirme la question."""
+        texts = ["[mcp.servers.time] mcp-server-time (MIT) : heure et fuseaux horaires ; utilisé par le client MCP de FYGO."]
+        q = "Quel serveur MCP fournit l'heure et les fuseaux horaires dans FYGO, et sous quelle licence ?"
+        claim = ("PRÉSUPPOSÉ : un serveur MCP fournit l'heure et les fuseaux horaires dans FYGO\nEXTRAIT : 1\n"
+                 "CITATION : utilisé par le client MCP de FYGO\nCORRECTION : c'est le client MCP qui possède l'outil time.")
+        self.assertIsNone(X.premise_check(_Brain(claim, "VRAIE"), q, texts))                  # confirmation indépendante : non
+        invented = claim.replace("CITATION : utilisé par le client MCP de FYGO", "CITATION : le serveur MCP ne fournit pas l'heure")
+        b = _Brain(invented, "FAUSSE")
+        self.assertIsNone(X.premise_check(b, q, texts))                                        # citation absente de l'extrait
+        self.assertEqual(len(b.calls), 1)                                                     # rejet avant la confirmation
+        off = claim.replace("PRÉSUPPOSÉ : un serveur MCP fournit l'heure et les fuseaux horaires dans FYGO",
+                            "PRÉSUPPOSÉ : la licence Apache est obligatoire pour tous les modules")
+        self.assertIsNone(X.premise_check(_Brain(off, "FAUSSE"), q, texts))                    # présupposé étranger à la question
 
     def test_named_labels_replace_numbers(self):
-        class B:
-            def chat(self, *a, **k):
-                return {"content": "CONTREDITE : il n'y a pas de dépôt distant [1]."}
-        out = X.premise_check(B(), "Pourquoi publier sur GitHub ?", ["pas de dépôt distant"], ["[fygo-docs · FAQ.md #10/16]"])
+        out = X.premise_check(_Brain("PRÉSUPPOSÉ : FYGO publie son code sur GitHub\nEXTRAIT : 1\nCITATION : il n'y a pas de dépôt distant\n"
+                                     "CORRECTION : rien n'est publié.", "FAUSSE"),
+                              "Pourquoi FYGO publie-t-il son code sur GitHub ?", ["Réponse : il n'y a pas de dépôt distant, rien n'est publié."],
+                              ["[fygo-docs · FAQ.md #10/16]"])
         self.assertIn("[fygo-docs · FAQ.md #10/16]", out)
+
+
+class TestNightFixes(ExpCase):
+    """Défauts relevés par la mesure du 18/11 (docs/CORRECTIONS-P1-P4.md, section 4)."""
+
+    def test_short_acronyms_must_be_whole_words(self):
+        ext = {1: "We compare community summaries with the results of naive retrieval on comprehensiveness."}
+        res = lambda u: [ext[n] for n in u["renvois_num"] if n in ext]
+        rep = claims.verify("La méthode TS est comparée à SS [1].", res)
+        self.assertEqual(rep["non_soutenues"], 1)                                              # « ts » ⊂ « results » ne compte plus
+        self.assertTrue(claims.verify("Le score passe à 2,4 avec la méthode RRF [1].", lambda u: ["RRF fusion: 2.4"])["tout_soutenu"])
+
+    def test_malformed_citations_are_recognised(self):
+        kb = lambda d: {"LICENSES.md": "fygo-docs"}.get(d)
+        self.assertEqual(X.fix_cites("x [ inference‑locale · build.md #29/85 ].", kb), "x [inference-locale · build.md #29/85].")
+        self.assertEqual(X.fix_cites("[ia-recherche · distilling‑knowledge.pdf #16/40]"), "[ia-recherche · distilling-knowledge.pdf #16/40]")
+        self.assertEqual(X.fix_cites("Apache-2.0 [LICENSES.md #2/7]", kb), "Apache-2.0 [fygo-docs · LICENSES.md #2/7]")
+        self.assertEqual(X.fix_cites("[INCONNU.md #2/7]", kb), "[INCONNU.md #2/7]")              # base introuvable : inchangé
+        self.assertEqual(X.fix_cites("[ADR-035]", kb), "[ADR-035]")
+
+    def test_non_documentary_tool_answer_is_not_verified(self):
+        """Défaut : réponse tirée du journal soumise à P3 → révision inutile (+25 s) et avertissement à tort."""
+        doc = {"cite": "[fygo-docs · CHAT.md #29/56]", "kb": "fygo-docs", "name": "CHAT.md", "n": 29,
+               "text": "FYGO Assistant peut lire le journal des exécutions (outil fygo_journal)."}
+        self.adapter.assistant.fygo_docs = lambda q: [doc]                                     # documentation fournie d'office, comme en production
+        self.script = [tool_call("fygo_journal", {"kind": "pipelines"}),
+                       {"content": "Trois exécutions de extraction-json, toutes réussies, la dernière en 5,6 s."},
+                       {"content": "révision qui ne devrait pas être demandée"}]
+        text = self.talk(("user", "Quelles sont les dernières exécutions de pipelines ?"))
+        self.assertNotIn("Vérification des renvois", text)
+        self.assertFalse(any("Vérification automatique" in str(r["messages"][-1].get("content")) for r in self.fake.requests))
+        self.assertEqual(len(self.fake.requests), 2)                                           # aucun appel de révision
+
+    def test_fixes_can_be_enabled_separately(self):
+        os.environ["FYGO_CHAT_EXP_FIXES"] = "p1"
+        try:
+            self.assertEqual(X.fixes_from_env(), frozenset({"p1"}))
+            sysmsg = X.system_for(X.fixes_from_env())
+            self.assertIn(X.PROD_CITE, sysmsg)                                                  # renvois : consigne de production
+            self.assertNotIn("Choisis la base d'après son sujet", sysmsg)
+            self.assertIn("arrête de chercher", sysmsg)
+        finally:
+            os.environ.pop("FYGO_CHAT_EXP_FIXES", None)
+        self.assertEqual(X.system_for(frozenset()), X.SYSTEM)
+        self.assertEqual(X.fixes_from_env(), frozenset(X.ALL_FIXES))
 
 
 class TestProductionUnchanged(AssistantCase):

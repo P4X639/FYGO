@@ -417,7 +417,9 @@ class Adapter:
     def rag_stream(self, body: dict):
         if self.experimental and self.inventory(body) is None:
             from chat import experimental
-            return experimental.rag_stream(self, body)
+            out = experimental.rag_stream(self, body)
+            if out is not None:                         # None : corrections P3/P4 inactives → chemin de production
+                return out
         inv = self.inventory(body)
         if inv is not None:
             model = str(body.get("model") or PREFIX)
