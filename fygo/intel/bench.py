@@ -4,7 +4,10 @@ Deux profils :
 - « rapide » (≈ 3 min) : 2 consignes × répétitions, 14 questions de qualité (evals/core.json), 6 questions RAG ;
 - « complet » (≈ 15 min) : 3 consignes dont un long contexte (≈ 3 000 jetons, aiguille à retrouver) × répétitions,
   33 questions de qualité (core + hard, tous les types de vérification : regex, JSON, code exécuté isolé, appels
-  d'outils), 43 questions RAG sur deux bases (ia-recherche, fygo-docs).
+  d'outils), 43 questions RAG : evals/rag_demo.json en choix automatique des bases (comme le chat ; ses documents attendus sont
+  dans ia-recherche, python-docs et inference-locale), evals/fygo_docs.json sur la base fygo-docs.
+  Jusqu'au banc n° 5, rag_demo était forcé sur ia-recherche : 7 de ses documents attendus n'y figurent pas (erreur de
+  conception du banc, corrigée le 18/11) ; la clé d'appariement inclut la base, ces bancs ne sont donc pas comparés au-delà.
 Mesures : premier jeton (flux), débit de génération et de lecture du prompt (minutages de llama-server), durée totale,
 mémoire GPU (sysfs) et système avant / pic / après, charge ; qualité ; RAG : recherche (document attendu parmi les
 extraits, temps de recherche) séparée de la génération (réponse attendue, renvois valides, document cité).
@@ -31,9 +34,9 @@ PROMPTS = [
     ("long", "Rédige un paragraphe d'environ 250 mots sur les avantages et les limites de l'inférence locale des modèles de langage."),
 ]
 PROFILES = {
-    "rapide": {"prompts": ("court", "long"), "qualite": ("core.json",), "rag": (("rag_demo.json", "ia-recherche", 6),)},
+    "rapide": {"prompts": ("court", "long"), "qualite": ("core.json",), "rag": (("rag_demo.json", None, 6),)},          # None : choix automatique des bases
     "complet": {"prompts": ("court", "long", "contexte"), "qualite": ("core.json", "hard.json"),
-                "rag": (("rag_demo.json", "ia-recherche", None), ("fygo_docs.json", "fygo-docs", None))},
+                "rag": (("rag_demo.json", None, None), ("fygo_docs.json", "fygo-docs", None))},
 }
 MIN_GAIN_PCT = 3.0
 
@@ -189,13 +192,13 @@ def run_bench(it, model: str | None = None, repeat: int = 3, label: str = "réf�
         watch()
         ragres = []
         for fname, kb, n in prof["rag"]:
-            if kb not in s.knowledge.names():
+            if kb is not None and kb not in s.knowledge.names():
                 errors.append(f"rag: base absente {kb}")
                 continue
             demo = json.loads((ROOT / "evals" / fname).read_text())
             for q in demo[: (rag if rag is not None else n) or None]:
                 try:
-                    a = s.knowledge.answer(q["q"], [kb], model=model, actor="intel")
+                    a = s.knowledge.answer(q["q"], [kb] if kb else None, model=model, actor="intel")
                     if not q.get("doc"):          # question sans réponse dans la base : on attend une abstention, sans renvoi
                         abst = bool(re.search(r"ne permettent pas de répondre", a["answer"], re.I))
                         ok_r = {"retrouve": None, "reponse_attendue": abst, "document_cite": None,
@@ -205,7 +208,7 @@ def run_bench(it, model: str | None = None, repeat: int = 3, label: str = "réf�
                                 "reponse_attendue": all(re.search(k, a["answer"], re.I) for k in q["keys"]),
                                 "document_cite": any(q["doc"] in (s_["cite"] or "") for s_ in a["sources"]),
                                 "renvois_valides": bool(a["cited"]) and not a["invalid_citations"]}
-                    ragres.append({"base": kb, "question": q["q"][:90], **ok_r,
+                    ragres.append({"base": kb or "auto", "question": q["q"][:90], **ok_r,
                                    "recherche_ms": sum(v for k, v in a["timings"].items() if k != "generate_ms" and isinstance(v, (int, float))),
                                    "generation_ms": a["timings"].get("generate_ms")})
                 except Exception as e:

@@ -493,5 +493,10 @@ Profil complet (fygo/intel/bench.py) : 3 consignes (courte, longue, long context
   raisonnement). La première règle (« plus d'une question d'écart ») annonçait un faux gain en A/A et une fausse perte
   RAG pour b12430 : elle a été remplacée par un **test exact de McNemar** (p < 0,05), qui demande au moins 6 questions
   discordantes dans le même sens.
-- Point faible mesuré, indépendant de la version : sur 7 des 40 questions RAG, le document attendu n'est pas parmi les
-  extraits retrouvés. C'est donc la recherche, pas la génération, qui est à améliorer en priorité pour la fidélité RAG.
+- ~~Point faible mesuré : sur 7 des 40 questions RAG, le document attendu n'est pas retrouvé ; c'est la recherche qui est
+  à améliorer.~~ **Conclusion erronée, corrigée le 18/11.** Analyse question par question : ces 7 questions de
+  `evals/rag_demo.json` ont leur document attendu dans `python-docs` ou `inference-locale`, alors que le banc forçait la
+  base `ia-recherche` — le document ne *pouvait* pas être retrouvé. Erreur de conception du banc, pas défaut de la
+  recherche. Corrigé dans `fygo/intel/bench.py` : rag_demo passe désormais par le choix automatique des bases, comme le
+  chat (les bancs n° 3 à 5 ne sont donc plus appariés sur ces questions). La recherche elle-même est mesurée à part,
+  section « Stratégies de récupération ».
