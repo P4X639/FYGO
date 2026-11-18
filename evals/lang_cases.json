@@ -1,0 +1,15 @@
+{"note": "Cas difficiles étiquetés à la main pour la détection de langue (18/11). Coût d'une erreur : en→fr = traduction inutile ; fr→en = gain de rappel perdu.",
+ "cas": [
+  ["fr", "fygo kb add ?"], ["fr", "options de llama-server"], ["fr", "c'est quoi QLoRA"], ["fr", "LoRA vs QLoRA"],
+  ["fr", "Comment configurer --models-max ?"], ["fr", "Que fait itertools.groupby"], ["fr", "taille du contexte gpt-oss-20b"],
+  ["fr", "Pourquoi mon embedding est lent"], ["fr", "quantification GPTQ 4 bits"], ["fr", "RAG hybride BM25 reranking"],
+  ["fr", "explique speculative decoding"], ["fr", "le reranker sert à quoi"], ["fr", "MoA AlpacaEval score"],
+  ["fr", "ou est la cle API"], ["fr", "difference entre pool et rerank_pool"], ["fr", "flash attention marche sur strix halo ?"],
+  ["fr", "Quels sont les paramètres de sampling recommandés"], ["fr", "sauvegarde quotidienne fygo"], ["fr", "Liste des bases RAG"],
+  ["fr", "GraphRAG Leiden communautés"],
+  ["en", "What is QLoRA?"], ["en", "how to add a knowledge base"], ["en", "llama-server options"], ["en", "LoRA vs QLoRA"],
+  ["en", "Explain speculative decoding"], ["en", "Which reranker is used by FYGO?"], ["en", "itertools groupby example"],
+  ["en", "Where is the API key stored?"], ["en", "context size of gpt-oss-20b"], ["en", "does flash attention work on strix halo"],
+  ["en", "BM25 vs dense retrieval"], ["en", "fygo kb add usage"], ["en", "What does --models-max do?"], ["en", "GPTQ 4-bit quantization time"],
+  ["en", "list the RAG bases"]
+ ]}

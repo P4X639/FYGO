@@ -645,3 +645,136 @@ Par base sur v2 (recall@6, production → double-fr) :
      utiliser un modèle plus petit.
   2. Mesurer la qualité des réponses finales.
   3. Prévoir un repli sans traduction si le modèle est occupé.
+
+## Requête bilingue : composant expérimental, réponses finales, résilience (18/11, 14 h 50 → 16 h 40, production inchangée)
+
+Suite validée par le propriétaire. Composant **expérimental**, non branché sur la production : `evals/bilingual.py`.
+
+- **Détection de langue** sans dépendance : mots outils, élisions, accents ; en cas de doute, la question est traitée
+  comme française.
+- **Cache SQLite persistant**, dont la clé est formée de la version du prompt, du modèle, de l'effort et de la question
+  normalisée.
+- **Traduction** par gpt-oss-20b en effort de raisonnement « low », avec un délai maximal.
+- **Repli automatique** sur la recherche de production en cas d'erreur, de délai dépassé ou de modèle absent.
+
+Mode « double » : la question et sa traduction sont fusionnées par RRF, puis reclassées sur la question d'origine. Mode
+« en » : la recherche porte sur la seule traduction. Bancs utilisés : `evals/base_selection.py` (méthodes `bilingue`,
+`bilingue-en`), `evals/bilingual_answers.py`, `evals/bilingual_resilience.py`. Rapports dans var/reports/ :
+bilingue-{v1,v1-bis,v2}, bilingue-reponses et bilingue-resilience, tous datés du 2026-11-18.
+
+### Détection de langue (testé)
+
+- **160 questions des jeux** : 160 sur 160 correctes (152 en français, 8 en anglais).
+- **35 cas difficiles étiquetés à la main** (`evals/lang_cases.json`) : 28 sur 35.
+  - Aucune question française n'est prise pour de l'anglais, ce qui serait l'erreur coûteuse (gain perdu).
+  - Les 7 erreurs sont des requêtes anglaises en mots-clés, sans mot outil, prises pour du français. Leur seul coût est
+    une traduction inutile (≈ 0,7 s, une seule fois grâce au cache) : si la traduction rend la question à l'identique,
+    la recherche est celle de production.
+
+### Récupération (v1 et v2 figés, deux passages, McNemar)
+
+| Méthode | v2 recall@6 (gagnées/perdues, p) | v2 recall@1 | v2 MRR | v2 fygo-docs @6 / @1 | v1 recall@6 | Latence v2 : cache vide / plein |
+|---|---|---|---|---|---|---|
+| production | 0,792 (95) | 0,700 (84) | 0,740 | 21 / 18 | 40/40 | 728 / 721 ms |
+| double, traduction figée (effort par défaut) | 0,883 (+12/−1, **0,003**) | 0,767 (92 ; +10/−2) | 0,815 | 20 / 18 | 40/40 | — / 783 ms |
+| **bilingue (double, traduction réelle « low »)** | 0,867 (+10/−1, **0,012**) | 0,767 (92 ; +10/−2) | 0,810 | 20 / 18 | 40/40 | 1 507 / 778 ms |
+| anglais seul, traduction figée | 0,892 (+15/−3, **0,008**) | 0,750 (90 ; +16/−10) | 0,808 | 19 / **12** | 40/40 | — / 676 ms |
+| bilingue-en (anglais seul, traduction réelle) | 0,892 (+14/−2, **0,004**) | 0,750 (90 ; +15/−9) | 0,812 | 20 / **14** | 40/40 | 678 ms (cache) |
+
+- **Traduction « low » contre traduction figée.** La traduction « low » est 3 à 4 fois plus rapide (0,74 s en médiane,
+  1,26 s au p95, 1,54 s au maximum sur 307 appels) et récupère 2 questions de moins. Les deux écarts viennent de la
+  formulation (« timeout » traduit par « wait time », par exemple) : la différence n'est pas significative (p = 0,5).
+  Une traduction réelle sur trois n'est pas mot pour mot celle du jeu figé (93/120 identiques).
+- **Double requête contre anglais seul.**
+  - Au rang 6, l'anglais seul récupère 1 à 3 questions de plus.
+  - Au rang 1, il déclasse la base française : sur fygo-docs, 7 questions (5 en traduction réelle) perdent leur
+    première place, contre 1 pour la double requête. Sur l'ensemble de v2, l'anglais seul gagne 15 premières places et
+    en perd 9 ou 10, quand la double requête en gagne 10 et en perd 2.
+  - Le document attendu glisse en 2e à 6e position. La réponse finale le cite encore le plus souvent, mais la recherche
+    n'est plus stable sur les questions FYGO.
+- **Questions FYGO.** La seule question fygo-docs perdue par la double requête (fygo-docs-19, « Où est stockée la clé
+  d'API locale… ») remonte `fygo.toml`, qui contient lui aussi le chemin du fichier de clé.
+- **Reproductibilité.**
+  - Avec cache, la méthode est reproductible : v2 120/120, v1 40/40.
+  - Un premier passage v1 à 14 h 50 a été ralenti (1,4 s au lieu de 0,7 s) et n'était reproductible que sur 24/40 pour
+    la double requête. Il a été relancé à 15 h 14 : 40/40, latence normale. L'épisode est passager et n'est pas
+    expliqué ; le rapport bilingue-v1-bis fait foi.
+
+### Réponses finales et citations (163 questions : v1 40, v2 120, 3 sans réponse ; gpt-oss-20b, réglages du chat)
+
+`knowledge.answer` est appelé tel quel, seule sa recherche est remplacée. L'ordre des stratégies tourne à chaque
+question. La production est passée **deux fois** (A/A) pour mesurer le bruit de génération.
+
+| Mesure (163 questions) | production | production bis (A/A) | **bilingue** | bilingue-en |
+|---|---|---|---|---|
+| réponse correcte (clés + renvois valides) | 73 | 80 | 81 | 85 |
+| document attendu cité | 113 | 116 | 125 | 127 |
+| citation porteuse (extrait cité du bon document, contenant la réponse) | 108 | 111 | 120 | 118 |
+| document attendu dans les extraits | 135 | 135 | 145 | 147 |
+| renvois absents ou invalides | 31 | 27 | 21 | 19 |
+| abstentions correctes (questions sans réponse) | 3/3 | 3/3 | 3/3 | 3/3 |
+| latence de bout en bout, médiane / p95 | 4,7 / 9,7 s | 4,8 / 10,1 s | 5,4 / 9,6 s | 5,2 / 10,4 s |
+
+Comparaisons appariées sur v2, contre production puis contre production bis :
+
+| Mesure (v2) | bilingue contre production | bilingue contre production bis | bilingue-en contre production | bilingue-en contre production bis | A/A |
+|---|---|---|---|---|---|
+| citation porteuse | +17/−4 (**0,007**) | +16/−5 (**0,027**) | +18/−8 (0,076) | +19/−11 (0,20) | +6/−4 (0,75) |
+| document cité | +18/−4 (**0,004**) | +17/−6 (**0,035**) | +20/−6 (**0,009**) | +20/−9 (0,061) | +7/−4 (0,55) |
+| réponse correcte | +11/−3 (0,057) | +9/−6 (0,61) | +16/−5 (**0,027**) | +12/−6 (0,24) | +8/−3 (0,23) |
+| document dans les extraits | +11/−1 (**0,006**) | +11/−1 (**0,006**) | +14/−2 (**0,004**) | +14/−2 (**0,004**) | 0 |
+
+- **Citations : gain démontré.** Sur v2, la bilingue cite plus souvent le bon document, et l'extrait cité prouve plus
+  souvent la réponse. Le gain est significatif contre les deux passages de production, alors que le bruit A/A est
+  faible sur ces mesures.
+- **Réponse correcte stricte : gain non démontré.** L'écart va dans le même sens (+8 sur v2), mais il est du même ordre
+  que le bruit A/A : deux passages identiques de la production diffèrent sur 15 questions. Le critère strict (clés
+  exactes et renvois valides) est sévère : moins de la moitié des réponses de production le passent sur v2.
+- **Aucune régression mesurée.**
+  - Sur v1 : réponses correctes 35 (bilingue), contre 35 et 37 pour les deux passages de production ; aucune différence
+    significative.
+  - Abstentions : 3/3.
+  - Les 4 questions perdues alors que la production les réussit deux fois ont toutes une **réponse juste mais sans renvoi
+    valide**. C'est un défaut de génération, aussi fréquent dans les autres stratégies (4 ou 5 réponses justes sans
+    renvoi chacune), et non un défaut de récupération.
+- **Anglais seul.** Il gagne un peu plus de réponses strictes, mais moins de citations porteuses. Il déclasse aussi
+  fygo-docs au rang 1 (voir plus haut).
+
+### Résilience, latence à froid et à chaud, mémoire (`evals/bilingual_resilience.py`)
+
+| Scénario | Ce qui se passe | Mesure |
+|---|---|---|
+| Modèle de traduction inconnu du routeur | repli (HTTP 400) | 10/10 replis, résultats **identiques** à la production 10/10, 715 ms |
+| Serveur injoignable | repli immédiat | 10/10 replis, identiques 10/10, 726 ms |
+| Modèle occupé (une longue génération concurrente ; 1 emplacement par modèle) | délai de 4 s dépassé → repli | 8/8 replis ; recherche 5,4 s en médiane, 5,9 s au maximum (**+4,6 s**) |
+| À chaud, cache vide | traduction réelle | recherche 1 558 ms (dont traduction 767 ms) ; réponse de bout en bout 5,9 s |
+| À chaud, cache plein | aucune traduction | recherche 786 ms (+110 ms contre 676 ms) ; réponse 5,3 s, contre 6,8 s pour la production* |
+| À froid, la traduction attend le chargement | le chargement de gpt-oss-20b est simplement avancé | traduction 1,8 et 1,9 s, recherche 2,6 et 3,0 s ; réponse 6,6 et 8,0 s |
+| À froid, repli sans traduction | le modèle se charge à la génération | recherche 0,8 et 0,7 s ; réponse 27,3 et 10,0 s |
+| À froid, production | référence | réponse 7,5 et 6,7 s |
+
+\* Sur 10 questions, la latence de bout en bout est dominée par la longueur de la réponse générée, qui varie :
+seules les latences de recherche se comparent.
+
+- **Mémoire et modèles chargés.**
+  - La traduction utilise gpt-oss-20b, le modèle que le chat utilise déjà pour répondre. **Aucun modèle supplémentaire
+    n'est chargé.**
+  - VRAM : 16 570 Mio avant, 16 569 Mio à chaud, 16 565 Mio à la fin, inchangée.
+  - Modèles chargés : embed, rerank et gpt-oss-20b, inchangés (models_max = 4).
+  - Le cache pèse ≈ 200 octets par question (64 Kio pour 163 questions).
+- **À froid.** Le rechargement de gpt-oss-20b depuis le cache disque prend ≈ 1 s. Après un redémarrage de la machine
+  (fichier de 12 Go hors cache disque), il serait plus long : non mesuré.
+- **Modèle occupé.** C'est le vrai point faible : la file d'attente du routeur (1 emplacement) fait payer tout le délai
+  maximal avant le repli. Sur 307 appels, une traduction à chaud prend au plus 1,54 s. Un délai de **2 s** couvrirait
+  donc tous les cas normaux et ramènerait la pénalité « occupé » à ≈ 2 s (estimé, non mesuré).
+
+**Décision : rien n'est déployé.** Les résultats sont soumis au propriétaire (HANDOVER.md). Proposition, si elle est
+acceptée : intégrer la recherche bilingue en option, désactivée par défaut, dans `knowledge.search`, avec :
+- le mode double ;
+- la détection de langue ;
+- le cache dans var/ ;
+- l'effort « low » ;
+- un délai de 2 s ;
+- le repli automatique.
+
+Les mesures sur v1 et v2 seraient ensuite refaites avec l'option activée, avant toute activation par défaut.

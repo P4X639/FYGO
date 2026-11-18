@@ -651,3 +651,29 @@ réelles, aucun statut planifié présenté comme opérationnel, aucun dépôt d
 **Conséquences.** La page vieillit avec le système sans retouche ; le texte de présentation (sections 1, 2, 4) est
 rédigé et doit être relu par le propriétaire. Retour arrière : retirer les routes de `fygo/web.py`.
 
+
+## ADR-066 — Requête bilingue (double requête FR + EN) : composant expérimental, adoption soumise au propriétaire (2026-11-18)
+
+**Contexte.** Les pertes de récupération sur v2 viennent surtout de questions françaises posées sur des documents
+anglais. Doubler la requête par sa traduction anglaise fait passer recall@6 de 95 à 106 sur 120 (p = 0,003), sans
+régression sur v1. Le propriétaire a demandé d'en mesurer le coût, la robustesse et l'effet sur les réponses avant toute
+adoption.
+
+**Décision.**
+1. **Double requête plutôt qu'anglais seul.** Le rappel est équivalent, mais l'anglais seul déclasse la base française
+   fygo-docs au rang 1 (−7 premières places contre −1) et produit moins de citations porteuses.
+2. **Composant expérimental hors production** (`evals/bilingual.py`) :
+   - détection de langue sans dépendance, le doute étant traité comme du français ;
+   - cache SQLite persistant ;
+   - gpt-oss-20b (le modèle de réponse du chat, donc aucun modèle en plus) en effort « low » ;
+   - délai maximal ;
+   - repli automatique sur la recherche de production, aux résultats identiques.
+3. **Production inchangée.** Proposition au propriétaire : une option désactivée par défaut dans `knowledge.search`,
+   avec un délai de 2 s, puis les mêmes bancs refaits avant toute activation par défaut.
+
+**Conséquences.**
+- Coût : +0,8 s par question nouvelle et +60 à 110 ms quand la traduction est en cache.
+- Quand le modèle est occupé, la pénalité est égale au délai maximal.
+- Les citations s'améliorent de façon démontrée sur v2. Le gain en réponses strictement correctes n'est pas démontré
+  (bruit de génération).
+- Retour arrière : désactiver l'option, ou supprimer le cache.

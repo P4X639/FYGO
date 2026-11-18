@@ -21,6 +21,8 @@ questions en français. Les méthodes ci-dessous sont composées à partir des a
   double-fr     requête doublée : classement de production (sans reclassement) de la question et de sa traduction
                 anglaise, fusionnés par RRF, 24 premiers reclassés avec la question d'origine
   double-en     idem, reclassement avec la traduction anglaise
+  bilingue      composant expérimental evals/bilingual.py (détection de langue, cache persistant, traduction
+                effort « low », repli automatique) en mode double requête ; bilingue-en : traduction seule
   Traductions : modèle local gpt-oss-20b, température 0, figées dans evals/rag_traductions_en.json (le temps de
   traduction mesuré y est conservé à part ; la latence des méthodes « double » l'exclut).
 
@@ -38,6 +40,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "evals"))
 from fygo.system import System  # noqa: E402
 from fygo.intel.bench import mcnemar  # noqa: E402
 
@@ -141,10 +144,26 @@ def m_double(rerank_with):
     return run
 
 
+_tr = None
+
+
+def m_bilingue(mode):
+    """Composant expérimental evals/bilingual.py : détection de langue, cache persistant, traduction en effort de
+    raisonnement « low », repli automatique. Cache vierge par exécution (FYGO_TRAD_CACHE) : passage 1 = cache froid."""
+    def run(kb, q, bases, k):
+        global _tr
+        import bilingual
+        if _tr is None:
+            _tr = bilingual.Translator(kb.cfg)
+        return bilingual.search(kb, _tr, q, None, k=k, mode=mode)["hits"]
+    return run
+
+
 METHODS = {"production": m_production, "quota-5": m_quota(5), "quota-8": m_quota(8), "rrf-par-base": m_rrf_par_base,
            "route-1": m_route(1), "route-2": m_route(2), "oracle": m_oracle,
            "pool-24": m_pool(24), "pool-60": m_pool(60), "pool-80": m_pool(80), "pool-80-r40": m_pool(80, 40),
-           "sans-fygo": m_sans_fygo, "en-seule": m_en_seule, "double-fr": m_double("fr"), "double-en": m_double("en")}
+           "sans-fygo": m_sans_fygo, "en-seule": m_en_seule, "double-fr": m_double("fr"), "double-en": m_double("en"),
+           "bilingue": m_bilingue("double"), "bilingue-en": m_bilingue("en")}
 
 
 def run(kb, qs, fn):
@@ -196,7 +215,8 @@ def main():
            "bases_auto": kb.auto_names(), "methodes": {}}
     for name in names:
         a, b = run(kb, qs, METHODS[name]), run(kb, qs, METHODS[name])
-        res = {"tout": summarize(a), "rangs_identiques_2_passages": f"{sum(x['liste'] == y['liste'] for x, y in zip(a, b))}/{len(a)}"}
+        res = {"tout": summarize(a), "latence_passage2": {x: summarize(b)[x] for x in ("ms_mediane", "ms_p95")},
+               "rangs_identiques_2_passages": f"{sum(x['liste'] == y['liste'] for x, y in zip(a, b))}/{len(a)}"}
         for g, f in groups.items():
             ids = {q["id"] for q in qs if f(q)}
             if 0 < len(ids) < len(qs):
