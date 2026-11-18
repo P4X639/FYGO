@@ -17,6 +17,12 @@ questions en français. Les méthodes ci-dessous sont composées à partir des a
                 la fenêtre de reclassement reste 24
   pool-N-rM     idem avec une fenêtre de reclassement de M (sépare l'effet du pool de celui de la fenêtre)
   sans-fygo     production sans la base fygo-docs (diagnostic du déséquilibre : à lire hors questions fygo-docs)
+  en-seule      production avec la question traduite en anglais (diagnostic)
+  double-fr     requête doublée : classement de production (sans reclassement) de la question et de sa traduction
+                anglaise, fusionnés par RRF, 24 premiers reclassés avec la question d'origine
+  double-en     idem, reclassement avec la traduction anglaise
+  Traductions : modèle local gpt-oss-20b, température 0, figées dans evals/rag_traductions_en.json (le temps de
+  traduction mesuré y est conservé à part ; la latence des méthodes « double » l'exclut).
 
 Mesures : sélection des bases (part du top 6 issue des bases attendues, base du 1er résultat correcte), recall@1/6/10,
 MRR@10, extrait porteur de la réponse dans le top 6, latence médiane / p95, reproductibilité (2 passages), comparaison
@@ -97,10 +103,48 @@ def m_sans_fygo(kb, q, bases, k):
     return kb.search(q, [b for b in kb.auto_names() if b != "fygo-docs"], k=k)["hits"]
 
 
+TRAD = ROOT / "evals" / "rag_traductions_en.json"
+TRAD_MODEL = "gpt-oss-20b"
+_trad = None
+
+
+def english(kb, q):
+    """Traduction anglaise figée (cache) ; produite une fois par le modèle local si absente."""
+    global _trad
+    if _trad is None:
+        _trad = json.loads(TRAD.read_text()) if TRAD.exists() else {"modele": TRAD_MODEL, "questions": {}}
+    if q not in _trad["questions"]:
+        r = kb.brain.chat("general", [
+            {"role": "system", "content": "Translate the user's question into English for a documentation search. "
+                                          "Keep technical terms, names, commands and identifiers unchanged. If it is already "
+                                          "in English, return it unchanged. Reply with the translated question only."},
+            {"role": "user", "content": q}], model=TRAD_MODEL, temperature=0, max_tokens=1024)
+        _trad["questions"][q] = {"en": r["content"].strip().strip('"'), "s": round(r["seconds"], 2)}
+        TRAD.write_text(json.dumps(_trad, ensure_ascii=False, indent=1))
+    return _trad["questions"][q]["en"]
+
+
+def m_en_seule(kb, q, bases, k):
+    return kb.search(english(kb, q), None, k=k)["hits"]
+
+
+def m_double(rerank_with):
+    def run(kb, q, bases, k):
+        en = english(kb, q)
+        score, keep = {}, {}
+        for query in dict.fromkeys([q, en]):          # traduction identique : une seule liste (production)
+            for rank, h in enumerate(kb.search(query, None, k=80, rerank=False)["hits"]):
+                score[h["id"]] = score.get(h["id"], 0) + 1 / (60 + rank)
+                keep[h["id"]] = h
+        head = [keep[i] for i in sorted(score, key=lambda i: -score[i])[:24]]
+        return _rerank(kb, en if rerank_with == "en" else q, head, k)
+    return run
+
+
 METHODS = {"production": m_production, "quota-5": m_quota(5), "quota-8": m_quota(8), "rrf-par-base": m_rrf_par_base,
            "route-1": m_route(1), "route-2": m_route(2), "oracle": m_oracle,
            "pool-24": m_pool(24), "pool-60": m_pool(60), "pool-80": m_pool(80), "pool-80-r40": m_pool(80, 40),
-           "sans-fygo": m_sans_fygo}
+           "sans-fygo": m_sans_fygo, "en-seule": m_en_seule, "double-fr": m_double("fr"), "double-en": m_double("en")}
 
 
 def run(kb, qs, fn):
@@ -144,6 +188,9 @@ def main():
         names = ["production", *names]
     kb = System().knowledge
     kb.search("préchauffage", None, k=3)
+    if any(n in ("en-seule", "double-fr", "double-en") for n in names):   # traductions hors mesure de latence
+        for q in qs:
+            english(kb, q["q"])
     groups = {"autonomes": lambda q: q.get("autonome", True), "ambigues": lambda q: not q.get("autonome", True)}
     out = {"date": time.strftime("%Y-%m-%d %H:%M"), "jeu": path.name, "sha256": hashlib.sha256(path.read_bytes()).hexdigest()[:12],
            "bases_auto": kb.auto_names(), "methodes": {}}

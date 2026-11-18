@@ -1,0 +1,645 @@
+{
+ "modele": "gpt-oss-20b",
+ "questions": {
+  "By how many times can LoRA reduce the number of trainable parameters, and by how much the GPU memory requirement?": {
+   "en": "By how many times can LoRA reduce the number of trainable parameters, and by how much the GPU memory requirement?",
+   "s": 6.02
+  },
+  "Quel score BLEU le grand modèle Transformer obtient-il en traduction anglais-allemand sur WMT 2014 ?": {
+   "en": "What BLEU score does the large Transformer model achieve on English‑German translation on WMT 2014?",
+   "s": 1.55
+  },
+  "Combien de temps a duré l'entraînement du grand modèle Transformer et sur quel matériel ?": {
+   "en": "How long did the training of the large Transformer model take, and on what hardware?",
+   "s": 2.19
+  },
+  "QLoRA permet d'affiner un modèle de 65 milliards de paramètres sur un GPU de quelle capacité mémoire ?": {
+   "en": "QLoRA allows fine-tuning a 65 billion parameter model on a GPU of what memory capacity?",
+   "s": 2.34
+  },
+  "What is the name of the new 4-bit data type introduced by QLoRA?": {
+   "en": "What is the name of the new 4-bit data type introduced by QLoRA?",
+   "s": 1.09
+  },
+  "Which model was used to demonstrate speculative decoding and what acceleration was reported?": {
+   "en": "Which model was used to demonstrate speculative decoding and what acceleration was reported?",
+   "s": 0.98
+  },
+  "Quelle technique vLLM introduit-il pour gérer la mémoire du cache clé-valeur, et de quel concept des systèmes d'exploitation s'inspire-t-elle ?": {
+   "en": "What technique does vLLM introduce to manage the key‑value cache memory, and which operating‑system concept does it draw inspiration from?",
+   "s": 2.51
+  },
+  "How long does GPTQ take to quantize GPT models with 175 billion parameters?": {
+   "en": "How long does GPTQ take to quantize GPT models with 175 billion parameters?",
+   "s": 1.12
+  },
+  "Sur quels jeux d'évaluation de prise de décision interactive ReAct est-il évalué ?": {
+   "en": "On which interactive decision-making evaluation games is ReAct evaluated?",
+   "s": 1.88
+  },
+  "In the original RAG paper by Lewis et al., what is used as the non-parametric memory?": {
+   "en": "In the original RAG paper by Lewis et al., what is used as the non-parametric memory?",
+   "s": 1.28
+  },
+  "Que signifie HyDE et quel encodeur non supervisé utilise-t-il ?": {
+   "en": "What does HyDE mean and which unsupervised encoder does it use?",
+   "s": 1.46
+  },
+  "Comment s'appelle le mécanisme d'interaction entre requête et document introduit par ColBERT ?": {
+   "en": "What is the name of the interaction mechanism between query and document introduced by ColBERT?",
+   "s": 3.22
+  },
+  "What is the maximum input length in tokens supported by BGE M3-Embedding?": {
+   "en": "What is the maximum input length in tokens supported by BGE M3-Embedding?",
+   "s": 1.43
+  },
+  "Quelles valeurs par défaut l'article Adam recommande-t-il pour beta1 et beta2 ?": {
+   "en": "What default values does the Adam article recommend for beta1 and beta2?",
+   "s": 2.59
+  },
+  "What score does Mixture-of-Agents achieve on AlpacaEval 2.0?": {
+   "en": "What score does Mixture-of-Agents achieve on AlpacaEval 2.0?",
+   "s": 1.51
+  },
+  "Quelle précision pass@1 Reflexion atteint-il sur HumanEval ?": {
+   "en": "What precision does Reflexion achieve on HumanEval at pass@1?",
+   "s": 2.21
+  },
+  "Quel taux de réussite Tree of Thoughts obtient-il au Jeu de 24, contre combien pour GPT-4 en chaîne de pensée ?": {
+   "en": "What success rate does Tree of Thoughts achieve on the 24 Game, compared to how many for GPT‑4 in chain‑of‑thought?",
+   "s": 2.79
+  },
+  "Which community detection algorithm does GraphRAG use to partition the entity graph?": {
+   "en": "Which community detection algorithm does GraphRAG use to partition the entity graph?",
+   "s": 1.09
+  },
+  "Quels sont les deux niveaux de recherche du paradigme de LightRAG ?": {
+   "en": "What are the two levels of search in the LightRAG paradigm?",
+   "s": 1.92
+  },
+  "Que sont les SOP dans MetaGPT ?": {
+   "en": "What are the SOPs in MetaGPT?",
+   "s": 1.26
+  },
+  "Quelle technique de normalisation Ioffe et Szegedy proposent-ils pour réduire le décalage de covariable interne ?": {
+   "en": "What normalization technique do Ioffe and Szegedy propose to reduce internal covariate shift?",
+   "s": 2.17
+  },
+  "Quelle option de llama-server active le point d'accès de reranking ?": {
+   "en": "Which llama-server option activates the reranking endpoint?",
+   "s": 1.25
+  },
+  "Sur quel port llama-server écoute-t-il par défaut ?": {
+   "en": "What port does llama-server listen on by default?",
+   "s": 1.49
+  },
+  "Dans la spécification Agent Skills, quelle est la longueur maximale du champ name et celle du champ description ?": {
+   "en": "In the Agent Skills specification, what is the maximum length of the name field and that of the description field?",
+   "s": 2.44
+  },
+  "Dans le cycle de vie MCP, quelle notification le client envoie-t-il après la réponse à initialize ?": {
+   "en": "In the MCP lifecycle, which notification does the client send after the response to initialize?",
+   "s": 2.21
+  },
+  "Quelle fonction du module statistics de Python calcule une moyenne en flottants plus rapidement que mean() ?": {
+   "en": "Which function from Python's statistics module calculates a floating-point average faster than mean()?",
+   "s": 2.4
+  },
+  "Dans quelle version de Python le module tomllib a-t-il été ajouté ?": {
+   "en": "In which version of Python was the module tomllib added?",
+   "s": 1.5
+  },
+  "Quelle fonction de functools mémorise les résultats d'une fonction avec un cache de taille limitée ?": {
+   "en": "Which function in functools memoizes the results of a function with a limited cache size?",
+   "s": 2.85
+  },
+  "Comment ajouter une nouvelle base documentaire pour le RAG ?": {
+   "en": "How to add a new document base for RAG?",
+   "s": 1.82
+  },
+  "Comment ajouter un nouveau modèle de langage local à FYGO ?": {
+   "en": "How to add a new local language model to FYGO?",
+   "s": 1.25
+  },
+  "Comment vérifier qu'un skill fonctionne ?": {
+   "en": "How to verify that a skill works?",
+   "s": 1.75
+  },
+  "Comment ajouter un serveur MCP et que faire si la description d'un outil change ?": {
+   "en": "How do I add an MCP server and what should I do if the description of a tool changes?",
+   "s": 1.88
+  },
+  "Comment exécuter un pipeline sur un texte ?": {
+   "en": "How to execute a pipeline on a text?",
+   "s": 1.99
+  },
+  "Comment faire une sauvegarde complète de FYGO et vérifier qu'elle se restaure ?": {
+   "en": "How do I make a full backup of FYGO and verify that it restores?",
+   "s": 1.52
+  },
+  "Comment révoquer toutes les sessions du compte administrateur de FYGO Chat ?": {
+   "en": "How to revoke all sessions of the FYGO Chat administrator account?",
+   "s": 1.99
+  },
+  "Comment désactiver la génération d'images dans le chat ?": {
+   "en": "How to disable image generation in chat?",
+   "s": 1.05
+  },
+  "Comment revenir à la version 0.6.0 en cas de régression ?": {
+   "en": "How to revert to version 0.6.0 in case of regression?",
+   "s": 1.69
+  },
+  "Comment restreindre les bases visibles par le chat ?": {
+   "en": "How to restrict the databases visible to the chat?",
+   "s": 1.72
+  },
+  "Comment afficher la version de FYGO OS installée ?": {
+   "en": "How to display the installed FYGO OS version?",
+   "s": 1.03
+  },
+  "Quelles options accepte la commande fygo kb ?": {
+   "en": "What options does the fygo kb command accept?",
+   "s": 1.05
+  },
+  "Quel est le nom de la variable globale utilisée pour compter les appels de fonction ?": {
+   "en": "What is the name of the global variable used to count function calls?",
+   "s": 1.92
+  },
+  "Quel est le résultat de conn.recv_bytes() ?": {
+   "en": "What is the result of conn.recv_bytes()?",
+   "s": 1.88
+  },
+  "Qui a ajouté ce document à la page officielle de Python 2.3 ?": {
+   "en": "Who added this document to the official Python 2.3 page?",
+   "s": 1.48
+  },
+  "Comment créer une liste multidimensionnelle sans que les lignes soient liées entre elles ?": {
+   "en": "How to create a multidimensional list without the rows being linked to each other?",
+   "s": 2.42
+  },
+  "Quelle est la valeur de l'attribut Popen.stdout si l'argument stdout n'est pas PIPE ?": {
+   "en": "What is the value of the Popen.stdout attribute if the stdout argument is not PIPE?",
+   "s": 1.6
+  },
+  "Quel est le résultat de repeat(10, 3) ?": {
+   "en": "What is the result of repeat(10, 3)?",
+   "s": 2.06
+  },
+  "Quel est le nom du gestionnaire utilisé pour tamponner les événements ?": {
+   "en": "What is the name of the manager used to buffer events?",
+   "s": 1.62
+  },
+  "Qu'est-ce qu'un namespace en Python?": {
+   "en": "What is a namespace in Python?",
+   "s": 1.29
+  },
+  "Dans Python, la virgule est-elle un opérateur ?": {
+   "en": "In Python, is the comma an operator?",
+   "s": 1.51
+  },
+  "Quel est le type de 'type_comment' ?": {
+   "en": "What is the type of 'type_comment'?",
+   "s": 1.08
+  },
+  "Quel type d'erreur est levé lorsqu'on essaie de déplacer un fichier vers un répertoire non vide?": {
+   "en": "What type of error is raised when trying to move a file to a non-empty directory?",
+   "s": 1.83
+  },
+  "Qu'est-ce que 'cls' représente dans un pattern de classe ?": {
+   "en": "What does 'cls' represent in a class pattern?",
+   "s": 1.23
+  },
+  "Comment inclure un caractère ']' dans un ensemble de caractères ?": {
+   "en": "How to include a ']' character in a character set?",
+   "s": 1.46
+  },
+  "Quel paramètre a été ajouté en version 3.12?": {
+   "en": "Which parameter was added in version 3.12?",
+   "s": 1.17
+  },
+  "Que fait \b dans une expression régulière ?": {
+   "en": "What does \b do in a regular expression?",
+   "s": 2.96
+  },
+  "Quel est le nom de la méthode utilisée pour récupérer une valeur d'un descripteur ?": {
+   "en": "What is the name of the method used to retrieve a value from a descriptor?",
+   "s": 1.52
+  },
+  "Comment écrire un entier octal en Python?": {
+   "en": "How to write an octal integer in Python?",
+   "s": 1.03
+  },
+  "Quel est le nom de la fonction qui est directement disponible après l'importation du sous-module \"echo\" ?": {
+   "en": "What is the name of the function that is directly available after importing the submodule \"echo\"?",
+   "s": 1.71
+  },
+  "Quel est le résultat affiché pour w1.purpose et w1.region?": {
+   "en": "What is the displayed result for w1.purpose and w1.region?",
+   "s": 1.57
+  },
+  "Quel est le nom complet d'un module ?": {
+   "en": "What is the full name of a module?",
+   "s": 1.49
+  },
+  "Quelle exception est levée lorsqu'une queue multiprocessing dépasse le délai ?": {
+   "en": "Which exception is raised when a multiprocessing queue times out?",
+   "s": 2.17
+  },
+  "Quel est le terme utilisé pour décrire une opération qui s'exécute comme une seule étape indivisible ?": {
+   "en": "What is the term used to describe an operation that executes as a single indivisible step?",
+   "s": 3.76
+  },
+  "Comment formatte-t-on un nombre avec des séparateurs de groupe en utilisant le module locale ?": {
+   "en": "How do you format a number with group separators using the locale module?",
+   "s": 1.49
+  },
+  "Comment les callbacks doivent-ils se comporter ?": {
+   "en": "How should callbacks behave?",
+   "s": 1.22
+  },
+  "Quel métier commun partent Nicholas Ray et Elia Kazan?": {
+   "en": "What common profession do Nicholas Ray and Elia Kazan share?",
+   "s": 1.93
+  },
+  "Qui a publié l'article Coliee 2022 ?": {
+   "en": "Who published the article Coliee 2022?",
+   "s": 1.28
+  },
+  "En quelle année a été publié l'article de Y. Xie et al. ?": {
+   "en": "In what year was the article by Y. Xie et al. published?",
+   "s": 2.41
+  },
+  "Quelle est la capitale de la France?": {
+   "en": "What is the capital of France?",
+   "s": 1.25
+  },
+  "Quel métrique est utilisé pour évaluer la génération de questions ?": {
+   "en": "Which metric is used to evaluate question generation?",
+   "s": 2.18
+  },
+  "Quel est le type de publication de l'article de Prajit Ramachandran ?": {
+   "en": "What is the publication type of the article by Prajit Ramachandran?",
+   "s": 2.37
+  },
+  "Quel est le paramètre β1 utilisé dans l'exemple (b) ?": {
+   "en": "What is the parameter β1 used in example (b)?",
+   "s": 1.78
+  },
+  "Quel est le taux d'échantillonnage du jeu de données YouTubeMix ?": {
+   "en": "What is the sampling rate of the YouTubeMix dataset?",
+   "s": 1.85
+  },
+  "Quel est le nom du journal où a été publié le corpus Penn Treebank ?": {
+   "en": "What is the name of the journal in which the Penn Treebank corpus was published?",
+   "s": 2.44
+  },
+  "Combien de GPU A100 sont nécessaires pour le modèle 66B ?": {
+   "en": "How many A100 GPUs are required for the 66B model?",
+   "s": 1.4
+  },
+  "Quel est le terme utilisé pour décrire la réduction de l'information contextuelle dans les modèles de séquence ?": {
+   "en": "What is the term used to describe the reduction of contextual information in sequence models?",
+   "s": 1.81
+  },
+  "Quel article parle d'un système d'aide à la réponse aux questions via un navigateur avec retour humain?": {
+   "en": "Which article talks about a question answering assistance system via a browser with human feedback?",
+   "s": 1.55
+  },
+  "Quel élément DSPy remplace-t-il dans l'hypothèse H1?": {
+   "en": "Which DSPy element replaces it in hypothesis H1?",
+   "s": 2.78
+  },
+  "Quel est le score de Llama27B avec récupération?": {
+   "en": "What is the score of Llama27B with retrieval?",
+   "s": 1.17
+  },
+  "Combien plus rapide est GPT‑2 small avec FlashAttention 4 k par rapport à Megatron‑LM 1 k ?": {
+   "en": "How much faster is GPT‑2 small with FlashAttention 4k compared to Megatron‑LM 1k?",
+   "s": 2.72
+  },
+  "Quel est le nom du modèle mentionné dans la référence 52?": {
+   "en": "What is the name of the model mentioned in reference 52?",
+   "s": 1.13
+  },
+  "Quel type de mémoire non paramétrique est utilisé dans les modèles RAG ?": {
+   "en": "What type of non-parametric memory is used in RAG models?",
+   "s": 1.45
+  },
+  "Quelles sont les bibliothèques mentionnées comme les plus populaires ?": {
+   "en": "Which libraries are mentioned as the most popular?",
+   "s": 1.17
+  },
+  "Quel est le nom de la méthode d'augmentation de mémoire utilisée dans ce modèle ?": {
+   "en": "What is the name of the memory augmentation method used in this model?",
+   "s": 2.14
+  },
+  "Dans quel journal et numéro de volume l'article cité dans la conclusion a-t-il été publié?": {
+   "en": "In which journal and volume number was the article cited in the conclusion published?",
+   "s": 1.64
+  },
+  "Quel est le pourcentage de performance du deuxième meilleur modèle par rapport à ChatGPT sur le benchmark Vicuna ?": {
+   "en": "What is the performance percentage of the second best model relative to ChatGPT on the Vicuna benchmark?",
+   "s": 1.55
+  },
+  "Quel est le sujet principal du travail de Susan Zhang et al.?": {
+   "en": "What is the main subject of the work of Susan Zhang et al.?",
+   "s": 2.14
+  },
+  "Quel est le terme qui décrit les systèmes qui améliorent les modèles de langage en intégrant des sources de connaissances externes ?": {
+   "en": "What is the term that describes systems that improve language models by integrating external knowledge sources?",
+   "s": 2.73
+  },
+  "À partir de quelle taille de bloc le runtime de FlashAttention est-il limité par d'autres facteurs que les accès HBM ?": {
+   "en": "From what block size does the FlashAttention runtime become limited by factors other than HBM access?",
+   "s": 2.47
+  },
+  "Quel est le nom du serveur mentionné dans la réponse JSON ?": {
+   "en": "What is the name of the server mentioned in the JSON response?",
+   "s": 1.6
+  },
+  "Quel est le paramètre qui permet de calculer les probabilités des tokens?": {
+   "en": "What is the parameter that allows calculating the probabilities of tokens?",
+   "s": 1.8
+  },
+  "Combien de hits minimum sont nécessaires pour le décodage spéculatif ?": {
+   "en": "How many minimum hits are required for speculative decoding?",
+   "s": 1.62
+  },
+  "Quel est le délai d'attente par défaut pour chaque appel d'outil ?": {
+   "en": "What is the default timeout for each tool call?",
+   "s": 1.58
+  },
+  "Quelles images sont nécessaires dans la requête ?": {
+   "en": "Which images are required in the request?",
+   "s": 1.06
+  },
+  "Quel type d'échantillonnage doit-on utiliser pour obtenir une correspondance exacte de sortie ?": {
+   "en": "What type of sampling should we use to obtain an exact output match?",
+   "s": 2.23
+  },
+  "Quel handler est associé au fichier 'ibm-granite-granite-3.1-8b-instruct.jinja' ?": {
+   "en": "Which handler is associated with the file 'ibm-granite-granite-3.1-8b-instruct.jinja'?",
+   "s": 2.27
+  },
+  "Quel terme décrit la mémoire réellement allouée par une instance ?": {
+   "en": "What term describes the memory actually allocated by an instance?",
+   "s": 1.99
+  },
+  "Quel champ indique le nombre de tokens dans la réponse de l’API ?": {
+   "en": "Which field indicates the number of tokens in the API response?",
+   "s": 1.21
+  },
+  "Quel paramètre doit-on définir pour activer KleidiAI sur Android arm64-v8a ?": {
+   "en": "Which parameter must be set to enable KleidiAI on Android arm64-v8a?",
+   "s": 1.45
+  },
+  "Comment indiquer quel GPU utiliser?": {
+   "en": "How to indicate which GPU to use?",
+   "s": 2.32
+  },
+  "Quel est le nom générique donné à ce fichier contenant les composants multimodaux ?": {
+   "en": "What is the generic name given to this file containing multimodal components?",
+   "s": 1.41
+  },
+  "Quelles sont les durées (b,g,a) indiquées pour ngram_mod ?": {
+   "en": "What are the durations (b,g,a) indicated for ngram_mod?",
+   "s": 1.39
+  },
+  "Quel type de handler est utilisé pour Qwen-QwQ-32B-Preview.jinja ?": {
+   "en": "What type of handler is used for Qwen-QwQ-32B-Preview.jinja?",
+   "s": 1.93
+  },
+  "Quel modèle PEFT est chargé pour l'inférence ?": {
+   "en": "Which PEFT model is loaded for inference?",
+   "s": 1.4
+  },
+  "Quel critère d'alignement est requis pour les offsets des tenseurs ?": {
+   "en": "What alignment criterion is required for tensor offsets?",
+   "s": 1.19
+  },
+  "Quel paramètre permet d'accélérer les téléchargements ?": {
+   "en": "Which parameter allows speeding up downloads?",
+   "s": 1.22
+  },
+  "Quel commit de Dawn est utilisé dans la mise en œuvre actuelle ?": {
+   "en": "Which Dawn commit is used in the current implementation?",
+   "s": 1.19
+  },
+  "Quel est le nom de la fonction qui récupère la météo?": {
+   "en": "What is the name of the function that retrieves the weather?",
+   "s": 1.66
+  },
+  "Que dois‑je faire pour sécuriser le serveur en mode public ?": {
+   "en": "What should I do to secure the server in public mode?",
+   "s": 1.39
+  },
+  "Quel est le paramètre par défaut pour le paramètre `-hff`?": {
+   "en": "What is the default value for the `-hff` parameter?",
+   "s": 2.63
+  },
+  "Quel est le paramètre par défaut pour inclure les temps de traitement par token?": {
+   "en": "What is the default parameter to include processing times per token?",
+   "s": 1.74
+  },
+  "Quel endpoint doit-on appeler pour une complétion compatible OAI ?": {
+   "en": "Which endpoint should we call for an OAI-compatible completion?",
+   "s": 1.59
+  },
+  "Combien de temps prend la première compilation ?": {
+   "en": "How long does the first compilation take?",
+   "s": 1.06
+  },
+  "Quel format de réponse est utilisé par défaut ?": {
+   "en": "What response format is used by default?",
+   "s": 1.1
+  },
+  "Quel format de chat est utilisé?": {
+   "en": "What chat format is used?",
+   "s": 1.84
+  },
+  "Quel est le seuil par défaut de --xtc-threshold ?": {
+   "en": "What is the default threshold of --xtc-threshold?",
+   "s": 2.04
+  },
+  "Quel est le type de cache par défaut pour K dans le draft model ?": {
+   "en": "What is the default cache type for K in the draft model?",
+   "s": 1.36
+  },
+  "Quel champ contient l'URL du dépôt du modèle parent ?": {
+   "en": "Which field contains the URL of the parent model's repository?",
+   "s": 1.46
+  },
+  "Quel est le nom de la technique d'optimisation mentionnée dans le texte ?": {
+   "en": "What is the name of the optimization technique mentioned in the text?",
+   "s": 1.52
+  },
+  "Quel format est utilisé pour le template Almawave-Velvet-14B.jinja?": {
+   "en": "What format is used for the Almawave-Velvet-14B.jinja template?",
+   "s": 2.59
+  },
+  "Quel est l'échec systématique observé pour Qwen3.6?": {
+   "en": "What is the systematic failure observed for Qwen3.6?",
+   "s": 1.29
+  },
+  "Comment s'appelle la valeur utilisée pour normaliser les données lors de la quantification ?": {
+   "en": "What is the name of the value used to normalize data during quantification?",
+   "s": 1.25
+  },
+  "Quels GPU sont compatibles avec la Compute Capability sm_80?": {
+   "en": "Which GPUs are compatible with Compute Capability sm_80?",
+   "s": 1.14
+  },
+  "Quel type de quantification a été appliqué à CodeLlama-7b-Instruct-hf et Llama-2 ?": {
+   "en": "What type of quantization was applied to CodeLlama-7b-Instruct-hf and Llama-2?",
+   "s": 2.68
+  },
+  "Quel est le nom de l'outil d'indexation de documents ?": {
+   "en": "What is the name of the document indexing tool?",
+   "s": 1.77
+  },
+  "Quel type de modèle est utilisé par défaut pour la décodage spéculatif?": {
+   "en": "What type of model is used by default for speculative decoding?",
+   "s": 1.61
+  },
+  "Quelle est la mémoire au pic pour gpt-oss-20b MXFP4 sur le backend Vulkan ?": {
+   "en": "What is the peak memory for gpt-oss-20b MXFP4 on the Vulkan backend?",
+   "s": 1.81
+  },
+  "Quel est le gain de performance de vLLM sur Orca en beam search avec une largeur de 6 ?": {
+   "en": "What is the performance gain of vLLM on Orca during beam search with a width of 6?",
+   "s": 2.51
+  },
+  "Combien de tokens sont prévus par défaut pour le décodage spéculatif ?": {
+   "en": "How many tokens are planned by default for speculative decoding?",
+   "s": 2.21
+  },
+  "Quelle est la valeur par défaut de l'option --spec-ngram-simple-size-m ?": {
+   "en": "What is the default value of the option --spec-ngram-simple-size-m?",
+   "s": 2.19
+  },
+  "Quel champ indique la licence du modèle ?": {
+   "en": "Which field indicates the model's license?",
+   "s": 1.2
+  },
+  "Quel est le nom générique donné au fichier contenant les composants multimodaux ?": {
+   "en": "What is the generic name given to the file containing multimodal components?",
+   "s": 1.36
+  },
+  "Combien d'accès à la mémoire globale sont nécessaires pour l'implémentation standard d'attention ?": {
+   "en": "How many global memory accesses are required for the standard implementation of attention?",
+   "s": 1.63
+  },
+  "Quel mécanisme l'algorithme GPTQ utilise-t-il pour améliorer l'utilisation du GPU ?": {
+   "en": "What mechanism does the GPTQ algorithm use to improve GPU utilization?",
+   "s": 1.78
+  },
+  "Combien de temps GPTQ prend-il pour quantifier un modèle de 175 milliards de paramètres ?": {
+   "en": "How long does GPTQ take to quantize a 175 billion parameter model?",
+   "s": 1.43
+  },
+  "Combien de VRAM est utilisé quand quatre modèles sont chargés ?": {
+   "en": "How much VRAM is used when four models are loaded?",
+   "s": 1.2
+  },
+  "Quel est le statut de la prise en charge multimodale?": {
+   "en": "What is the status of multimodal care?",
+   "s": 1.27
+  },
+  "Quel est le fuseau horaire local utilisé par le serveur MCP de référence ?": {
+   "en": "What is the local time zone used by the reference MCP server?",
+   "s": 1.46
+  },
+  "Comment activer un skill ?": {
+   "en": "How to activate a skill?",
+   "s": 1.15
+  },
+  "Quel est le statut actuel de la mission ?": {
+   "en": "What is the current status of the mission?",
+   "s": 1.33
+  },
+  "Quel est le script pour effacer définitivement les comptes et conversations de l'interface ?": {
+   "en": "What is the script to permanently delete accounts and conversations from the interface?",
+   "s": 1.37
+  },
+  "Quel est le nom de ce contrôle ?": {
+   "en": "What is the name of this control?",
+   "s": 1.46
+  },
+  "Quel est le mot de passe de l'administrateur ?": {
+   "en": "What is the administrator's password?",
+   "s": 1.26
+  },
+  "Quel est le numéro de version annoté pour cette publication ?": {
+   "en": "What is the annotated version number for this publication?",
+   "s": 1.26
+  },
+  "Comment doit-on lancer l'image `docker.io/kyuz0/amd-strix-halo-toolboxes:rocm-10.0` ?": {
+   "en": "How should we launch the image `docker.io/kyuz0/amd-strix-halo-toolboxes:rocm-10.0`?",
+   "s": 1.93
+  },
+  "Comment afficher la liste des pipelines ?": {
+   "en": "How to display the list of pipelines?",
+   "s": 1.1
+  },
+  "Quelles commandes désactive-t-on pour arrêter les services fygo-llm et fygo-ui ?": {
+   "en": "Which commands do we disable to stop the services fygo-llm and fygo-ui?",
+   "s": 2.49
+  },
+  "Qu'est-ce que fait l'outil 'analyse-documentaire' ?": {
+   "en": "What does the 'analyse-documentaire' tool do?",
+   "s": 1.12
+  },
+  "Quel format d'image puis-je choisir ?": {
+   "en": "What image format can I choose?",
+   "s": 1.1
+  },
+  "Quel est le mode d'exécution de l'auto-diagnostic ?": {
+   "en": "What is the execution mode of the auto-diagnostic?",
+   "s": 1.87
+  },
+  "Quel est le type de licence de ce module?": {
+   "en": "What is the license type of this module?",
+   "s": 1.29
+  },
+  "Quel est le nombre maximal de jetons par appel ?": {
+   "en": "What is the maximum number of tokens per call?",
+   "s": 1.63
+  },
+  "Quel outil l'assistant décrit-il pour vérifier qu'un skill fonctionne ?": {
+   "en": "What tool does the assistant describe to verify that a skill works?",
+   "s": 1.74
+  },
+  "Quel est le nom de la fonction ajoutée dans fygo/dashboard.py?": {
+   "en": "What is the name of the function added in fygo/dashboard.py?",
+   "s": 2.01
+  },
+  "Quel type de clé est utilisée pour l'API ?": {
+   "en": "What type of key is used for the API?",
+   "s": 1.32
+  },
+  "Où est stockée la clé d'API locale pour llama-server ?": {
+   "en": "Where is the local API key stored for llama-server?",
+   "s": 2.06
+  },
+  "Combien de tests unitaires ont été effectués ?": {
+   "en": "How many unit tests have been performed?",
+   "s": 1.31
+  },
+  "Quel est l'état d'un compte préparé mais pas activé ?": {
+   "en": "What is the state of a prepared but not activated account?",
+   "s": 1.72
+  },
+  "Sur quelle adresse le noyau écoute-t-il?": {
+   "en": "On which address does the kernel listen?",
+   "s": 1.15
+  },
+  "Comment est exécuté `skill_run` ?": {
+   "en": "How is `skill_run` executed?",
+   "s": 1.05
+  },
+  "Quel compte est utilisé pour les validations?": {
+   "en": "Which account is used for validations?",
+   "s": 1.1
+  }
+ }
+}

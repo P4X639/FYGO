@@ -137,6 +137,11 @@ déchargement d'un modèle sous pression mémoire provoqué à dessein.
 
 ## En attente du propriétaire
 
+0. RAG, requête doublée en anglais (18/11, docs/BENCHMARKS.md). Méthode `double-fr` : la question et sa traduction
+   anglaise par gpt-oss-20b sont fusionnées par RRF, puis reclassées avec la question d'origine. Sur v2, recall@6 passe
+   de 95 à 106 (+12/−1, p = 0,003) ; v1 reste à 40/40 ; une seule question fygo-docs est perdue. Coût : environ 1,6 s de
+   traduction par question. Décision attendue : l'intégrer à `knowledge.search` (optionnel, avec repli), ou d'abord
+   réduire ce coût et mesurer les réponses finales. Production inchangée.
 1. Expérience `discovery-score` (meilleur classement de la veille) : resynchronisée avec
    `main` et remesurée « eligible » le 15/11 à 23 h 06 (40 tests contre 39). Décision du
    propriétaire : `python3 -m fygo evolve promote discovery-score --approve`, ou la laisser.

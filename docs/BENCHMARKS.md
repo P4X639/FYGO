@@ -588,3 +588,60 @@ Part de fygo-docs dans les pools v2 : ≈ 50 % (lexical) et ≈ 47 % (sémantiqu
   pour 25 % des questions, même à 80) : questions françaises sur documents anglais et concurrence entre bases anglaises.
 - **Décision : aucun changement** (pool 40, fenêtre 24). Aucune configuration n'a de gain significatif ; la seule qui gagne
   sur v2 régresse sur v1.
+
+## Requête doublée en anglais (18/11, 14 h 20, production inchangée)
+
+Hypothèse issue de l'étude du pool : les pertes viennent de la recherche translinguistique (questions françaises, documents
+anglais). Méthodes ajoutées à `evals/base_selection.py`. Le protocole est identique aux études précédentes : jeux figés v1
+(sha f139690a9de4) et v2 (ab09ed121012), deux passages et McNemar apparié par base.
+
+- **Traduction** : produite par gpt-oss-20b local, à température 0. Elle est figée dans `evals/rag_traductions_en.json`
+  (160 questions, dont 8 déjà en anglais et rendues inchangées). Elle prend 1,6 s en médiane et 2,7 s au p95, **hors** des
+  latences du tableau.
+- **Méthodes** :
+  - `en-seule` : la recherche de production sur la question traduite.
+  - `double-fr` : les classements de production (sans reclassement) de la question et de sa traduction sont fusionnés par
+    RRF. Les 24 premiers sont reclassés avec la question d'origine.
+  - `double-en` : la même chose, avec un reclassement sur la traduction.
+- **Rapports** : var/reports/query-en-{v1,v2}-2026-11-18.json (et .log).
+
+| Méthode | v2 recall@1 | v2 recall@6 | v2 gagnées/perdues @6 (p) | v2 MRR | v2 porteur@6 | v2 autonomes / ambiguës @6 | v1 recall@6 (r@1) | Latence médiane / p95 (v2) |
+|---|---|---|---|---|---|---|---|---|
+| **production** | 0,708 | **0,792** (95) | — | 0,746 | 0,708 | 0,851 / 0,577 | 1,000 (0,875) | 723 / 923 ms |
+| en-seule | 0,758 | 0,892 (107) | +15/−3 (**0,008**) | 0,812 | 0,808 | 0,936 / 0,731 | 1,000 (0,900) | 677 / 923 ms + traduction |
+| **double-fr** | 0,767 | 0,883 (106) | +12/−1 (**0,003**) | 0,815 | 0,808 | 0,926 / 0,731 | 1,000 (0,875) | 784 / 1 014 ms + traduction |
+| double-en | 0,775 | 0,883 (106) | +12/−1 (**0,003**) | 0,825 | 0,808 | 0,926 / 0,731 | 1,000 (0,850) | 773 / 1 000 ms + traduction |
+| *rappel : oracle (bases parfaites)* | | *0,883 (106)* | *+11/−0 (0,001)* | | | | | |
+
+Par base sur v2 (recall@6, production → double-fr) :
+
+| Base | Production | double-fr |
+|---|---|---|
+| defi-inference | 21 | 23 |
+| ia-recherche | 17 | 21 |
+| inference-locale | 17 | 21 |
+| python-docs | 19 | 21 |
+| fygo-docs | 21 | 20 (−1) |
+
+- **Premier gain significatif de la série.** La requête doublée gagne 11 questions sur v2 (p = 0,003), autant que
+  l'oracle, et ne perd rien sur v1. Sur les seules questions autonomes, le gain est aussi significatif (+8/−1,
+  p = 0,039). Le gain se répartit sur les quatre bases anglaises, ce qui confirme le diagnostic translinguistique.
+- `en-seule` gagne un peu plus (+12 net), mais perd 3 questions fygo-docs, dont la base est en français. La fusion
+  limite ce coût à une seule perte (fygo-docs-19, « Où est stockée la clé d'API locale… »).
+- Reclasser avec la question d'origine ou avec la traduction donne le même recall@6. `double-fr` est préférée :
+  - elle garde le reclasseur sur les mots de l'utilisateur ;
+  - elle est stable sur v1 (r@1 0,875, contre 0,850 pour `double-en`).
+- **Coûts et limites** :
+  - **Latence** : +60 ms pour la seconde recherche, plus la traduction (1,6 s en médiane). La recherche coûte donc
+    environ 3 fois plus. Le modèle de traduction doit aussi être chargé, et il est en concurrence avec la génération de
+    la réponse.
+  - **Reproductibilité** : une seconde traduction de 20 questions donne 19 textes identiques, la 20e ne différant que
+    par la formulation. Le gain mesuré repose sur une traduction figée.
+  - **Non mesuré** : la qualité des réponses finales avec citations.
+  - v2 a servi au diagnostic, mais v1, resté indépendant, ne régresse pas.
+- **Décision : aucun changement en production sans accord du propriétaire.** `double-fr` est le candidat recommandé.
+  Avant adoption, trois points restent à faire :
+  1. Réduire le coût de traduction : ne traduire que les questions détectées comme françaises, garder un cache, ou
+     utiliser un modèle plus petit.
+  2. Mesurer la qualité des réponses finales.
+  3. Prévoir un repli sans traduction si le modèle est occupé.

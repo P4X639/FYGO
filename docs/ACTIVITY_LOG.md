@@ -223,3 +223,4 @@ Légende : [T] testé en réel · [S] couvert par tests unitaires seulement.
 - 12:20 [T] ntfy v2 : diagnostic (Stop à chaque fin de réponse, idle_prompt 60 s après) → fin de mission déclarative, pas de notification d'inactivité ; 19/19 tests simulés, 4 envois réels.
 - 12:55 [T] Taille du pool RAG (24/40/60/80, fenêtre 40, sans fygo-docs) sur v1+v2 : aucun gain significatif, 80/40 régresse sur v1 → production inchangée ; fygo-docs n'explique que 3 pertes sur 11.
 - 12:40 [T] ntfy : les événements d'arrière-plan déclenchaient UserPromptSubmit et réarmaient les alertes → ignorés (21/21 tests).
+- 14:40 [T] Requête doublée en anglais (traduction gpt-oss-20b figée, fusion RRF) sur v1+v2 : double-fr v2 recall@6 95→106 (+12/−1, p=0,003), v1 40/40 → premier gain significatif ; coût 1,6 s de traduction ; adoption soumise au propriétaire, production inchangée.
