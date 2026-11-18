@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Comparaison appariée production / expérimental sur verdicts relus à la main (grille de evals/audit_report.py, inchangée).
 
-Paires : assistant ↔ assistant_exp, rag ↔ rag_exp. Pour chaque question commune : bonne réponse (GOOD), hallucination,
+Paires : chaque condition étiquetée contre sa production (assistant ↔ assistant_exp / _p1 / _p2 / _p12, rag ↔ rag_exp). Pour chaque question commune : bonne réponse (GOOD), hallucination,
 abstention injustifiée (abstention_injustifiee + abstention_recherche), réponse sans preuve (juste_sans_preuve).
 Test de McNemar exact (fygo.intel.bench.mcnemar) sur les paires discordantes ; liste des questions gagnées et perdues.
 Usage : python3 evals/p14_paired.py --runs a.json [b.json…] --verdicts v.json [w.json…]
@@ -34,24 +34,26 @@ def main():
         for qid, r in json.load(open(f))["resultats"].items():
             cats[qid] = r.get("cat")
     out = {}
-    for base in ("assistant", "rag"):
-        qs = sorted(q for q, v in verd.items() if base in v and base + "_exp" in v)
+    conds = sorted({c for v in verd.values() for c in v})
+    pairs = [(b, c) for b in ("assistant", "rag") for c in conds if c.startswith(b + "_")]
+    for base, other in pairs:
+        qs = sorted(q for q, v in verd.items() if base in v and other in v)
         if not qs:
             continue
         res = {"n": len(qs)}
         for m, f in METRICS.items():
             before = [q for q in qs if f(verd[q][base])]
-            after = [q for q in qs if f(verd[q][base + "_exp"])]
-            gained = [q for q in qs if f(verd[q][base + "_exp"]) and not f(verd[q][base])]
-            lost = [q for q in qs if f(verd[q][base]) and not f(verd[q][base + "_exp"])]
+            after = [q for q in qs if f(verd[q][other])]
+            gained = [q for q in qs if f(verd[q][other]) and not f(verd[q][base])]
+            lost = [q for q in qs if f(verd[q][base]) and not f(verd[q][other])]
             res[m] = {"avant": len(before), "apres": len(after), "devient_vrai": gained, "devient_faux": lost,
                       "p_mcnemar": round(mcnemar(len(gained), len(lost)), 4)}
         res["par_categorie"] = {}
         for c in sorted({cats.get(q) for q in qs}):
             sub = [q for q in qs if cats.get(q) == c]
             res["par_categorie"][c] = {"n": len(sub), "bonnes_avant": sum(verd[q][base] in GOOD for q in sub),
-                                       "bonnes_apres": sum(verd[q][base + "_exp"] in GOOD for q in sub)}
-        out[base] = res
+                                       "bonnes_apres": sum(verd[q][other] in GOOD for q in sub)}
+        out[f"{base} → {other}"] = res
     json.dump(out, sys.stdout, ensure_ascii=False, indent=1)
 
 

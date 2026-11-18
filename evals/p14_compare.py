@@ -55,8 +55,9 @@ def summary(run):
             st["abstention_alors_que_cles_dans_contexte"] = sum(bool(r.get("abstention") and r.get("cles_dans_contexte")) for r in rows.values())
         out[c] = {"stats": st, "_j": js}
     for c in conds:
-        if c.endswith("_exp") and c[:-4] in out:
-            a, b = out[c[:-4]]["_j"], out[c]["_j"]
+        base = c.split("_", 1)[0]
+        if c != base and base in out:
+            a, b = out[base]["_j"], out[c]["_j"]
             common = [q for q in a if q in b]
             cmp = {}
             for k in ("bonne", "porteur", "abstention", "non_conclu", "reponse_produite"):
