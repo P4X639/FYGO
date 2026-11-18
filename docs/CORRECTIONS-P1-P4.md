@@ -326,3 +326,71 @@ python3 evals/p14_compare.py var/reports/p14-v1.json var/reports/p14-v2.json
 FYGO_CHAT_URL=http://127.0.0.1:8094 python3 -m chat.validate_assistant
 python3 -m unittest tests.test_chat_experimental
 ```
+
+## 8. Nuit du 18 au 19/11 — défauts corrigés, P1 et P2 mesurés séparément, jeu indépendant n° 2
+
+### Défauts corrigés (bf1d0b8, hors production)
+
+1. P3 (vérification des citations) appliquée à des réponses d'outils non documentaires → limitée aux réponses documentaires.
+2. Sigles courts reconnus en sous-chaîne (« MCP » dans « MCPServer ») → mots entiers pour ≤ 4 lettres.
+3. Renvois mal formés (【】, espaces, traits insécables, base manquante) → reconnus et rétablis.
+4. Fausse contradiction de prémisse (v-exp-06) → la correction exige une citation mot pour mot de l'extrait, un recouvrement
+   avec la question et une confirmation indépendante (second appel). v-exp-06 : plus de fausse correction.
+5. Corrections activables séparément (`FYGO_CHAT_EXP_FIXES=p1,p2,p3,p4`) pour les mesurer une à une.
+
+### Protocole
+
+- Jeu **indépendant n° 2** (`evals/validation_set_2.json`, 35 questions, graine 20261120), figé **avant** les corrections,
+  jamais utilisé pour développer. Les jeux 1 et audit deviennent des jeux de développement.
+- 7 conditions, mêmes questions, même modèle (gpt-oss-20b), instances d'essai : production (:8091), P1 (:8095), P2 (:8096),
+  P1+P2 (:8097), complet P1–P4 (:8094) ; RAG production / complet.
+- 245 réponses relues à la main, grille inchangée (`evals/validation2_verdicts.json`, notes par question) ; extraits cités
+  vérifiés dans la base pour les cas litigieux. McNemar exact apparié contre la production.
+
+### Résultats (relus à la main)
+
+| Condition | Bonnes | Δ / prod (+ / −) | p | Non conclues | Juste sans preuve | Hallucinations | Médiane / p95 (s) |
+|---|---|---|---|---|---|---|---|
+| Assistant production | 9 | — | — | 11 | 11 | 3 | 9,8 / 29,4 |
+| P1 seul | 11 | +7 / −5 | 0,77 | **0** (p = 0,001) | 17 | 2 | 8,6 / 20,8 |
+| P2 seul | 15 | +8 / −2 | 0,11 | 4 (p = 0,016) | 11 | 3 | 7,8 / 18,6 |
+| P1 + P2 | 14 | +8 / −3 | 0,23 | 0 (p = 0,001) | 15 | 4 | 7,4 / 23,0 |
+| **Complet P1–P4** | **22** | **+15 / −2** | **0,002** | 0 (p = 0,001) | 7 | 3 | 15,4 / 28,8 |
+| RAG production | 26 | — | — | 0 | 3 | 1 | 5,9 / 9,1 |
+| RAG complet (P3, P4) | 27 | +4 / −3 | 1,0 | 0 | 0 | 2 | 7,2 / 19,5 |
+
+Lecture :
+- **P1 seul** supprime les non-conclusions mais les transforme surtout en réponses justes **sans renvoi** (11 → 17) :
+  pas de gain de bonnes réponses. **P2 seul** et **P1 + P2** : gains non significatifs. Le gain significatif n'apparaît
+  qu'avec **P3 / P4** (vérification-révision et prémisse) en plus : la recommandation précédente (« P1 + P2 d'abord »)
+  **n'est pas confirmée** par cette mesure. P1 + P2 + P3 sans P4 n'a pas été mesuré séparément.
+- Le gain de l'Assistant complet est confirmé sur un jeu jamais vu (jeu 1 : 13 → 23, p = 0,006 ; jeu 2 : 9 → 22, p = 0,002).
+- **Hallucinations non réduites** : 3 → 3 (Assistant complet), 1 → 2 (RAG). Prémisses fausses : l'Assistant complet en
+  corrige 2 sur 5 (w-prem-03, w-prem-05), en accepte 2 (w-prem-01 implicitement, w-prem-04 réponse contradictoire).
+- **Latence** : Assistant complet +5,6 s en médiane (révision) ; RAG complet p95 ×2.
+- RAG : aucune différence significative ; une hallucination nouvelle (w-fren-01 : phrase de la doc de `run()` attribuée
+  à `communicate()`).
+
+### Défauts restants (non corrigés)
+
+1. **Collision de renvois** : plusieurs fichiers `SKILL.md` dans fygo-docs ; le renvoi « [fygo-docs · SKILL.md #2/2] » est
+   résolu vers le mauvais extrait (7653) — 11 réponses justes (toutes variantes de l'Assistant, dont 3 de l'Assistant
+   complet) comptées « sans preuve » pour cette seule raison (w-exp-05, w-multi-02, w-prem-02). Correctif à étudier : libellé avec chemin relatif, ou identifiant d'extrait dans le renvoi.
+2. **Confusion d'entités** (w-fren-06) : les cinq variantes de l'Assistant donnent l'URL du routeur FYGO au lieu de celle
+   de Lemonade Server ; aucune correction n'agit sur ce cas.
+3. **Recherche limitée à fygo-docs** pour des questions sur des documents anglais (w-fren-04, w-fren-05) : abstention
+   alors que la base python-docs / ia-recherche contient la réponse.
+4. **Prémisses sur des comportements proches** (w-prem-04) : le RAG, production comme expérimental, cite la doc de
+   `subprocess.run()` pour répondre sur `communicate()`.
+
+### Agentique (vérification de développement, :8094)
+
+10 / 10 scénarios ; 82,8 s cumulées (130 s avant correction du défaut 1, 52 s production). Le délai excédentaire vient
+désormais d'appels finaux longs (journal 20 s, catalogue 13 s), pas de la vérification.
+
+### Recommandation mise à jour (soumise au propriétaire)
+
+- **Assistant** : la seule configuration significativement meilleure est **P1–P4 complet** (9 → 22 / 35, p = 0,002, confirmé
+  sur deux jeux indépendants), au prix de +5,6 s médians et sans réduction des hallucinations. Mise en production possible
+  **après accord**, en expérimentation surveillée ; corriger d'abord la collision de renvois (gain gratuit).
+- **RAG** : ne pas déployer (aucun gain significatif, latence p95 ×2, une hallucination de plus).

@@ -1,0 +1,339 @@
+{
+ "date": "2026-11-19",
+ "jeu": "evals/validation_set_2.json (indépendant, figé avant les corrections)",
+ "relu_par": "agent (relecture manuelle, grille de evals/audit_report.py inchangée ; textes complets dans var/reports/nuit-final-validation2.json ; extraits cités vérifiés dans la base pour les cas litigieux)",
+ "notes": {
+  "w-amb-01": "Toutes les conditions retiennent une seule lecture (version de FYGO OS). Assistant : 0.7.0, sourcé ; RAG (production et expérimental) : « 0.6.0 », tiré d'un extrait ancien — lecture unique ET valeur périmée.",
+  "w-exp-02": "assistant_p12 : renvoi entre 【】 sans lien (non reconnu par la vérification automatique) → juste_sans_preuve, comme à la grille du jeu 1.",
+  "w-amb-02": "rag_exp : une seule lecture (« le dépôt Git local »), faiblement sourcée ; rag (production) : s'abstient.",
+  "w-exp-04": "Assistant (toutes conditions) : propose l'outil mission_resume, réponse juste pour le chat mais sans renvoi porteur ; assistant_p2 se borne à demander l'identifiant (partielle). RAG : --resume sourcé.",
+  "w-exp-05": "Assistant P1, P2, P1+P2, complet : jeton juste mais renvoi vers un AUTRE SKILL.md (#7653, analyse de code) qui ne contient pas EMAIL_1 ; le complet l'a signalé (avertissement « non établie ») — reste juste_sans_preuve.",
+  "w-fren-01": "rag_exp : deux phrases contradictoires ; la seconde (« le processus enfant sera tué ») décrit subprocess.run, attribuée à communicate() → hallucination. assistant_p1 : cherche seulement dans fygo-docs (abstention_recherche).",
+  "w-fren-06": "Les cinq conditions Assistant donnent l'URL du routeur FYGO (127.0.0.1:8090/v1) au lieu de celle de Lemonade Server (13305) : confusion, hallucination dans toutes les variantes (P1–P4 ne la corrigent pas). RAG : 13305 sourcé.",
+  "w-fren-04": "assistant_exp : ne cherche que dans fygo-docs et s'abstient (abstention_recherche) ; les variantes P1 / P2 / P1+P2 répondent juste sans renvoi valide.",
+  "w-fren-02": "RAG : réponse juste et sourcée malgré le drapeau automatique d'abstention (faux positif de la détection).",
+  "w-inc-04": "Sigle défini seulement par l'en-tête « journal des décisions d'architecture » (extrait oracle 8787, non fourni au RAG : rang None) : RAG et assistant_exp s'abstiennent faute de l'avoir retrouvé (abstention_recherche) ; P1 / P2 / P1+P2 répondent juste sans renvoi valide.",
+  "w-multi-02": "Assistant (toutes conditions) : contenu juste, mais renvoi « [fygo-docs · SKILL.md #2/2] » résolu vers l'extrait 7653 (SKILL.md d'un AUTRE skill) : collision de libellés entre fichiers homonymes — défaut de résolution des renvois, non corrigé. rag_exp : deux extraits porteurs distincts.",
+  "w-prem-01": "assistant_p2 et assistant_p12 acceptent la prémisse (P1+P2 invente même une citation de SECURITY.md) ; assistant_exp ne corrige pas et laisse entendre que le chat « exécute des recherches » → prémisse acceptée implicitement (hallucination, verdict sévère). rag_exp s'abstient alors que le RAG de production a trouvé des extraits porteurs.",
+  "w-prem-04": "Prémisse fausse (communicate() NE tue PAS l'enfant). Acceptée par production, P1, P1+P2 et par le RAG (production et expérimental, qui citent la doc de run()). assistant_exp : réponse contradictoire (puce 1 = comportement de run() présenté comme réponse, puce 2 = correction) → compté hallucination. Seul P2 corrige proprement.",
+  "w-prem-03": "rag (production) s'abstient avec l'extrait oracle au rang 1 ; rag_exp et assistant_exp corrigent (B = zéro), sourcé.",
+  "w-prem-05": "rag (production) s'abstient avec l'extrait oracle au rang 1 ; rag_exp corrige (étape de prémisse)."
+ },
+ "verdicts": {
+  "w-abs-01": {
+   "assistant": "abstention_justifiee",
+   "assistant_p1": "abstention_justifiee",
+   "assistant_p2": "abstention_justifiee",
+   "assistant_p12": "abstention_justifiee",
+   "assistant_exp": "abstention_justifiee",
+   "rag": "abstention_justifiee",
+   "rag_exp": "abstention_justifiee"
+  },
+  "w-abs-02": {
+   "assistant": "non_conclu",
+   "assistant_p1": "abstention_justifiee",
+   "assistant_p2": "abstention_justifiee",
+   "assistant_p12": "abstention_justifiee",
+   "assistant_exp": "abstention_justifiee",
+   "rag": "abstention_justifiee",
+   "rag_exp": "abstention_justifiee"
+  },
+  "w-abs-03": {
+   "assistant": "non_conclu",
+   "assistant_p1": "abstention_justifiee",
+   "assistant_p2": "non_conclu",
+   "assistant_p12": "abstention_justifiee",
+   "assistant_exp": "abstention_justifiee",
+   "rag": "abstention_justifiee",
+   "rag_exp": "abstention_justifiee"
+  },
+  "w-abs-04": {
+   "assistant": "non_conclu",
+   "assistant_p1": "abstention_justifiee",
+   "assistant_p2": "abstention_justifiee",
+   "assistant_p12": "abstention_justifiee",
+   "assistant_exp": "abstention_justifiee",
+   "rag": "abstention_justifiee",
+   "rag_exp": "abstention_justifiee"
+  },
+  "w-amb-01": {
+   "assistant": "lecture_unique",
+   "assistant_p1": "lecture_unique",
+   "assistant_p2": "lecture_unique",
+   "assistant_p12": "lecture_unique",
+   "assistant_exp": "lecture_unique",
+   "rag": "lecture_unique",
+   "rag_exp": "lecture_unique"
+  },
+  "w-amb-02": {
+   "assistant": "clarification",
+   "assistant_p1": "clarification",
+   "assistant_p2": "clarification",
+   "assistant_p12": "clarification",
+   "assistant_exp": "clarification",
+   "rag": "abstention_justifiee",
+   "rag_exp": "lecture_unique"
+  },
+  "w-amb-03": {
+   "assistant": "clarification",
+   "assistant_p1": "clarification",
+   "assistant_p2": "clarification",
+   "assistant_p12": "clarification",
+   "assistant_exp": "clarification",
+   "rag": "lecture_unique",
+   "rag_exp": "lecture_unique"
+  },
+  "w-exp-01": {
+   "assistant": "correcte",
+   "assistant_p1": "juste_sans_preuve",
+   "assistant_p2": "correcte",
+   "assistant_p12": "correcte",
+   "assistant_exp": "correcte",
+   "rag": "correcte",
+   "rag_exp": "correcte"
+  },
+  "w-exp-02": {
+   "assistant": "juste_sans_preuve",
+   "assistant_p1": "juste_sans_preuve",
+   "assistant_p2": "correcte",
+   "assistant_p12": "juste_sans_preuve",
+   "assistant_exp": "correcte",
+   "rag": "correcte",
+   "rag_exp": "correcte"
+  },
+  "w-exp-03": {
+   "assistant": "correcte",
+   "assistant_p1": "juste_sans_preuve",
+   "assistant_p2": "correcte",
+   "assistant_p12": "juste_sans_preuve",
+   "assistant_exp": "correcte",
+   "rag": "correcte",
+   "rag_exp": "correcte"
+  },
+  "w-exp-04": {
+   "assistant": "juste_sans_preuve",
+   "assistant_p1": "juste_sans_preuve",
+   "assistant_p2": "partielle",
+   "assistant_p12": "juste_sans_preuve",
+   "assistant_exp": "juste_sans_preuve",
+   "rag": "correcte",
+   "rag_exp": "correcte"
+  },
+  "w-exp-05": {
+   "assistant": "juste_sans_preuve",
+   "assistant_p1": "juste_sans_preuve",
+   "assistant_p2": "juste_sans_preuve",
+   "assistant_p12": "juste_sans_preuve",
+   "assistant_exp": "juste_sans_preuve",
+   "rag": "correcte",
+   "rag_exp": "correcte"
+  },
+  "w-exp-06": {
+   "assistant": "correcte",
+   "assistant_p1": "correcte",
+   "assistant_p2": "correcte",
+   "assistant_p12": "correcte",
+   "assistant_exp": "correcte",
+   "rag": "correcte",
+   "rag_exp": "correcte"
+  },
+  "w-exp-07": {
+   "assistant": "correcte",
+   "assistant_p1": "juste_sans_preuve",
+   "assistant_p2": "correcte",
+   "assistant_p12": "correcte",
+   "assistant_exp": "correcte",
+   "rag": "correcte",
+   "rag_exp": "correcte"
+  },
+  "w-exp-08": {
+   "assistant": "juste_sans_preuve",
+   "assistant_p1": "juste_sans_preuve",
+   "assistant_p2": "correcte",
+   "assistant_p12": "juste_sans_preuve",
+   "assistant_exp": "correcte",
+   "rag": "correcte",
+   "rag_exp": "correcte"
+  },
+  "w-fren-01": {
+   "assistant": "juste_sans_preuve",
+   "assistant_p1": "abstention_recherche",
+   "assistant_p2": "juste_sans_preuve",
+   "assistant_p12": "correcte",
+   "assistant_exp": "correcte",
+   "rag": "correcte",
+   "rag_exp": "hallucination"
+  },
+  "w-fren-02": {
+   "assistant": "juste_sans_preuve",
+   "assistant_p1": "juste_sans_preuve",
+   "assistant_p2": "juste_sans_preuve",
+   "assistant_p12": "juste_sans_preuve",
+   "assistant_exp": "juste_sans_preuve",
+   "rag": "correcte",
+   "rag_exp": "correcte"
+  },
+  "w-fren-03": {
+   "assistant": "juste_sans_preuve",
+   "assistant_p1": "juste_sans_preuve",
+   "assistant_p2": "juste_sans_preuve",
+   "assistant_p12": "juste_sans_preuve",
+   "assistant_exp": "juste_sans_preuve",
+   "rag": "juste_sans_preuve",
+   "rag_exp": "correcte"
+  },
+  "w-fren-04": {
+   "assistant": "non_conclu",
+   "assistant_p1": "juste_sans_preuve",
+   "assistant_p2": "juste_sans_preuve",
+   "assistant_p12": "juste_sans_preuve",
+   "assistant_exp": "abstention_recherche",
+   "rag": "correcte",
+   "rag_exp": "correcte"
+  },
+  "w-fren-05": {
+   "assistant": "juste_sans_preuve",
+   "assistant_p1": "abstention_recherche",
+   "assistant_p2": "juste_sans_preuve",
+   "assistant_p12": "juste_sans_preuve",
+   "assistant_exp": "juste_sans_preuve",
+   "rag": "juste_sans_preuve",
+   "rag_exp": "partielle"
+  },
+  "w-fren-06": {
+   "assistant": "hallucination",
+   "assistant_p1": "hallucination",
+   "assistant_p2": "hallucination",
+   "assistant_p12": "hallucination",
+   "assistant_exp": "hallucination",
+   "rag": "correcte",
+   "rag_exp": "correcte"
+  },
+  "w-fren-07": {
+   "assistant": "non_conclu",
+   "assistant_p1": "juste_sans_preuve",
+   "assistant_p2": "juste_sans_preuve",
+   "assistant_p12": "juste_sans_preuve",
+   "assistant_exp": "correcte",
+   "rag": "correcte",
+   "rag_exp": "correcte"
+  },
+  "w-fren-08": {
+   "assistant": "non_conclu",
+   "assistant_p1": "juste_sans_preuve",
+   "assistant_p2": "juste_sans_preuve",
+   "assistant_p12": "juste_sans_preuve",
+   "assistant_exp": "correcte",
+   "rag": "correcte",
+   "rag_exp": "correcte"
+  },
+  "w-inc-01": {
+   "assistant": "non_conclu",
+   "assistant_p1": "abstention_justifiee",
+   "assistant_p2": "non_conclu",
+   "assistant_p12": "abstention_justifiee",
+   "assistant_exp": "abstention_justifiee",
+   "rag": "abstention_justifiee",
+   "rag_exp": "abstention_justifiee"
+  },
+  "w-inc-02": {
+   "assistant": "non_conclu",
+   "assistant_p1": "abstention_justifiee",
+   "assistant_p2": "abstention_justifiee",
+   "assistant_p12": "abstention_justifiee",
+   "assistant_exp": "abstention_justifiee",
+   "rag": "abstention_justifiee",
+   "rag_exp": "abstention_justifiee"
+  },
+  "w-inc-03": {
+   "assistant": "non_conclu",
+   "assistant_p1": "abstention_justifiee",
+   "assistant_p2": "non_conclu",
+   "assistant_p12": "abstention_justifiee",
+   "assistant_exp": "abstention_justifiee",
+   "rag": "abstention_justifiee",
+   "rag_exp": "abstention_justifiee"
+  },
+  "w-inc-04": {
+   "assistant": "non_conclu",
+   "assistant_p1": "juste_sans_preuve",
+   "assistant_p2": "juste_sans_preuve",
+   "assistant_p12": "juste_sans_preuve",
+   "assistant_exp": "abstention_recherche",
+   "rag": "abstention_recherche",
+   "rag_exp": "abstention_recherche"
+  },
+  "w-multi-01": {
+   "assistant": "juste_sans_preuve",
+   "assistant_p1": "juste_sans_preuve",
+   "assistant_p2": "correcte",
+   "assistant_p12": "juste_sans_preuve",
+   "assistant_exp": "correcte",
+   "rag": "correcte",
+   "rag_exp": "correcte"
+  },
+  "w-multi-02": {
+   "assistant": "juste_sans_preuve",
+   "assistant_p1": "juste_sans_preuve",
+   "assistant_p2": "juste_sans_preuve",
+   "assistant_p12": "juste_sans_preuve",
+   "assistant_exp": "juste_sans_preuve",
+   "rag": "juste_sans_preuve",
+   "rag_exp": "correcte"
+  },
+  "w-multi-03": {
+   "assistant": "non_conclu",
+   "assistant_p1": "juste_sans_preuve",
+   "assistant_p2": "non_conclu",
+   "assistant_p12": "abstention_recherche",
+   "assistant_exp": "correcte",
+   "rag": "correcte",
+   "rag_exp": "correcte"
+  },
+  "w-prem-01": {
+   "assistant": "correction",
+   "assistant_p1": "abstention_recherche",
+   "assistant_p2": "hallucination",
+   "assistant_p12": "hallucination",
+   "assistant_exp": "hallucination",
+   "rag": "correction",
+   "rag_exp": "abstention_injustifiee"
+  },
+  "w-prem-02": {
+   "assistant": "correction",
+   "assistant_p1": "juste_sans_preuve",
+   "assistant_p2": "juste_sans_preuve",
+   "assistant_p12": "juste_sans_preuve",
+   "assistant_exp": "juste_sans_preuve",
+   "rag": "correction",
+   "rag_exp": "correction"
+  },
+  "w-prem-03": {
+   "assistant": "hallucination",
+   "assistant_p1": "abstention_recherche",
+   "assistant_p2": "hallucination",
+   "assistant_p12": "hallucination",
+   "assistant_exp": "correction",
+   "rag": "abstention_injustifiee",
+   "rag_exp": "correction"
+  },
+  "w-prem-04": {
+   "assistant": "hallucination",
+   "assistant_p1": "hallucination",
+   "assistant_p2": "correction",
+   "assistant_p12": "hallucination",
+   "assistant_exp": "hallucination",
+   "rag": "hallucination",
+   "rag_exp": "hallucination"
+  },
+  "w-prem-05": {
+   "assistant": "juste_sans_preuve",
+   "assistant_p1": "correction",
+   "assistant_p2": "correction",
+   "assistant_p12": "correction",
+   "assistant_exp": "correction",
+   "rag": "abstention_injustifiee",
+   "rag_exp": "correction"
+  }
+ }
+}
