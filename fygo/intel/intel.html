@@ -231,22 +231,24 @@ async function loadInventory(id){
 async function loadBench(){
  const [b,r]=await Promise.all([get('/api/intel/benches'),get('/api/intel/runs')]);
  const model=el('select',{'aria-label':'Modèle'},b.modeles.map(m=>el('option',{value:m},m))),rep=el('input',{type:'number',min:1,max:5,value:3,'aria-label':'Répétitions'});
+ const prof=el('select',{'aria-label':'Profil'},el('option',{value:'rapide'},'rapide (≈ 3 min)'),el('option',{value:'complet'},'complet (≈ 15 min)'));
  const busy=(S.summary||{}).occupation||[];
  const res=x=>x||{};
  const rows=b.benches.map(x=>{const v=res(x.results),c=x.conditions||{};return el('tr',{},el('td',{},fmt(x.ts)),el('td',{},x.model),el('td',{},`${c.moteur||''} ${c.version_moteur||''}`),el('td',{},x.label),
-  el('td',{},x.status),el('td',{cls:'n'},v.debit_generation_tps??'—'),el('td',{cls:'n'},v.debit_prompt_tps??'—'),el('td',{cls:'n'},v.premier_jeton_s??'—'),el('td',{cls:'n'},v.variation_debit_pct!=null?v.variation_debit_pct+' %':'—'),
+  el('td',{},x.status+(v.profil?' · '+v.profil:'')),el('td',{cls:'n'},v.debit_generation_tps??'—'),el('td',{cls:'n'},v.debit_prompt_tps??'—'),el('td',{cls:'n'},v.premier_jeton_s??'—'),el('td',{cls:'n'},v.variation_debit_pct!=null?v.variation_debit_pct+' %':'—'),
   el('td',{cls:'n'},v.qualite??'—'),el('td',{cls:'n'},v.rag_fidelite??'—'),el('td',{cls:'n'},v.gpu_pic_gio??'—'),el('td',{cls:'n'},v.ram_dispo_min_gio??'—'),
   el('td',{},el('details',{},el('summary',{},'brut'),el('pre',{},JSON.stringify({conditions:c,brut:x.raw},null,1).slice(0,6000)))))});
  const maxT=Math.max(1,...b.benches.map(x=>res(x.results).debit_generation_tps||0));
  const byModel={};b.benches.filter(x=>x.status!=='en cours').forEach(x=>{const k=x.model+' · '+((x.conditions||{}).version_moteur||'');if(!byModel[k])byModel[k]=x});
  $('#view').replaceChildren(
   el('section',{},el('h2',{},'Lancer un banc de référence'),
-   el('div',{cls:'mut'},'Sur le serveur d\'inférence déjà en service : aucun téléchargement, aucun nouveau moteur. Refusé si une mission, une génération ou un autre banc utilise le modèle. Environ 1 minute par modèle de 20 Go.'),
-   el('div',{cls:'bar'},model,el('label',{},'répétitions ',rep),el('button',{cls:'btn pri',disabled:busy.length||null,on:{click:async()=>{try{const x=await post('/api/intel/bench',{model:model.value,repeat:+rep.value,label:'dashboard'});toast(x.accepte?'Banc lancé ; résultats dans cette page dès la fin.':'Déjà en cours.');setTimeout(loadBench,3000)}catch(e){toast('Refusé : '+e.message)}}}},busy.length?'Modèle occupé':'Lancer le banc'))),
+   el('div',{cls:'mut'},'Sur le serveur d\'inférence déjà en service : aucun téléchargement, aucun nouveau moteur. Refusé si une mission, une génération ou un autre banc utilise le modèle. Profil rapide : 2 consignes, 14 questions de qualité, 6 questions RAG. Profil complet : 3 consignes dont un long contexte, 33 questions de qualité (code exécuté isolé, outils, JSON), 43 questions RAG sur deux bases ; médiane, p95, intervalle de confiance à 95 %.'),
+   el('div',{cls:'bar'},model,prof,el('label',{},'répétitions ',rep),el('button',{cls:'btn pri',disabled:busy.length||null,on:{click:async()=>{try{const x=await post('/api/intel/bench',{model:model.value,repeat:+rep.value,label:'dashboard',profile:prof.value});toast(x.accepte?'Banc lancé ; résultats dans cette page dès la fin.':'Déjà en cours.');setTimeout(loadBench,3000)}catch(e){toast('Refusé : '+e.message)}}}},busy.length?'Modèle occupé':'Lancer le banc'))),
   el('section',{},el('h2',{},'Débit de génération — dernière mesure par modèle et version du moteur'),
    Object.keys(byModel).length?el('div',{},Object.entries(byModel).map(([k,x])=>el('div',{cls:'bar'},el('span',{style:'min-width:240px'},k),el('span',{cls:'meter',style:'width:300px;height:10px'},el('i',{style:`width:${100*(res(x.results).debit_generation_tps||0)/maxT}%`})),el('b',{},(res(x.results).debit_generation_tps??'—')+' t/s')))):el('div',{cls:'mut'},'Aucune mesure.'),
    el('h3',{},'Toutes les mesures (mesure locale, conditions et résultats bruts conservés)'),
-   el('div',{cls:'scroll'},el('table',{},el('tr',{},['Date','Modèle','Moteur','Libellé','État','Génération t/s','Prompt t/s','1er jeton s','Variation','Qualité','RAG','GPU pic Gio','RAM dispo min Gio',''].map(h=>el('th',{},h))),rows))),
+   el('div',{cls:'scroll'},el('table',{},el('tr',{},['Date','Modèle','Moteur','Libellé','État · profil','Génération t/s','Prompt t/s','1er jeton s','Variation','Qualité','RAG','GPU pic Gio','RAM dispo min Gio',''].map(h=>el('th',{},h))),rows))),
+  compareBox(b.benches.filter(x=>x.status!=='en cours')),
   el('section',{},el('h2',{},'Exécutions de la veille'),el('div',{cls:'scroll'},el('table',{},el('tr',{},['Début','Fin','Déclenchement','État','Phases','Erreurs'].map(h=>el('th',{},h))),
    r.runs.map(x=>el('tr',{},el('td',{},fmt(x.started)),el('td',{},fmt(x.ended)),el('td',{},x.trigger),el('td',{},x.status),
     el('td',{},Object.entries(x.phases||{}).map(([k,v])=>el('div',{},`${k} : ${v.etat}`+(v.secondes!=null?` (${v.secondes} s)`:'')+(v.nouveaux!=null?` — ${v.nouveaux} nouveaux`:'')+(v.resumes!=null?` — ${v.resumes} résumés`:'')+(v.raisons?` — ${v.raisons.join(', ')}`:'')))),
@@ -256,6 +258,25 @@ async function loadBench(){
     r.sources.map(s=>el('tr',{},el('td',{},s.name),el('td',{},fmt(s.last_ok)),el('td',{cls:'n'},s.fetched),el('td',{cls:'n'},s.new),el('td',{cls:'sec'},s.last_error?`${fmt(s.last_error_ts)} — ${s.last_error}`:'—')))))),
    el('section',{},el('h2',{},'Journal des erreurs'),r.journal.length?el('div',{cls:'scroll'},el('table',{},r.journal.map(j=>el('tr',{},el('td',{},fmt(j.ts)),el('td',{},j.kind),el('td',{cls:'sec'},JSON.stringify(j.data)))))):el('div',{cls:'mut'},'Aucune erreur.'),
     el('h3',{},'Dernière synthèse'),el('pre',{},r.synthese||'—'))))}
+
+/* comparaison avant / après : un gain n'est annoncé que s'il dépasse le bruit de mesure */
+function compareBox(list){
+ const opt=x=>el('option',{value:x.id},`n° ${x.id} — ${x.model} — ${(x.conditions||{}).version_moteur||''} — ${(x.results||{}).profil||'ancien'} — ${fmt(x.ts)}`);
+ const a=el('select',{'aria-label':'Référence'},list.map(opt)),b=el('select',{'aria-label':'Candidat'},list.map(opt)),out=el('div',{});
+ if(list.length>1){a.value=list[1].id;b.value=list[0].id}
+ const badge=v=>stat(v==='gain mesuré'?'good':v==='perte mesurée'?'crit':'warn',v);
+ const go=async()=>{try{const c=await get(`/api/intel/compare?a=${a.value}&b=${b.value}`);
+  out.replaceChildren(
+   c.avertissements.length?el('div',{},stat('warn','Conditions différentes : '+c.avertissements.join(' ; '))):el('div',{},stat('good','Mêmes conditions (modèle, profil, jeux, répétitions)')),
+   el('div',{cls:'scroll'},el('table',{},el('tr',{},['Mesure','Référence','Candidat','Écart','Verdict'].map(h=>el('th',{},h))),
+    Object.entries(c.mesures).map(([k,m])=>el('tr',{},el('td',{},k.replaceAll('_',' ')),el('td',{cls:'n'},m.avant??'—'),el('td',{cls:'n'},m.apres??'—'),el('td',{cls:'n'},m.ecart_pct!=null?m.ecart_pct+' %':'—'),el('td',{},badge(m.verdict)))),
+    el('tr',{},el('td',{},`qualité (${c.qualite.questions_communes} questions communes)`),el('td',{cls:'n'},c.qualite.avant),el('td',{cls:'n'},c.qualite.apres),el('td',{cls:'sec'},`+${c.qualite.gagnees.length} / −${c.qualite.perdues.length} · p = ${c.qualite.p}`),el('td',{},badge(c.qualite.verdict))),
+    el('tr',{},el('td',{},`RAG (${c.rag.questions_communes} questions communes)`),el('td',{cls:'n'},c.rag.avant),el('td',{cls:'n'},c.rag.apres),el('td',{cls:'sec'},`+${c.rag.gagnees} / −${c.rag.perdues} · p = ${c.rag.p}`),el('td',{},badge(c.rag.verdict))),
+    el('tr',{},el('td',{},'mémoire GPU, pic (Gio)'),el('td',{cls:'n'},c.gpu_pic_gio.avant??'—'),el('td',{cls:'n'},c.gpu_pic_gio.apres??'—'),el('td',{}),el('td',{})))),
+   el('div',{cls:'mut'},c.regle))}catch(e){toast('Comparaison impossible : '+e.message)}};
+ return el('section',{},el('h2',{},'Comparer deux bancs (avant / après)'),
+  el('div',{cls:'mut'},'Référence puis candidat. Un écart dans le bruit de mesure est affiché « pas de différence mesurable », jamais comme un gain.'),
+  list.length>1?el('div',{cls:'bar'},el('label',{},'référence ',a),el('label',{},'candidat ',b),el('button',{cls:'btn',on:{click:go}},'Comparer')):el('div',{cls:'mut'},'Il faut au moins deux bancs terminés.'),out)}
 
 async function installed(){try{const d=await get('/api/intel/inventory');const x=d.courant?.data;if(!x)return;
  S.installed=[...(x.moteurs||[]).filter(e=>e.present).map(e=>`${e.nom} ${e.version||''}`),...(x.modeles||[]).filter(m=>m.nature==='local').map(m=>`${m.nom} (${m.quantification_entete||m.quantification_nom})`),

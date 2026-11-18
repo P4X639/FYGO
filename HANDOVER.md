@@ -186,17 +186,20 @@ déchargement d'un modèle sous pression mémoire provoqué à dessein.
 14. **Plusieurs comptes (lot G)** : prêt, désactivé. Décisions : comptes, rôles, bases, droits images et missions ;
     procédure : docs/MULTI-UTILISATEURS.md section 5.
 15. **Droits orphelins Open WebUI** (18/11) : le compte de test est supprimé, mais 15 droits de lecture qui le visaient
-    restent sur les fiches FYGO (sans effet : le compte n'existe plus). Les retirer, dans le terminal du propriétaire :
-    `python3 -I scripts/openwebui-test-account.py delete` — attendu : « droits de compte restants sur les fiches : 0 ».
-16. **Veille (Intelligence & Optimization)** — décisions :
-    a) retirer l'ancienne veille `fygo-watch.timer` (redondante, même heure) : `systemctl --user disable --now fygo-watch.timer` ;
-    b) créer une base RAG `veille-ia` (demande d'abord d'exclure cette base de la sélection automatique du chat : modification
-       de l'adaptateur, service stable) ;
-    c) pour toute recommandation « Mettre à jour … » : accord pour télécharger la nouvelle version **à côté** de l'actuelle,
-       puis banc avant / après (page Bancs) ; aujourd'hui : llama.cpp b12418 → b12483, Open WebUI v0.13.3 → v0.13.4 ;
-    e) build ROCm de llama.cpp : aucun GPU vu parce que le runtime ROCm manque (`libamdhip64.so.7`, `librocblas.so.5`,
-       `libhipblas.so.3` introuvables, pas de `/opt/rocm` ; droits `/dev/kfd` corrects). Installer un runtime ROCm en espace
-       utilisateur (plusieurs Go) puis comparer à Vulkan : accord requis ; Vulkan reste le moteur en service ;
+    restent sur les fiches FYGO (sans effet : le compte n'existe plus). Vérifié le 18/11 par le contrôle en lecture
+    seule `python3 -I scripts/openwebui-test-account.py verify` (« droits orphelins : 15 »). Les retirer demande
+    l'autorité d'administrateur, dans le terminal du propriétaire : `python3 -I scripts/openwebui-test-account.py delete`,
+    puis `… verify` (attendu : deux lignes OK, code de sortie 0). Une suppression directe dans la base d'Open WebUI
+    contournerait son contrôle d'administration : écartée.
+16. **Veille (Intelligence & Optimization)** — décisions restantes (18/11) :
+    a) ~~retirer `fygo-watch.timer`~~ **fait le 18/11** sur accord : ses requêtes sont reprises dans la collecte, son rôle de
+       capitalisation par la base `veille-ia` ; `fygo watch` reste lançable à la main ; rétablir :
+       `systemctl --user enable --now fygo-watch.timer` ;
+    b) ~~base `veille-ia`~~ **faite le 18/11** sur accord (`[knowledge] auto_exclude`, vérifiée sur l'adaptateur réel) ;
+    c) téléchargement **à côté** de l'actuelle pour mesure par `fygo intel candidate` (docs/PROTOCOLE-COMPARAISON.md) :
+       llama.cpp b12499 (la plus récente vue par la veille) ; image Open WebUI v0.13.4 ;
+    e) runtime ROCm en espace utilisateur (pip, `~/upstream/venv-rocm`, sans sudo, plusieurs Go) — analyse et limites :
+       docs/ROCM-ANALYSE.md ; Vulkan reste le moteur en service ;
     d) relire et ajuster la liste des sources (sources.py, `DEFAULT_SOURCES`) et les pondérations (page Optimisation).
 12. **Images depuis le chat** : **activées** le 17/11 sur décision du propriétaire, validées 7 / 7 (docs/CHAT.md section 12).
     Désactiver : retirer `"media"` de `[guardian.roles] chat`, redémarrer `fygo-chat-adapter`.

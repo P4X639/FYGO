@@ -85,6 +85,11 @@ Périmètre et état réel de chaque fonction : docs/V0.2.md. Rien de la V0.1 n'
 
 ## 0.8 — en développement (sur `main`, non publiée ; version stable : 0.7.0)
 - Plan par lots indépendants : docs/V0.8.md.
+- Veille (18/11) : base RAG `veille-ia` (sources, dates, statut ; hors choix automatique par `[knowledge] auto_exclude`) ;
+  ancienne minuterie `fygo-watch` remplacée ; nouvel essai unique après limitation de débit (arXiv) ; recherche pendant
+  la frappe et affichage mobile corrigés dans les pages ; banc « complet » (long contexte, 33 questions de qualité,
+  43 questions RAG, intervalles de confiance) ; comparaison au-delà du bruit (`fygo intel compare`, page Bancs) ;
+  protocole de nouvelle version de llama.cpp sans toucher à la production (`fygo intel candidate`) ; analyse ROCm.
 - Lots A et B (en cours) : choix des bases (automatique ou manuel) et du modèle expliqués sous chaque réponse ; documents
   utilisés ; renvois de l'assistant cliquables, extraits consultés montrés ; progression des missions ; sélecteur réduit
   (script, non appliqué). Règle de restriction des bases mesurée et écartée (`chat/eval_autobase.py`).

@@ -199,6 +199,55 @@ class TestIntel(unittest.TestCase):
             web._intel.clear()
 
 
+class TestBenchStats(unittest.TestCase):
+    def test_stats_and_long_context(self):
+        from fygo.intel import bench
+        st = bench.stats([10, 11, 10.5, 10.2, 30])
+        self.assertEqual((st["n"], st["mediane"], st["max"]), (5, 10.5, 30.0))
+        self.assertLessEqual(st["ic95"][0], st["mediane"])
+        self.assertIsNone(bench.stats([]))
+        t1, p1 = bench.long_context()
+        t2, p2 = bench.long_context()
+        self.assertEqual((t1, p1), (t2, p2))                                        # déterministe : comparable d'une version à l'autre
+        self.assertIn(f"port {p1}", t1)
+        self.assertGreater(len(t1), 9000)
+
+    def test_compare_only_beyond_noise(self):
+        from fygo.intel import bench
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        it = SimpleNamespace(db=IntelDB(Path(tmp.name) / "i.db"))
+        def add(gen, ok, cond=None):
+            res = {"stats": {"generation_tps": bench.stats(gen), "premier_jeton_s": bench.stats([0.2] * len(gen))}, "gpu_pic_gio": 18}
+            raw = {"qualite": [{"id": f"q{i}", "ok": o} for i, o in enumerate(ok)], "rag": []}
+            return it.db.execute("INSERT INTO benches(ts, status, label, model, conditions, results, raw) VALUES(?,?,?,?,?,?,?)",
+                                 (time.time(), "terminé", "t", "m", json.dumps(cond or {"modele": "m", "profil": "complet"}),
+                                  json.dumps(res), json.dumps(raw))).lastrowid
+        a = add([75.0, 75.2, 74.9, 75.1, 75.0], [True] * 10)
+        same = add([75.3, 74.8, 75.1, 75.2, 74.9], [True] * 9 + [False])
+        fast = add([82.0, 82.3, 81.9, 82.1, 82.2], [True] * 10)
+        bad = add([60.0, 60.1, 59.8, 60.2, 60.0], [False] * 7 + [True] * 3, {"modele": "autre", "profil": "complet"})
+        self.assertEqual(bench.mcnemar(2, 0), 0.5)                  # A/A mesuré le 18/11 : +2 questions = bruit
+        self.assertEqual(bench.mcnemar(1, 4), 0.375)
+        self.assertEqual(bench.compare(it, a, same)["mesures"]["generation_tps"]["verdict"], "pas de différence mesurable")
+        self.assertEqual(bench.compare(it, a, same)["qualite"]["verdict"], "pas de différence mesurable")   # une question : bruit
+        self.assertEqual(bench.compare(it, a, fast)["mesures"]["generation_tps"]["verdict"], "gain mesuré")
+        c = bench.compare(it, a, bad)
+        self.assertEqual((c["mesures"]["generation_tps"]["verdict"], c["qualite"]["verdict"]), ("perte mesurée", "perte mesurée"))
+        self.assertTrue(any("modele" in w for w in c["avertissements"]))
+
+
+class TestCandidate(unittest.TestCase):
+    def test_binary_outside_upstream_refused(self):
+        from fygo.intel.candidate import check_dir
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "llama-server").write_text("#!/bin/sh\n")
+            with self.assertRaises(ValueError):
+                check_dir(None, Path(d))                       # hors de ~/upstream : refusé, jamais exécuté
+        with self.assertRaises(ValueError):
+            check_dir(None, Path("~/upstream/absent-xyz"))
+
+
 class TestFetcherRetry(unittest.TestCase):
     def test_429_retried_once_then_raised(self):
         import io

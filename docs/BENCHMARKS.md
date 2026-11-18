@@ -467,3 +467,31 @@ RAG : 3 premières questions de evals/rag_demo.json sur la base ia-recherche (r�
 Lecture : gpt-oss-20b est 22 % plus rapide en génération ; qwen3.6 fait mieux en fidélité RAG sur cet échantillon (3
 questions : **indicatif**, pas une évaluation). Stabilité excellente (variation < 0,5 %). Le pic GPU inclut les autres
 modèles chargés par le routeur (embeddings, reclassement), pas le seul modèle mesuré.
+
+## Banc « complet » et protocole de comparaison (18/11/2026, mesure locale)
+
+Profil complet (fygo/intel/bench.py) : 3 consignes (courte, longue, long contexte ≈ 3 000 jetons avec aiguille) × 5,
+33 questions de qualité (core + hard ; code exécuté isolé, JSON, outils, regex), 43 questions RAG (ia-recherche 31 dont
+3 sans réponse — abstention attendue —, fygo-docs 12), température 0. Médianes ; intervalles de confiance à 95 % dans
+`var/intel.db` (table benches, champ `results.stats`).
+
+| Banc | Cadre | Génération t/s (CV) | 1er jeton s | Long contexte, lecture t/s | Aiguille | Qualité | RAG fidélité | Abstention | Document retrouvé | GPU pic |
+|---|---|---|---|---|---|---|---|---|---|---|
+| n° 3 | production 8080, b12418 | 75,2 (1,6 %) | 0,12 | 127,7 | 5/5 | 31/33 | 31/40 ¹ | — ¹ | 33/40 | 18,2 Gio |
+| n° 4 | instance d'essai 8085, b12418 | 74,8 (1,4 %) | 0,118 | 127,8 | 5/5 | 33/33 | 33/43 | 3/3 | 33/40 | 33,9 Gio ² |
+| n° 5 | instance d'essai 8085, **b12430** | 75,2 (1,9 %) | 0,114 | 129,0 | 5/5 | 33/33 | 30/43 | 3/3 | 33/40 | 33,9 Gio ² |
+
+¹ banc n° 3 : les 3 questions d'abstention faisaient échouer le banc (défaut corrigé ensuite). ² deux serveurs chargés
+(production au repos + instance d'essai).
+
+**Verdicts (`fygo intel compare`)**
+- **b12418 → b12430** (n° 4 → 5) : **pas de différence mesurable** sur toutes les mesures (génération +0,5 %, lecture du
+  prompt +3,7 % et premier jeton −3,4 %, intervalles qui se recouvrent) ; qualité 33 = 33 ; RAG +1 / −4, p = 0,375.
+  Même conclusion que la mesure du 16/11 par llama-bench : aucune raison de basculer.
+- **A/A, même binaire** (n° 3 → 4) : aucune différence de débit, mais **+2 questions de qualité** et RAG +1 / −2.
+  Les réponses varient donc d'un passage à l'autre même à température 0 (calcul GPU non déterministe, modèle à
+  raisonnement). La première règle (« plus d'une question d'écart ») annonçait un faux gain en A/A et une fausse perte
+  RAG pour b12430 : elle a été remplacée par un **test exact de McNemar** (p < 0,05), qui demande au moins 6 questions
+  discordantes dans le même sens.
+- Point faible mesuré, indépendant de la version : sur 7 des 40 questions RAG, le document attendu n'est pas parmi les
+  extraits retrouvés. C'est donc la recherche, pas la génération, qui est à améliorer en priorité pour la fidélité RAG.

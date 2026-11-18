@@ -171,6 +171,12 @@ def handle_get(system, path: str, q: dict):
     if path == "/api/intel/benches":
         return 200, {"benches": it.db.rows("SELECT * FROM benches ORDER BY id DESC LIMIT 40"),
                      "modeles": [n for n, m in system.cfg.models().items() if m.file and "chat" in (m.capabilities or [])]}
+    if path == "/api/intel/compare":
+        from .bench import compare
+        try:
+            return 200, compare(it, int(q.get("a", ["0"])[0]), int(q.get("b", ["0"])[0]))
+        except (KeyError, ValueError):
+            return 404, {"error": "banc inconnu"}
     if path == "/api/intel/settings":
         return 200, {"poids": it.weights(), "interets": it.interests(), "sources": it.sources(), "phases": PHASES}
     return 404, {"error": "introuvable"}
@@ -208,9 +214,11 @@ def handle_post(system, path: str, body: dict, origin: str | None, host_port: tu
         why = it.busy()
         if why:
             return 409, {"error": "occupé", "raisons": why}
-        from .bench import run_bench
+        from .bench import PROFILES, run_bench
         model = body.get("model")
+        profile = body.get("profile") if body.get("profile") in PROFILES else "rapide"
         reco = int(body["reco"]) if body.get("reco") else None
         return 202, _job("banc", lambda: run_bench(it, model=model, repeat=max(1, min(int(body.get("repeat", 3)), 5)),
-                                                   label=str(body.get("label") or "dashboard")[:60], reco_id=reco))
+                                                   label=str(body.get("label") or "dashboard")[:60], reco_id=reco,
+                                                   profile=profile))
     return 404, {"error": "introuvable"}

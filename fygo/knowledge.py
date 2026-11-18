@@ -264,7 +264,7 @@ class Knowledge:
         return "\n\n".join(out)
 
     def answer(self, question: str, kbs=None, k: int = 6, model: str | None = None, mode: str = "hybrid", rerank: bool | None = None,
-               category: str = "extraction") -> dict:
+               category: str = "extraction", actor: str = "rag") -> dict:
         """Réponse fondée sur les extraits retrouvés, avec renvois [n] vérifiés. Sans extrait pertinent, le modèle doit le dire."""
         found = self.search(question, kbs, k=k, mode=mode, rerank=rerank)
         hits = found["hits"]
@@ -274,7 +274,7 @@ class Knowledge:
         t0 = time.time()
         r = self.brain.chat(category, [{"role": "system", "content": system},
                                        {"role": "user", "content": f"Extraits :\n\n{self.context(hits)}\n\nQuestion : {question}"}],
-                            model=model, actor="rag", max_tokens=4096)   # 1 200 : réponse coupée par la réflexion de Qwen3.6 (mesuré le 17/11)
+                            model=model, actor=actor, max_tokens=4096)   # 1 200 : réponse coupée par la réflexion de Qwen3.6 (mesuré le 17/11)
         text = re.sub(r"【(\d{1,2})[^】]*】", r"[\1]", r.get("content") or "")       # les modèles gpt-oss écrivent leurs renvois 【n】
         cited = sorted({int(n) for n in re.findall(r"\[(\d{1,2})\]", text)})
         valid = [n for n in cited if 1 <= n <= len(hits)]

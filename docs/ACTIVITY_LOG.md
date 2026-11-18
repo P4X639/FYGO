@@ -205,3 +205,12 @@ Légende : [T] testé en réel · [S] couvert par tests unitaires seulement.
 - 22:40 → 22:55 [T] Lot D : banc gpt-oss-20b (75,1 t/s, premier jeton 0,14 s, qualité 5/5, RAG 2/3). Lot E : cinq pages,
   section du dashboard, « Demander à FYGO » ; captures ; `fygo-ui` redémarré. Lot F : minuteries installées ; cycle
   complet essayé par systemd (collecte 1 min 41, 25 résumés en 1 min 58, synthèse).
+
+## 2026-11-18 (journée) — suite du chantier Intelligence & Optimization (accord du propriétaire)
+- 08:20 [T] Exécution planifiée 6 h 15 / 7 h observée : terminée ; 5 erreurs arXiv HTTP 429 → une nouvelle tentative bornée ; nouvelle collecte arXiv sans erreur.
+- 08:25 [T] Droits orphelins : 15, confirmés par le nouveau contrôle en lecture seule `openwebui-test-account.py verify` ; suppression = mot de passe administrateur (propriétaire).
+- 08:30 [T] fygo-watch comparé à la collecte : 3 requêtes GitHub et 2 Hugging Face reprises, compteur du dashboard rebranché ; minuterie désactivée après création de veille-ia.
+- 08:31 [T] Base veille-ia : 288 documents, 714 extraits, 14 s ; `[knowledge] auto_exclude` ; vérifié sur l'adaptateur réel.
+- 08:35 [T] Pages vérifiées dans Firefox : 2 défauts réels corrigés (recherche sous Firefox, débordement à 390 px) ; 19/19. « Demander à FYGO » → FYGO Assistant : 3 réponses réelles.
+- 08:41 → 09:05 [T] Banc complet (n° 3) puis protocole b12418 / b12430 (n° 4, 5) : pas de différence mesurable. A/A : bruit de 2 questions → test de McNemar.
+- Analyse ROCm (docs/ROCM-ANALYSE.md), protocole (docs/PROTOCOLE-COMPARAISON.md), ADR-064.

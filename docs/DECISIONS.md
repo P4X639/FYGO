@@ -607,3 +607,21 @@ une base RAG `veille-ia` dès maintenant (elle entrerait dans la sélection auto
 dans l'adaptateur, service stable). **Sécurité.** Hôtes en liste blanche, https, 3 Mo par réponse, XML à entités refusé,
 texte reçu nettoyé et traité comme donnée (consigne explicite au modèle des résumés), `search.deny_terms` vérifié sur
 chaque URL, aucun code des dépôts suivis téléchargé ni exécuté ; écritures de l'API en JSON avec contrôle d'origine.
+
+## ADR-064 — Base veille-ia hors choix automatique ; décider des mises à jour sur des écarts au-delà du bruit (2026-11-18)
+
+**Contexte.** La veille collecte du contenu public non vérifié. Le propriétaire veut une base RAG qui le conserve avec
+sources et dates, sans mélange avec les bases documentaires privées, et des décisions fondées sur des mesures fiables.
+
+**Décision.**
+1. La base `veille-ia` est une base FYGO Knowledge ordinaire (aucune seconde plateforme RAG), alimentée par une phase
+   « base » de la veille, un document par élément avec sa provenance. `[knowledge] auto_exclude` la retire de tout
+   choix automatique (chat, kb_search, MCP) : elle ne sert que nommée. Le versement est refusé si l'exclusion manque.
+2. Un banc « complet » (consignes avec long contexte, 33 questions de qualité, 43 questions RAG, 5 répétitions,
+   statistiques avec intervalle de confiance) et une comparaison qui ne déclare un gain ou une perte qu'avec des
+   intervalles disjoints et un écart ≥ 3 % (qualité : plus d'une question d'écart).
+3. Nouvelle version de llama.cpp : référence et candidat mesurés dans le **même cadre** (instance d'essai, même commande
+   que fygo-llm, port 8085), jamais à la place de la production.
+
+**Conséquences.** Une mise à jour n'est proposée que sur un verdict mesuré ; les notes de version restent des
+« affirmations des auteurs ». Un essai coûte environ 30 min de GPU par modèle.

@@ -95,3 +95,11 @@ bases RAG, ni les modèles, ni la configuration.
    `systemctl --user restart fygo-ui` (ou laisser : sans `var/intel.db`, les pages sont simplement vides).
 4. Données (facultatif, après copie si on veut garder l'historique) : `rm var/intel.db var/intel.db-wal var/intel.db-shm`.
 Exercé en partie : une base vide est recréée et les pages répondent (tests `tests/test_intel.py`).
+
+### Base `veille-ia` et ancienne veille (18/11)
+
+- Retirer la base : `python3 -m fygo kb drop veille-ia` (ou `Knowledge.drop`), `rm -r var/veille-ia`, puis retirer la phase
+  « base » (`PHASES` dans fygo/intel/core.py). Les autres bases ne sont pas touchées.
+- Remettre la base dans le choix automatique (déconseillé : contenu public non vérifié) : retirer `veille-ia` de
+  `[knowledge] auto_exclude` (fygo.toml), puis `systemctl --user restart fygo-chat-adapter fygo-ui`.
+- Rétablir l'ancienne veille : `systemctl --user enable --now fygo-watch.timer`.

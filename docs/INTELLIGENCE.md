@@ -145,3 +145,16 @@ l'inventaire), protocole de banc isolé. Aucun droit supplémentaire : l'assista
   variantes dérivées), une mesure, réglage arrêté (directive V1.3).
 - Redondance : l'ancienne veille `fygo-watch.timer` (6 h 15, `fygo watch`) tourne toujours ; la retirer est une
   décision du propriétaire (service stable de la V0.7).
+
+## 9. Compléments du 18/11 (journée)
+
+| Ajout | État | Preuve |
+|---|---|---|
+| Base RAG `veille-ia` (phase « base », fygo/intel/kb.py) | **opérationnel** | 288 documents, 714 extraits vectorisés en 14 s ; chaque document porte source, nature, adresse, dates (publication, première et dernière vue), statut, intérêt, résumé. Hors choix automatique (`[knowledge] auto_exclude`) : vérifié sur l'adaptateur réel (question sur llama.cpp b12494 : choix automatique → fygo-docs, defi-inference, inference-locale, abstention ; `@veille-ia` → réponse citée). |
+| Ancienne veille `fygo-watch` | **retirée** | requêtes reprises dans la collecte (3 GitHub, 2 Hugging Face : 10 sources, 0 erreur) ; minuterie désactivée. |
+| Limitation de débit | **corrigée** | 5 erreurs arXiv (HTTP 429) à 6 h 15 ; une seule nouvelle tentative (Retry-After ≤ 60 s) ; nouvelle collecte arXiv : 0 erreur. |
+| Pages Veille / Innovations / Optimisation | **vérifiées dans Firefox** (19/19) | filtres, recherche, statut enregistré puis remis, « Demander à FYGO » (3 choix), lien vers Open WebUI (page de connexion, question conservée), aucune erreur JavaScript, 390 px sans défilement horizontal. Deux défauts réels trouvés et corrigés : la recherche ne filtrait pas sous Firefox ; la page Innovations débordait à 390 px (noms de modèles insécables). Captures : docs/img/intel/verif/. |
+| « Demander à FYGO » → FYGO Assistant | **vérifié** jusqu'à la réponse (par l'API de l'adaptateur, même chemin qu'Open WebUI après connexion) | analyse approfondie : `kb_search` dans `veille-ia`, réponse citée (17 s) ; comparaison et protocole : `kb_search` dans `fygo-docs` (26 s). La connexion à Open WebUI elle-même demande le compte du propriétaire : non faite par l'agent. Limite : le protocole de banc proposé par le modèle reste générique. |
+| Banc « complet » et comparaison au-delà du bruit | **opérationnel** | voir docs/BENCHMARKS.md et docs/PROTOCOLE-COMPARAISON.md. |
+| Protocole nouvelle version de llama.cpp (`fygo intel candidate`) | **opérationnel** | exécuté sur b12430 (déjà présent) ; production intacte. |
+| ROCm | **analysé, non installé** | docs/ROCM-ANALYSE.md. |

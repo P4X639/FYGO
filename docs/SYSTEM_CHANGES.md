@@ -111,3 +111,11 @@ Aucune modification du système hôte pendant la session 5 : tout est dans l'esp
   `~/.config/systemd/user` (copies de `deploy/`), activées. Limites : Nice 10, `MemoryMax=2G`, `CPUQuota=100%` pour la collecte.
 - Redémarrage de `fygo-ui` pour servir les pages de la veille (aucun changement de configuration).
 - Aucun paquet installé, aucun téléchargement de modèle, rien hors de l'espace utilisateur. Retour arrière : docs/ROLLBACK.md.
+
+## 2026-11-18 (journée) — veille : base veille-ia, ancienne minuterie retirée
+- `fygo-watch.timer` **désactivé** (`systemctl --user disable --now`) sur accord du propriétaire, après reprise de ses
+  requêtes dans la collecte et création de la base `veille-ia`. Unité conservée ; réactivation : docs/ROLLBACK.md.
+- `fygo.toml` : `[knowledge] auto_exclude = ["veille-ia"]`. Redémarrages de `fygo-chat-adapter` et `fygo-ui` pour le
+  prendre en compte (avant la création de la base, pour qu'elle n'entre jamais dans le choix automatique).
+- Instances d'essai de llama.cpp sur 127.0.0.1:8085 pendant le protocole de comparaison (arrêtées à la fin) ; fygo-llm
+  inchangé. Aucun paquet installé, aucun téléchargement de moteur ou de modèle, aucun sudo.

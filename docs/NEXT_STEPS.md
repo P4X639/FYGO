@@ -1,22 +1,22 @@
-# NEXT_STEPS — mis à jour le 2026-11-18 (nuit, mission Intelligence & Optimization)
+# NEXT_STEPS — mis à jour le 2026-11-18 (journée, suite du chantier Intelligence & Optimization)
 
 ## Propriétaire
-1. Ouvrir http://127.0.0.1:8090/dashboard → « Intelligence & Optimisation » ; parcourir Veille IA, Innovations,
-   Optimisation (pondérations), Inventaire, Bancs. Garder / ignorer des éléments ; adopter / rejeter des recommandations.
-2. Retirer les 15 droits orphelins : `python3 -I scripts/openwebui-test-account.py delete`.
-3. Décisions en attente : HANDOVER.md, « En attente du propriétaire », points 15 et 16 (ancienne veille, base `veille-ia`,
-   essais de mise à jour llama.cpp / Open WebUI, sources).
+1. Retirer les 15 droits orphelins : `python3 -I scripts/openwebui-test-account.py delete`, puis `… verify`
+   (attendu : deux lignes OK).
+2. Essayer « Demander à FYGO » depuis une page de veille, connecté à Open WebUI : la question arrive préremplie, il
+   reste à l'envoyer. Pour interroger la veille dans le chat : `@veille-ia votre question`.
+3. Décisions (HANDOVER.md, 16) : télécharger llama.cpp b12499 et l'image Open WebUI v0.13.4 pour les mesurer à côté de la
+   production ; runtime ROCm en espace utilisateur (docs/ROCM-ANALYSE.md) ; relecture des sources et des pondérations.
 
 ## Prochain agent (dans l'ordre)
-1. Observer la première exécution planifiée (18/11, 6 h 15 puis 7 h) : `python3 -m fygo intel status`, page Bancs et
-   exécutions, `journalctl --user -u fygo-intel-collect -u fygo-intel-synthesis`. Corriger ce qui a échoué.
-2. Mesurer l'utilité de la veille sur quelques jours : part d'éléments gardés / ignorés ; ajuster les intérêts par défaut
-   (une mesure, une décision).
-3. Si le propriétaire l'accepte : exclusion de `veille-ia` dans l'adaptateur du chat, puis création de la base à partir des
-   éléments gardés (pas de toute la collecte).
-4. Avec accord : essai isolé de llama.cpp plus récent (dossier à côté, `[backends]` d'un profil d'essai), banc avant /
-   après lié à la recommandation (champ `measured`) — c'est ce qui confirmera ou non un gain.
-5. Reste de la V0.8 : docs/V0.8.md (lot G désactivé, attente des décisions du propriétaire) ; docs/ROADMAP.md.
+1. Observer l'exécution planifiée du 19/11 (6 h 15 / 7 h) avec la nouvelle phase « base » (`python3 -m fygo intel status`) ;
+   vérifier que la base veille-ia ne fait qu'ajouter les nouveautés (incrémental).
+2. Fidélité RAG : 7 questions sur 40 où le document attendu n'est pas retrouvé (docs/BENCHMARKS.md) — étudier la
+   recherche (taille des extraits, reclassement) sur ces 7 cas, une mesure puis une décision (directive V1.3).
+3. Banc complet de qwen3.6-35b-a3b (référence pour le second modèle en service).
+4. Si accord : `fygo intel candidate` sur b12499, puis sur un build ROCm ; résultat lié aux recommandations.
+5. Mesurer l'utilité de la veille sur quelques jours : part d'éléments gardés / ignorés ; ajuster les intérêts par défaut.
 
-## Questions ouvertes pour le propriétaire
-- Voir HANDOVER.md, « En attente du propriétaire ».
+## Rappels
+- V0.7.0 reste la version stable ; V0.8 en développement, non publiée sans accord.
+- Une mise à jour ne se propose que sur un verdict « gain mesuré » de `fygo intel compare` (ADR-064).

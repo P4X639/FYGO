@@ -99,7 +99,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("watch", help="veille planifiée : versions des briques suivies, nouveaux dépôts et modèles ; rapport daté")
     sub.add_parser("backup", help="sauvegarde cohérente de la base dans le dossier de sauvegardes")
     p = sub.add_parser("intel", help="Intelligence & Optimization : inventaire, veille, analyse, résumés, exécution quotidienne (var/intel.db)")
-    p.add_argument("action", choices=["inventory", "collect", "analyze", "summarize", "base", "run", "status", "bench"])
+    p.add_argument("action", choices=["inventory", "collect", "analyze", "summarize", "base", "run", "status", "bench", "compare", "candidate"])
     p.add_argument("--only", nargs="*", help="collect : préfixes de sources (flux:, releases:, arxiv:, hf:, github:, searxng:)")
     p.add_argument("--phases", nargs="*", help="run : phases à exécuter (inventaire collecte analyse resumes base synthese)")
     p.add_argument("--trigger", default="manuel", help="run : minuterie | manuel | reprise")
@@ -107,6 +107,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--model", help="bench / summarize : modèle local")
     p.add_argument("--repeat", type=int, default=3, help="bench : répétitions")
     p.add_argument("--label", default="référence", help="bench : libellé de la mesure")
+    p.add_argument("--profile", default="rapide", choices=["rapide", "complet"], help="bench : rapide (≈ 3 min) ou complet (≈ 15 min)")
+    p.add_argument("--binary", help="candidate : dossier du llama-server candidat (dans ~/upstream), comparé au binaire de production")
+    p.add_argument("--ids", nargs=2, type=int, help="compare : banc de référence puis banc candidat")
     a = ap.parse_args(argv)
     s = System()
 
@@ -344,7 +347,14 @@ def main(argv: list[str] | None = None) -> int:
             out(it.run(tuple(a.phases or PHASES), a.trigger, log=lambda m: print(m, file=sys.stderr)))
         elif a.action == "bench":
             from .intel.bench import run_bench
-            out(run_bench(it, model=a.model, repeat=a.repeat, label=a.label))
+            out(run_bench(it, model=a.model, repeat=a.repeat, label=a.label, profile=a.profile))
+        elif a.action == "candidate":
+            from .intel.candidate import protocol
+            out(protocol(it, a.binary, model=a.model or "gpt-oss-20b", profile=a.profile, repeat=a.repeat,
+                         log=lambda m: print(m, file=sys.stderr)))
+        elif a.action == "compare":
+            from .intel.bench import compare
+            out(compare(it, *a.ids))
         else:
             out({"dernieres_executions": it.db.rows("SELECT id, day, status, trigger, phases, errors FROM runs ORDER BY id DESC LIMIT 5"),
                  "elements": it.db.rows("SELECT kind, COUNT(*) AS n FROM items GROUP BY kind"),
