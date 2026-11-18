@@ -12,7 +12,6 @@
 1. Observer l'exécution planifiée du 19/11 (6 h 15 / 7 h) avec la nouvelle phase « base » (`python3 -m fygo intel status`) ;
    vérifier que la base veille-ia ne fait qu'ajouter les nouveautés (incrémental).
 2. RAG : production conservée (stratégies comparées sur v1 et v2, docs/BENCHMARKS.md). Piste suivante : le choix automatique des bases (−7,5 points de recall@6 contre la base nommée) ; mesurer sur le jeu v2 avant toute modification.
-   recherche (taille des extraits, reclassement) sur ces 7 cas, une mesure puis une décision (directive V1.3).
 3. Banc complet de qwen3.6-35b-a3b (référence pour le second modèle en service).
 4. Si accord : `fygo intel candidate` sur b12499, puis sur un build ROCm ; résultat lié aux recommandations.
 5. Mesurer l'utilité de la veille sur quelques jours : part d'éléments gardés / ignorés ; ajuster les intérêts par défaut.
