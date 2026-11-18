@@ -1,6 +1,6 @@
 # HANDOVER — FYGO OS
 
-Dernière mise à jour : 2026-11-18, nuit, session 6 (Claude Opus 5.5) — **FYGO Intelligence & Optimization en service** (lots A à F : inventaire, veille quotidienne, recommandations explicables, bancs, pages du dashboard, minuteries 6 h 15 / 7 h) ; compte de test supprimé mais **15 droits orphelins à retirer par le propriétaire** ; V0.7.0 stable, V0.8 non publiée. Rapport : docs/RAPPORT-NUIT.md.
+Dernière mise à jour : 2026-11-18, nuit, session 6 (Claude Opus 5.5) — **FYGO Intelligence & Optimization en service** (lots A à F : inventaire, veille quotidienne, recommandations explicables, bancs, pages du dashboard, minuteries 6 h 15 / 7 h) ; compte de test et droits orphelins retirés (vérifié) ; V0.7.0 stable, V0.8 non publiée. Rapport : docs/RAPPORT-NUIT.md.
 Ce fichier suffit pour reprendre le projet. Règles : `AGENTS.md` et `CLAUDE.md` (directives V1.1 à
 V1.4, plus l'extension secondaire « FYGO Creative »). Commandes : `README.md`.
 Périmètres : `docs/V0.1.md` (livrée) et **`docs/V0.2.md` (préversion, état réel de chaque fonction)**.
@@ -185,7 +185,8 @@ déchargement d'un modèle sous pression mémoire provoqué à dessein.
     courriel y est encore lu).
 14. **Plusieurs comptes (lot G)** : prêt, désactivé. Décisions : comptes, rôles, bases, droits images et missions ;
     procédure : docs/MULTI-UTILISATEURS.md section 5.
-15. **Droits orphelins Open WebUI** (18/11) : le compte de test est supprimé, mais 15 droits de lecture qui le visaient
+15. ~~**Droits orphelins Open WebUI**~~ **résolu le 18/11** : le propriétaire a lancé `delete` ; `verify` donne deux lignes OK
+    (0 compte d'essai, 0 droit orphelin), code de sortie 0. Historique : le compte de test était supprimé, mais 15 droits de lecture qui le visaient
     restent sur les fiches FYGO (sans effet : le compte n'existe plus). Vérifié le 18/11 par le contrôle en lecture
     seule `python3 -I scripts/openwebui-test-account.py verify` (« droits orphelins : 15 »). Les retirer demande
     l'autorité d'administrateur, dans le terminal du propriétaire : `python3 -I scripts/openwebui-test-account.py delete`,

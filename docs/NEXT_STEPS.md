@@ -1,8 +1,8 @@
 # NEXT_STEPS — mis à jour le 2026-11-18 (journée, suite du chantier Intelligence & Optimization)
 
 ## Propriétaire
-1. Retirer les 15 droits orphelins : `python3 -I scripts/openwebui-test-account.py delete`, puis `… verify`
-   (attendu : deux lignes OK).
+1. Relire la page « Découvrir FYGO » (http://127.0.0.1:8090/dashboard/decouvrir) : textes de présentation, FAQ ; renseigner
+   au besoin `[project] git_remote` / `license` dans fygo.toml (information seulement, rien n'est publié).
 2. Essayer « Demander à FYGO » depuis une page de veille, connecté à Open WebUI : la question arrive préremplie, il
    reste à l'envoyer. Pour interroger la veille dans le chat : `@veille-ia votre question`.
 3. Décisions (HANDOVER.md, 16) : télécharger llama.cpp b12499 et l'image Open WebUI v0.13.4 pour les mesurer à côté de la

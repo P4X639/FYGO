@@ -26,7 +26,8 @@ LICENSE = "documentation interne FYGO OS (locale, non publiée)"
 INCLUDE = ["README.md", "docs/ADMINISTRATION.md", "docs/REFERENCE-CLI.md", "docs/ARCHITECTURE.md", "docs/CHAT.md",
            "docs/ROLLBACK.md", "docs/MULTI-UTILISATEURS.md", "docs/SECURITY.md", "docs/CREATIVE.md", "docs/DECISIONS.md",
            "docs/CHANGELOG.md", "docs/V0.8.md", "docs/RAPPORT-VALIDATION-V0.7.md", "docs/LICENSES.md", "docs/INSTALLATIONS.md",
-           "docs/ROADMAP.md", "docs/VISION.md", "fygo.toml", "skills/*/SKILL.md", "pipelines/*.toml"]
+           "docs/ROADMAP.md", "docs/VISION.md", "docs/GUIDE.md", "docs/FAQ.md", "docs/INTELLIGENCE.md",
+           "docs/PROTOCOLE-COMPARAISON.md", "docs/ROCM-ANALYSE.md", "fygo.toml", "skills/*/SKILL.md", "pipelines/*.toml"]
 SECRET = [
     ("jeton JWT", re.compile(r"eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}")),
     ("clé d'API", re.compile(r"\b(sk|pk|ghp|gho|hf|xox[bp])[-_][A-Za-z0-9]{16,}")),

@@ -214,3 +214,5 @@ Légende : [T] testé en réel · [S] couvert par tests unitaires seulement.
 - 08:35 [T] Pages vérifiées dans Firefox : 2 défauts réels corrigés (recherche sous Firefox, débordement à 390 px) ; 19/19. « Demander à FYGO » → FYGO Assistant : 3 réponses réelles.
 - 08:41 → 09:05 [T] Banc complet (n° 3) puis protocole b12418 / b12430 (n° 4, 5) : pas de différence mesurable. A/A : bruit de 2 questions → test de McNemar.
 - Analyse ROCm (docs/ROCM-ANALYSE.md), protocole (docs/PROTOCOLE-COMPARAISON.md), ADR-064.
+- 09:30 [T] Droits orphelins : `verify` → deux lignes OK après `delete` du propriétaire (HANDOVER 15 résolu).
+- 09:40 → 10:05 [T] Page « Découvrir FYGO » : `fygo/discover.py`, `fygo/discover.html`, docs/GUIDE.md (9/9 commandes OK), docs/FAQ.md ; 11 tests ; Firefox 27/27 (3 défauts corrigés : parenthèse, point final dans les URL, débordement à 390 px) ; ADR-065.

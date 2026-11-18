@@ -1,0 +1,137 @@
+[
+ {
+  "controle": "chargement des données réelles",
+  "ok": true,
+  "detail": "FYGO OS 0.7.0 (stable) · Développement V0.8 — 13 commits non publiés — modifications non commitées · commit e74d190 · in"
+ },
+ {
+  "controle": "sommaire : 9 rubriques",
+  "ok": true,
+  "detail": "Fiche d'identité | 1. Présentation | 2. Objectifs | 3. Histoire | 4. Architecture | 5. Guide | 6. Développement | 7. Feuille de route | 8. Aide et FAQ"
+ },
+ {
+  "controle": "fiche d'identité visible dès l'ouverture",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "controle": "fiche : version stable = source",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "controle": "fiche : dépôt distant « Non renseigné »",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "controle": "fiche : licence « Non définie »",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "controle": "fiche : dernier commit = Git",
+  "ok": true,
+  "detail": "e74d190"
+ },
+ {
+  "controle": "« En ce moment » : nombre de bases = dashboard",
+  "ok": true,
+  "detail": "Services FYGO actifs | 6 / 6 | détail dans le dashboard | Modèles de conversation | 3 | gpt-oss-20b, qwen3.6-35b-a3b, gpt-oss-120b | Bases de connaissances | 6 | 467 documents | Skills · outils MCP · "
+ },
+ {
+  "controle": "tableau des fonctions = docs/V0.2.md",
+  "ok": true,
+  "detail": "48 lignes"
+ },
+ {
+  "controle": "aucune fonction simulée affichée comme opérationnelle",
+  "ok": true,
+  "detail": "5 lignes simulées"
+ },
+ {
+  "controle": "histoire : chronologie (étiquettes + versions + directives)",
+  "ok": true,
+  "detail": "18/18"
+ },
+ {
+  "controle": "histoire : commits par jour",
+  "ok": true,
+  "detail": "4 jours"
+ },
+ {
+  "controle": "histoire : rôle du propriétaire et de l'assistant",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "controle": "architecture : modèles = dashboard",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "controle": "développement : composants = dashboard",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "controle": "développement : chemin local, branche",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "controle": "guide : rubriques de docs/GUIDE.md",
+  "ok": true,
+  "detail": "11"
+ },
+ {
+  "controle": "feuille de route : éléments",
+  "ok": true,
+  "detail": "51"
+ },
+ {
+  "controle": "« Demander à FYGO » dans chaque rubrique et chaque procédure",
+  "ok": true,
+  "detail": "19"
+ },
+ {
+  "controle": "Demander à FYGO : FYGO Assistant + rubrique + fygo-docs",
+  "ok": true,
+  "detail": "http://127.0.0.1:8092/?models=fygo-assistant&q=Je%20consulte%20la%20rubrique%20%C2%AB%20Pr%C3%A9sentation%20%C"
+ },
+ {
+  "controle": "FAQ : filtre",
+  "ok": true,
+  "detail": "15 → 1"
+ },
+ {
+  "controle": "recherche dans fygo-docs",
+  "ok": true,
+  "detail": "ROLLBACK.md — ROLLBACK — sauvegarde, restauration, | ROLLBACK.md — ROLLBACK — sauvegarde, restauration, | ROLLBACK.md — ROLLBACK — sauvegarde, restauration,"
+ },
+ {
+  "controle": "lecture d'un document de la base",
+  "ok": true,
+  "detail": "ROLLBACK.md"
+ },
+ {
+  "controle": "liens vers le dashboard",
+  "ok": true,
+  "detail": "6 liens"
+ },
+ {
+  "controle": "bureau : pas de défilement horizontal",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "controle": "mobile 390 px : pas de défilement horizontal",
+  "ok": true,
+  "detail": "[378, 390] []"
+ },
+ {
+  "controle": "mobile : fiche d'identité en haut",
+  "ok": true,
+  "detail": ""
+ }
+]

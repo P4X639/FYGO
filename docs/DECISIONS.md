@@ -619,9 +619,35 @@ sources et dates, sans mélange avec les bases documentaires privées, et des d�
    choix automatique (chat, kb_search, MCP) : elle ne sert que nommée. Le versement est refusé si l'exclusion manque.
 2. Un banc « complet » (consignes avec long contexte, 33 questions de qualité, 43 questions RAG, 5 répétitions,
    statistiques avec intervalle de confiance) et une comparaison qui ne déclare un gain ou une perte qu'avec des
-   intervalles disjoints et un écart ≥ 3 % (qualité : plus d'une question d'écart).
+   intervalles disjoints et un écart ≥ 3 % ; qualité et RAG : test exact de McNemar sur les questions appariées, p < 0,05 (amendé le 18/11 :
+   la règle initiale « plus d'une question d'écart » déclarait une perte entre deux exécutions du même binaire).
 3. Nouvelle version de llama.cpp : référence et candidat mesurés dans le **même cadre** (instance d'essai, même commande
    que fygo-llm, port 8085), jamais à la place de la production.
 
 **Conséquences.** Une mise à jour n'est proposée que sur un verdict mesuré ; les notes de version restent des
 « affirmations des auteurs ». Un essai coûte environ 30 min de GPU par modèle.
+
+## ADR-065 — Page « Découvrir FYGO » : présentation et aide lues aux sources, sans rien inventer (2026-11-18)
+
+**Contexte.** Le propriétaire veut une page permanente pour un nouvel arrivant : fiche d'identité, présentation,
+objectifs, histoire, architecture, guide, développement et open source, feuille de route, aide. Exigence : données
+réelles, aucun statut planifié présenté comme opérationnel, aucun dépôt distant ni licence inventés, aucun secret.
+
+**Décision.**
+1. Page `/dashboard/decouvrir` du service d'interface existant (aucun nouveau service), deux sources : `/api/dashboard`
+   (modules, modèles, bases, composants et licences, maturité, feuille de route — déjà vérifiés) et `/api/discover`
+   (`fygo/discover.py`) : version (`fygo/version.py`), Git en lecture seule (branche, commits, étiquettes, commits par jour,
+   commits cosignés par l'assistant), versions de docs/CHANGELOG.md, directives datées de CLAUDE.md, docs/GUIDE.md et
+   docs/FAQ.md découpés par titres, état des fonctions de docs/V0.2.md.
+2. Dépôt distant et licence de FYGO : `[project] git_remote` et `[project] license`, vides par défaut → « Non renseigné »,
+   « Non définie ». Ce sont des informations : aucune commande de publication n'existe ni n'est prévue.
+3. Documents consultables et recherche : la base `fygo-docs` seulement (filtrée contre les secrets à l'indexation par
+   `scripts/kb-fygo-docs.py`) ; tout autre nom est refusé (404). Rendu Markdown par nœuds DOM, jamais de HTML injecté.
+4. « Demander à FYGO » : ouvre FYGO Assistant avec la rubrique en contexte et la consigne de répondre par `kb_search`
+   dans `fygo-docs` en citant ; la question part seulement quand l'utilisateur l'envoie.
+5. Commandes du guide vérifiées par exécution (`scripts/check-admin-guide.py docs/GUIDE.md`) ; page vérifiée dans
+   Firefox (`scripts/verify-discover-page.py`, 27 contrôles, bureau et 390 px).
+
+**Conséquences.** La page vieillit avec le système sans retouche ; le texte de présentation (sections 1, 2, 4) est
+rédigé et doit être relu par le propriétaire. Retour arrière : retirer les routes de `fygo/web.py`.
+

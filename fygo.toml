@@ -1,8 +1,12 @@
 # FYGO OS — configuration. Aucun secret ici : les clés d'API sont lues depuis des
 # variables d'environnement nommées par `api_key_env`.
 
+[project]                         # fiche d'identité (page « Découvrir FYGO ») — renseigné par le propriétaire seulement
+git_remote = ""                   # adresse d'un dépôt distant, à titre d'information : FYGO ne pousse ni ne publie jamais rien
+license = ""                      # licence de FYGO lui-même ; vide = « Non définie » (aucune décision prise)
+
 [paths]
-data = "var"                      # base SQLite, journaux, espace de travail des agents
+data = "var"                    # base SQLite, journaux, espace de travail des agents
 models = "~/models"
 llama_bin = "~/upstream/llama.cpp-b12418-vulkan/llama-b12418"
 experiments = "~/experiments"

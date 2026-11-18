@@ -202,6 +202,19 @@ def make_server(system: System, host: str | None = None, port: int | None = None
             if u.path.startswith("/api/intel/"):
                 from .intel.web import handle_get
                 return self._send(*handle_get(system, u.path, q))
+            if u.path == "/dashboard/decouvrir":                 # « Découvrir FYGO » : présentation, guide, FAQ (lecture seule)
+                from .config import ROOT
+                return self._send(200, (ROOT / "fygo" / "discover.html").read_text(), "text/html")
+            if u.path == "/api/discover":
+                from .discover import payload
+                return self._send(200, payload(system))
+            if u.path == "/api/discover/search":
+                from .discover import search
+                return self._send(200, search(system, q.get("q", [""])[0]))
+            if u.path == "/api/discover/doc":
+                from .discover import doc
+                text = doc(system, q.get("name", [""])[0])
+                return self._send(200, {"texte": text}) if text is not None else self._send(404, {"error": "document non consultable"})
             if u.path == "/api/dashboard":
                 from .dashboard import snapshot
                 return self._send(200, snapshot(system))

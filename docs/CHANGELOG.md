@@ -85,6 +85,10 @@ Périmètre et état réel de chaque fonction : docs/V0.2.md. Rien de la V0.1 n'
 
 ## 0.8 — en développement (sur `main`, non publiée ; version stable : 0.7.0)
 - Plan par lots indépendants : docs/V0.8.md.
+- Page « Découvrir FYGO » (`/dashboard/decouvrir`, 18/11) : fiche d'identité, présentation, objectifs et état réel des
+  fonctions, histoire tirée de Git, architecture, guide (docs/GUIDE.md, commandes vérifiées), développement et open source
+  (dépôt distant « Non renseigné », licence « Non définie »), feuille de route, FAQ (docs/FAQ.md), recherche et lecture
+  de la documentation `fygo-docs`, « Demander à FYGO » par rubrique ; ADR-065.
 - Veille (18/11) : base RAG `veille-ia` (sources, dates, statut ; hors choix automatique par `[knowledge] auto_exclude`) ;
   ancienne minuterie `fygo-watch` remplacée ; nouvel essai unique après limitation de débit (arXiv) ; recherche pendant
   la frappe et affichage mobile corrigés dans les pages ; banc « complet » (long contexte, 33 questions de qualité,
