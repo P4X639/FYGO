@@ -677,3 +677,30 @@ adoption.
 - Les citations s'améliorent de façon démontrée sur v2. Le gain en réponses strictement correctes n'est pas démontré
   (bruit de génération).
 - Retour arrière : désactiver l'option, ou supprimer le cache.
+
+## ADR-067 — Requête bilingue intégrée à `knowledge.search`, option expérimentale désactivée (2026-11-18)
+
+**Contexte.** ADR-066 : la double requête FR + EN améliore la récupération (v2 +10/−1) et les citations. Le
+propriétaire valide son intégration comme option désactivée par défaut, avec des garanties : comportement inchangé,
+délai de 2 s, cache versionné, français seulement, journal sans contenu, tests de concurrence et de modèle occupé.
+
+**Décision.**
+1. **Module `fygo/bilingual.py`**, appelé par `knowledge.search(..., bilingual=None|True|False)`. `None` lit
+   `[knowledge.bilingual] enabled`, qui vaut false. Désactivée, la fonction suit le chemin d'avant.
+2. **Délai unique de 2 s** pour l'opération complète. Avant d'envoyer la traduction :
+   - `GET /models` : un modèle qui n'est pas chargé n'est jamais chargé pour traduire ;
+   - `GET /slots` : un modèle occupé déclenche un repli immédiat.
+   La génération se fait en flux et la connexion est fermée à l'échéance, ce qui arrête le serveur. Une seule traduction
+   à la fois par processus.
+3. **Cache SQLite 0600 hors sauvegarde**, à clé versionnée, qui ne stocke pas la question. Il s'invalide par
+   `cache_version`, `fygo kb bilingual purge` ou `clear`.
+4. **Journal `kb_bilingual`** : activation, résultat, motif, durées, empreinte courte, longueur.
+5. **Les réponses justes sans renvoi** (oubli sporadique du modèle) sont traitées à part : correctif proposé, non
+   appliqué.
+
+**Conséquences.**
+- Aucun effet tant que l'option n'est pas activée.
+- Activée, la recherche coûte +0,8 s par question nouvelle et +60 ms une fois la question en cache. En cas d'échec, le
+  repli donne la recherche de production.
+- L'activation reste une décision du propriétaire, prise sur les conditions de docs/BENCHMARKS.md. Le retour arrière se
+  fait par `enabled = false` et le redémarrage des services du RAG.

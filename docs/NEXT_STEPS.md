@@ -11,7 +11,7 @@
 ## Prochain agent (dans l'ordre)
 1. Observer l'exécution planifiée du 19/11 (6 h 15 / 7 h) avec la nouvelle phase « base » (`python3 -m fygo intel status`) ;
    vérifier que la base veille-ia ne fait qu'ajouter les nouveautés (incrémental).
-2. RAG : la requête bilingue est mesurée en entier (docs/BENCHMARKS.md, ADR-066). Récupération v2 +10/−1 (p = 0,012) ; citations porteuses v2 +16/−5 contre la seconde production (p = 0,027) ; réponses strictes non démontrées (bruit A/A) ; v1 sans régression ; repli vérifié. **En attente du propriétaire** : intégrer en option désactivée par défaut (délai de 2 s), puis refaire les bancs.
+2. RAG : requête bilingue intégrée en option **désactivée** (ADR-067, docs/RAG-BILINGUE.md). Récupération v2 +11/−1 (p = 0,006), v1 40/40 ; garanties vérifiées. **En attente du propriétaire** : activation, selon les conditions de docs/BENCHMARKS.md ; correctif proposé pour les réponses sans renvoi (une regénération). Chantier distinct : 22 fausses abstentions sur 160.
 3. Banc complet de qwen3.6-35b-a3b (référence pour le second modèle en service).
 4. Si accord : `fygo intel candidate` sur b12499, puis sur un build ROCm ; résultat lié aux recommandations.
 5. Mesurer l'utilité de la veille sur quelques jours : part d'éléments gardés / ignorés ; ajuster les intérêts par défaut.

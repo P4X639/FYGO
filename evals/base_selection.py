@@ -23,6 +23,7 @@ questions en français. Les méthodes ci-dessous sont composées à partir des a
   double-en     idem, reclassement avec la traduction anglaise
   bilingue      composant expérimental evals/bilingual.py (détection de langue, cache persistant, traduction
                 effort « low », repli automatique) en mode double requête ; bilingue-en : traduction seule
+  integre       option intégrée knowledge.search(bilingual=True) : délai de 2 s sur l'opération complète, repli
   Traductions : modèle local gpt-oss-20b, température 0, figées dans evals/rag_traductions_en.json (le temps de
   traduction mesuré y est conservé à part ; la latence des méthodes « double » l'exclut).
 
@@ -159,11 +160,21 @@ def m_bilingue(mode):
     return run
 
 
+def m_integre(kb, q, bases, k):
+    """Option intégrée knowledge.search(bilingual=True) (ADR-067), cache isolé (FYGO_TRAD_CACHE ou fichier temporaire)."""
+    if getattr(kb, "_bi", None) is None:
+        import os
+        import tempfile
+        from fygo.bilingual import Bilingual
+        kb._bi = Bilingual(kb.cfg, kb.store, cache_path=Path(os.environ.get("FYGO_TRAD_CACHE") or tempfile.mktemp(suffix=".sqlite")))
+    return kb.search(q, None, k=k, bilingual=True)["hits"]
+
+
 METHODS = {"production": m_production, "quota-5": m_quota(5), "quota-8": m_quota(8), "rrf-par-base": m_rrf_par_base,
            "route-1": m_route(1), "route-2": m_route(2), "oracle": m_oracle,
            "pool-24": m_pool(24), "pool-60": m_pool(60), "pool-80": m_pool(80), "pool-80-r40": m_pool(80, 40),
            "sans-fygo": m_sans_fygo, "en-seule": m_en_seule, "double-fr": m_double("fr"), "double-en": m_double("en"),
-           "bilingue": m_bilingue("double"), "bilingue-en": m_bilingue("en")}
+           "bilingue": m_bilingue("double"), "bilingue-en": m_bilingue("en"), "integre": m_integre}
 
 
 def run(kb, qs, fn):

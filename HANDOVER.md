@@ -137,14 +137,17 @@ déchargement d'un modèle sous pression mémoire provoqué à dessein.
 
 ## En attente du propriétaire
 
-0. RAG, requête bilingue (18/11 ; docs/BENCHMARKS.md, ADR-066). Composant expérimental `evals/bilingual.py` :
-   détection de langue, cache persistant, traduction gpt-oss-20b « low », repli automatique.
-   - Récupération v2 : 95 → 104 (+10/−1, p = 0,012) ; v1 : 40/40.
-   - Citations porteuses v2 : +16/−5 contre la seconde production (p = 0,027). Réponses strictes : gain non démontré
-     (bruit A/A).
-   - Aucun modèle supplémentaire chargé ; +0,8 s par question nouvelle, +0,1 s si elle est en cache ; +2 s si le modèle
-     est occupé (délai proposé).
-   Décision attendue : intégrer en option désactivée par défaut dans `knowledge.search`. Production inchangée.
+0. RAG, requête bilingue (ADR-066, ADR-067, docs/RAG-BILINGUE.md). Intégrée dans `knowledge.search` comme option
+   expérimentale **désactivée** (`[knowledge.bilingual] enabled = false`). Aucun service redémarré.
+   - Option activée : v2 95 → 105 (+11/−1, p = 0,006) ; v1 40/40.
+   - Désactivée : classement inchangé.
+   - Vérifiés : délai de 2 s ; repli si le modèle est occupé ou déchargé (sans chargement) ; arrêt de la génération
+     abandonnée ; cache versionné ; journal sans contenu.
+   Décisions attendues :
+   a. Activer (`enabled = true`, puis `systemctl --user restart fygo-ui fygo-chat-adapter`) pour une semaine
+      d'observation (`fygo kb bilingual stats`). Conditions et seuils : docs/BENCHMARKS.md.
+   b. Correctif des réponses justes sans renvoi (3 à 5 sur 160, oubli sporadique du modèle) : une regénération quand
+      aucun renvoi n'est valide. Changement de production, non appliqué.
 1. Expérience `discovery-score` (meilleur classement de la veille) : resynchronisée avec
    `main` et remesurée « eligible » le 15/11 à 23 h 06 (40 tests contre 39). Décision du
    propriétaire : `python3 -m fygo evolve promote discovery-score --approve`, ou la laisser.

@@ -54,12 +54,14 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("ingest", help="ingère des documents (texte, PDF, DOCX, XLSX, PPTX…) dans la mémoire, avec source citée")
     p.add_argument("paths", nargs="+")
     p.add_argument("--quality", action="store_true", help="PDF : conversion par Docling (titres, tableaux ; plus lent)")
-    p = sub.add_parser("kb", help="bases de connaissances (RAG) : create, add, list, docs, search, ask, drop")
-    p.add_argument("action", choices=["create", "add", "list", "docs", "search", "ask", "remove", "drop"])
+    p = sub.add_parser("kb", help="bases de connaissances (RAG) : create, add, list, docs, search, ask, drop ; "
+                                  "bilingual stats|clear|purge (cache de la requête bilingue expérimentale)")
+    p.add_argument("action", choices=["create", "add", "list", "docs", "search", "ask", "remove", "drop", "bilingual"])
     p.add_argument("name", nargs="?"); p.add_argument("args", nargs="*")
     p.add_argument("--license", default=""); p.add_argument("--url", default=""); p.add_argument("--quality", action="store_true")
     p.add_argument("-k", type=int, default=6); p.add_argument("--mode", choices=["hybrid", "lexical", "semantic"], default="hybrid")
     p.add_argument("--no-rerank", action="store_true"); p.add_argument("--model")
+    p.add_argument("--bilingual", choices=["on", "off"], help="requête bilingue expérimentale pour cet appel (défaut : configuration)")
     p = sub.add_parser("skills", help="catalogue de skills : list, show, test, enable, disable, select, run")
     p.add_argument("action", choices=["list", "show", "test", "enable", "disable", "select", "run"])
     p.add_argument("name", nargs="?"); p.add_argument("text", nargs="?"); p.add_argument("--role"); p.add_argument("--params", default="{}")
@@ -177,7 +179,20 @@ def main(argv: list[str] | None = None) -> int:
     elif a.cmd == "kb":
         kb = s.knowledge
         rr = False if a.no_rerank else None
-        if a.action == "list":
+        bi = {"on": True, "off": False}.get(a.bilingual)
+        if a.action == "bilingual":
+            from .bilingual import Bilingual
+            b = Bilingual(s.cfg, s.store)
+            if a.name in (None, "stats"):
+                out({"active": bool(s.cfg.get("knowledge.bilingual.enabled", False)), "delai_s": b.timeout,
+                     "cache": b.stats(), "journal_7_jours": b.journal()})
+            elif a.name == "clear":
+                out({"supprimees": b.clear()})
+            elif a.name == "purge":
+                out({"supprimees": b.purge(), **b.stats()})
+            else:
+                print("usage : fygo kb bilingual stats|clear|purge"); return 2
+        elif a.action == "list":
             out(kb.list())
         elif a.action == "create":
             out(kb.create(a.name, " ".join(a.args)))
@@ -196,11 +211,11 @@ def main(argv: list[str] | None = None) -> int:
                     res.append({"source": path, "status": "échec", "error": str(e)[:200]})
             out(res)
         elif a.action == "search":
-            r = kb.search(" ".join(a.args), a.name if a.name != "all" else None, k=a.k, mode=a.mode, rerank=rr)
-            out({"timings": r["timings"], "hits": [{"cite": h["cite"], "section": h["section"], "rerank": h.get("rerank"), "found_by": h["found_by"],
+            r = kb.search(" ".join(a.args), a.name if a.name != "all" else None, k=a.k, mode=a.mode, rerank=rr, bilingual=bi)
+            out({"timings": r["timings"], **({"bilingual": r["bilingual"]} if "bilingual" in r else {}), "hits": [{"cite": h["cite"], "section": h["section"], "rerank": h.get("rerank"), "found_by": h["found_by"],
                                                     "text": h["text"][:300]} for h in r["hits"]]})
         elif a.action == "ask":
-            r = kb.answer(" ".join(a.args), a.name if a.name != "all" else None, k=a.k, mode=a.mode, rerank=rr, model=a.model)
+            r = kb.answer(" ".join(a.args), a.name if a.name != "all" else None, k=a.k, mode=a.mode, rerank=rr, model=a.model, bilingual=bi)
             print(r["answer"]); print(); [print(f"[{x['n']}] {x['cite']} {x['url']}") for x in r["sources"]]
             print(f"\n[{r['model']} · {r['timings']}]")
     elif a.cmd == "skills":

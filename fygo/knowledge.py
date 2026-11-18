@@ -197,10 +197,19 @@ class Knowledge:
         return ids, vecs
 
     def search(self, query: str, kbs: list[str] | str | None = None, k: int = 6, mode: str = "hybrid", rerank: bool | None = None,
-               pool: int = 40, weights: dict | None = None, rerank_pool: int | None = None) -> dict:
+               pool: int = 40, weights: dict | None = None, rerank_pool: int | None = None, bilingual: bool | None = None) -> dict:
         """mode : lexical | semantic | hybrid. Retourne {"hits": [...], "timings": {...}} ; chaque résultat porte sa citation.
         `weights` (poids RRF par liste, 1 par défaut) et `rerank_pool` servent aux comparaisons de stratégies
-        (evals/retrieval_compare.py) ; leurs valeurs par défaut sont celles de la production."""
+        (evals/retrieval_compare.py) ; leurs valeurs par défaut sont celles de la production.
+        `bilingual` : requête doublée en anglais (fygo/bilingual.py), EXPÉRIMENTALE ; None = `[knowledge.bilingual] enabled`
+        (false par défaut). Désactivée, rien ne change : la suite de cette fonction est le chemin de production."""
+        if bilingual is None:
+            bilingual = bool(self.cfg.get("knowledge.bilingual.enabled", False))
+            origin = "configuration"
+        else:
+            origin = "appel"
+        if bilingual and mode == "hybrid":
+            return self._bilingual_search(query, kbs, k, rerank, pool, weights, rerank_pool, origin)
         kbs = [kbs] if isinstance(kbs, str) else list(kbs or self.auto_names())
         for n in kbs:
             self.info(n)
@@ -254,6 +263,56 @@ class Knowledge:
         timings["total_ms"] = round((time.time() - t0) * 1000, 1)
         return {"hits": hits, "timings": timings, "mode": mode, "kbs": kbs}
 
+    def _bilingual_search(self, query, kbs, k, rerank, pool, weights, rerank_pool, origin) -> dict:
+        """Question française : classements de production (sans reclassement) de la question et de sa traduction anglaise,
+        fusionnés par RRF, puis reclassement de tête avec la question d'origine. Anglais, ou traduction impossible
+        (délai, modèle occupé ou déchargé, erreur) : recherche de production inchangée."""
+        from . import bilingual as _bi
+        if getattr(self, "_bi", None) is None:
+            self._bi = _bi.Bilingual(self.cfg, self.store)
+        t0 = time.time()
+        plain = lambda: self.search(query, kbs, k=k, mode="hybrid", rerank=rerank, pool=pool, weights=weights,
+                                    rerank_pool=rerank_pool, bilingual=False)
+        info = {"langue": _bi.detect(query)}
+        if info["langue"] != "fr":
+            info["resultat"] = "inutile"
+            r = plain()
+        else:
+            t = self._bi.translate(query)
+            info.update(resultat=t["source"], trad_ms=t["ms"], **({"motif": t["motif"]} if "motif" in t else {}))
+            if t["en"] is None:
+                r = plain()                                      # retour automatique au mode classique
+            else:
+                score, keep, timings = {}, {}, {}
+                for n, q in enumerate(dict.fromkeys([query, t["en"]])):
+                    part = self.search(q, kbs, k=2 * pool, mode="hybrid", rerank=False, pool=pool, weights=weights, bilingual=False)
+                    timings[f"recherche_{n}_ms"] = part["timings"].get("total_ms")
+                    for rank, h in enumerate(part["hits"]):
+                        score[h["id"]] = score.get(h["id"], 0.0) + 1 / (60 + rank)
+                        keep.setdefault(h["id"], h)
+                hits = [dict(keep[i], rrf=round(score[i], 5)) for i in sorted(score, key=lambda i: -score[i])]
+                use_rerank = self.cfg.get("knowledge.rerank", True) if rerank is None else rerank
+                timings["reranked"] = False
+                if use_rerank and len(hits) > 1:
+                    t1 = time.time()
+                    head = hits[:int(rerank_pool or self.cfg.get("knowledge.rerank_pool", 24))]
+                    scores = self.brain.rerank(query, [h["text"][:2000] for h in head]) if hasattr(self.brain, "rerank") else None
+                    if scores:
+                        for h, s in zip(head, scores):
+                            h["rerank"] = round(s, 4)
+                        hits = sorted(head, key=lambda h: -h["rerank"]) + hits[len(head):]
+                        timings["reranked"] = True
+                    timings["rerank_ms"] = round((time.time() - t1) * 1000, 1)
+                hits = hits[:k]
+                for h in hits:
+                    h["cite"] = f"[{h['kb']} · {h['name']} #{h['n']}/{h['of']}]"
+                r = {"hits": hits, "timings": timings, "mode": "hybrid",
+                     "kbs": [kbs] if isinstance(kbs, str) else list(kbs or self.auto_names())}
+        r["timings"] = dict(r.get("timings") or {}, total_ms=round((time.time() - t0) * 1000, 1))
+        r["bilingual"] = info
+        self._bi.log(query, info, origin)
+        return r
+
     # --- réponse sourcée -----------------------------------------------------------------
     def context(self, hits: list[dict], budget: int = 9000) -> str:
         out, used = [], 0
@@ -266,9 +325,9 @@ class Knowledge:
         return "\n\n".join(out)
 
     def answer(self, question: str, kbs=None, k: int = 6, model: str | None = None, mode: str = "hybrid", rerank: bool | None = None,
-               category: str = "extraction", actor: str = "rag") -> dict:
+               category: str = "extraction", actor: str = "rag", bilingual: bool | None = None) -> dict:
         """Réponse fondée sur les extraits retrouvés, avec renvois [n] vérifiés. Sans extrait pertinent, le modèle doit le dire."""
-        found = self.search(question, kbs, k=k, mode=mode, rerank=rerank)
+        found = self.search(question, kbs, k=k, mode=mode, rerank=rerank, bilingual=bilingual)
         hits = found["hits"]
         system = ("Tu réponds uniquement à partir des extraits numérotés fournis. Chaque affirmation porte le numéro de son extrait entre crochets, par exemple [1] ou [2]. "
                   "Si les extraits ne contiennent pas la réponse, écris exactement : « Les sources ne permettent pas de répondre. » "

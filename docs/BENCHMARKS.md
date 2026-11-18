@@ -778,3 +778,93 @@ acceptée : intégrer la recherche bilingue en option, désactivée par défaut,
 - le repli automatique.
 
 Les mesures sur v1 et v2 seraient ensuite refaites avec l'option activée, avant toute activation par défaut.
+
+## Requête bilingue intégrée en option désactivée (18/11, 17 h → 18 h 30, ADR-067)
+
+Le code est dans `fygo/bilingual.py`, branché par `knowledge.search(..., bilingual=…)` ; l'exploitation est décrite dans
+docs/RAG-BILINGUE.md. **Option désactivée dans fygo.toml ; aucun service redémarré.** Rapports dans var/reports/ :
+integre-{v1,v2}, bilingue-integration, citations-diag et citations-diag-tout, tous datés du 2026-11-18.
+
+### Non-régression et gain (v1, v2, deux passages, McNemar)
+
+| | v1 recall@6 | v1 recall@1 / MRR | v2 recall@6 (gagnées/perdues, p) | v2 recall@1 / MRR | v2 porteur@6 | latence v2 : cache vide / plein (médiane, p95) |
+|---|---|---|---|---|---|---|
+| option désactivée (production) | 40/40 | 0,875 / 0,921 | 95/120 | 0,700 / 0,740 | 0,708 | 721 / 716 ms ; 901 / 897 ms |
+| option activée | 40/40 | 0,900 / 0,942 | 105/120 (+11/−1, **p = 0,006**) | 0,767 / 0,813 | 0,792 | 1 536 / 778 ms ; 2 091 / 1 023 ms |
+
+- **Option désactivée, classement inchangé.** Comparées aux rapports d'avant l'intégration, les listes top 10 sont
+  identiques pour 120/120 questions sur v2 et 39/40 sur v1. La différence de v1 (rag_demo-13) ne touche que les rangs 7
+  à 10, le top 6 est identique : c'est la variation déjà observée entre deux passages de production (118/120 sur v2).
+  Le test unitaire, lui, compare les mêmes ids et les mêmes scores RRF.
+- **Option activée.** Mêmes conclusions que le composant expérimental, avec le délai de 2 s : sur v2, +11/−1 ; par base,
+  ia-recherche +4, inference-locale +3, defi-inference +2, python-docs +2, fygo-docs −1 (fygo-docs-19, déjà connue).
+
+### Concurrence, modèle occupé, abandon, modèle déchargé (système réel)
+
+| Essai | Résultat | Coût |
+|---|---|---|
+| Modèle occupé (génération concurrente) | 10/10 retours immédiats, motif « modèle occupé » | vérification ≤ 4 ms ; recherche 1 709 ms, contre 1 592 ms pour la production sous la même charge (GPU partagé) |
+| 8 recherches françaises simultanées | 1 traduite, 7 retours immédiats (« traduction en cours »), aucune erreur, toutes avec résultats | médiane 4,4 s, max 5,8 s, contre 3,6 et 5,6 s pour 8 recherches de production simultanées : l'attente vient des modèles d'embedding et de reclassement (1 emplacement chacun), pas de la traduction |
+| Première version, sans limite par processus | 7/8 attendaient le délai complet (2 s) avant le repli | corrigé : une traduction à la fois par processus |
+| Abandon (délai forcé à 0,3 s) | emplacement libre 150 ms après dans 5 cas sur 5 ; requête suivante en 120 à 190 ms | la génération abandonnée ne continue pas |
+| Modèle déchargé | 5/5 retours en 1 à 2 ms ; modèle toujours déchargé 3 s après | aucun chargement provoqué par la recherche |
+| Journal | 32 événements (activation, résultat, motif, durée, empreinte, longueur) | aucun texte de question ni de traduction retrouvé |
+
+Mesure préalable sur le serveur : quand une requête ordinaire (sans flux) est abandonnée, la génération s'arrête en
+≈ 0,7 s ; en flux, elle s'arrête immédiatement. D'où le choix du flux.
+
+Tests unitaires : `tests/test_bilingual.py` (15). Ils couvrent :
+- l'option désactivée : rien ne change ;
+- la configuration du dépôt, qui reste désactivée ;
+- l'absence de traduction en anglais ;
+- la détection de langue ;
+- la double requête et le cache ;
+- l'activation par configuration ;
+- le délai de 2 s ;
+- **l'arrêt de la génération abandonnée** ;
+- la seconde traduction concurrente ;
+- le modèle occupé ;
+- le modèle déchargé, en veille ou en chargement ;
+- le serveur injoignable et la traduction invalide ;
+- le versionnement et l'invalidation du cache ;
+- le journal sans contenu ;
+- la concurrence.
+
+### Réponses justes sans citation valide (diagnostic séparé)
+
+- **Les 4 cas du banc précédent ne se reproduisent pas.** Chacun, regénéré 4 fois en production et 4 fois avec l'option
+  activée, donne 32 réponses justes avec renvois valides sur 32.
+- **Passage complet de production (160 questions) : 26 réponses sans renvoi valide.**
+  - 22 sont des **abstentions** (« Les sources ne permettent pas de répondre »). C'est le défaut dominant et il est
+    distinct : le modèle s'abstient alors que le document est souvent parmi les extraits.
+  - 3 sont des réponses justes **sans aucun renvoi** : v1/fygo_docs-08, v2/python-docs-16, v2/defi-inference-09.
+  - 1 cite un numéro hors de la liste (« [89] », repris de la bibliographie du document).
+  - Aucune réponse n'utilise une forme de renvoi que l'analyse ne lirait pas (`[n, m]`, `(n)`, `[Extrait n]`, `[^n]`,
+    `[n†…]`).
+- **Cause.** Un oubli sporadique du modèle de réponse, qui génère à température 0,2. Ce n'est ni un défaut d'analyse des
+  renvois, ni un effet de l'option bilingue : il se produit dans toutes les stratégies (4 ou 5 fois sur 160).
+- **Non corrigé.** Ce serait un changement du comportement de production, hors du périmètre de l'option. Correctif
+  proposé (HANDOVER.md) : quand une réponse n'est pas une abstention et n'a aucun renvoi valide, la regénérer une fois
+  en rappelant la consigne de citation. Le coût serait une génération de plus dans ≈ 2 à 3 % des cas. Le faire valider,
+  puis le mesurer sur v1 et v2 avec un A/A.
+
+### Conditions d'activation proposées
+
+1. **Décision du propriétaire.** Elle se traduit par `enabled = true` et le redémarrage de fygo-ui et
+   fygo-chat-adapter (docs/RAG-BILINGUE.md).
+2. **gpt-oss-20b reste le modèle de réponse du chat.** Sinon, il est rarement chargé, et l'option revient au mode
+   classique presque à chaque fois : sans gain, mais sans dommage.
+3. **Période d'observation d'une semaine** avec `fygo kb bilingual stats`. Seuils de retour arrière proposés :
+   - part de repli > 30 % ;
+   - traduction p95 > 1,8 s ;
+   - plainte sur une réponse fygo-docs.
+4. **À la fin de la période**, refaire les mesures avec l'option activée :
+   - `evals/base_selection.py --jeu v1|v2 integre` ;
+   - `evals/bilingual_answers.py`.
+   L'activation est confirmée si v1 ne régresse pas et si le gain sur v2 reste significatif.
+5. **Points restant ouverts.**
+   - Chargement à froid après un redémarrage de la machine : non mesuré. Le modèle n'est de toute façon jamais chargé
+     pour traduire.
+   - La traduction varie selon la formulation : 1 traduction réelle sur 4 diffère du jeu figé, sans effet significatif
+     mesuré.
+   - Fausses abstentions : 22/160, chantier distinct.

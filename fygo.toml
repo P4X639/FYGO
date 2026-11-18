@@ -138,6 +138,13 @@ rerank_pool = 24
 # veille FYGO Intelligence, données non fiables, séparées des bases documentaires (18/11/2026)
 auto_exclude = ["veille-ia"]
 
+[knowledge.bilingual]             # EXPÉRIMENTAL — requête doublée en anglais (fygo/bilingual.py, ADR-066/067). DÉSACTIVÉE.
+enabled = false                   # true : toute recherche hybride en français est doublée par sa traduction anglaise
+model = "gpt-oss-20b"             # modèle de traduction (celui du chat : aucun modèle en plus) ; jamais chargé pour traduire
+effort = "low"                    # effort de raisonnement gpt-oss : 0,74 s médiane, 1,54 s max (mesuré, 307 traductions)
+timeout_s = 2.0                   # délai maximal de l'opération complète ; au-delà, retour à la recherche classique
+cache_version = 1                 # incrémenter invalide tout le cache ; `fygo kb bilingual purge` supprime les anciennes entrées
+
 # --- Guardian --------------------------------------------------------------------------
 # Risques : read, write, exec, net, memory. Un outil n'est exécuté que si le rôle
 # possède le risque correspondant.

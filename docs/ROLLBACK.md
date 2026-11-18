@@ -103,3 +103,11 @@ Exercé en partie : une base vide est recréée et les pages répondent (tests `
 - Remettre la base dans le choix automatique (déconseillé : contenu public non vérifié) : retirer `veille-ia` de
   `[knowledge] auto_exclude` (fygo.toml), puis `systemctl --user restart fygo-chat-adapter fygo-ui`.
 - Rétablir l'ancienne veille : `systemctl --user enable --now fygo-watch.timer`.
+
+### Requête bilingue du RAG (18/11, ADR-067)
+
+- Option désactivée par défaut : rien à faire tant que `[knowledge.bilingual] enabled = false`.
+- Si elle a été activée : remettre `enabled = false`, puis `systemctl --user restart fygo-ui fygo-chat-adapter` ;
+  facultatif : `python3 -m fygo kb bilingual clear` (ou `rm var/bilingual-cache.sqlite`).
+- Retrait complet du code : revenir sur le commit d'intégration (fygo/bilingual.py, branche dans fygo/knowledge.py,
+  options de `fygo kb`, section de fygo.toml).
