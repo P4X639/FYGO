@@ -55,29 +55,32 @@ la version est écartée.
 
 Même protocole pour un build **ROCm** (docs/ROCM-ANALYSE.md) une fois le runtime installé avec accord.
 
-## B. Open WebUI (protocole écrit, non exécuté : l'image candidate n'est pas téléchargée)
+## B. Open WebUI (outillé par `scripts/owui-candidate.sh`, non exécuté : l'image candidate n'est pas téléchargée)
 
-1. Avec accord : `podman pull ghcr.io/open-webui/open-webui:v0.13.4`, puis relever le digest de l'image. L'image de
-   production reste en place, conteneur inchangé.
-2. Copier la base : `cp -a var/openwebui/data ~/experiments/owui-v0.13.4/data`. La copie est jetable, la production
-   n'est pas touchée et les migrations de schéma de la nouvelle version ne s'appliquent qu'à la copie.
-3. Lancer un **second conteneur** sur 127.0.0.1:8093 (mêmes options que `scripts/openwebui.sh`, volume = la copie,
-   même adaptateur 8091 en lecture). Aucun port public.
-4. Mesures, identiques sur la production (8092) et sur le candidat (8093) :
-   - fonctionnelles : `chat/validate_v08.py` et `chat/validate_assistant.py` pointés sur chaque instance (connexion,
-     sélecteur, conversations sur les bases, renvois, FYGO Assistant) ;
-   - ressources : RAM et CPU du conteneur au repos et pendant 10 questions (`podman stats`) ;
-   - latence de l'interface : temps de la page d'accueil et d'une réponse complète par l'API d'Open WebUI,
-     5 répétitions ;
-   - migrations : journal de démarrage, erreurs.
+Comparer à variante égale : la production utilise l'image **`-slim`** (`v0.13.3-slim`), le candidat doit donc être
+`v0.13.4-slim`.
+
+1. Avec accord seulement : `podman pull ghcr.io/open-webui/open-webui:v0.13.4-slim`, puis relever le digest. Le script ne
+   télécharge jamais rien : sans l'image, `start` est refusé (code 3) ; le lancement passe `--pull never`.
+2. `scripts/owui-candidate.sh plan v0.13.4-slim` : montre l'image, la production (inchangée), la copie et le port.
+3. `scripts/owui-candidate.sh start v0.13.4-slim` : copie jetable `var/openwebui/data` → `~/experiments/owui-v0.13.4-slim/data`
+   (les migrations de schéma ne s'appliquent qu'à elle), conteneur **`owui-candidat`** sur 127.0.0.1:8093, mêmes options que
+   la production (`scripts/openwebui.sh`, variables `FYGO_OPENWEBUI_NAME/PORT/DATA/IMAGE`), même adaptateur 8091 ;
+   journal de démarrage et de migration dans le dossier d'essai. Le nom distinct est indispensable : `openwebui.sh` lance
+   avec `--replace`, un candidat portant le nom `fygo-openwebui` **remplacerait la production**.
+4. `scripts/owui-candidate.sh measure v0.13.4-slim` : sur la production (8092) puis le candidat (8093) — temps de la page
+   d'accueil (5 répétitions), mémoire et CPU du conteneur (`podman stats`), validation fonctionnelle `chat.validate_v08`
+   (connexion par le compte de test, sélecteur, conversations sur les bases, renvois, FYGO Assistant).
 5. Verdict : aucune régression fonctionnelle, ressources ±10 %, corrections de sécurité apportées par la version
    (notes de version, à vérifier dans le code si nécessaire). Décision du propriétaire.
-6. Retour arrière : `podman rm -f owui-candidat && rm -rf ~/experiments/owui-v0.13.4` (et l'image, si elle est
-   écartée).
+6. Retour arrière : `scripts/owui-candidate.sh remove v0.13.4-slim` (conteneur et copie ; l'image reste jusqu'à décision).
+
+Vérifié le 18/11 sans téléchargement : `plan`, refus de `start` sans image (code 3), refus d'une étiquette invalide (code 2),
+production intacte (`fygo-openwebui`, v0.13.3-slim, en service).
 
 ## État
 
 - llama.cpp : protocole exécuté sur le build b12430 déjà présent sur le disque (téléchargé et audité le 16/11).
   Résultats : docs/BENCHMARKS.md, section « Protocole de comparaison ».
 - b12499 (dernière version vue par la veille) : téléchargement en attente d'accord.
-- Open WebUI v0.13.4 : en attente d'accord pour le téléchargement de l'image.
+- Open WebUI v0.13.4-slim : outillage prêt (`scripts/owui-candidate.sh`) ; téléchargement de l'image en attente d'accord.

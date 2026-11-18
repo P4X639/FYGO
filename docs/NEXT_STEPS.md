@@ -5,7 +5,7 @@
    au besoin `[project] git_remote` / `license` dans fygo.toml (information seulement, rien n'est publié).
 2. Essayer « Demander à FYGO » depuis une page de veille, connecté à Open WebUI : la question arrive préremplie, il
    reste à l'envoyer. Pour interroger la veille dans le chat : `@veille-ia votre question`.
-3. Décisions (HANDOVER.md, 16) : télécharger llama.cpp b12499 et l'image Open WebUI v0.13.4 pour les mesurer à côté de la
+3. Décisions (HANDOVER.md, 16) : télécharger llama.cpp b12499 et l'image Open WebUI v0.13.4-slim pour les mesurer à côté de la
    production ; runtime ROCm en espace utilisateur (docs/ROCM-ANALYSE.md) ; relecture des sources et des pondérations.
 
 ## Prochain agent (dans l'ordre)

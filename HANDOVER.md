@@ -198,7 +198,7 @@ déchargement d'un modèle sous pression mémoire provoqué à dessein.
        `systemctl --user enable --now fygo-watch.timer` ;
     b) ~~base `veille-ia`~~ **faite le 18/11** sur accord (`[knowledge] auto_exclude`, vérifiée sur l'adaptateur réel) ;
     c) téléchargement **à côté** de l'actuelle pour mesure par `fygo intel candidate` (docs/PROTOCOLE-COMPARAISON.md) :
-       llama.cpp b12499 (la plus récente vue par la veille) ; image Open WebUI v0.13.4 ;
+       llama.cpp b12499 (la plus récente vue par la veille) ; image Open WebUI v0.13.4-slim (outillage prêt et vérifié sans téléchargement : `scripts/owui-candidate.sh`) ;
     e) runtime ROCm en espace utilisateur (pip, `~/upstream/venv-rocm`, sans sudo, plusieurs Go) — analyse et limites :
        docs/ROCM-ANALYSE.md ; Vulkan reste le moteur en service ;
     d) relire et ajuster la liste des sources (sources.py, `DEFAULT_SOURCES`) et les pondérations (page Optimisation).

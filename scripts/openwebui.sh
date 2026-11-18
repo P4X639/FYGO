@@ -5,7 +5,7 @@
 # Usage : scripts/openwebui.sh start|run|admin|stop|status|purge   (hors bac à sable ; run = premier plan, pour systemd)
 set -euo pipefail
 cd "$(dirname "$0")/.."
-NAME=fygo-openwebui
+NAME=${FYGO_OPENWEBUI_NAME:-fygo-openwebui}   # une instance d'essai porte un autre nom : sinon --replace remplacerait la production
 IMAGE=${FYGO_OPENWEBUI_IMAGE:-ghcr.io/open-webui/open-webui:v0.13.3-slim}
 PORT=${FYGO_OPENWEBUI_PORT:-8092}
 ADAPTER_PORT=${FYGO_CHAT_ADAPTER_PORT:-8091}
