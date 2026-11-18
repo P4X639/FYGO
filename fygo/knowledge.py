@@ -197,8 +197,10 @@ class Knowledge:
         return ids, vecs
 
     def search(self, query: str, kbs: list[str] | str | None = None, k: int = 6, mode: str = "hybrid", rerank: bool | None = None,
-               pool: int = 40) -> dict:
-        """mode : lexical | semantic | hybrid. Retourne {"hits": [...], "timings": {...}} ; chaque résultat porte sa citation."""
+               pool: int = 40, weights: dict | None = None, rerank_pool: int | None = None) -> dict:
+        """mode : lexical | semantic | hybrid. Retourne {"hits": [...], "timings": {...}} ; chaque résultat porte sa citation.
+        `weights` (poids RRF par liste, 1 par défaut) et `rerank_pool` servent aux comparaisons de stratégies
+        (evals/retrieval_compare.py) ; leurs valeurs par défaut sont celles de la production."""
         kbs = [kbs] if isinstance(kbs, str) else list(kbs or self.auto_names())
         for n in kbs:
             self.info(n)
@@ -226,9 +228,9 @@ class Knowledge:
                 lists["semantic"] = [i for _, i in sorted(scored, reverse=True)[:pool]]
                 timings["scan_ms"] = round((time.time() - t1) * 1000, 1)
                 timings["scanned"] = len(scored)
-        for ids in lists.values():
+        for m, ids in lists.items():
             for rank, i in enumerate(ids):
-                ranks[i] = ranks.get(i, 0.0) + 1 / (60 + rank)
+                ranks[i] = ranks.get(i, 0.0) + (weights or {}).get(m, 1.0) / (60 + rank)
         order = sorted(ranks, key=lambda i: -ranks[i])
         rows = {r["id"]: r for r in self.store.rows(
             f"SELECT c.id, c.kb, c.n, c.of, c.section, c.text, d.name, d.url, d.license, d.source FROM kb_chunks c JOIN kb_docs d ON d.id=c.doc_id "
@@ -238,7 +240,7 @@ class Knowledge:
         timings["reranked"] = False
         if use_rerank and len(hits) > 1:
             t1 = time.time()
-            head = hits[:int(self.cfg.get("knowledge.rerank_pool", 24))]
+            head = hits[:int(rerank_pool or self.cfg.get("knowledge.rerank_pool", 24))]
             scores = self.brain.rerank(query, [h["text"][:2000] for h in head]) if hasattr(self.brain, "rerank") else None
             if scores:
                 for h, s in zip(head, scores):

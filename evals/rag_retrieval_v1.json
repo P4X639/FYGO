@@ -1,0 +1,470 @@
+{
+ "_lisezmoi": "Jeu figé le 18/11/2026 pour comparer les stratégies de récupération (evals/retrieval_compare.py). Ne pas modifier : en créer un nouveau (v2) si besoin. 'bases' = bases qui contiennent le document attendu au moment du gel.",
+ "version": 1,
+ "questions": [
+  {
+   "id": "rag_demo-01",
+   "q": "By how many times can LoRA reduce the number of trainable parameters, and by how much the GPU memory requirement?",
+   "doc": "lora.pdf",
+   "keys": [
+    "10,000|10 000|10000",
+    "3"
+   ],
+   "bases": [
+    "ia-recherche"
+   ]
+  },
+  {
+   "id": "rag_demo-02",
+   "q": "Quel score BLEU le grand modèle Transformer obtient-il en traduction anglais-allemand sur WMT 2014 ?",
+   "doc": "attention-is-all-you-need.pdf",
+   "keys": [
+    "28.4|28,4"
+   ],
+   "bases": [
+    "ia-recherche"
+   ]
+  },
+  {
+   "id": "rag_demo-03",
+   "q": "Combien de temps a duré l'entraînement du grand modèle Transformer et sur quel matériel ?",
+   "doc": "attention-is-all-you-need.pdf",
+   "keys": [
+    "3.5|3,5",
+    "P100"
+   ],
+   "bases": [
+    "ia-recherche"
+   ]
+  },
+  {
+   "id": "rag_demo-04",
+   "q": "QLoRA permet d'affiner un modèle de 65 milliards de paramètres sur un GPU de quelle capacité mémoire ?",
+   "doc": "qlora.pdf",
+   "keys": [
+    "48"
+   ],
+   "bases": [
+    "defi-inference",
+    "ia-recherche"
+   ]
+  },
+  {
+   "id": "rag_demo-05",
+   "q": "What is the name of the new 4-bit data type introduced by QLoRA?",
+   "doc": "qlora.pdf",
+   "keys": [
+    "NF4|NormalFloat"
+   ],
+   "bases": [
+    "defi-inference",
+    "ia-recherche"
+   ]
+  },
+  {
+   "id": "rag_demo-06",
+   "q": "Which model was used to demonstrate speculative decoding and what acceleration was reported?",
+   "doc": "speculative-decoding.pdf",
+   "keys": [
+    "T5",
+    "2X|2x|2×|2 ×|deux|2-3|2 à 3"
+   ],
+   "bases": [
+    "defi-inference",
+    "ia-recherche"
+   ]
+  },
+  {
+   "id": "rag_demo-07",
+   "q": "Quelle technique vLLM introduit-il pour gérer la mémoire du cache clé-valeur, et de quel concept des systèmes d'exploitation s'inspire-t-elle ?",
+   "doc": "vllm-pagedattention.pdf",
+   "keys": [
+    "PagedAttention",
+    "pagin|paging|virtual"
+   ],
+   "bases": [
+    "defi-inference",
+    "ia-recherche"
+   ]
+  },
+  {
+   "id": "rag_demo-08",
+   "q": "How long does GPTQ take to quantize GPT models with 175 billion parameters?",
+   "doc": "gptq.pdf",
+   "keys": [
+    "four|4|quatre"
+   ],
+   "bases": [
+    "defi-inference",
+    "ia-recherche"
+   ]
+  },
+  {
+   "id": "rag_demo-09",
+   "q": "Sur quels jeux d'évaluation de prise de décision interactive ReAct est-il évalué ?",
+   "doc": "react.pdf",
+   "keys": [
+    "ALFWorld",
+    "WebShop"
+   ],
+   "bases": [
+    "ia-recherche"
+   ]
+  },
+  {
+   "id": "rag_demo-10",
+   "q": "In the original RAG paper by Lewis et al., what is used as the non-parametric memory?",
+   "doc": "rag-lewis-2020.pdf",
+   "keys": [
+    "Wikipedia"
+   ],
+   "bases": [
+    "ia-recherche"
+   ]
+  },
+  {
+   "id": "rag_demo-11",
+   "q": "Que signifie HyDE et quel encodeur non supervisé utilise-t-il ?",
+   "doc": "hyde.pdf",
+   "keys": [
+    "Hypothetical",
+    "Contriever"
+   ],
+   "bases": [
+    "ia-recherche"
+   ]
+  },
+  {
+   "id": "rag_demo-12",
+   "q": "Comment s'appelle le mécanisme d'interaction entre requête et document introduit par ColBERT ?",
+   "doc": "colbert.pdf",
+   "keys": [
+    "late interaction|interaction tardive"
+   ],
+   "bases": [
+    "ia-recherche"
+   ]
+  },
+  {
+   "id": "rag_demo-13",
+   "q": "What is the maximum input length in tokens supported by BGE M3-Embedding?",
+   "doc": "bge-m3.pdf",
+   "keys": [
+    "8192|8,192|8 192"
+   ],
+   "bases": [
+    "ia-recherche"
+   ]
+  },
+  {
+   "id": "rag_demo-14",
+   "q": "Quelles valeurs par défaut l'article Adam recommande-t-il pour beta1 et beta2 ?",
+   "doc": "adam.pdf",
+   "keys": [
+    "0.9|0,9",
+    "0.999|0,999"
+   ],
+   "bases": [
+    "ia-recherche"
+   ]
+  },
+  {
+   "id": "rag_demo-15",
+   "q": "What score does Mixture-of-Agents achieve on AlpacaEval 2.0?",
+   "doc": "mixture-of-agents.pdf",
+   "keys": [
+    "65.1|65,1"
+   ],
+   "bases": [
+    "ia-recherche"
+   ]
+  },
+  {
+   "id": "rag_demo-16",
+   "q": "Quelle précision pass@1 Reflexion atteint-il sur HumanEval ?",
+   "doc": "reflexion.pdf",
+   "keys": [
+    "91"
+   ],
+   "bases": [
+    "ia-recherche"
+   ]
+  },
+  {
+   "id": "rag_demo-17",
+   "q": "Quel taux de réussite Tree of Thoughts obtient-il au Jeu de 24, contre combien pour GPT-4 en chaîne de pensée ?",
+   "doc": "tree-of-thoughts.pdf",
+   "keys": [
+    "74",
+    "4"
+   ],
+   "bases": [
+    "ia-recherche"
+   ]
+  },
+  {
+   "id": "rag_demo-18",
+   "q": "Which community detection algorithm does GraphRAG use to partition the entity graph?",
+   "doc": "graphrag.pdf",
+   "keys": [
+    "Leiden"
+   ],
+   "bases": [
+    "ia-recherche"
+   ]
+  },
+  {
+   "id": "rag_demo-19",
+   "q": "Quels sont les deux niveaux de recherche du paradigme de LightRAG ?",
+   "doc": "lightrag.pdf",
+   "keys": [
+    "low-level|bas niveau",
+    "high-level|haut niveau"
+   ],
+   "bases": [
+    "ia-recherche"
+   ]
+  },
+  {
+   "id": "rag_demo-20",
+   "q": "Que sont les SOP dans MetaGPT ?",
+   "doc": "metagpt.pdf",
+   "keys": [
+    "Standard"
+   ],
+   "bases": [
+    "ia-recherche"
+   ]
+  },
+  {
+   "id": "rag_demo-21",
+   "q": "Quelle technique de normalisation Ioffe et Szegedy proposent-ils pour réduire le décalage de covariable interne ?",
+   "doc": "dropout-batchnorm.pdf",
+   "keys": [
+    "Batch Normalization|normalisation par lot"
+   ],
+   "bases": [
+    "ia-recherche"
+   ]
+  },
+  {
+   "id": "rag_demo-22",
+   "q": "Quelle option de llama-server active le point d'accès de reranking ?",
+   "doc": "server-README.md",
+   "keys": [
+    "--rerank"
+   ],
+   "bases": [
+    "defi-inference",
+    "inference-locale"
+   ]
+  },
+  {
+   "id": "rag_demo-23",
+   "q": "Sur quel port llama-server écoute-t-il par défaut ?",
+   "doc": "server-README.md",
+   "keys": [
+    "9931"
+   ],
+   "bases": [
+    "defi-inference",
+    "inference-locale"
+   ]
+  },
+  {
+   "id": "rag_demo-24",
+   "q": "Dans la spécification Agent Skills, quelle est la longueur maximale du champ name et celle du champ description ?",
+   "doc": "agent-skills-specification.md",
+   "keys": [
+    "64",
+    "1024"
+   ],
+   "bases": [
+    "inference-locale"
+   ]
+  },
+  {
+   "id": "rag_demo-25",
+   "q": "Dans le cycle de vie MCP, quelle notification le client envoie-t-il après la réponse à initialize ?",
+   "doc": "mcp-lifecycle.mdx",
+   "keys": [
+    "initialized"
+   ],
+   "bases": [
+    "inference-locale"
+   ]
+  },
+  {
+   "id": "rag_demo-26",
+   "q": "Quelle fonction du module statistics de Python calcule une moyenne en flottants plus rapidement que mean() ?",
+   "doc": "statistics.txt",
+   "keys": [
+    "fmean"
+   ],
+   "bases": [
+    "python-docs"
+   ]
+  },
+  {
+   "id": "rag_demo-27",
+   "q": "Dans quelle version de Python le module tomllib a-t-il été ajouté ?",
+   "doc": "tomllib.txt",
+   "keys": [
+    "3.11"
+   ],
+   "bases": [
+    "python-docs"
+   ]
+  },
+  {
+   "id": "rag_demo-28",
+   "q": "Quelle fonction de functools mémorise les résultats d'une fonction avec un cache de taille limitée ?",
+   "doc": "functools.txt",
+   "keys": [
+    "lru_cache"
+   ],
+   "bases": [
+    "python-docs"
+   ]
+  },
+  {
+   "id": "fygo_docs-01",
+   "q": "Comment ajouter une nouvelle base documentaire pour le RAG ?",
+   "doc": "ADMINISTRATION.md",
+   "keys": [
+    "kb create",
+    "kb add"
+   ],
+   "bases": [
+    "fygo-docs"
+   ]
+  },
+  {
+   "id": "fygo_docs-02",
+   "q": "Comment ajouter un nouveau modèle de langage local à FYGO ?",
+   "doc": "ADMINISTRATION.md",
+   "keys": [
+    "models.",
+    "restart fygo-llm"
+   ],
+   "bases": [
+    "fygo-docs"
+   ]
+  },
+  {
+   "id": "fygo_docs-03",
+   "q": "Comment vérifier qu'un skill fonctionne ?",
+   "doc": "ADMINISTRATION.md",
+   "keys": [
+    "skills test"
+   ],
+   "bases": [
+    "fygo-docs"
+   ]
+  },
+  {
+   "id": "fygo_docs-04",
+   "q": "Comment ajouter un serveur MCP et que faire si la description d'un outil change ?",
+   "doc": "ADMINISTRATION.md",
+   "keys": [
+    "mcp.servers",
+    "pin"
+   ],
+   "bases": [
+    "fygo-docs"
+   ]
+  },
+  {
+   "id": "fygo_docs-05",
+   "q": "Comment exécuter un pipeline sur un texte ?",
+   "doc": "ADMINISTRATION.md",
+   "keys": [
+    "pipeline run"
+   ],
+   "bases": [
+    "fygo-docs"
+   ]
+  },
+  {
+   "id": "fygo_docs-06",
+   "q": "Comment faire une sauvegarde complète de FYGO et vérifier qu'elle se restaure ?",
+   "doc": "ADMINISTRATION.md",
+   "keys": [
+    "fygo-snapshot.py",
+    "--verify"
+   ],
+   "bases": [
+    "fygo-docs"
+   ]
+  },
+  {
+   "id": "fygo_docs-07",
+   "q": "Comment révoquer toutes les sessions du compte administrateur de FYGO Chat ?",
+   "doc": "ADMINISTRATION.md",
+   "keys": [
+    "openwebui-revoke-sessions.py"
+   ],
+   "bases": [
+    "fygo-docs"
+   ]
+  },
+  {
+   "id": "fygo_docs-08",
+   "q": "Comment désactiver la génération d'images dans le chat ?",
+   "doc": "ADMINISTRATION.md",
+   "keys": [
+    "media",
+    "restart fygo-chat-adapter"
+   ],
+   "bases": [
+    "fygo-docs"
+   ]
+  },
+  {
+   "id": "fygo_docs-09",
+   "q": "Comment revenir à la version 0.6.0 en cas de régression ?",
+   "doc": "ROLLBACK.md",
+   "keys": [
+    "v0.6.0",
+    "fygo-chat"
+   ],
+   "bases": [
+    "fygo-docs"
+   ]
+  },
+  {
+   "id": "fygo_docs-10",
+   "q": "Comment restreindre les bases visibles par le chat ?",
+   "doc": "ADMINISTRATION.md",
+   "keys": [
+    "knowledge.access"
+   ],
+   "bases": [
+    "fygo-docs"
+   ]
+  },
+  {
+   "id": "fygo_docs-11",
+   "q": "Comment afficher la version de FYGO OS installée ?",
+   "doc": "ADMINISTRATION.md",
+   "keys": [
+    "fygo version"
+   ],
+   "bases": [
+    "fygo-docs"
+   ]
+  },
+  {
+   "id": "fygo_docs-12",
+   "q": "Quelles options accepte la commande fygo kb ?",
+   "doc": "REFERENCE-CLI.md",
+   "keys": [
+    "--license",
+    "--mode"
+   ],
+   "bases": [
+    "fygo-docs"
+   ]
+  }
+ ]
+}
