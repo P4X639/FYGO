@@ -736,3 +736,27 @@ délai de 2 s, cache versionné, français seulement, journal sans contenu, test
 - La décision appartient au propriétaire. Option recommandée : P1 + P2 seules pour l'Assistant, après une mesure
   séparée.
 - Le jeu `evals/validation_set.json` est désormais consulté : il ne peut plus servir de validation propre.
+
+## ADR-069 — Missions persistantes : extension du moteur existant, garde de reprise sur effets de bord (2026-11-18)
+
+Contexte : la mission nocturne demande des missions reprenables (identifiant, états, étapes, points de reprise, reprise,
+protection contre la réexécution non idempotente, journal, annulation, historique) sans second orchestrateur.
+Décision : étendre `Orchestrator` (fygo/agents.py). États journalisés par l'événement `mission_status` (en attente,
+en cours, suspendue, terminée, à relire, échouée, annulée). `step_begin` ouvre chaque étape ; `step` reste le point de
+reprise. À la reprise, toute action d'effet de bord (risque Guardian write, exec, net, media, mcp, ou memory_save)
+journalisée après le dernier point de reprise met la mission en **suspendue** (`resume_blocked`) : la rejouer exige
+`--confirm` (événement `resume_confirmed`, décision humaine). Annulation : immédiate si la mission est arrêtée, sinon
+appliquée avant l'étape suivante (jamais au milieu d'une action). Reclassement limité aux missions finies.
+Conséquences : 5 tests d'interruption brutale (arrêt simulé non rattrapable) ; l'outil d'Assistant `mission_resume`
+hérite de la garde. Limite : une action interrompue AVANT sa journalisation n'est pas visible (fenêtre de quelques ms
+entre l'exécution de l'outil et l'écriture de l'événement) — la garde couvre les actions journalisées.
+
+## ADR-070 — Routage explicable par profil de tâche, décision seulement (2026-11-18)
+
+Contexte : choisir un modèle par profil (conversation, raisonnement, code, extraction, synthèse, embeddings, créatif)
+selon qualité, latence, mémoire GPU, disponibilité, contexte et file, avec un mode manuel, sans chargement coûteux ni
+changement du modèle de production. Décision : module `fygo/route.py` (`fygo route`), lectures seules (registre,
+scores mesurés, plan de calcul, `GET /models` et `/slots`, mémoire GPU) ; politique décrite dans docs/ROUTAGE.md ;
+`Brain.pick` reste la règle des appels réels. Conséquences : 17 scénarios reproductibles écrits avant exécution
+(17/17 après alignement du code sur la règle « pas de chargement sans gain de qualité », premier passage 16/17) ;
+intégration éventuelle au chemin réel soumise au propriétaire.

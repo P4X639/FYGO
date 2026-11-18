@@ -127,11 +127,20 @@ def _adapter():
     return _AD
 
 
+def cond_url(cond: str) -> str:
+    """`assistant`/`rag` → production ; `x_exp` → FYGO_AUDIT_EXP_URL ; `x_TAG` → FYGO_AUDIT_URL_TAG (autres instances d'essai,
+    ex. FYGO_AUDIT_URL_P1=http://127.0.0.1:8095/v1/chat/completions pour mesurer une correction seule)."""
+    if "_" not in cond:
+        return URL
+    tag = cond.split("_", 1)[1]
+    return EXP_URL if tag == "exp" else os.environ[f"FYGO_AUDIT_URL_{tag.upper()}"]
+
+
 def run_one(q: dict, cond: str) -> dict:
     s = AA.system()
     keys = q["keys"]
-    if cond in ("assistant", "assistant_exp"):
-        r = AA.run(q["q"], url=EXP_URL if cond.endswith("_exp") else URL)
+    if cond == "assistant" or cond.startswith("assistant_"):
+        r = AA.run(q["q"], url=cond_url(cond))
         last = r.get("outils") or []
         # renvois réellement fournis : sorties de kb_search pendant cette conversation + documentation fournie d'office
         # (listée par l'adaptateur sous la réponse)
@@ -144,12 +153,12 @@ def run_one(q: dict, cond: str) -> dict:
                "requetes": [t["args"] for t in last], "texte_complet": r["texte_complet"][:4000],
                "office": "consultée d'office" in r["texte_complet"]}
         row.update(named(text, keys, consulted))
-    elif cond in ("rag", "rag_exp"):
+    elif cond == "rag" or cond.startswith("rag_"):
         ad = _adapter()
         rag_model = f"fygo-rag:{q['base']}" if q.get("base") else "fygo-rag"          # questions négatives : base imposée
         ctx = ad.prepare({"model": rag_model, "messages": [{"role": "user", "content": q["q"]}]})
         hits = ctx["hits"]
-        r = stream(rag_model, q["q"], url=EXP_URL if cond.endswith("_exp") else URL)
+        r = stream(rag_model, q["q"], url=cond_url(cond))
         text = answer_part(r["texte_complet"])
         row = {"texte": text, **{k: r[k] for k in ("total_s", "premier_fragment_s", "modele_servi")}, "bases": ctx["kbs"],
                "extraits_fournis": [h["id"] for h in hits], "texte_complet": r["texte_complet"][:4000],
