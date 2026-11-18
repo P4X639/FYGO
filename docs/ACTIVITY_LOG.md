@@ -235,3 +235,23 @@ Légende : [T] testé en réel · [S] couvert par tests unitaires seulement.
   - RAG : 27 → 29 (non significatif), une fausse correction de prémisse, +2,5 s de latence médiane.
   - Agentique : 10/10 dans les deux cas, latence ×2,5 (vérification appliquée aux outils non documentaires).
   - Quatre défauts identifiés. Production inchangée, rien déployé.
+
+### Nuit du 18 au 19/11 — mission nocturne (fiabilité, missions persistantes, routage, documents, supervision)
+
+- 23:05 [T] Phase 0 : étiquette locale `ref-nuit-2026-11-18`, sauvegarde `~/backups/fygo-20261118-230456.db` (intégrité ok).
+- 23:10 [T] Second jeu de validation indépendant figé avant toute correction (`evals/validation_set_2.json`, 35 questions, graine 20261120).
+- 23:15 [T] Défauts P1–P4 corrigés hors production (bf1d0b8) : P3 non appliquée aux outils non documentaires, sigles courts
+  en mots entiers, renvois mal formés reconnus, prémisse prouvée par citation mot pour mot + confirmation indépendante ;
+  corrections activables séparément (FYGO_CHAT_EXP_FIXES) ; 4 instances d'essai (8094 complet, 8095 P1, 8096 P2, 8097 P1+P2).
+- 23:20 [T] Missions persistantes (f797ef4, ADR-069) : états journalisés, garde de reprise sur effets de bord, annulation, historique ;
+  5 tests d'interruption brutale. Un test a révélé que le reclassement permettait de « terminer » une mission suspendue : corrigé.
+- 23:25 [T] Routage explicable (92e2c69, ADR-070, docs/ROUTAGE.md) : 17 scénarios écrits avant exécution, 16/17 au premier
+  passage (code non conforme à sa propre règle), 17/17 après alignement du code.
+- 23:25 [T] Vérification de développement (jeu 1, déjà vu) : agentique 10/10 en 82,8 s cumulées (130 s avant correction, 52 s
+  production) ; Assistant expérimental 16 → 20 bonnes (critère automatique), RAG 25 → 27.
+- 23:27 [T] Dashboard, section Exploitation (282028f) : vérifiée dans Firefox sans tête 7/7 sur une instance d'essai :8099 (fermée) ;
+  révèle une mission réelle (n° 15, échouée) avec 3 actions d'effet de bord après son dernier point de reprise.
+- 23:29 [T] Espace documentaire (713ccad, docs/DOCSPACE.md) : analyse réelle sous bwrap, réseau refusé, hôte invisible, code du dossier jamais exécuté.
+- 23:29 [T] Mesure finale lancée sur le jeu indépendant 2 : 7 conditions (production, P1, P2, P1+P2, complet ; RAG production / complet).
+- 23:31 [E] Cinq fiches d'expérimentation issues de la veille (docs/VEILLE-EXPERIMENTATIONS.md) ; rien installé.
+- 23:35 [T] Suite complète : 270 tests OK.

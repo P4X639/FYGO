@@ -415,6 +415,15 @@ class Orchestrator:
         """Actions non idempotentes ou externes journalisées APRÈS le dernier point de reprise (dernière étape validée, ou plan) :
         elles appartiennent à l'étape interrompue, que la reprise rejouerait."""
         last = self.store.rows("SELECT COALESCE(MAX(id),0) AS n FROM events WHERE mission_id=? AND kind IN ('step','plan','resume_confirmed')", (mid,))[0]["n"]
+        # Étapes parallèles : leurs points de reprise sont écrits l'un après l'autre en fin de groupe ; un arrêt entre deux
+        # écritures laisserait les actions d'une étape non validée AVANT le dernier point de reprise. On compte donc à partir
+        # du début de la plus ancienne étape commencée et non validée (prudent : peut inclure une étape sœur déjà validée).
+        base = self.store.rows("SELECT COALESCE(MAX(id),0) AS n FROM events WHERE mission_id=? AND kind IN ('plan','resume_confirmed')", (mid,))[0]["n"]
+        done = {json.loads(r["data"]).get("n") for r in self.store.rows("SELECT data FROM events WHERE mission_id=? AND kind='step'", (mid,))}
+        open_begins = [r["id"] for r in self.store.rows("SELECT id, data FROM events WHERE mission_id=? AND kind='step_begin' AND id>?", (mid, base))
+                       if json.loads(r["data"]).get("n") not in done]
+        if open_begins:
+            last = min(last, min(open_begins))
         out = []
         for r in self.store.rows("SELECT id, actor, data FROM events WHERE mission_id=? AND kind='tool' AND id>? ORDER BY id", (mid, last)):
             d = json.loads(r["data"])

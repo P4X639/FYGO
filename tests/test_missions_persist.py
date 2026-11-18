@@ -96,6 +96,24 @@ class TestInterruption(MissionCase):
         self.assertEqual(self.sys.orchestrator.pending_side_effects(mid), [])
 
 
+class TestParallelCheckpoints(MissionCase):
+    def test_kill_between_checkpoints_of_a_parallel_group(self):
+        """Groupe parallèle : l'étape 1 est validée, l'arrêt survient avant le point de reprise de l'étape 2, dont l'action
+        réseau a été journalisée AVANT le point de reprise de l'étape 1. La garde doit la voir."""
+        st = self.sys.store
+        mid = st.mission_create("x")
+        st.event("plan", {"steps": [{"role": "researcher", "task": "a", "parallel": True},
+                                    {"role": "researcher", "task": "b", "parallel": True}]}, mid, "planner")
+        st.event("step_begin", {"n": 1}, mid, "researcher")
+        st.event("step_begin", {"n": 2}, mid, "researcher")
+        st.event("tool", {"tool": "web_search", "risk": "net", "verdict": "ok", "args": {"query": "b"}}, mid, "researcher")
+        st.event("step", {"n": 1, "role": "researcher", "task": "a", "result": "ok"}, mid, "researcher")
+        pend = self.sys.orchestrator.pending_side_effects(mid)
+        self.assertEqual([x["tool"] for x in pend], ["web_search"])
+        self.fake.responder = lambda p: (_ for _ in ()).throw(AssertionError("rien ne doit être rejoué"))
+        self.assertEqual(self.sys.orchestrator.resume(mid)["status"], "suspended")
+
+
 class TestCancelAndHistory(MissionCase):
     def test_cancel_is_applied_before_next_step(self):
         state = {}
