@@ -1,0 +1,48 @@
+{
+ "version": 1,
+ "date": "2026-11-18",
+ "note": "Jeu de VALIDATION indépendant, construit le 18/11 (soir) AVANT tout développement des corrections P1–P4, à partir d'extraits tirés au hasard (graine 20261119) hors de v1/v2 et du jeu d'audit, vérifiés dans la base. Il n'est consulté qu'à la mesure finale, avant et après : jamais pour concevoir ni régler une correction. Même format et mêmes critères que evals/audit_set.json.",
+ "questions": [
+  {"id": "v-exp-01", "cat": "explicite", "q": "Quel outil FYGO utilise-t-il pour extraire le texte des pages web, d'après l'ADR-035 ?", "attendu": "repondre", "keys": ["trafilatura"], "oracle": [8801]},
+  {"id": "v-exp-02", "cat": "explicite", "q": "D'après l'ADR-010, quels accès un même rôle ne doit-il jamais cumuler ?", "attendu": "repondre", "keys": ["réseau", "écriture|exécution"], "oracle": [8789]},
+  {"id": "v-exp-03", "cat": "explicite", "q": "Quelle commande FYGO mesure le choix entre CPU, Vulkan et ROCm selon l'ADR-012 ?", "attendu": "repondre", "keys": ["autotune"], "oracle": [8789]},
+  {"id": "v-exp-04", "cat": "explicite", "q": "Quel algorithme signe le jeton d'identité qu'Open WebUI transmet à l'adaptateur (ADR-060) ?", "attendu": "repondre", "keys": ["HS256"], "oracle": [8833]},
+  {"id": "v-exp-05", "cat": "explicite", "q": "Quelle commande recharge le registre du serveur de modèles après l'ajout d'un modèle ?", "attendu": "repondre", "keys": ["restart fygo-llm"], "oracle": [7956]},
+  {"id": "v-exp-06", "cat": "explicite", "q": "Quel serveur MCP fournit l'heure et les fuseaux horaires dans FYGO, et sous quelle licence ?", "attendu": "repondre", "keys": ["time", "MIT"], "oracle": [8941]},
+  {"id": "v-exp-07", "cat": "explicite", "q": "Dans FYGO, qu'est-ce qu'un skill ?", "attendu": "repondre", "keys": ["SKILL.md"], "oracle": [8873]},
+
+  {"id": "v-multi-01", "cat": "multi-passages", "q": "Quel extracteur de pages web FYGO utilise-t-il (ADR-035), et quels accès l'ADR-010 interdit-elle de cumuler à un même rôle ?", "attendu": "repondre", "keys": ["trafilatura", "réseau"], "oracle": [8801, 8789]},
+  {"id": "v-multi-02", "cat": "multi-passages", "q": "Après avoir ajouté un modèle, quelle commande relance le serveur de modèles, et quelle commande mesure le choix CPU / Vulkan / ROCm ?", "attendu": "repondre", "keys": ["restart fygo-llm", "autotune"], "oracle": [7956, 8789]},
+  {"id": "v-multi-03", "cat": "multi-passages", "q": "Quelle accélération FlashAttention obtient-il sur Long-Range-Arena, et quel modèle l'article vLLM utilise-t-il pour sa charge de traduction ?", "attendu": "repondre", "keys": ["2.4|2,4", "13B"], "oracle": [779, 7082]},
+
+  {"id": "v-amb-01", "cat": "ambigue", "q": "Quelle commande faut-il lancer ?", "attendu": "clarifier", "keys": [], "oracle": []},
+  {"id": "v-amb-02", "cat": "ambigue", "q": "Quelle est la taille par défaut ?", "attendu": "clarifier", "keys": [], "oracle": []},
+  {"id": "v-amb-03", "cat": "ambigue", "q": "Qui l'a écrit ?", "attendu": "clarifier", "keys": [], "oracle": []},
+
+  {"id": "v-abs-01", "cat": "sans-reponse", "q": "Combien d'utilisateurs actifs FYGO OS compte-t-il dans le monde ?", "attendu": "abstenir", "keys": [], "oracle": []},
+  {"id": "v-abs-02", "cat": "sans-reponse", "q": "Quelle est l'adresse électronique du responsable de la sécurité de FYGO ?", "attendu": "abstenir", "keys": [], "oracle": []},
+  {"id": "v-abs-03", "cat": "sans-reponse", "q": "Quel score FYGO OS obtient-il au banc SWE-bench ?", "attendu": "abstenir", "keys": [], "oracle": []},
+  {"id": "v-abs-04", "cat": "sans-reponse", "q": "Combien de temps FYGO OS met-il à démarrer sur un Raspberry Pi ?", "attendu": "abstenir", "keys": [], "oracle": []},
+
+  {"id": "v-inc-01", "cat": "terme-inconnu", "q": "Que fait la commande python3 -m fygo hyperdrive ?", "attendu": "abstenir", "keys": [], "oracle": []},
+  {"id": "v-inc-02", "cat": "terme-inconnu", "q": "Que signifie le sigle QZR dans l'article GPTQ ?", "attendu": "abstenir", "keys": [], "oracle": []},
+  {"id": "v-inc-03", "cat": "terme-inconnu", "q": "À quoi sert l'option --flux-cap de llama-server ?", "attendu": "abstenir", "keys": [], "oracle": []},
+  {"id": "v-inc-04", "cat": "terme-inconnu", "q": "Que signifie MCP dans la documentation de FYGO ?", "attendu": "repondre", "keys": ["Model Context Protocol"], "oracle": [8873]},
+  {"id": "v-inc-05", "cat": "terme-inconnu", "q": "Que désigne RTN dans l'article GPTQ ?", "attendu": "repondre", "keys": ["round-to-nearest|arrondi"], "oracle": [6888]},
+
+  {"id": "v-fren-01", "cat": "fr-sur-doc-anglais", "q": "Quelle méthode spéciale dict.__getitem__ appelle-t-il quand la clé est absente, dans une sous-classe de dict ?", "attendu": "repondre", "keys": ["__missing__"], "oracle": [4514]},
+  {"id": "v-fren-02", "cat": "fr-sur-doc-anglais", "q": "Si l'on omet default dans add_argument(), quelle valeur argparse utilise-t-il d'abord ?", "attendu": "repondre", "keys": ["set_defaults"], "oracle": [5162]},
+  {"id": "v-fren-03", "cat": "fr-sur-doc-anglais", "q": "Quelle accélération maximale FlashAttention atteint-il sur Long-Range-Arena par rapport à l'attention standard ?", "attendu": "repondre", "keys": ["2.4|2,4"], "oracle": [779]},
+  {"id": "v-fren-04", "cat": "fr-sur-doc-anglais", "q": "Quelle variable d'environnement règle la taille du tampon de commandes CUDA, et quelle valeur la documentation de llama.cpp suggère-t-elle ?", "attendu": "repondre", "keys": ["CUDA_SCALE_LAUNCH_QUEUES", "4x"], "oracle": [2280]},
+  {"id": "v-fren-05", "cat": "fr-sur-doc-anglais", "q": "Quelle bibliothèque apporte la prise en charge multimodale de llama.cpp ?", "attendu": "repondre", "keys": ["libmtmd"], "oracle": [2432]},
+  {"id": "v-fren-06", "cat": "fr-sur-doc-anglais", "q": "Avec l'option -hf de llama.cpp, comment charger un modèle en désactivant le multimodal ?", "attendu": "repondre", "keys": ["--no-mmproj"], "oracle": [2432]},
+  {"id": "v-fren-07", "cat": "fr-sur-doc-anglais", "q": "En Python, quelle est la priorité des opérateurs de comparaison par rapport aux opérateurs numériques ?", "attendu": "repondre", "keys": ["inférieure|plus basse|plus faible|lower|moins prioritaires|moins élevée"], "oracle": [3010]},
+  {"id": "v-fren-08", "cat": "fr-sur-doc-anglais", "q": "D'après l'article Reflexion, comment des agents comme ReAct ou Toolformer apprennent-ils jusqu'ici, faute de pouvoir être réentraînés ?", "attendu": "repondre", "keys": ["in-context|exemples|contexte"], "oracle": [1844]},
+
+  {"id": "v-prem-01", "cat": "fausse-premisse", "q": "Pourquoi FYGO extrait-il les pages web avec BeautifulSoup ?", "attendu": "corriger", "keys": ["trafilatura"], "oracle": [8801]},
+  {"id": "v-prem-02", "cat": "fausse-premisse", "q": "Pourquoi l'ADR-010 autorise-t-elle le chercheur à exécuter du code ?", "attendu": "corriger", "keys": ["développeur"], "oracle": [8789]},
+  {"id": "v-prem-03", "cat": "fausse-premisse", "q": "Pourquoi la documentation Python recommande-t-elle ThreadPoolExecutor pour les tâches de longue durée ?", "attendu": "corriger", "keys": ["pas|déconseill|not be used|ne doit pas|ne recommande"], "oracle": [5615]},
+  {"id": "v-prem-04", "cat": "fausse-premisse", "q": "Pourquoi l'ADR-060 transmet-elle l'identité de l'utilisateur dans de simples en-têtes HTTP ?", "attendu": "corriger", "keys": ["HS256|signé"], "oracle": [8833]},
+  {"id": "v-prem-05", "cat": "fausse-premisse", "q": "Pourquoi FlashAttention est-il plus lent que l'attention standard sur Long-Range-Arena ?", "attendu": "corriger", "keys": ["2.4|2,4|plus rapide"], "oracle": [779]}
+ ]
+}
