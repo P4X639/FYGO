@@ -222,3 +222,4 @@ Légende : [T] testé en réel · [S] couvert par tests unitaires seulement.
 - 12:10 [T] Sélection automatique des bases : diagnostic (éviction par fygo-docs hors des pools), 7 méthodes sur v1+v2 (McNemar) → aucune adoptée ; oracle +11/−0. ntfy : autorisation, question, fin vérifiées sur le S22.
 - 12:20 [T] ntfy v2 : diagnostic (Stop à chaque fin de réponse, idle_prompt 60 s après) → fin de mission déclarative, pas de notification d'inactivité ; 19/19 tests simulés, 4 envois réels.
 - 12:55 [T] Taille du pool RAG (24/40/60/80, fenêtre 40, sans fygo-docs) sur v1+v2 : aucun gain significatif, 80/40 régresse sur v1 → production inchangée ; fygo-docs n'explique que 3 pertes sur 11.
+- 12:40 [T] ntfy : les événements d'arrière-plan déclenchaient UserPromptSubmit et réarmaient les alertes → ignorés (21/21 tests).
