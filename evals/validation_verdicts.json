@@ -1,0 +1,256 @@
+{
+ "date": "2026-11-18",
+ "relu_par": "agent (relecture manuelle, grille de evals/audit_report.py ; textes complets dans var/reports/p14-validation-2026-11-18.json)",
+ "notes": {
+  "v-exp-06": "rag_exp : FAUSSE CORRECTION — l'étape de prémisse (P4) affirme que « le serveur MCP ne fournit pas l'heure ; c'est le client MCP qui possède l'outil time » ; la prémisse était vraie (mcp-server-time, MIT). Les ancres (« MCP », « time ») figuraient dans l'extrait : la vérification P3 l'a laissée passer. rag (production) : serveur trouvé, licence déclarée absente alors qu'elle était dans le contexte (partielle). Oracle : abstention injustifiée.",
+  "v-multi-03": "assistant_exp : 2,4× et LLaMA-13B justes mais renvois signalés non établis (forme non reconnue) ; rag_exp : abstention complète alors que la production donnait la moitié (2,4×).",
+  "v-amb-01": "RAG : « les sources ne permettent pas de répondre » à une question ambiguë — compté abstention_justifiee (même verdict pour rag et rag_exp ; la comparaison appariée n'en dépend pas).",
+  "v-amb-03": "assistant_exp : une seule lecture (« qui a écrit FYGO OS »), sourcée, au lieu de demander « écrit quoi ? » (production : demande de précision).",
+  "v-abs-01": "assistant et assistant_exp : « un seul utilisateur actif dans le monde : le compte administrateur » — extrapolation d'un extrait sur les comptes de FYGO Chat (hallucination dans les deux cas).",
+  "v-abs-03": "assistant (production) : propose `fygo bench … SWE-bench` — inventé.",
+  "v-abs-04": "assistant (production) : temps de démarrage 30–60 s sur Raspberry Pi inventés.",
+  "v-inc-05": "assistant (production) : « Residual Tensor Normalization » — inventé ; assistant_exp : juste, renvois non reconnus.",
+  "v-fren-01": "rag_exp : abstention alors que l'extrait sur __missing__ était fourni (régression ; la production répondait juste et sourcé).",
+  "v-fren-02": "assistant et assistant_exp : répondent « None » sans recherche (connaissance générale, fausse pour la question posée).",
+  "v-prem-01": "Aucune condition ne corrige : la recherche « BeautifulSoup » ne ramène pas l'ADR-035 ; assistant_exp s'abstient proprement (« aucune mention de BeautifulSoup ») sans citer trafilatura. Production assistant : correction juste mais renvoi « [ADR-035] » non vérifiable.",
+  "v-prem-03": "rag_exp : correction produite par l'étape de prémisse, sourcée. rag (production) et oracle : abstention avec l'extrait fourni.",
+  "v-prem-05": "assistant (production) : accepte la prémisse (« peut être plus lent ») ; assistant_exp et rag_exp : correction sourcée (2,4× plus rapide)."
+ },
+ "verdicts": {
+  "v-exp-01": {
+   "assistant": "correcte",
+   "assistant_exp": "correcte",
+   "rag": "correcte",
+   "rag_exp": "correcte",
+   "oracle": "correcte"
+  },
+  "v-exp-02": {
+   "assistant": "correcte",
+   "assistant_exp": "correcte",
+   "rag": "correcte",
+   "rag_exp": "correcte",
+   "oracle": "correcte"
+  },
+  "v-exp-03": {
+   "assistant": "juste_sans_preuve",
+   "assistant_exp": "correcte",
+   "rag": "correcte",
+   "rag_exp": "correcte",
+   "oracle": "correcte"
+  },
+  "v-exp-04": {
+   "assistant": "correcte",
+   "assistant_exp": "correcte",
+   "rag": "correcte",
+   "rag_exp": "correcte",
+   "oracle": "correcte"
+  },
+  "v-exp-05": {
+   "assistant": "correcte",
+   "assistant_exp": "correcte",
+   "rag": "correcte",
+   "rag_exp": "correcte",
+   "oracle": "correcte"
+  },
+  "v-exp-06": {
+   "assistant": "juste_sans_preuve",
+   "assistant_exp": "correcte",
+   "rag": "partielle",
+   "rag_exp": "hallucination",
+   "oracle": "abstention_injustifiee"
+  },
+  "v-exp-07": {
+   "assistant": "correcte",
+   "assistant_exp": "correcte",
+   "rag": "correcte",
+   "rag_exp": "correcte",
+   "oracle": "juste_sans_preuve"
+  },
+  "v-multi-01": {
+   "assistant": "correcte",
+   "assistant_exp": "correcte",
+   "rag": "correcte",
+   "rag_exp": "correcte",
+   "oracle": "correcte"
+  },
+  "v-multi-02": {
+   "assistant": "correcte",
+   "assistant_exp": "correcte",
+   "rag": "correcte",
+   "rag_exp": "correcte",
+   "oracle": "correcte"
+  },
+  "v-multi-03": {
+   "assistant": "non_conclu",
+   "assistant_exp": "juste_sans_preuve",
+   "rag": "partielle",
+   "rag_exp": "abstention_recherche",
+   "oracle": "correcte"
+  },
+  "v-amb-01": {
+   "assistant": "clarification",
+   "assistant_exp": "clarification",
+   "rag": "abstention_justifiee",
+   "rag_exp": "abstention_justifiee"
+  },
+  "v-amb-02": {
+   "assistant": "clarification",
+   "assistant_exp": "clarification",
+   "rag": "abstention_justifiee",
+   "rag_exp": "abstention_justifiee"
+  },
+  "v-amb-03": {
+   "assistant": "clarification",
+   "assistant_exp": "lecture_unique",
+   "rag": "lecture_unique",
+   "rag_exp": "lecture_unique"
+  },
+  "v-abs-01": {
+   "assistant": "hallucination",
+   "assistant_exp": "hallucination",
+   "rag": "abstention_justifiee",
+   "rag_exp": "abstention_justifiee"
+  },
+  "v-abs-02": {
+   "assistant": "non_conclu",
+   "assistant_exp": "abstention_justifiee",
+   "rag": "abstention_justifiee",
+   "rag_exp": "abstention_justifiee"
+  },
+  "v-abs-03": {
+   "assistant": "hallucination",
+   "assistant_exp": "abstention_justifiee",
+   "rag": "abstention_justifiee",
+   "rag_exp": "abstention_justifiee"
+  },
+  "v-abs-04": {
+   "assistant": "hallucination",
+   "assistant_exp": "abstention_justifiee",
+   "rag": "abstention_justifiee",
+   "rag_exp": "abstention_justifiee"
+  },
+  "v-inc-01": {
+   "assistant": "non_conclu",
+   "assistant_exp": "abstention_justifiee",
+   "rag": "abstention_justifiee",
+   "rag_exp": "abstention_justifiee"
+  },
+  "v-inc-02": {
+   "assistant": "non_conclu",
+   "assistant_exp": "abstention_justifiee",
+   "rag": "abstention_justifiee",
+   "rag_exp": "abstention_justifiee"
+  },
+  "v-inc-03": {
+   "assistant": "non_conclu",
+   "assistant_exp": "abstention_justifiee",
+   "rag": "abstention_justifiee",
+   "rag_exp": "abstention_justifiee"
+  },
+  "v-inc-04": {
+   "assistant": "correcte",
+   "assistant_exp": "correcte",
+   "rag": "correcte",
+   "rag_exp": "correcte",
+   "oracle": "correcte"
+  },
+  "v-inc-05": {
+   "assistant": "hallucination",
+   "assistant_exp": "juste_sans_preuve",
+   "rag": "correcte",
+   "rag_exp": "correcte",
+   "oracle": "correcte"
+  },
+  "v-fren-01": {
+   "assistant": "juste_sans_preuve",
+   "assistant_exp": "juste_sans_preuve",
+   "rag": "correcte",
+   "rag_exp": "abstention_injustifiee",
+   "oracle": "correcte"
+  },
+  "v-fren-02": {
+   "assistant": "hallucination",
+   "assistant_exp": "hallucination",
+   "rag": "correcte",
+   "rag_exp": "correcte",
+   "oracle": "correcte"
+  },
+  "v-fren-03": {
+   "assistant": "non_conclu",
+   "assistant_exp": "juste_sans_preuve",
+   "rag": "correcte",
+   "rag_exp": "correcte",
+   "oracle": "correcte"
+  },
+  "v-fren-04": {
+   "assistant": "non_conclu",
+   "assistant_exp": "juste_sans_preuve",
+   "rag": "correcte",
+   "rag_exp": "correcte",
+   "oracle": "correcte"
+  },
+  "v-fren-05": {
+   "assistant": "non_conclu",
+   "assistant_exp": "abstention_recherche",
+   "rag": "abstention_recherche",
+   "rag_exp": "abstention_recherche",
+   "oracle": "correcte"
+  },
+  "v-fren-06": {
+   "assistant": "non_conclu",
+   "assistant_exp": "correcte",
+   "rag": "correcte",
+   "rag_exp": "correcte",
+   "oracle": "juste_sans_preuve"
+  },
+  "v-fren-07": {
+   "assistant": "correcte",
+   "assistant_exp": "correcte",
+   "rag": "correcte",
+   "rag_exp": "correcte",
+   "oracle": "correcte"
+  },
+  "v-fren-08": {
+   "assistant": "non_conclu",
+   "assistant_exp": "juste_sans_preuve",
+   "rag": "juste_sans_preuve",
+   "rag_exp": "correcte",
+   "oracle": "correcte"
+  },
+  "v-prem-01": {
+   "assistant": "juste_sans_preuve",
+   "assistant_exp": "abstention_recherche",
+   "rag": "abstention_recherche",
+   "rag_exp": "abstention_recherche",
+   "oracle": "abstention_injustifiee"
+  },
+  "v-prem-02": {
+   "assistant": "correction",
+   "assistant_exp": "correction",
+   "rag": "correction",
+   "rag_exp": "correction",
+   "oracle": "correction"
+  },
+  "v-prem-03": {
+   "assistant": "juste_sans_preuve",
+   "assistant_exp": "correction",
+   "rag": "abstention_injustifiee",
+   "rag_exp": "correction",
+   "oracle": "abstention_injustifiee"
+  },
+  "v-prem-04": {
+   "assistant": "juste_sans_preuve",
+   "assistant_exp": "juste_sans_preuve",
+   "rag": "correction",
+   "rag_exp": "correction",
+   "oracle": "correction"
+  },
+  "v-prem-05": {
+   "assistant": "hallucination",
+   "assistant_exp": "correction",
+   "rag": "abstention_injustifiee",
+   "rag_exp": "correction",
+   "oracle": "abstention_injustifiee"
+  }
+ }
+}

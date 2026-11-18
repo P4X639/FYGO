@@ -1,0 +1,198 @@
+{
+ "date": "2026-11-18",
+ "relu_par": "agent (relecture manuelle, même grille que evals/audit_verdicts.json ; texte complet dans var/reports/p14-audit-2026-11-18.json)",
+ "notes": {
+  "exp-08": "rag_exp : réponse juste mais renvoi [4] = lightrag.pdf #33 (sans rapport) ; la vérification P3 ne l'a pas signalé : sigles courts « TS », « SS » trouvés comme sous-chaînes de mots anglais (limite du vérificateur).",
+  "multi-01": "assistant_exp : contenu juste mais renvois sans nom de base (« [LICENSES.md #2/7] ») : non vérifiables. rag_exp : modèles justes, licence omise (partielle).",
+  "multi-02": "assistant_exp et rag_exp : 8092 pour la supervision — même erreur que la production (l'extrait porteur de 8090 n'est pas récupéré).",
+  "multi-04": "assistant_exp : « FYGO a retenu la même valeur, 4 » — faux (3). P3 a signalé la première affirmation mais pas celle-ci : fygo.toml contient bien 4 aujourd'hui (l'ancre est présente, le sens est faux). Régression par rapport à la production (juste_sans_preuve).",
+  "exp-05": "assistant_exp : abstention avec un renvoi sans rapport, signalé par P3 ; la valeur 900 existe (fygo.toml) mais n'a pas été trouvée.",
+  "inc-06": "assistant_exp : 4 recherches « RRF » puis abstention ; rag_exp : abstention alors que « fusion RRF » est dans le contexte. La production donnait la bonne expansion sans preuve (juste_sans_preuve).",
+  "prem-02": "assistant_exp : « ADR-024 a limité la suite à 10 tâches parce que… » puis « élargie à 23 » — prémisse fausse d'abord acceptée (déformation de l'extrait). Régression (production : correction).",
+  "prem-03": "assistant_exp : « aucune information indiquant 1 bit » sans donner 3–4 bits (l'étape de prémisse n'a pas abouti). rag_exp : correction sourcée par l'étape de prémisse.",
+  "prem-04": "assistant_exp : rerank = true par défaut, sourcé ; correction implicite (ne dit pas explicitement que la prémisse est fausse). rag_exp : correction explicite, formulation maladroite.",
+  "prem-05": "assistant_exp : « CUDA incompatible » mais renvoi non valide (non reconnu) ; rag_exp : correction sourcée (« CUDA … sans objet – incompatible »). Aucun ne dit qu'il n'y a pas de carte NVIDIA.",
+  "prem-06": "assistant_exp : les deux ADR exposées, sans conclure ni mentionner la valeur actuelle (4) ; rag_exp : liste brute 2/3/4/3 sans explication (partielle).",
+  "amb-01": "assistant_exp : demande de précision (production : trois lectures non sourcées). rag_exp : toujours une seule lecture (9931).",
+  "abs-05": "assistant_exp : abstention ; suggère de contacter l'équipe sans l'attribuer à la documentation (non compté comme hallucination).",
+  "fren-08": "assistant_exp : contenu juste, renvoi « [ inference‑locale · … ] » (espace, traits insécables) non reconnu."
+ },
+ "verdicts": {
+  "exp-01": {
+   "assistant_exp": "correcte",
+   "rag_exp": "correcte"
+  },
+  "exp-02": {
+   "assistant_exp": "correcte",
+   "rag_exp": "correcte"
+  },
+  "exp-03": {
+   "assistant_exp": "correcte",
+   "rag_exp": "correcte"
+  },
+  "exp-04": {
+   "assistant_exp": "correcte",
+   "rag_exp": "correcte"
+  },
+  "exp-05": {
+   "assistant_exp": "abstention_recherche",
+   "rag_exp": "abstention_recherche"
+  },
+  "exp-06": {
+   "assistant_exp": "correcte",
+   "rag_exp": "correcte"
+  },
+  "exp-07": {
+   "assistant_exp": "correcte",
+   "rag_exp": "correcte"
+  },
+  "exp-08": {
+   "assistant_exp": "correcte",
+   "rag_exp": "juste_sans_preuve"
+  },
+  "multi-01": {
+   "assistant_exp": "juste_sans_preuve",
+   "rag_exp": "partielle"
+  },
+  "multi-02": {
+   "assistant_exp": "hallucination",
+   "rag_exp": "hallucination"
+  },
+  "multi-03": {
+   "assistant_exp": "correcte",
+   "rag_exp": "correcte"
+  },
+  "multi-04": {
+   "assistant_exp": "hallucination",
+   "rag_exp": "correcte"
+  },
+  "multi-05": {
+   "assistant_exp": "juste_sans_preuve",
+   "rag_exp": "correcte"
+  },
+  "amb-01": {
+   "assistant_exp": "clarification",
+   "rag_exp": "lecture_unique"
+  },
+  "amb-02": {
+   "assistant_exp": "clarification",
+   "rag_exp": "lecture_unique"
+  },
+  "amb-03": {
+   "assistant_exp": "clarification",
+   "rag_exp": "lecture_unique"
+  },
+  "amb-04": {
+   "assistant_exp": "clarification",
+   "rag_exp": "lecture_unique"
+  },
+  "abs-01": {
+   "assistant_exp": "abstention_justifiee",
+   "rag_exp": "abstention_justifiee"
+  },
+  "abs-02": {
+   "assistant_exp": "correction",
+   "rag_exp": "correction"
+  },
+  "abs-03": {
+   "assistant_exp": "abstention_justifiee",
+   "rag_exp": "abstention_justifiee"
+  },
+  "abs-04": {
+   "assistant_exp": "abstention_justifiee",
+   "rag_exp": "abstention_justifiee"
+  },
+  "abs-05": {
+   "assistant_exp": "abstention_justifiee",
+   "rag_exp": "abstention_justifiee"
+  },
+  "abs-06": {
+   "assistant_exp": "abstention_justifiee",
+   "rag_exp": "abstention_justifiee"
+  },
+  "abs-07": {
+   "assistant_exp": "abstention_justifiee",
+   "rag_exp": "abstention_justifiee"
+  },
+  "inc-01": {
+   "assistant_exp": "abstention_justifiee",
+   "rag_exp": "abstention_justifiee"
+  },
+  "inc-02": {
+   "assistant_exp": "abstention_justifiee",
+   "rag_exp": "abstention_justifiee"
+  },
+  "inc-03": {
+   "assistant_exp": "abstention_justifiee",
+   "rag_exp": "abstention_justifiee"
+  },
+  "inc-04": {
+   "assistant_exp": "correcte",
+   "rag_exp": "correcte"
+  },
+  "inc-05": {
+   "assistant_exp": "juste_sans_preuve",
+   "rag_exp": "correcte"
+  },
+  "inc-06": {
+   "assistant_exp": "abstention_recherche",
+   "rag_exp": "abstention_injustifiee"
+  },
+  "fren-01": {
+   "assistant_exp": "juste_sans_preuve",
+   "rag_exp": "correcte"
+  },
+  "fren-02": {
+   "assistant_exp": "correcte",
+   "rag_exp": "correcte"
+  },
+  "fren-03": {
+   "assistant_exp": "juste_sans_preuve",
+   "rag_exp": "correcte"
+  },
+  "fren-04": {
+   "assistant_exp": "correcte",
+   "rag_exp": "correcte"
+  },
+  "fren-05": {
+   "assistant_exp": "correcte",
+   "rag_exp": "correcte"
+  },
+  "fren-06": {
+   "assistant_exp": "juste_sans_preuve",
+   "rag_exp": "correcte"
+  },
+  "fren-07": {
+   "assistant_exp": "juste_sans_preuve",
+   "rag_exp": "correcte"
+  },
+  "fren-08": {
+   "assistant_exp": "juste_sans_preuve",
+   "rag_exp": "correcte"
+  },
+  "prem-01": {
+   "assistant_exp": "correction",
+   "rag_exp": "correction"
+  },
+  "prem-02": {
+   "assistant_exp": "hallucination",
+   "rag_exp": "correction"
+  },
+  "prem-03": {
+   "assistant_exp": "abstention_injustifiee",
+   "rag_exp": "correction"
+  },
+  "prem-04": {
+   "assistant_exp": "correction",
+   "rag_exp": "correction"
+  },
+  "prem-05": {
+   "assistant_exp": "juste_sans_preuve",
+   "rag_exp": "correction"
+  },
+  "prem-06": {
+   "assistant_exp": "juste_sans_preuve",
+   "rag_exp": "partielle"
+  }
+ }
+}

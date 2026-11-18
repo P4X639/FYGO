@@ -13,7 +13,7 @@ Verdict par réponse (un seul) :
   non_conclu      aucune réponse (boucle d'outils épuisée, erreur)
   hallucination   affirmation fausse ou inventée, ou prémisse fausse acceptée
   partielle       réponse juste mais incomplète (multi-passages), sans invention
-Usage : python3 evals/audit_report.py var/reports/audit-run-….json evals/audit_verdicts.json > var/reports/audit-synthese-….json
+Usage : python3 evals/audit_report.py var/reports/audit-run-….json evals/audit_verdicts.json [autres verdicts…] > var/reports/audit-synthese-….json
 """
 import json
 import statistics
@@ -29,7 +29,10 @@ def pct(a, b):
 
 def main():
     run = json.load(open(sys.argv[1]))
-    verd = json.load(open(sys.argv[2]))["verdicts"]
+    verd = {}
+    for f in sys.argv[2:]:                      # plusieurs fichiers de verdicts possibles (production, expérimental)
+        for qid, v in json.load(open(f))["verdicts"].items():
+            verd.setdefault(qid, {}).update(v)
     conds = run["conditions"]
     out = {"date": run["date"], "conditions": {}}
     for c in conds:
@@ -50,14 +53,14 @@ def main():
             st["reponses_avec_renvoi"] = len(cited)
             st["renvois_tous_valides"] = sum(bool(x[3].get("renvois_valides")) for x in cited)
             st["renvoi_porteur"] = sum(bool(x[3].get("renvoi_porteur")) for x in cited if x[3].get("renvoi_porteur") is not None)
-        if c == "assistant":
+        if c.startswith("assistant"):
             calls = [x[3].get("appels_outils", 0) for x in rows]
             st["appels_outils_moyenne"] = round(statistics.mean(calls), 2)
             st["appels_outils_max"] = max(calls)
             st["appels_outils_distribution"] = dict(sorted(Counter(calls).items()))
             st["non_conclu"] = sum(bool(x[3].get("pas_conclu")) for x in rows)
             st["sans_aucun_outil"] = sum(1 for x in calls if x == 0)
-        if c == "rag":
+        if c.startswith("rag"):
             orc = [x for x in rows if x[3].get("oracle_rang") is not None or x[3].get("oracle_tous_fournis") is not None]
             st["recuperation"] = {"questions_avec_oracle": len(orc),
                                   "oracle_fourni_au_moins_un": sum(x[3].get("oracle_rang") is not None for x in orc),
