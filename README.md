@@ -23,7 +23,8 @@ scripts/gpu-check.sh                            # une fois : mesure et choisit C
 scripts/install-services.sh                     # llama-server + interface
 # ou, à la main, dans deux terminaux :
 python3 -m fygo serve-llm                       # profil auto ; FYGO_PROFILE=cpu|gpu pour forcer
-python3 -m fygo ui                              # http://127.0.0.1:8090 (missions) et /dashboard (architecture)
+python3 -m fygo ui                              # http://127.0.0.1:8090 (missions), /dashboard (architecture),
+                                                 # /dashboard/decouvrir (présentation, guide, FAQ — point de départ)
 python3 -m fygo release-check                   # critères de fin de la V0.1 (docs/V0.1.md)
 
 # Là où un service ne survit pas d'une commande à l'autre (bac à sable) :
@@ -98,6 +99,7 @@ les services locaux ; dedans, seuls l'état et la mémoire plein texte réponden
 
 ## Documentation
 
+Pour commencer : la page « Découvrir FYGO » (http://127.0.0.1:8090/dashboard/decouvrir), docs/GUIDE.md et docs/FAQ.md.
 Racine : `HANDOVER.md` (reprise), `CLAUDE.md` / `AGENTS.md` (règles pour agents).
 `docs/` : VISION, ARCHITECTURE, RESEARCH, DECISIONS, SECURITY, LICENSES, BENCHMARKS,
 PACKAGES, SYSTEM_CHANGES, ROADMAP, PROGRESS, NEXT_STEPS, ROLLBACK, CHANGELOG, COMMANDS.log.

@@ -93,6 +93,9 @@ def main():
             b = run(kb, qs, params, scenario)                  # second passage : reproductibilité des rangs
             same = sum(x["liste"] == y["liste"] for x, y in zip(a, b))
             res[scenario] = {**summarize(a), "rangs_identiques_2_passages": f"{same}/{len(a)}", "detail": a}
+            auto_ids = {q["id"] for q in qs if q.get("autonome", True)}
+            if len(auto_ids) < len(qs):                        # jeu v2 : questions autonomes (annotées avant mesure)
+                res[scenario]["autonomes"] = {k: v for k, v in summarize([r for r in a if r["id"] in auto_ids]).items() if k != "echecs@6"}
             log(f"{name:20} {scenario:4} " + " ".join(f"{k}={v}" for k, v in res[scenario].items() if k not in ("detail", "echecs@6")) +
                 f" échecs@6={res[scenario]['echecs@6']}")
         res["gpu_gio"] = round(max(gpu0, _vram_used()) / 2**30, 2)
@@ -111,8 +114,9 @@ def main():
                 cmp = {}
                 for k in (1, 6):
                     ok = lambda rk: 0 < rk <= k
-                    for g in ["tout", *sorted(set(group.values()))]:
-                        ids = [i for i in a if g == "tout" or group[i] == g]
+                    auto_ids = {q["id"] for q in qs if q.get("autonome", True)}
+                    for g in ["tout", "autonomes", *sorted(set(group.values()))]:
+                        ids = [i for i in a if g == "tout" or (g == "autonomes" and i in auto_ids) or group[i] == g]
                         won = sum(ok(b[i]) and not ok(a[i]) for i in ids)
                         lost = sum(ok(a[i]) and not ok(b[i]) for i in ids)
                         cmp[f"recall@{k}/{g}"] = {"n": len(ids), "prod": sum(ok(a[i]) for i in ids), "strat": sum(ok(b[i]) for i in ids),

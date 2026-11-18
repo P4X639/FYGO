@@ -500,3 +500,32 @@ Profil complet (fygo/intel/bench.py) : 3 consignes (courte, longue, long context
   recherche. Corrigé dans `fygo/intel/bench.py` : rag_demo passe désormais par le choix automatique des bases, comme le
   chat (les bancs n° 3 à 5 ne sont donc plus appariés sur ces questions). La recherche elle-même est mesurée à part,
   section « Stratégies de récupération ».
+
+## Stratégies de récupération RAG (18/11, jeux figés, production inchangée)
+
+Jeux : v1 (40 questions écrites à la main, sha f139690a9de4) et v2 (120 questions générées, 24 par base sur 5 bases,
+26 annotées « non autonomes » **avant** mesure, sha ab09ed121012). Recherche seule (`evals/retrieval_compare.py`),
+2 passages par stratégie, choix automatique des bases (« auto ») ou bases attendues nommées (« base »). Comparaison
+appariée à la production par test exact de McNemar, globale et par base. Rapports : var/reports/retrieval-v2-2026-11-18.json,
+retrieval-v1b-2026-11-18.json.
+
+| Stratégie (auto) | v1 recall@1 | v1 recall@6 | v1 MRR | v2 recall@1 | v2 recall@6 | v2 MRR | v2 recall@6 autonomes | Latence médiane / p95 |
+|---|---|---|---|---|---|---|---|---|
+| **production** (hybride, reclassement des 24 premiers) | 0,875 | 0,975 | 0,929 | **0,700** | **0,808** | **0,748** | **0,851** | 710 / 888 ms |
+| sémantique seule | 0,975 | 1,000 | 0,988 | 0,442 | 0,625 | 0,521 | 0,702 | 75 / 80 ms |
+| hybride sans reclassement | 0,875 | 0,975 | 0,929 | 0,458 | 0,625 | 0,526 | 0,660 | 74 / 77 ms |
+| hybride, sémantique ×2 | 0,900 | 1,000 | 0,944 | 0,600 | 0,692 | 0,641 | 0,766 | 696 / 896 ms |
+| reclassement des 12 premiers | 0,875 | 1,000 | 0,929 | 0,642 | 0,725 | 0,677 | 0,766 | 400 / 511 ms |
+| lexicale seule | 0,600 | 0,875 | 0,707 | 0,375 | 0,542 | 0,445 | 0,574 | 2 / 3 ms |
+
+- **v1 : aucune différence significative** (sémantique 35→39 au rang 1, p = 0,125). La production reproduit exactement la
+  mesure du matin (0,875 / 0,975 / 0,929) ; classements identiques d'un passage à l'autre.
+- **v2 : la production l'emporte significativement sur toutes les variantes** (recall@6 97/120 contre 65 à 87, p ≤ 0,002) ;
+  aucune base où une variante fait mieux. Le reclassement apporte +22 questions sur 120 au rang 6 par rapport à
+  l'hybride seul : l'impression tirée de v1 (« le reclassement rétrograde les bons documents ») ne tenait qu'à 40
+  questions faciles.
+- **Décision : aucun changement de la production.** Le jeu v1 seul aurait conduit à une mauvaise décision.
+- Limite principale mesurée : **le choix automatique des bases** coûte 7,5 points de recall@6 (0,808 contre 0,883 avec la
+  bonne base nommée ; 0,851 contre 0,926 sur les questions autonomes) — piste d'amélioration suivante.
+- Mémoire : processus de mesure ≈ 350 Mio ; la mémoire GPU relevée est celle de tout le système (modèles chargés par
+  ailleurs), elle ne distingue pas les stratégies : le reclassement réutilise le modèle déjà chargé.
