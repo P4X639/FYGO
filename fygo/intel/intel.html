@@ -18,7 +18,8 @@ th{color:var(--mut);font-weight:500;font-size:12px;white-space:nowrap}td.n,th.n{
 .btn,select,input{font:inherit;font-size:13px;padding:4px 9px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg)}
 .btn{cursor:pointer}.btn:hover{border-color:var(--s1)}.btn.pri{background:var(--s1);border-color:var(--s1);color:#fff}.btn[aria-pressed=true]{border-color:var(--s1);background:var(--s1soft)}
 .btn:disabled{opacity:.5;cursor:default}input[type=number]{width:70px}input[type=search]{min-width:180px}
-.card{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:8px;background:var(--card)}
+.card{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:8px;background:var(--card);overflow-wrap:anywhere;min-width:0}
+.bar select,.bar input{max-width:100%;min-width:0}
 .card.ignore{opacity:.55}.card.fav{border-left:3px solid var(--s1)}
 .card h4{margin:0 0 3px;font-size:15px;font-weight:600;line-height:1.3}.card h4 a{color:var(--fg);text-decoration:none}.card h4 a:hover{text-decoration:underline}
 .meta{font-size:12px;color:var(--sec);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
@@ -78,7 +79,7 @@ function askMenu(options){
  wrap.append(b);return wrap}
 document.addEventListener('click',()=>document.querySelectorAll('.menu').forEach(m=>{m.previousSibling?.setAttribute('aria-expanded','false');m.remove()}));
 function installedCtx(){const v=S.installed||'';return v?`\nCe que FYGO utilise aujourd'hui (inventaire) : ${v}.`:''}
-function itemCtx(it){return `Découverte de la veille FYGO (donnée externe, non vérifiée) :\n- Titre : ${it.title}\n- Type : ${it.kind}\n- Source : ${it.source}\n- Date : ${it.published||fmt(it.first_seen)}\n- Lien : ${it.url}\n- Extrait : ${(it.summary_fr||it.summary||'').slice(0,600)}`}
+function itemCtx(it){return `Découverte de la veille FYGO (donnée externe, non vérifiée) :\n- Titre : ${it.title}\n- Type : ${it.kind}\n- Source : ${it.source}\n- Date : ${it.published||fmt(it.first_seen)}\n- Lien : ${it.url}\n- Extrait : ${(it.summary_fr||it.summary||'').slice(0,600)}\n(Sources possibles : la base veille-ia contient les éléments retenus de la veille, avec leurs sources et dates — kb_search avec kb="veille-ia" ; la documentation de FYGO est dans la base fygo-docs.)`}
 function itemAsk(it){const c=itemCtx(it);return askMenu([
  ['Analyse approfondie',c+"\n\nFais-en une analyse approfondie : de quoi s'agit-il, qu'est-ce qui est nouveau, quelles sont les limites ? Distingue ce que disent les auteurs de ce qui est démontré."],
  ["Comparer avec l'existant",c+installedCtx()+"\n\nCompare avec les technologies actuellement utilisées par FYGO. Serait-ce utile pour FYGO sur un Ryzen AI Max+ 395 (Radeon 8060S, Vulkan) ? Précise ce qu'il faudrait mesurer avant de conclure."],
@@ -95,7 +96,10 @@ async function loadStatus(){
   el('div',{cls:'tile'},el('small',{},'Recommandations ouvertes'),el('b',{},(s.recos.find(x=>x.status==='proposée')||{n:0}).n+(s.recos.find(x=>x.status==='à évaluer')||{n:0}).n),el('small',{},`${s.interessants} élément(s) gardé(s), ${s.a_lire} à analyser`)),
   el('div',{cls:'tile'},el('small',{},'Dernière exécution'),el('b',{style:'font-size:15px'},r?r.status+(r.status==='interrompu'&&r.trigger==='manuel'?' (à relancer)':''):'aucune'),el('small',{},r?`${r.trigger} · ${fmt(r.started)}`:'—')),
   el('div',{cls:'tile'},el('small',{},'Prochaine collecte'),el('b',{style:'font-size:15px'},nextT&&nextT!=='n/a'?nextT.replace(/^\w+ /,'').slice(0,16):'minuterie inactive'),el('small',{},nextS&&nextS!=='n/a'?'synthèse '+nextS.replace(/^\w+ /,'').slice(0,16):'collecte 6 h 15, synthèse vers 7 h')),
-  el('div',{cls:'tile'},el('small',{},'Sources'),el('b',{},s.sources.total),s.sources.en_erreur.length?stat('warn',`${s.sources.en_erreur.length} en erreur`):stat('good','toutes joignables'))
+  el('div',{cls:'tile'},el('small',{},'Sources'),el('b',{},s.sources.total),s.sources.en_erreur.length?stat('warn',`${s.sources.en_erreur.length} en erreur`):stat('good','toutes joignables')),
+  el('div',{cls:'tile',title:'Base RAG séparée des bases privées : hors choix automatique, interrogée seulement en la nommant (@veille-ia).'},
+   el('small',{},'Base RAG veille-ia'),el('b',{},s.base?s.base.documents:'—'),
+   el('small',{},s.base?`${s.base.extraits} extraits · màj ${fmt(s.base.maj)} · « @veille-ia » dans FYGO Assistant`:'non créée'))
  );
  const bar=[el('button',{cls:'btn pri',disabled:running||null,on:{click:()=>launch({})}},running?'Exécution en cours…':'Lancer la veille maintenant'),
   el('button',{cls:'btn',disabled:running||null,on:{click:()=>launch({phases:['collecte','analyse']})}},'Collecter seulement')];
@@ -117,10 +121,14 @@ async function loadItems(){
   sel('status',[['actifs','Non ignorés'],['nouveau','Nouveaux'],['intéressant','Gardés'],['à analyser','À analyser'],['lu','Lus'],['ignoré','Ignorés'],['tous','Tous']]),
   sel('days',[['1','24 heures'],['3','3 jours'],['7','7 jours'],['30','30 jours'],['0','Tout l\'historique']]),
   sel('sort',[['interet','Par intérêt'],['date','Par date']]),
-  el('input',{type:'search',placeholder:'Rechercher…',value:F.q,'aria-label':'Rechercher',on:{change:e=>{F.q=e.target.value;loadItems()}}}),
+  el('input',{type:'search',placeholder:'Rechercher…',value:F.q,'aria-label':'Rechercher',on:{input:searchTyped,change:searchTyped,search:searchTyped}}),
   el('span',{cls:'mut'},`${d.total} élément(s)`+(d.total>d.items.length?`, ${d.items.length} affichés`:''))));
  const list=el('section',{},d.items.length?d.items.map(card):el('div',{cls:'mut'},'Aucun élément pour ces filtres. Lancez la veille ou élargissez la période.'));
  v.replaceChildren(filt,list)}
+/* recherche pendant la frappe (après 350 ms sans frappe) ; la liste est redessinée, le champ garde le focus et le curseur */
+let searchTimer=null;
+function searchTyped(e){const v=e.target.value;clearTimeout(searchTimer);
+ searchTimer=setTimeout(async()=>{if(v===F.q)return;F.q=v;await loadItems();const s=document.querySelector('#view input[type=search]');if(s){s.focus();s.setSelectionRange(v.length,v.length)}},e.type==='input'?350:0)}
 function sel(k,opts){return el('select',{'aria-label':k,on:{change:e=>{F[k]=e.target.value;loadItems()}}},opts.map(([val,lab])=>el('option',{value:val,selected:F[k]===val||null},lab)))}
 function card(it){
  const d=it.data||{},facts=[];

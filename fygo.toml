@@ -129,6 +129,10 @@ extra = { reranking = "true", embeddings = "true", pooling = "rank" }
 chunk_chars = 1200
 rerank = true                     # réordonner les candidats par le modèle de reranking local
 rerank_pool = 24
+# bases jamais retenues par le choix automatique (chat « toutes les bases », kb_search sans base, MCP sans base) ; elles restent
+# interrogeables en les nommant (`@veille-ia`, sélecteur « FYGO RAG · veille-ia »). veille-ia : contenu public collecté par la
+# veille FYGO Intelligence, données non fiables, séparées des bases documentaires (18/11/2026)
+auto_exclude = ["veille-ia"]
 
 # --- Guardian --------------------------------------------------------------------------
 # Risques : read, write, exec, net, memory. Un outil n'est exécuté que si le rôle

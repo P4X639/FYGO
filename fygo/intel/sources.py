@@ -49,11 +49,15 @@ DEFAULT_SOURCES = {
                  "huggingface/transformers", "docling-project/docling", "microsoft/markitdown", "adbar/trafilatura",
                  "modelcontextprotocol/python-sdk", "searxng/searxng", "lemonade-sdk/lemonade", "ggml-org/whisper.cpp"],
     "github_queries": ["llm inference vulkan", "rocm gfx1151", "strix halo llm", "speculative decoding gguf", "rag reranker local",
-                       "mcp server", "llm agent framework local", "quantization llm 4-bit"],
+                       "mcp server", "llm agent framework local", "quantization llm 4-bit",
+                       # reprises de l'ancienne veille `fygo watch` (fygo.toml [watch]) pour ne rien perdre en la retirant
+                       "llama.cpp server tools", "mcp server memory", "agent evaluation benchmark coding"],
     # tendances générales, puis nouveautés des quantificateurs reconnus (les nouveautés « tous auteurs » sont surtout du bruit)
     "hf_queries": [{"search": "gguf", "sort": "trendingScore"}, {"search": "", "sort": "trendingScore", "limit": 20},
                    {"author": "ggml-org", "sort": "createdAt"}, {"author": "unsloth", "search": "gguf", "sort": "createdAt"},
-                   {"author": "bartowski", "sort": "createdAt"}, {"author": "lmstudio-community", "sort": "createdAt"}],
+                   {"author": "bartowski", "sort": "createdAt"}, {"author": "lmstudio-community", "sort": "createdAt"},
+                   # familles des modèles en service, par téléchargements (reprises de `fygo watch`)
+                   {"search": "gguf qwen3", "sort": "downloads", "limit": 8}, {"search": "gguf gpt-oss", "sort": "downloads", "limit": 8}],
     "arxiv": ["abs:\"retrieval-augmented generation\"", "abs:\"LLM agents\"", "abs:quantization AND abs:\"large language model\"",
               "abs:\"speculative decoding\"", "abs:\"Model Context Protocol\""],
     "hf_daily_papers": True,
@@ -133,6 +137,7 @@ class Fetcher:
         self.pause = {"export.arxiv.org": 3.2, "api.github.com": 7.0} | (pause or {})
         self.last: dict[str, float] = {}
         self.requests = 0
+        self.retry_wait = 20.0
 
     def get(self, url: str, accept: str = "*/*") -> bytes:
         u = urllib.parse.urlsplit(url)
@@ -147,12 +152,21 @@ class Fetcher:
         if wait > 0:
             time.sleep(wait)
         req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": accept})
-        try:
-            with urllib.request.urlopen(req, timeout=self.timeout) as r:
-                data = r.read(MAX_BYTES + 1)
-        finally:
-            self.last[host] = time.time()
-            self.requests += 1
+        for attempt in (1, 2):
+            try:
+                with urllib.request.urlopen(req, timeout=self.timeout) as r:
+                    data = r.read(MAX_BYTES + 1)
+                break
+            except urllib.error.HTTPError as e:
+                # limitation de débit du serveur (arXiv en particulier) : une seule nouvelle tentative, après le délai
+                # demandé (Retry-After), borné à 60 s ; jamais de boucle
+                if e.code not in (429, 503) or attempt == 2:
+                    raise
+                ra = (e.headers or {}).get("Retry-After", "")
+                time.sleep(min(60.0, float(ra)) if ra.strip().isdigit() else self.retry_wait)
+            finally:
+                self.last[host] = time.time()
+                self.requests += 1
         if len(data) > MAX_BYTES:
             raise SourceError("réponse trop volumineuse (> 3 Mo)")
         return data

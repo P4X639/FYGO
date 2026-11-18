@@ -113,7 +113,18 @@ def summary(system, it: Intel) -> dict:
             "sources": {"total": len(src), "en_erreur": [s for s in src if s["last_error_ts"] and (s["last_ok"] or 0) < s["last_error_ts"]]},
             "inventaire": it.db.one("SELECT id, ts, sha, json_array_length(changes) AS changements FROM inventory ORDER BY id DESC LIMIT 1"),
             "dernier_banc": it.db.one("SELECT id, ts, model, label, status, results FROM benches ORDER BY id DESC LIMIT 1"),
+            "base": _base_info(system),
             "assistant": system.cfg.get("intel.assistant_url", "http://127.0.0.1:8092")}
+
+
+def _base_info(system) -> dict | None:
+    """État de la base veille-ia (documents, extraits, dernière mise à jour) ; None si elle n'existe pas."""
+    try:
+        i = system.knowledge.info("veille-ia")
+        return {"documents": i["docs"], "extraits": i["chunks"], "vectorises": i["embedded"], "maj": i["updated"],
+                "hors_choix_auto": "veille-ia" in (system.cfg.get("knowledge.auto_exclude", []) or [])}
+    except Exception:
+        return None
 
 
 def timer_state() -> dict:

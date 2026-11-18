@@ -92,7 +92,7 @@ class Server:
             return s.knowledge.list()
         if name in ("fygo_kb_search", "fygo_kb_ask"):
             known = s.knowledge.names()
-            kbs = [str(k) for k in (a.get("kbs") or known)]
+            kbs = [str(k) for k in (a.get("kbs") or s.knowledge.auto_names())]
             if set(kbs) - set(known):
                 raise KeyError(f"base inconnue : {sorted(set(kbs) - set(known))}")
             if name == "fygo_kb_ask":

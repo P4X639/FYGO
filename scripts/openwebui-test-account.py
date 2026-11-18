@@ -15,6 +15,8 @@ fin de course (sans Redis, la déconnexion ne révoque pas le jeton : il dispara
            jetons (models/auths.py, update_user_password_by_id) —, vérifie le refus, efface le fichier d'identifiants. Le
            compte devient inutilisable par quiconque.
   delete   (propriétaire, dans son terminal) : suppression définitive des comptes `essai-*@fygo.local` et de leurs droits.
+  verify   (agent ou propriétaire, sans mot de passe) : contrôle en lecture seule de la base — comptes de test restants
+           et droits attribués à des comptes supprimés. Code de sortie 0 seulement si tout est propre.
 
 Permissions du compte : rôle « user » (aucune administration), lecture des entrées FYGO seulement ; côté FYGO, il passe
 par l'adaptateur avec le même rôle de chat que l'interface (`chat`, inchangé — identité par compte : lot G, non activé).
@@ -174,6 +176,25 @@ def status() -> int:
     return 0
 
 
+def verify() -> int:
+    """Contrôle en lecture seule, sans droit d'administrateur : comptes de test restants et droits (table access_grant)
+    attribués à des comptes qui n'existent plus. Base ouverte en mode lecture seule ; aucune écriture."""
+    import sqlite3
+    db = Path(os.environ.get("OWUI_DB", ROOT / "var" / "openwebui" / "data" / "webui.db"))
+    c = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+    try:
+        users = {r[0]: r[1] for r in c.execute("SELECT id, email FROM user")}
+        tests = [e for e in users.values() if e.startswith(PREFIX) and e.endswith(DOMAIN)]
+        orphans = c.execute("SELECT resource_type, permission, COUNT(*) FROM access_grant WHERE principal_type='user' "
+                            f"AND principal_id NOT IN ({','.join('?' * len(users)) or 'NULL'}) GROUP BY 1, 2", tuple(users)).fetchall()
+    finally:
+        c.close()
+    n = sum(r[2] for r in orphans)
+    print(f"{'OK  ' if not tests else 'KO  '}comptes de test restants : {len(tests)}")
+    print(f"{'OK  ' if n == 0 else 'KO  '}droits orphelins : {n}" + "".join(f" ; {r[0]}/{r[1]} : {r[2]}" for r in orphans))
+    return 0 if not tests and n == 0 else 1
+
+
 if __name__ == "__main__":
     cmd = (sys.argv[1:] or ["status"])[0]
-    sys.exit({"create": create, "close": close, "delete": delete, "status": status}.get(cmd, lambda: sys.exit(__doc__))())
+    sys.exit({"create": create, "close": close, "delete": delete, "status": status, "verify": verify}.get(cmd, lambda: sys.exit(__doc__))())

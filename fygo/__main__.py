@@ -99,9 +99,9 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("watch", help="veille planifiée : versions des briques suivies, nouveaux dépôts et modèles ; rapport daté")
     sub.add_parser("backup", help="sauvegarde cohérente de la base dans le dossier de sauvegardes")
     p = sub.add_parser("intel", help="Intelligence & Optimization : inventaire, veille, analyse, résumés, exécution quotidienne (var/intel.db)")
-    p.add_argument("action", choices=["inventory", "collect", "analyze", "summarize", "run", "status", "bench"])
+    p.add_argument("action", choices=["inventory", "collect", "analyze", "summarize", "base", "run", "status", "bench"])
     p.add_argument("--only", nargs="*", help="collect : préfixes de sources (flux:, releases:, arxiv:, hf:, github:, searxng:)")
-    p.add_argument("--phases", nargs="*", help="run : phases à exécuter (inventaire collecte analyse resumes synthese)")
+    p.add_argument("--phases", nargs="*", help="run : phases à exécuter (inventaire collecte analyse resumes base synthese)")
     p.add_argument("--trigger", default="manuel", help="run : minuterie | manuel | reprise")
     p.add_argument("--limit", type=int, default=25, help="summarize : nombre d'éléments")
     p.add_argument("--model", help="bench / summarize : modèle local")
@@ -338,6 +338,8 @@ def main(argv: list[str] | None = None) -> int:
             out(it.analyze())
         elif a.action == "summarize":
             out(it.summarize(a.limit, a.model))
+        elif a.action == "base":
+            out(it.base())
         elif a.action == "run":
             out(it.run(tuple(a.phases or PHASES), a.trigger, log=lambda m: print(m, file=sys.stderr)))
         elif a.action == "bench":

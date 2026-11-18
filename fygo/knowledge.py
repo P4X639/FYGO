@@ -95,6 +95,12 @@ class Knowledge:
     def names(self) -> list[str]:
         return [r["name"] for r in self.store.rows("SELECT name FROM kb ORDER BY name")]
 
+    def auto_names(self, among: list[str] | None = None) -> list[str]:
+        """Bases retenues quand aucune n'est demandée : toutes (ou `among`) sauf `[knowledge] auto_exclude`. Une base exclue
+        (veille-ia : contenu public, non fiable, sans lien avec les documents privés) reste interrogeable en la nommant."""
+        skip = set(self.cfg.get("knowledge.auto_exclude", []) or [])
+        return [n for n in (self.names() if among is None else among) if n not in skip]
+
     def info(self, name: str) -> dict:
         r = self.store.rows(
             "SELECT k.name, k.description, k.created, k.embed_model, (SELECT COUNT(*) FROM kb_docs d WHERE d.kb=k.name) AS docs, "
@@ -193,7 +199,7 @@ class Knowledge:
     def search(self, query: str, kbs: list[str] | str | None = None, k: int = 6, mode: str = "hybrid", rerank: bool | None = None,
                pool: int = 40) -> dict:
         """mode : lexical | semantic | hybrid. Retourne {"hits": [...], "timings": {...}} ; chaque résultat porte sa citation."""
-        kbs = [kbs] if isinstance(kbs, str) else list(kbs or self.names())
+        kbs = [kbs] if isinstance(kbs, str) else list(kbs or self.auto_names())
         for n in kbs:
             self.info(n)
         t0, timings, ranks, lists = time.time(), {}, {}, {}

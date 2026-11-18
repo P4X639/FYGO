@@ -19,7 +19,7 @@ from . import inventory as inv
 from .db import IntelDB
 from .sources import DEFAULT_SOURCES, KINDS, Fetcher, domains, hosts_of, plan
 
-PHASES = ("inventaire", "collecte", "analyse", "resumes", "synthese")
+PHASES = ("inventaire", "collecte", "analyse", "resumes", "base", "synthese")
 DEFAULT_WEIGHTS = {"gains": 30, "compatibilite": 25, "qualite": 20, "maturite": 10, "ressources": 10, "licence": 5}
 CRITERIA = {"gains": "Gains attendus ou mesurés", "compatibilite": "Compatibilité AMD / EVO-X3", "qualite": "Qualité et fiabilité",
             "maturite": "Maturité et maintenance", "ressources": "Consommation de ressources", "licence": "Licence et sécurité"}
@@ -440,6 +440,11 @@ class Intel:
                     break
         return {"etat": "fait", "resumes": done, "erreurs": errors, "secondes": round(time.time() - t0, 1), "modele": model}
 
+    # ---------- base RAG veille-ia (fygo/intel/kb.py), séparée des bases privées
+    def base(self, limit: int | None = None) -> dict:
+        from .kb import sync
+        return sync(self, limit)
+
     # ---------- synthèse du jour
     def synthesis(self, since: float) -> str:
         top = lambda kinds, n: self.db.rows(f"SELECT * FROM items WHERE kind IN ({','.join('?' * len(kinds))}) AND first_seen >= ? AND status!='ignoré' "
@@ -492,6 +497,7 @@ class Intel:
                 log(f"phase {ph}…")
                 try:
                     res = {"inventaire": self.inventory, "collecte": self.collect, "analyse": self.analyze, "resumes": self.summarize,
+                           "base": self.base,
                            "synthese": lambda: {"texte": self.synthesis(since)}}[ph]()
                     st = res.get("etat", "fait") if isinstance(res, dict) else "fait"
                     if ph == "synthese":

@@ -423,7 +423,7 @@ class Guardian:
             raise Denied(f"base de connaissances « {kb} » non autorisée pour le rôle « {self._local.role} »")
         if not allowed:
             return "(aucune base de connaissances accessible)"
-        hits = self.knowledge.search(query, [kb] if kb else allowed, k=5)["hits"]
+        hits = self.knowledge.search(query, [kb] if kb else (self.knowledge.auto_names(allowed) or allowed), k=5)["hits"]
         self.cites.update(h["cite"] for h in hits)        # renvois réellement fournis pendant cette mission (voir fix_cites)
         return UNTRUSTED + "\n\n".join(f"{h['cite']}{' (' + h['section'] + ')' if h['section'] else ''}\n{h['text'][:1500]}" for h in hits) if hits else "(aucun résultat)"
 

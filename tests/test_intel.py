@@ -152,6 +152,7 @@ class TestIntel(unittest.TestCase):
         self.it.collect = lambda: (_ for _ in ()).throw(RuntimeError("réseau"))
         self.it.analyze = lambda: calls.append("a") or {}
         self.it.summarize = lambda: {"etat": "en attente", "raisons": ["mission"]}
+        self.it.base = lambda: {}
         r = self.it.run(trigger="minuterie", log=lambda m: None)
         self.assertEqual((r["etat"], r["phases"]["collecte"]["etat"], r["phases"]["resumes"]["etat"]), ("partiel", "erreur", "en attente"))
         self.it.collect = lambda: calls.append("c") or {}
@@ -170,12 +171,13 @@ class TestIntel(unittest.TestCase):
         self.it.collect = lambda: calls.append("c") or {}
         self.it.analyze = lambda: calls.append("a") or {}
         self.it.summarize = lambda: calls.append("r") or {"etat": "fait"}
+        self.it.base = lambda: calls.append("b") or {}
         r = self.it.run(("inventaire", "collecte", "analyse"), "minuterie", log=lambda m: None)
         self.assertEqual(r["etat"], "partiel")
         self.assertEqual(self.it.run(("collecte",), "manuel", log=lambda m: None)["etat"], "terminé")   # n'interfère pas
         r = self.it.run(trigger="reprise", log=lambda m: None)
         self.assertEqual((r["etat"], r["reprise"]), ("terminé", True))
-        self.assertEqual(calls, ["i", "c", "a", "c", "r"])
+        self.assertEqual(calls, ["i", "c", "a", "c", "r", "b"])
         self.assertEqual(self.it.run(trigger="reprise", log=lambda m: None)["etat"], "déjà fait aujourd'hui")
 
     def test_web_post_rules(self):
@@ -195,6 +197,67 @@ class TestIntel(unittest.TestCase):
             self.assertEqual(web.handle_post(None, "/api/intel/inconnu", {}, None, hp)[0], 404)
         finally:
             web._intel.clear()
+
+
+class TestFetcherRetry(unittest.TestCase):
+    def test_429_retried_once_then_raised(self):
+        import io
+        import urllib.error
+        from unittest import mock
+        f = src.Fetcher({"export.arxiv.org"}, [])
+        f.retry_wait, f.pause = 0, {}
+        err = lambda: urllib.error.HTTPError("https://export.arxiv.org/x", 429, "Too Many Requests", {}, io.BytesIO(b""))
+        ok = mock.MagicMock()
+        ok.__enter__.return_value.read.return_value = b"<feed/>"
+        with mock.patch("urllib.request.urlopen", side_effect=[err(), ok]) as u:
+            self.assertEqual(f.get("https://export.arxiv.org/api/query?q=1"), b"<feed/>")
+            self.assertEqual(u.call_count, 2)
+        with mock.patch("urllib.request.urlopen", side_effect=[err(), err(), ok]) as u:
+            with self.assertRaises(urllib.error.HTTPError):
+                f.get("https://export.arxiv.org/api/query?q=2")
+            self.assertEqual(u.call_count, 2)                      # une seule nouvelle tentative, jamais de boucle
+
+
+from tests.test_core import Base as SystemBase  # noqa: E402
+
+
+class TestVeilleBase(SystemBase):
+    """Base veille-ia : versement avec provenance, hors choix automatique, retrait des éléments ignorés, garde-fou."""
+
+    def setUp(self):
+        super().setUp()
+        get = self.sys.cfg.get
+        self.exclude = ["veille-ia"]
+        self.sys.cfg.get = lambda k, d=None: self.exclude if k == "knowledge.auto_exclude" else get(k, d)
+        self.it = Intel(self.sys, IntelDB(Path(self.tmp.name) / "intel.db"))
+        self.it.store([src.item("actualite", "Blog A", "Nouveau moteur d'inférence Vulkan publié", "https://a.org/1",
+                                "Le moteur accélère la génération sur GPU AMD grâce à Vulkan.", "2026-11-17T08:00:00+00:00", nature="presse"),
+                       src.item("actualite", "Blog B", "Sans intérêt", "https://b.org/2", "Texte quelconque assez long pour un extrait.")])
+        self.it.db.execute("UPDATE items SET interest=80, summary_fr='Un moteur Vulkan plus rapide.' WHERE url='https://a.org/1'")
+        self.it.db.execute("UPDATE items SET interest=5 WHERE url='https://b.org/2'")
+        self.sys.knowledge.create("privee", "base documentaire privée")
+
+    def test_sync_with_provenance_and_partition(self):
+        r = self.it.base()
+        self.assertEqual((r["etat"], r["ajoutes"], r["documents"]), ("fait", 1, 1))
+        doc = self.sys.knowledge.documents("veille-ia")[0]
+        self.assertEqual(doc["url"], "https://a.org/1")
+        text = Path(doc["source"]).read_text()
+        for part in ("Source : Blog A (presse)", "Publié le : 2026-11-17", "vu pour la première fois le", "Un moteur Vulkan plus rapide.",
+                     "non vérifié"):
+            self.assertIn(part, text)
+        self.assertEqual(self.it.base()["inchanges"], 1)                 # incrémental
+        self.assertEqual(self.sys.knowledge.auto_names(), ["privee"])    # hors choix automatique
+        self.assertEqual({h["kb"] for h in self.sys.knowledge.search("moteur Vulkan", mode="lexical")["hits"]}, set())
+        self.assertTrue(self.sys.knowledge.search("moteur Vulkan", "veille-ia", mode="lexical")["hits"])   # nommée : interrogeable
+        self.it.db.execute("UPDATE items SET status='ignoré' WHERE url='https://a.org/1'")
+        r = self.it.base()
+        self.assertEqual((r["retires"], r["documents"]), (1, 0))
+
+    def test_refused_without_auto_exclusion(self):
+        self.exclude = []
+        self.assertEqual(self.it.base()["etat"], "refusé")
+        self.assertEqual(self.sys.knowledge.info("veille-ia")["docs"], 0)
 
 
 if __name__ == "__main__":

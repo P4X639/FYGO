@@ -22,7 +22,8 @@ from . import compute, llm
 from .version import info as version_info
 from .config import ROOT
 
-UNITS = ("fygo-llm.service", "fygo-ui.service", "fygo-search.service", "fygo-backup.timer", "fygo-watch.timer")
+UNITS = ("fygo-llm.service", "fygo-ui.service", "fygo-search.service", "fygo-backup.timer", "fygo-intel-collect.timer",
+         "fygo-intel-synthesis.timer")
 PACKAGES = ("trafilatura", "markitdown", "pypdf", "mcp", "docling", "torch", "lxml")
 
 
@@ -268,6 +269,22 @@ def _table(path: Path, first: str) -> list[list[str]]:
     return rows
 
 
+def _intel_runs() -> int:
+    """Exécutions terminées de la veille FYGO Intelligence (var/intel.db, lecture seule) ; 0 si la base n'existe pas."""
+    import sqlite3
+    p = ROOT / "var" / "intel.db"
+    if not p.exists():
+        return 0
+    try:
+        c = sqlite3.connect(f"file:{p}?mode=ro", uri=True)
+        try:
+            return c.execute("SELECT COUNT(*) FROM runs WHERE status='terminé'").fetchone()[0]
+        finally:
+            c.close()
+    except sqlite3.Error:
+        return 0
+
+
 def maturity(store) -> list[dict]:
     """Maturité déclarée dans docs/V0.1.md, à côté de l'usage réellement constaté dans le journal."""
     count = lambda sql: store.rows(sql)[0]["n"]
@@ -282,7 +299,7 @@ def maturity(store) -> list[dict]:
         "dépôt git": count("SELECT COUNT(*) AS n FROM events WHERE kind='patch'"),
         "evolution": count("SELECT COUNT(*) AS n FROM experiments"),
         "mcp": count("SELECT COUNT(*) AS n FROM events WHERE kind='mcp'"),
-        "veille": count("SELECT COUNT(*) AS n FROM events WHERE kind='watch'"),
+        "veille": count("SELECT COUNT(*) AS n FROM events WHERE kind='watch'") + _intel_runs(),
         "évaluations": count("SELECT COUNT(*) AS n FROM events WHERE kind='eval'"),
         "reprise": count("SELECT COUNT(*) AS n FROM events WHERE kind='mission_resume'"),
     }

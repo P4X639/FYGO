@@ -231,7 +231,8 @@ class Adapter:
             llm, how["llm"] = model_llm, "selecteur"
         if llm and llm not in self.local_models():
             raise KeyError(llm)
-        kbs = picked or allowed
+        # choix automatique : sans les bases de `[knowledge] auto_exclude` (veille-ia), qui ne servent que si on les nomme
+        kbs = picked or self.system.knowledge.auto_names(allowed) or allowed
         refused = [k for k in kbs if k not in allowed]
         if refused:
             raise PermissionError(f"base non autorisée ou inconnue : {', '.join(refused)} (bases disponibles : {', '.join(allowed) or 'aucune'})")
