@@ -38,13 +38,19 @@ svg text{font:11px system-ui,sans-serif;fill:var(--fg);pointer-events:none}svg .
 </style><main>
 <h1>FYGO OS — architecture et supervision</h1>
 <div class="mut" id="head">chargement…</div>
-<nav><a href="#s-intel"><b>Veille et optimisation</b></a><a href="#s-res">Ressources</a><a href="#s-arch">Architecture</a><a href="#s-rag">RAG</a><a href="#s-chat">Chat</a><a href="#s-svc">Services</a><a href="#s-mod">Modèles</a><a href="#s-agents">Agents</a>
+<nav><a href="#s-intel"><b>Veille et optimisation</b></a><a href="#s-res">Ressources</a><a href="#s-ops">Exploitation</a><a href="#s-arch">Architecture</a><a href="#s-rag">RAG</a><a href="#s-chat">Chat</a><a href="#s-svc">Services</a><a href="#s-mod">Modèles</a><a href="#s-agents">Agents</a>
 <a href="#s-v02">Skills</a><a href="#s-mcp">MCP</a><a href="#s-hyb">Hybride et budgets</a><a href="#s-creative">Creative</a><a href="#s-perf">Performances</a><a href="#s-comp">Composants</a><a href="#s-mat">Maturité</a><a href="#s-evo">Évolutions</a><a href="#s-hist">Historique</a>
 <a href="#s-inc">Incidents</a><a href="/">Supervision des missions</a></nav>
 <section id="s-intel"><h2>Intelligence &amp; Optimisation — veille, innovations, recommandations</h2>
 <div class="bar2"><a class="btn" href="/dashboard/decouvrir">Découvrir FYGO</a><a class="btn" href="/dashboard/veille">Veille IA</a><a class="btn" href="/dashboard/innovations">Innovations technologiques</a><a class="btn" href="/dashboard/optimisation">Optimisation FYGO</a><a class="btn" href="/dashboard/inventaire">Inventaire</a><a class="btn" href="/dashboard/bancs">Bancs et exécutions</a></div>
 <div class="tiles" id="intel"><span class="mut">chargement…</span></div><div class="mut" id="intelnote" style="margin-top:6px"></div></section>
 <section id="s-res"><h2>Ressources matérielles</h2><div class="tiles" id="res"></div></section>
+<section id="s-ops"><h2>Exploitation — missions, modèles chargés, latences, erreurs</h2>
+<p class="mut">Lecture seule, données réelles. Missions persistantes : une mission « suspendue » attend une confirmation humaine (<code>fygo mission --resume N --confirm</code>) parce que l'étape interrompue avait déjà agi.</p>
+<div class="tiles" id="opst"></div><h3>Missions récentes</h3><div class="scroll"><table id="opsm"></table></div>
+<div class="cols"><div><h3>Modèles dans le routeur (état réel)</h3><div class="scroll"><table id="opsr"></table></div></div>
+<div><h3>Chat sur 24 h (production / expérimental)</h3><div class="scroll"><table id="opsc"></table></div></div></div>
+<h3>Erreurs et refus (24 h)</h3><div class="scroll"><table id="opse"></table></div></section>
 <section id="s-arch"><h2>Architecture — modules du noyau et ce qu'ils utilisent</h2>
 <div class="mut">Dépendances lues dans le code (imports) et dans la configuration. Une flèche descend du module vers ce dont il dépend. Cliquer un nœud pour isoler ses liens.</div>
 <div class="bar2"><button class="btn" id="raghl" aria-pressed="false">Mettre en évidence le RAG</button><button class="btn" id="ragfold" aria-pressed="false">Regrouper le RAG</button><span class="mut"><span class="sw"></span>module du sous-système RAG (lu dans le code : <a href="#s-rag">détail</a>)</span></div><div class="scroll"><svg id="map" width="1140" height="10"></svg></div><div id="detail" class="sec">Aucun nœud sélectionné.</div>
@@ -201,6 +207,16 @@ function render(d){
     (g.vram_total_gib?tile('Mémoire GPU',`${g.vram_used_gib} / ${g.vram_total_gib} Gio`,`+ ${g.gtt_used_gib} Gio partagés`,g.vram_used_gib/g.vram_total_gib)+tile('Activité GPU',`${g.busy_percent} %`,'instantané',g.busy_percent/100):tile('GPU','—','non lisible'))+
     tile('Charge CPU',String(r.load[0]).replace('.',','),`${r.cpus} fils · 5 min : ${r.load[1]}`,r.load[0]/r.cpus)+
     tile('Disque',`${num(r.disk_free_gib)} Gio libres`,`sur ${num(r.disk_total_gib)} · modèles ${r.models_gib} Gio · base ${r.db_mib} Mio`,1-r.disk_free_gib/r.disk_total_gib);
+  const o=d.operations||{};if(o.missions){const c=o.missions_par_statut,SS={done:'good',running:'idle',pending:'idle',suspended:'warn',needs_review:'warn',failed:'crit',cancelled:'idle'};
+    $('opst').innerHTML=tile('Missions terminées',num(c.done||0),`${num(c.needs_review||0)} à relire · ${num(c.failed||0)} échouées`)+tile('En cours ou en attente',num((c.running||0)+(c.pending||0)),'')+
+      tile('Suspendues',num(c.suspended||0),'confirmation humaine requise')+tile('Annulées',num(c.cancelled||0),'')+tile('Erreurs (24 h)',num(Object.values(o.erreurs_24h).reduce((a,b)=>a+b,0)),Object.entries(o.erreurs_24h).map(([k,v])=>k+' '+v).join(' · ')||'aucune');
+    table('opsm',['N°#','État','Étapes validées','Reprises#','Actions à confirmer#','Inactive depuis','Objectif'],o.missions.map(m=>[m.id,st(SS[m.status]||'idle',m.statut)+(m.annulation_demandee&&m.status=='running'?' '+st('warn','annulation demandée'):''),
+      `${m.etapes_validees} / ${m.etapes_prevues??'?'}`,num(m.reprises)+(m.reprises_bloquees?` (${m.reprises_bloquees} bloquée(s))`:''),m.actions_a_confirmer?st('warn',String(m.actions_a_confirmer)):'0',
+      m.inactive_depuis_s==null?'—':m.inactive_depuis_s<3600?Math.round(m.inactive_depuis_s/60)+' min':m.inactive_depuis_s<172800?Math.round(m.inactive_depuis_s/3600)+' h':Math.round(m.inactive_depuis_s/86400)+' j',esc(m.goal)]));
+    const R=o.routeur;table('opsr',['Modèle','État','Occupé'],R.etat=='réel'?Object.entries(R.modeles).map(([k,v])=>[`<code>${esc(k)}</code>`,st(v.etat=='loaded'?'good':'idle',({loaded:'chargé',unloaded:'non chargé',loading:'chargement…'})[v.etat]||v.etat),v.occupe==null?'—':v.occupe?st('warn','oui'):'non']):[[st('crit','indisponible'),esc(R.detail||''),'']]);
+    table('opsc',['Chemin','Réponses#','Médiane#','p95#','Erreurs#','Conclusions'],Object.entries(o.chat_24h).map(([k,v])=>[`<code>${esc(k)}</code>`+(k.endsWith('_exp')?' '+st('warn','expérimental'):''),num(v.n),num(v.mediane_s)+' s',num(v.p95_s)+' s',num(v.erreurs),
+      esc(Object.entries(v.conclusions).map(([a,b])=>a+' '+b).join(' · '))]));
+    table('opse',['Quand','Nature','Acteur','Mission#','Détail'],o.dernieres_erreurs.length?o.dernieres_erreurs.map(e=>[esc(new Date(e.ts*1000).toLocaleString('fr-FR')),esc(e.kind),esc(e.actor||''),e.mission??'—',`<code>${esc(e.detail)}</code>`]):[['<span class="mut">aucune sur 24 h</span>','','','','']]);}
   drawMap(d);
   table('units',['Unité','État','Au démarrage','Depuis / prochain','Redémarrages#','Mémoire#'],Object.entries(d.units).map(([n,u])=>[`<code>${esc(n)}</code>`,
     st(u.active=='active'?'good':u.active=='failed'?'crit':'warn',u.active),esc(u.enabled),esc(u.next?'prochain : '+u.next:u.since),esc(u.restarts||'—'),u.memory_mib==null?'—':num(u.memory_mib)+' Mio']));
@@ -240,7 +256,7 @@ function render(d){
   const tl=Object.entries(d.performance.tools),tm=Math.max(1,...tl.map(x=>x[1].n));
   table('tools',['Outil','Appels#','','Refus#','Erreurs#'],tl.map(([k,t])=>[`<code>${esc(k)}</code>`,num(t.n),`<span class="bar" style="width:${Math.round(t.n/tm*110)}px" data-tip="${esc(k)} : ${num(t.n)} appels"></span>`,num(t.denied),num(t.errors)]));
   table('bench',['Modèle','Moteur','Mesure','Valeur#'],d.performance.bench.filter(b=>b.test.startsWith('generation')).map(b=>[`<code>${esc(b.model)}</code>`,esc(b.backend),esc(b.test),num(b.value)+' '+esc(b.unit||'')]));
-  table('missions',['N°#','État','Contrôles des livrables','Relecteur','Objectif','Durée#','Appels modèle#','Appels outil#'],d.performance.missions.map(m=>[m.id,st(m.status=='done'?'good':m.status=='running'?'idle':'warn',m.status),
+  table('missions',['N°#','État','Contrôles des livrables','Relecteur','Objectif','Durée#','Appels modèle#','Appels outil#'],d.performance.missions.map(m=>[m.id,st(m.status=='done'?'good':m.status=='failed'?'crit':['running','pending','cancelled'].includes(m.status)?'idle':'warn',m.status),
     m.checks==null?'<span class="mut">non contrôlée</span>':`<span data-tip="${esc(m.checks.failed.join(' · ')||'aucun échec bloquant')}">${m.checks.ok?st('good','conformes'):st('crit',m.checks.failed.length+' échec(s)')}</span>${m.checks.a_posteriori?' <span class="mut">(a posteriori)</span>':''}`,
     m.reviewer_ok==null?'—':m.reviewer_ok?'OK':'KO',esc(m.goal)+(m.from_chat?' <span class="mut">(lancée depuis le chat)</span>':''),m.seconds==null?'—':num(m.seconds)+' s',num(m.llm_calls),num(m.tool_calls)]));
   table('comp',['Composant','Nature','Version','Licence','Emplacement / taille','Lu dans'],d.components.map(c=>[`<code>${esc(c.name)}</code>`,esc(c.kind),esc(c.version),c.license?esc(c.license):'<span class="mut">non consignée</span>',esc(c.where),`<span class="mut">${esc(c.source)}</span>`]));

@@ -136,6 +136,18 @@ class TestCancelAndHistory(MissionCase):
         st.execute("UPDATE missions SET status='failed' WHERE id=?", (failed,))
         self.assertEqual(self.sys.orchestrator.cancel(failed, "échec, abandon")["status"], "cancelled")
 
+    def test_dashboard_operations_reflect_suspended_mission(self):
+        st = self.sys.store
+        mid = st.mission_create("x")
+        st.event("plan", {"steps": STEPS}, mid, "planner")
+        st.event("tool", {"tool": "fs_write", "risk": "write", "verdict": "ok", "args": {"path": "a.txt"}}, mid, "developer")
+        self.assertEqual(self.sys.orchestrator.resume(mid)["status"], "suspended")
+        from fygo.dashboard import operations
+        o = operations(self.sys)
+        m = next(x for x in o["missions"] if x["id"] == mid)
+        self.assertEqual((m["statut"], m["actions_a_confirmer"], m["reprises_bloquees"]), ("suspendue", 1, 1))
+        self.assertEqual(o["missions_par_statut"].get("suspended"), 1)
+
     def test_unknown_mission_and_states(self):
         with self.assertRaises(ValueError):
             self.sys.orchestrator.history(4242)

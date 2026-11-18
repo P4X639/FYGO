@@ -583,6 +583,59 @@ def chat(system) -> dict:
             "chat_tools": [t["function"]["name"] for t in system.guardian.tools_for("chat")]}
 
 
+def _pct(xs, q):
+    xs = sorted(xs)
+    return round(xs[min(len(xs) - 1, round(q * (len(xs) - 1)))], 2) if xs else None
+
+
+def operations(system) -> dict:
+    """Exploitation (nuit du 18/11) : missions persistantes (états, points de reprise, actions à confirmer), état RÉEL des
+    modèles dans le routeur (chargé / occupé, lecture seule), latences et conclusions du chat sur 24 h, erreurs récentes.
+    Uniquement des lectures ; chaque bloc dit s'il est réel ou indisponible."""
+    from .agents import STATUSES
+    from .route import router_state
+    store, orch, now = system.store, system.orchestrator, time.time()
+    ms = []
+    for m in store.rows("SELECT id, ts, goal, status FROM missions ORDER BY id DESC LIMIT 15"):
+        mid = m["id"]
+        ev = {r["kind"]: r["n"] for r in store.rows(
+            "SELECT kind, COUNT(*) AS n FROM events WHERE mission_id=? AND kind IN ('step','step_begin','resume_blocked','mission_resume','cancel_requested') GROUP BY kind", (mid,))}
+        plan = store.rows("SELECT data FROM events WHERE mission_id=? AND kind='plan' ORDER BY id DESC LIMIT 1", (mid,))
+        planned = len(json.loads(plan[0]["data"]).get("steps") or []) if plan else None
+        last = store.rows("SELECT MAX(ts) AS t FROM events WHERE mission_id=?", (mid,))[0]["t"]
+        effects = orch.pending_side_effects(mid) if m["status"] in ("running", "suspended", "failed") else []
+        ms.append({"id": mid, "goal": m["goal"][:140], "status": m["status"], "statut": STATUSES.get(m["status"], m["status"]),
+                   "etapes_validees": ev.get("step", 0), "etapes_prevues": planned, "reprises": ev.get("mission_resume", 0),
+                   "reprises_bloquees": ev.get("resume_blocked", 0), "annulation_demandee": bool(ev.get("cancel_requested")),
+                   "actions_a_confirmer": len(effects), "inactive_depuis_s": round(now - last) if last else None})
+    counts = {r["status"]: r["n"] for r in store.rows("SELECT status, COUNT(*) AS n FROM missions GROUP BY status")}
+    state = router_state(system.cfg)
+    chat = {}
+    for kind in ("chat_assistant", "chat_rag"):
+        rows = [json.loads(r["data"]) for r in store.rows("SELECT data FROM events WHERE kind=? AND ts>?", (kind, now - 86400))]
+        for exp in (False, True):
+            sub = [d for d in rows if bool(d.get("experimental")) == exp]
+            if not sub:
+                continue
+            secs = [d["seconds"] for d in sub if isinstance(d.get("seconds"), (int, float))]
+            conc = {}
+            for d in sub:
+                conc[d.get("conclusion") or "—"] = conc.get(d.get("conclusion") or "—", 0) + 1
+            chat[f"{kind}{'_exp' if exp else ''}"] = {"n": len(sub), "mediane_s": _pct(secs, 0.5), "p95_s": _pct(secs, 0.95),
+                                                      "erreurs": sum(bool(d.get("error")) for d in sub), "conclusions": conc}
+    errs = store.rows("SELECT id, ts, kind, actor, mission_id, data FROM events WHERE ts>? AND (kind IN ('llm_error','error') "
+                      "OR (kind='tool' AND json_extract(data,'$.verdict') IN ('error','denied'))) ORDER BY id DESC LIMIT 12", (now - 86400,))
+    nerr = store.rows("SELECT kind, COUNT(*) AS n FROM events WHERE ts>? AND (kind IN ('llm_error','error') "
+                      "OR (kind='tool' AND json_extract(data,'$.verdict') IN ('error','denied'))) GROUP BY kind", (now - 86400,))
+    return {"missions": ms, "missions_par_statut": counts,
+            "routeur": {"etat": "indisponible" if "_erreur" in state else "réel", "detail": state.get("_erreur"),
+                        "modeles": {k: v for k, v in state.items() if not k.startswith("_")}},
+            "chat_24h": chat, "erreurs_24h": {r["kind"]: r["n"] for r in nerr},
+            "dernieres_erreurs": [{"ts": e["ts"], "kind": e["kind"], "actor": e["actor"], "mission": e["mission_id"],
+                                   "detail": (lambda d: (d.get("tool", "") + " " + str(d.get("error") or d.get("output") or ""))[:200])(json.loads(e["data"]))}
+                                  for e in errs]}
+
+
 def snapshot(system) -> dict:
     """Toutes les sections du dashboard, mesurées maintenant."""
     cfg, store = system.cfg, system.store
@@ -593,4 +646,5 @@ def snapshot(system) -> dict:
             "models": st["models"], "endpoints": st["endpoints"], "resources": resources(cfg), "performance": performance(store),
             "incidents": incidents(store), "experiments": system.evolution.list(), "decisions": decisions(), "commits": commits(),
             "maturity": maturity(store), "roadmap": roadmap(), "v02": v02(system), "rag": rag(system), "chat": chat(system),
-            "agents": {role: sorted(cfg.get(f"guardian.roles.{role}", []) or []) for role in (cfg.get("guardian.roles", {}) or {})}}
+            "agents": {role: sorted(cfg.get(f"guardian.roles.{role}", []) or []) for role in (cfg.get("guardian.roles", {}) or {})},
+            "operations": operations(system)}

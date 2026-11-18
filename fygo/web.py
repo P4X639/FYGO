@@ -55,7 +55,7 @@ async function load(){
  const ev=await (await fetch('/api/events?limit=60')).json();
  table('events',['Heure','Type','Mission','Acteur','Données'],ev.map(e=>[t(e.ts),esc(e.kind),e.mission_id??'',esc(e.actor),'<code>'+esc(JSON.stringify(e.data).slice(0,260))+'</code>']));
 }
-const ST={done:'ok',failed:'ko',needs_review:'ko'};
+const ST={done:'ok',failed:'ko',needs_review:'ko',suspended:'ko',cancelled:'mut',pending:'mut'};
 const LINE={
  plan:d=>d.steps.map((x,i)=>`${i+1}. <span class="tag">${esc(x.role)}</span> ${x.difficulty?'<span class="tag">'+esc(x.difficulty)+'</span> ':''}${esc(x.task)}`).join('<br>'),
  llm:d=>`${esc(d.model)} · ${d.seconds}s · ${Math.round(d.tps||0)} t/s · ${d.usage?.prompt_tokens??'?'}→${d.usage?.completion_tokens??'?'} jetons${d.truncated?' · <b class="ko">tronqué</b>':''}`,
