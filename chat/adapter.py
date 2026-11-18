@@ -139,7 +139,12 @@ class Adapter:
         self._who = threading.local()
         self.identity_secret = identity.load_secret(system.cfg.path("data", "var")) if system.cfg.get("chat.identity", "off") == "jwt" else None
         from chat.assistant import Assistant
-        self.assistant = Assistant(self)
+        self.experimental = os.environ.get("FYGO_CHAT_EXPERIMENTAL") == "1"      # corrections P1–P4 de l'audit : instance d'essai seulement
+        if self.experimental:
+            from chat.experimental import AssistantExp
+            self.assistant = AssistantExp(self)
+        else:
+            self.assistant = Assistant(self)
 
     # --- droits ---------------------------------------------------------------------------
     def who(self):
@@ -410,6 +415,9 @@ class Adapter:
         return out
 
     def rag_stream(self, body: dict):
+        if self.experimental and self.inventory(body) is None:
+            from chat import experimental
+            return experimental.rag_stream(self, body)
         inv = self.inventory(body)
         if inv is not None:
             model = str(body.get("model") or PREFIX)

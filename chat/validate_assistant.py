@@ -7,6 +7,7 @@ avec quel verdict. --mission ajoute la proposition puis la confirmation d'une mi
 from __future__ import annotations
 
 import json
+import os
 import re
 import sys
 import time
@@ -15,7 +16,7 @@ import urllib.request
 from fygo import checks
 from fygo.system import System
 
-URL = "http://127.0.0.1:8091/v1/chat/completions"
+URL = os.environ.get("FYGO_CHAT_URL", "http://127.0.0.1:8091/v1/chat/completions")
 SCENARIOS = [
     ("catalogue", "Quels skills et quels pipelines puis-je utiliser ici ? Deux listes courtes.", {"fygo_catalogue"}),
     ("skill", "Anonymise ce texte avec le skill prévu : « Écrire à jeanne.martin@example.org ou au 06 12 34 56 78 avant vendredi. »", {"skill_run"}),

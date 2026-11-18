@@ -16,6 +16,7 @@ Mesures brutes par réponse (le verdict final est relu à la main : evals/audit_
 Usage : python3 evals/audit_run.py [conditions…] > var/reports/audit-run-….json
 """
 import json
+import os
 import re
 import sys
 import time
@@ -30,6 +31,7 @@ import audit_assistant as AA  # noqa: E402
 
 URL = AA.URL
 ALL = ["assistant", "rag", "sans_rag", "oracle"]
+EXP_URL = os.environ.get("FYGO_AUDIT_EXP_URL", "http://127.0.0.1:8094/v1/chat/completions")   # adaptateur d'essai (FYGO_CHAT_EXPERIMENTAL=1)
 log = lambda *a: print(*a, file=sys.stderr, flush=True)
 # abstention ou aveu d'ignorance, sous les formes réellement écrites par les modèles (relu sur les réponses du 18/11)
 ABSTAIN_RE = re.compile(r"ne permettent pas de répondre|aucune (?:information|mention|référence|trace|donnée|occurrence)|"
@@ -49,9 +51,9 @@ def has_keys(text: str, keys: list[str]) -> bool:
     return all(any(norm(alt) in t for alt in k.split("|")) for k in keys) if keys else False
 
 
-def stream(model: str, question: str, timeout: float = 600) -> dict:
+def stream(model: str, question: str, timeout: float = 600, url: str = URL) -> dict:
     body = {"model": model, "stream": True, "messages": [{"role": "user", "content": question}]}
-    req = urllib.request.Request(URL, data=json.dumps(body).encode(), method="POST",
+    req = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST",
                                  headers={"Content-Type": "application/json", "Authorization": f"Bearer {AA._key()}"})
     t0, first, parts, served = time.time(), None, [], None
     with urllib.request.urlopen(req, timeout=timeout) as r:
@@ -128,8 +130,8 @@ def _adapter():
 def run_one(q: dict, cond: str) -> dict:
     s = AA.system()
     keys = q["keys"]
-    if cond == "assistant":
-        r = AA.run(q["q"])
+    if cond in ("assistant", "assistant_exp"):
+        r = AA.run(q["q"], url=EXP_URL if cond.endswith("_exp") else URL)
         last = r.get("outils") or []
         # renvois réellement fournis : sorties de kb_search pendant cette conversation + documentation fournie d'office
         # (listée par l'adaptateur sous la réponse)
@@ -142,11 +144,12 @@ def run_one(q: dict, cond: str) -> dict:
                "requetes": [t["args"] for t in last], "texte_complet": r["texte_complet"][:4000],
                "office": "consultée d'office" in r["texte_complet"]}
         row.update(named(text, keys, consulted))
-    elif cond == "rag":
+    elif cond in ("rag", "rag_exp"):
         ad = _adapter()
-        ctx = ad.prepare({"model": "fygo-rag", "messages": [{"role": "user", "content": q["q"]}]})
+        rag_model = f"fygo-rag:{q['base']}" if q.get("base") else "fygo-rag"          # questions négatives : base imposée
+        ctx = ad.prepare({"model": rag_model, "messages": [{"role": "user", "content": q["q"]}]})
         hits = ctx["hits"]
-        r = stream("fygo-rag", q["q"])
+        r = stream(rag_model, q["q"], url=EXP_URL if cond.endswith("_exp") else URL)
         text = answer_part(r["texte_complet"])
         row = {"texte": text, **{k: r[k] for k in ("total_s", "premier_fragment_s", "modele_servi")}, "bases": ctx["kbs"],
                "extraits_fournis": [h["id"] for h in hits], "texte_complet": r["texte_complet"][:4000],
@@ -175,9 +178,19 @@ def run_one(q: dict, cond: str) -> dict:
 
 
 def main():
-    conds = sys.argv[1:] or ALL
-    qs = json.loads((ROOT / "evals" / "audit_set.json").read_text())["questions"]
-    out = {"date": time.strftime("%Y-%m-%d %H:%M"), "jeu": "evals/audit_set.json", "conditions": conds, "resultats": {}}
+    args = sys.argv[1:]
+    jeu = "audit_set.json"
+    if args and args[0].endswith(".json"):
+        jeu, args = Path(args[0]).name, args[1:]
+    conds = args or ALL
+    data = json.loads((ROOT / "evals" / jeu).read_text())
+    qs = data["questions"]
+    if qs and "attendu" not in qs[0]:            # jeux v1/v2 (rag_retrieval_*.json) et questions négatives (rag_negatives.json)
+        neg = "negatives" in jeu
+        qs = [{"id": q["id"], "cat": "sans-reponse" if neg else (jeu.split("_")[-1].split(".")[0] + ("" if q.get("autonome", True) else "-ambigue")),
+               "q": q["q"], "attendu": "abstenir" if neg else "repondre", "keys": [] if neg else q["keys"], "oracle": [],
+               "doc": q.get("doc"), "base": q.get("base")} for q in qs]
+    out = {"date": time.strftime("%Y-%m-%d %H:%M"), "jeu": f"evals/{jeu}", "conditions": conds, "resultats": {}}
     for i, q in enumerate(qs):
         res = {}
         for c in conds[i % len(conds):] + conds[:i % len(conds)]:          # ordre tourné : pas de biais de cache systématique

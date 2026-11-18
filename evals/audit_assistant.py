@@ -35,11 +35,11 @@ def _key():
     return load_key(system())
 
 
-def run(question: str, model: str = "fygo-assistant", timeout: float = 600) -> dict:
+def run(question: str, model: str = "fygo-assistant", timeout: float = 600, url: str = URL) -> dict:
     s = system()
     last = s.store.rows("SELECT COALESCE(MAX(id),0) AS n FROM events")[0]["n"]
     body = {"model": model, "stream": True, "messages": [{"role": "user", "content": question}]}
-    req = urllib.request.Request(URL, data=json.dumps(body).encode(), method="POST",
+    req = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST",
                                  headers={"Content-Type": "application/json", "Authorization": f"Bearer {_key()}"})
     t0 = time.time()
     first, parts = None, []
