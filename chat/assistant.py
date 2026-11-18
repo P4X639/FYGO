@@ -254,6 +254,10 @@ class Assistant:
                 st = self.status(mid)
                 if st.get("erreur"):
                     raise ValueError(st["erreur"])
+                if st["statut"] == "suspended":                 # étape interrompue après une action : vérification humaine, hors chat
+                    raise ValueError(f"mission {mid} suspendue : l'étape interrompue avait déjà agi (écriture, exécution ou réseau). "
+                                     "Le propriétaire doit vérifier l'espace de travail puis lancer lui-même "
+                                     f"`python3 -m fygo mission --resume {mid} --confirm` ; le chat ne peut pas confirmer à sa place.")
                 if not st.get("interrompue") and st["statut"] != "failed":
                     raise ValueError(f"mission {mid} : statut « {st['statut']} », rien à reprendre")
                 pid = "P-" + secrets.token_hex(6)

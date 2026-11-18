@@ -130,6 +130,18 @@ class TestInterruptionsAndErrors(AssistantCase):
         self.assertIn("mission_resume", kinds)
         self.assertIn("chat_mission", kinds)
 
+    def test_suspended_mission_cannot_be_confirmed_from_chat(self):
+        mid = self.sys.store.mission_create("Écris note.md avec trois points.")
+        self.sys.store.event("plan", {"steps": [{"role": "developer", "task": "écrire"}]}, mid, "planner")
+        self.sys.store.event("tool", {"tool": "fs_write", "risk": "write", "verdict": "ok", "args": {"path": "note.md"}}, mid, "developer")
+        self.assertEqual(self.sys.orchestrator.resume(mid)["status"], "suspended")
+        self.script = [tool_call("mission_resume", {"id": mid}), {"content": "Elle est suspendue."}]
+        self.talk(("user", f"reprends la mission {mid}"))
+        tool_msgs = [m["content"] for r in self.fake.requests for m in r["messages"] if m["role"] == "tool"]
+        self.assertTrue(any("--confirm" in t and "ne peut pas confirmer" in t for t in tool_msgs))
+        self.assertEqual(self.sys.store.rows("SELECT COUNT(*) AS n FROM events WHERE kind='chat_proposal'")[0]["n"], 0)
+        self.assertEqual(self.sys.store.rows("SELECT status FROM missions WHERE id=?", (mid,))[0]["status"], "suspended")
+
     def test_running_mission_still_blocks_a_new_launch(self):
         mid = self.sys.store.mission_create("mission vivante")
         self.sys.store.execute("UPDATE missions SET status='running' WHERE id=?", (mid,))
