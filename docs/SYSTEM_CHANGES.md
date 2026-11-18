@@ -122,3 +122,6 @@ Aucune modification du système hôte pendant la session 5 : tout est dans l'esp
 
 ## 2026-11-18 — Notifications ntfy de Claude Code (compte compte-dev, hors dépôt)
 Hooks natifs Notification / Stop / StopFailure dans `~/.claude/settings.json` → `~/.local/bin/claude-ntfy` (messages génériques, anti-doublon, asynchrone). Aucun service FYGO touché. Documentation et désinstallation : `~/.local/share/claude-ntfy/README.md`.
+
+## 2026-11-18 (après-midi) — Notifications ntfy v2 (compte compte-dev, hors dépôt)
+Notifications parasites supprimées : `Stop` ne notifie plus (fin de mission déclarée par `claude-ntfy mission fin`), `idle_prompt` ignoré ; question via hook PreToolUse sur AskUserQuestion ; état persistant `~/.local/state/claude-ntfy` (pas de réémission à la reprise). Hooks ajoutés dans `~/.claude/settings.json` : PreToolUse, UserPromptSubmit, SessionStart. Tests : 20/20 en simulation, 4 envois réels, vraie question reçue sur le S22 ; doublon question/autorisation de AskUserQuestion corrigé. Aucun service FYGO touché. Doc : `~/.local/share/claude-ntfy/README.md`.
