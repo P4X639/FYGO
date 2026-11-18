@@ -1,0 +1,1767 @@
+{
+ "_lisezmoi": "Méthode : pour chaque base documentaire (hors veille-ia), 24 extraits tirés au hasard (graine fixe 1151, extraits\n≥ 400 caractères) ; le modèle local écrit une question en français à laquelle l'extrait répond, et une réponse courte qui\ndoit figurer **telle quelle** dans l'extrait (sinon la question est rejetée). Vérité terrain : le document et l'extrait\nd'origine. Lancé une fois ; le fichier produit est figé (ne pas le régénérer pour comparer : créer un v3).\nLimites : questions écrites par un modèle à partir de l'extrait (vocabulaire proche du texte, ce qui favorise la\nrecherche lexicale) ; complète le jeu v1 écrit à la main, ne le remplace pas.\nUsage : python3 evals/build_retrieval_v2.py [modèle]\n",
+ "version": 2,
+ "modele": "gpt-oss-20b",
+ "date": "2026-11-18 10:08",
+ "rejetees": 5,
+ "questions": [
+  {
+   "id": "python-docs-01",
+   "base_origine": "python-docs",
+   "q": "Quel est le nom de la variable globale utilisée pour compter les appels de fonction ?",
+   "doc": "instrumentation.txt",
+   "extrait": 3553,
+   "keys": [
+    "fn_calls"
+   ],
+   "bases": [
+    "python-docs"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "python-docs-02",
+   "base_origine": "python-docs",
+   "q": "Quel est le résultat de conn.recv_bytes() ?",
+   "doc": "multiprocessing.txt",
+   "extrait": 5800,
+   "keys": [
+    "'hello'"
+   ],
+   "bases": [
+    "python-docs"
+   ],
+   "autonome": false,
+   "motif_non_autonome": "exemple de code sans contexte"
+  },
+  {
+   "id": "python-docs-03",
+   "base_origine": "python-docs",
+   "q": "Qui a ajouté ce document à la page officielle de Python 2.3 ?",
+   "doc": "mro.txt",
+   "extrait": 3862,
+   "keys": [
+    "Guido van Rossum"
+   ],
+   "bases": [
+    "python-docs"
+   ],
+   "autonome": false,
+   "motif_non_autonome": "« ce document »"
+  },
+  {
+   "id": "python-docs-04",
+   "base_origine": "python-docs",
+   "q": "Comment créer une liste multidimensionnelle sans que les lignes soient liées entre elles ?",
+   "doc": "programming.txt",
+   "extrait": 4208,
+   "keys": [
+    "A = [None] * 3"
+   ],
+   "bases": [
+    "python-docs"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "python-docs-05",
+   "base_origine": "python-docs",
+   "q": "Quelle est la valeur de l'attribut Popen.stdout si l'argument stdout n'est pas PIPE ?",
+   "doc": "subprocess.txt",
+   "extrait": 4994,
+   "keys": [
+    "None"
+   ],
+   "bases": [
+    "python-docs"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "python-docs-06",
+   "base_origine": "python-docs",
+   "q": "Quel est le résultat de repeat(10, 3) ?",
+   "doc": "itertools.txt",
+   "extrait": 5348,
+   "keys": [
+    "10 10 10"
+   ],
+   "bases": [
+    "python-docs"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "python-docs-07",
+   "base_origine": "python-docs",
+   "q": "Quel est le nom du gestionnaire utilisé pour tamponner les événements ?",
+   "doc": "logging-cookbook.txt",
+   "extrait": 3743,
+   "keys": [
+    "MemoryHandler"
+   ],
+   "bases": [
+    "python-docs"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "python-docs-08",
+   "base_origine": "python-docs",
+   "q": "Qu'est-ce qu'un namespace en Python?",
+   "doc": "classes.txt",
+   "extrait": 2902,
+   "keys": [
+    "mapping from names to objects"
+   ],
+   "bases": [
+    "python-docs"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "python-docs-09",
+   "base_origine": "python-docs",
+   "q": "Dans Python, la virgule est-elle un opérateur ?",
+   "doc": "programming.txt",
+   "extrait": 4180,
+   "keys": [
+    "not an operator"
+   ],
+   "bases": [
+    "python-docs"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "python-docs-10",
+   "base_origine": "python-docs",
+   "q": "Quel est le type de 'type_comment' ?",
+   "doc": "ast.txt",
+   "extrait": 6040,
+   "keys": [
+    "optional string"
+   ],
+   "bases": [
+    "python-docs"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "python-docs-11",
+   "base_origine": "python-docs",
+   "q": "Quel type d'erreur est levé lorsqu'on essaie de déplacer un fichier vers un répertoire non vide?",
+   "doc": "pathlib.txt",
+   "extrait": 4938,
+   "keys": [
+    "OSError"
+   ],
+   "bases": [
+    "python-docs"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "python-docs-12",
+   "base_origine": "python-docs",
+   "q": "Qu'est-ce que 'cls' représente dans un pattern de classe ?",
+   "doc": "ast.txt",
+   "extrait": 6030,
+   "keys": [
+    "nominal class"
+   ],
+   "bases": [
+    "python-docs"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "python-docs-13",
+   "base_origine": "python-docs",
+   "q": "Comment inclure un caractère ']' dans un ensemble de caractères ?",
+   "doc": "re.txt",
+   "extrait": 4803,
+   "keys": [
+    "precede it with a backslash"
+   ],
+   "bases": [
+    "python-docs"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "python-docs-14",
+   "base_origine": "python-docs",
+   "q": "Quel paramètre a été ajouté en version 3.12?",
+   "doc": "tempfile.txt",
+   "extrait": 6134,
+   "keys": [
+    "delete"
+   ],
+   "bases": [
+    "python-docs"
+   ],
+   "autonome": false,
+   "motif_non_autonome": "paramètre et module non nommés"
+  },
+  {
+   "id": "python-docs-15",
+   "base_origine": "python-docs",
+   "q": "Que fait \b dans une expression régulière ?",
+   "doc": "re.txt",
+   "extrait": 4825,
+   "keys": [
+    "Matches the empty string"
+   ],
+   "bases": [
+    "python-docs"
+   ],
+   "autonome": false,
+   "motif_non_autonome": "question tronquée (motif vide)"
+  },
+  {
+   "id": "python-docs-16",
+   "base_origine": "python-docs",
+   "q": "Quel est le nom de la méthode utilisée pour récupérer une valeur d'un descripteur ?",
+   "doc": "datamodel.txt",
+   "extrait": 4481,
+   "keys": [
+    "__get__()"
+   ],
+   "bases": [
+    "python-docs"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "python-docs-17",
+   "base_origine": "python-docs",
+   "q": "Comment écrire un entier octal en Python?",
+   "doc": "programming.txt",
+   "extrait": 4187,
+   "keys": [
+    "0o10"
+   ],
+   "bases": [
+    "python-docs"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "python-docs-18",
+   "base_origine": "python-docs",
+   "q": "Quel est le nom de la fonction qui est directement disponible après l'importation du sous-module \"echo\" ?",
+   "doc": "modules.txt",
+   "extrait": 3133,
+   "keys": [
+    "echofilter()"
+   ],
+   "bases": [
+    "python-docs"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "python-docs-19",
+   "base_origine": "python-docs",
+   "q": "Quel est le résultat affiché pour w1.purpose et w1.region?",
+   "doc": "classes.txt",
+   "extrait": 2919,
+   "keys": [
+    "storage west"
+   ],
+   "bases": [
+    "python-docs"
+   ],
+   "autonome": false,
+   "motif_non_autonome": "variable d'un exemple (w1)"
+  },
+  {
+   "id": "python-docs-20",
+   "base_origine": "python-docs",
+   "q": "Quel est le nom complet d'un module ?",
+   "doc": "glossary.txt",
+   "extrait": 4343,
+   "keys": [
+    "email.mime.text"
+   ],
+   "bases": [
+    "python-docs"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "python-docs-21",
+   "base_origine": "python-docs",
+   "q": "Quelle exception est levée lorsqu'une queue multiprocessing dépasse le délai ?",
+   "doc": "multiprocessing.txt",
+   "extrait": 5734,
+   "keys": [
+    "queue.Empty"
+   ],
+   "bases": [
+    "python-docs"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "python-docs-22",
+   "base_origine": "python-docs",
+   "q": "Quel est le terme utilisé pour décrire une opération qui s'exécute comme une seule étape indivisible ?",
+   "doc": "glossary.txt",
+   "extrait": 4294,
+   "keys": [
+    "atomic operation"
+   ],
+   "bases": [
+    "python-docs"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "python-docs-23",
+   "base_origine": "python-docs",
+   "q": "Comment formatte-t-on un nombre avec des séparateurs de groupe en utilisant le module locale ?",
+   "doc": "stdlib2.txt",
+   "extrait": 3156,
+   "keys": [
+    "'1,234,567'"
+   ],
+   "bases": [
+    "python-docs"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "python-docs-24",
+   "base_origine": "python-docs",
+   "q": "Comment les callbacks doivent-ils se comporter ?",
+   "doc": "multiprocessing.txt",
+   "extrait": 5788,
+   "keys": [
+    "Callbacks should complete immediately"
+   ],
+   "bases": [
+    "python-docs"
+   ],
+   "autonome": false,
+   "motif_non_autonome": "sous-spécifiée"
+  },
+  {
+   "id": "ia-recherche-01",
+   "base_origine": "ia-recherche",
+   "q": "Quel métier commun partent Nicholas Ray et Elia Kazan?",
+   "doc": "react.pdf",
+   "extrait": 1799,
+   "keys": [
+    "director, screenwriter, and actor"
+   ],
+   "bases": [
+    "ia-recherche"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "ia-recherche-02",
+   "base_origine": "ia-recherche",
+   "q": "Qui a publié l'article Coliee 2022 ?",
+   "doc": "bge-m3.pdf",
+   "extrait": 405,
+   "keys": [
+    "Springer."
+   ],
+   "bases": [
+    "ia-recherche"
+   ],
+   "autonome": false,
+   "motif_non_autonome": "entrée de bibliographie"
+  },
+  {
+   "id": "ia-recherche-03",
+   "base_origine": "ia-recherche",
+   "q": "En quelle année a été publié l'article de Y. Xie et al. ?",
+   "doc": "tree-of-thoughts.pdf",
+   "extrait": 2141,
+   "keys": [
+    "2023."
+   ],
+   "bases": [
+    "ia-recherche"
+   ],
+   "autonome": false,
+   "motif_non_autonome": "entrée de bibliographie"
+  },
+  {
+   "id": "ia-recherche-04",
+   "base_origine": "ia-recherche",
+   "q": "Quelle est la capitale de la France?",
+   "doc": "graphrag.pdf",
+   "extrait": 1029,
+   "keys": [
+    "Paris"
+   ],
+   "bases": [
+    "ia-recherche"
+   ],
+   "autonome": false,
+   "motif_non_autonome": "culture générale, sans document"
+  },
+  {
+   "id": "ia-recherche-05",
+   "base_origine": "ia-recherche",
+   "q": "Quel métrique est utilisé pour évaluer la génération de questions ?",
+   "doc": "rag-lewis-2020.pdf",
+   "extrait": 1663,
+   "keys": [
+    "SQuAD-tuned Q-BLEU-1 metric"
+   ],
+   "bases": [
+    "ia-recherche"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "ia-recherche-06",
+   "base_origine": "ia-recherche",
+   "q": "Quel est le type de publication de l'article de Prajit Ramachandran ?",
+   "doc": "mamba.pdf",
+   "extrait": 1346,
+   "keys": [
+    "arXiv preprint"
+   ],
+   "bases": [
+    "ia-recherche"
+   ],
+   "autonome": false,
+   "motif_non_autonome": "entrée de bibliographie"
+  },
+  {
+   "id": "ia-recherche-07",
+   "base_origine": "ia-recherche",
+   "q": "Quel est le paramètre β1 utilisé dans l'exemple (b) ?",
+   "doc": "adam.pdf",
+   "extrait": 31,
+   "keys": [
+    "β1=0.9"
+   ],
+   "bases": [
+    "ia-recherche"
+   ],
+   "autonome": false,
+   "motif_non_autonome": "« l'exemple (b) »"
+  },
+  {
+   "id": "ia-recherche-08",
+   "base_origine": "ia-recherche",
+   "q": "Quel est le taux d'échantillonnage du jeu de données YouTubeMix ?",
+   "doc": "mamba.pdf",
+   "extrait": 1308,
+   "keys": [
+    "16000 Hz"
+   ],
+   "bases": [
+    "ia-recherche"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "ia-recherche-09",
+   "base_origine": "ia-recherche",
+   "q": "Quel est le nom du journal où a été publié le corpus Penn Treebank ?",
+   "doc": "attention-is-all-you-need.pdf",
+   "extrait": 95,
+   "keys": [
+    "Computational linguistics"
+   ],
+   "bases": [
+    "ia-recherche"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "ia-recherche-10",
+   "base_origine": "ia-recherche",
+   "q": "Combien de GPU A100 sont nécessaires pour le modèle 66B ?",
+   "doc": "vllm-pagedattention.pdf",
+   "extrait": 2198,
+   "keys": [
+    "4×A100"
+   ],
+   "bases": [
+    "defi-inference",
+    "ia-recherche"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "ia-recherche-11",
+   "base_origine": "ia-recherche",
+   "q": "Quel est le terme utilisé pour décrire la réduction de l'information contextuelle dans les modèles de séquence ?",
+   "doc": "mamba.pdf",
+   "extrait": 1267,
+   "keys": [
+    "compress context"
+   ],
+   "bases": [
+    "ia-recherche"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "ia-recherche-12",
+   "base_origine": "ia-recherche",
+   "q": "Quel article parle d'un système d'aide à la réponse aux questions via un navigateur avec retour humain?",
+   "doc": "self-rag.pdf",
+   "extrait": 1975,
+   "keys": [
+    "Webgpt: Browser-assisted question-answering with human feedback."
+   ],
+   "bases": [
+    "ia-recherche"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "ia-recherche-13",
+   "base_origine": "ia-recherche",
+   "q": "Quel élément DSPy remplace-t-il dans l'hypothèse H1?",
+   "doc": "dspy.pdf",
+   "extrait": 621,
+   "keys": [
+    "hand-crafted prompt strings"
+   ],
+   "bases": [
+    "ia-recherche"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "ia-recherche-14",
+   "base_origine": "ia-recherche",
+   "q": "Quel est le score de Llama27B avec récupération?",
+   "doc": "self-rag.pdf",
+   "extrait": 1953,
+   "keys": [
+    "78.0"
+   ],
+   "bases": [
+    "ia-recherche"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "ia-recherche-15",
+   "base_origine": "ia-recherche",
+   "q": "Combien plus rapide est GPT‑2 small avec FlashAttention 4 k par rapport à Megatron‑LM 1 k ?",
+   "doc": "flashattention.pdf",
+   "extrait": 780,
+   "keys": [
+    "30% faster"
+   ],
+   "bases": [
+    "defi-inference",
+    "ia-recherche"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "ia-recherche-16",
+   "base_origine": "ia-recherche",
+   "q": "Quel est le nom du modèle mentionné dans la référence 52?",
+   "doc": "qlora.pdf",
+   "extrait": 1624,
+   "keys": [
+    "Bloom"
+   ],
+   "bases": [
+    "defi-inference",
+    "ia-recherche"
+   ],
+   "autonome": false,
+   "motif_non_autonome": "« la référence 52 »"
+  },
+  {
+   "id": "ia-recherche-17",
+   "base_origine": "ia-recherche",
+   "q": "Quel type de mémoire non paramétrique est utilisé dans les modèles RAG ?",
+   "doc": "rag-lewis-2020.pdf",
+   "extrait": 1645,
+   "keys": [
+    "dense vector index"
+   ],
+   "bases": [
+    "ia-recherche"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "ia-recherche-18",
+   "base_origine": "ia-recherche",
+   "q": "Quelles sont les bibliothèques mentionnées comme les plus populaires ?",
+   "doc": "dspy.pdf",
+   "extrait": 662,
+   "keys": [
+    "LangChain and LlamaIndex"
+   ],
+   "bases": [
+    "ia-recherche"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "ia-recherche-19",
+   "base_origine": "ia-recherche",
+   "q": "Quel est le nom de la méthode d'augmentation de mémoire utilisée dans ce modèle ?",
+   "doc": "rag-lewis-2020.pdf",
+   "extrait": 1648,
+   "keys": [
+    "retrieval-augmented generation (RAG)"
+   ],
+   "bases": [
+    "ia-recherche"
+   ],
+   "autonome": false,
+   "motif_non_autonome": "« ce modèle »"
+  },
+  {
+   "id": "ia-recherche-20",
+   "base_origine": "ia-recherche",
+   "q": "Dans quel journal et numéro de volume l'article cité dans la conclusion a-t-il été publié?",
+   "doc": "mamba.pdf",
+   "extrait": 1338,
+   "keys": [
+    "Neural Computation 31.4 (2019)"
+   ],
+   "bases": [
+    "ia-recherche"
+   ],
+   "autonome": false,
+   "motif_non_autonome": "« l'article cité dans la conclusion »"
+  },
+  {
+   "id": "ia-recherche-21",
+   "base_origine": "ia-recherche",
+   "q": "Quel est le pourcentage de performance du deuxième meilleur modèle par rapport à ChatGPT sur le benchmark Vicuna ?",
+   "doc": "qlora.pdf",
+   "extrait": 1552,
+   "keys": [
+    "97.8%"
+   ],
+   "bases": [
+    "defi-inference",
+    "ia-recherche"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "ia-recherche-22",
+   "base_origine": "ia-recherche",
+   "q": "Quel est le sujet principal du travail de Susan Zhang et al.?",
+   "doc": "vllm-pagedattention.pdf",
+   "extrait": 2240,
+   "keys": [
+    "Open pre-trained transformer language models"
+   ],
+   "bases": [
+    "defi-inference",
+    "ia-recherche"
+   ],
+   "autonome": false,
+   "motif_non_autonome": "entrée de bibliographie"
+  },
+  {
+   "id": "ia-recherche-23",
+   "base_origine": "ia-recherche",
+   "q": "Quel est le terme qui décrit les systèmes qui améliorent les modèles de langage en intégrant des sources de connaissances externes ?",
+   "doc": "lightrag.pdf",
+   "extrait": 1083,
+   "keys": [
+    "Retrieval-Augmented Generation"
+   ],
+   "bases": [
+    "ia-recherche"
+   ],
+   "autonome": false,
+   "motif_non_autonome": "définition générale présente dans plusieurs articles"
+  },
+  {
+   "id": "ia-recherche-24",
+   "base_origine": "ia-recherche",
+   "q": "À partir de quelle taille de bloc le runtime de FlashAttention est-il limité par d'autres facteurs que les accès HBM ?",
+   "doc": "flashattention.pdf",
+   "extrait": 771,
+   "keys": [
+    "beyond 256"
+   ],
+   "bases": [
+    "defi-inference",
+    "ia-recherche"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "inference-locale-01",
+   "base_origine": "inference-locale",
+   "q": "Quel est le nom du serveur mentionné dans la réponse JSON ?",
+   "doc": "mcp-lifecycle.mdx",
+   "extrait": 2716,
+   "keys": [
+    "ExampleServer"
+   ],
+   "bases": [
+    "inference-locale"
+   ],
+   "autonome": false,
+   "motif_non_autonome": "« la réponse JSON »"
+  },
+  {
+   "id": "inference-locale-02",
+   "base_origine": "inference-locale",
+   "q": "Quel est le paramètre qui permet de calculer les probabilités des tokens?",
+   "doc": "server-README.md",
+   "extrait": 2538,
+   "keys": [
+    "n_probs"
+   ],
+   "bases": [
+    "defi-inference",
+    "inference-locale"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "inference-locale-03",
+   "base_origine": "inference-locale",
+   "q": "Combien de hits minimum sont nécessaires pour le décodage spéculatif ?",
+   "doc": "speculative.md",
+   "extrait": 2676,
+   "keys": [
+    "1"
+   ],
+   "bases": [
+    "defi-inference",
+    "inference-locale"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "inference-locale-04",
+   "base_origine": "inference-locale",
+   "q": "Quel est le délai d'attente par défaut pour chaque appel d'outil ?",
+   "doc": "server-README.md",
+   "extrait": 2519,
+   "keys": [
+    "default: 30000"
+   ],
+   "bases": [
+    "defi-inference",
+    "inference-locale"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "inference-locale-05",
+   "base_origine": "inference-locale",
+   "q": "Quelles images sont nécessaires dans la requête ?",
+   "doc": "server-README.md",
+   "extrait": 2609,
+   "keys": [
+    "both are required"
+   ],
+   "bases": [
+    "defi-inference",
+    "inference-locale"
+   ],
+   "autonome": false,
+   "motif_non_autonome": "« dans la requête »"
+  },
+  {
+   "id": "inference-locale-06",
+   "base_origine": "inference-locale",
+   "q": "Quel type d'échantillonnage doit-on utiliser pour obtenir une correspondance exacte de sortie ?",
+   "doc": "speculative.md",
+   "extrait": 2664,
+   "keys": [
+    "greedy sampling"
+   ],
+   "bases": [
+    "defi-inference",
+    "inference-locale"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "inference-locale-07",
+   "base_origine": "inference-locale",
+   "q": "Quel handler est associé au fichier 'ibm-granite-granite-3.1-8b-instruct.jinja' ?",
+   "doc": "function-calling.md",
+   "extrait": 2347,
+   "keys": [
+    "Generic"
+   ],
+   "bases": [
+    "defi-inference",
+    "inference-locale"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "inference-locale-08",
+   "base_origine": "inference-locale",
+   "q": "Quel terme décrit la mémoire réellement allouée par une instance ?",
+   "doc": "server-README.md",
+   "extrait": 2625,
+   "keys": [
+    "`effective`"
+   ],
+   "bases": [
+    "defi-inference",
+    "inference-locale"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "inference-locale-09",
+   "base_origine": "inference-locale",
+   "q": "Quel champ indique le nombre de tokens dans la réponse de l’API ?",
+   "doc": "server-README.md",
+   "extrait": 2605,
+   "keys": [
+    "input_tokens"
+   ],
+   "bases": [
+    "defi-inference",
+    "inference-locale"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "inference-locale-10",
+   "base_origine": "inference-locale",
+   "q": "Quel paramètre doit-on définir pour activer KleidiAI sur Android arm64-v8a ?",
+   "doc": "build.md",
+   "extrait": 2320,
+   "keys": [
+    "GGML_CPU_KLEIDIAI=ON"
+   ],
+   "bases": [
+    "defi-inference",
+    "inference-locale"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "inference-locale-11",
+   "base_origine": "inference-locale",
+   "q": "Comment indiquer quel GPU utiliser?",
+   "doc": "build.md",
+   "extrait": 2299,
+   "keys": [
+    "HIP_VISIBLE_DEVICES"
+   ],
+   "bases": [
+    "defi-inference",
+    "inference-locale"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "inference-locale-12",
+   "base_origine": "inference-locale",
+   "q": "Quel est le nom générique donné à ce fichier contenant les composants multimodaux ?",
+   "doc": "quantize-README.md",
+   "extrait": 2458,
+   "keys": [
+    "mmproj"
+   ],
+   "bases": [
+    "defi-inference",
+    "inference-locale"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "inference-locale-13",
+   "base_origine": "inference-locale",
+   "q": "Quelles sont les durées (b,g,a) indiquées pour ngram_mod ?",
+   "doc": "speculative.md",
+   "extrait": 2683,
+   "keys": [
+    "0.149, 0.347, 0.005 ms"
+   ],
+   "bases": [
+    "defi-inference",
+    "inference-locale"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "inference-locale-14",
+   "base_origine": "inference-locale",
+   "q": "Quel type de handler est utilisé pour Qwen-QwQ-32B-Preview.jinja ?",
+   "doc": "function-calling.md",
+   "extrait": 2341,
+   "keys": [
+    "Hermes 2 Pro"
+   ],
+   "bases": [
+    "defi-inference",
+    "inference-locale"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "inference-locale-15",
+   "base_origine": "inference-locale",
+   "q": "Quel modèle PEFT est chargé pour l'inférence ?",
+   "doc": "peft-quicktour.md",
+   "extrait": 2759,
+   "keys": [
+    "ybelkada/opt-350m-lora"
+   ],
+   "bases": [
+    "inference-locale"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "inference-locale-16",
+   "base_origine": "inference-locale",
+   "q": "Quel critère d'alignement est requis pour les offsets des tenseurs ?",
+   "doc": "gguf-spec.md",
+   "extrait": 2380,
+   "keys": [
+    "a multiple of `ALIGNMENT`"
+   ],
+   "bases": [
+    "defi-inference",
+    "inference-locale"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "inference-locale-17",
+   "base_origine": "inference-locale",
+   "q": "Quel paramètre permet d'accélérer les téléchargements ?",
+   "doc": "strix-halo-toolboxes-README.md",
+   "extrait": 2879,
+   "keys": [
+    "HF_XET_HIGH_PERFORMANCE=1"
+   ],
+   "bases": [
+    "defi-inference",
+    "inference-locale"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "inference-locale-18",
+   "base_origine": "inference-locale",
+   "q": "Quel commit de Dawn est utilisé dans la mise en œuvre actuelle ?",
+   "doc": "build.md",
+   "extrait": 2330,
+   "keys": [
+    "94c3c9c"
+   ],
+   "bases": [
+    "defi-inference",
+    "inference-locale"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "inference-locale-19",
+   "base_origine": "inference-locale",
+   "q": "Quel est le nom de la fonction qui récupère la météo?",
+   "doc": "gaia-README.md",
+   "extrait": 2781,
+   "keys": [
+    "get_weather"
+   ],
+   "bases": [
+    "defi-inference",
+    "inference-locale"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "inference-locale-20",
+   "base_origine": "inference-locale",
+   "q": "Que dois‑je faire pour sécuriser le serveur en mode public ?",
+   "doc": "server-README.md",
+   "extrait": 2521,
+   "keys": [
+    "set an API key"
+   ],
+   "bases": [
+    "defi-inference",
+    "inference-locale"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "inference-locale-21",
+   "base_origine": "inference-locale",
+   "q": "Quel est le paramètre par défaut pour le paramètre `-hff`?",
+   "doc": "server-README.md",
+   "extrait": 2483,
+   "keys": [
+    "default: unused"
+   ],
+   "bases": [
+    "defi-inference",
+    "inference-locale"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "inference-locale-22",
+   "base_origine": "inference-locale",
+   "q": "Quel est le paramètre par défaut pour inclure les temps de traitement par token?",
+   "doc": "server-README.md",
+   "extrait": 2540,
+   "keys": [
+    "false"
+   ],
+   "bases": [
+    "defi-inference",
+    "inference-locale"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "inference-locale-23",
+   "base_origine": "inference-locale",
+   "q": "Quel endpoint doit-on appeler pour une complétion compatible OAI ?",
+   "doc": "server-README.md",
+   "extrait": 2532,
+   "keys": [
+    "`/v1/completions`"
+   ],
+   "bases": [
+    "defi-inference",
+    "inference-locale"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "inference-locale-24",
+   "base_origine": "inference-locale",
+   "q": "Combien de temps prend la première compilation ?",
+   "doc": "build.md",
+   "extrait": 2315,
+   "keys": [
+    "5-10 minutes"
+   ],
+   "bases": [
+    "defi-inference",
+    "inference-locale"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "defi-inference-01",
+   "base_origine": "defi-inference",
+   "q": "Quel format de réponse est utilisé par défaut ?",
+   "doc": "server-README.md",
+   "extrait": 6628,
+   "keys": [
+    "wav"
+   ],
+   "bases": [
+    "defi-inference",
+    "inference-locale"
+   ],
+   "autonome": false,
+   "motif_non_autonome": "sous-spécifiée"
+  },
+  {
+   "id": "defi-inference-02",
+   "base_origine": "defi-inference",
+   "q": "Quel format de chat est utilisé?",
+   "doc": "server-README.md",
+   "extrait": 6601,
+   "keys": [
+    "GPT-OSS"
+   ],
+   "bases": [
+    "defi-inference",
+    "inference-locale"
+   ],
+   "autonome": false,
+   "motif_non_autonome": "sous-spécifiée"
+  },
+  {
+   "id": "defi-inference-03",
+   "base_origine": "defi-inference",
+   "q": "Quel est le seuil par défaut de --xtc-threshold ?",
+   "doc": "server-README.md",
+   "extrait": 6519,
+   "keys": [
+    "0.10"
+   ],
+   "bases": [
+    "defi-inference",
+    "inference-locale"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "defi-inference-04",
+   "base_origine": "defi-inference",
+   "q": "Quel est le type de cache par défaut pour K dans le draft model ?",
+   "doc": "server-README.md",
+   "extrait": 6517,
+   "keys": [
+    "f16"
+   ],
+   "bases": [
+    "defi-inference",
+    "inference-locale"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "defi-inference-05",
+   "base_origine": "defi-inference",
+   "q": "Quel champ contient l'URL du dépôt du modèle parent ?",
+   "doc": "gguf-spec.md",
+   "extrait": 6409,
+   "keys": [
+    "general.base_model.{id}.repo_url"
+   ],
+   "bases": [
+    "defi-inference",
+    "inference-locale"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "defi-inference-06",
+   "base_origine": "defi-inference",
+   "q": "Quel est le nom de la technique d'optimisation mentionnée dans le texte ?",
+   "doc": "flashattention.pdf",
+   "extrait": 7178,
+   "keys": [
+    "IO-Aware Runtime Optimization."
+   ],
+   "bases": [
+    "defi-inference",
+    "ia-recherche"
+   ],
+   "autonome": false,
+   "motif_non_autonome": "« mentionnée dans le texte »"
+  },
+  {
+   "id": "defi-inference-07",
+   "base_origine": "defi-inference",
+   "q": "Quel format est utilisé pour le template Almawave-Velvet-14B.jinja?",
+   "doc": "function-calling.md",
+   "extrait": 6361,
+   "keys": [
+    "Hermes 2 Pro"
+   ],
+   "bases": [
+    "defi-inference",
+    "inference-locale"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "defi-inference-08",
+   "base_origine": "defi-inference",
+   "q": "Quel est l'échec systématique observé pour Qwen3.6?",
+   "doc": "BENCHMARKS.md",
+   "extrait": 7342,
+   "keys": [
+    "Seul échec systématique : a9 pour Qwen3.6"
+   ],
+   "bases": [
+    "defi-inference"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "defi-inference-09",
+   "base_origine": "defi-inference",
+   "q": "Comment s'appelle la valeur utilisée pour normaliser les données lors de la quantification ?",
+   "doc": "qlora.pdf",
+   "extrait": 7243,
+   "keys": [
+    "absolute maximum"
+   ],
+   "bases": [
+    "defi-inference",
+    "ia-recherche"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "defi-inference-10",
+   "base_origine": "defi-inference",
+   "q": "Quels GPU sont compatibles avec la Compute Capability sm_80?",
+   "doc": "lemonade-README.md",
+   "extrait": 6759,
+   "keys": [
+    "RTX 30-series, A100, A40"
+   ],
+   "bases": [
+    "defi-inference",
+    "inference-locale"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "defi-inference-11",
+   "base_origine": "defi-inference",
+   "q": "Quel type de quantification a été appliqué à CodeLlama-7b-Instruct-hf et Llama-2 ?",
+   "doc": "awq.pdf",
+   "extrait": 6994,
+   "keys": [
+    "INT4-g128"
+   ],
+   "bases": [
+    "defi-inference",
+    "ia-recherche"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "defi-inference-12",
+   "base_origine": "defi-inference",
+   "q": "Quel est le nom de l'outil d'indexation de documents ?",
+   "doc": "gaia-README.md",
+   "extrait": 6725,
+   "keys": [
+    "RAG System"
+   ],
+   "bases": [
+    "defi-inference",
+    "inference-locale"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "defi-inference-13",
+   "base_origine": "defi-inference",
+   "q": "Quel type de modèle est utilisé par défaut pour la décodage spéculatif?",
+   "doc": "speculative.md",
+   "extrait": 6711,
+   "keys": [
+    "none"
+   ],
+   "bases": [
+    "defi-inference",
+    "inference-locale"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "defi-inference-14",
+   "base_origine": "defi-inference",
+   "q": "Quelle est la mémoire au pic pour gpt-oss-20b MXFP4 sur le backend Vulkan ?",
+   "doc": "BENCHMARKS.md",
+   "extrait": 7332,
+   "keys": [
+    "11,8 Gio GPU"
+   ],
+   "bases": [
+    "defi-inference"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "defi-inference-15",
+   "base_origine": "defi-inference",
+   "q": "Quel est le gain de performance de vLLM sur Orca en beam search avec une largeur de 6 ?",
+   "doc": "vllm-pagedattention.pdf",
+   "extrait": 7080,
+   "keys": [
+    "2.3×"
+   ],
+   "bases": [
+    "defi-inference",
+    "ia-recherche"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "defi-inference-16",
+   "base_origine": "defi-inference",
+   "q": "Combien de tokens sont prévus par défaut pour le décodage spéculatif ?",
+   "doc": "speculative.md",
+   "extrait": 6700,
+   "keys": [
+    "3"
+   ],
+   "bases": [
+    "defi-inference",
+    "inference-locale"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "defi-inference-17",
+   "base_origine": "defi-inference",
+   "q": "Quelle est la valeur par défaut de l'option --spec-ngram-simple-size-m ?",
+   "doc": "speculative.md",
+   "extrait": 6707,
+   "keys": [
+    "48"
+   ],
+   "bases": [
+    "defi-inference",
+    "inference-locale"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "defi-inference-18",
+   "base_origine": "defi-inference",
+   "q": "Quel champ indique la licence du modèle ?",
+   "doc": "gguf-spec.md",
+   "extrait": 6405,
+   "keys": [
+    "general.license: string"
+   ],
+   "bases": [
+    "defi-inference",
+    "inference-locale"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "defi-inference-19",
+   "base_origine": "defi-inference",
+   "q": "Quel est le nom générique donné au fichier contenant les composants multimodaux ?",
+   "doc": "quantize-README.md",
+   "extrait": 6480,
+   "keys": [
+    "mmproj"
+   ],
+   "bases": [
+    "defi-inference",
+    "inference-locale"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "defi-inference-20",
+   "base_origine": "defi-inference",
+   "q": "Combien d'accès à la mémoire globale sont nécessaires pour l'implémentation standard d'attention ?",
+   "doc": "flashattention.pdf",
+   "extrait": 7199,
+   "keys": [
+    "Θ„𝑁𝑑‚𝑁 2”"
+   ],
+   "bases": [
+    "defi-inference",
+    "ia-recherche"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "defi-inference-21",
+   "base_origine": "defi-inference",
+   "q": "Quel mécanisme l'algorithme GPTQ utilise-t-il pour améliorer l'utilisation du GPU ?",
+   "doc": "gptq.pdf",
+   "extrait": 6903,
+   "keys": [
+    "lazily batch"
+   ],
+   "bases": [
+    "defi-inference",
+    "ia-recherche"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "defi-inference-22",
+   "base_origine": "defi-inference",
+   "q": "Combien de temps GPTQ prend-il pour quantifier un modèle de 175 milliards de paramètres ?",
+   "doc": "gptq.pdf",
+   "extrait": 6912,
+   "keys": [
+    "few hours"
+   ],
+   "bases": [
+    "defi-inference",
+    "ia-recherche"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "defi-inference-23",
+   "base_origine": "defi-inference",
+   "q": "Combien de VRAM est utilisé quand quatre modèles sont chargés ?",
+   "doc": "BENCHMARKS.md",
+   "extrait": 7336,
+   "keys": [
+    "81,9 Gio"
+   ],
+   "bases": [
+    "defi-inference"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "defi-inference-24",
+   "base_origine": "defi-inference",
+   "q": "Quel est le statut de la prise en charge multimodale?",
+   "doc": "server-README.md",
+   "extrait": 6550,
+   "keys": [
+    "experimental feature"
+   ],
+   "bases": [
+    "defi-inference",
+    "inference-locale"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "fygo-docs-01",
+   "base_origine": "fygo-docs",
+   "q": "Quel est le fuseau horaire local utilisé par le serveur MCP de référence ?",
+   "doc": "fygo.toml",
+   "extrait": 7648,
+   "keys": [
+    "Europe/Paris"
+   ],
+   "bases": [
+    "fygo-docs"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "fygo-docs-02",
+   "base_origine": "fygo-docs",
+   "q": "Comment activer un skill ?",
+   "doc": "ADMINISTRATION.md",
+   "extrait": 7957,
+   "keys": [
+    "python3 -m fygo skills enable NOM"
+   ],
+   "bases": [
+    "fygo-docs"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "fygo-docs-03",
+   "base_origine": "fygo-docs",
+   "q": "Quel est le statut actuel de la mission ?",
+   "doc": "CHAT.md",
+   "extrait": 7858,
+   "keys": [
+    "étape 2 / 4 en cours"
+   ],
+   "bases": [
+    "fygo-docs"
+   ],
+   "autonome": false,
+   "motif_non_autonome": "« la mission » (exemple)"
+  },
+  {
+   "id": "fygo-docs-04",
+   "base_origine": "fygo-docs",
+   "q": "Quel est le script pour effacer définitivement les comptes et conversations de l'interface ?",
+   "doc": "CHAT.md",
+   "extrait": 7830,
+   "keys": [
+    "scripts/openwebui.sh purge"
+   ],
+   "bases": [
+    "fygo-docs"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "fygo-docs-05",
+   "base_origine": "fygo-docs",
+   "q": "Quel est le nom de ce contrôle ?",
+   "doc": "SKILL.md",
+   "extrait": 7660,
+   "keys": [
+    "controle-qualite-livrables"
+   ],
+   "bases": [
+    "fygo-docs"
+   ],
+   "autonome": false,
+   "motif_non_autonome": "« ce contrôle »"
+  },
+  {
+   "id": "fygo-docs-06",
+   "base_origine": "fygo-docs",
+   "q": "Quel est le mot de passe de l'administrateur ?",
+   "doc": "ADMINISTRATION.md",
+   "extrait": 7961,
+   "keys": [
+    "n'est enregistré nulle part"
+   ],
+   "bases": [
+    "fygo-docs"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "fygo-docs-07",
+   "base_origine": "fygo-docs",
+   "q": "Quel est le numéro de version annoté pour cette publication ?",
+   "doc": "RAPPORT-VALIDATION-V0.7.md",
+   "extrait": 7590,
+   "keys": [
+    "v0.7.0"
+   ],
+   "bases": [
+    "fygo-docs"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "fygo-docs-08",
+   "base_origine": "fygo-docs",
+   "q": "Comment doit-on lancer l'image `docker.io/kyuz0/amd-strix-halo-toolboxes:rocm-10.0` ?",
+   "doc": "INSTALLATIONS.md",
+   "extrait": 7615,
+   "keys": [
+    "exécutée sans réseau"
+   ],
+   "bases": [
+    "fygo-docs"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "fygo-docs-09",
+   "base_origine": "fygo-docs",
+   "q": "Comment afficher la liste des pipelines ?",
+   "doc": "ADMINISTRATION.md",
+   "extrait": 7959,
+   "keys": [
+    "python3 -m fygo pipeline list"
+   ],
+   "bases": [
+    "fygo-docs"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "fygo-docs-10",
+   "base_origine": "fygo-docs",
+   "q": "Quelles commandes désactive-t-on pour arrêter les services fygo-llm et fygo-ui ?",
+   "doc": "ROLLBACK.md",
+   "extrait": 7469,
+   "keys": [
+    "systemctl --user disable --now fygo-llm fygo-ui"
+   ],
+   "bases": [
+    "fygo-docs"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "fygo-docs-11",
+   "base_origine": "fygo-docs",
+   "q": "Qu'est-ce que fait l'outil 'analyse-documentaire' ?",
+   "doc": "SKILL.md",
+   "extrait": 7656,
+   "keys": [
+    "Analyse un ou plusieurs documents"
+   ],
+   "bases": [
+    "fygo-docs"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "fygo-docs-12",
+   "base_origine": "fygo-docs",
+   "q": "Quel format d'image puis-je choisir ?",
+   "doc": "CHAT.md",
+   "extrait": 7856,
+   "keys": [
+    "PNG, JPEG ou WebP"
+   ],
+   "bases": [
+    "fygo-docs"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "fygo-docs-13",
+   "base_origine": "fygo-docs",
+   "q": "Quel est le mode d'exécution de l'auto-diagnostic ?",
+   "doc": "README.md",
+   "extrait": 7362,
+   "keys": [
+    "exécution réelle"
+   ],
+   "bases": [
+    "defi-inference",
+    "fygo-docs",
+    "inference-locale"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "fygo-docs-14",
+   "base_origine": "fygo-docs",
+   "q": "Quel est le type de licence de ce module?",
+   "doc": "SKILL.md",
+   "extrait": 7666,
+   "keys": [
+    "Apache-2.0"
+   ],
+   "bases": [
+    "fygo-docs"
+   ],
+   "autonome": false,
+   "motif_non_autonome": "« ce module »"
+  },
+  {
+   "id": "fygo-docs-15",
+   "base_origine": "fygo-docs",
+   "q": "Quel est le nombre maximal de jetons par appel ?",
+   "doc": "fygo.toml",
+   "extrait": 7647,
+   "keys": [
+    "8192"
+   ],
+   "bases": [
+    "fygo-docs"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "fygo-docs-16",
+   "base_origine": "fygo-docs",
+   "q": "Quel outil l'assistant décrit-il pour vérifier qu'un skill fonctionne ?",
+   "doc": "CHAT.md",
+   "extrait": 7863,
+   "keys": [
+    "`skill_test`"
+   ],
+   "bases": [
+    "fygo-docs"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "fygo-docs-17",
+   "base_origine": "fygo-docs",
+   "q": "Quel est le nom de la fonction ajoutée dans fygo/dashboard.py?",
+   "doc": "DECISIONS.md",
+   "extrait": 7926,
+   "keys": [
+    "rag(system)"
+   ],
+   "bases": [
+    "fygo-docs"
+   ],
+   "autonome": false,
+   "motif_non_autonome": "plusieurs fonctions ajoutées au fil des versions"
+  },
+  {
+   "id": "fygo-docs-18",
+   "base_origine": "fygo-docs",
+   "q": "Quel type de clé est utilisée pour l'API ?",
+   "doc": "SECURITY.md",
+   "extrait": 7870,
+   "keys": [
+    "clé d'API aléatoire"
+   ],
+   "bases": [
+    "fygo-docs"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "fygo-docs-19",
+   "base_origine": "fygo-docs",
+   "q": "Où est stockée la clé d'API locale pour llama-server ?",
+   "doc": "DECISIONS.md",
+   "extrait": 7893,
+   "keys": [
+    "var/llm-api-key"
+   ],
+   "bases": [
+    "fygo-docs"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "fygo-docs-20",
+   "base_origine": "fygo-docs",
+   "q": "Combien de tests unitaires ont été effectués ?",
+   "doc": "RAPPORT-VALIDATION-V0.7.md",
+   "extrait": 7591,
+   "keys": [
+    "152 / 152"
+   ],
+   "bases": [
+    "fygo-docs"
+   ],
+   "autonome": false,
+   "motif_non_autonome": "plusieurs rapports de tests"
+  },
+  {
+   "id": "fygo-docs-21",
+   "base_origine": "fygo-docs",
+   "q": "Quel est l'état d'un compte préparé mais pas activé ?",
+   "doc": "ADMINISTRATION.md",
+   "extrait": 7962,
+   "keys": [
+    "non activé"
+   ],
+   "bases": [
+    "fygo-docs"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "fygo-docs-22",
+   "base_origine": "fygo-docs",
+   "q": "Sur quelle adresse le noyau écoute-t-il?",
+   "doc": "ARCHITECTURE.md",
+   "extrait": 7412,
+   "keys": [
+    "127.0.0.1"
+   ],
+   "bases": [
+    "fygo-docs"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "fygo-docs-23",
+   "base_origine": "fygo-docs",
+   "q": "Comment est exécuté `skill_run` ?",
+   "doc": "CHAT.md",
+   "extrait": 7845,
+   "keys": [
+    "exécution bwrap sans réseau"
+   ],
+   "bases": [
+    "fygo-docs"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "fygo-docs-24",
+   "base_origine": "fygo-docs",
+   "q": "Quel compte est utilisé pour les validations?",
+   "doc": "CHAT.md",
+   "extrait": 7864,
+   "keys": [
+    "compte technique de test"
+   ],
+   "bases": [
+    "fygo-docs"
+   ],
+   "autonome": true
+  }
+ ],
+ "annotation": "Questions « non autonomes » (désignent l'extrait sans le nommer, sous-spécifiées, ou répondables sans document) marquées à la main le 18/11 AVANT toute mesure sur ce jeu ; elles restent dans le jeu : les résultats sont donnés sur l'ensemble et sur les questions autonomes."
+}
