@@ -119,3 +119,6 @@ Aucune modification du système hôte pendant la session 5 : tout est dans l'esp
   prendre en compte (avant la création de la base, pour qu'elle n'entre jamais dans le choix automatique).
 - Instances d'essai de llama.cpp sur 127.0.0.1:8085 pendant le protocole de comparaison (arrêtées à la fin) ; fygo-llm
   inchangé. Aucun paquet installé, aucun téléchargement de moteur ou de modèle, aucun sudo.
+
+## 2026-11-18 — Notifications ntfy de Claude Code (compte compte-dev, hors dépôt)
+Hooks natifs Notification / Stop / StopFailure dans `~/.claude/settings.json` → `~/.local/bin/claude-ntfy` (messages génériques, anti-doublon, asynchrone). Aucun service FYGO touché. Documentation et désinstallation : `~/.local/share/claude-ntfy/README.md`.
