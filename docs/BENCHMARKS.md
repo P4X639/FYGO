@@ -529,3 +529,32 @@ retrieval-v1b-2026-11-18.json.
   bonne base nommée ; 0,851 contre 0,926 sur les questions autonomes) — piste d'amélioration suivante.
 - Mémoire : processus de mesure ≈ 350 Mio ; la mémoire GPU relevée est celle de tout le système (modèles chargés par
   ailleurs), elle ne distingue pas les stratégies : le reclassement réutilise le modèle déjà chargé.
+
+## Sélection automatique des bases RAG (18/11, après-midi, production inchangée)
+
+Cause des mauvais aiguillages (diagnostic des 9 questions trouvées avec la base nommée mais perdues en « auto », jeu v2) :
+en « auto », toutes les bases partagent un même pool de 40 candidats lexicaux + 40 sémantiques ; 8 fois sur 9 le bon
+document n'entre dans **aucun** des deux pools, évincé par `fygo-docs` (seule base en français, 41 des 46 extraits intrus
+du top 6) ; 1 fois il est au rang 42 de la fusion, hors fenêtre de reclassement. Note : la réindexation de fygo-docs
+(+5 documents français, matin du 18/11) fait passer la production de 0,808 à 0,792 en recall@6 sur v2 : même mécanisme.
+
+Méthodes (`evals/base_selection.py`), composées sans toucher fygo/ ; 2 passages, McNemar apparié.
+Rapports : var/reports/base-selection-v2-2026-11-18.json, base-selection-v1-2026-11-18.json.
+
+| Méthode | v2 bonnes bases (top 6) | v2 recall@6 | v2 gagnées/perdues (p) | v2 MRR | v2 autonomes / ambiguës r@6 | v1 recall@6 | Latence médiane |
+|---|---|---|---|---|---|---|---|
+| **production** | 0,744 | **0,792** | — | 0,746 | 0,851 / 0,577 | **1,000** | 699 ms |
+| quota-5 par base | 0,703 | 0,800 | +5/−4 (1,0) | 0,747 | 0,830 / 0,692 | 0,975 | 763 ms |
+| quota-8 par base | 0,761 | 0,808 | +5/−3 (0,73) | 0,756 | 0,840 / 0,692 | 0,975 | 1 143 ms |
+| RRF par base | 0,682 | 0,792 | +5/−5 (1,0) | 0,734 | 0,819 / 0,692 | 0,975 | 742 ms |
+| routage 1 base | 0,908 | 0,833 | +9/−4 (0,27) | 0,781 | 0,862 / 0,731 | 0,950 | 1 302 ms |
+| routage 2 bases | 0,831 | 0,817 | +4/−1 (0,38) | 0,766 | 0,862 / 0,654 | 0,975 | 1 339 ms |
+| oracle (bases nommées) | 1,000 | 0,883 | +11/−0 (**0,001**) | 0,817 | 0,926 / 0,731 | 1,000 | 653 ms |
+
+- **Décision : aucun changement.** Aucune méthode automatique n'atteint un gain significatif ; toutes perdent au moins une
+  question sur v1 (routage 1 base : −2 sur defi-inference sur v1 **et** v2) et coûtent jusqu'à +650 ms.
+- La marge existe (oracle +11/−0, p = 0,001) : elle vient surtout des questions ambiguës (0,577 → 0,731).
+- Qualité des réponses de bout en bout (`evals/rag_answer_compare.py`) **non lancée** : aucune méthode n'a passé l'étape
+  de récupération ; la lancer n'aurait pas pu justifier une adoption.
+- Pistes non mesurées : préfixe d'instruction de requête adapté au français/anglais ; pool plus large (80) en « auto » ;
+  sélection des bases par le routeur du chat (l'utilisateur nomme la base via `@base`, déjà disponible).

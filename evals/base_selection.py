@@ -1,0 +1,171 @@
+#!/usr/bin/env python3
+"""Méthodes de sélection automatique des bases RAG, comparées sans modifier la production.
+
+Constat (18/11, jeu v2) : en choix automatique, toutes les bases partagent un même pool de 40 candidats lexicaux et 40
+sémantiques ; la base `fygo-docs` (seule base en français) évince les documents anglais des autres bases pour des
+questions en français. Les méthodes ci-dessous sont composées à partir des appels existants (`knowledge.search`,
+`brain.rerank`) : rien n'est changé dans fygo/.
+
+  production    recherche commune à toutes les bases (référence)
+  quota-N       recherche par base séparée (sans reclassement), N meilleurs extraits de chaque base, puis UN
+                reclassement commun du lot (5 bases × N) et 6 premiers : chaque base est représentée devant le reclasseur
+  rrf-par-base  recherche par base séparée, fusion des listes par rang dans leur base (RRF), 24 premiers reclassés
+  route-K       routage : chaque base est notée par le meilleur score de reclassement de ses 4 premiers extraits,
+                puis recherche de production restreinte aux K meilleures bases
+  oracle        bases attendues nommées (borne haute : ce que donnerait une sélection parfaite)
+
+Mesures : sélection des bases (part du top 6 issue des bases attendues, base du 1er résultat correcte), recall@1/6/10,
+MRR@10, extrait porteur de la réponse dans le top 6, latence médiane / p95, reproductibilité (2 passages), comparaison
+appariée à la production (McNemar), globale, questions autonomes / ambiguës, par base.
+Usage : python3 evals/base_selection.py [--jeu v1|v2] [méthode …] > var/reports/base-selection-….json
+"""
+import hashlib
+import json
+import statistics
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from fygo.system import System  # noqa: E402
+from fygo.intel.bench import mcnemar  # noqa: E402
+
+log = lambda *a: print(*a, file=sys.stderr, flush=True)
+flat = lambda x: x.lower().replace(" ", " ").replace(" ", " ").replace("‑", "-")
+has = lambda text, keys: all(any(alt.lower() in flat(text) for alt in k.split("|")) for k in keys)
+
+
+def _rerank(kb, q, hits, k):
+    scores = kb.brain.rerank(q, [h["text"][:2000] for h in hits]) if hits else None
+    if scores:
+        for h, s in zip(hits, scores):
+            h["rerank"] = s
+        hits = sorted(hits, key=lambda h: -h["rerank"])
+    return hits[:k]
+
+
+def m_production(kb, q, bases, k):
+    return kb.search(q, None, k=k)["hits"]
+
+
+def m_oracle(kb, q, bases, k):
+    return kb.search(q, bases, k=k)["hits"]
+
+
+def m_quota(n):
+    def run(kb, q, bases, k):
+        lot = []
+        for b in kb.auto_names():
+            lot += kb.search(q, b, k=n, rerank=False)["hits"]
+        return _rerank(kb, q, lot, k)
+    return run
+
+
+def m_rrf_par_base(kb, q, bases, k):
+    score, keep = {}, {}
+    for b in kb.auto_names():
+        for rank, h in enumerate(kb.search(q, b, k=24, rerank=False)["hits"]):
+            score[h["id"]] = 1 / (60 + rank)
+            keep[h["id"]] = h
+    head = [keep[i] for i in sorted(score, key=lambda i: -score[i])[:24]]
+    return _rerank(kb, q, head, k)
+
+
+def m_route(kk):
+    def run(kb, q, bases, k):
+        best = {}
+        for b in kb.auto_names():
+            hs = _rerank(kb, q, kb.search(q, b, k=4, rerank=False)["hits"], 4)
+            best[b] = max((h.get("rerank", 0) for h in hs), default=0)
+        chosen = sorted(best, key=lambda b: -best[b])[:kk]
+        return kb.search(q, chosen, k=k)["hits"]
+    return run
+
+
+METHODS = {"production": m_production, "quota-5": m_quota(5), "quota-8": m_quota(8), "rrf-par-base": m_rrf_par_base,
+           "route-1": m_route(1), "route-2": m_route(2), "oracle": m_oracle}
+
+
+def run(kb, qs, fn):
+    rows = []
+    for q in qs:
+        t0 = time.time()
+        hits = fn(kb, q["q"], q["bases"], 10)
+        ms = (time.time() - t0) * 1000
+        names = [h["name"] for h in hits]
+        rank = names.index(q["doc"]) + 1 if q["doc"] in names else 0
+        top = hits[:6]
+        rows.append({"id": q["id"], "rang": rank, "ms": round(ms, 1),
+                     "porteur@6": any(h["name"] == q["doc"] and has(h["text"], q["keys"]) for h in top),
+                     "bases_ok@6": round(sum(h["kb"] in q["bases"] for h in top) / max(1, len(top)), 3),
+                     "base1_ok": bool(top) and top[0]["kb"] in q["bases"],
+                     "liste": [f"{h['kb']}/{h['name']}#{h['n']}" for h in hits]})
+    return rows
+
+
+def summarize(rows):
+    n = len(rows) or 1
+    rec = lambda k: round(sum(0 < r["rang"] <= k for r in rows) / n, 3)
+    ms = sorted(r["ms"] for r in rows) or [0]
+    return {"n": len(rows), "selection_bases@6": round(sum(r["bases_ok@6"] for r in rows) / n, 3),
+            "base_1er_resultat": round(sum(r["base1_ok"] for r in rows) / n, 3),
+            "recall@1": rec(1), "recall@6": rec(6), "recall@10": rec(10),
+            "mrr@10": round(sum(1 / r["rang"] for r in rows if r["rang"]) / n, 3),
+            "porteur@6": round(sum(r["porteur@6"] for r in rows) / n, 3),
+            "ms_mediane": round(statistics.median(ms), 1), "ms_p95": round(ms[int(round(0.95 * (len(ms) - 1)))], 1)}
+
+
+def main():
+    args = sys.argv[1:]
+    jeu = "v2"
+    if args[:1] == ["--jeu"]:
+        jeu, args = args[1], args[2:]
+    path = ROOT / "evals" / f"rag_retrieval_{jeu}.json"
+    qs = json.loads(path.read_text())["questions"]
+    names = args or list(METHODS)
+    if "production" not in names:
+        names = ["production", *names]
+    kb = System().knowledge
+    kb.search("préchauffage", None, k=3)
+    groups = {"autonomes": lambda q: q.get("autonome", True), "ambigues": lambda q: not q.get("autonome", True)}
+    out = {"date": time.strftime("%Y-%m-%d %H:%M"), "jeu": path.name, "sha256": hashlib.sha256(path.read_bytes()).hexdigest()[:12],
+           "bases_auto": kb.auto_names(), "methodes": {}}
+    for name in names:
+        a, b = run(kb, qs, METHODS[name]), run(kb, qs, METHODS[name])
+        res = {"tout": summarize(a), "rangs_identiques_2_passages": f"{sum(x['liste'] == y['liste'] for x, y in zip(a, b))}/{len(a)}"}
+        for g, f in groups.items():
+            ids = {q["id"] for q in qs if f(q)}
+            if 0 < len(ids) < len(qs):
+                res[g] = summarize([r for r in a if r["id"] in ids])
+        res["detail"] = a
+        out["methodes"][name] = res
+        t = res["tout"]
+        log(f"{name:13} sel@6={t['selection_bases@6']} base1={t['base_1er_resultat']} r@1={t['recall@1']} r@6={t['recall@6']} "
+            f"mrr={t['mrr@10']} porteur={t['porteur@6']} ms={t['ms_mediane']}/{t['ms_p95']} rep={res['rangs_identiques_2_passages']}")
+    ref = {r["id"]: r["rang"] for r in out["methodes"]["production"]["detail"]}
+    origin = {q["id"]: q.get("base_origine") or q["bases"][0] for q in qs}
+    auto_ids = {q["id"] for q in qs if q.get("autonome", True)}
+    for name, res in out["methodes"].items():
+        cand = {r["id"]: r["rang"] for r in res["detail"]}
+        cmp = {}
+        for k in (1, 6):
+            ok = lambda x: 0 < x <= k
+            for g in ["tout", "autonomes", "ambigues", *sorted(set(origin.values()))]:
+                ids = [i for i in ref if g == "tout" or (g == "autonomes" and i in auto_ids)
+                       or (g == "ambigues" and i not in auto_ids) or origin[i] == g]
+                if not ids:
+                    continue
+                won = sum(ok(cand[i]) and not ok(ref[i]) for i in ids)
+                lost = sum(ok(ref[i]) and not ok(cand[i]) for i in ids)
+                cmp[f"recall@{k}/{g}"] = {"n": len(ids), "prod": sum(ok(ref[i]) for i in ids), "methode": sum(ok(cand[i]) for i in ids),
+                                          "gagnees": won, "perdues": lost, "p": round(mcnemar(won, lost), 3)}
+        res["contre_production"] = cmp
+        if name != "production":
+            log(f"{name:13} vs prod : " + " ; ".join(f"{k.split('/')[1]} {v['prod']}→{v['methode']} (+{v['gagnees']}/−{v['perdues']}, p={v['p']})"
+                                                for k, v in cmp.items() if k.startswith("recall@6/")))
+    json.dump(out, sys.stdout, ensure_ascii=False, indent=1)
+
+
+if __name__ == "__main__":
+    main()
