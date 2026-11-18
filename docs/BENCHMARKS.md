@@ -558,3 +558,33 @@ Rapports : var/reports/base-selection-v2-2026-11-18.json, base-selection-v1-2026
   de récupération ; la lancer n'aurait pas pu justifier une adoption.
 - Pistes non mesurées : préfixe d'instruction de requête adapté au français/anglais ; pool plus large (80) en « auto » ;
   sélection des bases par le routeur du chat (l'utilisateur nomme la base via `@base`, déjà disponible).
+
+## Taille du pool de candidats en choix automatique (18/11, après-midi, production inchangée)
+
+Protocole identique au précédent (`evals/base_selection.py`, 2 passages, McNemar apparié, mêmes jeux figés v1 f139690a9de4
+et v2 ab09ed121012, même corpus). Production = 40 candidats lexicaux + 40 sémantiques, reclassement des 24 premiers.
+Occupation des pools : `evals/pool_balance.py`. Rapports : var/reports/pool-size-{v1,v2}-2026-11-18.json,
+pool-balance-{v1,v2}-2026-11-18.json.
+
+| Configuration | v2 recall@1 | v2 recall@6 | v2 gagnées/perdues @6 (p) | v2 MRR | v2 porteur@6 | v2 autonomes / ambiguës @6 | v1 recall@6 | Latence médiane / p95 (v2) |
+|---|---|---|---|---|---|---|---|---|
+| 24 candidats | 0,708 | 0,800 | +1/−0 (1,0) | 0,750 | 0,692 | 0,851 / 0,615 | 1,000 | 711 / 884 ms |
+| **40 (production)** | 0,708 | **0,792** | — | 0,746 | 0,708 | 0,851 / 0,577 | **1,000** | 719 / 900 ms |
+| 60 candidats | 0,700 | 0,775 | +0/−2 (0,5) | 0,731 | 0,683 | 0,830 / 0,577 | 1,000 | 698 / 880 ms |
+| 80 candidats | 0,683 | 0,758 | +0/−4 (0,13) | 0,717 | 0,692 | 0,809 / 0,577 | 1,000 | 716 / 934 ms |
+| 80, reclassement des 40 premiers | 0,708 | 0,808 | +2/−0 (0,5) | 0,750 | 0,733 | 0,851 / 0,654 | 0,975 (−1, defi-inference) | 1 140 / 1 378 ms |
+| production sans fygo-docs | — | — | hors questions fygo-docs : 74→77 (v2), 28→28 (v1) | — | — | — | — | 699 / 981 ms |
+
+Document attendu présent dans le pool (v2, union lexical + sémantique) : 82,5 % (24) · 85,0 % (40) · 86,7 % (60) · 87,5 % (80) ;
+v1 : 100 % dès 24. Par base (v2, 40) : fygo-docs 100 %, defi-inference 92 %, python-docs 83 %, ia-recherche 75 %, inference-locale 75 %.
+Part de fygo-docs dans les pools v2 : ≈ 50 % (lexical) et ≈ 47 % (sémantique) à toutes les tailles, pour 5 % des extraits (422 / 7 774).
+
+- **Élargir le pool n'améliore rien** : à fenêtre de reclassement fixe (24), 60 et 80 perdent 2 et 4 questions sur v2 (non
+  significatif, aucune gagnée) — les candidats ajoutés évincent les bons de la fenêtre de reclassement. Seul l'élargissement
+  conjoint de la fenêtre (80 / 40) gagne 2 questions sur v2 (p = 0,5), mais perd 1 question sur v1 et coûte +420 ms.
+- **Le déséquilibre fygo-docs est réel mais secondaire** : fygo-docs occupe la moitié des pools ; la retirer complètement ne
+  récupère que 3 des 96 questions des autres bases (74→77), alors qu'une sélection parfaite des bases en récupère 11.
+  L'essentiel des pertes vient de la recherche elle-même sur ia-recherche et inference-locale (bon document absent du pool
+  pour 25 % des questions, même à 80) : questions françaises sur documents anglais et concurrence entre bases anglaises.
+- **Décision : aucun changement** (pool 40, fenêtre 24). Aucune configuration n'a de gain significatif ; la seule qui gagne
+  sur v2 régresse sur v1.

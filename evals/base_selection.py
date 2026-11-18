@@ -13,6 +13,10 @@ questions en français. Les méthodes ci-dessous sont composées à partir des a
   route-K       routage : chaque base est notée par le meilleur score de reclassement de ses 4 premiers extraits,
                 puis recherche de production restreinte aux K meilleures bases
   oracle        bases attendues nommées (borne haute : ce que donnerait une sélection parfaite)
+  pool-N        recherche de production avec N candidats lexicaux + N sémantiques (production = pool-40) ;
+                la fenêtre de reclassement reste 24
+  pool-N-rM     idem avec une fenêtre de reclassement de M (sépare l'effet du pool de celui de la fenêtre)
+  sans-fygo     production sans la base fygo-docs (diagnostic du déséquilibre : à lire hors questions fygo-docs)
 
 Mesures : sélection des bases (part du top 6 issue des bases attendues, base du 1er résultat correcte), recall@1/6/10,
 MRR@10, extrait porteur de la réponse dans le top 6, latence médiane / p95, reproductibilité (2 passages), comparaison
@@ -83,8 +87,20 @@ def m_route(kk):
     return run
 
 
+def m_pool(n, rp=None):
+    def run(kb, q, bases, k):
+        return kb.search(q, None, k=k, pool=n, rerank_pool=rp)["hits"]
+    return run
+
+
+def m_sans_fygo(kb, q, bases, k):
+    return kb.search(q, [b for b in kb.auto_names() if b != "fygo-docs"], k=k)["hits"]
+
+
 METHODS = {"production": m_production, "quota-5": m_quota(5), "quota-8": m_quota(8), "rrf-par-base": m_rrf_par_base,
-           "route-1": m_route(1), "route-2": m_route(2), "oracle": m_oracle}
+           "route-1": m_route(1), "route-2": m_route(2), "oracle": m_oracle,
+           "pool-24": m_pool(24), "pool-60": m_pool(60), "pool-80": m_pool(80), "pool-80-r40": m_pool(80, 40),
+           "sans-fygo": m_sans_fygo}
 
 
 def run(kb, qs, fn):
