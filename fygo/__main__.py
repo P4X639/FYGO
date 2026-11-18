@@ -276,7 +276,6 @@ def main(argv: list[str] | None = None) -> int:
         if a.action == "list":
             out(s.creative.catalog())
         else:
-            from pathlib import Path
             d = Path(a.out).resolve(); d.mkdir(parents=True, exist_ok=True)
             out(s.creative.generate(a.task, a.prompt, d, name=a.file, frames=a.frames, width=a.width, height=a.height, steps=a.steps, seed=a.seed, model=a.model or None, actor="propriétaire"))
     elif a.cmd == "budget":
