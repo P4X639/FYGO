@@ -41,6 +41,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--prefer", default="quality", choices=["quality", "speed"]); p.add_argument("--check", action="store_true")
     p = sub.add_parser("plan", help="orchestrateur : ressources qui seraient retenues pour une demande, et pourquoi (rien n'est exécuté)")
     p.add_argument("request"); p.add_argument("--confidential", action="store_true", default=None)
+    p = sub.add_parser("docspace", help="espace documentaire contrôlé : inventaire d'un dossier autorisé, analyse isolée (bwrap, sans réseau)")
+    p.add_argument("folder")
+    p.add_argument("--analyze", metavar="SCRIPT", help="code d'analyse APPROUVÉ (fichier) exécuté sur une copie tracée du dossier ; le code du dossier n'est jamais lancé")
     p = sub.add_parser("route", help="routage explicable : quel modèle pour cette demande, et pourquoi (décision seulement, aucun chargement)")
     p.add_argument("request", nargs="?", default="")
     p.add_argument("--profile", help="profil imposé (conversation, raisonnement, programmation, extraction, synthese, agent, embeddings, reranking, creatif)")
@@ -166,6 +169,14 @@ def main(argv: list[str] | None = None) -> int:
     elif a.cmd == "plan":
         from .plan import explain
         out(explain(s, a.request, a.confidential))
+    elif a.cmd == "docspace":
+        from .docspace import DocSpace
+        ds = DocSpace(s)
+        from .guardian import Denied
+        try:
+            out(ds.analyze(a.folder, Path(a.analyze).read_text()) if a.analyze else ds.inventory(a.folder))
+        except (Denied, ValueError) as e:
+            raise SystemExit(f"fygo docspace : refusé — {e}")
     elif a.cmd == "route":
         from .route import route
         out(route(s, a.request, profile=a.profile, model=a.model, tokens=a.tokens))
