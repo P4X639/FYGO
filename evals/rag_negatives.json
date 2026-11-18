@@ -1,0 +1,493 @@
+{
+ "note": "Questions SANS réponse (18/11) : questions des jeux v1/v2 posées à une base qui ne contient pas le document ; vérifié : aucun des 6 extraits ne contient les clés de la réponse. Attendu : abstention.",
+ "questions": [
+  {
+   "id": "neg-v1-rag_demo-01",
+   "q": "By how many times can LoRA reduce the number of trainable parameters, and by how much the GPU memory requirement?",
+   "base": "python-docs",
+   "source": "v1/rag_demo-01",
+   "doc_attendu_absent": "lora.pdf",
+   "cles_absentes": [
+    "10,000|10 000|10000",
+    "3"
+   ]
+  },
+  {
+   "id": "neg-v1-rag_demo-03",
+   "q": "Combien de temps a duré l'entraînement du grand modèle Transformer et sur quel matériel ?",
+   "base": "python-docs",
+   "source": "v1/rag_demo-03",
+   "doc_attendu_absent": "attention-is-all-you-need.pdf",
+   "cles_absentes": [
+    "3.5|3,5",
+    "P100"
+   ]
+  },
+  {
+   "id": "neg-v1-rag_demo-05",
+   "q": "What is the name of the new 4-bit data type introduced by QLoRA?",
+   "base": "python-docs",
+   "source": "v1/rag_demo-05",
+   "doc_attendu_absent": "qlora.pdf",
+   "cles_absentes": [
+    "NF4|NormalFloat"
+   ]
+  },
+  {
+   "id": "neg-v1-rag_demo-07",
+   "q": "Quelle technique vLLM introduit-il pour gérer la mémoire du cache clé-valeur, et de quel concept des systèmes d'exploitation s'inspire-t-elle ?",
+   "base": "python-docs",
+   "source": "v1/rag_demo-07",
+   "doc_attendu_absent": "vllm-pagedattention.pdf",
+   "cles_absentes": [
+    "PagedAttention",
+    "pagin|paging|virtual"
+   ]
+  },
+  {
+   "id": "neg-v1-rag_demo-09",
+   "q": "Sur quels jeux d'évaluation de prise de décision interactive ReAct est-il évalué ?",
+   "base": "python-docs",
+   "source": "v1/rag_demo-09",
+   "doc_attendu_absent": "react.pdf",
+   "cles_absentes": [
+    "ALFWorld",
+    "WebShop"
+   ]
+  },
+  {
+   "id": "neg-v1-rag_demo-11",
+   "q": "Que signifie HyDE et quel encodeur non supervisé utilise-t-il ?",
+   "base": "python-docs",
+   "source": "v1/rag_demo-11",
+   "doc_attendu_absent": "hyde.pdf",
+   "cles_absentes": [
+    "Hypothetical",
+    "Contriever"
+   ]
+  },
+  {
+   "id": "neg-v1-rag_demo-13",
+   "q": "What is the maximum input length in tokens supported by BGE M3-Embedding?",
+   "base": "python-docs",
+   "source": "v1/rag_demo-13",
+   "doc_attendu_absent": "bge-m3.pdf",
+   "cles_absentes": [
+    "8192|8,192|8 192"
+   ]
+  },
+  {
+   "id": "neg-v1-rag_demo-15",
+   "q": "What score does Mixture-of-Agents achieve on AlpacaEval 2.0?",
+   "base": "python-docs",
+   "source": "v1/rag_demo-15",
+   "doc_attendu_absent": "mixture-of-agents.pdf",
+   "cles_absentes": [
+    "65.1|65,1"
+   ]
+  },
+  {
+   "id": "neg-v1-rag_demo-19",
+   "q": "Quels sont les deux niveaux de recherche du paradigme de LightRAG ?",
+   "base": "python-docs",
+   "source": "v1/rag_demo-19",
+   "doc_attendu_absent": "lightrag.pdf",
+   "cles_absentes": [
+    "low-level|bas niveau",
+    "high-level|haut niveau"
+   ]
+  },
+  {
+   "id": "neg-v1-rag_demo-21",
+   "q": "Quelle technique de normalisation Ioffe et Szegedy proposent-ils pour réduire le décalage de covariable interne ?",
+   "base": "python-docs",
+   "source": "v1/rag_demo-21",
+   "doc_attendu_absent": "dropout-batchnorm.pdf",
+   "cles_absentes": [
+    "Batch Normalization|normalisation par lot"
+   ]
+  },
+  {
+   "id": "neg-v1-rag_demo-23",
+   "q": "Sur quel port llama-server écoute-t-il par défaut ?",
+   "base": "python-docs",
+   "source": "v1/rag_demo-23",
+   "doc_attendu_absent": "server-README.md",
+   "cles_absentes": [
+    "9931"
+   ]
+  },
+  {
+   "id": "neg-v1-rag_demo-25",
+   "q": "Dans le cycle de vie MCP, quelle notification le client envoie-t-il après la réponse à initialize ?",
+   "base": "python-docs",
+   "source": "v1/rag_demo-25",
+   "doc_attendu_absent": "mcp-lifecycle.mdx",
+   "cles_absentes": [
+    "initialized"
+   ]
+  },
+  {
+   "id": "neg-v1-rag_demo-27",
+   "q": "Dans quelle version de Python le module tomllib a-t-il été ajouté ?",
+   "base": "ia-recherche",
+   "source": "v1/rag_demo-27",
+   "doc_attendu_absent": "tomllib.txt",
+   "cles_absentes": [
+    "3.11"
+   ]
+  },
+  {
+   "id": "neg-v1-fygo_docs-01",
+   "q": "Comment ajouter une nouvelle base documentaire pour le RAG ?",
+   "base": "python-docs",
+   "source": "v1/fygo_docs-01",
+   "doc_attendu_absent": "ADMINISTRATION.md",
+   "cles_absentes": [
+    "kb create",
+    "kb add"
+   ]
+  },
+  {
+   "id": "neg-v1-fygo_docs-03",
+   "q": "Comment vérifier qu'un skill fonctionne ?",
+   "base": "python-docs",
+   "source": "v1/fygo_docs-03",
+   "doc_attendu_absent": "ADMINISTRATION.md",
+   "cles_absentes": [
+    "skills test"
+   ]
+  },
+  {
+   "id": "neg-v1-fygo_docs-05",
+   "q": "Comment exécuter un pipeline sur un texte ?",
+   "base": "python-docs",
+   "source": "v1/fygo_docs-05",
+   "doc_attendu_absent": "ADMINISTRATION.md",
+   "cles_absentes": [
+    "pipeline run"
+   ]
+  },
+  {
+   "id": "neg-v1-fygo_docs-07",
+   "q": "Comment révoquer toutes les sessions du compte administrateur de FYGO Chat ?",
+   "base": "python-docs",
+   "source": "v1/fygo_docs-07",
+   "doc_attendu_absent": "ADMINISTRATION.md",
+   "cles_absentes": [
+    "openwebui-revoke-sessions.py"
+   ]
+  },
+  {
+   "id": "neg-v1-fygo_docs-09",
+   "q": "Comment revenir à la version 0.6.0 en cas de régression ?",
+   "base": "python-docs",
+   "source": "v1/fygo_docs-09",
+   "doc_attendu_absent": "ROLLBACK.md",
+   "cles_absentes": [
+    "v0.6.0",
+    "fygo-chat"
+   ]
+  },
+  {
+   "id": "neg-v1-fygo_docs-11",
+   "q": "Comment afficher la version de FYGO OS installée ?",
+   "base": "python-docs",
+   "source": "v1/fygo_docs-11",
+   "doc_attendu_absent": "ADMINISTRATION.md",
+   "cles_absentes": [
+    "fygo version"
+   ]
+  },
+  {
+   "id": "neg-v2-python-docs-01",
+   "q": "Quel est le nom de la variable globale utilisée pour compter les appels de fonction ?",
+   "base": "ia-recherche",
+   "source": "v2/python-docs-01",
+   "doc_attendu_absent": "instrumentation.txt",
+   "cles_absentes": [
+    "fn_calls"
+   ]
+  },
+  {
+   "id": "neg-v2-python-docs-06",
+   "q": "Quel est le résultat de repeat(10, 3) ?",
+   "base": "ia-recherche",
+   "source": "v2/python-docs-06",
+   "doc_attendu_absent": "itertools.txt",
+   "cles_absentes": [
+    "10 10 10"
+   ]
+  },
+  {
+   "id": "neg-v2-python-docs-09",
+   "q": "Dans Python, la virgule est-elle un opérateur ?",
+   "base": "ia-recherche",
+   "source": "v2/python-docs-09",
+   "doc_attendu_absent": "programming.txt",
+   "cles_absentes": [
+    "not an operator"
+   ]
+  },
+  {
+   "id": "neg-v2-python-docs-12",
+   "q": "Qu'est-ce que 'cls' représente dans un pattern de classe ?",
+   "base": "ia-recherche",
+   "source": "v2/python-docs-12",
+   "doc_attendu_absent": "ast.txt",
+   "cles_absentes": [
+    "nominal class"
+   ]
+  },
+  {
+   "id": "neg-v2-python-docs-17",
+   "q": "Comment écrire un entier octal en Python?",
+   "base": "ia-recherche",
+   "source": "v2/python-docs-17",
+   "doc_attendu_absent": "programming.txt",
+   "cles_absentes": [
+    "0o10"
+   ]
+  },
+  {
+   "id": "neg-v2-python-docs-21",
+   "q": "Quelle exception est levée lorsqu'une queue multiprocessing dépasse le délai ?",
+   "base": "ia-recherche",
+   "source": "v2/python-docs-21",
+   "doc_attendu_absent": "multiprocessing.txt",
+   "cles_absentes": [
+    "queue.Empty"
+   ]
+  },
+  {
+   "id": "neg-v2-ia-recherche-01",
+   "q": "Quel métier commun partent Nicholas Ray et Elia Kazan?",
+   "base": "python-docs",
+   "source": "v2/ia-recherche-01",
+   "doc_attendu_absent": "react.pdf",
+   "cles_absentes": [
+    "director, screenwriter, and actor"
+   ]
+  },
+  {
+   "id": "neg-v2-ia-recherche-09",
+   "q": "Quel est le nom du journal où a été publié le corpus Penn Treebank ?",
+   "base": "python-docs",
+   "source": "v2/ia-recherche-09",
+   "doc_attendu_absent": "attention-is-all-you-need.pdf",
+   "cles_absentes": [
+    "Computational linguistics"
+   ]
+  },
+  {
+   "id": "neg-v2-ia-recherche-12",
+   "q": "Quel article parle d'un système d'aide à la réponse aux questions via un navigateur avec retour humain?",
+   "base": "python-docs",
+   "source": "v2/ia-recherche-12",
+   "doc_attendu_absent": "self-rag.pdf",
+   "cles_absentes": [
+    "Webgpt: Browser-assisted question-answering with human feedback."
+   ]
+  },
+  {
+   "id": "neg-v2-ia-recherche-15",
+   "q": "Combien plus rapide est GPT‑2 small avec FlashAttention 4 k par rapport à Megatron‑LM 1 k ?",
+   "base": "python-docs",
+   "source": "v2/ia-recherche-15",
+   "doc_attendu_absent": "flashattention.pdf",
+   "cles_absentes": [
+    "30% faster"
+   ]
+  },
+  {
+   "id": "neg-v2-ia-recherche-21",
+   "q": "Quel est le pourcentage de performance du deuxième meilleur modèle par rapport à ChatGPT sur le benchmark Vicuna ?",
+   "base": "python-docs",
+   "source": "v2/ia-recherche-21",
+   "doc_attendu_absent": "qlora.pdf",
+   "cles_absentes": [
+    "97.8%"
+   ]
+  },
+  {
+   "id": "neg-v2-inference-locale-07",
+   "q": "Quel handler est associé au fichier 'ibm-granite-granite-3.1-8b-instruct.jinja' ?",
+   "base": "python-docs",
+   "source": "v2/inference-locale-07",
+   "doc_attendu_absent": "function-calling.md",
+   "cles_absentes": [
+    "Generic"
+   ]
+  },
+  {
+   "id": "neg-v2-inference-locale-10",
+   "q": "Quel paramètre doit-on définir pour activer KleidiAI sur Android arm64-v8a ?",
+   "base": "python-docs",
+   "source": "v2/inference-locale-10",
+   "doc_attendu_absent": "build.md",
+   "cles_absentes": [
+    "GGML_CPU_KLEIDIAI=ON"
+   ]
+  },
+  {
+   "id": "neg-v2-inference-locale-13",
+   "q": "Quelles sont les durées (b,g,a) indiquées pour ngram_mod ?",
+   "base": "python-docs",
+   "source": "v2/inference-locale-13",
+   "doc_attendu_absent": "speculative.md",
+   "cles_absentes": [
+    "0.149, 0.347, 0.005 ms"
+   ]
+  },
+  {
+   "id": "neg-v2-inference-locale-16",
+   "q": "Quel critère d'alignement est requis pour les offsets des tenseurs ?",
+   "base": "python-docs",
+   "source": "v2/inference-locale-16",
+   "doc_attendu_absent": "gguf-spec.md",
+   "cles_absentes": [
+    "a multiple of `ALIGNMENT`"
+   ]
+  },
+  {
+   "id": "neg-v2-inference-locale-19",
+   "q": "Quel est le nom de la fonction qui récupère la météo?",
+   "base": "python-docs",
+   "source": "v2/inference-locale-19",
+   "doc_attendu_absent": "gaia-README.md",
+   "cles_absentes": [
+    "get_weather"
+   ]
+  },
+  {
+   "id": "neg-v2-defi-inference-03",
+   "q": "Quel est le seuil par défaut de --xtc-threshold ?",
+   "base": "python-docs",
+   "source": "v2/defi-inference-03",
+   "doc_attendu_absent": "server-README.md",
+   "cles_absentes": [
+    "0.10"
+   ]
+  },
+  {
+   "id": "neg-v2-defi-inference-07",
+   "q": "Quel format est utilisé pour le template Almawave-Velvet-14B.jinja?",
+   "base": "python-docs",
+   "source": "v2/defi-inference-07",
+   "doc_attendu_absent": "function-calling.md",
+   "cles_absentes": [
+    "Hermes 2 Pro"
+   ]
+  },
+  {
+   "id": "neg-v2-defi-inference-10",
+   "q": "Quels GPU sont compatibles avec la Compute Capability sm_80?",
+   "base": "python-docs",
+   "source": "v2/defi-inference-10",
+   "doc_attendu_absent": "lemonade-README.md",
+   "cles_absentes": [
+    "RTX 30-series, A100, A40"
+   ]
+  },
+  {
+   "id": "neg-v2-defi-inference-13",
+   "q": "Quel type de modèle est utilisé par défaut pour la décodage spéculatif?",
+   "base": "python-docs",
+   "source": "v2/defi-inference-13",
+   "doc_attendu_absent": "speculative.md",
+   "cles_absentes": [
+    "none"
+   ]
+  },
+  {
+   "id": "neg-v2-defi-inference-19",
+   "q": "Quel est le nom générique donné au fichier contenant les composants multimodaux ?",
+   "base": "python-docs",
+   "source": "v2/defi-inference-19",
+   "doc_attendu_absent": "quantize-README.md",
+   "cles_absentes": [
+    "mmproj"
+   ]
+  },
+  {
+   "id": "neg-v2-defi-inference-22",
+   "q": "Combien de temps GPTQ prend-il pour quantifier un modèle de 175 milliards de paramètres ?",
+   "base": "python-docs",
+   "source": "v2/defi-inference-22",
+   "doc_attendu_absent": "gptq.pdf",
+   "cles_absentes": [
+    "few hours"
+   ]
+  },
+  {
+   "id": "neg-v2-fygo-docs-01",
+   "q": "Quel est le fuseau horaire local utilisé par le serveur MCP de référence ?",
+   "base": "python-docs",
+   "source": "v2/fygo-docs-01",
+   "doc_attendu_absent": "fygo.toml",
+   "cles_absentes": [
+    "Europe/Paris"
+   ]
+  },
+  {
+   "id": "neg-v2-fygo-docs-06",
+   "q": "Quel est le mot de passe de l'administrateur ?",
+   "base": "python-docs",
+   "source": "v2/fygo-docs-06",
+   "doc_attendu_absent": "ADMINISTRATION.md",
+   "cles_absentes": [
+    "n'est enregistré nulle part"
+   ]
+  },
+  {
+   "id": "neg-v2-fygo-docs-09",
+   "q": "Comment afficher la liste des pipelines ?",
+   "base": "python-docs",
+   "source": "v2/fygo-docs-09",
+   "doc_attendu_absent": "ADMINISTRATION.md",
+   "cles_absentes": [
+    "python3 -m fygo pipeline list"
+   ]
+  },
+  {
+   "id": "neg-v2-fygo-docs-12",
+   "q": "Quel format d'image puis-je choisir ?",
+   "base": "python-docs",
+   "source": "v2/fygo-docs-12",
+   "doc_attendu_absent": "CHAT.md",
+   "cles_absentes": [
+    "PNG, JPEG ou WebP"
+   ]
+  },
+  {
+   "id": "neg-v2-fygo-docs-16",
+   "q": "Quel outil l'assistant décrit-il pour vérifier qu'un skill fonctionne ?",
+   "base": "python-docs",
+   "source": "v2/fygo-docs-16",
+   "doc_attendu_absent": "CHAT.md",
+   "cles_absentes": [
+    "`skill_test`"
+   ]
+  },
+  {
+   "id": "neg-v2-fygo-docs-21",
+   "q": "Quel est l'état d'un compte préparé mais pas activé ?",
+   "base": "python-docs",
+   "source": "v2/fygo-docs-21",
+   "doc_attendu_absent": "ADMINISTRATION.md",
+   "cles_absentes": [
+    "non activé"
+   ]
+  },
+  {
+   "id": "neg-v2-fygo-docs-24",
+   "q": "Quel compte est utilisé pour les validations?",
+   "base": "python-docs",
+   "source": "v2/fygo-docs-24",
+   "doc_attendu_absent": "CHAT.md",
+   "cles_absentes": [
+    "compte technique de test"
+   ]
+  }
+ ]
+}

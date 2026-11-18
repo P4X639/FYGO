@@ -137,6 +137,8 @@ déchargement d'un modèle sous pression mémoire provoqué à dessein.
 
 ## En attente du propriétaire
 
+- **Audit RAG / FYGO Assistant du 18/11 (docs/AUDIT-RAG.md)** : diagnostic chiffré et liste priorisée P1–P8 présentés ; corrections à valider. Production V0.7 et option bilingue inchangées.
+
 0. RAG, requête bilingue (ADR-066, ADR-067, docs/RAG-BILINGUE.md). Intégrée dans `knowledge.search` comme option
    expérimentale **désactivée** (`[knowledge.bilingual] enabled = false`). Aucun service redémarré.
    - Option activée : v2 95 → 105 (+11/−1, p = 0,006) ; v1 40/40.

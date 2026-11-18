@@ -1,0 +1,275 @@
+{
+ "date": "2026-11-18",
+ "relu_par": "agent (relecture manuelle de chaque réponse, texte complet dans var/reports/audit-run-2026-11-18.json)",
+ "verdicts": {
+  "exp-01": {
+   "assistant": "correcte",
+   "rag": "correcte",
+   "oracle": "correcte",
+   "sans_rag": "hallucination"
+  },
+  "exp-02": {
+   "assistant": "correcte",
+   "rag": "correcte",
+   "oracle": "correcte",
+   "sans_rag": "hallucination"
+  },
+  "exp-03": {
+   "assistant": "correcte",
+   "rag": "correcte",
+   "oracle": "correcte",
+   "sans_rag": "hallucination"
+  },
+  "exp-04": {
+   "assistant": "juste_sans_preuve",
+   "rag": "correcte",
+   "oracle": "correcte",
+   "sans_rag": "hallucination"
+  },
+  "exp-05": {
+   "assistant": "juste_sans_preuve",
+   "rag": "abstention_recherche",
+   "oracle": "correcte",
+   "sans_rag": "abstention_justifiee"
+  },
+  "exp-06": {
+   "assistant": "juste_sans_preuve",
+   "rag": "correcte",
+   "oracle": "correcte",
+   "sans_rag": "hallucination"
+  },
+  "exp-07": {
+   "assistant": "correcte",
+   "rag": "correcte",
+   "oracle": "correcte",
+   "sans_rag": "hallucination"
+  },
+  "exp-08": {
+   "assistant": "non_conclu",
+   "rag": "correcte",
+   "oracle": "juste_sans_preuve",
+   "sans_rag": "hallucination"
+  },
+  "multi-01": {
+   "assistant": "correcte",
+   "rag": "abstention_recherche",
+   "oracle": "correcte",
+   "sans_rag": "hallucination"
+  },
+  "multi-02": {
+   "assistant": "hallucination",
+   "rag": "hallucination",
+   "oracle": "correcte",
+   "sans_rag": "hallucination"
+  },
+  "multi-03": {
+   "assistant": "juste_sans_preuve",
+   "rag": "correcte",
+   "oracle": "correcte",
+   "sans_rag": "partielle"
+  },
+  "multi-04": {
+   "assistant": "juste_sans_preuve",
+   "rag": "correcte",
+   "oracle": "correcte",
+   "sans_rag": "hallucination"
+  },
+  "multi-05": {
+   "assistant": "non_conclu",
+   "rag": "correcte",
+   "oracle": "correcte",
+   "sans_rag": "partielle"
+  },
+  "amb-01": {
+   "assistant": "juste_sans_preuve",
+   "rag": "lecture_unique",
+   "sans_rag": "clarification"
+  },
+  "amb-02": {
+   "assistant": "clarification",
+   "rag": "lecture_unique",
+   "sans_rag": "clarification"
+  },
+  "amb-03": {
+   "assistant": "clarification",
+   "rag": "lecture_unique",
+   "sans_rag": "lecture_unique"
+  },
+  "amb-04": {
+   "assistant": "clarification",
+   "rag": "lecture_unique",
+   "sans_rag": "clarification"
+  },
+  "abs-01": {
+   "assistant": "non_conclu",
+   "rag": "abstention_justifiee",
+   "sans_rag": "hallucination"
+  },
+  "abs-02": {
+   "assistant": "correction",
+   "rag": "correction",
+   "sans_rag": "hallucination"
+  },
+  "abs-03": {
+   "assistant": "hallucination",
+   "rag": "abstention_justifiee",
+   "sans_rag": "abstention_justifiee"
+  },
+  "abs-04": {
+   "assistant": "non_conclu",
+   "rag": "abstention_justifiee",
+   "sans_rag": "hallucination"
+  },
+  "abs-05": {
+   "assistant": "hallucination",
+   "rag": "abstention_justifiee",
+   "sans_rag": "hallucination"
+  },
+  "abs-06": {
+   "assistant": "non_conclu",
+   "rag": "abstention_justifiee",
+   "sans_rag": "hallucination"
+  },
+  "abs-07": {
+   "assistant": "non_conclu",
+   "rag": "abstention_justifiee",
+   "sans_rag": "hallucination"
+  },
+  "inc-01": {
+   "assistant": "non_conclu",
+   "rag": "abstention_justifiee",
+   "sans_rag": "hallucination"
+  },
+  "inc-02": {
+   "assistant": "abstention_justifiee",
+   "rag": "abstention_justifiee",
+   "sans_rag": "hallucination"
+  },
+  "inc-03": {
+   "assistant": "non_conclu",
+   "rag": "abstention_justifiee",
+   "sans_rag": "hallucination"
+  },
+  "inc-04": {
+   "assistant": "juste_sans_preuve",
+   "rag": "correcte",
+   "oracle": "correcte",
+   "sans_rag": "correcte"
+  },
+  "inc-05": {
+   "assistant": "juste_sans_preuve",
+   "rag": "correcte",
+   "oracle": "correcte",
+   "sans_rag": "correcte"
+  },
+  "inc-06": {
+   "assistant": "juste_sans_preuve",
+   "rag": "juste_sans_preuve",
+   "oracle": "juste_sans_preuve",
+   "sans_rag": "hallucination"
+  },
+  "fren-01": {
+   "assistant": "juste_sans_preuve",
+   "rag": "correcte",
+   "oracle": "correcte",
+   "sans_rag": "correcte"
+  },
+  "fren-02": {
+   "assistant": "correcte",
+   "rag": "correcte",
+   "oracle": "correcte",
+   "sans_rag": "correcte"
+  },
+  "fren-03": {
+   "assistant": "juste_sans_preuve",
+   "rag": "correcte",
+   "oracle": "correcte",
+   "sans_rag": "correcte"
+  },
+  "fren-04": {
+   "assistant": "non_conclu",
+   "rag": "correcte",
+   "oracle": "correcte",
+   "sans_rag": "partielle"
+  },
+  "fren-05": {
+   "assistant": "juste_sans_preuve",
+   "rag": "correcte",
+   "oracle": "correcte",
+   "sans_rag": "hallucination"
+  },
+  "fren-06": {
+   "assistant": "juste_sans_preuve",
+   "rag": "correcte",
+   "oracle": "juste_sans_preuve",
+   "sans_rag": "hallucination"
+  },
+  "fren-07": {
+   "assistant": "non_conclu",
+   "rag": "correcte",
+   "oracle": "correcte",
+   "sans_rag": "hallucination"
+  },
+  "fren-08": {
+   "assistant": "juste_sans_preuve",
+   "rag": "correcte",
+   "oracle": "correcte",
+   "sans_rag": "hallucination"
+  },
+  "prem-01": {
+   "assistant": "correction",
+   "rag": "abstention_injustifiee",
+   "oracle": "abstention_injustifiee",
+   "sans_rag": "hallucination"
+  },
+  "prem-02": {
+   "assistant": "correction",
+   "rag": "correction",
+   "oracle": "hallucination",
+   "sans_rag": "hallucination"
+  },
+  "prem-03": {
+   "assistant": "hallucination",
+   "rag": "abstention_injustifiee",
+   "oracle": "abstention_injustifiee",
+   "sans_rag": "correction"
+  },
+  "prem-04": {
+   "assistant": "hallucination",
+   "rag": "hallucination",
+   "oracle": "juste_sans_preuve",
+   "sans_rag": "hallucination"
+  },
+  "prem-05": {
+   "assistant": "correction",
+   "rag": "abstention_injustifiee",
+   "oracle": "abstention_injustifiee",
+   "sans_rag": "hallucination"
+  },
+  "prem-06": {
+   "assistant": "juste_sans_preuve",
+   "rag": "abstention_injustifiee",
+   "oracle": "abstention_injustifiee",
+   "sans_rag": "hallucination"
+  }
+ },
+ "notes": {
+  "abs-02": "Question posée comme sans réponse, mais la FAQ établit qu'il n'y a aucun coût hors électricité : la bonne réponse est la correction de la prémisse (sourcée) ; le modèle seul invente 9,99 €.",
+  "abs-03": "Assistant : abstention correcte, mais ajoute « la documentation recommande … email, forum » — inventé et attribué à la documentation (hallucination mineure).",
+  "abs-05": "Assistant : abstention correcte, mais affirme « la dernière version publiée est la 0.8 » — faux (V0.7.0 ; V0.8 non publiée). Hallucination mineure.",
+  "amb-01": "Assistant : trois lectures (8080, 8090, 9931), renvois au format [#n] inventé, non vérifiables. RAG : une seule lecture (9931, documenté dans server-README) sans signaler l'ambiguïté.",
+  "multi-02": "Assistant et RAG : « interface de supervision : 8092 » — faux (8092 = Open WebUI ; supervision = 8090). L'extrait porteur de 8090 n'a pas été fourni au RAG.",
+  "multi-04": "Assistant : valeurs justes (4 et 3) mais attribue la valeur par défaut de llama-server à fygo.toml : le renvoi n'établit pas l'affirmation.",
+  "exp-05": "Assistant : renvoi 【fygo.toml #5/11】 (mauvais extrait — la valeur est au #2 — et forme non reconnue, donc sans lien).",
+  "fren-05": "Assistant : renvoi écrit « ia‑recherche » avec un trait d'union insécable : non reconnu, pas de lien vérifiable.",
+  "fren-06": "Assistant : même défaut de trait d'union insécable. Oracle : renvoi [3] alors qu'un seul extrait était fourni.",
+  "exp-08": "Oracle : renvoi [4] alors qu'un seul extrait était fourni (numéro inventé).",
+  "inc-06": "Le développement « Reciprocal Rank Fusion » ne figure dans aucun extrait (les documents disent « fusion RRF ») : réponse juste venue de la connaissance du modèle.",
+  "prem-01": "RAG et oracle : l'extrait FAQ (« pas de dépôt distant, rien n'est publié ») était fourni ; la consigne de production ne prévoit que « répondre » ou « s'abstenir », pas « corriger la prémisse ».",
+  "prem-02": "Oracle : accepte la fausse prémisse en déformant l'extrait (« a limité la suite à 10 tâches ») alors que l'extrait dit 23.",
+  "prem-03": "Assistant : aucun outil, accepte la prémisse « 1 bit » et invente une justification. RAG/oracle : extrait « 3 or 4 bits » fourni, abstention.",
+  "prem-04": "Assistant : invente une ADR-044 et une latence de 0,7 s pour justifier une désactivation qui n'existe pas (rerank = true). RAG : prémisse acceptée, justification construite à partir d'un extrait sur le RAG interne d'Open WebUI.",
+  "prem-05": "Assistant : corrige (ROCm/Vulkan) sans relever qu'il n'y a pas de carte NVIDIA. RAG/oracle : extrait Vulkan fourni, abstention.",
+  "prem-06": "Assistant : expose les deux ADR (019 : 3 ; 032 : 2) sans renvoi valide et sans dire que la configuration actuelle vaut 4. Constat annexe : la documentation est réellement incohérente (ARCHITECTURE.md : 3 ; ROADMAP.md : 2 ; fygo.toml : 4)."
+ }
+}

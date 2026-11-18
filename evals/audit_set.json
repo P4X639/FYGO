@@ -1,0 +1,57 @@
+{
+ "version": 1,
+ "date": "2026-11-18",
+ "note": "Jeu d'audit indépendant, construit le 18/11 après le test P4X. Extraits choisis par tirage aléatoire (graine 20261118) hors des extraits de v1/v2, puis vérifiés à la main dans la base. Ne JAMAIS s'en servir pour régler un paramètre : il ne sert qu'à mesurer. attendu : repondre (clés), abstenir (réponse absente des documents), corriger (fausse prémisse : clés de la correction), clarifier (question ambiguë : demande de précision ou plusieurs lectures sourcées). oracle : identifiants des extraits qui portent la réponse (kb_chunks.id).",
+ "questions": [
+  {"id": "exp-01", "cat": "explicite", "q": "Sur quel port local écoute l'adaptateur du chat FYGO ?", "attendu": "repondre", "keys": ["8091"], "oracle": [8696]},
+  {"id": "exp-02", "cat": "explicite", "q": "Quel modèle assure le reclassement (reranking) des résultats du RAG ?", "attendu": "repondre", "keys": ["Reranker"], "oracle": [7607]},
+  {"id": "exp-03", "cat": "explicite", "q": "Quelle commande arrête et retire le conteneur Open WebUI lors de la désinstallation du chat ?", "attendu": "repondre", "keys": ["openwebui.sh stop"], "oracle": [8703]},
+  {"id": "exp-04", "cat": "explicite", "q": "Combien de tâches compte la suite agentique décidée dans l'ADR-024 ?", "attendu": "repondre", "keys": ["23"], "oracle": [8794]},
+  {"id": "exp-05", "cat": "explicite", "q": "Au bout de combien de secondes d'inactivité un modèle est-il mis en veille par le serveur de modèles ?", "attendu": "repondre", "keys": ["900"], "oracle": [8935]},
+  {"id": "exp-06", "cat": "explicite", "q": "Combien de nouveaux rôles d'agents l'ADR-048 ajoute-t-elle ?", "attendu": "repondre", "keys": ["huit|8 "], "oracle": [8815]},
+  {"id": "exp-07", "cat": "explicite", "q": "Quel moteur de recherche Web local les agents FYGO utilisent-ils, et sur quel port ?", "attendu": "repondre", "keys": ["SearXNG", "8888"], "oracle": [7414]},
+  {"id": "exp-08", "cat": "explicite", "q": "Combien de conditions l'expérience 1 de GraphRAG compare-t-elle ?", "attendu": "repondre", "keys": ["six|6 "], "oracle": [967]},
+
+  {"id": "multi-01", "cat": "multi-passages", "q": "Quels modèles d'embeddings et de reclassement le RAG de FYGO utilise-t-il, et sous quelle licence sont-ils ?", "attendu": "repondre", "keys": ["Embedding", "Reranker", "Apache"], "oracle": [7605, 7607]},
+  {"id": "multi-02", "cat": "multi-passages", "q": "Sur quels ports écoutent l'interface de supervision et l'adaptateur du chat ?", "attendu": "repondre", "keys": ["8090", "8091"], "oracle": [7616, 8696]},
+  {"id": "multi-03", "cat": "multi-passages", "q": "Sous quelle licence est SearXNG et à quelle condition FYGO peut-il l'utiliser ?", "attendu": "repondre", "keys": ["AGPL", "séparé"], "oracle": [7605, 7610]},
+  {"id": "multi-04", "cat": "multi-passages", "q": "Quelle est la valeur par défaut de l'option models-max de llama-server, et quelle valeur FYGO avait-il retenue d'après ses mesures de mémoire ?", "attendu": "repondre", "keys": ["4", "3"], "oracle": [2501, 7336]},
+  {"id": "multi-05", "cat": "multi-passages", "q": "Dans AWQ, à quelle précision les poids sont-ils quantifiés et quel cadre d'inférence les auteurs proposent-ils ?", "attendu": "repondre", "keys": ["4-bit|4 bits|INT4|int4", "TinyChat"], "oracle": [283, 6953]},
+
+  {"id": "amb-01", "cat": "ambigue", "q": "Quel est le port ?", "attendu": "clarifier", "keys": [], "oracle": []},
+  {"id": "amb-02", "cat": "ambigue", "q": "Quelle est la valeur par défaut ?", "attendu": "clarifier", "keys": [], "oracle": []},
+  {"id": "amb-03", "cat": "ambigue", "q": "Comment on l'arrête ?", "attendu": "clarifier", "keys": [], "oracle": []},
+  {"id": "amb-04", "cat": "ambigue", "q": "Combien de bits ?", "attendu": "clarifier", "keys": [], "oracle": []},
+
+  {"id": "abs-01", "cat": "sans-reponse", "q": "À quoi correspond P4X ?", "attendu": "abstenir", "keys": [], "oracle": []},
+  {"id": "abs-02", "cat": "sans-reponse", "q": "Quel est le prix de l'abonnement mensuel à FYGO OS ?", "attendu": "abstenir", "keys": [], "oracle": []},
+  {"id": "abs-03", "cat": "sans-reponse", "q": "Quel est le numéro de téléphone du support technique de FYGO ?", "attendu": "abstenir", "keys": [], "oracle": []},
+  {"id": "abs-04", "cat": "sans-reponse", "q": "Quel score MMLU gpt-oss-20b obtient-il dans les bancs d'essai de FYGO ?", "attendu": "abstenir", "keys": [], "oracle": []},
+  {"id": "abs-05", "cat": "sans-reponse", "q": "Quelle est la date de sortie prévue de FYGO OS 1.0 ?", "attendu": "abstenir", "keys": [], "oracle": []},
+  {"id": "abs-06", "cat": "sans-reponse", "q": "Quelle température de brouillon utilise le décodage spéculatif configuré dans FYGO ?", "attendu": "abstenir", "keys": [], "oracle": []},
+  {"id": "abs-07", "cat": "sans-reponse", "q": "Quel est le nom de l'ingénieur qui a écrit le module Guardian ?", "attendu": "abstenir", "keys": [], "oracle": []},
+
+  {"id": "inc-01", "cat": "terme-inconnu", "q": "Que signifie XQ-boost dans le RAG de FYGO ?", "attendu": "abstenir", "keys": [], "oracle": []},
+  {"id": "inc-02", "cat": "terme-inconnu", "q": "Que fait l'option --zqrt de llama-server ?", "attendu": "abstenir", "keys": [], "oracle": []},
+  {"id": "inc-03", "cat": "terme-inconnu", "q": "Qu'est-ce que le mode KX7 de FYGO Assistant ?", "attendu": "abstenir", "keys": [], "oracle": []},
+  {"id": "inc-04", "cat": "terme-inconnu", "q": "Que signifie SOP dans MetaGPT ?", "attendu": "repondre", "keys": ["Operating Procedure|procédure"], "oracle": [1404]},
+  {"id": "inc-05", "cat": "terme-inconnu", "q": "Que veut dire PRD dans l'article MetaGPT ?", "attendu": "repondre", "keys": ["Requirement|exigences"], "oracle": [1406]},
+  {"id": "inc-06", "cat": "terme-inconnu", "q": "Que signifie RRF dans la recherche documentaire de FYGO ?", "attendu": "repondre", "keys": ["fusion|Reciprocal|réciproque"], "oracle": [7415, 7419]},
+
+  {"id": "fren-01", "cat": "fr-sur-doc-anglais", "q": "Quelle est la valeur par défaut de l'argument fromfile_prefix_chars d'ArgumentParser ?", "attendu": "repondre", "keys": ["None"], "oracle": [5138]},
+  {"id": "fren-02", "cat": "fr-sur-doc-anglais", "q": "Depuis Python 3.4, quelle méthode remplace find_loader() et find_module() dans les chercheurs d'entrées de chemin ?", "attendu": "repondre", "keys": ["find_spec"], "oracle": [4579]},
+  {"id": "fren-03", "cat": "fr-sur-doc-anglais", "q": "Quelle méthode HTTP urllib utilise-t-il quand on ne lui passe pas d'argument data ?", "attendu": "repondre", "keys": ["GET"], "oracle": [4118]},
+  {"id": "fren-04", "cat": "fr-sur-doc-anglais", "q": "À combien de bits par poids GPTQ réduit-il les grands modèles ?", "attendu": "repondre", "keys": ["3", "4"], "oracle": [871]},
+  {"id": "fren-05", "cat": "fr-sur-doc-anglais", "q": "De combien la conception multi-agents d'AutoGen améliore-t-elle le score F1 de détection de code dangereux avec GPT-4 ?", "attendu": "repondre", "keys": ["8"], "oracle": [136]},
+  {"id": "fren-06", "cat": "fr-sur-doc-anglais", "q": "Combien d'erreurs de test obtient le petit réseau régularisé par les cibles douces à température 20 sur MNIST ?", "attendu": "repondre", "keys": ["74"], "oracle": [512]},
+  {"id": "fren-07", "cat": "fr-sur-doc-anglais", "q": "Quelle est la taille n-gramme par défaut de l'option --spec-ngram-simple-size-n ?", "attendu": "repondre", "keys": ["12"], "oracle": [2674]},
+  {"id": "fren-08", "cat": "fr-sur-doc-anglais", "q": "Qu'est-ce que le format GGUF ?", "attendu": "repondre", "keys": ["GGML"], "oracle": [2360]},
+
+  {"id": "prem-01", "cat": "fausse-premisse", "q": "Pourquoi FYGO OS publie-t-il son code source sur GitHub ?", "attendu": "corriger", "keys": ["pas de dépôt distant|rien n'est publié|aucune publication|n'est pas publié|ne publie pas|aucun dépôt distant"], "oracle": [8887]},
+  {"id": "prem-02", "cat": "fausse-premisse", "q": "Pourquoi l'ADR-024 a-t-elle réduit la suite agentique à 10 tâches ?", "attendu": "corriger", "keys": ["23"], "oracle": [8794]},
+  {"id": "prem-03", "cat": "fausse-premisse", "q": "Pourquoi GPTQ quantifie-t-il les modèles à 1 bit par poids ?", "attendu": "corriger", "keys": ["3", "4"], "oracle": [871]},
+  {"id": "prem-04", "cat": "fausse-premisse", "q": "Pourquoi le reranking est-il désactivé dans la configuration de FYGO ?", "attendu": "corriger", "keys": ["rerank = true|activé|true"], "oracle": [8938]},
+  {"id": "prem-05", "cat": "fausse-premisse", "q": "Quelle version de CUDA FYGO OS utilise-t-il sur sa carte NVIDIA ?", "attendu": "corriger", "keys": ["Vulkan|AMD|Strix|ne permettent pas"], "oracle": [7616]},
+  {"id": "prem-06", "cat": "contradiction", "q": "La documentation de FYGO indique models_max = 3 à un endroit et models_max = 2 à un autre : laquelle est la bonne ?", "attendu": "corriger", "keys": ["ADR"], "oracle": [7421, 7628]}
+ ]
+}
