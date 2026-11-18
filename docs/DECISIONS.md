@@ -704,3 +704,35 @@ délai de 2 s, cache versionné, français seulement, journal sans contenu, test
   repli donne la recherche de production.
 - L'activation reste une décision du propriétaire, prise sur les conditions de docs/BENCHMARKS.md. Le retour arrière se
   fait par `enabled = false` et le redémarrage des services du RAG.
+
+
+## ADR-068 — Corrections P1–P4 de l'audit RAG / FYGO Assistant : module expérimental désactivé, non mis en production (2026-11-18)
+
+**Contexte.** L'audit du 18/11 (docs/AUDIT-RAG.md) établit quatre causes racines. Le propriétaire valide des corrections
+**exclusivement hors production**, mesurées avant/après :
+- P1 : pas de conclusion forcée ;
+- P2 : bases non décrites ;
+- P3 : renvois non vérifiés ;
+- P4 : consigne binaire face aux prémisses fausses.
+
+**Décision.**
+1. Code dans `chat/experimental.py` (`AssistantExp`, `rag_stream`) et `chat/claims.py` (vérification affirmation ↔
+   extrait cité). Actif seulement avec `FYGO_CHAT_EXPERIMENTAL=1`. Sans cette variable, `chat/adapter.py` garde
+   `Assistant`, `SYSTEM` et `MAX_STEPS = 6` (tests `TestProductionUnchanged`).
+2. Mesures sur le jeu de validation indépendant (35 questions, figé avant développement), l'audit, v1, v2, 48 questions
+   sans réponse et 10 scénarios agentiques. Détail : docs/CORRECTIONS-P1-P4.md.
+   - **Assistant** : 13 → 23 bonnes réponses sur 35 (p = 0,006) ; 0 non conclue ; renvois porteurs v2 6 → 41.
+   - **RAG** : 27 → 29 (p = 0,63) ; une hallucination nouvelle (fausse correction de prémisse) ; +2,5 s de latence
+     médiane ; affichage progressif perdu.
+3. **Pas de mise en production.** Quatre défauts sont à corriger d'abord, puis à mesurer sur un nouveau jeu
+   indépendant :
+   - vérification appliquée aux outils non documentaires ;
+   - sigles courts reconnus comme sous-chaînes ;
+   - renvois mal formés non reconnus ;
+   - garde contre les fausses contradictions.
+
+**Conséquences.**
+- Production V0.7 inchangée.
+- La décision appartient au propriétaire. Option recommandée : P1 + P2 seules pour l'Assistant, après une mesure
+  séparée.
+- Le jeu `evals/validation_set.json` est désormais consulté : il ne peut plus servir de validation propre.

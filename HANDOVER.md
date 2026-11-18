@@ -137,7 +137,13 @@ déchargement d'un modèle sous pression mémoire provoqué à dessein.
 
 ## En attente du propriétaire
 
-- **Audit RAG / FYGO Assistant du 18/11 (docs/AUDIT-RAG.md)** : diagnostic chiffré et liste priorisée P1–P8 présentés ; corrections à valider. Production V0.7 et option bilingue inchangées.
+- **Corrections P1–P4, expérimentales (docs/CORRECTIONS-P1-P4.md, ADR-068)** : décision de mise en production attendue.
+  - Le module est désactivé par défaut (`FYGO_CHAT_EXPERIMENTAL=1`).
+  - Assistant : validation 13 → 23 / 35 (p = 0,006), 0 non conclue.
+  - RAG : gain non significatif, une fausse correction de prémisse, +2,5 s de latence.
+  - Recommandation : ne pas déployer en l'état. P1 + P2 pour l'Assistant après une mesure séparée ; P3/P4 après
+    correction des 4 défauts relevés.
+  - Production V0.7 et option bilingue inchangées.
 
 0. RAG, requête bilingue (ADR-066, ADR-067, docs/RAG-BILINGUE.md). Intégrée dans `knowledge.search` comme option
    expérimentale **désactivée** (`[knowledge.bilingual] enabled = false`). Aucun service redémarré.

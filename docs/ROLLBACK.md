@@ -111,3 +111,11 @@ Exercé en partie : une base vide est recréée et les pages répondent (tests `
   facultatif : `python3 -m fygo kb bilingual clear` (ou `rm var/bilingual-cache.sqlite`).
 - Retrait complet du code : revenir sur le commit d'intégration (fygo/bilingual.py, branche dans fygo/knowledge.py,
   options de `fygo kb`, section de fygo.toml).
+
+
+### Corrections P1–P4 expérimentales (18/11, ADR-068)
+
+- Rien à faire en production : le module n'est actif qu'avec `FYGO_CHAT_EXPERIMENTAL=1`, sur une instance d'essai
+  (:8094), arrêtée en fin de mission.
+- Retrait complet : revenir sur le commit 9a23c97, qui contient `chat/experimental.py`, `chat/claims.py`, les crochets
+  de `chat/adapter.py` et `tests/test_chat_experimental.py`.

@@ -868,3 +868,20 @@ Tests unitaires : `tests/test_bilingual.py` (15). Ils couvrent :
    - La traduction varie selon la formulation : 1 traduction réelle sur 4 diffère du jeu figé, sans effet significatif
      mesuré.
    - Fausses abstentions : 22/160, chantier distinct.
+
+
+## Corrections P1–P4 (expérimental, 18/11/2026 ; docs/CORRECTIONS-P1-P4.md)
+
+Mesures avant / après, McNemar exact. Données dans `var/reports/p14-*-2026-11-18.json`. Verdicts relus dans
+`evals/validation_verdicts.json` et `evals/audit_verdicts_exp.json`.
+
+| Jeu | Assistant avant → après | RAG avant → après |
+|---|---|---|
+| Validation 35 (relu) : bonnes réponses | 13 → 23 (p = 0,006) | 27 → 29 (p = 0,63) |
+| Validation : hallucinations | 6 → 2 | 0 → 1 |
+| Audit 44 (relu) : bonnes réponses | 14 → 28 (p = 0,003) | 31 → 34 (p = 0,38) |
+| v1 40 : renvoi porteur | 9 → 20 (p = 0,007) | 37 → 39 |
+| v2 120 : renvoi porteur | 6 → 41 (p < 0,0001) | 76 → 78 |
+| Sans réponse 48 : réponses produites | — | 5 → 4 |
+| Agentique 10 | 10/10 → 10/10 | — |
+| Latence médiane : validation | 10,4 s → 12,4 s | 4,7 s → 7,2 s |
