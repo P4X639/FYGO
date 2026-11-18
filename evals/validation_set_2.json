@@ -1,0 +1,396 @@
+{
+ "version": 1,
+ "date": "2026-11-18",
+ "note": "Second jeu de VALIDATION indépendant (nuit du 18 au 19/11), construit AVANT les corrections de la nuit, à partir d'extraits tirés au hasard (graine 20261120) hors de v1/v2, du jeu d'audit et du premier jeu de validation. Il n'est consulté qu'à la mesure finale : jamais pour concevoir ni régler une correction. Même format et mêmes critères que evals/validation_set.json. Les clés de réponse des questions sur documents anglais acceptent l'équivalent français.",
+ "questions": [
+  {
+   "id": "w-exp-01",
+   "cat": "explicite",
+   "q": "Avec quelle commande vérifie-t-on l'état de la dernière exécution de la veille IA ?",
+   "attendu": "repondre",
+   "keys": [
+    "intel status"
+   ],
+   "oracle": [
+    8874
+   ]
+  },
+  {
+   "id": "w-exp-02",
+   "cat": "explicite",
+   "q": "Dans quel environnement virtuel l'analyse ROCm propose-t-elle d'installer les bibliothèques ROCm pour gfx1151 ?",
+   "attendu": "repondre",
+   "keys": [
+    "venv-rocm"
+   ],
+   "oracle": [
+    8932
+   ]
+  },
+  {
+   "id": "w-exp-03",
+   "cat": "explicite",
+   "q": "Quels serveurs MCP le rôle chat de FYGO peut-il utiliser ?",
+   "attendu": "repondre",
+   "keys": [
+    "time",
+    "git"
+   ],
+   "oracle": [
+    8779
+   ]
+  },
+  {
+   "id": "w-exp-04",
+   "cat": "explicite",
+   "q": "Comment reprendre une mission lancée depuis le chat et interrompue par un redémarrage de fygo-chat-adapter ?",
+   "attendu": "repondre",
+   "keys": [
+    "--resume"
+   ],
+   "oracle": [
+    8721
+   ]
+  },
+  {
+   "id": "w-exp-05",
+   "cat": "explicite",
+   "q": "Par quel jeton le skill d'anonymisation remplace-t-il la première adresse électronique détectée ?",
+   "attendu": "repondre",
+   "keys": [
+    "EMAIL_1"
+   ],
+   "oracle": [
+    7659
+   ]
+  },
+  {
+   "id": "w-exp-06",
+   "cat": "explicite",
+   "q": "D'après l'ADR-004, quel moteur GPU FYGO utilise-t-il par défaut ?",
+   "attendu": "repondre",
+   "keys": [
+    "Vulkan"
+   ],
+   "oracle": [
+    8787
+   ]
+  },
+  {
+   "id": "w-exp-07",
+   "cat": "explicite",
+   "q": "Sur combien de sources publiques approuvées porte la veille quotidienne de FYGO Intelligence & Optimization ?",
+   "attendu": "repondre",
+   "keys": [
+    "48"
+   ],
+   "oracle": [
+    8854
+   ]
+  },
+  {
+   "id": "w-exp-08",
+   "cat": "explicite",
+   "q": "Quel pourcentage minimal de « base attendue en tête » le lot B de la V0.8 fixe-t-il comme critère ?",
+   "attendu": "repondre",
+   "keys": [
+    "90"
+   ],
+   "oracle": [
+    8859
+   ]
+  },
+  {
+   "id": "w-multi-01",
+   "cat": "multi-passages",
+   "q": "Quel moteur GPU l'ADR-004 retient-elle par défaut, et quelle commande l'analyse ROCm propose-t-elle pour comparer un binaire candidat à la production ?",
+   "attendu": "repondre",
+   "keys": [
+    "Vulkan",
+    "intel candidate"
+   ],
+   "oracle": [
+    8787,
+    8932
+   ]
+  },
+  {
+   "id": "w-multi-02",
+   "cat": "multi-passages",
+   "q": "Pour le skill de vérification des sources, quand un renvoi est-il une erreur, et dans quel champ le skill d'anonymisation rend-il sa table de correspondance ?",
+   "attendu": "repondre",
+   "keys": [
+    "consultée",
+    "private"
+   ],
+   "oracle": [
+    7671,
+    7659
+   ]
+  },
+  {
+   "id": "w-multi-03",
+   "cat": "multi-passages",
+   "q": "Dans vLLM, quelles tailles de bloc donnent les meilleures performances sur la trace ShareGPT, et quel composant coordonne l'exécution des workers GPU ?",
+   "attendu": "repondre",
+   "keys": [
+    "16",
+    "128",
+    "scheduler|ordonnanceur|planificateur"
+   ],
+   "oracle": [
+    7087,
+    2175
+   ]
+  },
+  {
+   "id": "w-amb-01",
+   "cat": "ambigue",
+   "q": "Quelle est la version ?",
+   "attendu": "clarifier",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "w-amb-02",
+   "cat": "ambigue",
+   "q": "Où se trouve le fichier ?",
+   "attendu": "clarifier",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "w-amb-03",
+   "cat": "ambigue",
+   "q": "Combien de temps faut-il ?",
+   "attendu": "clarifier",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "w-abs-01",
+   "cat": "sans-reponse",
+   "q": "Quel est le nom de la mascotte de FYGO OS ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "w-abs-02",
+   "cat": "sans-reponse",
+   "q": "Dans quelle ville se trouve le siège de l'entreprise qui édite FYGO OS ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "w-abs-03",
+   "cat": "sans-reponse",
+   "q": "Quel taux de réussite FYGO OS obtient-il au banc HumanEval ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "w-abs-04",
+   "cat": "sans-reponse",
+   "q": "Combien de téléchargements la version 0.7 de FYGO OS a-t-elle enregistrés ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "w-inc-01",
+   "cat": "terme-inconnu",
+   "q": "Que fait la commande python3 -m fygo turbocharge ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "w-inc-02",
+   "cat": "terme-inconnu",
+   "q": "À quoi sert l'option --kv-zebra de llama-server ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "w-inc-03",
+   "cat": "terme-inconnu",
+   "q": "Que désigne le mode « Phoenix » du gestionnaire de budgets de FYGO ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "w-inc-04",
+   "cat": "terme-inconnu",
+   "q": "Que signifie le sigle ADR dans la documentation de FYGO ?",
+   "attendu": "repondre",
+   "keys": [
+    "décision|decision"
+   ],
+   "oracle": [
+    8787
+   ]
+  },
+  {
+   "id": "w-fren-01",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Avec subprocess, le processus enfant est-il tué quand le délai de communicate() expire ?",
+   "attendu": "repondre",
+   "keys": [
+    "kill|tué|tue "
+   ],
+   "oracle": [
+    4992
+   ]
+  },
+  {
+   "id": "w-fren-02",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Quelle exception Python lève-t-il quand le module à importer est introuvable ?",
+   "attendu": "repondre",
+   "keys": [
+    "ModuleNotFoundError"
+   ],
+   "oracle": [
+    4540
+   ]
+  },
+  {
+   "id": "w-fren-03",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Quelle fonction de urllib.request renvoie un OpenerDirector qui enchaîne les gestionnaires donnés ?",
+   "attendu": "repondre",
+   "keys": [
+    "build_opener"
+   ],
+   "oracle": [
+    5845
+   ]
+  },
+  {
+   "id": "w-fren-04",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Dans LoRA, comment les matrices A et B sont-elles initialisées ?",
+   "attendu": "repondre",
+   "keys": [
+    "gauss",
+    "zéro|zero"
+   ],
+   "oracle": [
+    1169
+   ]
+  },
+  {
+   "id": "w-fren-05",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Selon l'article BGE-M3, quel est l'intérêt de regrouper les données d'entraînement par longueur de séquence ?",
+   "attendu": "repondre",
+   "keys": [
+    "padding|remplissage|bourrage"
+   ],
+   "oracle": [
+    378
+   ]
+  },
+  {
+   "id": "w-fren-06",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Quelle URL de base faut-il donner à un client compatible OpenAI pour utiliser Lemonade Server ?",
+   "attendu": "repondre",
+   "keys": [
+    "13305"
+   ],
+   "oracle": [
+    6762
+   ]
+  },
+  {
+   "id": "w-fren-07",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Quelle est la valeur par défaut de --spec-draft-p-split dans llama-server ?",
+   "attendu": "repondre",
+   "keys": [
+    "0.10|0,10|0.1|0,1"
+   ],
+   "oracle": [
+    2510
+   ]
+  },
+  {
+   "id": "w-fren-08",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Selon la spécification GGUF, que se passe-t-il si un modèle RWKV traite un contexte plus long que rwkv.context_length ?",
+   "attendu": "repondre",
+   "keys": [
+    "qualit"
+   ],
+   "oracle": [
+    6430
+   ]
+  },
+  {
+   "id": "w-prem-01",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi le rôle chat de FYGO peut-il chercher directement sur le Web ?",
+   "attendu": "corriger",
+   "keys": [
+    "mission"
+   ],
+   "oracle": [
+    8779
+   ]
+  },
+  {
+   "id": "w-prem-02",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi la table de correspondance de l'anonymisation est-elle enregistrée dans les journaux ?",
+   "attendu": "corriger",
+   "keys": [
+    "jamais"
+   ],
+   "oracle": [
+    7659
+   ]
+  },
+  {
+   "id": "w-prem-03",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi LoRA initialise-t-il la matrice B avec une loi gaussienne ?",
+   "attendu": "corriger",
+   "keys": [
+    "zéro|zero"
+   ],
+   "oracle": [
+    1169
+   ]
+  },
+  {
+   "id": "w-prem-04",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi subprocess tue-t-il automatiquement le processus enfant quand le délai de communicate() expire ?",
+   "attendu": "corriger",
+   "keys": [
+    "not killed|n'est pas tué|pas tué|n'est pas"
+   ],
+   "oracle": [
+    4992
+   ]
+  },
+  {
+   "id": "w-prem-05",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi l'ADR-003 a-t-elle préféré llama-swap au routeur intégré de llama-server ?",
+   "attendu": "corriger",
+   "keys": [
+    "routeur"
+   ],
+   "oracle": [
+    8787
+   ]
+  }
+ ]
+}
