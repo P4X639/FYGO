@@ -294,8 +294,10 @@ class TestAgents(Base):
     def test_mission_end_to_end(self):
         r = self.sys.orchestrator.run("Produire resultat.txt")
         self.assertEqual(r["status"], "done")
-        kinds = [e["kind"] for e in reversed(self.sys.store.events(r["mission_id"]))]
-        self.assertEqual(kinds[0], "mission_start")
+        evs = list(reversed(self.sys.store.events(r["mission_id"])))
+        kinds = [e["kind"] for e in evs]
+        self.assertEqual([k for k in kinds if k != "mission_status"][0], "mission_start")
+        self.assertEqual([e["data"]["to"] for e in evs if e["kind"] == "mission_status"], ["pending", "running", "done"])
         for k in ("plan", "tool", "step", "review", "mission_end"):
             self.assertIn(k, kinds)
         self.assertIn("developer · fs_write(", self.review_prompt)        # le relecteur reçoit les preuves

@@ -70,6 +70,18 @@ PLANNABLE = {
     "creator": "génère une image en local à partir d'une consigne (outil media_generate) ; ne rédige pas de document",
     "panel": "délibération : deux modèles répondent séparément, se critiquent, un arbitre tranche — pour une question difficile ou controversée",
 }
+# Actions non idempotentes ou externes (risque Guardian) : une étape interrompue après l'une d'elles n'est jamais rejouée
+# sans confirmation humaine (écriture, exécution, réseau, image, MCP, enregistrement en mémoire).
+SIDE_EFFECT_RISKS = {"write", "exec", "net", "media", "mcp"}
+SIDE_EFFECT_TOOLS = {"memory_save"}
+STATUSES = {"pending": "en attente", "running": "en cours", "suspended": "suspendue", "done": "terminée",
+            "needs_review": "à relire", "failed": "échouée", "cancelled": "annulée"}
+
+
+class MissionCancelled(Exception):
+    """Annulation demandée : la mission s'arrête entre deux étapes, sans interrompre une action en cours."""
+
+
 WRITERS = {"developer", "analyst", "tester"}                 # rôles qui produisent des fichiers : jamais en parallèle, jamais relecteurs d'eux-mêmes
 
 
@@ -301,6 +313,7 @@ class Orchestrator:
             if not (src / ".git").exists():
                 raise ValueError(f"pas un dépôt Git : {src}")
         mid = self.store.mission_create(goal)
+        self.set_status(mid, "pending", "mission créée")
         # un espace de travail neuf par mission : pas de restes d'une mission précédente sous les yeux des agents
         ws = self.guardian.cfg.workspace / f"mission-{mid}"
         base = None
@@ -354,8 +367,9 @@ class Orchestrator:
             raise ValueError(f"mission {mid} inconnue")
         if status not in ("done", "needs_review", "failed"):
             raise ValueError(f"statut invalide : {status!r}")
-        if rows[0]["status"] == "running":
-            raise ValueError(f"mission {mid} en cours : rien à reclasser")
+        if rows[0]["status"] not in ("done", "needs_review", "failed"):
+            # en cours, en attente, suspendue (reprise à confirmer) ou annulée : seule une mission finie se reclasse
+            raise ValueError(f"mission {mid} : statut « {STATUSES.get(rows[0]['status'], rows[0]['status'])} », rien à reclasser")
         if len(reason.strip()) < 10:
             raise ValueError("motif obligatoire (10 caractères au moins)")
         before = rows[0]["status"]
@@ -365,14 +379,97 @@ class Orchestrator:
                         {"mission_id": mid, "status": status, "reclassified": True})
         return {"mission_id": mid, "from": before, "to": status, "reason": reason.strip()}
 
-    def resume(self, mid: int) -> dict:
+    def set_status(self, mid: int, status: str, reason: str = "", by: str = "orchestrateur") -> None:
+        """Changement d'état journalisé (événement `mission_status`) : l'historique garde chaque transition et sa raison."""
+        if status not in STATUSES:
+            raise ValueError(f"statut invalide : {status!r}")
+        rows = self.store.rows("SELECT status FROM missions WHERE id=?", (mid,))
+        before = rows[0]["status"] if rows else None
+        self.store.execute("UPDATE missions SET status=? WHERE id=?", (status, mid))
+        self.store.event("mission_status", {"from": before, "to": status, "reason": reason[:300], "by": by}, mid)
+
+    def _cancel_requested(self, mid: int) -> dict | None:
+        r = self.store.rows("SELECT data FROM events WHERE mission_id=? AND kind='cancel_requested' ORDER BY id DESC LIMIT 1", (mid,))
+        return json.loads(r[0]["data"]) if r else None
+
+    def cancel(self, mid: int, reason: str, by: str = "propriétaire") -> dict:
+        """Annulation contrôlée. Mission en cours : demande enregistrée, appliquée avant l'étape suivante (l'action en cours
+        n'est pas tuée). Mission en attente, suspendue ou échouée : annulée tout de suite. Livrables et journal conservés."""
+        rows = self.store.rows("SELECT status FROM missions WHERE id=?", (mid,))
+        if not rows:
+            raise ValueError(f"mission {mid} inconnue")
+        st = rows[0]["status"]
+        if st in ("done", "needs_review", "cancelled"):
+            raise ValueError(f"mission {mid} : statut « {STATUSES.get(st, st)} », rien à annuler")
+        if len(reason.strip()) < 5:
+            raise ValueError("motif obligatoire (5 caractères au moins)")
+        self.store.event("cancel_requested", {"reason": reason.strip()[:300], "by": by}, mid, "human")
+        if st == "running":
+            return {"mission_id": mid, "status": "running", "cancel": "demandée : appliquée avant l'étape suivante "
+                    "(si le processus de la mission est arrêté, `--resume` l'appliquera sans rien rejouer)"}
+        self.set_status(mid, "cancelled", reason.strip(), by)
+        self.store.event("mission_end", {"status": "cancelled"}, mid)
+        return {"mission_id": mid, "status": "cancelled"}
+
+    def pending_side_effects(self, mid: int) -> list[dict]:
+        """Actions non idempotentes ou externes journalisées APRÈS le dernier point de reprise (dernière étape validée, ou plan) :
+        elles appartiennent à l'étape interrompue, que la reprise rejouerait."""
+        last = self.store.rows("SELECT COALESCE(MAX(id),0) AS n FROM events WHERE mission_id=? AND kind IN ('step','plan','resume_confirmed')", (mid,))[0]["n"]
+        out = []
+        for r in self.store.rows("SELECT id, actor, data FROM events WHERE mission_id=? AND kind='tool' AND id>? ORDER BY id", (mid, last)):
+            d = json.loads(r["data"])
+            if d.get("verdict") in ("ok", "error") and (d.get("risk") in SIDE_EFFECT_RISKS or d.get("tool") in SIDE_EFFECT_TOOLS):
+                out.append({"event": r["id"], "role": r["actor"], "tool": d.get("tool"), "risk": d.get("risk"),
+                            "args": {k: str(v)[:120] for k, v in (d.get("args") or {}).items()}})
+        return out
+
+    def history(self, mid: int) -> dict:
+        """Historique lisible : transitions d'état, plan, points de reprise (étapes validées), étape en cours, erreurs, décisions."""
+        rows = self.store.rows("SELECT * FROM missions WHERE id=?", (mid,))
+        if not rows:
+            raise ValueError(f"mission {mid} inconnue")
+        keep = {"mission_status", "mission_start", "plan", "step_begin", "step", "step_retry", "parallel", "review", "repair",
+                "mission_resume", "resume_blocked", "resume_confirmed", "cancel_requested", "mission_reclassified", "mission_end",
+                "tests", "checks", "patch", "error"}
+        tl, tools = [], {"total": 0, "effets": 0}
+        for e in self.store.events(mid, 5000):
+            if e["kind"] == "tool":
+                tools["total"] += 1
+                tools["effets"] += (e["data"].get("risk") in SIDE_EFFECT_RISKS or e["data"].get("tool") in SIDE_EFFECT_TOOLS)
+            if e["kind"] in keep:
+                d = e["data"]
+                brief = {k: d[k] for k in ("from", "to", "reason", "n", "role", "task", "status", "ok", "steps_done", "planned", "actions", "by", "error")
+                         if k in d}
+                if e["kind"] == "plan":
+                    brief = {"etapes": len(d.get("steps") or [])}
+                tl.append({"id": e["id"], "ts": e["ts"], "kind": e["kind"], "actor": e["actor"], **brief})
+        tl.sort(key=lambda x: x["id"])
+        done = sorted({x["n"] for x in tl if x["kind"] == "step" and isinstance(x.get("n"), int)})
+        return {"mission_id": mid, "goal": rows[0]["goal"], "status": rows[0]["status"], "statut": STATUSES.get(rows[0]["status"], rows[0]["status"]),
+                "etapes_validees": done, "actions_outils": tools, "a_rejouer_avec_effets": self.pending_side_effects(mid), "chronologie": tl}
+
+    def resume(self, mid: int, confirm: bool = False, by: str = "propriétaire") -> dict:
         """Reprend une mission interrompue (processus tué, redémarrage) ou en échec, là où le journal s'arrête :
         même plan, étapes déjà terminées conservées, même espace de travail."""
         rows = self.store.rows("SELECT * FROM missions WHERE id=?", (mid,))
         if not rows:
             raise ValueError(f"mission {mid} inconnue")
-        if rows[0]["status"] not in ("running", "failed"):
+        if rows[0]["status"] not in ("running", "failed", "suspended"):
             raise ValueError(f"mission {mid} : statut « {rows[0]['status']} », rien à reprendre")
+        if self._cancel_requested(mid):                  # annulation demandée pendant que le processus était arrêté
+            self.set_status(mid, "cancelled", "annulation demandée avant l'interruption, appliquée à la reprise")
+            self.store.event("mission_end", {"status": "cancelled"}, mid)
+            return {"mission_id": mid, "status": "cancelled", "result": rows[0]["result"] or "", "review": None}
+        effects = self.pending_side_effects(mid)
+        if effects and not confirm:
+            # l'étape interrompue a déjà agi (écriture, exécution, réseau…) : la rejouer pourrait doubler l'action
+            self.store.event("resume_blocked", {"actions": effects[:20]}, mid)
+            self.set_status(mid, "suspended", f"{len(effects)} action(s) non idempotente(s) dans l'étape interrompue : confirmation requise")
+            return {"mission_id": mid, "status": "suspended", "result": "", "review": None, "a_confirmer": effects,
+                    "message": "Reprise suspendue : l'étape interrompue a déjà effectué des actions. Vérifiez l'espace de travail, "
+                               f"puis `fygo mission --resume {mid} --confirm` pour la rejouer."}
+        if effects:
+            self.store.event("resume_confirmed", {"actions": len(effects), "by": by}, mid, "human")
         ev = list(reversed(self.store.events(mid, 5000)))
         start = next((e["data"] for e in ev if e["kind"] == "mission_start"), {})
         plan = next((e["data"]["steps"] for e in ev if e["kind"] == "plan"), None)
@@ -385,7 +482,8 @@ class Orchestrator:
             g.test_cmd = shlex.split(start.get("test_cmd") or str(self.brain.cfg.get("missions.test_cmd", "python3 -m unittest discover -s tests -t .")))
         prior = {"steps": plan, "done": [done[n] for n in sorted(done)],
                  "authors": {e["data"]["model"] for e in ev if e["kind"] == "llm" and e["actor"] == "developer" and e["data"].get("model")}}
-        self.store.execute("UPDATE missions SET status='running', result=NULL WHERE id=?", (mid,))
+        self.store.execute("UPDATE missions SET result=NULL WHERE id=?", (mid,))
+        self.set_status(mid, "running", "reprise")
         self.store.event("mission_resume", {"steps_done": len(prior["done"]), "planned": len(plan or [])}, mid)
         own = Orchestrator(self.brain, g, self.memory, self.store)
         out = own._run(rows[0]["goal"], mid, ws, repo=repo, prior=prior)
@@ -395,6 +493,7 @@ class Orchestrator:
 
     def _run(self, goal: str, mid: int, ws, repo: str | None = None, prior: dict | None = None, base: str | None = None) -> dict:
         if prior is None:
+            self.set_status(mid, "running", "démarrage")
             self.store.event("mission_start", {"goal": goal, "workspace": str(ws),
                                                **({"repo": repo, "base": base, "test_cmd": " ".join(self.guardian.test_cmd or [])} if repo else {})}, mid)
         if repo:
@@ -449,6 +548,10 @@ class Orchestrator:
                 group = [j for j in group if j >= start]
                 if not group:
                     continue
+                if self._cancel_requested(mid):
+                    raise MissionCancelled()
+                for j in group:                           # début d'étape : ce qui suit appartient à l'étape jusqu'à son point de reprise
+                    self.store.event("step_begin", {"n": j + 1, "role": steps[j]["role"], "task": steps[j]["task"][:300]}, mid, steps[j]["role"])
                 context = digest(notes)
                 if len(group) > 1:
                     import time as _time
@@ -528,6 +631,11 @@ class Orchestrator:
                             {"mission_id": mid, "status": status})
         except LLMError as e:
             status, result, review = "failed", f"échec modèle: {e}", None
+            self.store.event("error", {"stage": "mission", "error": str(e)[:500]}, mid)
+        except MissionCancelled:
+            req = self._cancel_requested(mid) or {}
+            status, result, review = "cancelled", f"annulée : {req.get('reason', '')}", None
+        self.set_status(mid, status, "fin de mission")
         self.store.mission_finish(mid, status, result)
         self.store.event("mission_end", {"status": status}, mid)
         return {"mission_id": mid, "status": status, "result": result, "review": review, "workspace": str(ws)}

@@ -1,0 +1,147 @@
+"""Missions persistantes (nuit du 18/11) : états, points de reprise, interruption brutale entre deux étapes, garde contre la
+réexécution d'actions non idempotentes, annulation contrôlée, historique. Moteur existant (fygo/agents.py), pas de second
+orchestrateur."""
+import json
+import unittest
+from pathlib import Path
+
+from fygo.agents import MissionCancelled  # noqa: F401  (exposé pour les appelants)
+from tests.fake import tool_call
+from tests.test_core import Base
+
+
+class Killed(BaseException):
+    """Arrêt brutal simulé (comme un SIGKILL) : ce n'est pas une Exception, rien ne le rattrape dans le moteur."""
+
+
+STEPS = [{"role": "developer", "task": "écrire a.txt"}, {"role": "developer", "task": "écrire b.txt"}]
+
+
+class MissionCase(Base):
+    def plan_script(self, after_plan):
+        def script(p):
+            sys_msg = p["messages"][0]["content"]
+            if "planificateur" in sys_msg:
+                return {"content": json.dumps(STEPS)}
+            if "relecteur" in sys_msg:
+                return {"content": "VERDICT: OK"}
+            return after_plan(p)
+        return script
+
+    def statuses(self, mid):
+        return [json.loads(r["data"])["to"] for r in self.sys.store.rows(
+            "SELECT data FROM events WHERE mission_id=? AND kind='mission_status' ORDER BY id", (mid,))]
+
+
+class TestInterruption(MissionCase):
+    def kill_when(self, pred):
+        """Arrêt brutal dans le processus de la mission : l'événement est écrit, puis le processus « meurt »."""
+        st, orig = self.sys.store, self.sys.store.event
+
+        def event(kind, data=None, mission_id=None, actor="system"):
+            out = orig(kind, data, mission_id, actor)
+            if pred(kind, data or {}):
+                st.event = orig
+                raise Killed()
+            return out
+        st.event = event
+
+    def worker(self, p):
+        task = p["messages"][1]["content"]
+        if p["messages"][-1]["role"] == "tool":
+            return {"content": "fait"}
+        return tool_call("fs_write", {"path": "b.txt" if "b.txt" in task else "a.txt", "content": "x", "append": True})
+
+    def test_kill_between_two_steps_then_resume_replays_nothing_done(self):
+        """Arrêt brutal juste après le point de reprise de l'étape 1 : la reprise ne rejoue que l'étape 2."""
+        self.fake.responder = self.plan_script(self.worker)
+        self.kill_when(lambda k, d: k == "step" and d.get("n") == 1)
+        with self.assertRaises(Killed):
+            self.sys.orchestrator.run("Produire a.txt puis b.txt")
+        mid = self.sys.store.rows("SELECT MAX(id) AS n FROM missions")[0]["n"]
+        self.assertEqual(self.sys.store.rows("SELECT status FROM missions WHERE id=?", (mid,))[0]["status"], "running")
+        self.assertEqual(self.sys.orchestrator.pending_side_effects(mid), [])   # rien d'agi depuis le point de reprise
+        r = self.sys.orchestrator.resume(mid)
+        self.assertEqual(r["status"], "done")
+        paths = [json.loads(x["data"])["args"]["path"] for x in self.sys.store.rows(
+            "SELECT data FROM events WHERE mission_id=? AND kind='tool' ORDER BY id", (mid,))]
+        self.assertEqual(paths, ["a.txt", "b.txt"])                              # l'étape 1 n'a pas été rejouée
+        ws = Path(self.sys.cfg.workspace / f"mission-{mid}")
+        self.assertEqual((ws / "a.txt").read_text(), "x")                        # écriture en ajout : jamais doublée
+        self.assertEqual(self.statuses(mid), ["pending", "running", "running", "done"])
+
+    def test_interrupted_step_that_already_wrote_is_not_replayed_without_confirmation(self):
+        """Arrêt brutal APRÈS une écriture de l'étape 2, avant son point de reprise : pas de reprise automatique."""
+        self.fake.responder = self.plan_script(self.worker)
+        self.kill_when(lambda k, d: k == "tool" and (d.get("args") or {}).get("path") == "b.txt")
+        with self.assertRaises(Killed):
+            self.sys.orchestrator.run("Produire a.txt puis b.txt")
+        mid = self.sys.store.rows("SELECT MAX(id) AS n FROM missions")[0]["n"]
+        pend = self.sys.orchestrator.pending_side_effects(mid)
+        self.assertEqual([(x["tool"], x["args"]["path"]) for x in pend], [("fs_write", "b.txt")])
+        r = self.sys.orchestrator.resume(mid)
+        self.assertEqual(r["status"], "suspended")
+        self.assertIn("--confirm", r["message"])
+        ws = Path(self.sys.cfg.workspace / f"mission-{mid}")
+        self.assertEqual((ws / "b.txt").read_text(), "x")                        # rien n'a été rejoué
+        with self.assertRaises(ValueError):
+            self.sys.orchestrator.reclassify(mid, "done", "tentative de contourner")  # suspendue ≠ terminée
+        r = self.sys.orchestrator.resume(mid, confirm=True)                     # décision humaine tracée
+        self.assertEqual(r["status"], "done")
+        self.assertEqual((ws / "b.txt").read_text(), "xx")                       # rejouée une fois, après confirmation
+        kinds = [x["kind"] for x in self.sys.orchestrator.history(mid)["chronologie"]]
+        self.assertIn("resume_blocked", kinds)
+        self.assertIn("resume_confirmed", kinds)
+        self.assertIn("suspended", self.statuses(mid))
+        self.assertEqual(self.sys.orchestrator.pending_side_effects(mid), [])
+
+
+class TestCancelAndHistory(MissionCase):
+    def test_cancel_is_applied_before_next_step(self):
+        state = {}
+
+        def worker(p):
+            task = p["messages"][1]["content"]
+            if p["messages"][-1]["role"] == "tool":
+                if "a.txt" in task and "asked" not in state:
+                    state["asked"] = True
+                    mid = self.sys.store.rows("SELECT MAX(id) AS n FROM missions")[0]["n"]
+                    self.sys.orchestrator.cancel(mid, "plus utile, objectif changé")   # demandée pendant l'étape 1
+                return {"content": "fait"}
+            return tool_call("fs_write", {"path": "b.txt" if "b.txt" in task else "a.txt", "content": "x"})
+        self.fake.responder = self.plan_script(worker)
+        r = self.sys.orchestrator.run("Produire a.txt puis b.txt")
+        self.assertEqual(r["status"], "cancelled")
+        mid = r["mission_id"]
+        paths = [json.loads(x["data"])["args"]["path"] for x in self.sys.store.rows(
+            "SELECT data FROM events WHERE mission_id=? AND kind='tool'", (mid,))]
+        self.assertEqual(paths, ["a.txt"])                                       # l'étape 1 a fini ; l'étape 2 n'a pas commencé
+        h = self.sys.orchestrator.history(mid)
+        self.assertEqual(h["statut"], "annulée")
+        self.assertEqual(h["etapes_validees"], [1])
+        with self.assertRaises(ValueError):
+            self.sys.orchestrator.cancel(mid, "encore")
+
+    def test_cancel_of_stopped_mission_and_resume_applies_it(self):
+        st = self.sys.store
+        mid = st.mission_create("x")
+        st.event("plan", {"steps": STEPS}, mid, "planner")
+        r = self.sys.orchestrator.cancel(mid, "processus arrêté, on abandonne")
+        self.assertEqual(r["status"], "running")                                 # en cours : demande enregistrée
+        self.fake.responder = lambda p: (_ for _ in ()).throw(AssertionError("rien ne doit être rejoué"))
+        self.assertEqual(self.sys.orchestrator.resume(mid)["status"], "cancelled")
+        with self.assertRaises(ValueError):
+            self.sys.orchestrator.cancel(mid, "x")                               # motif trop court
+        failed = st.mission_create("y")
+        st.execute("UPDATE missions SET status='failed' WHERE id=?", (failed,))
+        self.assertEqual(self.sys.orchestrator.cancel(failed, "échec, abandon")["status"], "cancelled")
+
+    def test_unknown_mission_and_states(self):
+        with self.assertRaises(ValueError):
+            self.sys.orchestrator.history(4242)
+        with self.assertRaises(ValueError):
+            self.sys.orchestrator.set_status(1, "bizarre")
+
+
+if __name__ == "__main__":
+    unittest.main()

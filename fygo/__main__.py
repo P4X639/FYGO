@@ -51,6 +51,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--status", choices=["done", "needs_review", "failed"], help="avec --reclassify : nouveau statut")
     p.add_argument("--reason", default="", help="avec --reclassify : motif (obligatoire)")
     p.add_argument("--no-model", action="store_true", help="avec --verify : contrôles déterministes seulement, sans confrontation phrase / extrait")
+    p.add_argument("--confirm", action="store_true", help="avec --resume : rejouer une étape interrompue qui avait déjà agi (écriture, exécution, réseau) — après vérification")
+    p.add_argument("--cancel", type=int, metavar="ID", help="annule une mission (en cours : avant l'étape suivante) ; motif par --reason")
+    p.add_argument("--history", type=int, metavar="ID", help="historique : états, plan, points de reprise, erreurs, décisions")
     p = sub.add_parser("ingest", help="ingère des documents (texte, PDF, DOCX, XLSX, PPTX…) dans la mémoire, avec source citée")
     p.add_argument("paths", nargs="+")
     p.add_argument("--quality", action="store_true", help="PDF : conversion par Docling (titres, tableaux ; plus lent)")
@@ -159,6 +162,12 @@ def main(argv: list[str] | None = None) -> int:
         from .plan import explain
         out(explain(s, a.request, a.confidential))
     elif a.cmd == "mission":
+        if a.cancel is not None:
+            out(s.orchestrator.cancel(a.cancel, a.reason))
+            return 0
+        if a.history is not None:
+            out(s.orchestrator.history(a.history))
+            return 0
         if a.reclassify is not None:
             out(s.orchestrator.reclassify(a.reclassify, a.status or "", a.reason))
             return 0
@@ -175,7 +184,7 @@ def main(argv: list[str] | None = None) -> int:
             raise SystemExit(0 if r["ok"] else 1)
         if a.resume is None and not a.goal:
             raise SystemExit("fygo mission : un objectif ou --resume ID est requis")
-        out(s.orchestrator.resume(a.resume) if a.resume is not None else s.orchestrator.run(a.goal, repo=a.repo, test_cmd=a.tests))
+        out(s.orchestrator.resume(a.resume, confirm=a.confirm) if a.resume is not None else s.orchestrator.run(a.goal, repo=a.repo, test_cmd=a.tests))
     elif a.cmd == "kb":
         kb = s.knowledge
         rr = False if a.no_rerank else None
