@@ -29,7 +29,7 @@ th{color:var(--mut);font-weight:500;font-size:12px;white-space:nowrap}td.n,th.n{
 .meter{display:inline-block;width:80px;height:6px;background:var(--line);border-radius:3px;overflow:hidden}.meter i{display:block;height:100%;background:var(--s1);border-radius:3px}
 .nat{font-size:11px;border-radius:10px;padding:0 7px;white-space:nowrap;border:1px solid var(--line)}
 .nat.mesure{border-color:var(--good);color:var(--good)}.nat.inconnu{color:var(--mut);border-style:dashed}.nat.hyp{border-color:var(--warn)}.nat.aut{border-color:var(--serious)}
-.st{white-space:nowrap}.st i{font-style:normal;margin-right:4px}.st.good i{color:var(--good)}.st.warn i{color:var(--warn)}.st.crit i{color:var(--crit)}.st.idle i{color:var(--mut)}
+.st{white-space:nowrap}.st.wrap{white-space:normal;overflow-wrap:anywhere}.st i{font-style:normal;margin-right:4px}.st.good i{color:var(--good)}.st.warn i{color:var(--warn)}.st.crit i{color:var(--crit)}.st.idle i{color:var(--mut)}
 details summary{cursor:pointer;color:var(--sec);font-size:12px}.ask{position:relative;display:inline-block}
 .menu{position:absolute;z-index:4;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px;min-width:250px;box-shadow:0 4px 16px rgba(0,0,0,.15)}
 .menu a{display:block;padding:6px 8px;border-radius:5px;text-decoration:none;color:var(--fg)}.menu a:hover{background:var(--s1soft)}
@@ -67,7 +67,7 @@ async function get(u){const r=await fetch(u);if(!r.ok)throw new Error(r.status);
 async function post(u,b){const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.status);return j}
 function meter(v,max=100){return el('span',{cls:'meter'},el('i',{style:`width:${Math.max(0,Math.min(100,100*v/max))}%`}))}
 function natCls(n){return n==='mesure locale'?'mesure':n==='inconnu'?'inconnu':n==='hypothèse'?'hyp':n==='affirmation des auteurs'?'aut':''}
-function stat(cls,txt){return el('span',{cls:'st '+cls},el('i',{'aria-hidden':'true'},cls==='good'?'●':cls==='crit'?'▲':cls==='warn'?'◆':'○'),txt)}
+function stat(cls,txt){return el('span',{cls:'st '+cls+(String(txt).length>40?' wrap':'')},el('i',{'aria-hidden':'true'},cls==='good'?'●':cls==='crit'?'▲':cls==='warn'?'◆':'○'),txt)}
 
 /* ---- « Demander à FYGO » : ouvre FYGO Assistant avec le contexte prérempli (non envoyé), avec vos droits habituels ---- */
 function askUrl(text){return ASSIST.replace(/\/$/,'')+'/?models=fygo-assistant&q='+encodeURIComponent(text.slice(0,1800))}
