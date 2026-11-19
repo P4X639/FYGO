@@ -28,7 +28,7 @@ import time
 from chat import claims
 from fygo.knowledge import find_chunk
 from chat.assistant import (Assistant, DOCS_BASE, SYSTEM, ROLE, MAX_STEPS, documented_commands, KIND_LABEL, conclusion_messages,
-                            flat_conclusion)
+                            flat_conclusion, final_retry, RETRY_EXTRA)
 from chat.tools import PROPOSING
 
 ROUNDS = 4
@@ -58,15 +58,29 @@ PARTS = {
 }
 
 
-def system_for(fixes) -> str:
+# Chantier fiabilité 2 (E) — DÉSACTIVÉ par défaut, FYGO_CHAT_DECOMPOSE=1 : questions doubles et composants proches (x-multi-01 :
+# « FYGO Chat » = adaptateur 8091 ET interface 8092 ; le modèle n'en gardait qu'un ; x-multi-03 : une seule moitié cherchée).
+DECOMPOSE = ("Si la question porte sur plusieurs points, traite chacun séparément : cherche chaque point dans la base de son sujet "
+             "et réponds à tous, chacun avec son renvoi. Si plusieurs composants proches peuvent correspondre au nom employé "
+             "(par exemple un service et son interface, un serveur et son client), donne la valeur de chacun en le nommant, "
+             "au lieu d'en choisir un. ")
+
+
+def decompose_enabled() -> bool:
+    return os.environ.get("FYGO_CHAT_DECOMPOSE") == "1"
+
+
+def system_for(fixes, decompose: bool | None = None) -> str:
     """Consigne de l'Assistant selon les corrections actives ; sans aucune, c'est exactement la consigne de production."""
     add = "".join(PARTS[k] for k in ("p4", "p2", "p3", "p4b", "p1") if k.rstrip("b") in fixes)
+    if (decompose_enabled() if decompose is None else decompose) and add:
+        add += DECOMPOSE
     if not add:
         return SYSTEM
     return SYSTEM.replace(PROD_CITE, ("" if "p3" in fixes else PROD_CITE + " ") + add.strip())
 
 
-SYSTEM_EXP = system_for(ALL_FIXES)
+SYSTEM_EXP = system_for(ALL_FIXES, decompose=False)
 assert SYSTEM_EXP != SYSTEM and PROD_CITE in SYSTEM, "consigne de production modifiée : revoir le point d'insertion"
 
 CONCLUDE = ("Tu ne peux plus utiliser d'outil. Réponds maintenant à la question de l'utilisateur, uniquement à partir des extraits "
@@ -186,11 +200,85 @@ def term_bases(store, term: str) -> dict[str, int]:
     return {r["kb"]: r["n"] for r in rows}
 
 
-def signal(store, query: str, searched: list[str], allowed: list[str], elsewhere_too: bool = True) -> str:
-    """P1 : terme distinctif absent de la base interrogée ; P2 (`elsewhere_too`) : bases où il figure."""
+# --- signal P2 élargi (nuit du 19 au 20/11, docs/FIABILITE-ASSISTANT-2.md) — DÉSACTIVÉ par défaut : FYGO_CHAT_P2_WIDE=1 ------
+# Constat : le signal ne regarde que les termes « distinctifs » (sigles, chiffres, tirets, majuscules) ; il ne voit rien dans
+# « argparse tutoriel option -v » (x-multi-03). Élargi : tout mot plein d'au moins 5 lettres de la requête, absent de la base
+# interrogée, présent dans une autre base autorisée (au moins 2 extraits) et rare dans l'ensemble des bases autorisées.
+# Garde de langue : un mot présent seulement dans des bases de la langue de la question, alors que la base interrogée est
+# d'une autre langue, est un effet de langue (« tutoriel » absent d'une documentation anglaise), pas un indice de sujet.
+WIDE_STOP = set("""avoir être faire quelle quelles quels comment pourquoi quand combien selon après avant entre depuis pendant
+dans avec sans pour sous leur leurs cette ceux celle celles autre autres toute toutes chaque aussi encore plusieurs donne donnent
+renvoie renvoient propose proposent utilise utiliser utilisé utilisée exemple option options fonction fonctions fichier fichiers
+documentation guide tutoriel article articles question réponse valeur valeurs nombre premier première dernière forme courte
+about after again against because before being below between could doing during further having other should their there these
+those through under until which while would where what when whose using value values option options function return returns
+example document guide tutorial paper""".split())
+_LANGS: dict = {}
+FR_SW = set("le la les des une est que qui dans pour avec sur pas par ce cette sont du au aux ou".split())
+EN_SW = set("the is are of and to in that with for on this be by it as an or not from".split())
+
+
+def text_lang(t: str) -> str:
+    w = re.findall(r"[a-zàâçéèêëîïôûùüÿœ']+", (t or "").lower())
+    return "fr" if sum(x in FR_SW for x in w) >= sum(x in EN_SW for x in w) else "en"
+
+
+def base_langs(store) -> dict[str, str]:
+    """Langue dominante de chaque base (échantillon de 60 extraits), mise en cache par base de données."""
+    key = id(store)
+    if key not in _LANGS:
+        out = {}
+        for r in store.rows("SELECT DISTINCT kb FROM kb_chunks"):
+            rows = store.rows("SELECT text FROM kb_chunks WHERE kb=? ORDER BY id LIMIT 60", (r["kb"],))
+            out[r["kb"]] = text_lang(" ".join(x["text"][:400] for x in rows))
+        _LANGS[key] = out
+    return _LANGS[key]
+
+
+def kb_sizes(store) -> dict[str, int]:
+    return {r["kb"]: r["n"] for r in store.rows("SELECT kb, COUNT(*) AS n FROM kb_chunks GROUP BY kb")}
+
+
+def wide_terms(query: str) -> list[str]:
+    """Mots pleins de la requête (≥ 5 lettres, identifiants compris : argparse, getLogger, fileConfig), hors mots courants."""
+    out = []
+    for w in re.findall(r"[A-Za-zÀ-ÿ_][A-Za-zÀ-ÿ0-9_]{4,}", query or ""):
+        if w.lower() in WIDE_STOP or w.lower() in STOP:
+            continue
+        out.append(w)
+    return list(dict.fromkeys(out))[:10]
+
+
+def wide_enabled() -> bool:
+    return os.environ.get("FYGO_CHAT_P2_WIDE") == "1"
+
+
+def signal(store, query: str, searched: list[str], allowed: list[str], elsewhere_too: bool = True, wide: bool | None = None,
+           question: str = "", exclude: tuple = (), share: float = 0.5) -> str:
+    """P1 : terme distinctif absent de la base interrogée ; P2 (`elsewhere_too`) : bases où il figure.
+    `wide` (défaut : FYGO_CHAT_P2_WIDE=1) : aussi les mots pleins (wide_terms). Pour eux : bases cibles hors `exclude`
+    (bases hors choix automatique, ex. veille-ia), garde de langue (si la base interrogée n'est pas dans la langue de la question,
+    les bases de la langue de la question ne comptent pas : effet de langue), au moins 2 extraits et concentration (la base
+    désignée porte au moins `share` des extraits du mot)."""
+    wide = wide_enabled() if wide is None else wide
+    terms = [(t, False) for t in distinct_terms(query)]
+    if wide and elsewhere_too:
+        seen = {t.lower() for t, _ in terms}
+        terms += [(t, True) for t in wide_terms(query) if t.lower() not in seen]
+        langs = base_langs(store)
+        qlang = text_lang(question or query)
+        shift = any(langs.get(k) != qlang for k in searched)
     lines = []
-    for t in distinct_terms(query):
+    for t, plain in terms:
         where = {k: n for k, n in term_bases(store, t).items() if k in allowed}
+        if plain:
+            if sum(where.get(k, 0) for k in searched):
+                continue                                 # présent dans la base interrogée
+            where = {k: n for k, n in where.items() if k not in exclude}
+            others = {k: n for k, n in where.items() if k not in searched and not (shift and langs.get(k) == qlang)}
+            if not others or max(others.values()) < 2 or max(others.values()) < share * sum(where.values()):
+                continue                                 # mot courant, effet de langue ou trop dispersé : pas un indice de sujet
+            where = others
         here = sum(where.get(k, 0) for k in searched)
         if here:
             continue
@@ -248,7 +336,8 @@ class AssistantExp(Assistant):
             allowed = self.a.allowed()
             searched = [kb] if kb else (self.s.knowledge.auto_names(allowed) or allowed)
             if self.fixes & {"p1", "p2"}:
-                out += signal(self.s.store, str(args.get("query") or ""), searched, allowed, elsewhere_too="p2" in self.fixes)
+                out += signal(self.s.store, str(args.get("query") or ""), searched, allowed, elsewhere_too="p2" in self.fixes,
+                              question=st.get("question", ""), exclude=tuple(self.s.cfg.get("knowledge.auto_exclude", []) or []))
             st["queries"].append((str(args.get("query") or ""), kb or "auto"))
         return out, verdict
 
@@ -339,9 +428,13 @@ class AssistantExp(Assistant):
                 if final or error:
                     break
                 try:
-                    r = self.s.brain.chat("agent", conclusion_messages(messages, CONCLUDE) if flat_conclusion() else
-                                          messages + [{"role": "user", "content": CONCLUDE}], tools=None, model=model,
-                                          actor="chat-assistant", max_tokens=4096)
+                    if attempt == 1 and final_retry():    # fiabilité 2 : second essai aplati, effort « low » (cause du tour vide établie)
+                        r = self.s.brain.chat("agent", conclusion_messages(messages, CONCLUDE), tools=None, model=model,
+                                              actor="chat-assistant", max_tokens=4096, extra=RETRY_EXTRA)
+                    else:
+                        r = self.s.brain.chat("agent", conclusion_messages(messages, CONCLUDE) if flat_conclusion() else
+                                              messages + [{"role": "user", "content": CONCLUDE}], tools=None, model=model,
+                                              actor="chat-assistant", max_tokens=4096)
                 except Exception as e:
                     error = f"{type(e).__name__}: {str(e)[:200]}"
                     self.s.store.event("chat_error", {"stage": "conclusion", "model": model, "error": error}, actor=ROLE)

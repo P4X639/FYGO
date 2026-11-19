@@ -37,9 +37,12 @@ def health(base_url: str, timeout: float = 2.0, key: str | None = None) -> bool:
 
 
 def chat(base_url: str, model: str, messages: list, *, tools: list | None = None, key: str | None = None,
-         temperature: float = 0.2, max_tokens: int = 2048, timeout: float = 900.0) -> dict:
-    """Retourne {content, reasoning, tool_calls, usage, tps, seconds, model}."""
+         temperature: float = 0.2, max_tokens: int = 2048, timeout: float = 900.0, extra: dict | None = None) -> dict:
+    """Retourne {content, reasoning, tool_calls, usage, tps, seconds, model}. `extra` : champs supplémentaires de la requête
+    (ex. {"chat_template_kwargs": {"reasoning_effort": "low"}}), jamais les champs ci-dessus."""
     payload = {"model": model, "messages": messages, "temperature": temperature, "max_tokens": max_tokens}
+    if extra:
+        payload.update({k: v for k, v in extra.items() if k not in payload and k != "tools"})
     if tools:
         payload["tools"] = tools
     t0 = time.time()

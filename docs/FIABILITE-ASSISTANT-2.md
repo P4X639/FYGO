@@ -1,0 +1,114 @@
+# Fiabilité de FYGO Assistant, suite — nuit du 19 au 20/11/2026
+
+Branche locale `fiabilite2` (clone `~/experiments/fygo-fiab2`, partie de `v09`). **Rien n'est activé en production** ;
+aucun service de production n'a été redémarré ni modifié. Suite de docs/FIABILITE-ASSISTANT.md (audit du 19/11 au soir).
+Légende : **établi** = démontré par une mesure ou une lecture directe ; **mesuré** = exécuté et compté ; **relu** = lu
+réponse par réponse (par l'agent, pas par le propriétaire) ; **hypothèse** = non vérifié.
+
+Données et rapports : `~/experiments/fygo-fiab-data/reports/nuit-*` ; scripts de la nuit : `~/experiments/fygo-fiab-data/nuit/`.
+
+<!-- RESUME -->
+
+## A. Réponses finales vides — cause établie
+
+### Méthode
+
+1. **Historiques exacts** (`evals/empty_final_probe.py record`) : les questions du jeu n° 3 qui finissaient « n'a pas conclu »
+   en production sont reposées à FYGO Assistant **dans un processus d'essai** (même code que l'adaptateur, sur une copie de la
+   base `~/experiments/fygo-fiab-data/var-nuit/`) ; chaque appel au modèle est enregistré tel qu'envoyé (historique, outils,
+   réponse, `finish_reason`). Résultat : 7 questions sur 10 atteignent le dernier tour sans outil ; **6 sur 7 rendent un contenu
+   vide** (`finish = stop`, 84 à 160 jetons, raisonnement non vide) — le défaut de production est reproduit
+   (`nuit-A-historiques.json`).
+2. **Rejeu direct** (`evals/empty_final_probe.py replay`) : chaque historique est renvoyé à `http://127.0.0.1:8080` en ne
+   changeant qu'un facteur à la fois, 2 répétitions (`nuit-A-rejeu.jsonl`, 160 appels).
+3. **Texte brut** : `reasoning_format = none` (canaux harmony visibles), puis `/completion` sur le gabarit rendu par
+   `/apply-template`, ce qui montre aussi les jetons de contrôle (`nuit-A-brut-completion.json`).
+
+### Résultats du rejeu (issues sur 16 essais par variante, 8 historiques × 2)
+
+<!-- TABLE_A -->
+
+### Cause
+
+**Établi** (texte brut, 12 essais sur les 6 historiques vides) : au dernier tour, le modèle **émet un appel d'outil**
+(`<|start|>assistant<|channel|>analysis to=functions.kb_search code<|message|>{"query": …}` — 9 fois dans le canal
+`analysis`, forme non conforme à harmony ; 3 fois dans `commentary` avec `<|constrain|>json`), terminé par `<|call|>`, jeton
+de fin de génération. Aucun outil n'étant déclaré dans la requête, le serveur (llama.cpp b12418, analyseur gpt-oss) ne le
+rend **ni en texte ni en `tool_calls`** : contenu vide, `finish_reason = stop`. Le raisonnement visible se termine toujours
+par « Let's search… ». Dans les 2 essais non vides (x-inc-02), le canal `final` est bien émis, terminé par `<|return|>`.
+
+Ce qui **n'est pas** la cause (mesuré) : la troncature (`max_tokens` 16 384 : toujours vide) ; la température (0 : vide) ;
+le flux (vide aussi) ; les messages d'outil de l'historique (`sans_outil_hist`, système + question seulement : **toujours
+vide** — la consigne système, qui décrit les outils, suffit à faire chercher le modèle) ; `tool_choice = none` avec les
+outils déclarés (vide dans la majorité des cas : le serveur filtre aussi l'appel). Avec les outils déclarés, le même
+historique produit un `tool_call` normal (13 / 16) : le modèle veut **chercher encore**, il ne « s'arrête » pas.
+
+Ce qui rend un texte : un effort de raisonnement « low » (15 / 16) ; l'historique aplati avec la consigne « Tu ne peux plus
+utiliser d'outil » (14 / 16). La consigne seule ajoutée à l'historique d'outils — c'est la forme de la conclusion forcée
+de P1 — reste vide le plus souvent : c'est pourquoi P1 a parfois deux tentatives vides puis le filet (x-exp-05 du 19/11).
+
+<!-- FIX_A -->
+
+## B. Sélection documentaire (choix de la base)
+
+### Constat de départ (19/11)
+Sur les 11 questions du jeu n° 3 hors FYGO, la production n'atteint la bonne base que 2 fois ; P1–P4 9 fois. Le signal P2
+(« terme absent de la base interrogée, présent dans… ») ne regarde que les termes **distinctifs** (sigles, chiffres, tirets,
+majuscules internes) : il ne voit rien dans « argparse tutoriel option -v » (x-multi-03).
+
+### Correctif expérimental (commit 08f4587, désactivé par défaut, `FYGO_CHAT_P2_WIDE=1`)
+Le signal considère aussi les **mots pleins** de la requête (≥ 5 lettres, identifiants compris : `argparse`, `getLogger`), hors
+mots courants, absents de la base interrogée. Trois gardes, pour ne favoriser aucune base artificiellement :
+- **langue** : si la base interrogée n'est pas dans la langue de la question, les bases de la langue de la question ne sont
+  pas désignées (« tutoriel » manque à une documentation anglaise parce qu'elle est en anglais, pas parce que le sujet est
+  ailleurs) ; langue des bases estimée automatiquement (mots-outils sur un échantillon) ;
+- **concentration** : la base désignée porte au moins la moitié des extraits du mot, et au moins 2 extraits ;
+- **bases hors choix automatique** (`[knowledge] auto_exclude`, veille-ia) jamais désignées par un mot plein.
+Une première version (critère de rareté globale, et un défaut qui déclarait le mot absent de la base interrogée) a été
+écartée sur le jeu de développement.
+
+### Mesure hors modèle (`evals/p2_signal_eval.py`, mesuré)
+Jeu de **développement** séparé, écrit pour cette nuit : `evals/base_choice_dev.json` (40 questions : 28 nettes dont 8 en
+anglais, 6 ambiguës, 6 sans réponse ; aucune question commune avec le jeu n° 3). La question sert de requête ; on simule une
+recherche dans chacune des 5 bases documentaires. Le jeu n° 3 sert ensuite de **contrôle**, sans réglage après coup
+(bases attendues = bases des extraits oracle).
+
+| Jeu | Signal | Redirection juste (base erronée interrogée) | Fausse piste | Fausse alerte (bonne base interrogée) | Déclenché sans réponse |
+|---|---|---|---|---|---|
+| développement | origine | 50 / 126 | 8 | 4 / 44 | 3 / 30 |
+| développement | **élargi** | **64 / 126** | 13 | 5 / 44 | 10 / 30 |
+| développement | élargi sans garde de langue | 83 / 126 | 28 | 18 / 44 | 20 / 30 |
+| jeu n° 3 (contrôle) | origine | 53 / 116 | 4 | 2 / 29 | 8 / 30 |
+| jeu n° 3 (contrôle) | **élargi** | **66 / 116** | 8 | 3 / 29 | 9 / 30 |
+
+Lecture : +13 à +14 redirections justes pour +4 à +5 fausses pistes ; la garde de langue est indispensable (sans elle, les
+fausses alertes quadruplent). Cas ciblés : x-multi-03 et x-hom-06 (fygo-docs interrogée) désignent maintenant python-docs.
+Les déclenchements sur les questions sans réponse montent (3 → 10 sur le développement) : risque de recherches inutiles,
+pas d'invention en soi (le signal n'apporte aucun contenu).
+
+<!-- B_ONLINE -->
+
+## C. Citations : l'extrait cité soutient-il l'affirmation ?
+
+### Vérificateur (`evals/citation_check.py`, outil d'évaluation)
+Indépendant de P3 (`chat/claims.verify` sert à produire les réponses de P1–P4 : l'employer pour les juger serait circulaire) ;
+on n'en reprend que le découpage en affirmations et l'extraction des ancres.
+1. Chaque affirmation factuelle est rattachée à l'extrait **exact** dont le lien `/extrait/ID` est affiché sous la réponse.
+2. **Ancres** : nombres, identifiants, options, sigles qui ne viennent pas de la question doivent figurer dans l'extrait
+   (nom et section du document compris ; un identifiant qualifié `logging.getLogger` est accepté par son dernier composant).
+3. **Recouvrement** de mots pleins (indicatif : nul entre une affirmation française et un extrait anglais).
+4. **Juge local** gpt-oss-20b (température 0, effort « low ») : SOUTENUE / PARTIELLE / NON, d'après le seul texte de l'extrait.
+Verdict : soutenue = ancres présentes ET juge SOUTENUE ; partielle = ancres présentes et juge PARTIELLE ; sinon non soutenue.
+Une réponse a des **citations valides** si elle cite au moins une affirmation et qu'aucune n'est non soutenue.
+
+### Étalonnage (`evals/citation_calibrate.py`)
+40 paires (affirmation, extrait cité) tirées au hasard des réponses du 19/11, **relues par l'agent** (`nuit/calib-labels.json` :
+34 S, 3 P, 2 N, 1 hors champ). Les vrais négatifs étant rares, deux familles de négatifs construits : la même affirmation
+face à l'extrait d'une autre question (« croisé ») et un nombre altéré (« altéré »).
+
+<!-- C_CALIB -->
+
+<!-- C_APPLY -->
+
+<!-- SECTIONS -->
+
