@@ -148,3 +148,14 @@ Retour arrière : non nécessaire (aucune anomalie).
   testé, **non chargé** par `fygo-chat-adapter` (PID 563987) — chargement = redémarrage, à autoriser (procédure du palier 3).
 - Protocole de test par Open WebUI avec compte temporaire : docs/PROTOCOLE-TEST-OPENWEBUI.md (compte non créé).
 - Palier 4 préparé (contrôle ci-dessus), non activé. P1–P4 : expérimentation seulement.
+
+### Redémarrage de fygo-chat-adapter pour la journalisation (19/11, 12 h 17, accord du propriétaire)
+
+| Heure | Action | Contrôle |
+|---|---|---|
+| 12 h 16 | avant : aucune mission active, aucune unité `fygo-mission-*`, aucune évaluation ; prochaine minuterie 3 h 30 ; Git propre, sans dépôt distant ; sauvegarde `fygo-full-20261119-103254` 5/5 empreintes ; base `quick_check` ok ; étiquette locale `chat-avant-journal-2026-11-19` (0b13fd9, même code `chat/` et `fygo/` que celui en service) | — |
+| 12 h 17 | `systemctl --user restart fygo-chat-adapter` (PID 563987 → 596564) ; aucune variable `FYGO_*` (P1–P4 et libellés désactivés) | santé VERT ; code chargé 038ee1c ; aucun avertissement |
+| 12 h 18 | `chat.validate_assistant` : **10/10** ; 2 propositions → 2 lignes `tool` `outcome = proposed`, même `P-…` que `chat_proposal`, sans objectif ni clé | — |
+| 12 h 19 – 12 h 23 | `scripts/validate-chat-resume.py` (missions 30 et 31) : **3/3** — 30 suspendue sans rien rejouer, refus avec renvoi vers `--confirm`, annulée ; 31 reprise jusqu'à « terminée » ; seconde reprise non lancée. Chaque reprise proposée : une ligne `tool` (`mission` = 30 / 31, `mission_id` NULL) ; 0 ligne de proposition dans le journal des missions ; `chat_mission` porte l'identifiant de chaque proposition | santé VERT ; aucune mission active |
+
+Retour : `git switch --detach chat-avant-journal-2026-11-19 && systemctl --user restart fygo-chat-adapter`, puis `git switch main`. Non nécessaire.

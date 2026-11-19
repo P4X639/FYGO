@@ -51,7 +51,7 @@ Les services de production `fygo-ui` et `fygo-chat-adapter` tournaient depuis le
 - `docspace_inventory` en lecture seule (racines autorisées seulement) ; l'analyse isolée reste en CLI ou en mission.
 - Remplacer `fygo_plan` par `fygo route` dans le chat, ou documenter la différence.
 
-## Lacune de traçabilité relevée au palier 3 — corrigée dans le code le 19/11, **pas encore chargée en production**
+## Lacune de traçabilité relevée au palier 3 — corrigée le 19/11, **en production depuis 12 h 17** (vérifiée en réel)
 
 Quand `mission_propose`, `mission_resume` ou `image_propose` aboutissent à une proposition, l'outil rend la main avant
 d'écrire l'événement `tool` (les refus et erreurs, eux, sont journalisés). La proposition reste tracée par `chat_proposal`,

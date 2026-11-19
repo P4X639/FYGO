@@ -299,3 +299,8 @@ Légende : [T] testé en réel · [S] couvert par tests unitaires seulement.
 - [T] `scripts/palier4-check.py` (lecture seule) : option inactive ; 330 / 330 extraits libellés résolus ; 0 renvoi vers
   un autre document. Palier 4 non activé.
 
+## 2026-11-19 (12 h 15 – 12 h 25) — Redémarrage de fygo-chat-adapter (journalisation, accord du propriétaire)
+- [T] Vérifications préalables (missions, processus, minuteries, Git, sauvegarde 5/5, étiquette `chat-avant-journal-2026-11-19`).
+- [T] Redémarrage 12 h 17 (PID 596564, code 038ee1c, sans P1–P4) ; santé VERT ; agentique 10/10 ; reprise depuis le chat 3/3
+  (missions 30, 31) ; chaque proposition a sa ligne `tool` corrélée, sans contenu, sans doublon dans le journal des missions.
+
