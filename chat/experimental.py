@@ -27,7 +27,8 @@ import time
 
 from chat import claims
 from fygo.knowledge import find_chunk
-from chat.assistant import (Assistant, DOCS_BASE, SYSTEM, ROLE, MAX_STEPS, documented_commands, KIND_LABEL)
+from chat.assistant import (Assistant, DOCS_BASE, SYSTEM, ROLE, MAX_STEPS, documented_commands, KIND_LABEL, conclusion_messages,
+                            flat_conclusion)
 from chat.tools import PROPOSING
 
 ROUNDS = 4
@@ -96,7 +97,7 @@ PREMISE = ("Question : {q}\n\nExtraits :\n\n{ctx}\n\nTâche : la question tient-
            "CORRECTION : <ce que l'extrait établit, en une phrase, en français>")
 CONFIRM = ("Affirmation : « {p} »\nPassage d'un document : « {c} »\n\nLe passage montre-t-il que l'affirmation est FAUSSE ? "
            "Réponds par un seul mot : FAUSSE, VRAIE ou INDÉTERMINÉ.")
-NOT_FOUND = re.compile(r"ne permettent pas de répondre|n'ai pas trouvé|ne (?:contient|contiennent|mentionne\w*|précise\w*|décri\w*|donne\w*|"
+NOT_FOUND = re.compile(r"ne permet(?:tent)? pas de répondre|n['’]ai pas trouvé|ne (?:contient|contiennent|mentionne\w*|précise\w*|décri\w*|donne\w*|"
                        r"fourni\w*|indique\w*) (?:pas|aucun)|aucune (?:information|mention|explication|référence)|pas d'explication", re.I)
 STOP = set("""le la les un une des du de d l à au aux et ou en dans sur pour par avec sans que qui quoi quel quelle quels quelles est sont
 fygo the a an of in on for to and or is are what which how why does do with""".split())
@@ -338,7 +339,8 @@ class AssistantExp(Assistant):
                 if final or error:
                     break
                 try:
-                    r = self.s.brain.chat("agent", messages + [{"role": "user", "content": CONCLUDE}], tools=None, model=model,
+                    r = self.s.brain.chat("agent", conclusion_messages(messages, CONCLUDE) if flat_conclusion() else
+                                          messages + [{"role": "user", "content": CONCLUDE}], tools=None, model=model,
                                           actor="chat-assistant", max_tokens=4096)
                 except Exception as e:
                     error = f"{type(e).__name__}: {str(e)[:200]}"
