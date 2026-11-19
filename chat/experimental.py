@@ -28,7 +28,7 @@ import time
 from chat import claims
 from fygo.knowledge import find_chunk
 from chat.assistant import (Assistant, DOCS_BASE, SYSTEM, ROLE, MAX_STEPS, documented_commands, KIND_LABEL, conclusion_messages,
-                            flat_conclusion)
+                            flat_conclusion, final_retry, RETRY_EXTRA)
 from chat.tools import PROPOSING
 
 ROUNDS = 4
@@ -58,15 +58,29 @@ PARTS = {
 }
 
 
-def system_for(fixes) -> str:
+# Chantier fiabilité 2 (E) — DÉSACTIVÉ par défaut, FYGO_CHAT_DECOMPOSE=1 : questions doubles et composants proches (x-multi-01 :
+# « FYGO Chat » = adaptateur 8091 ET interface 8092 ; le modèle n'en gardait qu'un ; x-multi-03 : une seule moitié cherchée).
+DECOMPOSE = ("Si la question porte sur plusieurs points, traite chacun séparément : cherche chaque point dans la base de son sujet "
+             "et réponds à tous, chacun avec son renvoi. Si plusieurs composants proches peuvent correspondre au nom employé "
+             "(par exemple un service et son interface, un serveur et son client), donne la valeur de chacun en le nommant, "
+             "au lieu d'en choisir un. ")
+
+
+def decompose_enabled() -> bool:
+    return os.environ.get("FYGO_CHAT_DECOMPOSE") == "1"
+
+
+def system_for(fixes, decompose: bool | None = None) -> str:
     """Consigne de l'Assistant selon les corrections actives ; sans aucune, c'est exactement la consigne de production."""
     add = "".join(PARTS[k] for k in ("p4", "p2", "p3", "p4b", "p1") if k.rstrip("b") in fixes)
+    if (decompose_enabled() if decompose is None else decompose) and add:
+        add += DECOMPOSE
     if not add:
         return SYSTEM
     return SYSTEM.replace(PROD_CITE, ("" if "p3" in fixes else PROD_CITE + " ") + add.strip())
 
 
-SYSTEM_EXP = system_for(ALL_FIXES)
+SYSTEM_EXP = system_for(ALL_FIXES, decompose=False)
 assert SYSTEM_EXP != SYSTEM and PROD_CITE in SYSTEM, "consigne de production modifiée : revoir le point d'insertion"
 
 CONCLUDE = ("Tu ne peux plus utiliser d'outil. Réponds maintenant à la question de l'utilisateur, uniquement à partir des extraits "
@@ -414,9 +428,13 @@ class AssistantExp(Assistant):
                 if final or error:
                     break
                 try:
-                    r = self.s.brain.chat("agent", conclusion_messages(messages, CONCLUDE) if flat_conclusion() else
-                                          messages + [{"role": "user", "content": CONCLUDE}], tools=None, model=model,
-                                          actor="chat-assistant", max_tokens=4096)
+                    if attempt == 1 and final_retry():    # fiabilité 2 : second essai aplati, effort « low » (cause du tour vide établie)
+                        r = self.s.brain.chat("agent", conclusion_messages(messages, CONCLUDE), tools=None, model=model,
+                                              actor="chat-assistant", max_tokens=4096, extra=RETRY_EXTRA)
+                    else:
+                        r = self.s.brain.chat("agent", conclusion_messages(messages, CONCLUDE) if flat_conclusion() else
+                                              messages + [{"role": "user", "content": CONCLUDE}], tools=None, model=model,
+                                              actor="chat-assistant", max_tokens=4096)
                 except Exception as e:
                     error = f"{type(e).__name__}: {str(e)[:200]}"
                     self.s.store.event("chat_error", {"stage": "conclusion", "model": model, "error": error}, actor=ROLE)

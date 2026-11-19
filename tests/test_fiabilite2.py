@@ -5,6 +5,8 @@ import unittest
 from unittest import mock
 
 from chat import experimental as X
+from tests.fake import tool_call
+from tests.test_chat_assistant import AssistantCase
 
 
 class FakeStore:
@@ -54,6 +56,50 @@ class TestWideSignal(unittest.TestCase):
     def test_text_lang(self):
         self.assertEqual(X.text_lang("Que renvoie la fonction dans le tutoriel ?"), "fr")
         self.assertEqual(X.text_lang("What is the default value of the option?"), "en")
+
+
+class TestFinalRetry(AssistantCase):
+    """Tour final vide (cause établie : appel d'outil non déclaré, supprimé par le serveur) : nouvel essai seulement si activé."""
+    def run_to_limit(self, finals):
+        qs = ["un", "deux", "trois", "quatre", "cinq", "six"]
+        self.script = [tool_call("kb_search", {"query": q, "kb": "alpha"}, f"c{i}") for i, q in enumerate(qs)] + finals
+        return self.talk(("user", "Quel est le port par défaut ?"))
+
+    def test_default_unchanged(self):
+        os.environ.pop("FYGO_CHAT_FINAL_RETRY", None)
+        text = self.run_to_limit([{"content": ""}, {"content": "Ne doit pas servir."}])
+        self.assertIn("n'a pas conclu", text)
+        self.assertNotIn("Ne doit pas servir", text)
+        self.assertNotIn("chat_template_kwargs", self.fake.requests[-1])
+
+    def test_retry_flat_low_effort(self):
+        os.environ["FYGO_CHAT_FINAL_RETRY"] = "1"
+        try:
+            text = self.run_to_limit([{"content": ""}, {"content": "Le port est 8080."}])
+        finally:
+            os.environ.pop("FYGO_CHAT_FINAL_RETRY", None)
+        self.assertIn("Le port est 8080.", text)
+        last = self.fake.requests[-1]
+        self.assertEqual(last.get("chat_template_kwargs"), {"reasoning_effort": "low"})
+        self.assertNotIn("tools", last)
+        self.assertFalse(any(m["role"] == "tool" or m.get("tool_calls") for m in last["messages"]))
+        self.assertIn("Tu ne peux plus utiliser d'outil", last["messages"][-1]["content"])
+
+    def test_retry_still_empty_says_so(self):
+        os.environ["FYGO_CHAT_FINAL_RETRY"] = "1"
+        try:
+            text = self.run_to_limit([{"content": ""}, {"content": ""}])
+        finally:
+            os.environ.pop("FYGO_CHAT_FINAL_RETRY", None)
+        self.assertIn("n'a pas conclu", text)                        # rien d'inventé
+
+
+class TestDecompose(unittest.TestCase):
+    def test_off_by_default_and_production_prompt_untouched(self):
+        os.environ.pop("FYGO_CHAT_DECOMPOSE", None)
+        self.assertNotIn(X.DECOMPOSE, X.system_for(X.ALL_FIXES))
+        self.assertEqual(X.system_for(frozenset(), decompose=True), X.SYSTEM)       # production : jamais modifiée
+        self.assertIn(X.DECOMPOSE, X.system_for(X.ALL_FIXES, decompose=True))
 
 
 if __name__ == "__main__":

@@ -103,6 +103,35 @@ class Checker:
     def save(self):
         CACHE.write_text(json.dumps(self.cache, ensure_ascii=False))
 
+    def pair(self, claim: str, ids: list[int], q_tok=frozenset(), q_num=frozenset(), question: str = "", code: bool = False,
+             raw: str | None = None) -> dict:
+        """Verdict d'une affirmation (sans renvoi) contre les extraits `ids` : ancres, recouvrement, juge."""
+        ext = "\n\n".join(self.chunk(i) for i in ids)
+        en = claims.norm(ext)
+        nums_text = {claims._numval(n) for n in claims.NUM_RE.findall(en)}
+        a = claims.anchors(raw if raw is not None else claim, code)
+        toks = [t for t in a["tokens"] if claims.norm(t) not in q_tok]
+        nums = [n for n in a["nombres"] if claims._numval(n) not in q_num]
+        # identifiant qualifié (« logging.getLogger », « anonymisation/SKILL.md ») : son dernier composant suffit
+        last = lambda t: re.split(r"[./]", t.rstrip("()"))[-1]
+        present = lambda t: claims._tok_in(t, en) or (bool(re.search(r"[./]", t)) and len(last(t)) >= 4 and claims._tok_in(last(t), en))
+        missing = [t for t in toks if not present(t)] + [n for n in nums if not claims._num_in(n, en, nums_text)]
+        cw = words(claim) - words(question)
+        overlap = round(len(cw & words(ext)) / len(cw), 2) if cw else None
+        j = self.judge(claim, ext)
+        row = {"ancres": toks + nums, "ancres_absentes": missing, "recouvrement": overlap, "juge": j}
+        if missing:
+            row["verdict"] = "non soutenue"
+        elif j == "SOUTENUE" or (j is None and not self.judge_on and (toks or nums)):
+            row["verdict"] = "soutenue"
+        elif j == "PARTIELLE":
+            row["verdict"] = "partielle"
+        elif j is None and not self.judge_on:
+            row["verdict"] = "indéterminée"
+        else:
+            row["verdict"] = "non soutenue"
+        return row
+
     def check(self, text: str, question: str = "") -> dict:
         """Affirmations d'une réponse, avec leur verdict."""
         body = (text or "").split("\n\n---\n**Sources")[0].split("\n\n---\n**Actions")[0].split("\n\n---\n_Réponse générale")[0]
@@ -135,30 +164,7 @@ class Checker:
                 row["verdict"] = "renvoi invalide"
                 rows.append(row)
                 continue
-            ext = "\n\n".join(self.chunk(i) for i in ids)
-            en = claims.norm(ext)
-            nums_text = {claims._numval(n) for n in claims.NUM_RE.findall(en)}
-            a = claims.anchors(u["texte"], u.get("code", False))
-            toks = [t for t in a["tokens"] if claims.norm(t) not in q_tok]
-            nums = [n for n in a["nombres"] if claims._numval(n) not in q_num]
-            # identifiant qualifié (« logging.getLogger », « anonymisation/SKILL.md ») : son dernier composant suffit
-            present = lambda t: claims._tok_in(t, en) or (bool(re.search(r"[./]", t)) and len(re.split(r"[./]", t.rstrip("()"))[-1]) >= 4
-                                                            and claims._tok_in(re.split(r"[./]", t.rstrip("()"))[-1], en))
-            missing = [t for t in toks if not present(t)] + [n for n in nums if not claims._num_in(n, en, nums_text)]
-            cw = words(claim) - words(question)
-            overlap = round(len(cw & words(ext)) / len(cw), 2) if cw else None
-            j = self.judge(claim, ext)
-            row.update(ancres=toks + nums, ancres_absentes=missing, recouvrement=overlap, juge=j)
-            if missing:
-                row["verdict"] = "non soutenue"
-            elif j == "SOUTENUE" or (j is None and not self.judge_on and (toks or nums)):
-                row["verdict"] = "soutenue"
-            elif j == "PARTIELLE":
-                row["verdict"] = "partielle"
-            elif j is None and not self.judge_on:
-                row["verdict"] = "indéterminée"
-            else:
-                row["verdict"] = "non soutenue"
+            row.update(self.pair(claim, ids, q_tok, q_num, question, code=u.get("code", False), raw=u["texte"]))
             rows.append(row)
         cited = [r for r in rows if r["verdict"] not in ("non citée",)]
         count = lambda v: sum(r["verdict"] == v for r in rows)

@@ -63,6 +63,26 @@ def flat_conclusion() -> bool:
     return os.environ.get("FYGO_CHAT_FLAT_CONCLUSION") == "1"
 
 
+# Cause établie la nuit du 19 au 20/11 (docs/FIABILITE-ASSISTANT-2.md, evals/empty_final_probe.py) : au dernier tour sans outil,
+# gpt-oss ne produit que son canal de raisonnement (« analysis »), qui finit par « Let's search… », puis s'arrête : aucun canal
+# « final » n'est émis (texte brut, 33 / 33). Le modèle veut encore chercher alors qu'aucun outil n'est déclaré. Ce n'est ni une
+# troncature, ni l'historique d'outils (vide aussi sans aucun message d'outil). Une consigne explicite de conclusion dans un
+# historique aplati, avec un effort de raisonnement « low », rend un texte dans la grande majorité des cas (mesuré).
+# DÉSACTIVÉ par défaut ; FYGO_CHAT_FINAL_RETRY=1 : un seul nouvel essai, seulement si le dernier tour a rendu un contenu vide.
+RETRY_EXTRA = {"chat_template_kwargs": {"reasoning_effort": "low"}}
+
+
+def final_retry() -> bool:
+    return os.environ.get("FYGO_CHAT_FINAL_RETRY") == "1"
+
+
+def retry_empty_final(brain, messages: list[dict], model: str, instruction: str = FINAL) -> dict | None:
+    """Nouvel essai de conclusion après un tour final vide : historique aplati + consigne, effort « low », sans outil."""
+    r = brain.chat("agent", conclusion_messages(messages, instruction), tools=None, model=model, actor="chat-assistant",
+                   max_tokens=4096, extra=RETRY_EXTRA)
+    return r if (r.get("content") or "").strip() and not r.get("tool_calls") else None
+
+
 def conclusion_messages(messages: list[dict], instruction: str = FINAL, limit: int = 60000) -> list[dict]:
     """Historique sans appel d'outil pour le tour de conclusion : messages système et échanges en texte gardés tels quels ;
     les résultats d'outils (données) regroupés dans un message ordinaire, suivis de la consigne. Rien n'est ajouté d'autre."""
@@ -483,6 +503,14 @@ class Assistant:
                 break
             if not r["tool_calls"]:
                 final = (r["content"] or "").strip()
+                if not final and final_retry():
+                    try:
+                        rr = retry_empty_final(self.s.brain, messages, model)
+                    except Exception as e:                # l'échec du nouvel essai ne masque rien : « n'a pas conclu »
+                        rr = None
+                        self.s.store.event("chat_error", {"stage": "final_retry", "model": model, "error": f"{type(e).__name__}"}, actor=ROLE)
+                    final = (rr["content"] or "").strip() if rr else ""
+                    self.s.store.event("chat_final_retry", {"model": model, "ok": bool(final), "step": step}, actor=ROLE)
                 break
             messages.append({"role": "assistant", "content": r["content"], "tool_calls": r["tool_calls"]})
             for tc in r["tool_calls"]:
