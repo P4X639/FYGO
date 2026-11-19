@@ -35,6 +35,19 @@ contre banc n° 5, b12430, protocole ADR-064) donne « pas de différence mesura
 d'autre). La fiche la cite comme **mesure apparentée** (autre version) : indicative, elle ne vaut pas verdict, d'où le statut
 « à évaluer ». Recommandation : évaluer b12532 seulement pour un changement Vulkan/AMD annoncé (1 passage sur 39 versions).
 
+### Premier test de la fiche « Qwen3.6 MTP » (fait cette nuit, lecture seule, sans téléchargement)
+
+- **Le moteur en service sait l'exploiter** : `llama-server --help` de b12418 propose `--spec-type … draft-mtp …`, et
+  `libllama` contient le graphe MTP de l'architecture `qwen35moe` (« QWEN35MOE MTP: missing LM head… »).
+- **Le fichier en service n'a pas la tête MTP** : en-tête GGUF de `Qwen3.6-35B-A3B-UD-Q4_K_M.gguf` lu par
+  `fygo.intel.inventory.gguf_header` — aucune clé `nextn` / `mtp`, 40 blocs. Il faut donc le fichier « MTP »
+  (téléchargement : accord du propriétaire).
+- Test suivant proposé, après accord : instance d'essai sur un port libre, banc complet qwen3.6 avec et sans
+  `--spec-type draft-mtp`, verdict ADR-064 sur le débit et McNemar sur la qualité.
+- Piste voisine **sans téléchargement** : le même moteur offre le décodage spéculatif par n-grammes (`ngram-simple`,
+  `ngram-cache`…), sans modèle d'ébauche. Il demanderait une instance d'essai du llama-server (≈ 12 Gio GPU pour
+  gpt-oss-20b) : non lancée cette nuit (GPU partagé avec le chantier fiabilité), proposée dans docs/ARCHITECTURE-V09.md.
+
 ## Règles de recommandation (fygo/intel/fiches.py)
 
 | Type | Règle |
