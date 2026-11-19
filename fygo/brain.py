@@ -97,6 +97,7 @@ class Brain:
     def chat(self, category: str, messages: list, *, tools: list | None = None, model: str | None = None,
              prefer: str = "quality", mission_id: int | None = None, actor: str = "", retry: bool = True, **kw) -> dict:
         role, escalate, confidential = kw.pop("role", actor), kw.pop("escalate", False), kw.pop("confidential", False)
+        advised = kw.pop("_advised", False)             # second essai interne : déjà conseillé
         m = self.cfg.models()[model] if model else None
         if m is not None and self.remote(m) and not self.remote_allowed(role, True, confidential)[0]:
             m = None                                    # modèle distant demandé mais interdit par le mode : repli local
@@ -112,8 +113,19 @@ class Brain:
             if r is not None:
                 return r
             m = None                                    # budget refusé ou fournisseur en échec : basculement vers le local
+        imposed = m is not None
         m = m or self.pick(category, prefer, "tools" if tools else "chat")
         base, key = self.cfg.endpoint(m.endpoint)
+        advisory = bool(self.cfg.get("routing.advisory", False))
+        if advisory and not advised:
+            # MODE CONSEIL (V0.9) : calculé APRÈS le choix réel, qui reste celui utilisé ; ne lève jamais d'exception.
+            from .advisory import advise
+            advise(self, category, messages, tools, m.name,
+                   "imposé par l'appelant" if imposed else f"Brain.pick(« {category} », {prefer})",
+                   mission_id, actor, int(kw.get("max_tokens", 2048) or 2048))
+        if advisory:
+            from .route import inflight
+            inflight(m.name, +1)
         try:
             r = llm.chat(base, m.name, messages, tools=tools, key=key, **kw)
         except llm.LLMError as e:
@@ -125,7 +137,11 @@ class Brain:
             # complet. Second essai avec une limite doublée ; la température ne change que pour sortir d'une boucle.
             more = min(2 * int(kw.get("max_tokens", 2048)), max(4096, (m.ctx or 8192) // 2))
             return self.chat(category, messages, tools=tools, model=m.name, mission_id=mission_id, actor=actor,
-                             retry=False, **{**kw, "temperature": 0.7, "max_tokens": more})
+                             retry=False, _advised=True, **{**kw, "temperature": 0.7, "max_tokens": more})
+        finally:
+            if advisory:
+                from .route import inflight
+                inflight(m.name, -1)
         self.store.event("llm", {"model": m.name, "category": category, "seconds": round(r["seconds"], 2),
                                  "tps": r["tps"], "usage": r["usage"], "tool_calls": len(r["tool_calls"]),
                                  "truncated": r["truncated"],
@@ -135,7 +151,7 @@ class Brain:
         if r["truncated"] and retry:
             # boucle de raisonnement observée à température 0 : un second essai plus chaud en sort le plus souvent
             return self.chat(category, messages, tools=tools, model=m.name, mission_id=mission_id, actor=actor,
-                             retry=False, **{**kw, "temperature": 0.7})
+                             retry=False, _advised=True, **{**kw, "temperature": 0.7})
         return r
 
     def _remote_chat(self, m: Model, category: str, messages: list, tools, mission_id, actor: str, kw: dict) -> dict | None:

@@ -36,6 +36,9 @@ threads = 16
 n-gpu-layers = 999
 threads = 8
 
+[routing]                         # routage en MODE CONSEIL (V0.9, docs/ROUTAGE-CONSEIL.md) : journalise ce que `fygo route`
+advisory = false                  # aurait choisi à côté du choix réel de Brain.chat, qui reste inchangé ; désactivé par défaut
+
 [ui]
 host = "127.0.0.1"
 port = 8090

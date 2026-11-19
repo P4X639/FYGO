@@ -18,6 +18,9 @@ from __future__ import annotations
 
 import json
 import re
+import statistics
+import threading
+import time
 import urllib.request
 from pathlib import Path
 
@@ -49,6 +52,48 @@ WEIGHTS = {"qualite": {"latence": 0.01, "chargement": 0.01},     # points de qua
 NOISE = 0.05                    # écart de qualité dans le bruit de mesure (≈ 2 tâches sur 46) : modèles traités ex æquo
 LOAD_S_PER_GIB = 1.5            # estimation du temps de chargement (lecture disque + allocation), à mesurer
 MEM_MARGIN_GIB = 2.0            # marge (cache KV, tampons)
+
+
+# Appels en cours dans ce processus, par modèle (tenu par Brain.chat) : la part de la file que /slots ne montre pas.
+_inflight: dict[str, int] = {}
+_inflight_lock = threading.Lock()
+_medians: dict = {}
+
+
+def inflight(model: str, delta: int) -> None:
+    with _inflight_lock:
+        _inflight[model] = max(0, _inflight.get(model, 0) + delta)
+
+
+def median_durations(store, names, ttl: float = 60.0, n: int = 300) -> dict:
+    """Durée médiane mesurée d'un appel, par modèle : journal `llm` (n derniers appels), mise en cache `ttl` secondes."""
+    now, out = time.time(), {}
+    for name in names:
+        hit = _medians.get((id(store), name))
+        if hit and now - hit[0] < ttl:
+            out[name] = hit[1]
+            continue
+        xs = [r["s"] for r in store.rows("SELECT json_extract(data,'$.seconds') AS s FROM events WHERE kind='llm' "
+                                          "AND json_extract(data,'$.model')=? ORDER BY id DESC LIMIT ?", (name, n))
+              if isinstance(r["s"], (int, float))]
+        val = {"duree_s": round(statistics.median(xs), 2), "n": len(xs), "source": f"journal llm ({len(xs)} appels)"} if xs else None
+        _medians[(id(store), name)] = (now, val)
+        out[name] = val
+    return out
+
+
+def queue_of(system, state: dict, names) -> dict:
+    """Requêtes en cours × durée médiane mesurée, par modèle (la latence du registre à défaut de mesure)."""
+    med = median_durations(system.store, names)
+    with _inflight_lock:
+        local = dict(_inflight)
+    out = {}
+    for name in names:
+        busy = 1 if (state.get(name) or {}).get("occupe") else 0
+        m = med.get(name)
+        out[name] = {"en_cours": max(local.get(name, 0), busy), "duree_s": m["duree_s"] if m else None,
+                     "source": m["source"] if m else "latence du registre (aucun appel journalisé)"}
+    return out
 
 
 def classify(request: str) -> tuple[str, str]:
@@ -107,18 +152,22 @@ def gpu_free_gib(res: dict) -> float | None:
 
 
 def route(system, request: str = "", profile: str | None = None, model: str | None = None, tokens: int | None = None,
-          max_tokens: int = 2048, state: dict | None = None, resources: dict | None = None) -> dict:
-    """Décision expliquée. `state` / `resources` : état imposé (scénarios reproductibles, marqué « simulé ») ;
-    sinon lus sur la machine (« réel »)."""
+          max_tokens: int = 2048, state: dict | None = None, resources: dict | None = None, queue: dict | None = None,
+          need_tools: bool = False, why: str | None = None) -> dict:
+    """Décision expliquée. `state` / `resources` / `queue` : état imposé (scénarios reproductibles, marqué « simulé ») ;
+    sinon lus sur la machine (« réel »). `queue` : {modèle: {"en_cours", "duree_s", "source"}} ; `need_tools` : l'appel
+    transmet des outils (capacité tools exigée) ; `why` : origine d'un profil imposé."""
     s = system
     real = state is None
     if profile is None:
         profile, why = classify(request)
     else:
-        why = "profil imposé"
+        why = why or "profil imposé"
     if profile not in PROFILES:
         raise ValueError(f"profil inconnu : {profile} (connus : {', '.join(PROFILES)})")
-    P = PROFILES[profile]
+    P = dict(PROFILES[profile])
+    if need_tools and P.get("capacite") == "chat":
+        P["capacite"] = "tools"
     if state is None:
         state = router_state(s.cfg)
     if resources is None:
@@ -153,6 +202,8 @@ def route(system, request: str = "", profile: str | None = None, model: str | No
         out["raisons"].append(f"modèle imposé « {model} » inconnu du registre : refusé (aucune substitution)")
         return out
     lat = {m.name: s.brain.cost(m) * 10 for m in cands}             # Brain.cost = latence d'un échange type / 10
+    if queue is None:
+        queue = queue_of(s, state, [m.name for m in cands])
     lat_min = min(lat.values()) if lat else 1.0
     rows = []
     for m in cands:
@@ -179,9 +230,14 @@ def route(system, request: str = "", profile: str | None = None, model: str | No
         if not excl and "categorie" in P:
             w = WEIGHTS[P["preference"]]
             load_s = 0.0 if r["etat"] == "loaded" else (r["taille_gio"] or 0) * LOAD_S_PER_GIB
+            qd = queue.get(m.name) or {}
+            r["file_en_cours"] = int(qd.get("en_cours") or (1 if r["occupe"] else 0))
+            r["duree_mediane_s"] = qd.get("duree_s") if qd.get("duree_s") is not None else lat[m.name]
+            r["duree_source"] = qd.get("source") or "latence du registre"
+            r["attente_estimee_s"] = round(r["file_en_cours"] * r["duree_mediane_s"], 2)   # requêtes en cours × durée médiane
             pen = {"latence": round(w["latence"] * (lat[m.name] - lat_min), 3),
                    "chargement": round(w["chargement"] * load_s / P.get("amortissement", 1), 3),
-                   "file": round(w["latence"] * lat[m.name] if r["occupe"] else 0.0, 3)}   # une requête complète d'attente
+                   "file": round(w["latence"] * r["attente_estimee_s"], 3)}
             r["penalites"], r["chargement_estime_s"] = pen, round(load_s, 1)
         rows.append(r)
     scored = [r for r in rows if not r["exclu"] and "penalites" in r]
@@ -222,9 +278,10 @@ def route(system, request: str = "", profile: str | None = None, model: str | No
     tie = [r["modele"] for r in ok if r is not best and r.get("qualite_retenue") == best.get("qualite_retenue") and r["qualite"] != best["qualite"]]
     if tie:
         out["raisons"].append(f"écart de qualité avec {', '.join(tie)} inférieur à {NOISE} (bruit de mesure) : ex æquo")
+    fq = f", file {best['file_en_cours']} × {best['duree_mediane_s']} s" if best.get("file_en_cours") else ""
     out["raisons"].append(f"{best['modele']} : qualité {best['qualite']} ({best['mesure']}), "
                           f"latence {best['latence_s']} s, {'chargé' if best['etat'] == 'loaded' else 'non chargé'}"
-                          f"{', occupé' if best['occupe'] else ''} → score {best['score']}")
+                          f"{', occupé' if best['occupe'] else ''}{fq} → score {best['score']}")
     others = sorted((r for r in ok if r is not best), key=lambda r: -r["score"])
     for r in others[:2]:
         gap = round(best["score"] - r["score"], 3)

@@ -1,0 +1,79 @@
+{
+ "date": "2026-11-20 00:14:58",
+ "conseils": [],
+ "generations": [
+  {
+   "categorie": "reasoning",
+   "modele_utilise": "gpt-oss-20b",
+   "secondes": 1.92
+  },
+  {
+   "categorie": "reasoning",
+   "modele_utilise": "gpt-oss-20b",
+   "secondes": 1.82
+  },
+  {
+   "categorie": "reasoning",
+   "modele_utilise": "gpt-oss-20b",
+   "secondes": 1.81
+  },
+  {
+   "categorie": "code",
+   "modele_utilise": "gpt-oss-20b",
+   "secondes": 1.81
+  }
+ ],
+ "rapport": {
+  "periode_jours": 1,
+  "evenements": 34,
+  "sans_conseil": 0,
+  "erreurs": 0,
+  "accords": 13,
+  "desaccords": 21,
+  "taux_accord": 0.382,
+  "par_profil": {
+   "agent": {
+    "appels": 3,
+    "accords": 3,
+    "taux": 1.0
+   },
+   "conversation": {
+    "appels": 7,
+    "accords": 1,
+    "taux": 0.143
+   },
+   "extraction": {
+    "appels": 3,
+    "accords": 0,
+    "taux": 0.0
+   },
+   "programmation": {
+    "appels": 7,
+    "accords": 7,
+    "taux": 1.0
+   },
+   "raisonnement": {
+    "appels": 11,
+    "accords": 2,
+    "taux": 0.182
+   },
+   "synthese": {
+    "appels": 3,
+    "accords": 0,
+    "taux": 0.0
+   }
+  },
+  "desaccords_par_paire": {
+   "gpt-oss-20b → qwen3.6-35b-a3b": 21
+  },
+  "exemple_de_raison": {
+   "gpt-oss-20b → qwen3.6-35b-a3b": "qwen3.6-35b-a3b : qualité 1.0 (mesurée), latence 9.0 s, chargé → score 0.9"
+  },
+  "cout_ms": {
+   "median": 4.9,
+   "max": 511.0,
+   "n": 34
+  },
+  "note": "conseil seulement : le modèle effectivement utilisé n'a jamais été modifié"
+ }
+}

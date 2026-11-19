@@ -1,0 +1,274 @@
+{
+ "periode_h": 101.2,
+ "seuils_s": [
+  120,
+  300,
+  600,
+  900,
+  1800,
+  3600,
+  7200
+ ],
+ "modeles": {
+  "gpt-oss-120b": {
+   "requetes": 717,
+   "reveil_median_s": null,
+   "n_reveils_mesures": 0,
+   "memoire_gio": 60.04,
+   "intervalle_median_s": 6.2,
+   "seuils": [
+    {
+     "seuil_s": 120,
+     "reveils": 19,
+     "reveils_par_jour": 4.5,
+     "attente_reveil_s": null,
+     "veille_h": 90.1,
+     "gio_heures_liberees": 5407.2
+    },
+    {
+     "seuil_s": 300,
+     "reveils": 17,
+     "reveils_par_jour": 4.0,
+     "attente_reveil_s": null,
+     "veille_h": 89.2,
+     "gio_heures_liberees": 5355.0
+    },
+    {
+     "seuil_s": 600,
+     "reveils": 16,
+     "reveils_par_jour": 3.8,
+     "attente_reveil_s": null,
+     "veille_h": 87.8,
+     "gio_heures_liberees": 5271.3
+    },
+    {
+     "seuil_s": 900,
+     "reveils": 15,
+     "reveils_par_jour": 3.6,
+     "attente_reveil_s": null,
+     "veille_h": 86.5,
+     "gio_heures_liberees": 5191.5
+    },
+    {
+     "seuil_s": 1800,
+     "reveils": 13,
+     "reveils_par_jour": 3.1,
+     "attente_reveil_s": null,
+     "veille_h": 83.2,
+     "gio_heures_liberees": 4995.0
+    },
+    {
+     "seuil_s": 3600,
+     "reveils": 12,
+     "reveils_par_jour": 2.8,
+     "attente_reveil_s": null,
+     "veille_h": 77.2,
+     "gio_heures_liberees": 4633.0
+    },
+    {
+     "seuil_s": 7200,
+     "reveils": 8,
+     "reveils_par_jour": 1.9,
+     "attente_reveil_s": null,
+     "veille_h": 66.7,
+     "gio_heures_liberees": 4001.9
+    }
+   ]
+  },
+  "gpt-oss-20b": {
+   "requetes": 13349,
+   "reveil_median_s": 4.05,
+   "n_reveils_mesures": 29,
+   "memoire_gio": 11.58,
+   "intervalle_median_s": 3.6,
+   "seuils": [
+    {
+     "seuil_s": 120,
+     "reveils": 104,
+     "reveils_par_jour": 24.7,
+     "attente_reveil_s": 421.0,
+     "veille_h": 76.8,
+     "gio_heures_liberees": 888.8
+    },
+    {
+     "seuil_s": 300,
+     "reveils": 67,
+     "reveils_par_jour": 15.9,
+     "attente_reveil_s": 271.2,
+     "veille_h": 72.9,
+     "gio_heures_liberees": 843.9
+    },
+    {
+     "seuil_s": 600,
+     "reveils": 44,
+     "reveils_par_jour": 10.4,
+     "attente_reveil_s": 178.1,
+     "veille_h": 68.5,
+     "gio_heures_liberees": 793.3
+    },
+    {
+     "seuil_s": 900,
+     "reveils": 39,
+     "reveils_par_jour": 9.2,
+     "attente_reveil_s": 157.9,
+     "veille_h": 65.1,
+     "gio_heures_liberees": 753.9
+    },
+    {
+     "seuil_s": 1800,
+     "reveils": 34,
+     "reveils_par_jour": 8.1,
+     "attente_reveil_s": 137.6,
+     "veille_h": 55.9,
+     "gio_heures_liberees": 647.8
+    },
+    {
+     "seuil_s": 3600,
+     "reveils": 23,
+     "reveils_par_jour": 5.5,
+     "attente_reveil_s": 93.1,
+     "veille_h": 41.3,
+     "gio_heures_liberees": 478.2
+    },
+    {
+     "seuil_s": 7200,
+     "reveils": 11,
+     "reveils_par_jour": 2.6,
+     "attente_reveil_s": 44.5,
+     "veille_h": 24.2,
+     "gio_heures_liberees": 280.5
+    }
+   ]
+  },
+  "qwen3.6-35b-a3b": {
+   "requetes": 1272,
+   "reveil_median_s": 8.24,
+   "n_reveils_mesures": 11,
+   "memoire_gio": 20.89,
+   "intervalle_median_s": 12.5,
+   "seuils": [
+    {
+     "seuil_s": 120,
+     "reveils": 77,
+     "reveils_par_jour": 18.3,
+     "attente_reveil_s": 634.6,
+     "veille_h": 89.4,
+     "gio_heures_liberees": 1867.4
+    },
+    {
+     "seuil_s": 300,
+     "reveils": 37,
+     "reveils_par_jour": 8.8,
+     "attente_reveil_s": 304.9,
+     "veille_h": 87.1,
+     "gio_heures_liberees": 1819.6
+    },
+    {
+     "seuil_s": 600,
+     "reveils": 27,
+     "reveils_par_jour": 6.4,
+     "attente_reveil_s": 222.5,
+     "veille_h": 84.6,
+     "gio_heures_liberees": 1766.7
+    },
+    {
+     "seuil_s": 900,
+     "reveils": 25,
+     "reveils_par_jour": 5.9,
+     "attente_reveil_s": 206.0,
+     "veille_h": 82.5,
+     "gio_heures_liberees": 1722.8
+    },
+    {
+     "seuil_s": 1800,
+     "reveils": 22,
+     "reveils_par_jour": 5.2,
+     "attente_reveil_s": 181.3,
+     "veille_h": 76.9,
+     "gio_heures_liberees": 1607.4
+    },
+    {
+     "seuil_s": 3600,
+     "reveils": 19,
+     "reveils_par_jour": 4.5,
+     "attente_reveil_s": 156.6,
+     "veille_h": 66.9,
+     "gio_heures_liberees": 1397.8
+    },
+    {
+     "seuil_s": 7200,
+     "reveils": 12,
+     "reveils_par_jour": 2.8,
+     "attente_reveil_s": 98.9,
+     "veille_h": 51.5,
+     "gio_heures_liberees": 1075.3
+    }
+   ]
+  },
+  "qwen3.8-27b": {
+   "requetes": 46,
+   "reveil_median_s": null,
+   "n_reveils_mesures": 0,
+   "memoire_gio": null,
+   "intervalle_median_s": 37.4,
+   "seuils": [
+    {
+     "seuil_s": 120,
+     "reveils": 4,
+     "reveils_par_jour": 0.9,
+     "attente_reveil_s": null,
+     "veille_h": 0.1,
+     "gio_heures_liberees": null
+    },
+    {
+     "seuil_s": 300,
+     "reveils": 0,
+     "reveils_par_jour": 0.0,
+     "attente_reveil_s": null,
+     "veille_h": 0.0,
+     "gio_heures_liberees": null
+    },
+    {
+     "seuil_s": 600,
+     "reveils": 0,
+     "reveils_par_jour": 0.0,
+     "attente_reveil_s": null,
+     "veille_h": 0.0,
+     "gio_heures_liberees": null
+    },
+    {
+     "seuil_s": 900,
+     "reveils": 0,
+     "reveils_par_jour": 0.0,
+     "attente_reveil_s": null,
+     "veille_h": 0.0,
+     "gio_heures_liberees": null
+    },
+    {
+     "seuil_s": 1800,
+     "reveils": 0,
+     "reveils_par_jour": 0.0,
+     "attente_reveil_s": null,
+     "veille_h": 0.0,
+     "gio_heures_liberees": null
+    },
+    {
+     "seuil_s": 3600,
+     "reveils": 0,
+     "reveils_par_jour": 0.0,
+     "attente_reveil_s": null,
+     "veille_h": 0.0,
+     "gio_heures_liberees": null
+    },
+    {
+     "seuil_s": 7200,
+     "reveils": 0,
+     "reveils_par_jour": 0.0,
+     "attente_reveil_s": null,
+     "veille_h": 0.0,
+     "gio_heures_liberees": null
+    }
+   ]
+  }
+ }
+}

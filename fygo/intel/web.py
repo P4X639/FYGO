@@ -177,6 +177,9 @@ def handle_get(system, path: str, q: dict):
             return 200, compare(it, int(q.get("a", ["0"])[0]), int(q.get("b", ["0"])[0]))
         except (KeyError, ValueError):
             return 404, {"error": "banc inconnu"}
+    if path == "/api/intel/fiches":                     # centre d'innovations : fiches décisionnelles, lecture seule (ADR-064)
+        from .fiches import fiches
+        return 200, fiches(it.db.path)
     if path == "/api/intel/settings":
         return 200, {"poids": it.weights(), "interets": it.interests(), "sources": it.sources(), "phases": PHASES}
     return 404, {"error": "introuvable"}

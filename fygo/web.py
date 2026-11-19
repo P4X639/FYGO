@@ -131,6 +131,11 @@ def gateway_stream(system: System, body: dict):
     else:
         raise KeyError(name)
     base, key = system.cfg.endpoint(m.endpoint)
+    if system.cfg.get("routing.advisory", False):       # MODE CONSEIL (V0.9) : après le choix réel, qui reste celui utilisé
+        from .advisory import advise
+        advise(system.brain, category, messages, tools, m.name,
+               f"passerelle en flux : {'Brain.pick' if name in ALIASES else 'modèle demandé'} ({name})", actor="gateway",
+               max_tokens=int(body.get("max_tokens") or 2048))
     payload = {k: v for k, v in body.items() if k in ("messages", "tools", "temperature", "max_tokens", "top_p", "stop", "tool_choice")}
     wants_usage = bool((body.get("stream_options") or {}).get("include_usage"))
     t0 = time.time()
@@ -175,7 +180,7 @@ def make_server(system: System, host: str | None = None, port: int | None = None
     from .config import ROOT
     from .webauth import AuthError, WebAuth, set_cookie
     PUBLIC_API = ("/api/portal", "/api/version", "/api/session", "/api/discover")
-    PAGES = {"/missions": "missions.html", "/import": "import.html", "/connexion": "connexion.html"}
+    PAGES = {"/missions": "missions.html", "/import": "import.html", "/connexion": "connexion.html", "/labo": "labo.html"}
     MID = re.compile(r"^/api/missions/(\d{1,9})(/fichier|/reprise|/journal|/annuler|/reprendre)?$")
     ref = {}
     jobs, jobs_lock = {}, threading.Lock()                       # indexations lancées depuis l'interface (une à la fois)
@@ -333,6 +338,9 @@ def make_server(system: System, host: str | None = None, port: int | None = None
                 from .discover import doc
                 text = doc(system, q.get("name", [""])[0])
                 return self._send(200, {"texte": text}) if text is not None else self._send(404, {"error": "document non consultable"})
+            if u.path == "/api/labo":                           # laboratoire de modèles : mesures enregistrées, lecture seule
+                from .labo import payload as labo_payload
+                return self._send(200, labo_payload(system))
             if u.path == "/api/dashboard":
                 from .dashboard import snapshot
                 return self._send(200, snapshot(system))

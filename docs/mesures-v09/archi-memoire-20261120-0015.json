@@ -1,0 +1,111 @@
+{
+ "date": "2026-11-20 00:13:48",
+ "unites": {
+  "fygo-chat-adapter.service": {
+   "pid": 696106,
+   "cgroup_mio": 348,
+   "pic_mio": 407,
+   "rss_mio": 359.0,
+   "swap_mio": 29.6,
+   "redemarrages": "0",
+   "actif_depuis": "Thu 2026-11-19 16:21:40 CET"
+  },
+  "fygo-chat.service": {
+   "pid": 2310,
+   "cgroup_mio": 22,
+   "pic_mio": 61,
+   "rss_mio": 3.3,
+   "swap_mio": 0.3,
+   "redemarrages": "0",
+   "actif_depuis": "Wed 2026-11-18 11:49:36 CET"
+  },
+  "fygo-essai-integ-adapter.service": {
+   "pid": 1028146,
+   "cgroup_mio": 40,
+   "pic_mio": 43,
+   "rss_mio": 54.9,
+   "swap_mio": 0.0,
+   "redemarrages": "0",
+   "actif_depuis": "Fri 2026-11-20 00:05:02 CET"
+  },
+  "fygo-llm.service": {
+   "pid": 19030,
+   "cgroup_mio": 18245,
+   "pic_mio": 22136,
+   "rss_mio": 46.7,
+   "swap_mio": 42.3,
+   "redemarrages": "0",
+   "actif_depuis": "Wed 2026-11-18 12:02:51 CET"
+  },
+  "fygo-mission-web-nouvelle-001346.service": {
+   "pid": 1056426,
+   "cgroup_mio": 18,
+   "pic_mio": 18,
+   "rss_mio": 33.5,
+   "swap_mio": 0.0,
+   "redemarrages": "0",
+   "actif_depuis": "Fri 2026-11-20 00:13:46 CET"
+  },
+  "fygo-search.service": {
+   "pid": 2311,
+   "cgroup_mio": 24,
+   "pic_mio": 75,
+   "rss_mio": 15.5,
+   "swap_mio": 2.0,
+   "redemarrages": "0",
+   "actif_depuis": "Wed 2026-11-18 11:49:36 CET"
+  },
+  "fygo-ui.service": {
+   "pid": 696104,
+   "cgroup_mio": 47,
+   "pic_mio": 72,
+   "rss_mio": 56.4,
+   "swap_mio": 2.4,
+   "redemarrages": "0",
+   "actif_depuis": "Thu 2026-11-19 16:21:40 CET"
+  }
+ },
+ "llama": [
+  {
+   "modele": "embed",
+   "pid": 681141,
+   "rss_mio": 136.2,
+   "swap_mio": 14.4
+  },
+  {
+   "modele": "rerank",
+   "pid": 716952,
+   "rss_mio": 166.5,
+   "swap_mio": 0.0
+  },
+  {
+   "modele": "gpt-oss-20b",
+   "pid": 716999,
+   "rss_mio": 8332.0,
+   "swap_mio": 0.0
+  },
+  {
+   "modele": "qwen3.6-35b-a3b",
+   "pid": 875918,
+   "rss_mio": 1050.4,
+   "swap_mio": 0.0
+  }
+ ],
+ "conteneurs": {
+  "fygo-searxng": "22.32MB / 1.074GB",
+  "fygo-openwebui": "92.39MB / 3.221GB"
+ },
+ "gpu": {
+  "vram_utilisee_gio": 36.72,
+  "vram_totale_gio": 96.0,
+  "gtt_utilisee_gio": 2.06,
+  "gtt_totale_gio": 15.24
+ },
+ "hote": {
+  "ram_totale_gio": 30.47,
+  "ram_disponible_gio": 12.58,
+  "cache_gio": 11.26,
+  "swap_total_gio": 8.0,
+  "swap_utilise_gio": 2.68
+ }
+}

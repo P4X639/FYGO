@@ -164,14 +164,27 @@ sonde = "route"
 commande = "python3 -m fygo doctor"
 
 [[service]]
+id = "labo-modeles"
+nom = "Laboratoire de modèles"
+description = "Comparaison des modèles locaux depuis les mesures enregistrées (débit, premier jeton, mémoire, latence, qualité, concurrence, stabilité), avec source et date de chaque chiffre. Lecture seule."
+categorie = "modeles"
+maturite = "experimental"
+acces = "local"
+url = "/labo"
+vue = "supervision"
+sonde = "route"
+commande = "python3 -m fygo labo --collecte"
+doc = "docs/LABO-MODELES.md"
+
+[[service]]
 id = "routage"
 nom = "Routage explicable des modèles"
 description = "Quel modèle pour quelle demande, et pourquoi (décision seulement, aucun chargement)."
 categorie = "routage"
 maturite = "experimental"
 acces = "proprietaire"
-commande = "python3 -m fygo route \"demande\""
-doc = "docs/ROUTAGE-V08.md"
+commande = "python3 -m fygo route --explain \"demande\""
+doc = "docs/ROUTAGE-CONSEIL.md"
 
 [[service]]
 id = "plan-ressources"

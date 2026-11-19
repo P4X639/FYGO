@@ -49,6 +49,13 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--profile", help="profil imposé (conversation, raisonnement, programmation, extraction, synthese, agent, embeddings, reranking, creatif)")
     p.add_argument("--model", help="mode manuel : modèle imposé (refusé, sans substitution, s'il n'est pas admissible)")
     p.add_argument("--tokens", type=int, help="taille de l'entrée en jetons (défaut : estimée sur la demande)")
+    p.add_argument("--explain", action="store_true", help="explication en texte lisible (profil, capacité, qualité et latence mesurées, chargement, mémoire GPU, file)")
+    p.add_argument("--tools", action="store_true", help="avec --explain : la demande transmet des outils (capacité tools exigée)")
+    p.add_argument("--advisory-report", action="store_true", help="mode conseil : accord / désaccord entre le choix réel et le conseil, sur le journal")
+    p.add_argument("--days", type=float, default=7.0, help="avec --advisory-report : période en jours (défaut 7)")
+    p = sub.add_parser("labo", help="laboratoire de modèles : comparaison depuis les mesures enregistrées (lecture seule)")
+    p.add_argument("--collecte", action="store_true", help="relit le journal du llama-server et la mémoire estimée par le routeur (aucune génération)")
+    p.add_argument("--depuis", default="14 days ago", help="avec --collecte : début de la période du journal")
     p = sub.add_parser("mission", help="exécute une mission multi-agents")
     p.add_argument("goal", nargs="?", default="")
     p.add_argument("--resume", type=int, metavar="ID", help="reprend une mission interrompue ou en échec là où son journal s'arrête")
@@ -125,7 +132,8 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("watch", help="veille planifiée : versions des briques suivies, nouveaux dépôts et modèles ; rapport daté")
     sub.add_parser("backup", help="sauvegarde cohérente de la base dans le dossier de sauvegardes")
     p = sub.add_parser("intel", help="Intelligence & Optimization : inventaire, veille, analyse, résumés, exécution quotidienne (var/intel.db)")
-    p.add_argument("action", choices=["inventory", "collect", "analyze", "summarize", "base", "run", "status", "bench", "compare", "candidate"])
+    p.add_argument("action", choices=["inventory", "collect", "analyze", "summarize", "base", "run", "status", "bench", "compare", "candidate", "fiches"])
+    p.add_argument("--json", action="store_true", help="fiches : sortie JSON (défaut : texte lisible)")
     p.add_argument("--only", nargs="*", help="collect : préfixes de sources (flux:, releases:, arxiv:, hf:, github:, searxng:)")
     p.add_argument("--phases", nargs="*", help="run : phases à exécuter (inventaire collecte analyse resumes base synthese)")
     p.add_argument("--trigger", default="manuel", help="run : minuterie | manuel | reprise")
@@ -200,9 +208,19 @@ def main(argv: list[str] | None = None) -> int:
             out(ds.analyze(a.folder, Path(a.analyze).read_text()) if a.analyze else ds.inventory(a.folder))
         except (Denied, ValueError) as e:
             raise SystemExit(f"fygo docspace : refusé — {e}")
+    elif a.cmd == "labo":
+        from . import labo
+        out(labo.collect(s, a.depuis) if a.collecte else labo.payload(s))
     elif a.cmd == "route":
-        from .route import route
-        out(route(s, a.request, profile=a.profile, model=a.model, tokens=a.tokens))
+        if a.advisory_report:
+            from .advisory import enabled, report
+            out(report(s.store, a.days) | {"mode_conseil_actif": enabled(s.cfg)})
+        elif a.explain:
+            from .advisory import explain
+            print(explain(s, a.request, tools=a.tools))
+        else:
+            from .route import route
+            out(route(s, a.request, profile=a.profile, model=a.model, tokens=a.tokens))
     elif a.cmd == "mission":
         if a.cancel is not None:
             out(s.orchestrator.cancel(a.cancel, a.reason))
@@ -431,6 +449,10 @@ def main(argv: list[str] | None = None) -> int:
         srv = make_server(s)
         print(f"FYGO OS — supervision sur http://{srv.server_address[0]}:{srv.server_address[1]}")
         srv.serve_forever()
+    elif a.cmd == "intel" and a.action == "fiches":            # centre d'innovations : lecture seule de var/intel.db
+        from .intel.fiches import fiches, texte
+        res = fiches(s.cfg.data_dir / "intel.db")
+        out(res) if a.json else print(texte(res))
     elif a.cmd == "intel":
         from .intel.core import PHASES, Intel
         it = Intel(s)
