@@ -19,6 +19,7 @@ from tests.test_chat_identity import IdentityCase
 HISTORIC = ["fygo_catalogue", "kb_search", "skill_run", "skill_test", "fygo_journal", "pipeline_run", "mission_propose", "fygo_plan",
             "image_propose", "mission_resume", "mission_status"]
 NEW = ["missions_list", "mission_history", "mission_cancel", "docspace_inventory"]
+DATA = ["data_profile", "data_query"]                 # V0.9, expérimental, désactivés par défaut
 
 
 def tool_events(store, name):
@@ -27,7 +28,7 @@ def tool_events(store, name):
 
 class TestRegistry(AssistantCase):
     def test_registry_order_names_and_flags(self):
-        self.assertEqual([t.name for t in T.REGISTRY], HISTORIC + NEW)           # ordre de présentation historique conservé
+        self.assertEqual([t.name for t in T.REGISTRY], HISTORIC + NEW + DATA)           # ordre de présentation historique conservé
         self.assertEqual(len(T.BY_NAME), len(T.REGISTRY))
         self.assertEqual(T.PROPOSING, {"mission_propose", "image_propose", "mission_resume", "mission_cancel"})
         for t in T.REGISTRY:

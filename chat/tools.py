@@ -335,5 +335,154 @@ REGISTRY: list[Tool] = [
          hint="docspace_inventory pour décrire les fichiers de l'espace documentaire"),
 ]
 
+
+# --- V0.9 (expérimental) : analyse de données en LECTURE SEULE (fygo/dataset.py) --------------------------------------
+# Désactivés par défaut : proposés seulement au propriétaire ET si `[chat] outils_donnees = true`. Sans ce réglage, la liste
+# d'outils et la consigne du chat sont exactement celles de la V0.8. Racines : celles de l'espace documentaire (DocSpace),
+# jamais `[data] roots`. Aucune exécution de code : les paramètres sont déclaratifs (filtres, agrégats, tri) et validés.
+DATA_OUT_ROWS = 50                              # lignes de résultat rendues au modèle (au-delà : troncature DÉCLARÉE)
+DATA_OUT_CHARS = 9000
+
+
+def _data_on(a):
+    return a.owner() and a.s.cfg.get("chat.outils_donnees", False) is True
+
+
+def _data_limits():
+    from fygo.dataset import Limits
+    return Limits(max_octets=20 * 2**20, max_lignes=100_000, delai_s=20.0, memoire_mo=0)
+
+
+def _data_roots(a):
+    from fygo.docspace import DocSpace
+    return DocSpace(a.s).roots
+
+
+def _strs(v, name: str, most: int = 10) -> list[str]:
+    if v is None or v == "":
+        return []
+    if isinstance(v, str):
+        v = [v]
+    if not isinstance(v, list) or len(v) > most or not all(isinstance(x, (str, int, float)) for x in v):
+        raise ValueError(f"{name} : liste de {most} textes au plus attendue")
+    return [str(x)[:300] for x in v]
+
+
+def _bounded(payload: dict, rows_key: tuple | None) -> str:
+    """JSON borné : lignes limitées à DATA_OUT_ROWS puis réduites jusqu'à tenir en DATA_OUT_CHARS ; toute réduction est
+    déclarée dans `troncature` (jamais de JSON coupé au milieu)."""
+    if rows_key:
+        holder, key = rows_key
+        rows = holder[key]
+        total, keep = len(rows), min(len(rows), DATA_OUT_ROWS)
+        while True:
+            holder[key] = rows[:keep]
+            if keep < total:
+                payload["troncature"] = {"lignes_totales": total, "lignes_rendues": keep,
+                                         "note": "résultat partiel : ne pas extrapoler ; affiner par filtre, tri ou top"}
+            out = json.dumps(payload, ensure_ascii=False, default=str)
+            if len(out) <= DATA_OUT_CHARS or keep <= 1:
+                break
+            keep = max(1, keep // 2)
+    out = json.dumps(payload, ensure_ascii=False, default=str)
+    if len(out) > DATA_OUT_CHARS:
+        raise ValueError("résultat trop volumineux pour le chat : utiliser `python3 -m fygo data` en ligne de commande")
+    return out
+
+
+def _data_head(r: dict) -> dict:
+    from fygo.dataset import describe_op
+    p = r["provenance"]
+    return {"fichier": p["fichier"], "sha256": p["sha256"], "format": p["format"], "encodage": p.get("encodage"),
+            "enregistrements_total": p["total_enregistrements"], "enregistrements_utilises": r["enregistrements_utilises"]["compte"],
+            "operation": describe_op(r["operation"]), "empreinte_resultat": r["empreinte_resultat"],
+            "consigne": "citer le fichier et le SHA-256 ; ne rapporter que des chiffres présents ici"}
+
+
+def _data_profile(a, args, convo):
+    from fygo.dataset import run
+    r = run({"type": "profil", "fichier": str(args.get("fichier") or ""), "feuille": args.get("feuille") or None,
+             "filtres": _strs(args.get("filtres"), "filtres"),
+             "manquants": None if args.get("manquants") is None else str(args["manquants"])[:200]},
+            _data_roots(a), _data_limits())
+    keep = ("nom", "type", "compte", "manquants", "manquants_detail", "distincts", "min", "max", "somme", "moyenne", "mediane",
+            "ecart_type", "q1", "q3", "valeurs_frequentes")
+    res = r["resultat"]
+    an = res["anomalies"]
+    payload = dict(_data_head(r), colonnes=[{k: c[k] for k in keep if k in c} for c in res["colonnes"]],
+                   anomalies={"doublons_lignes_en_trop": an["doublons"]["lignes_en_trop"], "constantes": an["constantes"],
+                              "colonnes_vides": an["vides"],
+                              "aberrantes": {c: o["compte"] for c, o in an["aberrantes"].items()}})
+    return _bounded(payload, (payload, "colonnes"))
+
+
+def _data_query(a, args, convo):
+    from fygo.dataset import run
+    kind = {"groupby": "groupby", "agregation": "groupby", "lignes": "lignes", "pivot": "pivot"}.get(str(args.get("operation")))
+    if kind is None:
+        raise ValueError("operation : groupby, lignes ou pivot")
+    top = args.get("top")
+    if top is not None and (not isinstance(top, int) or isinstance(top, bool) or not 1 <= top <= 1000):
+        raise ValueError("top : entier de 1 à 1000")
+    op = {"type": kind, "fichier": str(args.get("fichier") or ""), "feuille": args.get("feuille") or None,
+          "filtres": _strs(args.get("filtres"), "filtres"),
+          "manquants": None if args.get("manquants") is None else str(args["manquants"])[:200]}
+    if kind == "groupby":
+        op.update(by=_strs(args.get("by"), "by", 5), agg=_strs(args.get("agg"), "agg"), tri=_strs(args.get("tri"), "tri", 5), top=top)
+        if not op["by"] and not op["agg"]:
+            raise ValueError("groupby : by et/ou agg requis")
+    elif kind == "lignes":
+        op.update(colonnes=_strs(args.get("colonnes"), "colonnes", 20), tri=_strs(args.get("tri"), "tri", 5), top=top)
+    else:
+        aggs = _strs(args.get("agg"), "agg", 1)
+        op.update(lignes=str(args.get("lignes") or ""), colonnes_pivot=str(args.get("colonnes_pivot") or ""),
+                  agg=aggs[0] if aggs else "compte")
+    r = run(op, _data_roots(a), _data_limits())
+    res = r["resultat"]
+    table = {"colonnes": res["colonnes"], "lignes": res["lignes"]}
+    if kind == "pivot":
+        table["total"] = res["total"]
+    if kind == "lignes":
+        table["enregistrements"] = res["enregistrements"][:DATA_OUT_ROWS]
+    if res.get("top"):
+        table["top"] = res["top"]
+    if res.get("valeurs_vides_ignorees"):
+        table["valeurs_vides_ignorees"] = res["valeurs_vides_ignorees"]
+    payload = dict(_data_head(r), resultat=table)
+    out = _bounded(payload, (table, "lignes"))
+    return out
+
+
+_DATA_FILE = {"type": "string", "description": "chemin d'un fichier CSV, TSV, JSON, JSON Lines ou XLSX sous une racine de "
+                                               "l'espace documentaire (docspace_inventory les liste)"}
+_DATA_LIST = {"type": "array", "items": {"type": "string"}}
+_DATA_COMMON = {"fichier": _DATA_FILE, "feuille": {"type": "string", "description": "XLSX : feuille (défaut : la première)"},
+                "filtres": dict(_DATA_LIST, description="« colonne opérateur valeur » (ET logique) ; opérateurs = != < <= > >= "
+                                                        "contient commence_par vide non_vide"),
+                "manquants": {"type": "string", "description": "marqueurs de valeur manquante séparés par des virgules "
+                                                               "(défaut NA,N/A,null,-)"}}
+
+REGISTRY += [
+    Tool("data_profile", "Profil en LECTURE SEULE d'un fichier de données de l'espace documentaire : types, manquants (dont "
+         "marqueurs NA/null/-), distincts, min, max, somme, moyenne, médiane, écart-type, quartiles, doublons, aberrantes. "
+         "Rend l'empreinte SHA-256 du fichier. Aucun code exécuté, aucun fichier modifié.",
+         dict(_DATA_COMMON), ("fichier",), _data_on, _data_profile, timeout=60,
+         hint="data_profile et data_query pour analyser un fichier de données de l'espace documentaire (cite le fichier et "
+              "son SHA-256 ; n'invente aucun chiffre absent du résultat)"),
+    Tool("data_query", "Requête déclarative en LECTURE SEULE sur un fichier de données de l'espace documentaire : agrégation "
+         "(groupby : by + agg somme, moyenne, compte, min, max, mediane, ecart_type, variance, distincts ; sans by = global), "
+         "enregistrements (lignes : colonnes, tri, top) ou tableau croisé (pivot : lignes × colonnes_pivot, un agg). "
+         "Résultat borné, troncature déclarée.",
+         dict(_DATA_COMMON, operation={"type": "string", "enum": ["groupby", "lignes", "pivot"]},
+              by=dict(_DATA_LIST, description="colonnes de regroupement"),
+              agg=dict(_DATA_LIST, description="fonction:COLONNE, ex. somme:unites ; compte seul = nombre de lignes"),
+              tri=dict(_DATA_LIST, description="COLONNE ou COLONNE:desc (pour groupby : nom de colonne du résultat, ex. somme(unites):desc)"),
+              top={"type": "integer", "description": "N premières lignes après tri (1 à 1000)"},
+              colonnes=dict(_DATA_LIST, description="lignes : colonnes à rendre"),
+              lignes={"type": "string", "description": "pivot : colonne en lignes"},
+              colonnes_pivot={"type": "string", "description": "pivot : colonne en colonnes"}),
+         ("fichier", "operation"), _data_on, _data_query, timeout=60),
+]
+
 BY_NAME = {t.name: t for t in REGISTRY}
 PROPOSING = frozenset(t.name for t in REGISTRY if t.proposes)
