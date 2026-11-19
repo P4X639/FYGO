@@ -105,11 +105,57 @@ Suivre [MULTI-UTILISATEURS.md](MULTI-UTILISATEURS.md) section 5 avec les section
 
 ## 5. Mutations (contrôles neutralisés un à un)
 
-MUTATIONS_A_COMPLETER
+Script : `scripts/mutations-securite.py` (à lancer dans un clone jetable : il modifie puis restaure les fichiers). Chaque
+mutation remplace un contrôle par son absence, exécute la suite adversariale, restaure. **24 mutations, 24 détectées** (20/11,
+clone de `5ceda1f`).
+
+| Mutation (contrôle neutralisé) | Fichier | Détectée | Tests en échec |
+|---|---|:-:|---|
+| M1 Host hors boucle locale | `fygo/webauth.py` | oui | `test_rebinding_dns_host` |
+| M2 Origin étrangère | `fygo/webauth.py` | oui | `test_origines` |
+| M3 Referer étranger | `fygo/webauth.py` | oui | `test_referer_etranger_sans_origin` |
+| M4 jeton CSRF | `fygo/webauth.py` | oui | `test_aucun_secret_web_dans_la_base_ni_les_journaux`, `test_chaque_ecriture_exige_le_csrf_de_la_session` |
+| M5 permission du rôle (écriture) | `fygo/webauth.py` | oui | `test_chaque_ecriture_exige_la_permission`, `test_permissions_par_role` |
+| M6 Content-Type exact | `fygo/webauth.py` | oui | `test_content_type_hors_json` |
+| M7 en-têtes répétés | `fygo/webauth.py` | oui | `test_en_tetes_de_securite_repetes` |
+| M8 cookie ambigu | `fygo/webauth.py` | oui | `test_cookie_de_session_ambigu` |
+| M9 cookie propre au port | `fygo/webauth.py` | oui | `test_le_cookie_porte_le_port_de_l_instance`, `test_rejeu_de_session_vers_une_autre_instance` |
+| M10 chaîne de requête hors du journal | `fygo/webauth.py` | oui | `test_aucun_secret_web_dans_la_base_ni_les_journaux` |
+| M11 session révoquée | `fygo/webauth.py` | oui | `test_code_et_session` |
+| M12 session expirée | `fygo/webauth.py` | oui | `test_code_et_session` |
+| M13 code à usage unique | `fygo/webauth.py` | oui | `test_code_et_session` |
+| M14 veille : permission + CSRF | `fygo/web.py` | oui | `test_chaque_ecriture_exige_la_permission`, `test_chaque_ecriture_exige_le_csrf_de_la_session` |
+| M15 Content-Length validé | `fygo/web.py` | oui | `test_content_length_invalide` |
+| M16 séparateur « -- » de l'objectif | `fygo/webmissions.py` | oui | `test_objectif_ne_peut_pas_injecter_d_option` |
+| M17 fichiers cachés | `fygo/webmissions.py` | oui | `test_fichiers_confines` |
+| M18 liens physiques | `fygo/webmissions.py` | oui | `test_fichiers_confines` |
+| M19 aperçu borné | `fygo/webmissions.py` | oui | `test_apercu_borne` |
+| M20 algorithme HS256 seul | `chat/identity.py` | oui | `test_jetons_hostiles_403_sans_erreur_interne`, `test_signature_et_algorithme` |
+| M21 nbf / iat futurs | `chat/identity.py` | oui | `test_jetons_hostiles_403_sans_erreur_interne`, `test_temps` |
+| M22 durée de vie maximale | `chat/identity.py` | oui | `test_jetons_hostiles_403_sans_erreur_interne`, `test_temps` |
+| M23 en-tête et charge objets | `chat/identity.py` | oui | `test_jetons_hostiles_403_sans_erreur_interne`, `test_structures_non_objet` |
+| M24 expiration | `chat/identity.py` | oui | `test_temps` |
 
 ## 6. Essai réel et résultats
 
-ESSAI_A_COMPLETER
+**Instance réelle isolée** (20/11, ~01 h) : `scripts/essai.py creer sec --depot ~/experiments/fygo-sec --ref securite --port 8096
+--copie-base` (commit servi `5ceda1f`, copie cohérente de la base de production, 33 missions ; sessions web purgées), puis
+`[ui] auth = "session"`, `actions = true`, `session_ttl_s = 3600` dans `~/experiments/essais/sec/fygo.toml`, `essai.py demarrer sec`
+(PID dédié, RSS ≈ 39 Mo), puis :
+
+    FYGO_CONFIG=~/experiments/essais/sec/fygo.toml python3 scripts/attaque-web.py
+
+Résultat : **89/89 attaques refusées comme attendu, 0 fuite** ; rejoué une seconde fois à l'identique (89/89, 0 fuite).
+Rapport : `var/reports/securite-adversariale.json` du clone (non versionné ; aucun secret, vérifié par le script avant écriture).
+Familles : sans session (17 routes), public (3), cookie (attributs + nom propre au port), rôles (10), CSRF (5), confirmation,
+intersites (Origin ×4, Referer, Content-Type ×4), rebinding DNS (Host ×5 + sans Host), méthodes (5), en-têtes répétés (5),
+tailles (4), JSON (5), rejeu (code rejoué / expiré, cookie forgé / ambigu / ancien nom, session expirée / révoquée), fichiers
+(6 chemins), témoins positifs (requête légitime, annulation d'une mission d'essai créée par le script), journal (65 refus
+journalisés, aucune chaîne de requête), fuites (codes, jetons, CSRF absents des tables, de la base brute, du WAL et des
+journaux). Aucune erreur dans `logs/ui.log`, aucun événement `ui_error`. Aucune mission lancée (proposition sans confirmation).
+L'essai a été nettoyé (`essai.py nettoyer sec`, port 8096 libre). Production non touchée.
+
+**Suite complète** : `python3 -m unittest discover -s tests -t .` → **460 tests, OK** (1 ignoré) ; 423 avant le chantier.
 
 ## 7. Limites
 
