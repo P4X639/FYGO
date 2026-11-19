@@ -292,6 +292,19 @@ class Guardian:
                 self.bwrap_cmd() + ["/usr/bin/true"], capture_output=True).returncode == 0
         return self._bwrap
 
+    def _limits(self):
+        """Plafond de mémoire virtuelle du code exécuté (V0.8) : `[guardian] exec_memory_mb`, 4096 par défaut, 0 = aucun.
+        Hérité par bwrap et tous les processus enfants : un code qui alloue sans fin échoue (MemoryError) au lieu
+        d'épuiser la mémoire partagée avec les modèles."""
+        mb = int(self.cfg.get("guardian.exec_memory_mb", 4096) or 0)
+        if mb <= 0:
+            return None
+
+        def apply():
+            import resource
+            resource.setrlimit(resource.RLIMIT_AS, (mb * 2**20, mb * 2**20))
+        return apply
+
     def run_python(self, code: str, timeout: float | None = None) -> tuple[int, str]:
         """Exécute du code non fiable : bwrap sans réseau, sinon refus (sauf dérogation explicite)."""
         timeout = timeout or float(self.cfg.get("guardian.exec_timeout_s", 20))
@@ -305,7 +318,7 @@ class Guardian:
         else:
             raise Denied("exécution isolée indisponible (bwrap) et allow_unsandboxed_exec=false")
         try:
-            p = subprocess.run(cmd, cwd=self.ws, capture_output=True, text=True, timeout=timeout)
+            p = subprocess.run(cmd, cwd=self.ws, capture_output=True, text=True, timeout=timeout, preexec_fn=self._limits())
             return p.returncode, (p.stdout + p.stderr)
         except subprocess.TimeoutExpired:
             return 124, f"délai dépassé ({timeout}s)"
@@ -322,7 +335,7 @@ class Guardian:
         env = {"PATH": "/usr/bin:/bin", "HOME": "/tmp", "LANG": "C.UTF-8", "PYTHONDONTWRITEBYTECODE": "1",
                "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_SYSTEM": "/dev/null", "GIT_TERMINAL_PROMPT": "0"}
         try:
-            p = subprocess.run(cmd, cwd=self.ws, capture_output=True, text=True, timeout=timeout, env=env)
+            p = subprocess.run(cmd, cwd=self.ws, capture_output=True, text=True, timeout=timeout, env=env, preexec_fn=self._limits())
             return p.returncode, (p.stdout + p.stderr)
         except subprocess.TimeoutExpired:
             return 124, f"délai dépassé ({timeout}s)"

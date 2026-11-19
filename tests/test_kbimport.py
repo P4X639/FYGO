@@ -74,3 +74,16 @@ class TestKbImport(Base):
                 self.ki.scan(bad)
         self.assertFalse((self.ki.inbox_root / "inconnue").exists())
         self.assertEqual(self.ki.pending(), {"alpha": 0})
+
+
+class TestExecMemoryLimit(Base):
+    def test_runaway_allocation_fails_instead_of_eating_shared_memory(self):
+        self.sys.cfg.raw.setdefault("guardian", {})["allow_unsandboxed_exec"] = True      # bac à sable de test sans bwrap
+        g = self.sys.guardian
+        rc, out = g.run_python("x = bytearray(6 * 2**30)\nprint('alloue')")
+        self.assertNotEqual(rc, 0)
+        self.assertIn("MemoryError", out)
+        rc, out = g.run_python("x = bytearray(64 * 2**20)\nprint('ok', len(x))")
+        self.assertEqual(rc, 0, out)
+        self.sys.cfg.raw["guardian"]["exec_memory_mb"] = 0                                  # 0 : pas de plafond (retour arrière)
+        self.assertIsNone(g._limits())
