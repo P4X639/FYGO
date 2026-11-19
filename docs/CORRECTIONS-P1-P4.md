@@ -323,7 +323,7 @@ python3 evals/audit_run.py evals/validation_set.json assistant assistant_exp rag
 python3 evals/p14_paired.py --runs var/reports/p14-validation.json --verdicts evals/validation_verdicts.json
 python3 evals/audit_report.py var/reports/p14-validation.json evals/validation_verdicts.json
 python3 evals/p14_compare.py var/reports/p14-v1.json var/reports/p14-v2.json
-FYGO_CHAT_URL=http://127.0.0.1:8094 python3 -m chat.validate_assistant
+FYGO_CHAT_URL=http://127.0.0.1:8094/v1/chat/completions python3 -m chat.validate_assistant
 python3 -m unittest tests.test_chat_experimental
 ```
 
