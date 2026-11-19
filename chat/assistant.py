@@ -200,6 +200,7 @@ class Assistant:
         if name == "kb_search" or name.startswith("mcp__"):
             out = g.call(self.role, name, args)            # droits, refus et journal : Guardian
             return out, "refusé" if out.startswith("REFUSÉ") else "erreur" if out.startswith("ERREUR") else "ok"
+        prop = None                                             # proposition enregistrée : {"proposal": pid, "mission": id ou None}
         try:
             if name == "fygo_catalogue":
                 out = json.dumps(self.catalogue(str(args.get("section") or "tout"), args.get("base")), ensure_ascii=False)[:12000]
@@ -220,8 +221,9 @@ class Assistant:
                 if len(goal) < 15:
                     raise ValueError("objectif trop court")
                 s.store.event("chat_proposal", {"id": pid, "goal": goal, "convo": convo, "user": self.a.who().tag}, actor="chat")
-                return (f"Proposition enregistrée ({pid}). Elle ne sera lancée que si l'utilisateur répond « oui ». "
-                        "Présente-lui l'objectif et demande-lui de confirmer."), f"proposée ({pid})"
+                prop = {"proposal": pid, "mission": None}       # la mission n'existe qu'après « oui » (événement chat_mission)
+                out, verdict = (f"Proposition enregistrée ({pid}). Elle ne sera lancée que si l'utilisateur répond « oui ». "
+                                "Présente-lui l'objectif et demande-lui de confirmer."), f"proposée ({pid})"
             elif name == "image_propose":
                 if "media" not in g.allowed(self.role):
                     raise PermissionError("le rôle « chat » n'a pas le droit « media » (décision du propriétaire, fygo.toml [guardian.roles])")
@@ -247,8 +249,9 @@ class Assistant:
                 s.store.event("chat_proposal", {"id": pid, "goal": goal, "kind": "image", "prompt": prompt, "width": w, "height": h,
                                                 "format": fmt, "model": model, "convo": convo, "user": self.a.who().tag}, actor="chat")
                 now = "possible maintenant" if adm["ok"] else "impossible maintenant : " + " ; ".join(adm["reasons"])
-                return (f"Proposition enregistrée ({pid}). Génération {now}. Rien n'est généré tant que l'utilisateur ne répond pas « oui ». "
-                        "Présente-lui la description et demande-lui de confirmer."), f"proposée ({pid})"
+                prop = {"proposal": pid, "mission": None}
+                out, verdict = (f"Proposition enregistrée ({pid}). Génération {now}. Rien n'est généré tant que l'utilisateur ne répond pas « oui ». "
+                                "Présente-lui la description et demande-lui de confirmer."), f"proposée ({pid})"
             elif name == "mission_resume":
                 mid = int(args.get("id", 0))
                 st = self.status(mid)
@@ -263,8 +266,9 @@ class Assistant:
                 pid = "P-" + secrets.token_hex(6)
                 goal = f"Reprendre la mission n° {mid} : {st['objectif'][:300]}"
                 s.store.event("chat_proposal", {"id": pid, "goal": goal, "resume": mid, "convo": convo, "user": self.a.who().tag}, actor="chat")
-                return (f"Proposition de reprise enregistrée ({pid}). Elle ne sera lancée que si l'utilisateur répond « oui ». "
-                        "Présente-lui la mission et demande-lui de confirmer."), f"proposée ({pid})"
+                prop = {"proposal": pid, "mission": mid}
+                out, verdict = (f"Proposition de reprise enregistrée ({pid}). Elle ne sera lancée que si l'utilisateur répond « oui ». "
+                                "Présente-lui la mission et demande-lui de confirmer."), f"proposée ({pid})"
             elif name == "skill_test":
                 if args.get("skill") not in self.skills():
                     raise PermissionError(f"skill non disponible pour le chat : {args.get('skill')}")
@@ -285,11 +289,20 @@ class Assistant:
                 out = json.dumps(self.status(int(args.get("id", 0))), ensure_ascii=False)
             else:
                 raise PermissionError(f"outil inconnu : {name}")
-            verdict = "ok"
+            if prop is None:
+                verdict = "ok"
         except PermissionError as e:
             out, verdict = f"REFUSÉ: {e}", "refusé"
         except Exception as e:                                  # le modèle voit l'erreur et peut s'adapter
             out, verdict = f"ERREUR: {type(e).__name__}: {str(e)[:300]}", "erreur"
+        if prop:
+            # Proposition aboutie (19/11) : une ligne « tool » pour que le décompte des outils du chat soit complet, réduite à la
+            # corrélation. Ni objectif, ni description, ni texte de l'utilisateur : ils sont déjà, une seule fois, dans
+            # chat_proposal (même identifiant). Hors du journal de la mission (mission_id NULL) : la mission reçoit seulement
+            # chat_mission, après « oui » — pas de doublon dans `fygo mission --history`.
+            s.store.event("tool", {"tool": name, "risk": "chat", "verdict": "ok", "outcome": "proposed", **prop,
+                                   "user": self.a.who().tag}, None, ROLE)
+            return out, verdict
         s.store.event("tool", {"tool": name, "risk": "chat", "verdict": {"ok": "ok", "refusé": "denied"}.get(verdict, "error"),
                                "args": {k: str(v)[:300] for k, v in args.items()}, "output": out[:500]}, None, ROLE)
         return out, verdict

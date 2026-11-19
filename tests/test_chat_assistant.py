@@ -336,3 +336,83 @@ class TestCitesAndProgress(AssistantCase):
         out = self.talk(("user", "Quel est le port par défaut ?"))
         self.assertIn("Extraits consultés par le modèle (il ne les a pas recopiés", out)
         self.assertRegex(out, r"\[alpha · a\.md #1/1\]\(http://[^)]+/extrait/\d+\?s=[0-9a-f]+\)")
+
+
+class TestProposalJournal(AssistantCase):
+    """19/11 : une proposition aboutie (mission, reprise, image) laisse UNE ligne « tool » corrélée — sans doublon ni contenu."""
+
+    def tool_rows(self, tool):
+        return [dict(r, data=json.loads(r["data"])) for r in self.sys.store.rows(
+            "SELECT id, mission_id, actor, data FROM events WHERE kind='tool' AND json_extract(data,'$.tool')=?", (tool,))]
+
+    def proposal(self, pid):
+        return json.loads(self.sys.store.rows("SELECT data FROM events WHERE kind='chat_proposal' AND json_extract(data,'$.id')=?", (pid,))[0]["data"])
+
+    def assert_lean(self, d, *absent):
+        self.assertEqual(set(d) - {"tool", "risk", "verdict", "outcome", "proposal", "mission", "user"}, set(), d)
+        blob = json.dumps(d, ensure_ascii=False)
+        for s in (self.adapter.key, *absent):                                # ni clé, ni objectif, ni texte de l'utilisateur
+            self.assertNotIn(s, blob)
+
+    def test_mission_proposal_is_logged_once_and_correlated(self):
+        goal = "Écris note.md avec trois points sur le port par défaut."
+        self.script = [tool_call("mission_propose", {"goal": goal}), {"content": "Je propose cette mission."}]
+        first = self.talk(("user", "fais un rapport"))
+        pid = re.search(r"`(P-[0-9a-f]{12})`", first).group(1)
+        rows = self.tool_rows("mission_propose")
+        self.assertEqual(len(rows), 1)
+        r = rows[0]
+        self.assertEqual((r["actor"], r["mission_id"]), ("chat", None))         # journal du chat, pas celui d'une mission
+        self.assertEqual((r["data"]["verdict"], r["data"]["outcome"], r["data"]["proposal"], r["data"]["mission"]), ("ok", "proposed", pid, None))
+        self.assert_lean(r["data"], goal, "fais un rapport")
+        self.assertEqual(self.proposal(pid)["goal"], goal)                      # événement existant inchangé : l'objectif y reste
+        acts = json.loads(self.sys.store.rows("SELECT data FROM events WHERE kind='chat_assistant' ORDER BY id DESC LIMIT 1")[0]["data"])["actions"]
+        self.assertEqual(acts, [{"tool": "mission_propose", "verdict": f"proposée ({pid})"}])
+        self.talk(("user", "fais un rapport"), ("assistant", first), ("user", "oui"))
+        launch = json.loads(self.sys.store.rows("SELECT data FROM events WHERE kind='chat_mission'")[0]["data"])
+        self.assertEqual(launch["proposal"], pid)                               # proposition → mission par le même identifiant
+        mid = launch["mission"]
+        for _ in range(100):
+            if self.sys.store.rows("SELECT status FROM missions WHERE id=?", (mid,))[0]["status"] != "running":
+                break
+            time.sleep(0.1)
+        mine = [e for e in self.sys.store.events(mid, 2000) if e["kind"] in ("tool", "chat_proposal")]
+        self.assertFalse([e for e in mine if e["data"].get("tool") == "mission_propose" or e["kind"] == "chat_proposal"])
+        self.assertEqual(len(self.tool_rows("mission_propose")), 1)             # « oui » n'ajoute pas de seconde ligne
+
+    def test_resume_proposal_carries_the_mission(self):
+        mid = self.sys.store.mission_create("Écris note.md avec trois points.")
+        self.sys.store.execute("UPDATE missions SET status='failed' WHERE id=?", (mid,))
+        self.script = [tool_call("mission_resume", {"id": mid}), {"content": "Je propose de reprendre."}]
+        first = self.talk(("user", f"reprends la mission {mid}"))
+        pid = re.search(r"`(P-[0-9a-f]{12})`", first).group(1)
+        [r] = self.tool_rows("mission_resume")
+        self.assertEqual(r["mission_id"], None)
+        self.assertEqual((r["data"]["proposal"], r["data"]["mission"], r["data"]["outcome"]), (pid, mid, "proposed"))
+        self.assertEqual(self.proposal(pid)["resume"], mid)
+        self.assert_lean(r["data"], "Écris note.md")
+        self.assertFalse([e for e in self.sys.store.events(mid) if e["kind"] == "tool"])   # rien dans le journal de la mission
+
+    def test_refusals_and_errors_keep_their_former_shape(self):
+        self.script = [tool_call("mission_resume", {"id": 999}), tool_call("mission_propose", {"goal": "court"}, "c2"), {"content": "?"}]
+        self.talk(("user", "reprends la mission 999"))
+        for tool in ("mission_resume", "mission_propose"):
+            [r] = self.tool_rows(tool)
+            self.assertEqual(r["data"]["verdict"], "error")
+            self.assertIn("args", r["data"])                                    # forme antérieure conservée
+            self.assertNotIn("proposal", r["data"])
+        self.assertEqual(self.sys.store.rows("SELECT COUNT(*) AS n FROM events WHERE kind='chat_proposal'")[0]["n"], 0)
+
+    def test_image_proposal_does_not_copy_the_description(self):
+        self.sys.cfg.raw["guardian"]["roles"]["chat"] = ["kb", "mcp", "media"]
+        cr = self.sys.creative
+        cr.enabled = lambda: True
+        cr.admission = lambda task="txt2img", model=None: {"ok": True, "reasons": [], "model": "z-image-turbo"}
+        cr.check_size = lambda w, h: None
+        self.script = [tool_call("image_propose", {"prompt": "a lighthouse at dawn"}), {"content": "Confirmez-vous ?"}]
+        first = self.talk(("user", "Dessine un phare"))
+        pid = re.search(r"`(P-[0-9a-f]{12})`", first).group(1)
+        [r] = self.tool_rows("image_propose")
+        self.assertEqual((r["data"]["proposal"], r["data"]["mission"], r["mission_id"]), (pid, None, None))
+        self.assert_lean(r["data"], "lighthouse", "Dessine un phare")
+        self.assertEqual(self.proposal(pid)["prompt"], "a lighthouse at dawn")

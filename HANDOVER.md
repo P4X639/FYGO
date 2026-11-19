@@ -148,6 +148,11 @@ déchargement d'un modèle sous pression mémoire provoqué à dessein.
   - ~~Risque de reprise sans garde depuis le chat~~ : rectifié (garde déjà appliquée), vérifié en réel au palier 3.
   - Outils de chat proposés : docs/AUDIT-CHAT-CLI.md.
   - Contrôle : `python3 scripts/health-check.py` (lecture seule).
+  - **19/11, 11 h (accord du propriétaire, aucun redémarrage)** : journalisation des propositions du chat corrigée dans le
+    code (non chargée : redémarrage de fygo-chat-adapter à autoriser) ; protocole Open WebUI préparé
+    (docs/PROTOCOLE-TEST-OPENWEBUI.md — création du compte : propriétaire, `openwebui-test-account.py create`) ;
+    palier 4 préparé et contrôlé (`scripts/palier4-check.py`, conforme), non activé. Limite relevée : identité par compte
+    désactivée → un compte Open WebUI a, dans le chat, les droits du rôle `chat` (propriétaire).
 
 - **Mission nocturne du 18 au 19/11 (NIGHT_REPORT.md)** — décisions attendues, rien d'activé ni redémarré :
   - Assistant P1–P4 complet : 9 → 22 / 35 sur le jeu indépendant n° 2 (p = 0,002) ; P1 / P2 seuls non significatifs

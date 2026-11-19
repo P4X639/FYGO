@@ -1,7 +1,7 @@
 # Mise en service progressive du code des 18 et 19/11 — procédure proposée
 
 **Statut (19/11, 10 h 40) : paliers 1 à 3 exécutés sur accord du propriétaire, tous verts — journal d'exécution en fin de
-document.** Paliers 4 et 5 : non exécutés, nouvelle autorisation requise. P1–P4 : désactivées.
+document.** Paliers 4 (préparé, contrôle conforme) et 5 : non exécutés, nouvelle autorisation requise. P1–P4 : désactivées.
 
 ## 0. Point de départ (mesuré le 19/11 à 8 h 06, `scripts/health-check.py`)
 
@@ -92,6 +92,21 @@ python3 scripts/health-check.py && python3 -m chat.validate_assistant
 **Retour** : `cite_labels = false` puis redémarrage ; les anciens renvois des conversations restent lisibles (la
 résolution accepte les deux formes).
 
+**Préparation (19/11, 11 h — rien n'est activé)** : `python3 scripts/palier4-check.py` (lecture seule, base ouverte en
+`mode=ro` ; rapport `var/reports/jour19-palier4-controle.json`, code 0) :
+- option inactive : absente de `fygo.toml`, aucune variable `FYGO_*` dans le service (PID 563987) ;
+- 5 noms homonymes : `SKILL.md` × 10 (fygo-docs), `argparse.txt`, `index.txt`, `logging.txt`, `venv.txt` × 2 (python-docs) ;
+- 330 extraits concernés : renvoi libellé → **330 / 330** vers l'extrait exact ; renvoi actuel (nom seul) → 310 exacts,
+  20 sans lien, **0 vers un autre document** (résolution stricte en service depuis le palier 3) ;
+- retour arrière : la résolution ne dépend pas de l'option (les deux formes restent lisibles).
+
+Effet attendu, d'après la mesure déjà faite (jeu n° 3, docs/CORRECTIONS-P1-P4.md § 9 ; aucune mesure nouvelle) : sur la
+production **sans** P1–P4, les libellés ne changent pas le nombre de bonnes réponses (10 / 35 dans les deux cas) et une
+hallucination est apparue (x-exp-05) ; strate homonyme : renvois valides 0 → 1 / 9, parce que la production cite peu
+(2 réponses sur 9 citent). Avec P1–P4 : 6 / 9 renvois valides, 9 / 9 bonnes. **Recommandation** : le palier 4 seul est
+sans risque technique mais d'un gain faible ; il prend son intérêt avec le palier 5 (activer les deux ensemble dans
+l'instance d'essai, puis en production si l'essai le confirme).
+
 ## Palier 5 — Assistant P1–P4 en expérimentation surveillée, **à côté** de la production
 
 Proposition : ne pas remplacer FYGO Assistant, mais exposer une seconde instance d'essai (boucle locale) pendant une semaine,
@@ -127,3 +142,9 @@ modification d'Open WebUI ; aucun accès réseau entrant.
 Non fait : `chat.validate` (via Open WebUI) — il faut un jeton de session ou le compte de test, que seul le propriétaire
 peut créer (`scripts/openwebui-test-account.py create`) ; Open WebUI (:8092) répond, il n'a pas été redémarré.
 Retour arrière : non nécessaire (aucune anomalie).
+
+### Après le palier 3 (19/11, 11 h, accord du propriétaire ; aucun redémarrage)
+- Correctif de journalisation des propositions du chat (docs/AUDIT-CHAT-CLI.md, dernière section) : dans le code et
+  testé, **non chargé** par `fygo-chat-adapter` (PID 563987) — chargement = redémarrage, à autoriser (procédure du palier 3).
+- Protocole de test par Open WebUI avec compte temporaire : docs/PROTOCOLE-TEST-OPENWEBUI.md (compte non créé).
+- Palier 4 préparé (contrôle ci-dessus), non activé. P1–P4 : expérimentation seulement.

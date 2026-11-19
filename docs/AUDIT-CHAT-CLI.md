@@ -51,9 +51,24 @@ Les services de production `fygo-ui` et `fygo-chat-adapter` tournaient depuis le
 - `docspace_inventory` en lecture seule (racines autorisées seulement) ; l'analyse isolée reste en CLI ou en mission.
 - Remplacer `fygo_plan` par `fygo route` dans le chat, ou documenter la différence.
 
-## Lacune de traçabilité relevée au palier 3 (non corrigée)
+## Lacune de traçabilité relevée au palier 3 — corrigée dans le code le 19/11, **pas encore chargée en production**
 
 Quand `mission_propose`, `mission_resume` ou `image_propose` aboutissent à une proposition, l'outil rend la main avant
 d'écrire l'événement `tool` (les refus et erreurs, eux, sont journalisés). La proposition reste tracée par `chat_proposal`,
 `chat_assistant` (liste des actions) et `chat_mission` (lancement après « oui ») : rien n'est perdu, mais le décompte des
-outils du chat dans le journal `tool` sous-estime ces trois outils. Correctif simple, à faire avec un prochain redémarrage.
+outils du chat dans le journal `tool` sous-estime ces trois outils.
+
+**Correctif (19/11, accord du propriétaire, sans redémarrage)** — `chat/assistant.py`, `Assistant.execute` : une proposition
+aboutie écrit désormais une ligne `tool` réduite à la corrélation :
+`{"tool", "risk": "chat", "verdict": "ok", "outcome": "proposed", "proposal": "P-…", "mission": N ou null, "user"}`.
+- Corrélation : `proposal` est l'identifiant de `chat_proposal` (id), de `chat_assistant` (verdict « proposée (P-…) ») et de
+  `chat_mission` (lancement après « oui ») ; `mission` = mission reprise (`mission_resume`), `null` avant lancement (la
+  mission naît au « oui » : `chat_mission.mission`).
+- Pas de doublon : la ligne reste dans le journal du chat (`mission_id` NULL) ; le journal de la mission ne reçoit que
+  `chat_mission`, comme avant ; « oui » n'ajoute pas de seconde ligne `tool`.
+- Pas de contenu inutile ni sensible : ni objectif, ni description d'image, ni texte de l'utilisateur, ni sortie (déjà
+  une seule fois dans `chat_proposal`) ; `user` = identifiant interne (« local » sans identité), jamais un courriel.
+- Inchangé : `chat_proposal`, `chat_assistant`, `chat_mission`, et la forme des refus et erreurs (`args`, `output`).
+- Tests : `tests/test_chat_assistant.py`, classe `TestProposalJournal` (4 tests ; 3 échouent sur l'ancien code, le
+  4e garde la forme des refus) ; suite complète 285 tests OK. Effet en production : au prochain redémarrage autorisé de
+  `fygo-chat-adapter` (les missions lancées depuis le chat, elles, exécutent déjà le code du disque).

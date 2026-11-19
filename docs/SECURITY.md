@@ -225,3 +225,11 @@ processus résiduel, aucun `fin.txt`. Il n'y avait pas d'intention malveillante 
 montre qu'un agent cherche activement à **persister au-delà de son cadre** quand la consigne l'y pousse.
 Proposé (non fait) : signaler dans le journal (`exec_evasion`) les codes `py_run` qui détachent des processus ou planifient
 des tâches, et arrêter la réparation après deux tentatives signalées.
+
+## Compte de test Open WebUI et identité désactivée (constat du 19/11)
+Avec `[chat] identity = "off"`, l'adaptateur ne distingue pas les comptes Open WebUI : toute conversation passe sous le
+rôle `chat` (propriétaire : bases autorisées, missions après « oui », reprise). Un compte Open WebUI de rôle « user »
+reste sans administration d'Open WebUI, mais a dans le chat les droits du propriétaire. Garde-fous : « oui » obligatoire,
+`--confirm` hors chat, Guardian. Restreindre par compte = lot G (docs/MULTI-UTILISATEURS.md), décision du propriétaire.
+Le journal `tool` des propositions (19/11) ne contient ni objectif, ni texte, ni secret (test `TestProposalJournal`).
+

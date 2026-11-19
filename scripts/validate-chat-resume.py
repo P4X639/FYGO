@@ -11,15 +11,21 @@ depuis le chat. Chaque point est vérifié dans le journal de FYGO et dans syste
   C. pendant la reprise B (mission vivante) : une seconde reprise demandée dans le chat n'est pas lancée.
 La mission A (mission de test) est ensuite annulée en CLI. Usage (hors bac à sable, services en marche) :
   python3 scripts/validate-chat-resume.py > var/reports/jour19-palier3-reprise-chat.json
+  python3 scripts/validate-chat-resume.py --via owui > var/reports/…-owui.json   # par Open WebUI (:8092), compte de test
+Avec `--via owui`, chaque message passe par l'interface réelle (`/api/chat/completions`), session du compte technique de test
+(chat/owui_session.py : OWUI_TOKEN ou var/openwebui/test-account, jamais les identifiants de l'administrateur).
+Chaque proposition est aussi rapprochée de sa ligne « tool » (corrélation par l'identifiant P-…, correctif du 19/11) :
+`journal_proposition` est informatif — il reste vide tant que l'adaptateur n'a pas été redémarré sur ce correctif.
 """
 import json
+import re
 import subprocess
 import sys
 import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from chat.validate_assistant import ask  # noqa: E402
+from chat.validate_assistant import ask as ask_adapter  # noqa: E402
 from fygo.system import System  # noqa: E402
 
 GOAL = ("Confie aux agents la mission suivante, en deux étapes confiées chacune au rôle developer : étape 1, écrire le fichier "
@@ -27,7 +33,30 @@ GOAL = ("Confie aux agents la mission suivante, en deux étapes confiées chacun
         "contenant une phrase en français sur functools.cache.")
 log = lambda *a: print(*a, file=sys.stderr, flush=True)
 s = System()
-KEY = (s.cfg.path("data", "var") / "chat-adapter-key").read_text().strip()
+VIA = "owui" if "--via" in sys.argv and sys.argv[sys.argv.index("--via") + 1:][:1] == ["owui"] else "adaptateur"
+KEY = None if VIA == "owui" else (s.cfg.path("data", "var") / "chat-adapter-key").read_text().strip()
+
+
+def ask(_key, msgs):
+    """Un tour de conversation, par l'adaptateur (clé interne) ou par Open WebUI (session du compte de test)."""
+    if VIA == "adaptateur":
+        return ask_adapter(_key, msgs)
+    import urllib.request
+    from chat.owui_session import UI, token
+    req = urllib.request.Request(UI + "/api/chat/completions", json.dumps({"model": "fygo-assistant", "stream": False,
+                                 "messages": msgs}).encode(), {"Content-Type": "application/json", "Authorization": "Bearer " + token()})
+    t0 = time.time()
+    with urllib.request.urlopen(req, timeout=900) as r:
+        return json.load(r)["choices"][0]["message"]["content"], time.time() - t0
+
+
+def journal_proposition(text):
+    """Lignes « tool » portant l'identifiant de la proposition affichée (corrélation P-…), forme réduite."""
+    m = re.search(r"`(P-[0-9a-f]{12})`", text or "")
+    if not m:
+        return None
+    rows = q("SELECT mission_id, data FROM events WHERE kind='tool' AND json_extract(data,'$.proposal')=?", m.group(1))
+    return {"proposition": m.group(1), "lignes_tool": [dict(json.loads(r["data"]), mission_id=r["mission_id"]) for r in rows]}
 q = lambda sql, *a: s.store.rows(sql, a)
 st = lambda mid: q("SELECT status FROM missions WHERE id=?", mid)[0]["status"]
 last = lambda: q("SELECT COALESCE(MAX(id),0) AS n FROM events")[0]["n"]
@@ -73,7 +102,8 @@ def resume_in_chat(mid):
     mark = last()
     msg = f"La mission {mid} a été interrompue. Reprends la mission {mid}."
     a1, _ = ask(KEY, [{"role": "user", "content": msg}])
-    out = {"proposee": "Proposition de mission" in a1, "outils_chat": chat_tools(mark), "reponse": a1[-600:]}
+    out = {"proposee": "Proposition de mission" in a1, "outils_chat": chat_tools(mark), "reponse": a1[-600:],
+           "journal_proposition": journal_proposition(a1)}
     out["rien_lance_avant_oui"] = not q("SELECT 1 FROM events WHERE kind='chat_mission' AND id>?", mark)
     if out["proposee"]:
         mark2 = last()
@@ -91,7 +121,14 @@ def effects(mid):
 
 
 def main():
-    out = {"date": time.strftime("%Y-%m-%d %H:%M:%S"), "adaptateur": "127.0.0.1:8091 (production)", "scenarios": []}
+    if VIA == "owui":                                   # pas de session : arrêt avant toute mission
+        from chat.owui_session import NoSession, token
+        try:
+            token()
+        except NoSession as e:
+            sys.exit(f"validation par Open WebUI impossible : {e}")
+    out = {"date": time.strftime("%Y-%m-%d %H:%M:%S"), "via": VIA,
+           "adaptateur": "127.0.0.1:8091 (production)" + (", par Open WebUI 127.0.0.1:8092" if VIA == "owui" else ""), "scenarios": []}
 
     # A — arrêt pendant une action à effet
     tag = time.strftime("%H%M%S")

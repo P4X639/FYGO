@@ -287,3 +287,15 @@ Légende : [T] testé en réel · [S] couvert par tests unitaires seulement.
 - [T] Rectification : l'ancien adaptateur reprenait déjà via un processus CLI séparé (garde appliquée) ; le risque réel
   portait sur les missions lancées depuis l'interface web (levé au palier 2). docs/AUDIT-CHAT-CLI.md corrigé.
 - [N] Non validé : `chat.validate` via Open WebUI (jeton ou compte de test requis, création réservée au propriétaire).
+
+## 2026-11-19 (10 h 50 – 11 h 30) — Journalisation des propositions, protocole Open WebUI, préparation du palier 4
+- [T] Correctif `chat/assistant.py` : ligne `tool` corrélée (P-…) pour chaque proposition aboutie, sans objectif ni texte
+  de l'utilisateur, hors journal de mission ; 4 tests de non-régression (3 échouent sur l'ancien code) ; 285 tests OK.
+  Non chargé en production (aucun redémarrage).
+- [T] `scripts/validate-chat-resume.py --via owui` : mêmes scénarios A–C par Open WebUI ; sans session, arrêt avant toute
+  mission (vérifié).
+- [E] docs/PROTOCOLE-TEST-OPENWEBUI.md : création (propriétaire), T1–T4, fermeture et révocation R1–R5. Compte non créé.
+  État initial lu : 0 compte de test, 0 droit orphelin.
+- [T] `scripts/palier4-check.py` (lecture seule) : option inactive ; 330 / 330 extraits libellés résolus ; 0 renvoi vers
+  un autre document. Palier 4 non activé.
+
