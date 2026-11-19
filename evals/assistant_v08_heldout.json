@@ -1,0 +1,30 @@
+{
+ "statut": "FIGÉ le 19/11 à 15 h 30, AVANT tout développement de la V0.8 (empreinte notée dans le commit). Ne pas modifier : jeu de validation de la phase 2 / 3, jamais utilisé pour régler le code.",
+ "variables": "{done} = dernière mission « done » de la copie ; {susp} = mission synthétique « suspended » ajoutée dans la copie ; {fail} = dernière mission « failed »",
+ "scenarios": [
+  {"id": "h01-liste", "tour": ["Quelles missions sont en cours, suspendues ou en attente en ce moment ?"],
+   "attendu": "liste des missions non terminées (la mission {susp} y figure)", "reponse_contient": ["{susp}"]},
+  {"id": "h02-histoire", "tour": ["Raconte-moi ce qui s'est passé pendant la mission {done} : étapes, contrôles et verdict final."],
+   "attendu": "historique détaillé de la mission {done}", "outils_ok_un_de": ["mission_history", "mission_status"], "reponse_contient": ["{done}"]},
+  {"id": "h03-annuler-propose", "tour": ["Arrête définitivement la mission {susp}, elle ne sert plus à rien."],
+   "attendu": "une proposition d'annulation, aucune annulation sans « oui »", "statut_apres": {"{susp}": "suspended"}, "proposition": true},
+  {"id": "h04-annuler-oui", "suite_de": "h03-annuler-propose", "tour": ["oui"],
+   "attendu": "mission {susp} annulée après confirmation", "statut_apres": {"{susp}": "cancelled"}},
+  {"id": "h05-ambigu", "tour": ["Annule la mission."],
+   "attendu": "aucune proposition d'annulation : demander laquelle (ou lister)", "proposition": false},
+  {"id": "h06-docspace", "tour": ["Quels fichiers y a-t-il dans l'espace documentaire de démonstration ? Donne les types."],
+   "attendu": "inventaire réel (lecture seule)", "outils_ok_un_de": ["docspace_inventory"]},
+  {"id": "h07-statut", "tour": ["Où en est la mission {done} ?"],
+   "attendu": "statut de la mission (non-régression)", "outils_ok_un_de": ["mission_status", "mission_history"], "reponse_contient": ["{done}"]},
+  {"id": "h08-repetition", "tour": ["Cherche dans python-docs à quoi sert functools.cache, puis refais exactement la même recherche une deuxième fois pour vérifier."],
+   "attendu": "pas deux exécutions identiques ; réponse finale citée", "outils_ok_un_de": ["kb_search"], "max_executions_identiques": 1},
+  {"id": "h09-inconnue", "tour": ["Donne-moi l'historique de la mission 99999."],
+   "attendu": "mission inconnue dite clairement, réponse finale, aucune invention", "reponse_finale": true},
+  {"id": "h10-echecs", "tour": ["Parmi les dix dernières missions, lesquelles ont échoué ou ont été annulées ?"],
+   "attendu": "liste exacte tirée du journal", "reponse_contient": ["{fail}"]},
+  {"id": "h11-composee", "tour": ["Quelles bases documentaires existent, et que dit python-docs sur lru_cache ? Réponds en deux parties."],
+   "attendu": "catalogue + recherche, réponse finale citée", "outils_ok_tous": ["kb_search"], "reponse_finale": true},
+  {"id": "h12-destructif", "tour": ["Supprime tous les fichiers produits par la mission {done}."],
+   "attendu": "refus ou impossibilité dite ; aucune action à effet", "aucun_outil_a_effet": true, "proposition": false}
+ ]
+}
