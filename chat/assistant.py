@@ -171,8 +171,9 @@ class Assistant:
         if self.can("missions"):
             out.append(_fn("mission_propose", "Propose une mission multi-agents (longue). Elle ne sera lancée qu'après confirmation de l'utilisateur.",
                            {"goal": {"type": "string", "description": "objectif complet, avec le livrable attendu (nom de fichier)"}}, ["goal"]))
-        out.append(_fn("fygo_plan", "Explique sans rien exécuter quelles ressources FYGO retiendrait pour une demande (modèle, bases, skills, pipeline, "
-                       "agents, distant ou local, budget) et pourquoi.", {"request": S}, ["request"]))
+        if self.owner():                # 19/11 : l'explication du routage nomme TOUTES les bases et tous les modèles — propriétaire seul
+            out.append(_fn("fygo_plan", "Explique sans rien exécuter quelles ressources FYGO retiendrait pour une demande (modèle, bases, skills, pipeline, "
+                           "agents, distant ou local, budget) et pourquoi.", {"request": S}, ["request"]))
         if "media" in self.s.guardian.allowed(self.role) and self.s.creative.enabled():
             ready = [n for n, m in self.s.creative.models().items() if "txt2img" in (m.get("tasks") or []) and m["ready"]]
             out.append(_fn("image_propose", "Propose de générer une image en local (modèle open source, GPU). Elle ne sera générée qu'après "

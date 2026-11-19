@@ -232,4 +232,8 @@ rôle `chat` (propriétaire : bases autorisées, missions après « oui », repr
 reste sans administration d'Open WebUI, mais a dans le chat les droits du propriétaire. Garde-fous : « oui » obligatoire,
 `--confirm` hors chat, Guardian. Restreindre par compte = lot G (docs/MULTI-UTILISATEURS.md), décision du propriétaire.
 Le journal `tool` des propositions (19/11) ne contient ni objectif, ni texte, ni secret (test `TestProposalJournal`).
+[détail de sécurité non publié] Aucune exposition actuelle (un seul compte Open WebUI,
+inscription fermée) ; aucun compte supplémentaire ne doit être créé avant l'activation du lot G
+(docs/PROTOCOLE-TEST-OPENWEBUI.md, section 0). Second constat : `fygo_plan` proposé à tout rôle nommait toutes les bases
+— réservé au propriétaire dans le code (non chargé).
 

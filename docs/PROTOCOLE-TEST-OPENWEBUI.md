@@ -1,10 +1,78 @@
-# Protocole de test complet par Open WebUI — compte temporaire (préparé le 19/11, **non exécuté**)
+# Protocole de test complet par Open WebUI — compte temporaire (préparé le 19/11, **suspendu : séparation des droits à activer d'abord, section 0**)
 
 **Statut** : préparé. Le compte n'a **pas** été créé : sa création attend l'accord du propriétaire et se fait dans son
 terminal (le mot de passe administrateur n'est jamais lu par l'agent). Outils existants, aucun composant nouveau :
 `scripts/openwebui-test-account.py` (création, neutralisation, suppression, vérification), `chat/owui_session.py`
 (session de test, jamais les identifiants de l'administrateur), validations `chat.validate`, `chat.validate_v08`,
 `scripts/validate-chat-resume.py --via owui` (ajouté le 19/11).
+
+## 0. Préalable bloquant — séparation des droits NON garantie (vérifié le 19/11, 12 h 40) : protocole suspendu
+
+Condition du propriétaire : compte « non administrateur et isolé de mes autorisations de propriétaire ». Vérification
+côté serveur, sur le service en place (PID 596564) :
+
+| Contrôle | Résultat |
+|---|---|
+| `[chat] identity` chargé | `off` |
+| Open WebUI transmet l'identité (`ENABLE_FORWARD_USER_INFO_HEADERS`) | non (absent du conteneur ; `FYGO_CHAT_IDENTITY` non défini) |
+| Requête à l'adaptateur sans identité | **200**, traitée |
+[détail de sécurité non publié]
+| Rôle attribué à toute requête | `chat` = rôle du propriétaire |
+| Outils accordés à toute requête | 11 outils (dont `mission_propose`, `mission_resume`, `image_propose`, `pipeline_run`, `fygo_journal`) + 8 MCP |
+| Bases accessibles | les 6 bases |
+
+Conclusion : tout compte Open WebUI qui voit l'entrée FYGO Assistant agit, dans FYGO, **avec les droits du propriétaire** ;
+l'adaptateur ne distingue pas les comptes (même la marque « user » des propositions vaut « local » pour tous). Exposition
+actuelle : nulle en pratique — un seul compte existe (l'administrateur), inscription fermée. Le compte de test n'a donc
+**pas** été créé et T1–T4, R1–R4 n'ont pas été déroulés.
+
+### Modifications nécessaires (préparées, NON appliquées en production)
+
+1. **`fygo.toml`** (adaptateur) — identité signée obligatoire et rôle minimal :
+   ```toml
+   [guardian.roles]
+   chat-essai = ["kb"]                       # documents seulement : ni missions, ni images, ni MCP
+   [knowledge.access]
+   chat-essai = ["python-docs"]              # une base publique de démonstration (à choisir)
+   [chat]
+   identity = "jwt"
+   default_role = "chat-essai"               # tout compte non listé (dont le compte essai-…) : rôle minimal, sans redémarrage après création
+   [chat.users]
+   "<courriel Open WebUI du propriétaire>" = "chat"   # à fournir par le propriétaire (l'agent ne lit pas admin-credentials) ; sans lui, le propriétaire serait réduit à chat-essai
+   ```
+2. **Open WebUI** : `~/.config/systemd/user/fygo-chat.service.d/identite.conf` → `[Service]` `Environment=FYGO_CHAT_IDENTITY=1`.
+3. **Ordre** : redémarrer `fygo-chat-adapter` (crée `var/chat-identity-key`, 600), puis `daemon-reload` et redémarrer
+   `fygo-chat` (toutes les sessions se reconnectent). Entre les deux (≈ 30 s), le chat répond 403.
+4. **Scripts locaux** : avec `identity = "jwt"`, tout appel direct à l'adaptateur sans jeton signé reçoit 403 —
+   `chat.validate_assistant`, `validate_images`, `validate_resilience`, `validate_choice`, `eval_*`, `evals/audit_*`,
+   `scripts/validate-chat-resume.py` (12 fichiers). À ajouter avant activation : un en-tête d'identité « propriétaire »
+   signé avec `var/chat-identity-key` (même niveau de confiance que la clé de l'adaptateur, fichiers 600 du même compte).
+5. **`fygo_plan`** réservé au propriétaire — **fait dans le code** (19/11, test `test_chat_identity`), non chargé : sans
+   cela, un compte restreint lirait les noms des 6 bases et le routage prévu vers des bases qui lui sont interdites
+   (métadonnées, pas de contenu).
+6. **Protocole** : avec `chat-essai`, T3–T4 deviennent des tests de **refus** (missions et reprise non proposées, appel
+   forcé refusé). La reprise depuis le chat avec les droits du propriétaire reste validée par l'adaptateur (3/3, 12 h 23)
+   ou, par Open WebUI, avec la session du propriétaire (`OWUI_TOKEN`), à sa discrétion.
+
+Retour arrière : `identity = "off"`, retirer `identite.conf`, redémarrer les deux services.
+
+### Vérification hors production de la configuration proposée (en mémoire, fygo.toml intact, aucun service touché)
+
+`tests/test_chat_identity.py` : 11 / 11. Essai sur la configuration réelle chargée en mémoire, jetons signés avec un
+secret jetable :
+
+| Requête | Résultat |
+|---|---|
+| sans identité / jeton forgé / jeton expiré | 403 (absente / signature invalide / expirée) |
+| compte non listé avec `default_role = ""` | 403 « absent de [chat.users] » |
+| compte de test (`chat-essai`) | base `python-docs` seule ; outils : catalogue, recherche, 3 skills isolés (anonymisation, extraction, normalisation), et `fygo_plan` avant correctif |
+| appels forcés `mission_propose`, `mission_resume`, `pipeline_run`, `fygo_journal`, `image_propose` | **refusés** (« outil non disponible pour ce compte ») |
+| `kb_search` sur fygo-docs | refusé par Guardian |
+| état d'une mission du propriétaire (n° 31) ; « oui » sur une proposition du propriétaire | « inconnue » ; refusé |
+| propriétaire (`chat`) | inchangé : 6 bases, 11 outils + 8 MCP |
+
+Traces de ces essais dans le journal de production (conservées) : 9 lignes `tool` du 19/11 vers 12 h 35 (6 refus, 2
+erreurs du banc d'essai sur `fygo_catalogue`, 1 `fygo_plan`), marquées `essai-abc123` ou `chat-essai`.
 
 ## 1. Ce que le test couvre
 

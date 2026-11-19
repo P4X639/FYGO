@@ -304,3 +304,10 @@ Légende : [T] testé en réel · [S] couvert par tests unitaires seulement.
 - [T] Redémarrage 12 h 17 (PID 596564, code 038ee1c, sans P1–P4) ; santé VERT ; agentique 10/10 ; reprise depuis le chat 3/3
   (missions 30, 31) ; chaque proposition a sa ligne `tool` corrélée, sans contenu, sans doublon dans le journal des missions.
 
+## 2026-11-19 (12 h 30 – 12 h 50) — Compte de test Open WebUI : vérification préalable de la séparation des droits
+- [T] [détail de sécurité non publié]
+- [T] Configuration proposée (lot G, rôle `chat-essai`) essayée en mémoire : refus 403 des identités absentes, forgées,
+  expirées ; actions sensibles refusées côté serveur ; 11 tests d'identité OK.
+- [T] Correctif `fygo_plan` réservé au propriétaire (fuite de noms de bases) ; test renforcé (échoue sur l'ancien code) ;
+  285 tests OK. Non chargé.
+

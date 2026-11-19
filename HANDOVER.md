@@ -153,6 +153,10 @@ déchargement d'un modèle sous pression mémoire provoqué à dessein.
     (docs/PROTOCOLE-TEST-OPENWEBUI.md — création du compte : propriétaire, `openwebui-test-account.py create`) ;
     palier 4 préparé et contrôlé (`scripts/palier4-check.py`, conforme), non activé. Limite relevée : identité par compte
     désactivée → un compte Open WebUI a, dans le chat, les droits du rôle `chat` (propriétaire).
+  - **19/11, 12 h 40** : compte de test accordé sous condition d'isolement ; vérifié côté serveur : **non garanti** (jeton
+    forgé accepté, rôle propriétaire). Rien créé. Modifications nécessaires et essai hors production :
+    docs/PROTOCOLE-TEST-OPENWEBUI.md, section 0 (lot G + rôle `chat-essai`, courriel Open WebUI du propriétaire à fournir,
+    scripts locaux à doter d'un jeton signé, `fygo_plan` réservé au propriétaire — fait dans le code, non chargé).
 
 - **Mission nocturne du 18 au 19/11 (NIGHT_REPORT.md)** — décisions attendues, rien d'activé ni redémarré :
   - Assistant P1–P4 complet : 9 → 22 / 35 sur le jeu indépendant n° 2 (p = 0,002) ; P1 / P2 seuls non significatifs

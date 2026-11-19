@@ -129,7 +129,7 @@ class TestNoLeakBetweenAccounts(IdentityCase):
         self.as_("bob", "fygo-assistant", ("user", "Que peux-tu faire ?"))
         seen = self.tools_seen()
         self.assertIn("kb_search", seen)
-        for t in ("fygo_journal", "pipeline_run", "mission_propose", "mission_status", "image_propose"):
+        for t in ("fygo_journal", "pipeline_run", "mission_propose", "mission_status", "image_propose", "fygo_plan"):   # fygo_plan : 19/11
             self.assertNotIn(t, seen)
         self.script = [tool_call("fygo_journal", {"kind": "chat"}), {"content": "fini"}]
         _, text = self.as_("bob", "fygo-assistant", ("user", "Montre le journal"))
@@ -138,7 +138,7 @@ class TestNoLeakBetweenAccounts(IdentityCase):
         _, text = self.as_("bob", "fygo-assistant", ("user", "Cherche le port dans alpha"))
         self.assertIn("`kb_search` — refusé", text)
         self.as_("alice", "fygo-assistant", ("user", "Que peux-tu faire ?"))
-        self.assertTrue({"fygo_journal", "mission_propose", "image_propose"} <= self.tools_seen())
+        self.assertTrue({"fygo_journal", "mission_propose", "image_propose", "fygo_plan"} <= self.tools_seen())
 
     def test_a_proposal_can_only_be_confirmed_by_its_author(self):
         self.script = [tool_call("image_propose", {"prompt": "a red fox"}), {"content": "Confirmez-vous ?"}]

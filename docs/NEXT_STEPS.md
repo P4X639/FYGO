@@ -21,7 +21,8 @@
 ## Prochain agent (dans l'ordre)
 - ~~Journaliser l'événement `tool` des propositions réussies du chat~~ : fait le 19/11 (code + 4 tests), en production
   depuis 12 h 17, vérifié en réel (propositions de mission et de reprise ; image non exercée).
-- Dès que le propriétaire a créé le compte de test : dérouler docs/PROTOCOLE-TEST-OPENWEBUI.md (T1–T4, puis R1, R2, R4).
+- Compte de test Open WebUI **suspendu** : séparation des droits non garantie (docs/PROTOCOLE-TEST-OPENWEBUI.md § 0).
+  Sur accord : en-tête d'identité signé pour les 12 scripts locaux, puis activation du lot G (`chat-essai`), puis protocole.
 0. ~~Collision de renvois~~ : fait le 19/11 (ADR-073, mesuré sur le jeu n° 3, désormais consulté ; un jeu n° 4 sera
    nécessaire pour toute nouvelle validation).
 0b. Confusions d'entités proches (w-fren-06 Lemonade / routeur, w-prem-04 communicate / run, w-prem-01 chat / Web) :
