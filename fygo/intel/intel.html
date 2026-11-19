@@ -64,7 +64,8 @@ function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';cl
 const fmt=ts=>ts?new Date(ts*1000).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'}):'—';
 const fdate=s=>s?new Date(s).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'}):'';
 async function get(u){const r=await fetch(u);if(!r.ok)throw new Error(r.status);return r.json()}
-async function post(u,b){const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.status);return j}
+let CSRF;async function csrf(){if(CSRF===undefined){try{CSRF=(await (await fetch('/api/session')).json()).csrf||null}catch(e){CSRF=null}}return CSRF}
+async function post(u,b){const h={'Content-Type':'application/json'},c=await csrf();if(c)h['X-FYGO-CSRF']=c;const r=await fetch(u,{method:'POST',headers:h,body:JSON.stringify(b)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.status);return j}
 function meter(v,max=100){return el('span',{cls:'meter'},el('i',{style:`width:${Math.max(0,Math.min(100,100*v/max))}%`}))}
 function natCls(n){return n==='mesure locale'?'mesure':n==='inconnu'?'inconnu':n==='hypothèse'?'hyp':n==='affirmation des auteurs'?'aut':''}
 function stat(cls,txt){return el('span',{cls:'st '+cls+(String(txt).length>40?' wrap':'')},el('i',{'aria-hidden':'true'},cls==='good'?'●':cls==='crit'?'▲':cls==='warn'?'◆':'○'),txt)}
