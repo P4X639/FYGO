@@ -27,7 +27,8 @@ import time
 
 from chat import claims
 from fygo.knowledge import find_chunk
-from chat.assistant import (Assistant, DOCS_BASE, SYSTEM, ROLE, MAX_STEPS, documented_commands)
+from chat.assistant import (Assistant, DOCS_BASE, SYSTEM, ROLE, MAX_STEPS, documented_commands, KIND_LABEL)
+from chat.tools import PROPOSING
 
 ROUNDS = 4
 ALL_FIXES = ("p1", "p2", "p3", "p4")
@@ -285,7 +286,7 @@ class AssistantExp(Assistant):
         convo = str(body.get("chat_id") or "")[:64]
         question = text_of(msgs[-1]["content"])
         fx = self.fixes
-        messages = [{"role": "system", "content": system_for(fx)}] + [
+        messages = [{"role": "system", "content": system_for(fx) + self.hints()}] + [
             {"role": m["role"], "content": text_of(m["content"]).split("\n\n---\n**Actions")[0].split("\n\n---\n**Sources citées")[0][:3000]} for m in msgs[-8:]]
         tools, actions, proposals, consulted = self.tools(), [], [], []
         st = {"searched": set(), "evidence": {}, "queries": [], "question": question, "other_tools": []}
@@ -327,7 +328,7 @@ class AssistantExp(Assistant):
                     actions.append((name, args, verdict))
                     if name == "kb_search" and verdict == "ok":
                         consulted += [m.group(0) for m in self.a.CITE.finditer(out) if m.group(0) not in consulted]
-                    if name in ("mission_propose", "mission_resume", "image_propose") and verdict.startswith("proposée"):
+                    if name in PROPOSING and verdict.startswith("proposée"):
                         pid = verdict[10:-1]
                         row = self.s.store.rows("SELECT data FROM events WHERE kind='chat_proposal' AND json_extract(data,'$.id')=?", (pid,))
                         d = json.loads(row[0]["data"]) if row else {}
@@ -397,7 +398,7 @@ class AssistantExp(Assistant):
         yield "\n" + (final or (f"_(Le modèle {model} a échoué : {error}. Aucune réponse n'a été inventée ; les actions déjà faites sont listées ci-dessous.)_"
                                  if error else "_(Le modèle n'a pas conclu.)_")) + note
         for pid, goal, kind in proposals:
-            what = "Proposition d'image" if kind == "image" else "Proposition de mission"
+            what = KIND_LABEL.get(kind, "Proposition de mission")
             yield (f"\n\n**{what} `{pid}`** — rien n'est lancé tant que vous ne répondez pas **oui** :\n\n> {goal[:1500]}")
         cited = {c for c, _ in cites}
         unused = [c for c in consulted if c not in cited]
