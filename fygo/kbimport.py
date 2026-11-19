@@ -37,12 +37,13 @@ class KbImport:
         var = system.cfg.path("data", "var")
         self.inbox_root, self.files_root = var / "kb-inbox", var / "kb-files"
 
-    def inbox(self, base: str) -> Path:
+    def inbox(self, base: str, create: bool = True) -> Path:
         self.s.knowledge.info(base)                         # base inconnue → erreur, avant toute création de dossier
         if "/" in base or base.startswith("."):
             raise ValueError(f"nom de base invalide : {base}")
         p = self.inbox_root / base
-        p.mkdir(parents=True, exist_ok=True)
+        if create:
+            p.mkdir(parents=True, exist_ok=True)
         return p
 
     def _verdict(self, base: str, f: Path, docs: list[dict]) -> dict:
@@ -68,6 +69,7 @@ class KbImport:
         except Exception as e:                               # format illisible : décrit, pas bloquant pour les autres
             return d | {"verdict": "refusé", "raison": f"conversion impossible : {type(e).__name__}: {str(e)[:120]}"}
         d["caracteres"] = len(text)
+        d["apercu"] = " ".join(text[:800].split())[:600]       # aperçu texte (affiché échappé, jamais interprété)
         if len(text.strip()) < 40:
             return d | {"verdict": "refusé", "raison": "pas de texte exploitable"}
         sig = injection_signals(text)
@@ -79,14 +81,24 @@ class KbImport:
                                                        "renommer le fichier, ou l'accepter comme document distinct"}
         return d | {"verdict": "prêt", "raison": ""}
 
-    def scan(self, base: str) -> dict:
-        box = self.inbox(base)
+    def scan(self, base: str, *, log: bool = True, create: bool = True) -> dict:
+        """Analyse préalable. `log=False, create=False` : lecture pure (vue web), ni événement ni dossier créé."""
+        box = self.inbox(base, create)
         docs = self.s.knowledge.documents(base)
-        items = [self._verdict(base, f, docs) for f in sorted(box.iterdir()) if f.is_file() or f.is_symlink()]
+        files = sorted(box.iterdir()) if box.is_dir() else []
+        items = [self._verdict(base, f, docs) for f in files if f.is_file() or f.is_symlink()]
+        seen = {}                                            # même contenu déposé deux fois dans la boîte (limite du 19/11)
+        for i in items:
+            if i["verdict"] in ("prêt", "homonyme", "suspect") and i.get("sha256"):
+                if i["sha256"] in seen:
+                    i.update(verdict="doublon", raison=f"même contenu que « {seen[i['sha256']]} », déposé dans la même boîte")
+                else:
+                    seen[i["sha256"]] = i["fichier"]
         by = {}
         for i in items:
             by[i["verdict"]] = by.get(i["verdict"], 0) + 1
-        self.s.store.event("kb_import_scan", {"kb": base, "fichiers": len(items), "verdicts": by}, actor="kbimport")
+        if log:
+            self.s.store.event("kb_import_scan", {"kb": base, "fichiers": len(items), "verdicts": by}, actor="kbimport")
         return {"base": base, "boite": str(box), "fichiers": len(items), "verdicts": by, "elements": items}
 
     def apply(self, base: str, *, accept: tuple = (), license: str = "", url: str = "") -> dict:

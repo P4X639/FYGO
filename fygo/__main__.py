@@ -113,6 +113,14 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("doctor", help="vérifie l'environnement : moteur, modèles, GPU, isolation, services")
     sub.add_parser("release-check", help="vérifie les critères objectifs de fin de la V0.1 (docs/V0.1.md)")
     sub.add_parser("ui", help="interface de supervision locale")
+    p = sub.add_parser("ui-login", help="code de connexion à usage unique pour l'interface web (mode [ui] auth = \"session\")")
+    p.add_argument("--role", required=True, help="proprietaire | utilisateur | test")
+    p.add_argument("--label", default="", help="nom lisible de la session (journal)")
+    p.add_argument("--ttl", type=int, help="durée de la session en secondes (défaut : [ui] session_ttl_s, 8 h)")
+    sub.add_parser("ui-sessions", help="sessions web : actives, expirées, révoquées")
+    p = sub.add_parser("ui-logout", help="révoque une session web, ou toutes")
+    p.add_argument("id", nargs="?", type=int)
+    p.add_argument("--all", action="store_true")
     sub.add_parser("mcp", help="serveur MCP sur stdio (mémoire, missions, état, question routée)")
     sub.add_parser("watch", help="veille planifiée : versions des briques suivies, nouveaux dépôts et modèles ; rapport daté")
     sub.add_parser("backup", help="sauvegarde cohérente de la base dans le dossier de sauvegardes")
@@ -391,6 +399,23 @@ def main(argv: list[str] | None = None) -> int:
     elif a.cmd == "mcp":
         from .mcp import Server
         Server(s).serve()
+    elif a.cmd in ("ui-login", "ui-sessions", "ui-logout"):
+        from .webauth import WebAuth
+        port = int(s.cfg.get("ui.port", 8090))
+        wa = WebAuth(s.cfg, s.store, port)
+        if a.cmd == "ui-login":
+            if wa.mode != "session":
+                raise SystemExit("[ui] auth = \"off\" : l'identité par session n'est pas activée (docs/SECURITE-WEB.md)")
+            code = wa.new_code(a.role, a.label, a.ttl)
+            # le code est dans le fragment (#) : jamais envoyé au serveur dans l'URL ni écrit dans un journal
+            print(f"Lien valable 2 minutes, une seule fois : http://127.0.0.1:{port}/connexion#code={code}")
+        elif a.cmd == "ui-sessions":
+            for r in wa.sessions():
+                print(f"{r['id']:>4}  {r['etat']:<10} {r['role']:<13} {r['label'][:30]:<30} créée {r['creee']}  expire {r['expire']}")
+        else:
+            if a.id is None and not a.all:
+                raise SystemExit("préciser un numéro de session ou --all")
+            print(f"{wa.revoke(None if a.all else a.id)} session(s) révoquée(s)")
     elif a.cmd == "ui":
         from .web import make_server
         srv = make_server(s)

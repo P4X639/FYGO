@@ -1,0 +1,23 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Connexion FYGO</title><link rel="stylesheet" href="/static/ui.css">
+<body><main class="wrap" style="max-width:560px">
+<h1>Connexion à l'interface FYGO</h1>
+<div class="card" id="box"></div>
+</main>
+<script src="/static/ui.js"></script>
+<script>
+"use strict";
+const {el, api} = FYGO;
+(async () => {
+  const s = await FYGO.nav(), box = document.getElementById("box");
+  if (s.mode !== "session") { box.replaceChildren(el("p", {}, "L'identité web n'est pas activée : l'interface est en lecture seule, sans connexion."), el("p", {}, el("a", {href: "/"}, "Retour au portail"))); return; }
+  if (s.connecte) { box.replaceChildren(el("p", {}, `Connecté : ${s.label} (${s.role}).`), el("p", {}, el("a", {href: "/missions"}, "Missions"))); return; }
+  const code = new URLSearchParams(location.hash.slice(1)).get("code");
+  history.replaceState(null, "", "/connexion");               // le code ne reste ni dans la barre d'adresse ni dans l'historique
+  if (!code) { box.replaceChildren(el("p", {}, "Dans un terminal du compte FYGO :"), el("p", {}, el("span", {class: "cli"}, "python3 -m fygo ui-login --role proprietaire")),
+    el("p", {class: "mut"}, "puis ouvrez le lien affiché (valable 2 minutes, une seule fois).")); return; }
+  const r = await api("/api/session", {body: {code}});
+  box.replaceChildren(r.ok ? el("p", {class: "ok"}, `Connecté (${r.data.role}).`) : el("p", {class: "ko"}, "Connexion refusée : " + (r.data && r.data.error)));
+  if (r.ok) setTimeout(() => location.href = "/missions", 700);
+})();
+</script></body></html>

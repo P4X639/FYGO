@@ -1,0 +1,53 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Documents FYGO</title><link rel="stylesheet" href="/static/ui.css">
+<body><main class="wrap">
+<h1>Bases documentaires et import</h1>
+<p class="lead">Lecture seule : bases, documents indexés et leurs sources, et analyse préalable des fichiers déposés dans la boîte d'une base
+(format, taille, doublons, fichiers suspects, aperçu du texte). L'indexation reste une décision explicite en ligne de commande.</p>
+<div class="note">Déposer : copier les fichiers dans <span class="cli">var/kb-inbox/BASE/</span>. Indexer après lecture de l'analyse :
+<span class="cli">fygo kb import BASE --apply</span> (accepter un homonyme ou un fichier suspect : <span class="cli">--accept homonyme suspect</span>).
+Le dépôt depuis le navigateur est prévu après l'activation de l'identité web.</div>
+<h2>Bases</h2>
+<div class="card scroll" style="padding:0"><table id="bases"></table></div>
+<div id="base"></div>
+</main>
+<script src="/static/ui.js"></script>
+<script>
+"use strict";
+const {el, api, date} = FYGO;
+const V = {"prêt": "ok", "doublon": "ko", "déjà indexé": "mut", "homonyme": "ko", "suspect": "ko", "refusé": "ko"};
+
+async function bases() {
+  const r = await api("/api/import/bases"), t = document.getElementById("bases");
+  if (!r.ok) { t.replaceChildren(el("tr", {}, el("td", {}, "Lecture refusée : " + (r.data && r.data.error || r.status)))); return; }
+  t.replaceChildren(el("tr", {}, ["Base", "Description", "Documents", "Extraits", "Vectorisés", "Mise à jour", "Boîte"].map(h => el("th", {}, h))),
+    ...r.data.map(b => el("tr", {class: "click", tabindex: 0, onclick: () => show(b.name), onkeydown: e => { if (e.key === "Enter") show(b.name); }},
+      el("td", {}, el("b", {}, b.name)), el("td", {class: "mut"}, b.description || ""), el("td", {}, b.docs), el("td", {}, b.chunks),
+      el("td", {}, b.chunks ? Math.round(100 * b.embedded / b.chunks) + " %" : "—"), el("td", {class: "mut"}, date(b.updated)),
+      el("td", {}, b.en_attente ? el("span", {class: "b s-running"}, b.en_attente + " en attente") : "vide"))));
+}
+
+async function show(name) {
+  const box = document.getElementById("base");
+  box.replaceChildren(el("h2", {}, "Base " + name), el("p", {class: "mut"}, "Analyse en cours…"));
+  const [a, d] = await Promise.all([api("/api/import/analyse?base=" + encodeURIComponent(name)), api("/api/import/documents?base=" + encodeURIComponent(name))]);
+  const parts = [el("h2", {}, "Base " + name)];
+  if (a.ok) {
+    const s = a.data;
+    parts.push(el("div", {class: "card"}, el("h3", {style: "margin-top:0"}, `Boîte de dépôt : ${s.fichiers} fichier(s)`),
+      el("p", {class: "mut"}, Object.entries(s.verdicts).map(([k, v]) => `${k} : ${v}`).join(" · ") || "boîte vide"),
+      s.elements.length ? el("div", {class: "scroll"}, el("table", {},
+        el("tr", {}, ["Fichier", "Type", "Taille", "Verdict", "Raison", "Aperçu"].map(h => el("th", {}, h))),
+        s.elements.map(i => el("tr", {}, el("td", {}, i.fichier), el("td", {}, i.type), el("td", {class: "mut"}, i.octets == null ? "—" : i.octets + " o"),
+          el("td", {class: V[i.verdict] || ""}, i.verdict), el("td", {}, i.raison || ""), el("td", {class: "mut", style: "max-width:360px"}, (i.apercu || "").slice(0, 300)))))) : null,
+      s.elements.some(i => i.verdict === "prêt") ? el("p", {}, "Indexer les fichiers « prêt » : ", el("span", {class: "cli"}, `fygo kb import ${name} --apply`)) : null));
+  } else parts.push(el("div", {class: "card ko"}, a.data && a.data.error || "analyse impossible"));
+  if (d.ok) parts.push(el("div", {class: "card"}, el("h3", {style: "margin-top:0"}, `Documents indexés : ${d.data.length}`),
+    el("div", {class: "scroll"}, el("table", {}, el("tr", {}, ["Nom", "Source", "Licence", "Caractères", "Extraits", "Empreinte", "Ajout"].map(h => el("th", {}, h))),
+      d.data.slice(0, 500).map(x => el("tr", {}, el("td", {}, x.name), el("td", {class: "mut", style: "max-width:320px"}, x.url || x.source || ""),
+        el("td", {}, x.license || "—"), el("td", {}, x.chars), el("td", {}, x.chunks), el("td", {class: "mut"}, x.sha256), el("td", {class: "mut"}, date(x.ts))))))));
+  box.replaceChildren(...parts);
+}
+
+(async () => { await FYGO.nav(); bases(); })();
+</script></body></html>

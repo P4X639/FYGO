@@ -1,0 +1,187 @@
+"""Identité et droits de l'interface web fygo-ui (V0.9) — voir docs/SECURITE-WEB.md.
+
+Trois défenses toujours actives, quel que soit le mode : en-tête Host de boucle locale (rebinding DNS), en-tête Origin des
+écritures, JSON obligatoire. En mode `[ui] auth = "session"` : session obtenue par un code à usage unique produit en ligne
+de commande, cookie HttpOnly SameSite=Strict, jeton anti-falsification, rôle → permissions, expiration, révocation.
+Les actions sensibles exigent en plus `[ui] actions = true` (désactivées par défaut) et une confirmation propre à l'action.
+"""
+from __future__ import annotations
+
+import hashlib
+import hmac
+import secrets
+import time
+from dataclasses import dataclass, field
+
+PERMISSIONS = {"missions.lire", "missions.proposer", "missions.annuler", "missions.reprendre", "import.lire", "import.indexer"}
+DEFAULT_ROLES = {
+    "proprietaire": sorted(PERMISSIONS),
+    "utilisateur": ["missions.lire", "missions.proposer", "import.lire"],
+    "test": ["missions.lire", "import.lire"],
+}
+CODE_TTL = 120
+COOKIE = "fygo_session"
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS web_codes(hash TEXT PRIMARY KEY, role TEXT NOT NULL, label TEXT NOT NULL, ttl INTEGER NOT NULL,
+  expires REAL NOT NULL);
+CREATE TABLE IF NOT EXISTS web_sessions(id INTEGER PRIMARY KEY, hash TEXT UNIQUE NOT NULL, role TEXT NOT NULL, label TEXT NOT NULL,
+  created REAL NOT NULL, expires REAL NOT NULL, revoked REAL);
+"""
+
+
+class AuthError(Exception):
+    def __init__(self, code: int, reason: str):
+        super().__init__(reason)
+        self.code, self.reason = code, reason
+
+
+@dataclass(frozen=True)
+class Session:
+    id: int
+    role: str
+    label: str
+    expires: float
+    perms: frozenset = field(default_factory=frozenset)
+    csrf: str = ""
+
+    def can(self, perm: str) -> bool:
+        return perm in self.perms
+
+
+def _h(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+class WebAuth:
+    def __init__(self, cfg, store, port: int):
+        self.store, self.port = store, port
+        self.mode = str(cfg.get("ui.auth", "off") or "off")
+        if self.mode not in ("off", "session"):
+            raise ValueError(f"[ui] auth : valeur inconnue {self.mode!r} (off | session)")
+        self.actions = bool(cfg.get("ui.actions", False))
+        self.ttl = int(cfg.get("ui.session_ttl_s", 8 * 3600))
+        roles = cfg.get("ui.roles", None) or DEFAULT_ROLES
+        bad = {r: sorted(set(p) - PERMISSIONS) for r, p in roles.items() if set(p) - PERMISSIONS}
+        if bad or set(roles) - set(DEFAULT_ROLES):
+            raise ValueError(f"[ui.roles] invalide : rôles connus {sorted(DEFAULT_ROLES)}, permissions inconnues {bad}")
+        self.roles = {r: frozenset(p) for r, p in roles.items()}
+        with store.lock:
+            store.db.executescript(SCHEMA)
+        self.hosts = {f"127.0.0.1:{port}", f"localhost:{port}", f"[::1]:{port}"}
+        self.origins = {f"http://{h}" for h in self.hosts}
+
+    # --- défenses permanentes -------------------------------------------------------------
+    def check_host(self, headers) -> None:
+        if (headers.get("Host") or "").lower() not in self.hosts:
+            raise AuthError(421, "en-tête Host hors de la boucle locale")
+
+    def check_origin(self, headers) -> None:
+        o = headers.get("Origin")
+        if o is not None and o.lower() not in self.origins:
+            raise AuthError(403, "origine étrangère")
+
+    # --- codes et sessions ---------------------------------------------------------------
+    def new_code(self, role: str, label: str = "", ttl: int | None = None) -> str:
+        """Code à usage unique (ligne de commande du compte FYGO). Seule son empreinte est stockée."""
+        if role not in self.roles:
+            raise ValueError(f"rôle inconnu : {role} (connus : {', '.join(sorted(self.roles))})")
+        code = secrets.token_urlsafe(24)
+        now = time.time()
+        self.store.execute("DELETE FROM web_codes WHERE expires<?", (now,))
+        self.store.execute("INSERT INTO web_codes VALUES(?,?,?,?,?)", (_h(code), role, label[:60] or role, int(ttl or self.ttl), now + CODE_TTL))
+        self.store.event("ui_code", {"role": role, "label": label[:60]}, actor="webauth")
+        return code
+
+    def redeem(self, code: str) -> tuple[str, Session]:
+        """Échange un code contre une session. Le code est supprimé avant toute vérification : un seul essai par code."""
+        if not isinstance(code, str) or not 10 <= len(code) <= 100:
+            raise AuthError(400, "code mal formé")
+        h, now = _h(code), time.time()
+        with self.store.lock:
+            row = self.store.rows("SELECT * FROM web_codes WHERE hash=?", (h,))
+            self.store.execute("DELETE FROM web_codes WHERE hash=?", (h,))
+        if not row or row[0]["expires"] < now:
+            raise AuthError(401, "code inconnu, déjà utilisé ou expiré")
+        r = row[0]
+        token = secrets.token_urlsafe(32)
+        cur = self.store.execute("INSERT INTO web_sessions(hash, role, label, created, expires) VALUES(?,?,?,?,?)",
+                                 (_h(token), r["role"], r["label"], now, now + r["ttl"]))
+        self.store.event("ui_login", {"session": cur.lastrowid, "role": r["role"], "label": r["label"]}, actor="webauth")
+        return token, self._session(cur.lastrowid, r["role"], r["label"], now + r["ttl"], token)
+
+    def _session(self, sid, role, label, expires, token) -> Session:
+        return Session(sid, role, label, expires, self.roles.get(role, frozenset()),
+                       hmac.new(token.encode(), b"fygo-csrf", hashlib.sha256).hexdigest())
+
+    def session(self, headers) -> Session | None:
+        token = cookie(headers.get("Cookie") or "", COOKIE)
+        if not token or len(token) > 100:
+            return None
+        r = self.store.rows("SELECT * FROM web_sessions WHERE hash=?", (_h(token),))
+        if not r or r[0]["revoked"] or r[0]["expires"] < time.time() or r[0]["role"] not in self.roles:
+            return None
+        r = r[0]
+        return self._session(r["id"], r["role"], r["label"], r["expires"], token)
+
+    def revoke(self, sid: int | None = None) -> int:
+        now = time.time()
+        if sid is None:
+            n = self.store.execute("UPDATE web_sessions SET revoked=? WHERE revoked IS NULL", (now,)).rowcount
+        else:
+            n = self.store.execute("UPDATE web_sessions SET revoked=? WHERE id=? AND revoked IS NULL", (now, sid)).rowcount
+        self.store.event("ui_logout", {"session": sid if sid is not None else "toutes", "revoquees": n}, actor="webauth")
+        return n
+
+    def sessions(self) -> list[dict]:
+        now = time.time()
+        return [{"id": r["id"], "role": r["role"], "label": r["label"], "creee": time.strftime("%Y-%m-%d %H:%M", time.localtime(r["created"])),
+                 "etat": "révoquée" if r["revoked"] else "expirée" if r["expires"] < now else "active",
+                 "expire": time.strftime("%Y-%m-%d %H:%M", time.localtime(r["expires"]))}
+                for r in self.store.rows("SELECT * FROM web_sessions ORDER BY id DESC LIMIT 50")]
+
+    # --- décisions ------------------------------------------------------------------------
+    def read(self, headers, perm: str) -> Session | None:
+        """Lecture : libre en mode « off » (comportement existant), session + permission en mode « session »."""
+        if self.mode == "off":
+            return None
+        s = self.session(headers)
+        if s is None:
+            raise AuthError(401, "session requise")
+        if not s.can(perm):
+            raise AuthError(403, f"permission « {perm} » absente du rôle {s.role}")
+        return s
+
+    def write(self, headers, perm: str) -> Session:
+        """Action sensible : actions activées, session, permission, jeton anti-falsification (en plus de Host, Origin, JSON)."""
+        if not self.actions or self.mode != "session":
+            raise AuthError(403, "actions web désactivées : identité par session non activée (docs/SECURITE-WEB.md)")
+        s = self.session(headers)
+        if s is None:
+            raise AuthError(401, "session requise")
+        if not s.can(perm):
+            raise AuthError(403, f"permission « {perm} » absente du rôle {s.role}")
+        if not hmac.compare_digest(headers.get("X-FYGO-CSRF") or "", s.csrf):
+            raise AuthError(403, "jeton anti-falsification absent ou faux")
+        return s
+
+    def refused(self, path: str, err: AuthError, session: Session | None = None) -> None:
+        self.store.event("ui_refused", {"chemin": path[:120], "code": err.code, "raison": err.reason[:160],
+                                        "role": session.role if session else None}, actor="webauth")
+
+    def describe(self, headers) -> dict:
+        s = self.session(headers) if self.mode == "session" else None
+        return {"mode": self.mode, "actions": self.actions and self.mode == "session", "connecte": s is not None,
+                "role": s.role if s else None, "label": s.label if s else None, "permissions": sorted(s.perms) if s else [],
+                "csrf": s.csrf if s else None, "expire": s.expires if s else None}
+
+
+def cookie(header: str, name: str) -> str | None:
+    for part in header.split(";"):
+        k, _, v = part.strip().partition("=")
+        if k == name:
+            return v
+    return None
+
+
+def set_cookie(token: str, ttl: int) -> str:
+    return f"{COOKIE}={token}; HttpOnly; SameSite=Strict; Path=/; Max-Age={int(ttl)}"
