@@ -36,7 +36,7 @@ chargement. Il doit tourner hors bac à sable (bus utilisateur, boucle locale).
 
 ## Mesures nouvelles de cette nuit
 
-### Journal du llama-server de production (16/11 → 20/11, 10 s d'analyse)
+### Journal du llama-server de production (15/11 18 h 57 → 20/11 0 h 04, 10 s d'analyse)
 
 Lecture des lignes `print_timing`, `spawning server instance`, `model loaded`, `entering/exiting sleeping state`,
 `evicting idle LRU` (format llama.cpp b12418). Générations de moins de 64 jetons et invites de moins de 512 jetons
@@ -70,9 +70,22 @@ Lecture :
 Ces valeurs sont l'estimation d'ajustement du routeur (poids + cache KV + tampons de calcul), pas une lecture sysfs ; elles
 sont cohérentes avec les hausses mesurées par les bancs (qwen3.6 : 24,9 Gio de hausse au banc n° 6, cache de pages compris).
 
-### Stabilité (banc court, 5 répétitions)
+### Stabilité (banc court, 5 répétitions, 20/11 0 h 12, sous verrou GPU)
 
-Voir la section ajoutée après exécution du banc ci-dessous.
+`scripts/labo-stabilite.py` : même consigne (256 jetons), température 0, 5 répétitions après un préchauffage, sur le
+llama-server de production. Rapport : `var/reports/labo-stabilite-1.json`.
+
+| Modèle | Génération médiane (min–max), CV | Premier jeton médian (min–max) | Durée médiane, CV | Mémoire GPU avant / après |
+|---|---|---|---|---|
+| gpt-oss-20b | 75,8 t/s (74,9–76,4), **0,7 %** | 0,086 s (0,085–0,125) | 3,43 s, 0,8 % | 38,8 / 38,8 Gio |
+| qwen3.6-35b-a3b | 61,7 t/s (61,6–61,8), **0,1 %** | 0,046 s (0,045–0,135) | 4,18 s, 0,9 % | 38,8 / 38,8 Gio |
+| gpt-oss-120b | non mesuré : non chargé (le banc ne charge jamais un modèle) | | | |
+
+Lecture : à conditions identiques, le débit est **très stable** (CV < 1 %) ; la dispersion observée en production (CV 8 à
+11 %) vient donc des conditions (longueur du contexte, requêtes concurrentes, réveils), pas du moteur. Un écart de débit
+inférieur à 1 % entre deux bancs courts n'est pas significatif ; le seuil de 3 % d'ADR-064 est prudent. Le premier jeton
+varie surtout sur la première répétition (cache d'invite froid). Aucune hausse de mémoire GPU pendant le banc (modèles
+déjà chargés).
 
 ## Non mesuré, et pourquoi
 
