@@ -1,0 +1,46 @@
+{
+ "date": 1795129466.6870728,
+ "source": "GET /models du llama-server (lecture seule)",
+ "modeles": {
+  "embed": {
+   "etat": "loaded",
+   "estimation": "measured",
+   "base": "effective",
+   "n_ctx": 8192,
+   "gpu_gio": 1.49,
+   "hote_gio": 0.17
+  },
+  "gpt-oss-120b": {
+   "etat": "unloaded",
+   "estimation": "measured",
+   "base": "max",
+   "n_ctx": 32768,
+   "gpu_gio": 60.04,
+   "hote_gio": 0.63
+  },
+  "gpt-oss-20b": {
+   "etat": "loaded",
+   "estimation": "measured",
+   "base": "effective",
+   "n_ctx": 32768,
+   "gpu_gio": 11.58,
+   "hote_gio": 0.63
+  },
+  "qwen3.6-35b-a3b": {
+   "etat": "loaded",
+   "estimation": "measured",
+   "base": "effective",
+   "n_ctx": 32768,
+   "gpu_gio": 20.89,
+   "hote_gio": 0.55
+  },
+  "rerank": {
+   "etat": "loaded",
+   "estimation": "measured",
+   "base": "effective",
+   "n_ctx": 8192,
+   "gpu_gio": 1.49,
+   "hote_gio": 0.17
+  }
+ }
+}

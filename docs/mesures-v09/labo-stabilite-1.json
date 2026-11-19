@@ -1,0 +1,147 @@
+{
+ "date": "2026-11-20 00:12:04",
+ "ts": 1795129924.839399,
+ "consigne": "Explique en cinq phrases le principe du cache clé-valeur (KV cache) dans un modèle de langage.",
+ "max_tokens": 256,
+ "repetitions": 5,
+ "nature": "mesure locale (banc court, llama-server de production)",
+ "modeles": {
+  "gpt-oss-20b": {
+   "repetitions": [
+    {
+     "ttft_s": 0.125,
+     "total_s": 3.45,
+     "gen_tps": 75.84865724081025,
+     "prompt_tps": 312.57032832387284,
+     "prompt_jetons": 25,
+     "jetons": 256
+    },
+    {
+     "ttft_s": 0.086,
+     "total_s": 3.43,
+     "gen_tps": 75.38512932245028,
+     "prompt_tps": 129.77911594466218,
+     "prompt_jetons": 5,
+     "jetons": 256
+    },
+    {
+     "ttft_s": 0.085,
+     "total_s": 3.45,
+     "gen_tps": 74.93183406977123,
+     "prompt_tps": 134.57501211175108,
+     "prompt_jetons": 5,
+     "jetons": 256
+    },
+    {
+     "ttft_s": 0.086,
+     "total_s": 3.38,
+     "gen_tps": 76.39829095525127,
+     "prompt_tps": 133.5327422283944,
+     "prompt_jetons": 5,
+     "jetons": 256
+    },
+    {
+     "ttft_s": 0.086,
+     "total_s": 3.41,
+     "gen_tps": 75.87508521069618,
+     "prompt_tps": 129.62770921912266,
+     "prompt_jetons": 5,
+     "jetons": 256
+    }
+   ],
+   "gpu_avant_gio": 38.78,
+   "gpu_apres_gio": 38.78,
+   "generation_tps": {
+    "n": 5,
+    "mediane": 75.849,
+    "min": 74.932,
+    "max": 76.398,
+    "cv_pct": 0.7
+   },
+   "premier_jeton_s": {
+    "n": 5,
+    "mediane": 0.086,
+    "min": 0.085,
+    "max": 0.125,
+    "cv_pct": 16.8
+   },
+   "duree_s": {
+    "n": 5,
+    "mediane": 3.43,
+    "min": 3.38,
+    "max": 3.45,
+    "cv_pct": 0.8
+   }
+  },
+  "qwen3.6-35b-a3b": {
+   "repetitions": [
+    {
+     "ttft_s": 0.135,
+     "total_s": 4.27,
+     "gen_tps": 61.73002386168021,
+     "prompt_tps": 265.3443672366043,
+     "prompt_jetons": 32,
+     "jetons": 256
+    },
+    {
+     "ttft_s": 0.045,
+     "total_s": 4.18,
+     "gen_tps": 61.648689022495965,
+     "prompt_tps": 91.66322929556809,
+     "prompt_jetons": 4,
+     "jetons": 256
+    },
+    {
+     "ttft_s": 0.045,
+     "total_s": 4.18,
+     "gen_tps": 61.641342147158916,
+     "prompt_tps": 93.37940050424876,
+     "prompt_jetons": 4,
+     "jetons": 256
+    },
+    {
+     "ttft_s": 0.046,
+     "total_s": 4.17,
+     "gen_tps": 61.815199703093114,
+     "prompt_tps": 91.24920156948627,
+     "prompt_jetons": 4,
+     "jetons": 256
+    },
+    {
+     "ttft_s": 0.046,
+     "total_s": 4.18,
+     "gen_tps": 61.73084576584497,
+     "prompt_tps": 90.35464196973119,
+     "prompt_jetons": 4,
+     "jetons": 256
+    }
+   ],
+   "gpu_avant_gio": 38.78,
+   "gpu_apres_gio": 38.78,
+   "generation_tps": {
+    "n": 5,
+    "mediane": 61.73,
+    "min": 61.641,
+    "max": 61.815,
+    "cv_pct": 0.1
+   },
+   "premier_jeton_s": {
+    "n": 5,
+    "mediane": 0.046,
+    "min": 0.045,
+    "max": 0.135,
+    "cv_pct": 56.5
+   },
+   "duree_s": {
+    "n": 5,
+    "mediane": 4.18,
+    "min": 4.17,
+    "max": 4.27,
+    "cv_pct": 0.9
+   }
+  },
+  "gpt-oss-120b": {
+   "saute": "non chargé (unloaded) : aucun chargement par ce banc"
+  }
+ }
+}
