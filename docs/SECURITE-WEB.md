@@ -39,6 +39,7 @@ Rien de cela n'a été modifié en production (aucune autorisation de redémarra
 | `missions.annuler` | ✓ | | |
 | `missions.reprendre` | ✓ | | |
 | `import.lire` (bases, boîte de dépôt, analyse préalable) | ✓ | ✓ | ✓ |
+| `import.deposer` (dépôt d'un fichier dans la boîte, sans indexation) | ✓ | ✓ | |
 | `import.indexer` | ✓ | | |
 
 Modifiables par `[ui.roles]` dans `fygo.toml` ; les permissions hors de cette liste sont refusées.
