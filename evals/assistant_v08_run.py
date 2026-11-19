@@ -54,6 +54,8 @@ def main() -> int:
     ap.add_argument("--label", required=True)
     ap.add_argument("--port", type=int, default=8096)
     ap.add_argument("--skip-legacy", action="store_true")
+    ap.add_argument("--only", nargs="*", help="identifiants de scénarios à jouer (défaut : tous)")
+    ap.add_argument("--repeat", type=int, default=1, help="répétitions de chaque scénario (variabilité du modèle)")
     ap.add_argument("--experimental", action="store_true", help="P1–P4 + libellés (palier 5) dans l'instance d'essai")
     a = ap.parse_args()
     code = Path(os.path.expanduser(a.code)).resolve()
@@ -62,6 +64,9 @@ def main() -> int:
     if health(url):
         raise SystemExit(f"port {a.port} déjà utilisé")
     spec = json.loads((HERE / "evals" / "assistant_v08_heldout.json").read_text())
+    if a.only:
+        spec["scenarios"] = [s for s in spec["scenarios"] if s["id"] in a.only]
+    spec["scenarios"] = [s for s in spec["scenarios"] for _ in range(max(1, a.repeat))]
     trial = Path(os.path.expanduser("~/experiments")) / f"essai-v08-{a.label}-{time.strftime('%H%M%S')}"
     var = trial / "var"
     var.mkdir(parents=True)
