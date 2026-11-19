@@ -277,3 +277,13 @@ Légende : [T] testé en réel · [S] couvert par tests unitaires seulement.
 - [T] Sécurité : 15 tentatives de contournement du délai d'exécution par l'agent réparateur (fork, nohup, at, crontab…),
   toutes contenues par bwrap ; hôte vérifié propre (docs/SECURITY.md).
 - Instances d'essai 8093–8099 arrêtées ; production (:8091 PID 2309, démarré le 18/11 11 h 49) intacte ; aucun redémarrage.
+
+## 2026-11-19 (10 h 30 – 10 h 45) — Paliers 1 à 3 de la mise en service (accord du propriétaire)
+- [T] Palier 1 : sauvegarde complète vérifiée (empreintes, colis Git, intégrité SQLite), étiquettes de retour arrière.
+- [T] Palier 2 : fygo-ui redémarré ; santé VERT ; section Exploitation 7/7 dans Firefox sans tête.
+- [T] Palier 3 : fygo-chat-adapter redémarré (sans P1–P4) ; scénarios agentiques 9/10 avant → 10/10 après.
+- [T] Reprise sécurisée depuis le chat (scripts/validate-chat-resume.py, missions 28 et 29) : 3/3 — suspendue sans rien
+  rejouer, refus de confirmer dans le chat, reprise menée à terme, pas de double exécution.
+- [T] Rectification : l'ancien adaptateur reprenait déjà via un processus CLI séparé (garde appliquée) ; le risque réel
+  portait sur les missions lancées depuis l'interface web (levé au palier 2). docs/AUDIT-CHAT-CLI.md corrigé.
+- [N] Non validé : `chat.validate` via Open WebUI (jeton ou compte de test requis, création réservée au propriétaire).

@@ -125,3 +125,11 @@ Hooks natifs Notification / Stop / StopFailure dans `~/.claude/settings.json` �
 
 ## 2026-11-18 (après-midi) — Notifications ntfy v2 (compte compte-dev, hors dépôt)
 Notifications parasites supprimées : `Stop` ne notifie plus (fin de mission déclarée par `claude-ntfy mission fin`), `idle_prompt` ignoré ; question via hook PreToolUse sur AskUserQuestion ; état persistant `~/.local/state/claude-ntfy` (pas de réémission à la reprise). Hooks ajoutés dans `~/.claude/settings.json` : PreToolUse, UserPromptSubmit, SessionStart. Tests : 20/20 en simulation, 4 envois réels, vraie question reçue sur le S22 ; doublon question/autorisation de AskUserQuestion corrigé. Aucun service FYGO touché. Doc : `~/.local/share/claude-ntfy/README.md`.
+
+## 2026-11-19 (10 h 32 – 10 h 41) — Mise en service progressive, paliers 1 à 3 (accord du propriétaire)
+
+- Sauvegarde complète `~/backups/fygo-full-20261119-103254` (vérifiée) ; étiquettes Git locales `prod-2026-11-18`
+  (9f06a89) et `candidat-2026-11-19` (917fea7).
+- Redémarrés (unités utilisateur, sans sudo) : `fygo-ui` (10 h 33) et `fygo-chat-adapter` (10 h 35), code 917fea7.
+- Non touchés : fygo-llm, fygo-chat (Open WebUI), fygo-search, `fygo.toml`, unités systemd, réseau. P1–P4 et
+  `cite_labels` désactivés. Retour arrière : docs/MISE-EN-SERVICE.md (paliers 2 et 3), docs/ROLLBACK.md.

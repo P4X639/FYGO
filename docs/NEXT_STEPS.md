@@ -1,10 +1,10 @@
 # NEXT_STEPS — mis à jour le 2026-11-19 à midi (journée du 19/11 ; docs/CORRECTIONS-P1-P4.md § 9)
 
 ## Propriétaire
-0. **Décider de la mise en service progressive** (docs/MISE-EN-SERVICE.md, paliers 1 à 5) — rien n'est redémarré.
+0. Mise en service : **paliers 1 à 3 faits le 19/11** (journal dans docs/MISE-EN-SERVICE.md). Décider des paliers 4 et 5.
    - Jeu de validation n° 3 : P1–P4 + libellés 32 / 35 (production 10), 0 hallucination, +4,3 s médians.
    - Chaque correction P1 à P4 a un effet propre (ablation, § 9) ; les libellés n'agissent qu'avec P1–P4.
-   - Risque actuel : une mission reprise **depuis le chat** utilise l'ancien moteur (pas de garde) → reprendre en CLI.
+   - Pour `chat.validate` (via Open WebUI) : créer le compte de test (`python3 -I scripts/openwebui-test-account.py create`).
 1. Outils de chat proposés (docs/AUDIT-CHAT-CLI.md) : `mission_history`, `mission_cancel`, `docspace_inventory`.
 
 ## Propriétaire (rappels du 19/11 matin)
@@ -19,6 +19,8 @@
    routage en mode conseil — chacune demande un téléchargement ou une activation.
 
 ## Prochain agent (dans l'ordre)
+- Journaliser l'événement `tool` des propositions réussies du chat (mission_propose / mission_resume / image_propose),
+  docs/AUDIT-CHAT-CLI.md ; actif au prochain redémarrage autorisé de fygo-chat-adapter.
 0. ~~Collision de renvois~~ : fait le 19/11 (ADR-073, mesuré sur le jeu n° 3, désormais consulté ; un jeu n° 4 sera
    nécessaire pour toute nouvelle validation).
 0b. Confusions d'entités proches (w-fren-06 Lemonade / routeur, w-prem-04 communicate / run, w-prem-01 chat / Web) :

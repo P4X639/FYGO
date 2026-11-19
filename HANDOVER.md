@@ -137,12 +137,15 @@ déchargement d'un modèle sous pression mémoire provoqué à dessein.
 
 ## En attente du propriétaire
 
-- **Journée du 19/11 — mise en service progressive (docs/MISE-EN-SERVICE.md)**. Rien n'est redémarré ni activé.
+- **Journée du 19/11 — mise en service progressive (docs/MISE-EN-SERVICE.md)**. **Paliers 1 à 3 faits le 19/11 à 10 h 41**
+  (accord du propriétaire ; fygo-ui et fygo-chat-adapter sur 917fea7 ; tout VERT ; reprise depuis le chat vérifiée 3/3).
+  Restent soumis à autorisation : paliers 4 et 5 (P1–P4 désactivées), outils de chat proposés, compte de test Open WebUI
+  pour `chat.validate`.
   - Paliers proposés : 1 sauvegarde et repères ; 2 fygo-ui ; 3 fygo-chat-adapter (sans P1–P4) ; 4 libellés de renvois ;
     5 Assistant P1–P4 + libellés en instance surveillée à côté de la production.
   - Mesure de validation (jeu n° 3) : 10 → 32 / 35, 0 hallucination ; ablation : chaque correction compte
     (docs/CORRECTIONS-P1-P4.md § 9).
-  - **Risque en attendant** : missions reprises depuis le chat sans garde (ancien moteur) → reprendre en CLI.
+  - ~~Risque de reprise sans garde depuis le chat~~ : rectifié (garde déjà appliquée), vérifié en réel au palier 3.
   - Outils de chat proposés : docs/AUDIT-CHAT-CLI.md.
   - Contrôle : `python3 scripts/health-check.py` (lecture seule).
 

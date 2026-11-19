@@ -1,7 +1,7 @@
 # Mise en service progressive du code des 18 et 19/11 — procédure proposée
 
-**Statut : proposée au propriétaire, non exécutée.** Aucun service n'a été redémarré par l'agent. Chaque palier
-s'exécute seulement sur accord explicite, et l'on ne passe au suivant qu'après des tests de santé verts.
+**Statut (19/11, 10 h 40) : paliers 1 à 3 exécutés sur accord du propriétaire, tous verts — journal d'exécution en fin de
+document.** Paliers 4 et 5 : non exécutés, nouvelle autorisation requise. P1–P4 : désactivées.
 
 ## 0. Point de départ (mesuré le 19/11 à 8 h 06, `scripts/health-check.py`)
 
@@ -12,10 +12,9 @@ s'exécute seulement sur accord explicite, et l'on ne passe au suivant qu'après
 | fygo-llm (:8080), fygo-chat (:8092, Open WebUI), fygo-search (:8888) | inchangés | — | non concernés |
 
 Conséquences à connaître **avant** toute décision :
-- Les missions lancées depuis le chat ou l'interface tournent dans le processus du service : elles utilisent encore le
-  moteur du 18/11 matin, **sans** points de reprise, **sans** garde de reprise ni verrou. Seules les missions lancées en
-  CLI (`python3 -m fygo mission …`) bénéficient du moteur persistant.
-- Tant que le palier 2 n'est pas fait : **reprendre une mission en CLI, pas depuis le chat** (`fygo mission --resume ID`).
+- Les missions lancées depuis l'**interface web** tournent dans le processus `fygo-ui` : moteur du 18/11 matin jusqu'au
+  palier 2. Celles du **chat** tournent dans une unité systemd séparée (`fygo mission …`, code du disque) : elles avaient
+  déjà le moteur persistant (rectifié le 19/11, voir docs/AUDIT-CHAT-CLI.md).
 - Les processus lancés à la demande (CLI, minuteries 6 h 15 / 7 h, sauvegarde 3 h 30) utilisent déjà le code de `main`.
 - Code « chargé » = dernier commit antérieur au démarrage ; des modifications non commitées à 11 h 49 ne sont pas visibles.
 
@@ -111,3 +110,20 @@ questions réelles relues ; latence médiane < +6 s ; 10/10 scénarios agentique
 
 Aucune nouvelle version de llama.cpp, Open WebUI ou ROCm (décision du 19/11) ; aucun changement de `fygo-llm` ; aucune
 modification d'Open WebUI ; aucun accès réseau entrant.
+
+## Journal d'exécution (19/11/2026, sur accord du propriétaire pour les paliers 1 à 3)
+
+| Heure | Palier | Action | Contrôle |
+|---|---|---|---|
+| 10 h 32 | avant | missions actives : aucune ; aucune unité `fygo-mission-*` ; aucun processus d'évaluation ; minuteries : prochaine à 3 h 30 | santé VERT |
+| 10 h 32 | 1 | `fygo-snapshot.py` → `~/backups/fygo-full-20261119-103254` (84,8 Mio) | 5 empreintes SHA-256 conformes, colis Git vérifié, `integrity_check` = ok |
+| 10 h 33 | 1 | étiquettes locales `prod-2026-11-18` (9f06a89) et `candidat-2026-11-19` (917fea7) ; aucun dépôt distant | santé VERT |
+| 10 h 33 | 2 | `systemctl --user restart fygo-ui` (PID 2312 → 562215) | VERT ; code chargé 917fea7 ; `verify-ops-dashboard.py` 7/7, 0 erreur JavaScript ; aucun avertissement journal |
+| 10 h 34 | 3 | référence avant redémarrage : `chat.validate_assistant` 9/10 (routage : le modèle n'appelle pas `fygo_plan`) | — |
+| 10 h 35 | 3 | `systemctl --user restart fygo-chat-adapter` (PID 2309 → 563987) ; aucune variable `FYGO_CHAT_*`, `cite_labels` absent | VERT ; code chargé 917fea7 |
+| 10 h 36 | 3 | `chat.validate_assistant` : **10/10** | — |
+| 10 h 38 – 10 h 41 | 3 | `scripts/validate-chat-resume.py` : reprise sécurisée **depuis le chat**, missions réelles 28 et 29 : **3/3** | santé VERT ; aucune mission active |
+
+Non fait : `chat.validate` (via Open WebUI) — il faut un jeton de session ou le compte de test, que seul le propriétaire
+peut créer (`scripts/openwebui-test-account.py create`) ; Open WebUI (:8092) répond, il n'a pas été redémarré.
+Retour arrière : non nécessaire (aucune anomalie).
