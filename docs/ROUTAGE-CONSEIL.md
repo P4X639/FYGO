@@ -41,7 +41,7 @@ propriétaire, non fait).
 Conditions : copie de `var/fygo.db` de production (scores mesurés, journal `llm`), état réel du llama-server de production
 (`GET /models`, `GET /slots`) et mémoire GPU réelle ; **aucune génération** (le conseil se calcule avant l'appel). Un autre
 chantier occupait alors gpt-oss-20b (évaluation longue). 10 demandes types × 3 tours, à 20 s d'intervalle.
-Rapport brut : `var/reports/conseil-demo-1.json`.
+Rapport brut : `docs/mesures-v09/conseil-demo-1.json`.
 
 | Mesure | Valeur |
 |---|---|
@@ -73,6 +73,21 @@ Lecture :
   modèles sur une même tâche, ce serait faux — la comparaison de vitesse passe par la latence du plan de calcul.
 - Le surcoût est négligeable devant un appel (≈ 5 ms contre plusieurs secondes) ; le pire cas (511 ms) correspond au
   premier calcul des médianes sur une base de 64 Mo (requête `json_extract` sur le journal), mis en cache 60 s ensuite.
+
+## Appels réels de bout en bout (20/11 vers 0 h 25, sous verrou GPU)
+
+`scripts/demo-route-conseil.py --tours 0 --generer 4` : 4 appels réels `Brain.chat` (64 jetons) avec `advisory = true`
+sur la copie des données. Rapport : `docs/mesures-v09/conseil-demo-2.json`.
+
+| Appel | Modèle utilisé (Brain.pick) | Conseil | Coût du conseil |
+|---|---|---|---|
+| conversation | gpt-oss-20b | gpt-oss-20b (accord) | 31 ms (premier appel, cache froid) |
+| raisonnement ×2 | gpt-oss-20b | gpt-oss-20b (accord) | 7,5 et 6,3 ms |
+| programmation | gpt-oss-20b | gpt-oss-20b (accord) | 6,2 ms |
+
+Le modèle utilisé est celui de `Brain.pick` dans les 4 cas (journal `llm`) ; un évènement `route_advice` par appel. Cette
+fois gpt-oss-20b était libre : sans file, conseil et choix réel concordent (4/4), ce qui confirme que les 21 désaccords de
+la première mesure venaient de la seule file d'attente.
 
 ## Limites et suites
 
