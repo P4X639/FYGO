@@ -87,6 +87,10 @@ def criteria(s) -> list[tuple[str, bool, str]]:
     add("8. Écoute locale seulement, passerelle fermée sans clé", not exposed and code == 401, f"exposé : {exposed} " if exposed else f"sans clé : HTTP {code}")
 
     code, body = _get(base + "/api/dashboard")
+    if code == 401:                                     # identité web activée ([ui] auth = "session") : lecture locale
+        from .dashboard import snapshot
+        from .system import System
+        code, body = 200, json.dumps(snapshot(System(cfg)), default=str)
     empty = ["injoignable"]
     if code == 200:
         d = json.loads(body)

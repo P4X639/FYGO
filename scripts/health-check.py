@@ -18,7 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 UNITS = ["fygo-llm", "fygo-ui", "fygo-chat-adapter", "fygo-chat", "fygo-search"]
-HTTP = {"fygo-llm": "http://127.0.0.1:8080/health", "fygo-ui": "http://127.0.0.1:8090/api/status",
+HTTP = {"fygo-llm": "http://127.0.0.1:8080/health", "fygo-ui": "http://127.0.0.1:8090/api/version",
         "fygo-chat-adapter": "http://127.0.0.1:8091/health", "fygo-chat": "http://127.0.0.1:8092/health",
         "fygo-search": "http://127.0.0.1:8888/healthz"}
 
