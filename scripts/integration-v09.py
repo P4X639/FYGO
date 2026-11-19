@@ -176,7 +176,7 @@ def make_data():
 
 
 def sc_data(d):
-    p = subprocess.run([sys.executable, "-m", "fygo", "data", "groupby", str(d / "budget.csv"), "--by", "region", "--agg", "montant:sum",
+    p = subprocess.run([sys.executable, "-m", "fygo", "data", "groupby", str(d / "budget.csv"), "--by", "region", "--agg", "somme:montant",
                         "--format", "json"], cwd=ROOT, capture_output=True, text=True, timeout=120)
     try:
         out = json.loads(p.stdout)
