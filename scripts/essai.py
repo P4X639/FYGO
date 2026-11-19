@@ -134,6 +134,10 @@ def creer(a) -> None:
         prod = REPO / "var" / "fygo.db"
         with sqlite3.connect(f"file:{prod}?mode=ro", uri=True) as s, sqlite3.connect(d / "var" / "fygo.db") as t:
             s.backup(t)
+            # sessions et codes web de la production : jamais valables dans un essai (et inversement)
+            for table in ("web_sessions", "web_codes"):
+                if t.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (table,)).fetchone():
+                    t.execute(f"DELETE FROM {table}")
     m = {"nom": a.nom, "ref": a.ref, "depot": str(depot), "commit": commit, "port": port, "cree": time.strftime("%Y-%m-%d %H:%M:%S"),
          "copie_base": bool(a.copie_base), "pid": None}
     save(d, m)

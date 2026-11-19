@@ -52,6 +52,11 @@ def listing(system, status: str | None = None, limit: int = 100) -> list[dict]:
     return out
 
 
+def _hidden(rel: Path) -> bool:
+    """Fichiers cachés (dont .git et .fygo*) : jamais listés ni affichés (secrets éventuels, métadonnées internes)."""
+    return any(part.startswith(".") for part in rel.parts)
+
+
 def workspace_files(system, mid: int, limit: int = 200) -> list[dict]:
     ws = system.orchestrator._ws(mid)
     if not ws.is_dir():
@@ -59,7 +64,7 @@ def workspace_files(system, mid: int, limit: int = 200) -> list[dict]:
     out = []
     for p in sorted(ws.rglob("*")):
         rel = p.relative_to(ws)
-        if ".git" in rel.parts or p.is_symlink() or not p.is_file() or rel.name.startswith(".fygo"):
+        if _hidden(rel) or p.is_symlink() or not p.is_file() or p.stat().st_nlink > 1:
             continue
         out.append({"chemin": str(rel), "octets": p.stat().st_size, "modifie": p.stat().st_mtime})
         if len(out) >= limit:
@@ -89,8 +94,10 @@ def detail(system, mid: int) -> dict:
 def file_view(system, mid: int, rel: str) -> dict:
     """Aperçu texte d'un fichier produit : chemin relatif, sans lien symbolique ni sortie de l'espace de travail."""
     ws = system.orchestrator._ws(mid).resolve()
-    if not rel or rel.startswith("/") or "\\" in rel or any(part in ("..", "") for part in rel.split("/")):
+    if not rel or rel.startswith("/") or "\\" in rel or "\0" in rel or any(part in ("..", ".", "") for part in rel.split("/")):
         raise ValueError("chemin refusé")
+    if _hidden(Path(rel)):
+        raise ValueError("fichier caché refusé")
     p = ws / rel
     for q in [p, *p.parents]:                          # aucun maillon symbolique
         if q == ws:
@@ -98,11 +105,14 @@ def file_view(system, mid: int, rel: str) -> dict:
         if q.is_symlink():
             raise ValueError("lien symbolique refusé")
     p = p.resolve()
-    if ws not in p.parents or not p.is_file() or ".git" in p.relative_to(ws).parts:
+    if ws not in p.parents or not p.is_file() or _hidden(p.relative_to(ws)):
         raise ValueError("fichier introuvable dans l'espace de travail de la mission")
+    if p.stat().st_nlink > 1:                          # lien physique : pourrait désigner un fichier hors de l'espace (clé…)
+        raise ValueError("lien physique refusé")
     if p.suffix.lower() not in TEXT_SUFFIXES:
         return {"chemin": rel, "octets": p.stat().st_size, "apercu": None, "raison": "type non affiché (aperçu texte seulement)"}
-    raw = p.read_bytes()[:MAX_PREVIEW]
+    with open(p, "rb") as f:                           # jamais plus que la limite en mémoire
+        raw = f.read(MAX_PREVIEW)
     if b"\0" in raw:
         return {"chemin": rel, "octets": p.stat().st_size, "apercu": None, "raison": "contenu binaire"}
     return {"chemin": rel, "octets": p.stat().st_size, "apercu": raw.decode("utf-8", "replace"),
@@ -142,7 +152,7 @@ def propose(system, goal: str, confirmation: bool, by: str) -> dict:
         raise ValueError("objectif de 10 à 4 000 caractères")
     if confirmation is not True:
         return {"etape": "proposition", "objectif": goal, "message": "Confirmez pour lancer cette mission (rien n'est lancé)."}
-    r = _launch(system, [goal], "nouvelle", by)
+    r = _launch(system, ["--", goal], "nouvelle", by)    # « -- » : un objectif « --resume=… » reste un objectif
     system.store.event("web_mission", {"action": "lancement", "unit": r["unite"], "by": by, "goal": goal[:200]}, actor="web")
     return {"etape": "lancee", **r}
 

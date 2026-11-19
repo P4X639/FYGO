@@ -178,7 +178,7 @@ def make_server(system: System, host: str | None = None, port: int | None = None
         raise ValueError("l'interface ne s'expose que sur la boucle locale")
     from . import webmissions as wm
     from .config import ROOT
-    from .webauth import AuthError, WebAuth, set_cookie
+    from .webauth import AuthError, WebAuth, is_json
     PUBLIC_API = ("/api/portal", "/api/version", "/api/session", "/api/discover")
     PAGES = {"/missions": "missions.html", "/import": "import.html", "/connexion": "connexion.html", "/labo": "labo.html"}
     MID = re.compile(r"^/api/missions/(\d{1,9})(/fichier|/reprise|/journal|/annuler|/reprendre)?$")
@@ -214,17 +214,24 @@ def make_server(system: System, host: str | None = None, port: int | None = None
             given = (self.headers.get("Authorization") or "").removeprefix("Bearer ").strip()
             return bool(key) and hmac.compare_digest(given, key)
 
+        def _length(self, limit: int) -> int:
+            """Content-Length validé : jamais de lecture négative (bloquante) ni démesurée."""
+            raw = (self.headers.get("Content-Length") or "0").strip()
+            if not raw.isdigit() or len(raw) > 12:
+                raise AuthError(400, "Content-Length invalide")
+            if int(raw) > limit:
+                raise AuthError(413, "requête trop grande")
+            return int(raw)
+
         def _json(self) -> dict:
             # les navigateurs n'envoient du JSON inter-origines qu'après pré-vérification CORS,
-            # que ce serveur n'accorde pas : exiger ce type bloque les formulaires d'autres sites.
-            if "application/json" not in (self.headers.get("Content-Type") or ""):
+            # que ce serveur n'accorde pas : exiger ce type (exact) bloque les formulaires d'autres sites.
+            if not is_json(self.headers.get("Content-Type")):
                 raise AuthError(415, "Content-Type application/json requis")
-            n = int(self.headers.get("Content-Length", 0) or 0)
-            if n > 65536:
-                raise AuthError(413, "requête trop grande")
+            n = self._length(65536)
             try:
-                body = json.loads(self.rfile.read(n) or b"{}")
-            except ValueError:
+                body = json.loads(self.rfile.read(n) or b"{}", parse_constant=lambda c: (_ for _ in ()).throw(ValueError(c)))
+            except (ValueError, RecursionError):
                 raise AuthError(400, "JSON invalide") from None
             if not isinstance(body, dict):
                 raise AuthError(400, "JSON invalide")
@@ -234,12 +241,18 @@ def make_server(system: System, host: str | None = None, port: int | None = None
             auth = ref["auth"]
             try:
                 auth.check_host(self.headers)
+                auth.check_unique(self.headers)
                 if self.command == "POST":
                     auth.check_origin(self.headers)
                 return fn()
             except AuthError as e:
                 auth.refused(self.path, e, auth.session(self.headers) if auth.mode == "session" else None)
                 return self._send(e.code, {"error": e.reason})
+            except ValueError:                                      # paramètre de requête mal formé
+                return self._send(400, {"error": "requête invalide"})
+            except Exception as e:                                  # jamais de connexion coupée sans réponse ni de détail interne
+                system.store.event("ui_error", {"chemin": self.path.split("?", 1)[0][:120], "type": type(e).__name__}, actor="web")
+                return self._send(500, {"error": "erreur interne"})
 
         def do_GET(self):
             return self._guard(self._get)
@@ -373,7 +386,7 @@ def make_server(system: System, host: str | None = None, port: int | None = None
                 if not self._authorized():
                     return self._send(401, {"error": "clé d'API requise"})
                 try:
-                    body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
+                    body = json.loads(self.rfile.read(self._length(32 * 1024 * 1024)))
                     if isinstance(body, dict) and body.get("stream"):
                         model, chunks = gateway_stream(system, body)
                         self.send_response(200)
@@ -397,12 +410,17 @@ def make_server(system: System, host: str | None = None, port: int | None = None
                 except (ValueError, TypeError, AttributeError):
                     return self._send(400, {"error": "requête invalide"})
                 return self._send(200, out)
+            if auth.mode == "session" and path != "/api/session" and auth.session(self.headers) is None:
+                raise AuthError(401, "session requise")              # aucune route POST n'est examinée sans session
             if path == "/api/import/depot":                         # fichier brut : type non « simple », donc pré-vérification CORS
                 s = auth.write(self.headers, "import.deposer")
                 if (self.headers.get("Content-Type") or "").split(";")[0].strip() != "application/octet-stream":
                     raise AuthError(415, "Content-Type application/octet-stream requis")
                 from .kbimport import MAX_BYTES, KbImport
-                n = int(self.headers.get("Content-Length", 0) or 0)
+                raw_n = self.headers.get("Content-Length", "")
+                if not raw_n.isdigit():
+                    raise AuthError(400, "Content-Length invalide")
+                n = int(raw_n)
                 if n > MAX_BYTES:
                     raise AuthError(413, f"fichier trop gros (> {MAX_BYTES // 2**20} Mio)")
                 q = parse_qs(urlparse(self.path).query)
@@ -443,16 +461,16 @@ def make_server(system: System, host: str | None = None, port: int | None = None
                     raise AuthError(403, "identité par session non activée")
                 token, s = auth.redeem(body.get("code"))
                 return self._send(200, {"connecte": True, "role": s.role, "label": s.label},
-                                  headers={"Set-Cookie": set_cookie(token, s.expires - time.time())})
+                                  headers={"Set-Cookie": auth.set_cookie(token, s.expires - time.time())})
             if path == "/api/session/fin":
                 s = auth.session(self.headers)
                 if s is None or not hmac.compare_digest(self.headers.get("X-FYGO-CSRF") or "", s.csrf):
                     raise AuthError(403, "session ou jeton anti-falsification absent")
                 auth.revoke(s.id)
-                return self._send(200, {"connecte": False}, headers={"Set-Cookie": set_cookie("", 0)})
-            if path.startswith("/api/intel/"):                  # veille et optimisation : mêmes règles que /api/missions
-                if auth.mode == "session":
-                    auth.read(self.headers, "missions.lire")
+                return self._send(200, {"connecte": False}, headers={"Set-Cookie": auth.set_cookie("", 0)})
+            if path.startswith("/api/intel/"):                  # veille et optimisation : écritures (bancs, décisions, pondérations)
+                if auth.mode == "session":                      # session + permission + CSRF, comme les autres écritures
+                    auth.write(self.headers, "veille.ecrire", actions_required=False)
                 from .intel.web import handle_post
                 try:
                     return self._send(*handle_post(system, path, body, self.headers.get("Origin"), self.server.server_address))

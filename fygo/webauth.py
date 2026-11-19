@@ -12,16 +12,19 @@ import hmac
 import secrets
 import time
 from dataclasses import dataclass, field
+from urllib.parse import urlsplit
 
 PERMISSIONS = {"missions.lire", "missions.proposer", "missions.annuler", "missions.reprendre", "import.lire", "import.deposer",
-               "import.indexer"}
+               "import.indexer", "veille.ecrire"}
 DEFAULT_ROLES = {
     "proprietaire": sorted(PERMISSIONS),
     "utilisateur": ["missions.lire", "missions.proposer", "import.lire", "import.deposer"],
     "test": ["missions.lire", "import.lire"],
 }
 CODE_TTL = 120
-COOKIE = "fygo_session"
+COOKIE = "fygo_session"          # préfixe : le nom réel porte le port de l'instance (les cookies ne sont pas isolés par port)
+# en-têtes dont une seconde occurrence rendrait la décision ambiguë (le premier contrôlé, un autre utilisé ailleurs)
+UNIQUE_HEADERS = ("Host", "Origin", "Referer", "Cookie", "X-FYGO-CSRF", "Content-Type", "Content-Length", "Authorization")
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS web_codes(hash TEXT PRIMARY KEY, role TEXT NOT NULL, label TEXT NOT NULL, ttl INTEGER NOT NULL,
   expires REAL NOT NULL);
@@ -70,16 +73,35 @@ class WebAuth:
             store.db.executescript(SCHEMA)
         self.hosts = {f"127.0.0.1:{port}", f"localhost:{port}", f"[::1]:{port}"}
         self.origins = {f"http://{h}" for h in self.hosts}
+        self.cookie_name = f"{COOKIE}_{port}"
+
+    def set_cookie(self, token: str, ttl: int) -> str:
+        return set_cookie(token, ttl, self.cookie_name)
 
     # --- défenses permanentes -------------------------------------------------------------
     def check_host(self, headers) -> None:
         if (headers.get("Host") or "").lower() not in self.hosts:
             raise AuthError(421, "en-tête Host hors de la boucle locale")
 
+    def check_unique(self, headers) -> None:
+        get_all = getattr(headers, "get_all", None)
+        for h in UNIQUE_HEADERS if get_all else ():
+            if len(get_all(h) or []) > 1:
+                raise AuthError(400, f"en-tête {h} répété")
+
     def check_origin(self, headers) -> None:
         o = headers.get("Origin")
         if o is not None and o.lower() not in self.origins:
             raise AuthError(403, "origine étrangère")
+        ref = headers.get("Referer")
+        if o is None and ref is not None:            # navigateur ancien ou requête sans Origin : la page d'origine fait foi
+            try:
+                u = urlsplit(ref)
+                origin = f"{u.scheme}://{u.netloc}".lower()
+            except ValueError:
+                origin = ""
+            if origin not in self.origins:
+                raise AuthError(403, "page d'origine étrangère (Referer)")
 
     # --- codes et sessions ---------------------------------------------------------------
     def new_code(self, role: str, label: str = "", ttl: int | None = None) -> str:
@@ -115,7 +137,7 @@ class WebAuth:
                        hmac.new(token.encode(), b"fygo-csrf", hashlib.sha256).hexdigest())
 
     def session(self, headers) -> Session | None:
-        token = cookie(headers.get("Cookie") or "", COOKIE)
+        token = cookie(headers.get("Cookie") or "", self.cookie_name)
         if not token or len(token) > 100:
             return None
         r = self.store.rows("SELECT * FROM web_sessions WHERE hash=?", (_h(token),))
@@ -152,9 +174,11 @@ class WebAuth:
             raise AuthError(403, f"permission « {perm} » absente du rôle {s.role}")
         return s
 
-    def write(self, headers, perm: str) -> Session:
-        """Action sensible : actions activées, session, permission, jeton anti-falsification (en plus de Host, Origin, JSON)."""
-        if not self.actions or self.mode != "session":
+    def write(self, headers, perm: str, actions_required: bool = True) -> Session:
+        """Action sensible : actions activées, session, permission, jeton anti-falsification (en plus de Host, Origin, JSON).
+        `actions_required=False` : écriture qui existait avant l'identité web (veille), soumise aux mêmes contrôles de session
+        mais pas à `[ui] actions`."""
+        if self.mode != "session" or (actions_required and not self.actions):
             raise AuthError(403, "actions web désactivées : identité par session non activée (docs/SECURITE-WEB.md)")
         s = self.session(headers)
         if s is None:
@@ -166,7 +190,8 @@ class WebAuth:
         return s
 
     def refused(self, path: str, err: AuthError, session: Session | None = None) -> None:
-        self.store.event("ui_refused", {"chemin": path[:120], "code": err.code, "raison": err.reason[:160],
+        # chemin sans la chaîne de requête : un secret glissé dans l'URL ne doit jamais atteindre le journal
+        self.store.event("ui_refused", {"chemin": path.split("?", 1)[0].split("#", 1)[0][:120], "code": err.code, "raison": err.reason[:160],
                                         "role": session.role if session else None}, actor="webauth")
 
     def describe(self, headers) -> dict:
@@ -177,12 +202,15 @@ class WebAuth:
 
 
 def cookie(header: str, name: str) -> str | None:
-    for part in header.split(";"):
-        k, _, v = part.strip().partition("=")
-        if k == name:
-            return v
-    return None
+    """Valeur du cookie `name` ; None s'il est absent ou présent plusieurs fois (cookie injecté depuis un autre port)."""
+    found = [v for k, _, v in (part.strip().partition("=") for part in header.split(";")) if k == name]
+    return found[0] if len(found) == 1 else None
 
 
-def set_cookie(token: str, ttl: int) -> str:
-    return f"{COOKIE}={token}; HttpOnly; SameSite=Strict; Path=/; Max-Age={int(ttl)}"
+def is_json(ctype: str | None) -> bool:
+    """Type exact `application/json` (paramètres admis) : « text/plain; application/json » échappe à la pré-vérification CORS."""
+    return (ctype or "").split(";", 1)[0].strip().lower() == "application/json"
+
+
+def set_cookie(token: str, ttl: int, name: str = COOKIE) -> str:
+    return f"{name}={token}; HttpOnly; SameSite=Strict; Path=/; Max-Age={max(0, int(ttl))}"
