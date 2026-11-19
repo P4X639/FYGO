@@ -1,0 +1,10 @@
+deux générations : identiques octet pour octet
+{
+  "conforme": true,
+  "problemes": [],
+  "sorties": 12,
+  "entrees": 6,
+  "regeneration_identique": true,
+  "differences": []
+}
+verify --rebuild → code 0

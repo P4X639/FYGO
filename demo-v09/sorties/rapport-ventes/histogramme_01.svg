@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="326" viewBox="0 0 720 326" role="img" aria-labelledby="g0ea22d3e82-t g0ea22d3e82-d" font-family="sans-serif" font-size="12">
+<title id="g0ea22d3e82-t">Distribution de id</title>
+<desc id="g0ea22d3e82-d">Histogramme de id : 245 valeurs en 10 classes. Source : ventes-cp1252.csv (SHA-256 8cc35893adbcd28a…), 245 enregistrement(s).</desc>
+<rect width="720" height="326" fill="#ffffff"/>
+<text x="10" y="22" font-size="14" font-weight="bold">Distribution de id</text>
+<text x="214" y="40" text-anchor="end" font-style="italic">classes de id</text>
+<line x1="220" y1="46" x2="220" y2="266" stroke="#dddddd"/>
+<text x="220" y="280" text-anchor="middle">0</text>
+<line x1="356.67" y1="46" x2="356.67" y2="266" stroke="#dddddd"/>
+<text x="356.67" y="280" text-anchor="middle">10</text>
+<line x1="493.33" y1="46" x2="493.33" y2="266" stroke="#dddddd"/>
+<text x="493.33" y="280" text-anchor="middle">20</text>
+<line x1="630" y1="46" x2="630" y2="266" stroke="#dddddd"/>
+<text x="630" y="280" text-anchor="middle">30</text>
+<line x1="220" y1="46" x2="220" y2="266" stroke="#444444"/>
+<line x1="220" y1="266" x2="630" y2="266" stroke="#444444"/>
+<text x="425" y="298" text-anchor="middle">effectif</text>
+<text x="214" y="61" text-anchor="end">[1 ; 24.9[</text>
+<rect x="220" y="49" width="396.33" height="16" fill="#3b6ea5"><title>[1 ; 24.9[ : 29</title></rect>
+<text x="620.33" y="61">29</text>
+<text x="214" y="83" text-anchor="end">[24.9 ; 48.8[</text>
+<rect x="220" y="71" width="328" height="16" fill="#3b6ea5"><title>[24.9 ; 48.8[ : 24</title></rect>
+<text x="552" y="83">24</text>
+<text x="214" y="105" text-anchor="end">[48.8 ; 72.7[</text>
+<rect x="220" y="93" width="328" height="16" fill="#3b6ea5"><title>[48.8 ; 72.7[ : 24</title></rect>
+<text x="552" y="105">24</text>
+<text x="214" y="127" text-anchor="end">[72.7 ; 96.6[</text>
+<rect x="220" y="115" width="328" height="16" fill="#3b6ea5"><title>[72.7 ; 96.6[ : 24</title></rect>
+<text x="552" y="127">24</text>
+<text x="214" y="149" text-anchor="end">[96.6 ; 120.5[</text>
+<rect x="220" y="137" width="328" height="16" fill="#3b6ea5"><title>[96.6 ; 120.5[ : 24</title></rect>
+<text x="552" y="149">24</text>
+<text x="214" y="171" text-anchor="end">[120.5 ; 144.4[</text>
+<rect x="220" y="159" width="328" height="16" fill="#3b6ea5"><title>[120.5 ; 144.4[ : 24</title></rect>
+<text x="552" y="171">24</text>
+<text x="214" y="193" text-anchor="end">[144.4 ; 168.3[</text>
+<rect x="220" y="181" width="328" height="16" fill="#3b6ea5"><title>[144.4 ; 168.3[ : 24</title></rect>
+<text x="552" y="193">24</text>
+<text x="214" y="215" text-anchor="end">[168.3 ; 192.2[</text>
+<rect x="220" y="203" width="328" height="16" fill="#3b6ea5"><title>[168.3 ; 192.2[ : 24</title></rect>
+<text x="552" y="215">24</text>
+<text x="214" y="237" text-anchor="end">[192.2 ; 216.1[</text>
+<rect x="220" y="225" width="328" height="16" fill="#3b6ea5"><title>[192.2 ; 216.1[ : 24</title></rect>
+<text x="552" y="237">24</text>
+<text x="214" y="259" text-anchor="end">[216.1 ; 240]</text>
+<rect x="220" y="247" width="328" height="16" fill="#3b6ea5"><title>[216.1 ; 240] : 24</title></rect>
+<text x="552" y="259">24</text>
+</svg>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="194" viewBox="0 0 720 194" role="img" aria-labelledby="g8e938a31e3-t g8e938a31e3-d" font-family="sans-serif" font-size="12">
+<title id="g8e938a31e3-t">compte(*) par region</title>
+<desc id="g8e938a31e3-d">Barres : compte(*) pour 4 valeurs de region. Source : ventes-cp1252.csv (SHA-256 8cc35893adbcd28a…), 245 enregistrement(s).</desc>
+<rect width="720" height="194" fill="#ffffff"/>
+<text x="10" y="22" font-size="14" font-weight="bold">compte(*) par region</text>
+<text x="214" y="40" text-anchor="end" font-style="italic">region</text>
+<line x1="220" y1="46" x2="220" y2="134" stroke="#dddddd"/>
+<text x="220" y="148" text-anchor="middle">0</text>
+<line x1="322.5" y1="46" x2="322.5" y2="134" stroke="#dddddd"/>
+<text x="322.5" y="148" text-anchor="middle">20</text>
+<line x1="425" y1="46" x2="425" y2="134" stroke="#dddddd"/>
+<text x="425" y="148" text-anchor="middle">40</text>
+<line x1="527.5" y1="46" x2="527.5" y2="134" stroke="#dddddd"/>
+<text x="527.5" y="148" text-anchor="middle">60</text>
+<line x1="630" y1="46" x2="630" y2="134" stroke="#dddddd"/>
+<text x="630" y="148" text-anchor="middle">80</text>
+<line x1="220" y1="46" x2="220" y2="134" stroke="#444444"/>
+<line x1="220" y1="134" x2="630" y2="134" stroke="#444444"/>
+<text x="425" y="166" text-anchor="middle">compte(*)</text>
+<text x="214" y="61" text-anchor="end">Nord</text>
+<rect x="220" y="49" width="317.75" height="16" fill="#3b6ea5"><title>Nord : 62</title></rect>
+<text x="541.75" y="61">62</text>
+<text x="214" y="83" text-anchor="end">Est</text>
+<rect x="220" y="71" width="312.62" height="16" fill="#3b6ea5"><title>Est : 61</title></rect>
+<text x="536.62" y="83">61</text>
+<text x="214" y="105" text-anchor="end">Ouest</text>
+<rect x="220" y="93" width="312.62" height="16" fill="#3b6ea5"><title>Ouest : 61</title></rect>
+<text x="536.62" y="105">61</text>
+<text x="214" y="127" text-anchor="end">Sud</text>
+<rect x="220" y="115" width="312.62" height="16" fill="#3b6ea5"><title>Sud : 61</title></rect>
+<text x="536.62" y="127">61</text>
+</svg>

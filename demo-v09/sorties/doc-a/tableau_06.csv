@@ -1,0 +1,7 @@
+mesure,valeur,unite
+comparaison_reponses_connues_et_sqlite_code_sortie,0,0 = tout concorde
+lignes_OK_dans_comparaison,48,lignes
+lignes_ECART_dans_comparaison,0,lignes
+verify_conformes,16,résultats
+data_report_ventes_duree,0.06,s
+data_report_ventes_rss_max,31092,Ko

@@ -1,0 +1,52 @@
+== Profil : 6 formats contre les réponses connues ==
+OK  profil-ventes-cp1252-csv.json unites somme : fygo 1071 — attendu 1071
+OK  profil-ventes-cp1252-csv.json unites manquants (détail) : fygo {'vides': 12, 'NA': 12, 'null': 6, '-': 6} — attendu {'vides': 12, 'NA': 12, 'null': 6, '-': 6}
+OK  profil-ventes-cp1252-csv.json unites variance : fygo 7.917142068457858 — attendu 7.917142068457858
+OK  profil-ventes-cp1252-csv.json prix somme : fygo 1368.75 — attendu 1368.75
+OK  profil-ventes-cp1252-csv.json doublons : fygo 5 — attendu 5
+OK  profil-ventes-cp1252-csv.json aberrantes valeur : fygo 2 — attendu 2
+OK  profil-ventes-json.json unites somme : fygo 1071 — attendu 1071
+OK  profil-ventes-json.json unites manquants (détail) : fygo {'vides': 12, 'NA': 12, 'null': 6, '-': 6} — attendu {'vides': 12, 'NA': 12, 'null': 6, '-': 6}
+OK  profil-ventes-json.json unites variance : fygo 7.917142068457858 — attendu 7.917142068457858
+OK  profil-ventes-json.json prix somme : fygo 1368.75 — attendu 1368.75
+OK  profil-ventes-json.json doublons : fygo 5 — attendu 5
+OK  profil-ventes-json.json aberrantes valeur : fygo 2 — attendu 2
+OK  profil-ventes-jsonl.json unites somme : fygo 1071 — attendu 1071
+OK  profil-ventes-jsonl.json unites manquants (détail) : fygo {'vides': 12, 'NA': 12, 'null': 6, '-': 6} — attendu {'vides': 12, 'NA': 12, 'null': 6, '-': 6}
+OK  profil-ventes-jsonl.json unites variance : fygo 7.917142068457858 — attendu 7.917142068457858
+OK  profil-ventes-jsonl.json prix somme : fygo 1368.75 — attendu 1368.75
+OK  profil-ventes-jsonl.json doublons : fygo 5 — attendu 5
+OK  profil-ventes-jsonl.json aberrantes valeur : fygo 2 — attendu 2
+OK  profil-ventes-utf16-tsv.json unites somme : fygo 1071 — attendu 1071
+OK  profil-ventes-utf16-tsv.json unites manquants (détail) : fygo {'vides': 12, 'NA': 12, 'null': 6, '-': 6} — attendu {'vides': 12, 'NA': 12, 'null': 6, '-': 6}
+OK  profil-ventes-utf16-tsv.json unites variance : fygo 7.917142068457858 — attendu 7.917142068457858
+OK  profil-ventes-utf16-tsv.json prix somme : fygo 1368.75 — attendu 1368.75
+OK  profil-ventes-utf16-tsv.json doublons : fygo 5 — attendu 5
+OK  profil-ventes-utf16-tsv.json aberrantes valeur : fygo 2 — attendu 2
+OK  profil-ventes-utf8bom-csv.json unites somme : fygo 1071 — attendu 1071
+OK  profil-ventes-utf8bom-csv.json unites manquants (détail) : fygo {'vides': 12, 'NA': 12, 'null': 6, '-': 6} — attendu {'vides': 12, 'NA': 12, 'null': 6, '-': 6}
+OK  profil-ventes-utf8bom-csv.json unites variance : fygo 7.917142068457858 — attendu 7.917142068457858
+OK  profil-ventes-utf8bom-csv.json prix somme : fygo 1368.75 — attendu 1368.75
+OK  profil-ventes-utf8bom-csv.json doublons : fygo 5 — attendu 5
+OK  profil-ventes-utf8bom-csv.json aberrantes valeur : fygo 2 — attendu 2
+OK  profil-ventes-xlsx.json unites somme : fygo 1071 — attendu 1071
+OK  profil-ventes-xlsx.json unites manquants (détail) : fygo {'vides': 12, 'NA': 12, 'null': 6, '-': 6} — attendu {'vides': 12, 'NA': 12, 'null': 6, '-': 6}
+OK  profil-ventes-xlsx.json unites variance : fygo 7.917142068457858 — attendu 7.917142068457858
+OK  profil-ventes-xlsx.json prix somme : fygo 1368.75 — attendu 1368.75
+OK  profil-ventes-xlsx.json doublons : fygo 5 — attendu 5
+OK  profil-ventes-xlsx.json aberrantes valeur : fygo 2 — attendu 2
+== Agrégation globale contre SQLite ==
+OK  compte(*) : fygo 245 — attendu 245
+OK  somme(unites) : fygo 1071 — attendu 1071
+OK  moyenne(unites) : fygo 5.124401913875598 — attendu 5.124401913875598
+OK  mediane(unites) : fygo 5 — attendu 5
+OK  variance(unites) (SQLite, Σx²) : fygo 7.917142068457858 — attendu 7.917142068457858
+OK  ecart_type(unites) : fygo 2.813741649202687 — attendu 2.8137416492026874
+OK  distincts(ville) : fygo 4 — attendu 4
+== Tableau croisé et top-N ==
+OK  pivot region × produit (SQLite) : fygo {'Est|A': 20, 'Est|B': 20, 'Est|C': 21, 'Nord|A': 21, 'Nord|B': 21, 'Nord|C': 20, 'Ouest|A': 21, 'Ouest|B': 20, 'Ouest|C': 20, 'Sud|A': 20, 'Sud|B': 21, 'Sud|C': 20} — attendu {'Est|A': 20, 'Est|B': 20, 'Est|C': 21, 'Nord|A': 21, 'Nord|B': 21, 'Nord|C': 20, 'Ouest|A': 21, 'Ouest|B': 20, 'Ouest|C': 20, 'Sud|A': 20, 'Sud|B': 21, 'Sud|C': 20}
+OK  pivot region × produit (réponses connues) : fygo {'Est|A': 20, 'Est|B': 20, 'Est|C': 21, 'Nord|A': 21, 'Nord|B': 21, 'Nord|C': 20, 'Ouest|A': 21, 'Ouest|B': 20, 'Ouest|C': 20, 'Sud|A': 20, 'Sud|B': 21, 'Sud|C': 20} — attendu {'Nord|A': 21, 'Nord|B': 21, 'Nord|C': 20, 'Sud|A': 20, 'Sud|B': 21, 'Sud|C': 20, 'Est|A': 20, 'Est|B': 20, 'Est|C': 21, 'Ouest|A': 21, 'Ouest|B': 20, 'Ouest|C': 20}
+OK  pivot total général : fygo 245 — attendu 245
+OK  top 3 valeur desc (enregistrements) : fygo [51, 1, 2] — attendu [51, 1, 2]
+OK  courbe : compte par date : fygo {'2026-01-01': 9, '2026-01-02': 9, '2026-01-03': 9, '2026-01-04': 9, '2026-01-05': 9, '2026-01-06': 8, '2026-01-07': 8, '2026-01-08': 8, '2026-01-09': 8, '2026-01-10': 8, '2026-01-11': 8, '2026-01-12': 8, '2026-01-13': 8, '2026-01-14': 8, '2026-01-15': 8, '2026-01-16': 8, '2026-01-17': 8, '2026-01-18': 8, '2026-01-19': 8, '2026-01-20': 8, '2026-01-21': 8, '2026-01-22': 8, '2026-01-23': 8, '2026-01-24': 8, '2026-01-25': 8, '2026-01-26': 8, '2026-01-27': 8, '2026-01-28': 8, '2026-01-29': 8, '2026-01-30': 8} — attendu {'2026-01-01': 9, '2026-01-02': 9, '2026-01-03': 9, '2026-01-04': 9, '2026-01-05': 9, '2026-01-06': 8, '2026-01-07': 8, '2026-01-08': 8, '2026-01-09': 8, '2026-01-10': 8, '2026-01-11': 8, '2026-01-12': 8, '2026-01-13': 8, '2026-01-14': 8, '2026-01-15': 8, '2026-01-16': 8, '2026-01-17': 8, '2026-01-18': 8, '2026-01-19': 8, '2026-01-20': 8, '2026-01-21': 8, '2026-01-22': 8, '2026-01-23': 8, '2026-01-24': 8, '2026-01-25': 8, '2026-01-26': 8, '2026-01-27': 8, '2026-01-28': 8, '2026-01-29': 8, '2026-01-30': 8}
+RÉSULTAT : tout concorde

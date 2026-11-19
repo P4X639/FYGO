@@ -138,10 +138,15 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--ids", nargs=2, type=int, help="compare : banc de référence puis banc candidat")
     from .dataset import add_parser as data_parser
     data_parser(sub)                                     # assistant d'analyse de données (fygo/dataset.py, EXPÉRIMENTAL)
+    from .docreport import add_parser as doc_parser
+    doc_parser(sub)                                      # documents produits reproductibles (fygo/docreport.py, EXPÉRIMENTAL)
     a = ap.parse_args(argv)
     if a.cmd == "data":                                  # n'ouvre ni la base, ni les modèles : configuration seule
         from .dataset import cli as data_cli
         return data_cli(a)
+    if a.cmd == "report-doc":                            # idem : fichiers seulement, ni base ni modèles
+        from .docreport import cli as doc_cli
+        return doc_cli(a)
     s = System()
 
     if a.cmd == "version":

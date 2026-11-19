@@ -224,3 +224,168 @@ Mesures (CPU, une exécution, `/usr/bin/time`) : `profile` 20 408 lignes 0,18 s 
 5. Lecture en flux (CSV) pour dépasser 200 000 lignes sans tout charger ; percentiles configurables ; colonnes calculées
    déclaratives (sans `eval`).
 6. Une skill « commenter un rapport de données » qui ne lit que `rapport.json` et doit citer les empreintes.
+
+---
+
+# V0.9 — de prototype à fonctionnalité exploitable (branche `donnees2`)
+
+Statut : **EXPÉRIMENTAL**, développement isolé (clone `~/experiments/fygo-donnees2`), aucun déploiement.
+
+## 10. Critères d'acceptation V0.9 (écrits et commités AVANT le code)
+
+Objectif 1 — `fygo data` exploitable :
+
+| N° | Critère | Vérification prévue |
+|----|---------|---------------------|
+| CB-01 | `profile --format md` et `--format csv` produisent réellement du Markdown / CSV (défaut : le prototype sortait du JSON quel que soit `--format`) ; toutes les opérations acceptent `--format json\|md\|csv` | tests CLI |
+| CB-02 | Valeurs manquantes **configurables** (`--manquants "NA,null,N/A,-"`, `[data] manquants`, défaut : vides + `NA` `N/A` `null` `-`, insensible à la casse) ; chaque marqueur reconnu est **compté par colonne et par marqueur** dans le profil ; `--manquants ""` = seuls les vides ; la liste fait partie de l'opération (recalcul identique par `verify`) | tests sur jeu synthétique à réponses connues |
+| CB-03 | Statistiques descriptives par colonne numérique : compte, manquants, distincts, min, max, étendue, somme, moyenne, médiane, variance et écart-type (n − 1), Q1, Q3 | tests à valeurs analytiques + SQLite |
+| CB-04 | Agrégations : plusieurs colonnes de regroupement, plusieurs fonctions ; ajout de `mediane`, `ecart_type`, `variance`, `distincts` ; agrégation **globale** sans `--by` | tests à valeurs analytiques + SQLite |
+| CB-05 | Tri (`--tri COL` / `--tri COL:desc`, plusieurs clés, typé : nombres, dates, texte ; vides toujours en dernier) et `--top N` sur les résultats d'agrégation et sur les enregistrements (`data rows`, choix de colonnes `--colonne`) ; égalités départagées par l'ordre d'origine (stable, documenté) | tests à réponses connues |
+| CB-06 | Tableau croisé simple (`data pivot --lignes COL --colonnes COL --agg f:COL`) avec totaux de ligne et de colonne **recalculés sur les membres** (pas sommés), plafond de colonnes explicite | tests à réponses connues + SQLite |
+| CB-07 | Graphiques SVG sans dépendance : histogramme, barres, courbe temporelle (axe de dates), nuage de points ; **accessibles** : `role="img"`, `<title>` et `<desc>` reliés par `aria-labelledby`, axes titrés et gradués, texte hostile échappé ; SVG valide (analysé comme XML) ; mêmes données → mêmes octets | tests (XML, attributs, échappement, déterminisme) |
+| CB-08 | Export des résultats en CSV / JSON / Markdown pour **toutes** les opérations (profil, agrégation, enregistrements, tableau croisé) ; cellules texte neutralisées contre l'injection de formules (`=` `+` `-` `@` tabulation retour chariot) en CSV et Markdown ; nombres calculés intacts | tests |
+| CB-09 | Traçabilité : chaque résultat (y compris graphique) porte provenance (fichier, SHA-256, format, encodage), opération exacte (filtres, manquants, tri, top…), empreinte de l'opération et du résultat ; `data verify` recalcule toutes les nouvelles opérations et détecte une falsification | tests |
+| CB-10 | **Jeux synthétiques à réponses connues**, générés de façon déterministe (graine fixe) par un générateur **indépendant du module** : manquants, doublons, aberrants, dates (ISO et JJ/MM/AAAA), décimales à virgule, encodages (UTF-8 BOM, CP1252, UTF-16), JSON, XLSX écrit en bibliothèque standard ; réponses attendues **calculées analytiquement** à partir de la construction (formules fermées), jamais en appelant `fygo.dataset` | tests qui comparent le module aux réponses connues |
+| CB-11 | **Vérification indépendante** : les mêmes chiffres recalculés par SQLite (`sqlite3` en mémoire, chargé par le module `csv` seul) concordent avec le module (égalité exacte pour les entiers, 1e-9 relatif pour les décimaux) | tests |
+
+Outil du chat :
+
+| N° | Critère | Vérification prévue |
+|----|---------|---------------------|
+| CB-12 | Outils `data_profile` et `data_query` (agrégation, enregistrements, tableau croisé) au registre `chat/tools.py`, `read_only`, **propriétaire seul**, **désactivés par défaut** (réglage `[chat] outils_donnees = true` requis) : sans le réglage, la liste d'outils et la consigne du chat sont **inchangées** | tests (registre, outils proposés avec / sans réglage) |
+| CB-13 | Lecture limitée aux **racines de l'espace documentaire** (`[docspace] roots`), refus hors racine / lien / `..` ; aucune exécution de code (paramètres déclaratifs seulement) ; sorties **bornées** (lignes et caractères) avec troncature **déclarée** ; limites de lecture réduites pour le chat ; empreinte SHA-256 du fichier et du résultat rendues au modèle | tests |
+
+Objectif 2 — documents produits (phase 4.E) :
+
+| N° | Critère | Vérification prévue |
+|----|---------|---------------------|
+| CB-14 | `python3 -m fygo report-doc build SPEC.json --out DOSSIER` : rapport structuré (titre, sections, paragraphes, tableaux, graphiques, sources) à partir de résultats FYGO (`fygo data`, mesures CSV/JSON, résultats de mission exportés en JSON) ; formats **ouverts** : Markdown + SVG, HTML **autonome** (SVG en ligne, aucun script, aucune ressource externe, CSP stricte), CSV et JSON des tableaux, ODT si faisable en bibliothèque standard | tests (contenu, absence de `<script>`, de `http`, ODT lisible comme ZIP + XML) |
+| CB-15 | Manifeste : empreinte SHA-256 de chaque entrée et de chaque sortie, horodatage **déclaré** (`--date` ou `SOURCE_DATE_EPOCH`, sinon l'heure courante, consignée) ; **reproductibilité** : même entrée + même date déclarée → mêmes octets pour tous les fichiers ; `report-doc verify DOSSIER` contrôle entrées et sorties | tests (deux générations comparées octet par octet, falsification détectée) |
+| CB-16 | Texte venu des données échappé dans toutes les sorties (HTML, Markdown, SVG, XML de l'ODT) et neutralisé en CSV | tests avec texte hostile |
+
+Transversal :
+
+| N° | Critère | Vérification prévue |
+|----|---------|---------------------|
+| CB-17 | Suite complète `python3 -m unittest discover -s tests -t .` verte ; commandes existantes inchangées ; aucun service, réseau, GPU, installation | exécution |
+| CB-18 | Démonstration réelle dans `demo-v09/` (script reproductible, sorties conservées, chiffres recoupés par SQLite) | démonstration |
+| CB-19 | Page web en lecture seule : **seulement si simple**, sinon conception documentée | décision documentée |
+
+## 11. Usage V0.9
+
+```bash
+python3 -m fygo data profile FICHIER [--format json|md|csv] [--manquants "NA,null,-"] [--filtre ...]
+python3 -m fygo data groupby FICHIER [--by COL]... --agg f:COL... [--tri COL[:desc]]... [--top N] [--format ...]   # sans --by : global
+python3 -m fygo data rows    FICHIER [--colonne COL]... [--tri COL[:desc]]... [--top N] [--format ...]
+python3 -m fygo data pivot   FICHIER --lignes COL --colonnes COL [--agg f:COL] [--format ...]
+python3 -m fygo data chart   FICHIER --genre histogramme|barres|courbe|nuage --x COL [--y COL] [--agg f:COL] [--classes N] [--top N] [--out g.svg]
+python3 -m fygo data report  FICHIER --out DOSSIER [--by COL --agg ...] [--manquants ...]
+python3 -m fygo data verify  RESULTAT.json
+python3 -m fygo report-doc build SPEC.json --out DOSSIER [--date AAAA-MM-JJTHH:MM:SS] [--formats md,html,odt]
+python3 -m fygo report-doc verify DOSSIER [--rebuild]
+```
+
+- **Agrégats** : `somme`, `moyenne`, `compte` (`compte` seul = lignes), `min`, `max`, `mediane`, `ecart_type` et `variance`
+  (échantillon, n − 1 ; `null` sous 2 valeurs), `distincts` (valeurs non vides distinctes, typées).
+- **Manquants** : cellules vides + marqueurs (défaut `NA`, `N/A`, `null`, `-`, casse et espaces de bord ignorés ; `[data] manquants`
+  ou `--manquants`). Profil : `manquants_detail` = {vides, marqueur : nombre} ; tout résultat : `manquants_marques` par colonne.
+- **Tri** : typé par colonne (nombres, dates ISO ou JJ/MM/AAAA, sinon texte), vides toujours en dernier, stable (égalités dans
+  l'ordre d'origine). Pour `groupby`, la clé est un nom de colonne du résultat, ex. `--tri "somme(unites):desc"`. `rows` peut trier
+  sur une colonne non rendue. Les groupes et colonnes de tableau croisé sont rangés : nombres, dates (chronologique), texte, vides.
+- **Tableau croisé** : cellule sans enregistrement = 0 pour `compte` / `distincts`, `null` sinon ; une cellule dont toutes les
+  valeurs sont manquantes = `null` (comme SQL). Totaux recalculés sur les membres. Plafond `[data] max_colonnes_pivot` (50).
+- **Graphiques** (`fygo/datachart.py`) : `role="img"`, `<title>`/`<desc>` reliés par `aria-labelledby` (la description cite la
+  source, son SHA-256 et le nombre d'enregistrements), axes titrés et gradués (graduations 1-2-2,5-5), `<title>` par barre et par
+  point (≤ 400 points sur une courbe, ≤ 1 000 sur un nuage), octets déterministes. `chart --out g.svg` écrit aussi `g.json`
+  (série vérifiable). Plafond `[data] max_points` (20 000).
+- **Rapport** (`data report`) : profil, agrégation facultative, jusqu'à 6 histogrammes, 4 barres, 1 courbe (première date ×
+  premier nombre), 1 nuage (deux premiers nombres) ; chaque série est dans `rapport.json` → `graphiques_resultats` et revérifiée.
+- **Traçabilité** : `empreinte_operation` (SHA-256 du JSON canonique de l'opération : filtres, manquants, tri, top…) en plus des
+  empreintes du fichier, des enregistrements et du résultat ; `verify` détecte une opération ou un résultat modifiés.
+- **Compatibilité** : les résultats `groupby` du prototype 0.1 restent vérifiables (manquants = vides seulement) ; les résultats
+  `profil` 0.1 ne le sont plus à l'identique (nouveaux champs : étendue, variance, détail des manquants) → les régénérer.
+
+### Outil du chat (expérimental, désactivé par défaut)
+
+`data_profile` et `data_query` (`chat/tools.py`) : activés **seulement** si `[chat] outils_donnees = true` (booléen) **et** pour le
+propriétaire. Racines = `[docspace] roots` (jamais `[data] roots`). Limites réduites : 20 Mio, 100 000 lignes, 20 s ; délai de
+l'outil 60 s ; sortie ≤ 50 lignes et ≤ 9 000 caractères, troncature déclarée dans `troncature` (jamais de JSON coupé). Le modèle
+reçoit fichier, SHA-256, opération lisible, empreinte du résultat et la consigne de citer la source. Paramètres déclaratifs
+validés (listes de 10 textes au plus, `top` 1 à 1 000, opérations `groupby` / `lignes` / `pivot`) ; aucune exécution de code.
+Sans le réglage : registre, liste d'outils et consigne système identiques à la V0.8 (testé).
+
+### Documents produits (`fygo/docreport.py`, phase 4.E)
+
+Spécification JSON : `titre`, `auteur`, `resume`, `sections[]` (`titre`, `texte`, `source` = `{"type": "data"|"mission"|"csv"|"json",
+"fichier": chemin relatif}`). Entrées **sous le dossier de la spécification** seulement (ni `..`, ni absolu, ni lien). Sorties :
+`rapport.md` + `graphique_NN.svg`, `rapport.html` (autonome : CSS et SVG en ligne, aucun `<script>`, aucun `src`/`href`, CSP
+`default-src 'none'`), `rapport.odt` (ODF 1.2 écrit en bibliothèque standard : titres, paragraphes, tableaux typés `float`,
+SVG intégrés dans `Pictures/`), `tableau_NN.csv` (complets, neutralisés ; le document tronque à 500 lignes en le disant),
+`document.json` (modèle), `manifeste.json` (SHA-256 de la spécification, des entrées et des sorties, horodatage et son origine).
+Horodatage : `--date`, sinon `SOURCE_DATE_EPOCH`, sinon l'horloge (alors `"reproductible": false`). `verify --rebuild` régénère
+et compare octet pour octet. Historique de mission : sortie de `fygo mission --history N` enregistrée en JSON.
+
+## 12. Démonstration V0.9 (20/11, exécutée, `demo-v09/`)
+
+`bash demo-v09/executer.sh` (racine limitée à `demo-v09/entrees`, régénérée ; entrées non versionnées) :
+
+- entrées : 6 fichiers synthétiques (`tests/data_synth.py`, même contenu logique : CSV UTF-8 BOM « , », CSV CP1252 « ; » à
+  décimales à virgule et dates JJ/MM/AAAA, TSV UTF-16, JSON, JSON Lines, XLSX écrit en stdlib) + `ubuntu.csv`
+  (`/usr/share/distro-info`, ISC) ; empreintes dans `sorties/entrees.sha256` ;
+- **48 comparaisons, 0 écart** (`sorties/comparaison.txt`, `comparer.py` n'importe pas `fygo`) : pour les 6 formats, somme
+  1 071, détail des manquants {vides 12, NA 12, null 6, - 6}, variance, somme des prix 1 368,75, 5 doublons, 2 aberrantes ;
+  agrégation globale contre SQLite (compte, somme, moyenne, médiane 5, variance et écart-type par Σx², 4 villes) ; tableau
+  croisé contre SQLite et réponses connues ; top 3 = enregistrements 51, 1, 2 ; compte par date ;
+- **16 `verify` conformes** (code 0), falsification d'un chiffre détectée (code 2) ; refus hors racine et « .. » (code 1) ;
+- outil du chat en appel direct (`sorties/outil-chat.json`) : groupby sur le XLSX (somme 314 + 306 + 303 + 148 = 1 071),
+  `lignes` bornée à 50 sur 245 avec troncature déclarée, refus de `/etc/hostname`, aucun outil proposé sans le réglage ;
+- `report-doc` : deux générations avec la même date → **identiques octet pour octet** ; `verify --rebuild` → conforme ;
+  12 sorties, 6 entrées (`sorties/doc-a/`) ; `mesures.csv` de la démonstration est **produit par le script** (codes et durées réels) ;
+- mesures (CPU, une exécution) : `report-doc build` 0,06 s, 31 Mo de RSS ; `data report` (245 lignes, 8 graphiques) 0,06 s, 31 Mo.
+
+## 13. Page web en lecture seule (CB-19) : non réalisée, conception documentée
+
+Non simple dans ce chantier : fygo-ui (`fygo/web.py`) est l'interface de production (authentification, JavaScript en ligne,
+contrôle de santé) ; y ajouter une route exige de toucher un service en production, hors périmètre d'une mission isolée.
+Conception retenue pour plus tard : route `GET /donnees` (propriétaire seul) qui liste les `rapport.json` et dossiers
+`report-doc` sous les racines de docspace ; affichage de `rapport.html` produit par `report-doc` **tel quel** (déjà autonome,
+sans script) servi avec `Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; img-src data:` et
+`X-Content-Type-Options: nosniff` ; bouton « vérifier » = `POST` qui appelle `dataset.verify` / `docreport.verify` et affiche
+le verdict. Aucun calcul à la demande depuis la page (le calcul reste en CLI ou dans l'outil du chat).
+
+## 14. Statut des critères V0.9
+
+| N° | Statut | Preuve |
+|----|--------|--------|
+| CB-01 | **testé** | `ExportCliTests.test_profile_md_and_csv_are_not_json` ; démonstration `profil-cp1252.md` |
+| CB-02 | **testé** | `KnownAnswerTests.test_profile_every_format`, `test_missing_markers_configurable` (vides seuls, casse, recalcul) |
+| CB-03 | **testé** | réponses connues (6 formats) + `SqliteCrossCheck.test_profile_numbers` |
+| CB-04 | **testé** | `test_groupby_global_and_new_aggs`, `SqliteCrossCheck.test_groupby_and_pivot` |
+| CB-05 | **testé** | `SortTests`, `test_groupby_region_sorted_top`, `test_rows_top`, `SqliteCrossCheck.test_top_rows` |
+| CB-06 | **testé** | `test_pivot` (totaux = médiane recalculée), `test_pivot_column_limit`, SQLite |
+| CB-07 | **testé** | `ChartTests` (XML, `role`, `aria-labelledby` → `title`/`desc`, échappement, contrôles retirés, déterminisme, axes). **Non testé** : rendu visuel dans un navigateur ou un lecteur d'écran réel (aucun outil de rendu sur la machine) |
+| CB-08 | **testé** | `test_every_operation_exports_neutralized` (4 opérations × CSV/MD) |
+| CB-09 | **testé** | `test_forged_operation_detected`, `test_report_has_verifiable_charts`, `test_chart_cli_writes_svg_and_verifiable_json` ; démonstration (16 conformes, 1 falsification) |
+| CB-10 | **testé** | `tests/data_synth.py` (sans `fygo`, calcul analytique commenté, recoupé par dénombrement direct) ; 6 formats |
+| CB-11 | **testé** | `SqliteCrossCheck` (3 tests) ; `demo-v09/comparer.py` (48 comparaisons, 0 écart) |
+| CB-12 | **testé** | `tests/test_chat_data.py` : désactivé par défaut (liste d'outils, consigne, exécution refusée), activé pour le propriétaire seul, `test_registry_order_names_and_flags` mis à jour |
+| CB-13 | **testé** | refus hors racine / fichier du dépôt / « .. » par la boucle du chat ; paramètres non déclaratifs refusés ; troncature déclarée ; ≤ 9 000 caractères. **Non testé** : avec un vrai modèle (aucun service lancé, mission isolée) |
+| CB-14 | **testé** | `tests/test_docreport.py` (6 sources, HTML sans script ni ressource externe, ODT : `mimetype` premier non compressé, XML valides, cellules `float`). **Non testé** : ouverture de l'ODT dans LibreOffice (absent de la machine) |
+| CB-15 | **testé** | `test_reproducible_byte_for_byte` (même date → identiques ; autre date → seuls md, html, odt, document.json, manifeste changent ; `SOURCE_DATE_EPOCH` ; horloge = non reproductible), `test_verify_and_tamper`, `--rebuild` |
+| CB-16 | **testé** | texte hostile (`<script>`, guillemets, caractère de contrôle) dans titre, résumé, mission, CSV ; formules neutralisées |
+| CB-17 | **testé** | suite complète : **456 tests, OK** (1 ignoré, préexistant) — 423 avant + 33 nouveaux ; aucun service, réseau, GPU, installation |
+| CB-18 | **testé** | section 12 |
+| CB-19 | **non réalisé (documenté)** | section 13 |
+
+## 15. Limites V0.9 et suite
+
+- Tout reste en mémoire (limites du prototype inchangées : 200 000 lignes, 50 Mio) ; pas de jointure, de colonne calculée, de
+  percentile autre que médiane / quartiles.
+- Tableau croisé : une colonne en lignes, une en colonnes, un seul agrégat.
+- Courbe : agrégation par date exacte (pas de regroupement par mois / semaine) ; dates avec fuseau = texte.
+- Le tri d'un `groupby` porte sur les clés en texte typées à la volée ; une colonne mêlant nombres et texte se trie en texte.
+- ODT : pas de styles de tableau (bordures), images SVG non converties en PNG de repli (anciens lecteurs ODF).
+- `report-doc` ne relance pas `fygo data verify` sur ses entrées : il en cite les empreintes ; vérification séparée.
+- Outil du chat : non branché à `[guardian]` (il ne lit que sous les racines docspace, comme `docspace_inventory`) ; non
+  journalisé au-delà de l'événement `tool` habituel du chat.

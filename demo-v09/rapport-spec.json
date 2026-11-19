@@ -1,0 +1,13 @@
+{
+ "titre": "FYGO OS — analyse de données V0.9 (démonstration)",
+ "auteur": "FYGO OS, chantier S3 (données et documents produits)",
+ "resume": "Document produit par `fygo report-doc` à partir de résultats réels de `fygo data` sur un jeu synthétique à réponses connues et sur un jeu public local (distro-info, licence ISC). Chaque chiffre est recalculable : les empreintes des fichiers sources et des résultats figurent dans le document, et celles de toutes les entrées et sorties dans manifeste.json.\n\nAucune donnée personnelle : jeux synthétiques et publics seulement.",
+ "sections": [
+  {"titre": "Profil du jeu synthétique (CP1252, décimales à virgule, marqueurs de manquants)", "texte": "Profil calculé sur ventes-cp1252.csv ; les marqueurs NA, null et - sont reconnus et comptés.", "source": {"type": "data", "fichier": "sorties/profil-ventes-cp1252-csv.json"}},
+  {"titre": "Agrégation globale", "source": {"type": "data", "fichier": "sorties/global.json"}},
+  {"titre": "Tableau croisé région × produit", "source": {"type": "data", "fichier": "sorties/pivot-compte.json"}},
+  {"titre": "Unités vendues par date", "source": {"type": "data", "fichier": "sorties/courbe-compte-par-date.json"}},
+  {"titre": "Versions d'Ubuntu (jeu public local)", "source": {"type": "data", "fichier": "sorties/ubuntu-sorties.json"}},
+  {"titre": "Mesures de la démonstration", "source": {"type": "csv", "fichier": "mesures.csv"}}
+ ]
+}

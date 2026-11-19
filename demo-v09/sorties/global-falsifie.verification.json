@@ -1,0 +1,17 @@
+{
+  "conforme": false,
+  "verifications": [
+    {
+      "fichier": "/home/compte-dev/experiments/fygo-donnees2/demo-v09/entrees/synth/ventes-cp1252.csv",
+      "operation": "groupby",
+      "sha256_attendu": "8cc35893adbcd28a9b81628baec16f97dbdb933b009115794383bdca16e661a0",
+      "sha256_relu": "8cc35893adbcd28a9b81628baec16f97dbdb933b009115794383bdca16e661a0",
+      "fichier_identique": true,
+      "enregistrements_identiques": true,
+      "resultat_identique": false,
+      "operation_identique": true,
+      "conforme": false,
+      "raison": "le résultat enregistré diffère du recalcul (ou a été modifié)"
+    }
+  ]
+}
