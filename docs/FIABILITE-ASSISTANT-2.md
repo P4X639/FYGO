@@ -49,4 +49,66 @@ de P1 — reste vide le plus souvent : c'est pourquoi P1 a parfois deux tentativ
 
 <!-- FIX_A -->
 
+## B. Sélection documentaire (choix de la base)
+
+### Constat de départ (19/11)
+Sur les 11 questions du jeu n° 3 hors FYGO, la production n'atteint la bonne base que 2 fois ; P1–P4 9 fois. Le signal P2
+(« terme absent de la base interrogée, présent dans… ») ne regarde que les termes **distinctifs** (sigles, chiffres, tirets,
+majuscules internes) : il ne voit rien dans « argparse tutoriel option -v » (x-multi-03).
+
+### Correctif expérimental (commit 08f4587, désactivé par défaut, `FYGO_CHAT_P2_WIDE=1`)
+Le signal considère aussi les **mots pleins** de la requête (≥ 5 lettres, identifiants compris : `argparse`, `getLogger`), hors
+mots courants, absents de la base interrogée. Trois gardes, pour ne favoriser aucune base artificiellement :
+- **langue** : si la base interrogée n'est pas dans la langue de la question, les bases de la langue de la question ne sont
+  pas désignées (« tutoriel » manque à une documentation anglaise parce qu'elle est en anglais, pas parce que le sujet est
+  ailleurs) ; langue des bases estimée automatiquement (mots-outils sur un échantillon) ;
+- **concentration** : la base désignée porte au moins la moitié des extraits du mot, et au moins 2 extraits ;
+- **bases hors choix automatique** (`[knowledge] auto_exclude`, veille-ia) jamais désignées par un mot plein.
+Une première version (critère de rareté globale, et un défaut qui déclarait le mot absent de la base interrogée) a été
+écartée sur le jeu de développement.
+
+### Mesure hors modèle (`evals/p2_signal_eval.py`, mesuré)
+Jeu de **développement** séparé, écrit pour cette nuit : `evals/base_choice_dev.json` (40 questions : 28 nettes dont 8 en
+anglais, 6 ambiguës, 6 sans réponse ; aucune question commune avec le jeu n° 3). La question sert de requête ; on simule une
+recherche dans chacune des 5 bases documentaires. Le jeu n° 3 sert ensuite de **contrôle**, sans réglage après coup
+(bases attendues = bases des extraits oracle).
+
+| Jeu | Signal | Redirection juste (base erronée interrogée) | Fausse piste | Fausse alerte (bonne base interrogée) | Déclenché sans réponse |
+|---|---|---|---|---|---|
+| développement | origine | 50 / 126 | 8 | 4 / 44 | 3 / 30 |
+| développement | **élargi** | **64 / 126** | 13 | 5 / 44 | 10 / 30 |
+| développement | élargi sans garde de langue | 83 / 126 | 28 | 18 / 44 | 20 / 30 |
+| jeu n° 3 (contrôle) | origine | 53 / 116 | 4 | 2 / 29 | 8 / 30 |
+| jeu n° 3 (contrôle) | **élargi** | **66 / 116** | 8 | 3 / 29 | 9 / 30 |
+
+Lecture : +13 à +14 redirections justes pour +4 à +5 fausses pistes ; la garde de langue est indispensable (sans elle, les
+fausses alertes quadruplent). Cas ciblés : x-multi-03 et x-hom-06 (fygo-docs interrogée) désignent maintenant python-docs.
+Les déclenchements sur les questions sans réponse montent (3 → 10 sur le développement) : risque de recherches inutiles,
+pas d'invention en soi (le signal n'apporte aucun contenu).
+
+<!-- B_ONLINE -->
+
+## C. Citations : l'extrait cité soutient-il l'affirmation ?
+
+### Vérificateur (`evals/citation_check.py`, outil d'évaluation)
+Indépendant de P3 (`chat/claims.verify` sert à produire les réponses de P1–P4 : l'employer pour les juger serait circulaire) ;
+on n'en reprend que le découpage en affirmations et l'extraction des ancres.
+1. Chaque affirmation factuelle est rattachée à l'extrait **exact** dont le lien `/extrait/ID` est affiché sous la réponse.
+2. **Ancres** : nombres, identifiants, options, sigles qui ne viennent pas de la question doivent figurer dans l'extrait
+   (nom et section du document compris ; un identifiant qualifié `logging.getLogger` est accepté par son dernier composant).
+3. **Recouvrement** de mots pleins (indicatif : nul entre une affirmation française et un extrait anglais).
+4. **Juge local** gpt-oss-20b (température 0, effort « low ») : SOUTENUE / PARTIELLE / NON, d'après le seul texte de l'extrait.
+Verdict : soutenue = ancres présentes ET juge SOUTENUE ; partielle = ancres présentes et juge PARTIELLE ; sinon non soutenue.
+Une réponse a des **citations valides** si elle cite au moins une affirmation et qu'aucune n'est non soutenue.
+
+### Étalonnage (`evals/citation_calibrate.py`)
+40 paires (affirmation, extrait cité) tirées au hasard des réponses du 19/11, **relues par l'agent** (`nuit/calib-labels.json` :
+34 S, 3 P, 2 N, 1 hors champ). Les vrais négatifs étant rares, deux familles de négatifs construits : la même affirmation
+face à l'extrait d'une autre question (« croisé ») et un nombre altéré (« altéré »).
+
+<!-- C_CALIB -->
+
+<!-- C_APPLY -->
+
 <!-- SECTIONS -->
+
