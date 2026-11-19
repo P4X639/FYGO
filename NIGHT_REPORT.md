@@ -1,5 +1,8 @@
 # NIGHT_REPORT — mission autonome FYGO OS V0.8 (19/11/2026, 15 h 00 à 16 h 00)
 
+> **Mise à jour, 16 h 30** : avec l'accord du propriétaire, `v08` est fusionnée dans `main` (b61e11a) et en service
+> depuis 16 h 21 ; validation réelle 10/10 (docs/MISE-EN-SERVICE.md). La décision 1 du § 9 est faite.
+
 Rapport précédent (nuit du 18 au 19/11) : docs/NIGHT_REPORT-2026-11-18.md.
 
 **En une phrase** : la V0.8 est sur une branche locale `v08` (11 commits, rien de déployé). Elle apporte :

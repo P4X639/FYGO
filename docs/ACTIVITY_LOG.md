@@ -338,3 +338,6 @@ Légende : [T] testé en réel · [S] couvert par tests unitaires seulement.
   - contrôle préalable de l'identité.
 - 15 h 48 à 15 h 54 : mesure hors production, référence 6 / 12 contre v08 11 / 12 ; historiques 10 / 10 des deux côtés.
 - 16 h : branche rapatriée, documentation sur `main`. Aucun service redémarré, rien d'activé, rien de publié.
+- 16 h 18 à 16 h 30 (accord du propriétaire) : sauvegarde complète vérifiée 14/14, étiquette
+  `prod-avant-v08-2026-11-19`, fusion de v08 (b61e11a), redémarrage de fygo-chat-adapter et fygo-ui, validation 10/10,
+  nouveaux outils vérifiés en lecture, État général VERT.

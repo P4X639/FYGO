@@ -137,8 +137,9 @@ déchargement d'un modèle sous pression mémoire provoqué à dessein.
 
 ## En attente du propriétaire
 
-- **Mission autonome V0.8 (19/11, 15 h à 16 h) — NIGHT_REPORT.md, docs/V08.md**. Branche locale `v08` (11 commits depuis
-  l'étiquette `avant-v08-2026-11-19`), **non fusionnée** ; services non redémarrés ; identité non activée ; 321 tests.
+- **V0.8 fusionnée et en service depuis le 19/11 à 16 h 21** (accord du propriétaire ; merge b61e11a ; fygo-chat-adapter et
+  fygo-ui redémarrés ; validation 10/10 ; journal dans docs/MISE-EN-SERVICE.md ; retour : `prod-avant-v08-2026-11-19`).
+  Mission autonome V0.8 (19/11, 15 h à 16 h) : NIGHT_REPORT.md, docs/V08.md. Identité toujours non activée ; 321 tests.
   - Contenu :
     - registre d'outils du chat ;
     - `missions_list`, `mission_history`, `mission_cancel` (au « oui »), `docspace_inventory` ;
@@ -148,7 +149,7 @@ déchargement d'un modèle sous pression mémoire provoqué à dessein.
     - « État général » du tableau de bord ;
     - `scripts/identite-preflight.py`.
   - Mesure hors production : jeu figé 6 → 11 / 12 (12 / 12 relu, une réserve) ; historiques 10 / 10 → 10 / 10.
-  - Décisions : fusion et redémarrage de `fygo-chat-adapter` et `fygo-ui` ; activation de l'identité en présence du
+  - Décisions restantes : activation de l'identité en présence du
     propriétaire (`identite-preflight.py --email …`) ; palier 5 ; téléchargement de llama.cpp b12532 pour une mesure
     candidate.
   - Audit, veille et routage : docs/AUDIT-V08.md, docs/VEILLE-V08.md, docs/ROUTAGE-V08.md (bancs n° 6 et 7 :

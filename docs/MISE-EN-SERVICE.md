@@ -159,3 +159,21 @@ Retour arrière : non nécessaire (aucune anomalie).
 | 12 h 19 – 12 h 23 | `scripts/validate-chat-resume.py` (missions 30 et 31) : **3/3** — 30 suspendue sans rien rejouer, refus avec renvoi vers `--confirm`, annulée ; 31 reprise jusqu'à « terminée » ; seconde reprise non lancée. Chaque reprise proposée : une ligne `tool` (`mission` = 30 / 31, `mission_id` NULL) ; 0 ligne de proposition dans le journal des missions ; `chat_mission` porte l'identifiant de chaque proposition | santé VERT ; aucune mission active |
 
 Retour : `git switch --detach chat-avant-journal-2026-11-19 && systemctl --user restart fygo-chat-adapter`, puis `git switch main`. Non nécessaire.
+
+## 19/11, 16 h 18 à 16 h 30 — fusion de la V0.8 et redémarrage (accord du propriétaire)
+
+1. Préalables :
+   - santé VERT, aucune mission active ;
+   - sauvegarde complète `~/backups/fygo-full-20261119-161813`, vérifiée 14/14 ;
+   - étiquette de retour : `prod-avant-v08-2026-11-19` (cdfdbda).
+2. `git merge --no-ff v08` → b61e11a, sans conflit. 321 tests verts.
+3. 16 h 21 : `systemctl --user restart fygo-chat-adapter fygo-ui`. Les deux services chargent b61e11a ; santé VERT.
+4. Contrôles réels :
+   - `chat.validate_assistant` : **10/10** ;
+   - trois questions en lecture : `missions_list`, `mission_history` (mission 31) et `docspace_inventory` exécutés, réponses
+     exactes ;
+   - tableau de bord : « État général » VERT, aucun point.
+   - Non exercés en production, faute de mission à annuler : l'annulation au « oui » (vérifiée sur l'instance d'essai) et
+     `fygo kb import` (aucun dépôt).
+5. Retour arrière : `git checkout prod-avant-v08-2026-11-19 -- chat fygo` (ou `git revert -m 1 b61e11a`), puis
+   `systemctl --user restart fygo-chat-adapter fygo-ui`.

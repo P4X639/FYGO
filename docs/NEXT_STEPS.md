@@ -1,8 +1,7 @@
 # NEXT_STEPS — mis à jour le 2026-11-19 à 16 h (mission autonome V0.8 ; NIGHT_REPORT.md)
 
 ## Propriétaire (décisions, par ordre d'intérêt)
-1. **Fusionner la branche `v08`** puis redémarrer `fygo-chat-adapter` et `fygo-ui`. Procédure et retour arrière :
-   NIGHT_REPORT.md § 9 ; contenu : docs/V08.md.
+1. ~~Fusionner la branche `v08`~~ : fait le 19/11 à 16 h 21 (validation 10/10, docs/MISE-EN-SERVICE.md).
 2. **Activer l'identité par compte en votre présence** :
    - `python3 scripts/identite-preflight.py --email VOTRE_COURRIEL` (lecture seule, montre le diff de fygo.toml) ;
    - procédure § 0 bis de docs/PROTOCOLE-TEST-OPENWEBUI.md ;
@@ -12,8 +11,7 @@
 5. Réindexation sur base parallèle pour la récupération contextuelle (piste 4).
 
 ## Prochain agent (dans l'ordre)
-1. Après la fusion : `python3 -m chat.validate_assistant` sur le service réel, puis
-   `python3 evals/assistant_v08_run.py --code . --label prod`.
+1. Observer en usage réel l'annulation de mission depuis le chat et un premier `fygo kb import` (non exercés en production).
 2. Interface de dépôt de documents dans fygo-ui, sur la boîte `var/kb-inbox` (ADR-076). Commencer par l'authentification
    du navigateur auprès de fygo-ui.
 3. Banc corrigé : budget de raisonnement propre aux modèles qui raisonnent, retrait des balises de code. Prévoir une
