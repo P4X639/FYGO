@@ -28,6 +28,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "evals"))
 import audit_assistant as AA  # noqa: E402
+from chat.identity import local_headers  # noqa: E402
 
 URL = AA.URL
 ALL = ["assistant", "rag", "sans_rag", "oracle"]
@@ -54,7 +55,7 @@ def has_keys(text: str, keys: list[str]) -> bool:
 def stream(model: str, question: str, timeout: float = 600, url: str = URL) -> dict:
     body = {"model": model, "stream": True, "messages": [{"role": "user", "content": question}]}
     req = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST",
-                                 headers={"Content-Type": "application/json", "Authorization": f"Bearer {AA._key()}"})
+                                 headers={"Content-Type": "application/json", "Authorization": f"Bearer {AA._key()}", **local_headers()})
     t0, first, parts, served = time.time(), None, [], None
     with urllib.request.urlopen(req, timeout=timeout) as r:
         for line in r:

@@ -14,6 +14,7 @@ import time
 import urllib.request
 
 from fygo import checks
+from chat.identity import local_headers  # identité signée si [chat] identity = "jwt" (19/11)
 from fygo.system import System
 
 URL = os.environ.get("FYGO_CHAT_URL", "http://127.0.0.1:8091/v1/chat/completions")
@@ -35,7 +36,7 @@ SCENARIOS = [
 
 def ask(key: str, msgs: list, model: str = "fygo-assistant") -> tuple[str, float]:
     req = urllib.request.Request(URL, json.dumps({"model": model, "messages": msgs}).encode(),
-                                 {"Content-Type": "application/json", "Authorization": f"Bearer {key}"})
+                                 {"Content-Type": "application/json", "Authorization": f"Bearer {key}", **local_headers()})
     t0 = time.time()
     with urllib.request.urlopen(req, timeout=900) as r:
         return json.load(r)["choices"][0]["message"]["content"], time.time() - t0

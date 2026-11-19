@@ -377,7 +377,11 @@ class Assistant:
             return f"La proposition {pid} a déjà été lancée : rien n'a été relancé."
         data = json.loads(prop[0]["data"])
         if data.get("kind") == "image":
-            return self._image(pid, data)
+            return self._image(pid, data)                            # droit « media » revérifié par Guardian à la génération
+        if not self.can("missions"):                                 # 19/11 : droit revérifié au « oui », pas seulement à la proposition
+            self.s.store.event("tool", {"tool": "mission_confirm", "risk": "chat", "verdict": "denied", "proposal": pid,
+                                        "user": self.a.who().tag}, None, ROLE)
+            return f"La proposition {pid} ne peut pas être lancée : ce compte n'a pas le droit de lancer des missions. Rien n'a été lancé."
         with self._lock:
             busy = [r["id"] for r in self.s.store.rows("SELECT id FROM missions WHERE status='running'") if not self.interrupted(r["id"])]
             if busy:

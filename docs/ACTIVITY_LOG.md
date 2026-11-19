@@ -311,3 +311,14 @@ Légende : [T] testé en réel · [S] couvert par tests unitaires seulement.
 - [T] Correctif `fygo_plan` réservé au propriétaire (fuite de noms de bases) ; test renforcé (échoue sur l'ancien code) ;
   285 tests OK. Non chargé.
 
+## 2026-11-19 (13 h – 14 h) — Identité signée des scripts, sécurité du lot G hors production
+- [T] `chat.identity.local_headers()` (émetteur `fygo-local`, 120 s) aux 3 points d'appel HTTP de l'adaptateur
+  (rectification : 3, et non 12 fichiers). Vide tant que `identity = "off"`.
+- [T] Correctif : droit `missions` revérifié au « oui ».
+- [T] `tests/test_chat_security.py` (16 tests ; 4 mutations détectées) ; suite 301 tests OK.
+- [T] `scripts/essai-identite.py` : instance d'essai :8097 sur copie de la base — sécurité 16/16, propriétaire 10/10,
+  retour arrière 3/3 ; dossier supprimé. Premier passage : arrêt du script au démarrage, instance d'essai restée
+  active (PID vérifié comme celle de l'essai, arrêtée, dossier effacé) ; corrigé.
+- [T] Lecture du code d'Open WebUI 0.13.3 (image locale, conteneur jetable sans réseau) : jeton, profil, permissions.
+- [T] Sauvegarde `fygo-full-20261119-134753` vérifiée ; repère `prod-2026-11-19` (038ee1c). Production inchangée.
+

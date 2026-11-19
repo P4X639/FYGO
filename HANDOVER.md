@@ -157,6 +157,8 @@ déchargement d'un modèle sous pression mémoire provoqué à dessein.
     forgé accepté, rôle propriétaire). Rien créé. Modifications nécessaires et essai hors production :
     docs/PROTOCOLE-TEST-OPENWEBUI.md, section 0 (lot G + rôle `chat-essai`, courriel Open WebUI du propriétaire à fournir,
     scripts locaux à doter d'un jeton signé, `fygo_plan` réservé au propriétaire — fait dans le code, non chargé).
+  - **19/11, 14 h** : identité signée des scripts faite ; sécurité vérifiée hors production (6 exigences conformes,
+    § 0 bis du protocole). **Activation en production : accord explicite + courriel Open WebUI du propriétaire requis.**
 
 - **Mission nocturne du 18 au 19/11 (NIGHT_REPORT.md)** — décisions attendues, rien d'activé ni redémarré :
   - Assistant P1–P4 complet : 9 → 22 / 35 sur le jeu indépendant n° 2 (p = 0,002) ; P1 / P2 seuls non significatifs

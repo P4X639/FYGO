@@ -237,3 +237,10 @@ inscription fermée) ; aucun compte supplémentaire ne doit être créé avant l
 (docs/PROTOCOLE-TEST-OPENWEBUI.md, section 0). Second constat : `fygo_plan` proposé à tout rôle nommait toutes les bases
 — réservé au propriétaire dans le code (non chargé).
 
+## Identification par compte (lot G) : vérifications avant activation (19/11, hors production)
+Six exigences du propriétaire vérifiées (docs/PROTOCOLE-TEST-OPENWEBUI.md § 0 bis) : 16 tests de sécurité + essai réel
+sur instance jetable (16/16, propriétaire 10/10, retour arrière 3/3). Deux correctifs dans le code (non chargés) : droit
+`missions` revérifié au « oui » ; identité locale des scripts (`fygo-local`) non usurpable par un jeton d'Open WebUI.
+Règle : ne jamais ouvrir aux comptes `user` d'Open WebUI les outils, fonctions, serveurs d'outils ni l'exécution de code
+(le secret d'identité est dans l'environnement du conteneur). Production inchangée (`identity = "off"`).
+

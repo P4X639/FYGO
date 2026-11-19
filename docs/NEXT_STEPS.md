@@ -22,7 +22,8 @@
 - ~~Journaliser l'événement `tool` des propositions réussies du chat~~ : fait le 19/11 (code + 4 tests), en production
   depuis 12 h 17, vérifié en réel (propositions de mission et de reprise ; image non exercée).
 - Compte de test Open WebUI **suspendu** : séparation des droits non garantie (docs/PROTOCOLE-TEST-OPENWEBUI.md § 0).
-  Sur accord : en-tête d'identité signé pour les 12 scripts locaux, puis activation du lot G (`chat-essai`), puis protocole.
+  Identité signée des scripts : faite (3 points d'appel). Sécurité vérifiée hors production. Sur accord explicite et
+  courriel du propriétaire : activation (procédure § 0 bis), puis protocole du compte de test.
 0. ~~Collision de renvois~~ : fait le 19/11 (ADR-073, mesuré sur le jeu n° 3, désormais consulté ; un jeu n° 4 sera
    nécessaire pour toute nouvelle validation).
 0b. Confusions d'entités proches (w-fren-06 Lemonade / routeur, w-prem-04 communicate / run, w-prem-01 chat / Web) :

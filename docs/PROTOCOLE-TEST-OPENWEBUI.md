@@ -1,4 +1,4 @@
-# Protocole de test complet par Open WebUI — compte temporaire (préparé le 19/11, **suspendu : séparation des droits à activer d'abord, section 0**)
+# Protocole de test complet par Open WebUI — compte temporaire (préparé le 19/11, **suspendu : séparation des droits à activer d'abord, section 0 ; sécurité vérifiée hors production, section 0 bis**)
 
 **Statut** : préparé. Le compte n'a **pas** été créé : sa création attend l'accord du propriétaire et se fait dans son
 terminal (le mot de passe administrateur n'est jamais lu par l'agent). Outils existants, aucun composant nouveau :
@@ -43,10 +43,12 @@ actuelle : nulle en pratique — un seul compte existe (l'administrateur), inscr
 2. **Open WebUI** : `~/.config/systemd/user/fygo-chat.service.d/identite.conf` → `[Service]` `Environment=FYGO_CHAT_IDENTITY=1`.
 3. **Ordre** : redémarrer `fygo-chat-adapter` (crée `var/chat-identity-key`, 600), puis `daemon-reload` et redémarrer
    `fygo-chat` (toutes les sessions se reconnectent). Entre les deux (≈ 30 s), le chat répond 403.
-4. **Scripts locaux** : avec `identity = "jwt"`, tout appel direct à l'adaptateur sans jeton signé reçoit 403 —
-   `chat.validate_assistant`, `validate_images`, `validate_resilience`, `validate_choice`, `eval_*`, `evals/audit_*`,
-   `scripts/validate-chat-resume.py` (12 fichiers). À ajouter avant activation : un en-tête d'identité « propriétaire »
-   signé avec `var/chat-identity-key` (même niveau de confiance que la clé de l'adaptateur, fichiers 600 du même compte).
+4. **Scripts locaux** — **fait le 19/11 (après-midi)**. Rectification : 3 points d'appel HTTP seulement (et non 12
+   fichiers : les autres passent par Open WebUI, travaillent dans le processus ou n'interrogent que `/health`) —
+   `chat/validate_assistant.py` (utilisé aussi par `scripts/validate-chat-resume.py`), `evals/audit_assistant.py`,
+   `evals/audit_run.py`. Ils ajoutent `chat.identity.local_headers()` : vide tant que `identity = "off"` ; sinon jeton
+   HS256 de 120 s, émetteur `fygo-local` (qu'Open WebUI n'émet jamais), signé avec `var/chat-identity-key`, rôle
+   propriétaire. Un jeton d'Open WebUI qui se dirait `fygo-local` est refusé.
 5. **`fygo_plan`** réservé au propriétaire — **fait dans le code** (19/11, test `test_chat_identity`), non chargé : sans
    cela, un compte restreint lirait les noms des 6 bases et le routage prévu vers des bases qui lui sont interdites
    (métadonnées, pas de contenu).
@@ -73,6 +75,52 @@ secret jetable :
 
 Traces de ces essais dans le journal de production (conservées) : 9 lignes `tool` du 19/11 vers 12 h 35 (6 refus, 2
 erreurs du banc d'essai sur `fygo_catalogue`, 1 `fygo_plan`), marquées `essai-abc123` ou `chat-essai`.
+
+## 0 bis. Vérifications de sécurité avant activation (19/11, 13 h – 14 h, HORS production)
+
+Aucun service redémarré, `fygo.toml` inchangé, aucun secret d'identité créé en production. Trois niveaux de preuve :
+tests unitaires (`tests/test_chat_security.py`, 16 tests, et `test_chat_identity.py`, 11) ; instance d'essai réelle
+(`scripts/essai-identite.py` : adaptateur sur 127.0.0.1:8097, **copie** de la base, configuration temporaire avec
+`identity = "jwt"` et `chat-essai`, vrai modèle ; dossier supprimé à la fin ; rapport `var/reports/jour19-essai-identite.json`) ;
+lecture du code d'Open WebUI 0.13.3 dans l'image locale (conteneur jetable, sans réseau, `--pull never`).
+
+| Exigence du propriétaire | Vérifié | Résultat |
+|---|---|---|
+| 1. Identité et rôle infalsifiables, y compris par en-têtes | charge modifiée après signature, signature retirée, `alg` none / HS512 / minuscules, autre secret, secret vide, émetteur inconnu, `sub` ou `exp` absents, `exp` en texte, jeton illisible : **403** ; en-têtes en clair `X-OpenWebUI-User-Email/Role/Id`, `X-Forwarded-User` : **ignorés** (seuls → 403) ; rôle « admin » annoncé dans le jeton : ignoré (le rôle vient de `[chat.users]`) ; courriels piégés (point final, espace insécable, `I` pour `l`, `＠`) : non reconnus ; un compte Open WebUI ne peut pas changer son courriel (formulaire de profil d'Open WebUI : nom, image, bio seulement) ; agent de mission : secrets invisibles, adaptateur injoignable, chemins hors espace de travail refusés (essai réel bwrap) ; Open WebUI garde le secret dans son environnement, mais un compte `user` ne peut créer ni outil, ni fonction, ni serveur d'outils (valeurs par défaut 0.13.3 vérifiées), exécution de code désactivée | conforme |
+| 2. Signature, expiration, autorisation côté serveur | HMAC comparé en temps constant ; expiration au-delà de 30 s de tolérance refusée ; clé d'adaptateur toujours exigée (401) ; refus journalisés **sans** jeton ni secret | conforme |
+| 3. Outils sensibles | compte lecteur, appels **forcés** : `mission_propose`, `mission_resume`, `mission_status`, `image_propose`, `media_generate`, `pipeline_run`, `fygo_journal`, `fygo_plan`, MCP, `fs_write`, `fs_read`, `py_run`, `web_search` → **tous refusés côté serveur**, aucune mission, aucune image ; compte « équipe » (kb + missions) : missions seulement ; droit **revérifié au « oui »** (correctif du 19/11 : avant, seule l'appartenance était vérifiée) ; image : droit revérifié par Guardian à la génération | conforme après correctif |
+| 4. Anonymes refusés, services internes intacts | sans identité → 403 ; `/health` (supervision) et `/v1/models` (lu par Open WebUI) → 200 ; scripts locaux → identité propriétaire de 120 s ; **non-régression du propriétaire sur l'instance d'essai : 10 / 10** (vrai modèle) | conforme |
+| 5. Compte de test sans droits du propriétaire | vrai modèle : demande de mission + journal + routage → aucune proposition ; vrai RAG : sources python-docs seulement ; `fygo-rag:fygo-docs` et `@fygo-docs` → 403 ; « oui » sur une proposition du propriétaire → introuvable (le propriétaire, lui, la reconnaît) ; état d'une mission du propriétaire → inconnue | conforme |
+| 6. Retour arrière et sauvegarde | instance d'essai relancée avec `identity = "off"` : fonctionnement historique (3/3) ; `local_headers()` redevient vide ; sauvegarde complète `~/backups/fygo-full-20261119-134753` : 5/5 empreintes, intégrité SQLite ok, colis Git correct, unités systemd incluses ; repère `prod-2026-11-19` (038ee1c, code en service) | conforme |
+
+Mutations (protection retirée volontairement → au moins un test échoue) : revérification au « oui », garde contre
+l'usurpation de l'identité locale, forme exacte de l'identité locale, `fygo_plan` réservé : 4 / 4 détectées.
+Suite complète : 301 tests OK.
+
+**Limites et points ouverts** (aucun bloquant) :
+- Transition : une proposition **en attente** au moment de l'activation (marque historique « local ») devient
+  « introuvable » pour le propriétaire : elle est à refaire (aucune n'est en attente aujourd'hui).
+- `/v1/models` n'exige pas d'identité : la liste des entrées (dont les noms de bases) est lisible par qui détient la clé
+  de l'adaptateur, c'est-à-dire Open WebUI, qui filtre lui-même par droits de lecture.
+- Correspondance par courriel : un administrateur d'Open WebUI peut modifier le courriel d'un compte (rôle de confiance).
+- Rejeu possible d'un jeton intercepté pendant 300 s + 30 s : trafic en boucle locale seulement.
+- Règle à tenir : ne **jamais** ouvrir aux comptes `user` les outils, fonctions ou serveurs d'outils d'Open WebUI, ni
+  l'exécution de code (ils pourraient lire le secret d'identité dans l'environnement du conteneur).
+- À observer à l'activation : tâches de fond d'Open WebUI (titres de conversation) — si elles partent sans identité,
+  elles reçoivent 403 (échec sûr, titre absent).
+
+### Procédure d'activation proposée (NON exécutée — accord explicite requis)
+
+1. Préalables : santé VERT, aucune mission active, sauvegarde du jour vérifiée, aucune proposition en attente.
+2. `fygo.toml` : `chat-essai = ["kb"]` dans `[guardian.roles]` ; `chat-essai = ["python-docs"]` dans `[knowledge.access]` ;
+   `[chat] identity = "jwt"`, `default_role = "chat-essai"` ; `[chat.users]` : courriel Open WebUI du propriétaire → `chat`
+   (**à fournir par le propriétaire**).
+3. `systemctl --user restart fygo-chat-adapter` (crée `var/chat-identity-key`, 600).
+4. `~/.config/systemd/user/fygo-chat.service.d/identite.conf` : `[Service]` / `Environment=FYGO_CHAT_IDENTITY=1` ;
+   `systemctl --user daemon-reload && systemctl --user restart fygo-chat` (≈ 30 s de 403 entre 3 et 4 ; reconnexion).
+5. Contrôles : santé ; `python3 -m chat.validate_assistant` (identité locale) 10/10 ; propriétaire dans Open WebUI : une
+   question et une proposition de mission ; puis le protocole ci-dessous avec le compte de test.
+6. Retour arrière : `identity = "off"`, retirer `identite.conf`, `daemon-reload`, redémarrer les deux services.
 
 ## 1. Ce que le test couvre
 

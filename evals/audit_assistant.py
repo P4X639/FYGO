@@ -17,6 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
+from chat.identity import local_headers  # noqa: E402  (identité signée si [chat] identity = "jwt", 19/11)
 from fygo.system import System  # noqa: E402
 
 URL = "http://127.0.0.1:8091/v1/chat/completions"
@@ -40,7 +41,7 @@ def run(question: str, model: str = "fygo-assistant", timeout: float = 600, url:
     last = s.store.rows("SELECT COALESCE(MAX(id),0) AS n FROM events")[0]["n"]
     body = {"model": model, "stream": True, "messages": [{"role": "user", "content": question}]}
     req = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST",
-                                 headers={"Content-Type": "application/json", "Authorization": f"Bearer {_key()}"})
+                                 headers={"Content-Type": "application/json", "Authorization": f"Bearer {_key()}", **local_headers()})
     t0 = time.time()
     first, parts = None, []
     with urllib.request.urlopen(req, timeout=timeout) as r:

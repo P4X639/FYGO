@@ -29,6 +29,11 @@ from pathlib import Path
 HEADER = "X-OpenWebUI-User-Jwt"
 CHAT_RISKS = {"kb", "mcp", "media", "missions"}
 OWNER_ROLE = "chat"            # rôle historique : l'unique utilisateur quand l'identité est désactivée
+OWUI_ISSUER = "open-webui"
+LOCAL_ISSUER = "fygo-local"    # scripts locaux de validation (19/11) : émetteur qu'Open WebUI ne produit jamais
+LOCAL_SUB = "fygo-local"
+LOCAL_EMAIL = "fygo-local@fygo.local"
+LOCAL_TTL = 120
 
 
 @dataclass(frozen=True)
@@ -55,7 +60,7 @@ def _b64(s: str) -> bytes:
     return base64.urlsafe_b64decode(s + "=" * (-len(s) % 4))
 
 
-def verify(token: str, secret: str, now: float | None = None, leeway: int = 30) -> dict:
+def verify(token: str, secret: str, now: float | None = None, leeway: int = 30, issuers: tuple = (OWUI_ISSUER,)) -> dict:
     """Vérifie un jeton HS256 (signature, algorithme, émetteur, expiration). Lève IdentityError sinon."""
     try:
         head, body, sig = token.split(".")
@@ -70,7 +75,7 @@ def verify(token: str, secret: str, now: float | None = None, leeway: int = 30) 
     if not hmac.compare_digest(good, given):
         raise IdentityError("signature d'identité invalide")
     t = time.time() if now is None else now
-    if p.get("iss") != "open-webui" or not p.get("sub") or not isinstance(p.get("exp"), (int, float)) or p["exp"] + leeway < t:
+    if p.get("iss") not in issuers or not p.get("sub") or not isinstance(p.get("exp"), (int, float)) or p["exp"] + leeway < t:
         raise IdentityError("identité expirée ou incomplète")
     return p
 
@@ -103,11 +108,40 @@ def principal(cfg, headers, secret: str | None) -> Principal:
     token = (headers.get(HEADER) or "").strip()
     if not token or not secret:
         raise IdentityError("identité de l'utilisateur absente (Open WebUI doit transmettre un jeton signé)")
-    p = verify(token, secret)
+    p = verify(token, secret, issuers=(OWUI_ISSUER, LOCAL_ISSUER))
     email = str(p.get("email") or "").strip().lower()
+    if p["iss"] == LOCAL_ISSUER:                    # script local : seule identité possible, rôle du propriétaire
+        if p.get("sub") != LOCAL_SUB or email != LOCAL_EMAIL:
+            raise IdentityError("identité locale invalide")
+        return Principal(role=OWNER_ROLE, user=LOCAL_SUB, email=LOCAL_EMAIL, owui_role="local")
+    if email == LOCAL_EMAIL or p.get("sub") == LOCAL_SUB:   # un compte Open WebUI ne peut pas se faire passer pour un script local
+        raise IdentityError("identité réservée aux scripts locaux")
     users = {str(k).lower(): v for k, v in (cfg.get("chat.users", {}) or {}).items()}
     role = users.get(email) or str(cfg.get("chat.default_role", "") or "")
     if not role:
         raise IdentityError("compte sans accès à FYGO (absent de [chat.users])")
     check_role(cfg, role)
     return Principal(role=role, user=str(p["sub"]), email=email, owui_role=str(p.get("role") or ""))
+
+
+def local_headers(cfg=None, now: float | None = None) -> dict:
+    """En-tête d'identité des scripts LOCAUX qui appellent l'adaptateur directement (validations, audits), quand
+    `[chat] identity = "jwt"` ; vide sinon (production actuelle : rien ne change). Jeton HS256 de 120 s, émetteur
+    `fygo-local` (jamais produit par Open WebUI), signé avec var/chat-identity-key — le même niveau de confiance que la
+    clé de l'adaptateur (fichiers 600 du compte compte-dev). Le secret n'est jamais créé ici : absent → erreur claire.
+    À appeler à CHAQUE requête (le jeton expire)."""
+    if cfg is None:
+        from fygo.config import Config
+        cfg = Config()
+    if str(cfg.get("chat.identity", "off")) != "jwt":
+        return {}
+    f = cfg.path("data", "var") / "chat-identity-key"
+    if not f.exists():
+        raise IdentityError("var/chat-identity-key absent : l'adaptateur doit d'abord démarrer avec [chat] identity = \"jwt\"")
+    secret = f.read_text().strip()
+    t = int(time.time() if now is None else now)
+    enc = lambda d: base64.urlsafe_b64encode(json.dumps(d, separators=(",", ":")).encode()).rstrip(b"=").decode()
+    head = enc({"alg": "HS256", "typ": "JWT"})
+    body = enc({"iss": LOCAL_ISSUER, "sub": LOCAL_SUB, "email": LOCAL_EMAIL, "iat": t, "exp": t + LOCAL_TTL})
+    sig = base64.urlsafe_b64encode(hmac.new(secret.encode(), f"{head}.{body}".encode(), hashlib.sha256).digest()).rstrip(b"=").decode()
+    return {HEADER: f"{head}.{body}.{sig}"}
