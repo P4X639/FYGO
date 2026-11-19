@@ -70,7 +70,8 @@ def run(question: str, model: str = "fygo-assistant", timeout: float = 600, url:
                         "tps": round(d.get("tps") or 0, 1)})
         elif e["kind"] == "tool" and e["actor"] == "chat":
             tools.append({"outil": d.get("tool"), "args": d.get("args"), "verdict": d.get("verdict"),
-                          "renvois": re.findall(r"\[[\w.-]+ · [^\]#\n]+? #\d+/\d+\]", d.get("output") or "")})
+                          # liste complète journalisée depuis le 19/11 ; avant, seulement les renvois des 500 premiers caractères
+                          "renvois": d.get("renvois") or re.findall(r"\[[\w.-]+ · [^\]#\n]+? #\d+/\d+\]", d.get("output") or "")})
         elif e["kind"] in ("llm", "chat_error", "chat_assistant") or e["actor"] not in ("chat", "chat-assistant", "knowledge"):
             other.append({"kind": e["kind"], "actor": e["actor"]})
     answer = text.split("\n\n---\n")[0].strip()

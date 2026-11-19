@@ -56,6 +56,9 @@ class TestAssistant(AssistantCase):
         self.assertIn("8080", tool_msgs[1]["content"])                           # extrait réellement retrouvé
         ev = self.sys.store.rows("SELECT actor, data FROM events WHERE kind='tool'")
         self.assertEqual({(e["actor"], json.loads(e["data"])["tool"]) for e in ev}, {("chat", "fygo_catalogue"), ("chat", "kb_search")})
+        kb = [json.loads(e["data"]) for e in ev if json.loads(e["data"])["tool"] == "kb_search"][0]
+        self.assertEqual(kb["renvois"], re.findall(r"\[[\w.-]+ · [^\]#\n]+? #\d+/\d+\]", tool_msgs[1]["content"]))   # liste complète (19/11)
+        self.assertTrue(kb["renvois"])
 
     def test_rights_of_the_chat_role_apply(self):
         self.sys.cfg.raw["knowledge"] = {"access": {"chat": ["alpha"]}}
