@@ -40,6 +40,7 @@ Rien de cela n'a été modifié en production (aucune autorisation de redémarra
 | `missions.reprendre` | ✓ | | |
 | `import.lire` (bases, boîte de dépôt, analyse préalable) | ✓ | ✓ | ✓ |
 | `import.indexer` | ✓ | | |
+| `veille.ecrire` (veille : décisions, pondérations, collecte, bancs — ajouté le 20/11, docs/SECURITE-ADVERSARIALE.md) | ✓ | | |
 
 Modifiables par `[ui.roles]` dans `fygo.toml` ; les permissions hors de cette liste sont refusées.
 

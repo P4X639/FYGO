@@ -592,6 +592,27 @@ class TestChatHTTP(IdentityCase):
         self.assertEqual(leaks(Path(self.tmp.name), self.sys.store.db, secrets, {"chat-identity-key", "chat-adapter-key"}), [])
 
 
+class TestConfigPrete(Adv):
+    """docs/config-securite-v09.toml : la configuration prête à activer est lue et acceptée telle quelle (sans l'activer)."""
+
+    def test_fragment_valide(self):
+        import tomllib
+        frag = tomllib.loads((WEB.parent.parent / "docs" / "config-securite-v09.toml").read_text())
+        raw = self.sys.cfg.raw
+        raw["ui"] = frag["ui"]
+        raw["chat"] = frag["chat"]
+        prod = tomllib.loads((WEB.parent.parent / "fygo.toml").read_text())          # rôles existants du dépôt, puis fusion
+        raw["guardian"]["roles"].update(prod["guardian"]["roles"])
+        raw["guardian"]["roles"].update(frag["guardian"]["roles"])
+        raw["knowledge"] = {"access": frag["knowledge"]["access"]}
+        a = WebAuth(self.sys.cfg, self.sys.store, 8090)
+        self.assertEqual((a.mode, a.actions, a.ttl), ("session", True, 28800))
+        self.assertTrue("veille.ecrire" in a.roles["proprietaire"] and "veille.ecrire" not in a.roles["utilisateur"])
+        self.assertEqual(frag["ui"]["host"], "127.0.0.1")
+        for role in set(frag["chat"]["users"].values()):
+            identity.check_role(self.sys.cfg, role)
+
+
 if __name__ == "__main__":
     import unittest
     unittest.main()
