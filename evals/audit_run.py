@@ -92,8 +92,9 @@ def named(text: str, keys: list[str], consulted: set[str]) -> dict:
     cites = re.findall(r"\[([\w.-]+) · ([^\]#\n]+?) #(\d+)/(\d+)\]", text)
     ok, porteur, ids = 0, False, []
     for kb, doc, n, _ in cites:
-        row = s.store.rows("SELECT c.id, c.text FROM kb_chunks c JOIN kb_docs d ON d.id=c.doc_id WHERE c.kb=? AND d.name=? AND c.n=?",
-                           (kb, doc.strip(), int(n)))
+        from fygo.knowledge import find_chunk                   # nom ambigu : résolu seulement s'il est sans équivoque (19/11)
+        hit = find_chunk(s.store, kb, doc, int(n), int(_))
+        row = [hit] if hit else []
         if row and f"[{kb} · {doc.strip()} #{n}/" in " ".join(consulted):
             ok += 1
             ids.append(row[0]["id"])

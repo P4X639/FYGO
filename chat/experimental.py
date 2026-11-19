@@ -26,6 +26,7 @@ import threading
 import time
 
 from chat import claims
+from fygo.knowledge import find_chunk
 from chat.assistant import (Assistant, DOCS_BASE, SYSTEM, ROLE, MAX_STEPS, documented_commands)
 
 ROUNDS = 4
@@ -239,9 +240,9 @@ class AssistantExp(Assistant):
         if verdict == "ok":
             for m in self.a.CITE.finditer(out):
                 kbn, doc, n = m.group(1), m.group(2).strip(), int(m.group(3))
-                row = self.s.store.rows("SELECT c.text FROM kb_chunks c JOIN kb_docs d ON d.id=c.doc_id WHERE c.kb=? AND d.name=? AND c.n=?", (kbn, doc, n))
-                if row:
-                    st["evidence"][(kbn, doc, n)] = row[0]["text"][:1500]           # ce que le modèle a réellement reçu
+                hit = find_chunk(self.s.store, kbn, doc, n, int(m.group(4)))
+                if hit:
+                    st["evidence"][(kbn, doc, n)] = hit["text"][:1500]           # ce que le modèle a réellement reçu
             allowed = self.a.allowed()
             searched = [kb] if kb else (self.s.knowledge.auto_names(allowed) or allowed)
             if self.fixes & {"p1", "p2"}:
@@ -250,7 +251,8 @@ class AssistantExp(Assistant):
         return out, verdict
 
     def _of(self, kb: str, doc: str) -> int:
-        r = self.s.store.rows("SELECT MAX(c.of) AS n FROM kb_chunks c JOIN kb_docs d ON d.id=c.doc_id WHERE c.kb=? AND d.name=?", (kb, doc))
+        hit = find_chunk(self.s.store, kb, doc, 1)
+        r = self.s.store.rows("SELECT MAX(of) AS n FROM kb_chunks WHERE doc_id=?", (hit["doc_id"],)) if hit else []
         return r[0]["n"] if r else 0
 
     def _resolve(self, st):
@@ -296,7 +298,7 @@ class AssistantExp(Assistant):
                                                                  + "\n\n".join(f"{h['cite']}\n{h['text']}" for h in docs)})
             consulted += [h["cite"] for h in docs]
             for h in docs:
-                st["evidence"][(h["kb"], h["name"], h["n"])] = h["text"]
+                st["evidence"][(h["kb"], h["cite"].split(" · ", 1)[1].rsplit(" #", 1)[0], h["n"])] = h["text"]
             actions.append(("documentation FYGO", {"kb": DOCS_BASE}, f"consultée d'office ({len(docs)} extrait{'s' if len(docs) > 1 else ''})"))
         t0 = time.time()
         final, error, how = "", None, "modèle"

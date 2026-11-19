@@ -91,8 +91,9 @@ def resolve(store, cite: str) -> str | None:
     m = CITE.fullmatch(cite)
     if not m:
         return None
-    rows = store.rows("SELECT c.text FROM kb_chunks c JOIN kb_docs d ON d.id = c.doc_id "
-                      "WHERE c.kb=? AND d.name=? AND c.n=? AND c.of=?", (m.group(1).strip(), m.group(2).strip(), int(m.group(3)), int(m.group(4))))
+    from .knowledge import find_chunk                       # libellé « dossier/nom » ou nom ; ambigu → None (19/11)
+    hit = find_chunk(store, m.group(1).strip(), m.group(2).strip(), int(m.group(3)), int(m.group(4)))
+    rows = [hit] if hit else []
     if not rows and m.group(1).strip() == "doc":            # document versé dans la mémoire (`fygo ingest`), cité via memory_search
         rows = store.rows("SELECT text FROM memories WHERE kind='doc' AND json_extract(meta,'$.name')=? AND json_extract(meta,'$.chunk')=? "
                           "AND json_extract(meta,'$.of')=?", (m.group(2).strip(), int(m.group(3)), int(m.group(4))))

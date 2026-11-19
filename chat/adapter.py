@@ -336,8 +336,9 @@ class Adapter:
 
         def sub(m):
             kb, doc, n = m.group(1), m.group(2).strip(), int(m.group(3))
-            row = self.system.store.rows("SELECT c.id FROM kb_chunks c JOIN kb_docs d ON d.id=c.doc_id WHERE c.kb=? AND d.name=? AND c.n=? LIMIT 1",
-                                         (kb, doc, n)) if kb in allowed else []
+            from fygo.knowledge import find_chunk                  # nom ambigu : jamais un extrait pris au hasard (19/11)
+            hit = find_chunk(self.system.store, kb, doc, n, int(m.group(4))) if kb in allowed else None
+            row = [hit] if hit else []
             if not row:
                 bad.append(m.group(0))
                 return m.group(0)

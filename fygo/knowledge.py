@@ -42,6 +42,62 @@ STOP = set("le la les un une des de du et ou à au aux en dans pour par sur avec
            "which how does do an be as at by it its this that from quel quelle quels quelles comment pourquoi ce cette ces se sa son ses".split())
 
 
+# --- renvois non ambigus (19/11) -------------------------------------------------------------
+def labels_for(store, kb: str, names) -> dict:
+    """Libellé de renvoi unique de chaque document `(kb, nom)` : le nom seul s'il est unique dans la base, sinon le plus
+    court suffixe de chemin qui le distingue (« analyse-csv/SKILL.md »). Retour : {doc_id: libellé}."""
+    names = sorted({n for n in names if n})
+    if not names:
+        return {}
+    rows = store.rows(f"SELECT id, name, source FROM kb_docs WHERE kb=? AND name IN ({','.join('?' * len(names))})", (kb, *names))
+    by, out = {}, {}
+    for r in rows:
+        by.setdefault(r["name"], []).append(r)
+    for name, docs in by.items():
+        if len(docs) == 1:
+            out[docs[0]["id"]] = name
+            continue
+        parts = {d["id"]: Path(d["source"]).parts for d in docs}
+        for k in range(2, max(len(p) for p in parts.values()) + 1):
+            suf = {i: "/".join(p[-k:]) for i, p in parts.items()}
+            if len(set(suf.values())) == len(suf):
+                out.update(suf)
+                break
+        else:
+            out.update({i: str(Path(*p)) for i, p in parts.items()})
+    return out
+
+
+def find_chunk(store, kb: str, doc: str, n: int, of: int | None = None):
+    """Extrait désigné par un renvoi `[kb · doc #n/of]`. `doc` est un nom de fichier ou un libellé « dossier/nom ».
+    Nom ambigu (plusieurs documents homonymes dans la base) : l'extrait n'est retenu que si (n, of) le désigne sans
+    équivoque ; sinon None — jamais un extrait pris au hasard. Retour : {id, text, doc_id, name, label} ou None."""
+    doc = doc.strip()
+    base = doc.rsplit("/", 1)[-1]
+    docs = store.rows("SELECT id, source FROM kb_docs WHERE kb=? AND name=?", (kb, base))
+    if "/" in doc:
+        docs = [d for d in docs if d["source"].replace("\\", "/").endswith("/" + doc)]
+    if not docs:
+        return None
+    ids = [d["id"] for d in docs]
+    q = (f"SELECT id, text, doc_id FROM kb_chunks WHERE doc_id IN ({','.join('?' * len(ids))}) AND n=?"
+         + (" AND of=?" if of is not None else ""))
+    rows = store.rows(q, (*ids, int(n), *([int(of)] if of is not None else [])))
+    if len(rows) != 1:
+        return None
+    r = dict(rows[0])
+    r["name"], r["label"] = base, labels_for(store, kb, [base]).get(r["doc_id"], base)
+    return r
+
+
+def cite_labels_enabled(cfg) -> bool:
+    import os
+    v = os.environ.get("FYGO_CITE_LABELS")
+    if v is not None:
+        return v.strip().lower() in ("1", "true", "oui", "yes")
+    return bool(cfg.get("knowledge.cite_labels", False)) if cfg is not None else False
+
+
 class KnowledgeError(Exception):
     pass
 
@@ -242,7 +298,7 @@ class Knowledge:
                 ranks[i] = ranks.get(i, 0.0) + (weights or {}).get(m, 1.0) / (60 + rank)
         order = sorted(ranks, key=lambda i: -ranks[i])
         rows = {r["id"]: r for r in self.store.rows(
-            f"SELECT c.id, c.kb, c.n, c.of, c.section, c.text, d.name, d.url, d.license, d.source FROM kb_chunks c JOIN kb_docs d ON d.id=c.doc_id "
+            f"SELECT c.id, c.kb, c.n, c.of, c.section, c.text, c.doc_id, d.name, d.url, d.license, d.source FROM kb_chunks c JOIN kb_docs d ON d.id=c.doc_id "
             f"WHERE c.id IN ({','.join('?' * len(order))})", tuple(order))} if order else {}
         hits = [dict(rows[i], rrf=round(ranks[i], 5), found_by=[m for m, ids in lists.items() if i in ids]) for i in order if i in rows]
         use_rerank = self.cfg.get("knowledge.rerank", True) if rerank is None else rerank
@@ -258,8 +314,7 @@ class Knowledge:
                 timings["reranked"] = True
             timings["rerank_ms"] = round((time.time() - t1) * 1000, 1)
         hits = hits[:k]
-        for h in hits:
-            h["cite"] = f"[{h['kb']} · {h['name']} #{h['n']}/{h['of']}]"
+        self._cite(hits)
         timings["total_ms"] = round((time.time() - t0) * 1000, 1)
         return {"hits": hits, "timings": timings, "mode": mode, "kbs": kbs}
 
@@ -304,14 +359,27 @@ class Knowledge:
                         timings["reranked"] = True
                     timings["rerank_ms"] = round((time.time() - t1) * 1000, 1)
                 hits = hits[:k]
-                for h in hits:
-                    h["cite"] = f"[{h['kb']} · {h['name']} #{h['n']}/{h['of']}]"
+                self._cite(hits)
                 r = {"hits": hits, "timings": timings, "mode": "hybrid",
                      "kbs": [kbs] if isinstance(kbs, str) else list(kbs or self.auto_names())}
         r["timings"] = dict(r.get("timings") or {}, total_ms=round((time.time() - t0) * 1000, 1))
         r["bilingual"] = info
         self._bi.log(query, info, origin)
         return r
+
+    def _cite(self, hits: list[dict]) -> None:
+        """Renvoi de chaque extrait. Libellé désambiguïsé (`label`) toujours calculé ; employé dans le renvoi seulement si
+        [knowledge] cite_labels (ou FYGO_CITE_LABELS=1) — sinon renvoi de production inchangé (nom de fichier seul)."""
+        on = cite_labels_enabled(self.cfg)
+        by_kb = {}
+        for h in hits:
+            by_kb.setdefault(h["kb"], set()).add(h["name"])
+        lab = {}
+        for kb, names in by_kb.items():
+            lab.update(labels_for(self.store, kb, names))
+        for h in hits:
+            h["label"] = lab.get(h.get("doc_id"), h["name"])
+            h["cite"] = f"[{h['kb']} · {h['label'] if on else h['name']} #{h['n']}/{h['of']}]"
 
     # --- réponse sourcée -----------------------------------------------------------------
     def context(self, hits: list[dict], budget: int = 9000) -> str:
