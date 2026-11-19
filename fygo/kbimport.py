@@ -20,6 +20,8 @@ Journal : `kb_import_scan` et `kb_import` (noms de fichiers, verdicts, nombres d
 from __future__ import annotations
 
 import hashlib
+import os
+import re
 import shutil
 import time
 from pathlib import Path
@@ -101,13 +103,20 @@ class KbImport:
             self.s.store.event("kb_import_scan", {"kb": base, "fichiers": len(items), "verdicts": by}, actor="kbimport")
         return {"base": base, "boite": str(box), "fichiers": len(items), "verdicts": by, "elements": items}
 
-    def apply(self, base: str, *, accept: tuple = (), license: str = "", url: str = "") -> dict:
-        """Indexe les fichiers `prêt` ; `accept` peut ajouter « homonyme » et/ou « suspect » (décision humaine explicite)."""
+    def apply(self, base: str, *, accept: tuple = (), license: str = "", url: str = "", only: set | None = None,
+              by: str = "ligne de commande") -> dict:
+        """Indexe les fichiers `prêt` ; `accept` peut ajouter « homonyme » et/ou « suspect » (décision humaine explicite).
+        `only` : noms de fichiers choisis (interface web) ; les autres restent dans la boîte. Progression : un événement
+        `kb_import_file` par fichier traité (nom, résultat — jamais le contenu)."""
         ok = {"prêt", *[a for a in accept if a in ("homonyme", "suspect")]}
         rep = self.scan(base)
         dest = self.files_root / base
         out = []
+        todo = [i for i in rep["elements"] if i["verdict"] in ok and (only is None or i["fichier"] in only)]
         for i in rep["elements"]:
+            if only is not None and i["fichier"] not in only:
+                out.append({"fichier": i["fichier"], "resultat": "non choisi, laissé dans la boîte", "verdict": i["verdict"]})
+                continue
             if i["verdict"] not in ok:
                 out.append({"fichier": i["fichier"], "resultat": "laissé dans la boîte", "verdict": i["verdict"]})
                 continue
@@ -120,12 +129,41 @@ class KbImport:
                 r = self.s.knowledge.add(base, target, license=license, url=url,
                                          meta={"import": "kb-inbox", "verdict": i["verdict"], "depose": rep_path.name})
                 out.append({"fichier": i["fichier"], "resultat": r.get("status"), "extraits": r.get("chunks"), "verdict": i["verdict"]})
+                self.s.store.event("kb_import_file", {"kb": base, "fichier": i["fichier"], "resultat": r.get("status"),
+                                                      "rang": len([x for x in out if x.get("extraits") is not None]), "total": len(todo), "by": by},
+                                   actor="kbimport")
             except Exception as e:                       # échec d'indexation : le fichier revient dans la boîte
                 shutil.move(str(target), rep_path)
                 out.append({"fichier": i["fichier"], "resultat": f"échec : {type(e).__name__}: {str(e)[:160]}", "verdict": i["verdict"]})
-        self.s.store.event("kb_import", {"kb": base, "acceptes": sorted(ok), "resultats": [{k: x.get(k) for k in ("fichier", "resultat", "extraits")}
+        self.s.store.event("kb_import", {"kb": base, "by": by, "acceptes": sorted(ok), "resultats": [{k: x.get(k) for k in ("fichier", "resultat", "extraits")}
                                                                                          for x in out]}, actor="kbimport")
         return {"base": base, "acceptes": sorted(ok), "resultats": out}
+
+    NAME_OK = re.compile(r"^[^/\\\x00-\x1f]{1,120}$")
+
+    def deposit(self, base: str, name: str, data: bytes, by: str) -> dict:
+        """Dépôt d'un fichier dans la boîte (interface web) : nom nettoyé, type et taille contrôlés, jamais d'écrasement,
+        rien n'est indexé ; l'analyse préalable et la confirmation suivent."""
+        name = (name or "").strip()
+        if "/" in name or "\\" in name or not self.NAME_OK.match(name) or name.startswith(".") or name in ("..",):
+            raise ValueError("nom de fichier refusé")
+        suffix = Path(name).suffix.lower()
+        if suffix not in ACCEPTED:
+            raise ValueError(f"type non pris en charge ({suffix or 'sans extension'}) : {', '.join(sorted(ACCEPTED))}")
+        if not data:
+            raise ValueError("fichier vide")
+        if len(data) > MAX_BYTES:
+            raise ValueError(f"trop gros (> {MAX_BYTES // 2**20} Mio)")
+        box = self.inbox(base)
+        target = box / name
+        if target.exists() or target.is_symlink():
+            target = box / f"{target.stem}-{time.strftime('%Y%m%d%H%M%S')}{target.suffix}"
+        fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with open(fd, "wb") as f:
+            f.write(data)
+        self.s.store.event("kb_import_deposit", {"kb": base, "fichier": target.name, "octets": len(data),
+                                                 "sha256": hashlib.sha256(data).hexdigest()[:16], "by": by}, actor="kbimport")
+        return {"base": base, "fichier": target.name, "octets": len(data), "renomme": target.name != name}
 
     def pending(self) -> dict:
         """Nombre de fichiers en attente par base (pour le tableau de bord) — sans analyse."""

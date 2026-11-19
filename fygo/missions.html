@@ -81,7 +81,20 @@ async function show(id) {
   parts.push(section("Chronologie", el("div", {class: "scroll"}, el("table", {}, d.chronologie.map(c => el("tr", {},
     el("td", {class: "mut"}, date(c.ts)), el("td", {}, c.kind), el("td", {}, c.actor || ""),
     el("td", {}, Object.entries(c).filter(([k]) => !["id", "ts", "kind", "actor"].includes(k)).map(([k, v]) => k + " : " + (typeof v === "object" ? JSON.stringify(v) : v)).join(" · ").slice(0, 300))))))));
+  const jbox = el("div"), more = el("button", {class: "sec"}, "Charger le journal");
+  let after = 0;
+  more.onclick = async () => {
+    const j = await api(`/api/missions/${id}/journal?apres=${after}&limite=100`);
+    if (!j.ok) { jbox.append(el("p", {class: "ko"}, j.data.error)); return; }
+    if (!jbox.firstChild) jbox.append(el("div", {class: "scroll"}, el("table", {id: "jtab"}, el("tr", {}, ["#", "Heure", "Type", "Acteur", "Données"].map(h => el("th", {}, h))))));
+    const tab = jbox.querySelector("#jtab");
+    for (const e of j.data.evenements) tab.append(el("tr", {}, el("td", {class: "mut"}, e.id), el("td", {class: "mut"}, date(e.ts)), el("td", {}, e.kind), el("td", {}, e.actor || ""), el("td", {}, el("code", {}, e.data))));
+    after = j.data.suite || after;
+    if (j.data.suite) { more.textContent = "Suite du journal"; } else { more.disabled = true; more.textContent = "Fin du journal"; }
+  };
+  parts.push(section("Journal brut", el("p", {class: "mut"}, "Événements de la mission, dans l'ordre, données tronquées à 600 caractères."), more, jbox));
   box.replaceChildren(...parts);
+  if (d.status === "running" || d.status === "pending") setTimeout(() => { if (SEL === id && !document.hidden) show(id); }, 8000);
 }
 
 function actionsBox(d) {

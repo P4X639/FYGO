@@ -2,11 +2,10 @@
 <title>Documents FYGO</title><link rel="stylesheet" href="/static/ui.css">
 <body><main class="wrap">
 <h1>Bases documentaires et import</h1>
-<p class="lead">Lecture seule : bases, documents indexés et leurs sources, et analyse préalable des fichiers déposés dans la boîte d'une base
-(format, taille, doublons, fichiers suspects, aperçu du texte). L'indexation reste une décision explicite en ligne de commande.</p>
-<div class="note">Déposer : copier les fichiers dans <span class="cli">var/kb-inbox/BASE/</span>. Indexer après lecture de l'analyse :
-<span class="cli">fygo kb import BASE --apply</span> (accepter un homonyme ou un fichier suspect : <span class="cli">--accept homonyme suspect</span>).
-Le dépôt depuis le navigateur est prévu après l'activation de l'identité web.</div>
+<p class="lead">Bases, documents indexés et leurs sources. Import guidé en trois temps : <b>déposer</b> des fichiers dans la boîte
+d'une base, <b>lire l'analyse préalable</b> (format, taille, doublons, fichiers suspects, aperçu du texte), puis <b>confirmer</b> les
+fichiers à indexer. Rien n'est indexé sans confirmation.</p>
+<div id="mode"></div>
 <h2>Bases</h2>
 <div class="card scroll" style="padding:0"><table id="bases"></table></div>
 <div id="base"></div>
@@ -14,8 +13,9 @@ Le dépôt depuis le navigateur est prévu après l'activation de l'identité we
 <script src="/static/ui.js"></script>
 <script>
 "use strict";
-const {el, api, date} = FYGO;
+const {el, api, can, date} = FYGO;
 const V = {"prêt": "ok", "doublon": "ko", "déjà indexé": "mut", "homonyme": "ko", "suspect": "ko", "refusé": "ko"};
+const ACCEPTED = ".txt .md .mdx .rst .tex .csv .json .log .ini .toml .yaml .yml .html .htm .pdf .docx .pptx .xlsx .odt .py .sh";
 
 async function bases() {
   const r = await api("/api/import/bases"), t = document.getElementById("bases");
@@ -27,27 +27,87 @@ async function bases() {
       el("td", {}, b.en_attente ? el("span", {class: "b s-running"}, b.en_attente + " en attente") : "vide"))));
 }
 
-async function show(name) {
+function depositBox(name) {
+  if (!can("import.deposer")) return el("div", {class: "card"}, el("h3", {style: "margin-top:0"}, "1. Déposer"),
+    el("p", {}, "Copier les fichiers dans ", el("span", {class: "cli"}, `var/kb-inbox/${name}/`), "."),
+    el("p", {class: "mut"}, "Le dépôt depuis le navigateur exige l'identité web et la permission « import.deposer »."));
+  const input = el("input", {type: "file", multiple: true, "aria-label": "Fichiers à déposer"}), out = el("div", {role: "status"});
+  return el("div", {class: "card"}, el("h3", {style: "margin-top:0"}, "1. Déposer dans la boîte de " + name),
+    el("p", {class: "mut"}, "Types acceptés : " + ACCEPTED + " ; 30 Mio au plus par fichier. Un nom déjà pris est suffixé, jamais écrasé."),
+    el("div", {class: "row"}, input, el("button", {onclick: async () => {
+      out.replaceChildren();
+      for (const f of input.files) {
+        const r = await fetch(`/api/import/depot?base=${encodeURIComponent(name)}&nom=${encodeURIComponent(f.name)}`,
+          {method: "POST", body: f, credentials: "same-origin", headers: {"Content-Type": "application/octet-stream", "X-FYGO-CSRF": FYGO.session.csrf || ""}});
+        let d = {}; try { d = await r.json(); } catch (e) {}
+        out.append(el("div", {class: r.ok ? "ok" : "ko"}, r.ok ? `${f.name} déposé${d.renomme ? " sous le nom " + d.fichier : ""} (${d.octets} o)` : `${f.name} refusé : ${d.error || r.status}`));
+      }
+      show(name);
+    }}, "Déposer")), out);
+}
+
+function indexBox(name, s) {
+  const candidates = s.elements.filter(i => ["prêt", "homonyme", "suspect"].includes(i.verdict));
+  if (!candidates.length) return null;
+  if (!can("import.indexer")) return el("div", {class: "card"}, el("h3", {style: "margin-top:0"}, "3. Indexer"),
+    el("p", {}, "Après lecture de l'analyse : ", el("span", {class: "cli"}, `fygo kb import ${name} --apply`),
+      " (accepter un homonyme ou un fichier suspect : ", el("span", {class: "cli"}, "--accept homonyme suspect"), ")."),
+    el("p", {class: "mut"}, "L'indexation depuis le navigateur exige la permission « import.indexer » (propriétaire)."));
+  const checks = candidates.map(i => ({i, c: el("input", {type: "checkbox", checked: i.verdict === "prêt" ? true : null})}));
+  const lic = el("input", {placeholder: "Licence des documents (facultatif)"}), out = el("div", {role: "status"});
+  return el("div", {class: "card"}, el("h3", {style: "margin-top:0"}, "3. Choisir et confirmer l'indexation"),
+    el("p", {class: "mut"}, "Un homonyme ou un fichier suspect n'est indexé que si vous le cochez explicitement."),
+    checks.map(({i, c}) => el("div", {}, el("label", {}, c, ` ${i.fichier} — `, el("span", {class: V[i.verdict]}, i.verdict), i.raison ? " : " + i.raison : ""))),
+    el("div", {class: "row", style: "margin-top:8px"}, lic, el("button", {onclick: async () => {
+      const chosen = checks.filter(x => x.c.checked).map(x => x.i);
+      if (!chosen.length) { out.textContent = "Aucun fichier choisi."; return; }
+      const conf = prompt(`Indexer ${chosen.length} fichier(s) dans « ${name} » ? Tapez INDEXER ${name} pour confirmer.`);
+      if (conf === null) return;
+      const accepter = [...new Set(chosen.map(i => i.verdict).filter(v => v !== "prêt"))];
+      const r = await api("/api/import/indexer", {body: {base: name, fichiers: chosen.map(i => i.fichier), accepter, licence: lic.value, confirmation: conf}});
+      if (!r.ok) { out.textContent = "Refusé : " + r.data.error; return; }
+      follow(name, r.data.tache, out, chosen.length);
+    }}, "Indexer…")), out);
+}
+
+async function follow(name, id, out, total) {
+  const r = await api("/api/import/progression?tache=" + id);
+  if (!r.ok) { out.textContent = r.data.error; return; }
+  const p = r.data;
+  out.replaceChildren(el("p", {}, `Indexation ${p.etat} : ${p.faits.length}/${total} fichier(s) traité(s).`),
+    el("div", {class: "bar"}, el("i", {style: `width:${Math.round(100 * p.faits.length / Math.max(1, total))}%`})),
+    p.resultat ? el("ul", {}, p.resultat.resultats.map(x => el("li", {}, `${x.fichier} : ${x.resultat}${x.extraits != null ? " (" + x.extraits + " extraits)" : ""}`))) : null,
+    p.erreur ? el("p", {class: "ko"}, p.erreur) : null);
+  if (p.etat === "en cours") setTimeout(() => follow(name, id, out, total), 1500); else { bases(); setTimeout(() => show(name, out), 400); }
+}
+
+async function show(name, keep) {
   const box = document.getElementById("base");
   box.replaceChildren(el("h2", {}, "Base " + name), el("p", {class: "mut"}, "Analyse en cours…"));
   const [a, d] = await Promise.all([api("/api/import/analyse?base=" + encodeURIComponent(name)), api("/api/import/documents?base=" + encodeURIComponent(name))]);
-  const parts = [el("h2", {}, "Base " + name)];
+  const parts = [el("h2", {}, "Base " + name), depositBox(name)];
   if (a.ok) {
     const s = a.data;
-    parts.push(el("div", {class: "card"}, el("h3", {style: "margin-top:0"}, `Boîte de dépôt : ${s.fichiers} fichier(s)`),
+    parts.push(el("div", {class: "card"}, el("h3", {style: "margin-top:0"}, `2. Analyse préalable de la boîte : ${s.fichiers} fichier(s)`),
       el("p", {class: "mut"}, Object.entries(s.verdicts).map(([k, v]) => `${k} : ${v}`).join(" · ") || "boîte vide"),
       s.elements.length ? el("div", {class: "scroll"}, el("table", {},
-        el("tr", {}, ["Fichier", "Type", "Taille", "Verdict", "Raison", "Aperçu"].map(h => el("th", {}, h))),
+        el("tr", {}, ["Fichier", "Type", "Taille", "Verdict", "Raison", "Aperçu du texte"].map(h => el("th", {}, h))),
         s.elements.map(i => el("tr", {}, el("td", {}, i.fichier), el("td", {}, i.type), el("td", {class: "mut"}, i.octets == null ? "—" : i.octets + " o"),
-          el("td", {class: V[i.verdict] || ""}, i.verdict), el("td", {}, i.raison || ""), el("td", {class: "mut", style: "max-width:360px"}, (i.apercu || "").slice(0, 300)))))) : null,
-      s.elements.some(i => i.verdict === "prêt") ? el("p", {}, "Indexer les fichiers « prêt » : ", el("span", {class: "cli"}, `fygo kb import ${name} --apply`)) : null));
+          el("td", {class: V[i.verdict] || ""}, i.verdict), el("td", {}, i.raison || ""), el("td", {class: "mut", style: "max-width:360px"}, (i.apercu || "").slice(0, 300)))))) : null));
+    parts.push(indexBox(name, s));
+    if (keep) parts.push(keep);
   } else parts.push(el("div", {class: "card ko"}, a.data && a.data.error || "analyse impossible"));
   if (d.ok) parts.push(el("div", {class: "card"}, el("h3", {style: "margin-top:0"}, `Documents indexés : ${d.data.length}`),
     el("div", {class: "scroll"}, el("table", {}, el("tr", {}, ["Nom", "Source", "Licence", "Caractères", "Extraits", "Empreinte", "Ajout"].map(h => el("th", {}, h))),
       d.data.slice(0, 500).map(x => el("tr", {}, el("td", {}, x.name), el("td", {class: "mut", style: "max-width:320px"}, x.url || x.source || ""),
         el("td", {}, x.license || "—"), el("td", {}, x.chars), el("td", {}, x.chunks), el("td", {class: "mut"}, x.sha256), el("td", {class: "mut"}, date(x.ts))))))));
-  box.replaceChildren(...parts);
+  box.replaceChildren(...parts.filter(Boolean));
 }
 
-(async () => { await FYGO.nav(); bases(); })();
+(async () => {
+  const s = await FYGO.nav();
+  if (!can("import.deposer")) document.getElementById("mode").append(el("div", {class: "note"},
+    "Lecture seule : dépôt et indexation en ligne de commande tant que l'identité web n'est pas activée (ou sans permission)."));
+  bases();
+})();
 </script></body></html>

@@ -170,8 +170,9 @@ def make_server(system: System, host: str | None = None, port: int | None = None
     from .webauth import AuthError, WebAuth, set_cookie
     PUBLIC_API = ("/api/portal", "/api/version", "/api/session", "/api/discover")
     PAGES = {"/missions": "missions.html", "/import": "import.html", "/connexion": "connexion.html"}
-    MID = re.compile(r"^/api/missions/(\d{1,9})(/fichier|/reprise|/annuler|/reprendre)?$")
+    MID = re.compile(r"^/api/missions/(\d{1,9})(/fichier|/reprise|/journal|/annuler|/reprendre)?$")
     ref = {}
+    jobs, jobs_lock = {}, threading.Lock()                       # indexations lancées depuis l'interface (une à la fois)
 
     class H(BaseHTTPRequestHandler):
         def log_message(self, *a):
@@ -257,6 +258,8 @@ def make_server(system: System, host: str | None = None, port: int | None = None
                         return self._send(200, wm.file_view(system, mid, q.get("chemin", [""])[0]))
                     if sub == "/reprise":
                         return self._send(200, wm.resume_preview(system, mid))
+                    if sub == "/journal":
+                        return self._send(200, wm.journal(system, mid, int(q.get("apres", ["0"])[0] or 0), int(q.get("limite", ["100"])[0] or 100)))
                 except ValueError as e:
                     return self._send(404, {"error": str(e)[:200]})
                 return self._send(405, {"error": "méthode non permise"})
@@ -267,6 +270,14 @@ def make_server(system: System, host: str | None = None, port: int | None = None
                 return self._send(200, wm.listing(system, st or None))
             if u.path == "/api/missions/actives":
                 return self._send(200, system.orchestrator.active())
+            if u.path == "/api/import/progression":
+                jid = int(q.get("tache", ["0"])[0] or 0)
+                j = jobs.get(jid)
+                if not j:
+                    return self._send(404, {"error": "tâche inconnue"})
+                done = system.store.rows("SELECT data FROM events WHERE kind='kb_import_file' AND ts>=? ORDER BY id", (j["debut"],))
+                return self._send(200, {**{k: v for k, v in j.items() if k != "resultat"}, "resultat": j["resultat"],
+                                        "faits": [json.loads(r["data"]) for r in done if json.loads(r["data"]).get("kb") == j["base"]]})
             if u.path == "/api/import/bases":
                 from .kbimport import KbImport
                 pend = KbImport(system).pending()
@@ -366,7 +377,47 @@ def make_server(system: System, host: str | None = None, port: int | None = None
                 except (ValueError, TypeError, AttributeError):
                     return self._send(400, {"error": "requête invalide"})
                 return self._send(200, out)
+            if path == "/api/import/depot":                         # fichier brut : type non « simple », donc pré-vérification CORS
+                s = auth.write(self.headers, "import.deposer")
+                if (self.headers.get("Content-Type") or "").split(";")[0].strip() != "application/octet-stream":
+                    raise AuthError(415, "Content-Type application/octet-stream requis")
+                from .kbimport import MAX_BYTES, KbImport
+                n = int(self.headers.get("Content-Length", 0) or 0)
+                if n > MAX_BYTES:
+                    raise AuthError(413, f"fichier trop gros (> {MAX_BYTES // 2**20} Mio)")
+                q = parse_qs(urlparse(self.path).query)
+                data = self.rfile.read(n)
+                try:
+                    return self._send(200, KbImport(system).deposit(q.get("base", [""])[0], q.get("nom", [""])[0], data,
+                                                                     f"web ({s.role}, session {s.id})"))
+                except Exception as e:                             # base inconnue, nom ou type refusé
+                    return self._send(400, {"error": str(e)[:200]})
             body = self._json()
+            if path == "/api/import/indexer":
+                s = auth.write(self.headers, "import.indexer")
+                base = str(body.get("base", ""))
+                if body.get("confirmation") != f"INDEXER {base}":
+                    return self._send(400, {"error": f"confirmation attendue : « INDEXER {base} »"})
+                files = body.get("fichiers")
+                if not isinstance(files, list) or not files or not all(isinstance(f, str) for f in files):
+                    return self._send(400, {"error": "liste « fichiers » requise"})
+                accept = tuple(a for a in (body.get("accepter") or []) if a in ("homonyme", "suspect"))
+                with jobs_lock:
+                    if any(j["etat"] == "en cours" for j in jobs.values()):
+                        return self._send(409, {"error": "une indexation est déjà en cours"})
+                    jid = len(jobs) + 1
+                    jobs[jid] = {"id": jid, "base": base, "etat": "en cours", "debut": time.time(), "fichiers": files, "resultat": None}
+
+                def work():
+                    from .kbimport import KbImport
+                    try:
+                        jobs[jid]["resultat"] = KbImport(system).apply(base, accept=accept, license=str(body.get("licence", ""))[:80],
+                                                                       only=set(files), by=f"web ({s.role}, session {s.id})")
+                        jobs[jid]["etat"] = "terminée"
+                    except Exception as e:                         # noqa: BLE001 — rapporté à l'interface
+                        jobs[jid].update(etat="échec", erreur=str(e)[:200])
+                threading.Thread(target=work, daemon=True, name=f"indexation-{jid}").start()
+                return self._send(202, {"tache": jid})
             if path == "/api/session":                               # échange d'un code à usage unique contre une session
                 if auth.mode != "session":
                     raise AuthError(403, "identité par session non activée")

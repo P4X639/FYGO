@@ -271,3 +271,76 @@ class TestImportReadOnly(WebBase):
 if __name__ == "__main__":
     import unittest
     unittest.main()
+
+
+class TestGuidedImport(WebBase):
+    """Import guidé (V0.9) : dépôt, analyse, indexation choisie et confirmée, progression ; droits et refus."""
+    ui = {"auth": "session", "actions": True}
+
+    def login(self, role):
+        code = self.auth.new_code(role, "essai")
+        st, out, h = self.req("POST", "/api/session", {"code": code})
+        cookie = h["Set-Cookie"].split(";")[0]
+        return {"Cookie": cookie, "X-FYGO-CSRF": self.req("GET", "/api/session", headers={"Cookie": cookie})[1]["csrf"]}
+
+    def deposit(self, h, name, data, base="essai-import", ctype="application/octet-stream"):
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=30)
+        c.request("POST", f"/api/import/depot?base={base}&nom={name}", body=data,
+                  headers={"Host": f"127.0.0.1:{self.port}", "Content-Type": ctype, **h})
+        r = c.getresponse()
+        out = json.loads(r.read() or b"{}")
+        c.close()
+        return r.status, out
+
+    def test_deposit_analyse_index_flow(self):
+        self.sys.knowledge.create("essai-import", "base de test")
+        u, o = self.login("utilisateur"), self.login("proprietaire")
+        text = ("Document de test de l'import guidé de FYGO : il décrit une procédure fictive en plusieurs étapes. " * 4).encode()
+        self.assertEqual(self.deposit(u, "guide.md", text)[0], 200)
+        st, out = self.deposit(u, "guide.md", text)                        # même nom : suffixé, jamais écrasé
+        self.assertEqual(st, 200)
+        self.assertTrue(out["renomme"])
+        for name, data, why in (("x.exe", b"MZ", "type"), ("../evil.md", text, "nom"), (".cache.md", text, "nom"), ("vide.md", b"", "vide")):
+            self.assertEqual(self.deposit(u, name, data)[0], 400, why)
+        self.assertEqual(self.deposit(u, "a.md", text, ctype="application/json")[0], 415)
+        self.assertEqual(self.deposit(u, "a.md", text, base="inconnue")[0], 400)
+        self.assertEqual(self.deposit({"Cookie": u["Cookie"]}, "a.md", text)[0], 403)            # sans CSRF
+        an = self.req("GET", "/api/import/analyse?base=essai-import", headers=u)[1]
+        self.assertEqual(sorted(i["verdict"] for i in an["elements"]), ["doublon", "prêt"])
+        ready = next(i["fichier"] for i in an["elements"] if i["verdict"] == "prêt")
+        # l'utilisateur ne peut pas indexer ; le propriétaire doit confirmer exactement
+        body = {"base": "essai-import", "fichiers": [ready], "confirmation": "INDEXER essai-import"}
+        self.assertEqual(self.req("POST", "/api/import/indexer", body, headers=u)[0], 403)
+        self.assertEqual(self.req("POST", "/api/import/indexer", {**body, "confirmation": "oui"}, headers=o)[0], 400)
+        st, out, _ = self.req("POST", "/api/import/indexer", body, headers=o)
+        self.assertEqual(st, 202)
+        for _ in range(100):
+            p = self.req("GET", f"/api/import/progression?tache={out['tache']}", headers=o)[1]
+            if p["etat"] != "en cours":
+                break
+            time.sleep(0.1)
+        self.assertEqual(p["etat"], "terminée", p)
+        res = {x["fichier"]: x["resultat"] for x in p["resultat"]["resultats"]}
+        self.assertNotIn(res[ready], ("laissé dans la boîte", "non choisi, laissé dans la boîte"))
+        self.assertTrue(res[[k for k in res if k != ready][0]].startswith(("non choisi", "laissé")))   # le doublon reste
+        self.assertEqual(len(p["faits"]), 1)
+        self.assertEqual(len(self.sys.knowledge.documents("essai-import")), 1)
+        dep = self.sys.store.rows("SELECT data FROM events WHERE kind='kb_import_deposit'")
+        self.assertTrue(all("web (utilisateur" in json.loads(r["data"])["by"] for r in dep))
+
+
+class TestMissionJournal(WebBase):
+    def test_journal_paginated(self):
+        mid = self.mission("running")
+        for i in range(5):
+            self.sys.store.event("note", {"i": i, "texte": "x" * 900}, mid)
+        j = self.req("GET", f"/api/missions/{mid}/journal?limite=2")[1]
+        self.assertEqual(len(j["evenements"]), 2)
+        self.assertLessEqual(max(len(e["data"]) for e in j["evenements"]), 600)
+        seen = [e["id"] for e in j["evenements"]]
+        while j["suite"]:
+            j = self.req("GET", f"/api/missions/{mid}/journal?limite=2&apres={j['suite']}")[1]
+            seen += [e["id"] for e in j["evenements"]]
+        self.assertEqual(len(seen), len(set(seen)))
+        self.assertEqual(len(seen), 5)
+        self.assertEqual(self.req("GET", "/api/missions/999/journal")[0], 404)

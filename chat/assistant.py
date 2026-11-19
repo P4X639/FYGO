@@ -269,7 +269,7 @@ class Assistant:
         prog = self.progress(mid, r["status"])
         return {"id": mid, "statut": r["status"], "progression": prog, **({"interrompue": stop, "reprise": "mission_resume (après confirmation de l'utilisateur)"} if stop else {}), "objectif": r["goal"][:300], "resultat": (r["result"] or "")[:1500],
                 "controles_automatiques": [f"{'OK' if c['ok'] else 'ÉCHEC' if c['ok'] is False else '?'} {c['check']} : {c['detail']}" for c in (ev.get("checks") or {}).get("checks", [])],
-                "relecteur": (ev.get("review") or {}).get("text", "")[:600], "suivi": "http://127.0.0.1:8090/"}
+                "relecteur": (ev.get("review") or {}).get("text", "")[:600], "suivi": f"http://127.0.0.1:8090/missions?id={mid}"}
 
     def fygo_docs(self, question: str) -> list[dict]:
         """Extraits pertinents de la base fygo-docs pour cette question (si le compte y a accès) ; vide sinon."""
@@ -348,7 +348,7 @@ class Assistant:
             return (f"Lancement demandé (proposition {pid}, {how}), mais la mission n'apparaît pas encore dans le journal. "
                     "Demandez son état dans un instant ; si rien n'apparaît, voir le journal du service.")
         return (f"Mission n° {mid} lancée après votre confirmation (proposition {pid} ; exécution : {how}).\n\n> {goal}\n\n"
-                f"Elle dure en général plusieurs minutes. Demandez « où en est la mission {mid} ? », ou suivez-la sur http://127.0.0.1:8090/ . "
+                f"Elle dure en général plusieurs minutes. Demandez « où en est la mission {mid} ? », ou suivez-la sur http://127.0.0.1:8090/missions?id={mid} . "
                 "Son statut final tient compte des contrôles automatiques des livrables, pas seulement de l'avis du relecteur.")
 
     def _cancel(self, pid: str, data: dict) -> str:

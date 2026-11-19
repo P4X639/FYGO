@@ -109,6 +109,17 @@ def file_view(system, mid: int, rel: str) -> dict:
             "tronque": p.stat().st_size > MAX_PREVIEW}
 
 
+def journal(system, mid: int, after: int = 0, limit: int = 100) -> dict:
+    """Journal brut d'une mission, paginé par identifiant d'événement (données tronquées à 600 caractères)."""
+    if not system.store.rows("SELECT 1 FROM missions WHERE id=?", (mid,)):
+        raise ValueError(f"mission {mid} inconnue")
+    limit = max(1, min(int(limit), 200))
+    rows = system.store.rows("SELECT id, ts, kind, actor, data FROM events WHERE mission_id=? AND id>? ORDER BY id LIMIT ?",
+                             (mid, int(after), limit + 1))
+    return {"mission": mid, "evenements": [{**{k: r[k] for k in ("id", "ts", "kind", "actor")}, "data": r["data"][:600]} for r in rows[:limit]],
+            "suite": rows[limit - 1]["id"] if len(rows) > limit else None}
+
+
 # --- actions (appelées seulement après WebAuth.write) -----------------------------------------------------------
 
 def _launch(system, args: list[str], tag: str, by: str) -> dict:

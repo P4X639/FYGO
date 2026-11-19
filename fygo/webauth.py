@@ -13,10 +13,11 @@ import secrets
 import time
 from dataclasses import dataclass, field
 
-PERMISSIONS = {"missions.lire", "missions.proposer", "missions.annuler", "missions.reprendre", "import.lire", "import.indexer"}
+PERMISSIONS = {"missions.lire", "missions.proposer", "missions.annuler", "missions.reprendre", "import.lire", "import.deposer",
+               "import.indexer"}
 DEFAULT_ROLES = {
     "proprietaire": sorted(PERMISSIONS),
-    "utilisateur": ["missions.lire", "missions.proposer", "import.lire"],
+    "utilisateur": ["missions.lire", "missions.proposer", "import.lire", "import.deposer"],
     "test": ["missions.lire", "import.lire"],
 }
 CODE_TTL = 120
