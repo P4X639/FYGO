@@ -175,6 +175,10 @@ def make_server(system: System, host: str | None = None, port: int | None = None
     jobs, jobs_lock = {}, threading.Lock()                       # indexations lancées depuis l'interface (une à la fois)
 
     class H(BaseHTTPRequestHandler):
+        # client muet ou trop lent : la connexion est fermée au bout de 30 s au lieu d'occuper un fil indéfiniment
+        # (s'applique à chaque lecture ou écriture du socket, pas à la durée totale d'une réponse en flux)
+        timeout = 30
+
         def log_message(self, *a):
             pass
 

@@ -344,3 +344,17 @@ class TestMissionJournal(WebBase):
         self.assertEqual(len(seen), len(set(seen)))
         self.assertEqual(len(seen), 5)
         self.assertEqual(self.req("GET", "/api/missions/999/journal")[0], 404)
+
+
+class TestSlowClient(WebBase):
+    def test_silent_client_is_disconnected_and_others_served(self):
+        import socket
+        self.assertEqual(self.srv.RequestHandlerClass.timeout, 30)
+        self.srv.RequestHandlerClass.timeout = 1                        # même mécanisme, délai raccourci pour le test
+        so = socket.create_connection(("127.0.0.1", self.port), timeout=10)
+        so.sendall(b"GET /api/version HTTP/1.1\r\nHost: x")              # en-têtes jamais terminés
+        self.assertEqual(self.req("GET", "/api/version")[0], 200)       # les autres requêtes restent servies
+        t0 = time.time()
+        self.assertEqual(so.recv(1), b"")                               # le serveur ferme la connexion muette
+        self.assertLess(time.time() - t0, 5)
+        so.close()
