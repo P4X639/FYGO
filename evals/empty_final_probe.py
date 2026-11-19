@@ -130,7 +130,7 @@ def strip_tools(messages: list[dict]) -> list[dict]:
 
 
 def variants(messages: list[dict], tools: list[dict], model: str) -> dict[str, dict]:
-    from chat.assistant import conclusion_messages
+    from chat.assistant import conclusion_messages, FINAL
     base = {"model": model, "messages": messages, "temperature": 0.2, "max_tokens": 4096}
     return {
         "prod": base,                                                         # condition exacte du dernier tour de production
@@ -145,6 +145,11 @@ def variants(messages: list[dict], tools: list[dict], model: str) -> dict[str, d
         "aplati": {**base, "messages": conclusion_messages(messages)},
         "sans_outil_hist": {**base, "messages": strip_tools(messages)},
         "temp_0": {**base, "temperature": 0.0},
+        # candidats de correctif : consigne explicite de conclusion ajoutée à l'historique, effort « low », combinaisons
+        "consigne": {**base, "messages": messages + [{"role": "user", "content": FINAL}]},
+        "consigne_low": {**base, "messages": messages + [{"role": "user", "content": FINAL}],
+                         "chat_template_kwargs": {"reasoning_effort": "low"}},
+        "aplati_low": {**base, "messages": conclusion_messages(messages), "chat_template_kwargs": {"reasoning_effort": "low"}},
     }
 
 
