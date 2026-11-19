@@ -36,12 +36,17 @@ def fygo_sub_ok(argv: list[str]) -> tuple[bool, str]:
 
 
 def check_command(cmd: str) -> list[dict]:
-    out = []
-    for part in [p.strip() for p in cmd.replace("·", "|").split("|") if p.strip()]:
+    out, prev = [], []
+    # séparateurs de commandes : « · » et « | » entourés d'espaces ; « a|b » collé = alternatives dans un même argument
+    for part in [p.strip() for p in cmd.replace(" · ", " | ").split(" | ") if p.strip()]:
         try:
             argv = shlex.split(part)
         except ValueError:
             argv = part.split()
+        if argv and argv[0].startswith("-") and prev:            # « … | --cancel N » : options de la commande précédente
+            argv = prev + argv
+        argv = [x.split("|")[0] for x in argv]                    # première alternative de « creer|demarrer|… »
+        prev = argv[:4] if argv[:2] == ["python3", "-m"] else argv[:2]
         if argv[:3] == ["python3", "-m", "fygo"] or argv[:4] == ["python3", "-I", "-m", "fygo"]:
             ok, why = fygo_sub_ok(argv[3:] if argv[1] == "-m" else argv[4:])
         elif argv and argv[0] == "python3":
