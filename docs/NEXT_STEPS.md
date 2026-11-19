@@ -11,6 +11,12 @@
 5. Réindexation sur base parallèle pour la récupération contextuelle (piste 4).
 
 ## Prochain agent (dans l'ordre)
+0. Après décision :
+   - fusion de `portail` (redémarrage de fygo-ui) et de `fix-annulation` ;
+   - relancer `scripts/validate-v08-cancel.py` (rendre le second tour robuste : refaire la proposition si le modèle la
+     redemande) ;
+   - import : détecter les doublons entre fichiers de la boîte, et laisser un doublon dans la boîte ;
+   - consigne « suppression » à mesurer (h12 : 2/5 en production, 4/5 avec P1–P4).
 1. Observer en usage réel l'annulation de mission depuis le chat et un premier `fygo kb import` (non exercés en production).
 2. Interface de dépôt de documents dans fygo-ui, sur la boîte `var/kb-inbox` (ADR-076). Commencer par l'authentification
    du navigateur auprès de fygo-ui.

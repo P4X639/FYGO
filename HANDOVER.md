@@ -137,6 +137,16 @@ déchargement d'un modèle sous pression mémoire provoqué à dessein.
 
 ## En attente du propriétaire
 
+- **19/11, 18 h 10 — trois décisions en attente** (rien de déployé ; production inchangée depuis 16 h 21) :
+  1. **Portail** : branche `portail` (09359dd). `/` devient le portail (41 services, registre `fygo/services.toml`) ;
+     ancienne page à `/supervision` ; « À propos de FYGO » à `/a-propos`. Aperçu : instance d'essai
+     http://127.0.0.1:8098/ (copie de la base). Doc : docs/PORTAIL.md, ADR-078. Déploiement : fusion, puis
+     redémarrage de fygo-ui.
+  2. **Correctif d'annulation** : branche `fix-annulation` (dfd98ba). Défaut trouvé en production : mission 32 finie
+     « terminée » malgré le « oui ». Fusion seulement, aucun redémarrage.
+  3. **Palier 5** : critères respectés (jeu n° 3 : 7 → 18/35, 0 hallucination, +4,4 s, agentique 10/10), avec la
+     réserve h12 (docs/MISE-EN-SERVICE.md, dernière section).
+
 - **V0.8 fusionnée et en service depuis le 19/11 à 16 h 21** (accord du propriétaire ; merge b61e11a ; fygo-chat-adapter et
   fygo-ui redémarrés ; validation 10/10 ; journal dans docs/MISE-EN-SERVICE.md ; retour : `prod-avant-v08-2026-11-19`).
   Mission autonome V0.8 (19/11, 15 h à 16 h) : NIGHT_REPORT.md, docs/V08.md. Identité toujours non activée ; 321 tests.
