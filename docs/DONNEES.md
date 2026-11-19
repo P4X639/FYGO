@@ -374,7 +374,7 @@ le verdict. Aucun calcul à la demande depuis la page (le calcul reste en CLI ou
 | CB-14 | **testé** | `tests/test_docreport.py` (6 sources, HTML sans script ni ressource externe, ODT : `mimetype` premier non compressé, XML valides, cellules `float`). **Non testé** : ouverture de l'ODT dans LibreOffice (absent de la machine) |
 | CB-15 | **testé** | `test_reproducible_byte_for_byte` (même date → identiques ; autre date → seuls md, html, odt, document.json, manifeste changent ; `SOURCE_DATE_EPOCH` ; horloge = non reproductible), `test_verify_and_tamper`, `--rebuild` |
 | CB-16 | **testé** | texte hostile (`<script>`, guillemets, caractère de contrôle) dans titre, résumé, mission, CSV ; formules neutralisées |
-| CB-17 | **testé** | suite complète (section 15) ; aucun service, réseau, GPU, installation |
+| CB-17 | **testé** | suite complète : **456 tests, OK** (1 ignoré, préexistant) — 423 avant + 33 nouveaux ; aucun service, réseau, GPU, installation |
 | CB-18 | **testé** | section 12 |
 | CB-19 | **non réalisé (documenté)** | section 13 |
 
