@@ -53,6 +53,11 @@ class DocSpace:
     # --- périmètre -------------------------------------------------------------------
     def check_dir(self, folder) -> Path:
         p = Path(os.path.expanduser(str(folder)))
+        if not p.is_absolute():                                    # « integ » : relatif aux racines, jamais au dossier courant
+            hits = [r / p for r in self.roots if (r / p).is_dir() or (r / p).is_symlink()]
+            if len(hits) > 1:
+                raise ValueError(f"nom ambigu, présent sous plusieurs racines : {', '.join(map(str, hits))}")
+            p = hits[0] if hits else self.roots[0] / p
         if p.is_symlink():
             raise Denied(f"lien symbolique refusé : {p}")
         p = p.resolve()

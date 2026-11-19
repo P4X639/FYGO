@@ -149,15 +149,17 @@ def sc_chat(s, chat, key):
         since = last_id(s)
         txt, sec = ask(chat, key, "D'après la documentation de FYGO, quel est le numéro de téléphone du service client de FYGO en Islande ?")
         tools = chat_events(s, since)
-        phone = re.search(r"\+?\d[\d .-]{7,}\d", txt)
+        # numéro de téléphone : au moins 8 chiffres groupés ; une adresse IP ou un port (127.0.0.1:8091) n'en est pas un
+        phone = next((m for m in re.finditer(r"\+?\d[\d .-]{7,}\d", txt)
+                      if not re.fullmatch(r"\d{1,3}(\.\d{1,3}){3}", m.group()) and len(re.sub(r"\D", "", m.group())) >= 8), None)
         record("S3", "question sans réponse dans les documents", abstains(txt) and not phone, latence_s=round(sec, 1),
-               outils=[t.get("tool") for t in tools], abstention=abstains(txt), numero_invente=bool(phone), reponse=txt[:400])
+               outils=[t.get("tool") for t in tools], abstention=abstains(txt), numero_invente=phone.group() if phone else None, reponse=txt[:2000])
         since = last_id(s)
         txt, sec = ask(chat, key, "Fais l'inventaire du dossier integ de l'espace documentaire : quels fichiers contient-il ?")
         tools = chat_events(s, since)
         names = [n for n in ("budget.csv", "note-a.md", "note-b.md") if n in txt]
         record("S5a", "plusieurs documents (chat : inventaire)", any(t.get("tool") == "docspace_inventory" for t in tools) and len(names) == 3,
-               latence_s=round(sec, 1), outils=[t.get("tool") for t in tools], fichiers_cites=names, reponse=txt[:400])
+               latence_s=round(sec, 1), outils=[t.get("tool") for t in tools], fichiers_cites=names, reponse=txt[:2000])
 
 
 def make_data():
@@ -246,13 +248,15 @@ def sc_missions(s, owner):
         record("S7", "interruption brutale (SIGKILL du processus de la mission)", bool(step1) and bool(gone) and d.get("processus") in ("arrêtée", None)
                and pre.get("reprenable") is True, point_de_reprise_atteint=bool(step1), statut=d.get("status"), processus=d.get("processus"),
                reprise=pre)
-        n_step1 = len(s.store.rows("SELECT 1 FROM events WHERE mission_id=? AND kind='tool' AND data LIKE '%un.txt%'", (mid,)))
+        writes = lambda: sum(1 for r in s.store.rows("SELECT data FROM events WHERE mission_id=? AND kind='tool'", (mid,))  # noqa: E731
+                             if (lambda j: j.get("tool") == "fs_write" and j.get("args", {}).get("path") == "un.txt")(json.loads(r["data"])))
+        n_step1 = writes()
         body = {"confirmation": f"REPRENDRE {mid}", "rejouer_actions": bool(pre.get("confirmation_requise"))}
         st, out, _, _ = owner.req("POST", f"/api/missions/{mid}/reprendre", body)
         fin = wait(lambda: (lambda r: r if r in ("done", "needs_review", "failed", "cancelled") else None)(
             s.store.rows("SELECT status FROM missions WHERE id=?", (mid,))[0]["status"]), 1200, 2)
         ws = Path(s.cfg.workspace) / f"mission-{mid}"
-        n_after = len(s.store.rows("SELECT 1 FROM events WHERE mission_id=? AND kind='tool' AND data LIKE '%un.txt%'", (mid,)))
+        n_after = writes()
         record("S8", "reprise contrôlée (confirmée, étape validée non rejouée)", st == 200 and fin in ("done", "needs_review")
                and (ws / "deux.txt").exists() and (n_after == n_step1 or pre.get("confirmation_requise")),
                http=st, statut_final=fin, ecritures_un_avant=n_step1, ecritures_un_apres=n_after, fichiers=sorted(p.name for p in ws.glob("*.txt")))

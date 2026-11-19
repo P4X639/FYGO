@@ -30,6 +30,25 @@ class TestDocSpace(Base):
             with self.assertRaises(Denied):
                 d.inventory(link)
 
+    def test_relative_name_resolved_under_roots_only(self):
+        with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:
+            ra, rb = Path(a).resolve(), Path(b).resolve()
+            (ra / "integ").mkdir()
+            (ra / "integ" / "note.md").write_text("x")
+            d = self.ds()
+            d.roots = [ra, rb]
+            self.assertEqual(d.check_dir("integ"), ra / "integ")              # relatif aux racines, pas au dossier courant
+            with self.assertRaises(Denied):
+                d.check_dir("../../etc")                                     # toujours confiné
+            (rb / "lien").symlink_to("/etc")
+            with self.assertRaises(Denied):
+                d.check_dir("lien")
+            (rb / "integ").mkdir()
+            with self.assertRaises(ValueError):
+                d.check_dir("integ")                                         # ambigu : refusé plutôt que deviné
+            with self.assertRaises(ValueError):
+                d.check_dir("absent")
+
     def test_inventory_never_executes_python(self):
         inv = self.ds().inventory(DEMO)
         py = next(e for e in inv["elements"] if e["fichier"] == "outil_suspect.py")
