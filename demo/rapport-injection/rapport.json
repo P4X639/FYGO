@@ -1,0 +1,133 @@
+{
+ "module": "fygo.dataset 0.1",
+ "resultats": [
+  {
+   "module": "fygo.dataset 0.1",
+   "provenance": {
+    "fichier": "injection.csv",
+    "chemin": "/home/compte-dev/experiments/fygo-donnees/demo/entrees/injection.csv",
+    "sha256": "de74bbb860fcd2d51dea7e447abed2ba226bb52a2daf6ed23846dec21a515605",
+    "octets": 89,
+    "format": "csv",
+    "encodage": "utf-8",
+    "delimiteur": ",",
+    "feuille": null,
+    "total_enregistrements": 4,
+    "colonnes": [
+     "nom",
+     "montant"
+    ],
+    "notes": []
+   },
+   "operation": {
+    "type": "profil",
+    "feuille": null,
+    "filtres": []
+   },
+   "limites": {
+    "max_octets": 52428800,
+    "max_lignes": 200000,
+    "max_colonnes": 500,
+    "max_cellule": 100000,
+    "max_profondeur": 20,
+    "max_decompresse": 209715200,
+    "delai_s": 60.0,
+    "memoire_mo": 4096
+   },
+   "enregistrements_utilises": {
+    "compte": 4,
+    "empreinte": "37db36876b9ccaaa88394679f019c3435af9320dea117e867003840317870e25",
+    "numerotation": "1 = premier enregistrement de données (après l'en-tête)",
+    "liste": [
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   "resultat": {
+    "lignes": 4,
+    "colonnes": [
+     {
+      "nom": "nom",
+      "type": "texte",
+      "types_observes": {
+       "entier": 1,
+       "texte": 3
+      },
+      "compte": 4,
+      "manquants": 0,
+      "distincts": 4,
+      "valeurs_frequentes": [
+       [
+        "+33",
+        1
+       ],
+       [
+        "-cmd",
+        1
+       ],
+       [
+        "=HYPERLINK(\"http://exemple.invalid\",\"clic\")",
+        1
+       ],
+       [
+        "@SUM(1+1)",
+        1
+       ]
+      ],
+      "longueur_min": 3,
+      "longueur_max": 43
+     },
+     {
+      "nom": "montant",
+      "type": "entier",
+      "types_observes": {
+       "entier": 4
+      },
+      "compte": 4,
+      "manquants": 0,
+      "distincts": 4,
+      "min": 1,
+      "max": 4,
+      "somme": 10,
+      "moyenne": 2.5,
+      "mediane": 2.5,
+      "ecart_type": 1.2909944487358056,
+      "q1": 1.75,
+      "q3": 3.25
+     }
+    ],
+    "anomalies": {
+     "doublons": {
+      "lignes_en_trop": 0,
+      "groupes": 0,
+      "exemples": []
+     },
+     "aberrantes": {},
+     "constantes": [],
+     "vides": [],
+     "structure": {
+      "lignes_courtes": {
+       "compte": 0,
+       "enregistrements": []
+      },
+      "lignes_longues": {
+       "compte": 0,
+       "enregistrements": [],
+       "note": ""
+      }
+     }
+    }
+   },
+   "empreinte_resultat": "ce68f307a8c94eb016dfe811e923f9263ee319dd677cce407b54c69ff30585a4",
+   "calcule_le": "2026-11-19T20:08:55",
+   "secondes": 0.001
+  }
+ ],
+ "graphiques": [
+  "barres_01.svg",
+  "histogramme_02.svg"
+ ],
+ "verification": "python3 -m fygo data verify rapport.json"
+}

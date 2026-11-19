@@ -1,0 +1,83 @@
+{
+  "module": "fygo.dataset 0.1",
+  "provenance": {
+    "fichier": "ventes.csv",
+    "chemin": "/home/compte-dev/experiments/fygo-donnees/demo/entrees/ventes.csv",
+    "sha256": "1784e22b24c4fc33e7d1110ff64bf9aca2e10849ec6cb7b4a85b9c728306a0be",
+    "octets": 242,
+    "format": "csv",
+    "encodage": "utf-8",
+    "delimiteur": ",",
+    "feuille": null,
+    "total_enregistrements": 9,
+    "colonnes": [
+      "mois",
+      "region",
+      "produit",
+      "unites",
+      "prix_unitaire"
+    ],
+    "notes": []
+  },
+  "operation": {
+    "type": "groupby",
+    "feuille": null,
+    "filtres": [],
+    "by": [
+      "region"
+    ],
+    "agg": [
+      {
+        "fonction": "somme",
+        "colonne": "unites"
+      }
+    ]
+  },
+  "limites": {
+    "max_octets": 52428800,
+    "max_lignes": 200000,
+    "max_colonnes": 500,
+    "max_cellule": 100000,
+    "max_profondeur": 20,
+    "max_decompresse": 209715200,
+    "delai_s": 60.0,
+    "memoire_mo": 4096
+  },
+  "enregistrements_utilises": {
+    "compte": 9,
+    "empreinte": "6f9ceca26913e1d0b47a9dda8cbabf29cac6d4a34ebd00b5df598cdd80c3480c",
+    "numerotation": "1 = premier enregistrement de données (après l'en-tête)",
+    "liste": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ]
+  },
+  "resultat": {
+    "colonnes": [
+      "region",
+      "somme(unites)"
+    ],
+    "lignes": [
+      [
+        "Nord",
+        500
+      ],
+      [
+        "Sud",
+        340
+      ]
+    ],
+    "groupes": 2,
+    "valeurs_vides_ignorees": {}
+  },
+  "empreinte_resultat": "14098ebfb97975287202adde15670611a171ed71618366a9d581daeb71b594bc",
+  "calcule_le": "2026-11-19T20:08:54",
+  "secondes": 0.001
+}

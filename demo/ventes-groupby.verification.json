@@ -1,0 +1,15 @@
+{
+  "conforme": true,
+  "verifications": [
+    {
+      "fichier": "/home/compte-dev/experiments/fygo-donnees/demo/entrees/ventes.csv",
+      "operation": "groupby",
+      "sha256_attendu": "1784e22b24c4fc33e7d1110ff64bf9aca2e10849ec6cb7b4a85b9c728306a0be",
+      "sha256_relu": "1784e22b24c4fc33e7d1110ff64bf9aca2e10849ec6cb7b4a85b9c728306a0be",
+      "fichier_identique": true,
+      "enregistrements_identiques": true,
+      "resultat_identique": true,
+      "conforme": true
+    }
+  ]
+}

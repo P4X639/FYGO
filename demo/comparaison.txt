@@ -1,0 +1,15 @@
+ops : n = 20408 type supported = entier somme = 17400 moyenne = 0.8526068208545668 écart-type = 0.3545061184111098
+ops : 3 premiers groupes op_name (compte, somme, moyenne) = [['ABS', 8, 8, 1.0], ['ACC', 6, 6, 1.0], ['ADD', 92, 92, 1.0]] ; groupes = 114
+ops : supported → [['0', 3008], ['1', 17400]]
+ops : non supportés par op_name → ['CONV_2D,1114', 'CPY,105', 'GET_ROWS_BACK,54', 'MUL_MAT,359', 'OUT_PROD,1184', 'SET_ROWS,168', 'SOFT_MAX_BACK,24']
+ubu : created.min = 2004-03-05 release.max = 2027-04-22 eol-legacy.max = 2041-04-30 eol-server.compte = 11 lignes courtes = 39
+ubu : LTS encore maintenues au 2026-11-19 = ['22.04 LTS', '24.04 LTS', '26.04 LTS']
+200k : | groupe | moyenne(valeur) | compte(*) |
+|---|---|---|
+| A | 100.024 | 40144 |
+| B | 100.004 | 39875 |
+| C | 100.115 | 40098 |
+| D | 100.131 | 40005 |
+| E | 100.039 | 39878 |
+
+Source : genere-200k.csv — SHA-256 b6c880718d16c477b819bcf04354a865e54d5d4dfc912e72a7133cd047d75f9e — 200000 enregistrement(s) — empreinte 6a8ff4106ac8a7e0679c78912eeaa7056207d49ad0fe1a7675979fa8ad5c898f

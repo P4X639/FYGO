@@ -1,0 +1,1 @@
+fygo data : refusé — chemin refusé (« .. ») : demo/entrees/../entrees/ventes.csv

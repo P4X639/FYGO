@@ -1,0 +1,266 @@
+{
+  "module": "fygo.dataset 0.1",
+  "provenance": {
+    "fichier": "ubuntu.csv",
+    "chemin": "/home/compte-dev/experiments/fygo-donnees/demo/entrees/ubuntu.csv",
+    "sha256": "4d885d8ebe21b26874eb20b54e484f4a0842f5537233952a151ba5300b560358",
+    "octets": 3165,
+    "format": "csv",
+    "encodage": "utf-8",
+    "delimiteur": ",",
+    "feuille": null,
+    "total_enregistrements": 46,
+    "colonnes": [
+      "version",
+      "codename",
+      "series",
+      "created",
+      "release",
+      "eol",
+      "eol-server",
+      "eol-esm",
+      "eol-legacy"
+    ],
+    "notes": []
+  },
+  "operation": {
+    "type": "profil",
+    "feuille": null,
+    "filtres": [
+      {
+        "colonne": "version",
+        "op": "contient",
+        "valeur": "LTS"
+      },
+      {
+        "colonne": "eol",
+        "op": ">=",
+        "valeur": "2026-11-19"
+      }
+    ]
+  },
+  "limites": {
+    "max_octets": 52428800,
+    "max_lignes": 200000,
+    "max_colonnes": 500,
+    "max_cellule": 100000,
+    "max_profondeur": 20,
+    "max_decompresse": 209715200,
+    "delai_s": 60.0,
+    "memoire_mo": 4096
+  },
+  "enregistrements_utilises": {
+    "compte": 3,
+    "empreinte": "6f5a2a2e1bd710bd6de7055e38e04bf6d4f45c4c111d346575d5b4bc2315bb14",
+    "numerotation": "1 = premier enregistrement de données (après l'en-tête)",
+    "liste": [
+      36,
+      40,
+      44
+    ]
+  },
+  "resultat": {
+    "lignes": 3,
+    "colonnes": [
+      {
+        "nom": "version",
+        "type": "texte",
+        "types_observes": {
+          "decimal": 35,
+          "texte": 11
+        },
+        "compte": 3,
+        "manquants": 0,
+        "distincts": 3,
+        "valeurs_frequentes": [
+          [
+            "22.04 LTS",
+            1
+          ],
+          [
+            "24.04 LTS",
+            1
+          ],
+          [
+            "26.04 LTS",
+            1
+          ]
+        ],
+        "longueur_min": 9,
+        "longueur_max": 9
+      },
+      {
+        "nom": "codename",
+        "type": "texte",
+        "types_observes": {
+          "texte": 46
+        },
+        "compte": 3,
+        "manquants": 0,
+        "distincts": 3,
+        "valeurs_frequentes": [
+          [
+            "Jammy Jellyfish",
+            1
+          ],
+          [
+            "Noble Numbat",
+            1
+          ],
+          [
+            "Resolute Raccoon",
+            1
+          ]
+        ],
+        "longueur_min": 12,
+        "longueur_max": 16
+      },
+      {
+        "nom": "series",
+        "type": "texte",
+        "types_observes": {
+          "texte": 46
+        },
+        "compte": 3,
+        "manquants": 0,
+        "distincts": 3,
+        "valeurs_frequentes": [
+          [
+            "jammy",
+            1
+          ],
+          [
+            "noble",
+            1
+          ],
+          [
+            "resolute",
+            1
+          ]
+        ],
+        "longueur_min": 5,
+        "longueur_max": 8
+      },
+      {
+        "nom": "created",
+        "type": "date",
+        "types_observes": {
+          "date": 46
+        },
+        "compte": 3,
+        "manquants": 0,
+        "distincts": 3,
+        "min": "2021-10-14",
+        "max": "2025-10-09"
+      },
+      {
+        "nom": "release",
+        "type": "date",
+        "types_observes": {
+          "date": 46
+        },
+        "compte": 3,
+        "manquants": 0,
+        "distincts": 3,
+        "min": "2022-04-21",
+        "max": "2026-04-23"
+      },
+      {
+        "nom": "eol",
+        "type": "date",
+        "types_observes": {
+          "date": 46
+        },
+        "compte": 3,
+        "manquants": 0,
+        "distincts": 3,
+        "min": "2027-06-01",
+        "max": "2031-05-29"
+      },
+      {
+        "nom": "eol-server",
+        "type": "date",
+        "types_observes": {
+          "date": 11,
+          "vide": 35
+        },
+        "compte": 3,
+        "manquants": 0,
+        "distincts": 3,
+        "min": "2027-06-01",
+        "max": "2031-05-29"
+      },
+      {
+        "nom": "eol-esm",
+        "type": "date",
+        "types_observes": {
+          "date": 8,
+          "vide": 38
+        },
+        "compte": 3,
+        "manquants": 0,
+        "distincts": 3,
+        "min": "2032-04-21",
+        "max": "2036-04-23"
+      },
+      {
+        "nom": "eol-legacy",
+        "type": "date",
+        "types_observes": {
+          "date": 7,
+          "vide": 39
+        },
+        "compte": 3,
+        "manquants": 0,
+        "distincts": 3,
+        "min": "2037-04-30",
+        "max": "2041-04-30"
+      }
+    ],
+    "anomalies": {
+      "doublons": {
+        "lignes_en_trop": 0,
+        "groupes": 0,
+        "exemples": []
+      },
+      "aberrantes": {},
+      "constantes": [],
+      "vides": [],
+      "structure": {
+        "lignes_courtes": {
+          "compte": 39,
+          "enregistrements": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            21
+          ]
+        },
+        "lignes_longues": {
+          "compte": 0,
+          "enregistrements": [],
+          "note": ""
+        }
+      }
+    }
+  },
+  "empreinte_resultat": "e98c6d67c74ed85aca87676708bd2d2f0d8fa21ff3c6a0ed24fb204142af1234",
+  "calcule_le": "2026-11-19T20:08:54",
+  "secondes": 0.002
+}

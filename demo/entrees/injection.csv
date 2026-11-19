@@ -1,0 +1,5 @@
+nom,montant
+"=HYPERLINK(""http://exemple.invalid"",""clic"")",1
+@SUM(1+1),2
++33,3
+-cmd,4
