@@ -8,6 +8,7 @@
 <script>
 "use strict";
 const {el, api} = FYGO;
+window.addEventListener("hashchange", () => location.reload());   // lien ouvert alors que la page est déjà affichée
 (async () => {
   const s = await FYGO.nav(), box = document.getElementById("box");
   if (s.mode !== "session") { box.replaceChildren(el("p", {}, "L'identité web n'est pas activée : l'interface est en lecture seule, sans connexion."), el("p", {}, el("a", {href: "/"}, "Retour au portail"))); return; }
