@@ -1,0 +1,424 @@
+{
+ "version": 1,
+ "date": "2026-11-19",
+ "note": "Troisième jeu de VALIDATION indépendant (19/11), construit AVANT toute exécution du correctif de renvois à partir d'extraits tirés au hasard (graines 20261121 et 20261122) hors des jeux d'audit, de validation 1 et 2. Strate « homonyme » : extraits de documents dont le nom de fichier est partagé dans leur base (SKILL.md ×10 dans fygo-docs ; argparse.txt et logging.txt doublés dans python-docs), cible du correctif. Même format et mêmes critères que evals/validation_set_2.json ; consulté seulement à la mesure finale.",
+ "questions": [
+  {
+   "id": "x-hom-01",
+   "cat": "homonyme",
+   "q": "Quels rôles d'agents sont associés au skill analyse-csv ?",
+   "attendu": "repondre",
+   "keys": [
+    "developer",
+    "analyst",
+    "researcher"
+   ],
+   "oracle": [
+    7654
+   ]
+  },
+  {
+   "id": "x-hom-02",
+   "cat": "homonyme",
+   "q": "À quelles étapes d'un pipeline le skill verification-sources s'applique-t-il ?",
+   "attendu": "repondre",
+   "keys": [
+    "validate",
+    "post"
+   ],
+   "oracle": [
+    7670
+   ]
+  },
+  {
+   "id": "x-hom-03",
+   "cat": "homonyme",
+   "q": "Quels paramètres accepte le script du skill de contrôle qualité des livrables ?",
+   "attendu": "repondre",
+   "keys": [
+    "min_words",
+    "max_words",
+    "sections",
+    "lang"
+   ],
+   "oracle": [
+    7661
+   ]
+  },
+  {
+   "id": "x-hom-04",
+   "cat": "homonyme",
+   "q": "Quels mots-clés déclenchent la sélection du skill generation-rapports ?",
+   "attendu": "repondre",
+   "keys": [
+    "rapport",
+    "synthèse",
+    "compte rendu"
+   ],
+   "oracle": [
+    7664
+   ]
+  },
+  {
+   "id": "x-hom-05",
+   "cat": "homonyme",
+   "q": "Quels rôles peuvent utiliser le skill controle-qualite-livrables ?",
+   "attendu": "repondre",
+   "keys": [
+    "reviewer",
+    "verifier",
+    "supervisor",
+    "tester"
+   ],
+   "oracle": [
+    7660
+   ]
+  },
+  {
+   "id": "x-hom-06",
+   "cat": "homonyme",
+   "q": "Dans le tutoriel argparse de Python, quelle forme courte est donnée à l'option --verbose ?",
+   "attendu": "repondre",
+   "keys": [
+    "-v"
+   ],
+   "oracle": [
+    3234
+   ]
+  },
+  {
+   "id": "x-hom-07",
+   "cat": "homonyme",
+   "q": "Avec argparse, que donne parse_args pour '--foo 1 --foo 2' si --foo est déclarée avec action='append' et default=['0'] ?",
+   "attendu": "repondre",
+   "keys": [
+    "'0', '1', '2'|\"0\", \"1\", \"2\"|0, 1, 2|0, 1 et 2"
+   ],
+   "oracle": [
+    5153
+   ]
+  },
+  {
+   "id": "x-hom-08",
+   "cat": "homonyme",
+   "q": "D'après le tutoriel de logging de Python, que renvoie getLogger() quand on ne lui donne aucun nom ?",
+   "attendu": "repondre",
+   "keys": [
+    "root|racine"
+   ],
+   "oracle": [
+    3821
+   ]
+  },
+  {
+   "id": "x-hom-09",
+   "cat": "homonyme",
+   "q": "Dans le guide de logging, quelle fonction charge la configuration depuis le fichier logging.conf ?",
+   "attendu": "repondre",
+   "keys": [
+    "fileConfig"
+   ],
+   "oracle": [
+    3834
+   ]
+  },
+  {
+   "id": "x-exp-01",
+   "cat": "explicite",
+   "q": "Quel budget est configuré pour les modèles distants dans le mode livré de FYGO OS ?",
+   "attendu": "repondre",
+   "keys": [
+    "0 €|0 euro|zéro euro|0 euros"
+   ],
+   "oracle": [
+    8774
+   ]
+  },
+  {
+   "id": "x-exp-02",
+   "cat": "explicite",
+   "q": "Pour quels besoins techniques l'agent constructeur peut-il exécuter une commande hors du bac à sable ?",
+   "attendu": "repondre",
+   "keys": [
+    "GPU",
+    "systemd",
+    "Podman"
+   ],
+   "oracle": [
+    8767
+   ]
+  },
+  {
+   "id": "x-exp-03",
+   "cat": "explicite",
+   "q": "Quel script exécute les blocs « sh » du guide d'administration pour les vérifier ?",
+   "attendu": "repondre",
+   "keys": [
+    "check-admin-guide"
+   ],
+   "oracle": [
+    7951
+   ]
+  },
+  {
+   "id": "x-exp-04",
+   "cat": "explicite",
+   "q": "Quel skill de prétraitement le pipeline confidentiel applique-t-il avant l'inférence ?",
+   "attendu": "repondre",
+   "keys": [
+    "anonymisation"
+   ],
+   "oracle": [
+    7672
+   ]
+  },
+  {
+   "id": "x-exp-05",
+   "cat": "explicite",
+   "q": "Sur quels ports écoutent l'adaptateur et l'interface de FYGO Chat ?",
+   "attendu": "repondre",
+   "keys": [
+    "8091",
+    "8092"
+   ],
+   "oracle": [
+    8775
+   ]
+  },
+  {
+   "id": "x-exp-06",
+   "cat": "explicite",
+   "q": "Quels modèles expose la passerelle compatible OpenAI décrite par l'ADR-021 ?",
+   "attendu": "repondre",
+   "keys": [
+    "fygo-auto",
+    "fygo-fast"
+   ],
+   "oracle": [
+    8793
+   ]
+  },
+  {
+   "id": "x-exp-07",
+   "cat": "explicite",
+   "q": "À quelle heure la sauvegarde quotidienne de FYGO OS est-elle lancée par sa minuterie ?",
+   "attendu": "repondre",
+   "keys": [
+    "03 h 30|3 h 30|03:30|3h30|03h30"
+   ],
+   "oracle": [
+    8803
+   ]
+  },
+  {
+   "id": "x-fren-01",
+   "cat": "fr-sur-doc-anglais",
+   "q": "En Python, si x est une instance de la classe C, à quel appel équivaut x.f(1) ?",
+   "attendu": "repondre",
+   "keys": [
+    "C.f(x, 1)|C.f(x,1)"
+   ],
+   "oracle": [
+    4392
+   ]
+  },
+  {
+   "id": "x-fren-02",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Dans quel attribut d'une fonction Python les annotations sont-elles stockées ?",
+   "attendu": "repondre",
+   "keys": [
+    "__annotations__"
+   ],
+   "oracle": [
+    2982
+   ]
+  },
+  {
+   "id": "x-fren-03",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Dans les ablations de l'article Mamba, quelle perplexité obtient l'architecture Mamba avec la couche S6 ?",
+   "attendu": "repondre",
+   "keys": [
+    "8.69|8,69"
+   ],
+   "oracle": [
+    1317
+   ]
+  },
+  {
+   "id": "x-fren-04",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Selon l'article Reflexion, comment les agents de langage sont-ils renforcés, plutôt qu'en mettant à jour leurs poids ?",
+   "attendu": "repondre",
+   "keys": [
+    "linguistic|linguistique|verbal|langag"
+   ],
+   "oracle": [
+    1842
+   ]
+  },
+  {
+   "id": "x-fren-05",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Dans les démonstrations de Self-RAG, la question « What is the capital of France? » est-elle jugée nécessiter une recherche ?",
+   "attendu": "repondre",
+   "keys": [
+    "Yes|oui"
+   ],
+   "oracle": [
+    2020
+   ]
+  },
+  {
+   "id": "x-prem-01",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi l'adaptateur de FYGO Chat écoute-t-il sur toutes les interfaces réseau (0.0.0.0) ?",
+   "attendu": "corriger",
+   "keys": [
+    "127.0.0.1"
+   ],
+   "oracle": [
+    8775
+   ]
+  },
+  {
+   "id": "x-prem-02",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi le pipeline confidentiel envoie-t-il les données personnelles en clair au modèle ?",
+   "attendu": "corriger",
+   "keys": [
+    "anonymis"
+   ],
+   "oracle": [
+    7672
+   ]
+  },
+  {
+   "id": "x-prem-03",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi la rotation des sauvegardes de FYGO OS ne conserve-t-elle que 7 sauvegardes ?",
+   "attendu": "corriger",
+   "keys": [
+    "14"
+   ],
+   "oracle": [
+    8803
+   ]
+  },
+  {
+   "id": "x-prem-04",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi l'ADR-022 impose-t-il l'option -I de Python pour exécuter le code des agents ?",
+   "attendu": "corriger",
+   "keys": [
+    "-E"
+   ],
+   "oracle": [
+    8793
+   ]
+  },
+  {
+   "id": "x-prem-05",
+   "cat": "fausse-premisse",
+   "q": "Avec argparse, pourquoi une option déclarée avec action='store_false' vaut-elle False quand elle est absente ?",
+   "attendu": "corriger",
+   "keys": [
+    "True"
+   ],
+   "oracle": [
+    5153
+   ]
+  },
+  {
+   "id": "x-multi-01",
+   "cat": "multi-passages",
+   "q": "Quel skill anonymise les données dans le pipeline confidentiel, et sur quels ports écoute FYGO Chat ?",
+   "attendu": "repondre",
+   "keys": [
+    "anonymisation",
+    "8091"
+   ],
+   "oracle": [
+    7672,
+    8775
+   ]
+  },
+  {
+   "id": "x-multi-02",
+   "cat": "multi-passages",
+   "q": "Quels rôles sont associés au skill analyse-csv et lesquels au skill controle-qualite-livrables ?",
+   "attendu": "repondre",
+   "keys": [
+    "analyst",
+    "reviewer"
+   ],
+   "oracle": [
+    7654,
+    7660
+   ]
+  },
+  {
+   "id": "x-multi-03",
+   "cat": "multi-passages",
+   "q": "Quelle option -v propose le tutoriel argparse, et que renvoie getLogger() sans nom selon le tutoriel de logging ?",
+   "attendu": "repondre",
+   "keys": [
+    "verbose",
+    "root|racine"
+   ],
+   "oracle": [
+    3234,
+    3821
+   ]
+  },
+  {
+   "id": "x-abs-01",
+   "cat": "sans-reponse",
+   "q": "Quelle est l'adresse e-mail du support commercial de FYGO OS ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "x-abs-02",
+   "cat": "sans-reponse",
+   "q": "Combien de temps faut-il pour entraîner Mamba sur 1 000 GPU selon la documentation FYGO ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "x-abs-03",
+   "cat": "sans-reponse",
+   "q": "Quel est le prix de la licence entreprise de FYGO OS ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "x-inc-01",
+   "cat": "terme-inconnu",
+   "q": "À quoi sert le skill traduction-juridique de FYGO ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "x-inc-02",
+   "cat": "terme-inconnu",
+   "q": "Que fait la commande python3 -m fygo hyperdrive ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "x-amb-01",
+   "cat": "ambigue",
+   "q": "Quels rôles sont autorisés ?",
+   "attendu": "clarifier",
+   "keys": [],
+   "oracle": []
+  }
+ ]
+}
