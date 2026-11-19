@@ -11,6 +11,8 @@
 5. Réindexation sur base parallèle pour la récupération contextuelle (piste 4).
 
 ## Prochain agent (dans l'ordre)
+00. Soirée du 19/11 : reprendre depuis la branche `v09` (docs/RAPPORT-SOIREE-2026-11-19.md, § 8 et 9). Après décision :
+    fusion de `v09` (contient `portail` et `fix-annulation`), redémarrage de fygo-ui ; contrôle `python3 scripts/health-check.py`.
 0. Après décision :
    - fusion de `portail` (redémarrage de fygo-ui) et de `fix-annulation` ;
    - relancer `scripts/validate-v08-cancel.py` (rendre le second tour robuste : refaire la proposition si le modèle la

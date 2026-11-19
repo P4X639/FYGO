@@ -6,6 +6,17 @@ V1.4, plus l'extension secondaire « FYGO Creative »). Commandes : `README.md`.
 Périmètres : `docs/V0.1.md` (livrée) et **`docs/V0.2.md` (préversion, état réel de chaque fonction)**.
 Compte rendu de la nuit du 16/11 : `NIGHT_REPORT.md`.
 
+## Soirée du 19/11 en une minute (branche `v09`, rien déployé ; docs/RAPPORT-SOIREE-2026-11-19.md sur la branche)
+
+- Branche `v09` (clone de travail `~/experiments/fygo-v09`, rapatriée ici sans fusion) = main + `portail` + `fix-annulation`
+  + `donnees` + `fiabilite` ; 423 tests. Aperçu isolé : http://127.0.0.1:8097/ (`python3 scripts/essai.py etat`, sur v09).
+- Nouveau : console des missions `/missions`, documents `/import` (lecture seule), identité web désactivée par défaut
+  (docs/SECURITE-WEB.md), défenses Host/Origin, essais isolés (docs/ESSAIS.md), `fygo data`, contrôle automatique de
+  l'Assistant corrigé (production 9/35, P1–P4 29 à 30/35), banc `--mix` (docs/MODELES-V09.md).
+- **En attente du propriétaire** : fusion de `v09` + redémarrage de fygo-ui ; palier 5 ; identité web en sa présence ;
+  nettoyage des clones et essais (liste dans le rapport, § 8). Constats A1 à A4 sur la production actuelle : docs/SECURITE-WEB.md.
+- Point de restauration : `~/backups/fygo-full-20261119-195541` (14/14) ; étiquette `avant-soiree-2026-11-19`.
+
 ## Intelligence & Optimization en une minute (nuit du 17 au 18/11 ; docs/INTELLIGENCE.md section 8, ADR-063)
 
 - Point d'entrée : http://127.0.0.1:8090/dashboard → section « Intelligence & Optimisation » ; pages `/dashboard/veille`,
