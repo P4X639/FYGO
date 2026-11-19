@@ -71,6 +71,7 @@ les services locaux ; dedans, seuls l'état et la mémoire plein texte réponden
 | `fygo doctor` | vérifie moteur, modèles, GPU, isolation, Podman, services |
 | `fygo ui` | interface de supervision locale + passerelle OpenAI (`/v1/chat/completions`) |
 | `fygo backup` | sauvegarde de la base et de la configuration |
+| `fygo data profile\|groupby\|report\|verify FICHIER` | EXPÉRIMENTAL (branche `donnees`) : analyse de CSV / JSON / XLSX sous les racines autorisées, résultats vérifiables (docs/DONNEES.md) |
 
 (`fygo` = `python3 -m fygo`, depuis la racine du dépôt.)
 
@@ -86,6 +87,7 @@ les services locaux ; dedans, seuls l'état et la mémoire plein texte réponden
 | Isolation du code des agents (bwrap, sans réseau) | opérationnel | exécution réelle |
 | Mémoire persistante hybride FTS5 + vecteurs | opérationnel | tests + exécution réelle |
 | Guardian : permissions, confinement, audit | opérationnel | tests |
+| Assistant d'analyse de données (`fygo data`) | expérimental (branche `donnees`, non fusionné) | 57 tests + démonstration recoupée par awk / SQLite, docs/DONNEES.md |
 | Évaluation : suites `core`, `hard`, `agentic` (tests cachés) | opérationnel ; agentique encore petite | BENCHMARKS.md |
 | Evolution : propose / mesure / promotion sur accord humain / retour arrière | opérationnel jusqu'à la mesure ; promotion réelle jamais faite | tests + expérience `discovery-score` |
 | Services systemd utilisateur | opérationnel ; relance au redémarrage non vérifiée | `fygo doctor` |
