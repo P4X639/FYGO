@@ -38,9 +38,10 @@ svg text{font:11px system-ui,sans-serif;fill:var(--fg);pointer-events:none}svg .
 </style><main>
 <h1>FYGO OS — architecture et supervision</h1>
 <div class="mut" id="head">chargement…</div>
-<nav><a href="#s-intel"><b>Veille et optimisation</b></a><a href="#s-res">Ressources</a><a href="#s-ops">Exploitation</a><a href="#s-arch">Architecture</a><a href="#s-rag">RAG</a><a href="#s-chat">Chat</a><a href="#s-svc">Services</a><a href="#s-mod">Modèles</a><a href="#s-agents">Agents</a>
+<nav><a href="#s-att"><b>État général</b></a><a href="#s-intel"><b>Veille et optimisation</b></a><a href="#s-res">Ressources</a><a href="#s-ops">Exploitation</a><a href="#s-arch">Architecture</a><a href="#s-rag">RAG</a><a href="#s-chat">Chat</a><a href="#s-svc">Services</a><a href="#s-mod">Modèles</a><a href="#s-agents">Agents</a>
 <a href="#s-v02">Skills</a><a href="#s-mcp">MCP</a><a href="#s-hyb">Hybride et budgets</a><a href="#s-creative">Creative</a><a href="#s-perf">Performances</a><a href="#s-comp">Composants</a><a href="#s-mat">Maturité</a><a href="#s-evo">Évolutions</a><a href="#s-hist">Historique</a>
 <a href="#s-inc">Incidents</a><a href="/">Supervision des missions</a></nav>
+<section id="s-att"><h2>État général — ce qui demande votre attention</h2><div id="att"><span class="mut">chargement…</span></div></section>
 <section id="s-intel"><h2>Intelligence &amp; Optimisation — veille, innovations, recommandations</h2>
 <div class="bar2"><a class="btn" href="/dashboard/decouvrir">Découvrir FYGO</a><a class="btn" href="/dashboard/veille">Veille IA</a><a class="btn" href="/dashboard/innovations">Innovations technologiques</a><a class="btn" href="/dashboard/optimisation">Optimisation FYGO</a><a class="btn" href="/dashboard/inventaire">Inventaire</a><a class="btn" href="/dashboard/bancs">Bancs et exécutions</a></div>
 <div class="tiles" id="intel"><span class="mut">chargement…</span></div><div class="mut" id="intelnote" style="margin-top:6px"></div></section>
@@ -207,6 +208,9 @@ function render(d){
     (g.vram_total_gib?tile('Mémoire GPU',`${g.vram_used_gib} / ${g.vram_total_gib} Gio`,`+ ${g.gtt_used_gib} Gio partagés`,g.vram_used_gib/g.vram_total_gib)+tile('Activité GPU',`${g.busy_percent} %`,'instantané',g.busy_percent/100):tile('GPU','—','non lisible'))+
     tile('Charge CPU',String(r.load[0]).replace('.',','),`${r.cpus} fils · 5 min : ${r.load[1]}`,r.load[0]/r.cpus)+
     tile('Disque',`${num(r.disk_free_gib)} Gio libres`,`sur ${num(r.disk_total_gib)} · modèles ${r.models_gib} Gio · base ${r.db_mib} Mio`,1-r.disk_free_gib/r.disk_total_gib);
+  const A=d.attention;if(A){const V={VERT:'good',ORANGE:'warn',ROUGE:'crit'}[A.verdict]||'idle',L={crit:'agir',warn:'vérifier',info:'à savoir'};
+    $('att').innerHTML=`<p style="font-size:16px;margin:0 0 8px">${st(V,A.verdict)} <span class="mut">— ${A.alertes.length?A.alertes.length+' point(s)':'rien à signaler'} · contrôles : ${esc(A.controles.join(', '))}</span></p>`+
+      (A.alertes.length?'<div class="scroll"><table><tr><th>Niveau</th><th>Constat</th><th>Que faire</th></tr>'+A.alertes.map(a=>`<tr><td>${st(a.niveau=='info'?'idle':a.niveau,L[a.niveau])}</td><td>${esc(a.constat)}</td><td>${a.action?`<code>${esc(a.action)}</code>`:'—'}</td></tr>`).join('')+'</table></div>':'');}
   const o=d.operations||{};if(o.missions){const c=o.missions_par_statut,SS={done:'good',running:'idle',pending:'idle',suspended:'warn',needs_review:'warn',failed:'crit',cancelled:'idle'};
     $('opst').innerHTML=tile('Missions terminées',num(c.done||0),`${num(c.needs_review||0)} à relire · ${num(c.failed||0)} échouées`)+tile('En cours ou en attente',num((c.running||0)+(c.pending||0)),'')+
       tile('Suspendues',num(c.suspended||0),'confirmation humaine requise')+tile('Annulées',num(c.cancelled||0),'')+tile('Erreurs (24 h)',num(Object.values(o.erreurs_24h).reduce((a,b)=>a+b,0)),Object.entries(o.erreurs_24h).map(([k,v])=>k+' '+v).join(' · ')||'aucune');

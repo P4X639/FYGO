@@ -24,10 +24,12 @@ import time
 
 from fygo.agents import PLANNABLE
 from fygo.llm import LLMError
+from chat.tools import BY_NAME, PROPOSING, REGISTRY, Proposal
 
 ROLE = "chat"
 NAME = "fygo-assistant"
 MAX_STEPS = 6
+MAX_SAME_TOOL = 4      # V0.8 : au-delà, le même outil n'est plus exécuté dans la réponse (boucle de recherches)
 FORMATS = {"png": "png", "jpg": "jpg", "jpeg": "jpg", "webp": "webp"}
 FRAMES = {"carré": (1024, 1024), "paysage": (1216, 832), "portrait": (832, 1216)}
 STALE_S = 1800        # mission « running » sans aucun événement depuis 30 min, et sans unité active : interrompue
@@ -66,7 +68,8 @@ DOCS_MIN = float(os.environ.get("FYGO_ASSISTANT_DOCS_MIN", "0.5"))      # pertin
 JOURNAL = {"skills": ("skill_run",), "pipelines": ("pipeline_run",), "mcp": ("mcp_call",), "missions": ("mission_start", "mission_end", "checks", "review"),
            "chat": ("chat_assistant", "chat_proposal", "chat_mission", "chat_error"), "refus": ("budget_refused",)}
 CONFIRM = re.compile(r"^\s*(oui|confirme|je confirme|lance|lance-la|vas-y|ok|d'accord)\b", re.I)
-PROPOSAL = re.compile(r"proposition (?:de mission|d'image) `(P-[0-9a-f]{12})`", re.I)
+PROPOSAL = re.compile(r"proposition (?:de mission|d'image|d'annulation) `(P-[0-9a-f]{12})`", re.I)
+KIND_LABEL = {"image": "Proposition d'image", "cancel": "Proposition d'annulation"}      # défaut : « Proposition de mission »
 
 
 def _fn(name: str, desc: str, props: dict, required: list) -> dict:
@@ -148,48 +151,13 @@ class Assistant:
         return out
 
     def tools(self) -> list[dict]:
-        sk, pl = sorted(self.skills()), sorted(self.pipelines())
-        out = [_fn("fygo_catalogue", "Ce qui est réellement disponible dans FYGO OS. section=documents : liste des documents indexés "
-                   "(facultatif : base=nom d'une base).",
-                   {"section": {"type": "string", "enum": ["tout", "modeles", "bases", "documents", "images", "skills", "pipelines", "outils_mcp", "agents"]},
-                    "base": {"type": "string", "description": "avec section=documents : une seule base"}}, [])]
-        if self.a.allowed():
-            out.append(_fn("kb_search", "Cherche dans les bases documentaires (recherche hybride + reranking). Retourne des extraits avec leur renvoi.",
-                           {"query": S, "kb": {"type": "string", "enum": self.a.allowed(), "description": "base (facultatif : toutes)"}}, ["query"]))
-        if sk:
-            out.append(_fn("skill_run", "Applique un skill exécutable à un texte (exécution isolée, sans réseau).",
-                           {"skill": {"type": "string", "enum": sk}, "text": S, "params": {"type": "object"}}, ["skill", "text"]))
-        if sk:
-            out.append(_fn("skill_test", "Rejoue les cas de test d'un skill (tests/cases.json) et rend le détail, sans rien modifier.",
-                           {"skill": {"type": "string", "enum": sk}}, ["skill"]))
-        if self.owner():
-            out.append(_fn("fygo_journal", "Dernières exécutions journalisées (skills, pipelines, outils MCP, missions, actions du chat).",
-                           {"kind": {"type": "string", "enum": sorted(JOURNAL)}}, ["kind"]))
-        if pl:
-            out.append(_fn("pipeline_run", "Exécute un pipeline : prétraitement, RAG ou modèle, post-traitement, validation.",
-                           {"pipeline": {"type": "string", "enum": pl}, "text": S}, ["pipeline", "text"]))
-        if self.can("missions"):
-            out.append(_fn("mission_propose", "Propose une mission multi-agents (longue). Elle ne sera lancée qu'après confirmation de l'utilisateur.",
-                           {"goal": {"type": "string", "description": "objectif complet, avec le livrable attendu (nom de fichier)"}}, ["goal"]))
-        if self.owner():                # 19/11 : l'explication du routage nomme TOUTES les bases et tous les modèles — propriétaire seul
-            out.append(_fn("fygo_plan", "Explique sans rien exécuter quelles ressources FYGO retiendrait pour une demande (modèle, bases, skills, pipeline, "
-                           "agents, distant ou local, budget) et pourquoi.", {"request": S}, ["request"]))
-        if "media" in self.s.guardian.allowed(self.role) and self.s.creative.enabled():
-            ready = [n for n, m in self.s.creative.models().items() if "txt2img" in (m.get("tasks") or []) and m["ready"]]
-            out.append(_fn("image_propose", "Propose de générer une image en local (modèle open source, GPU). Elle ne sera générée qu'après "
-                           "confirmation de l'utilisateur et si les ressources GPU le permettent. Reprends le format, le cadrage, la résolution "
-                           "et le modèle demandés par l'utilisateur ; sinon laisse les valeurs par défaut.",
-                           {"prompt": {"type": "string", "description": "description de l'image, en anglais de préférence"},
-                            "format": {"type": "string", "enum": ["png", "jpg", "webp"], "description": "défaut png"},
-                            "cadrage": {"type": "string", "enum": list(FRAMES), "description": "carré 1024×1024, paysage 1216×832, portrait 832×1216"},
-                            "width": {"type": "integer", "description": "largeur précise (multiple de 16), à la place du cadrage"},
-                            "height": {"type": "integer", "description": "hauteur précise (multiple de 16)"},
-                            "model": {"type": "string", "enum": ready}}, ["prompt"]))
-        if self.can("missions"):
-            out.append(_fn("mission_resume", "Propose de reprendre une mission interrompue (redémarrage, panne) là où son journal s'arrête. "
-                           "Elle ne reprendra qu'après confirmation de l'utilisateur.", {"id": {"type": "integer"}}, ["id"]))
-            out.append(_fn("mission_status", "État d'une mission (statut, contrôles automatiques, verdict du relecteur).", {"id": {"type": "integer"}}, ["id"]))
-        return out + self.mcp_tools()
+        """Outils proposés à CE compte : registre `chat/tools.py` (condition d'accès de chaque outil), puis outils MCP permis."""
+        return [t.schema(self) for t in REGISTRY if t.available(self)] + self.mcp_tools()
+
+    def hints(self) -> str:
+        """Phrases de consigne apportées par les outils proposés à ce compte (V0.8 : un outil ajouté apporte sa propre consigne)."""
+        h = [t.hint for t in REGISTRY if t.hint and t.available(self)]
+        return (" Tu disposes aussi de : " + " ; ".join(h) + ".") if h else ""
 
     # --- exécution d'un appel ---------------------------------------------------------------------
     def execute(self, name: str, args: dict, convo: str) -> tuple[str, str]:
@@ -198,104 +166,27 @@ class Assistant:
         if name not in {x["function"]["name"] for x in self.tools()}:     # un outil non proposé à ce compte n'est jamais exécuté
             s.store.event("tool", {"tool": name, "risk": "chat", "verdict": "denied", "user": self.a.who().tag}, None, ROLE)
             return f"REFUSÉ: outil non disponible pour ce compte : {name}", "refusé"
-        if name == "kb_search" or name.startswith("mcp__"):
+        tool = BY_NAME.get(name)
+        if name.startswith("mcp__") or (tool and tool.guardian):
             out = g.call(self.role, name, args)            # droits, refus et journal : Guardian
             return out, "refusé" if out.startswith("REFUSÉ") else "erreur" if out.startswith("ERREUR") else "ok"
         prop = None                                             # proposition enregistrée : {"proposal": pid, "mission": id ou None}
         try:
-            if name == "fygo_catalogue":
-                out = json.dumps(self.catalogue(str(args.get("section") or "tout"), args.get("base")), ensure_ascii=False)[:12000]
-            elif name == "skill_run":
-                if args.get("skill") not in self.skills():
-                    raise PermissionError(f"skill non disponible pour le chat : {args.get('skill')}")
-                r = s.skills.run(args["skill"], str(args.get("text", "")), args.get("params") if isinstance(args.get("params"), dict) else None)
-                r.pop("private", None)                          # valeurs réelles d'une anonymisation : jamais renvoyées au modèle
-                out = json.dumps({"text": r["text"][:6000], "report": r.get("report")}, ensure_ascii=False)
-            elif name == "pipeline_run":
-                if args.get("pipeline") not in self.pipelines():
-                    raise PermissionError(f"pipeline inconnu : {args.get('pipeline')}")
-                r = s.pipelines.run(args["pipeline"], str(args.get("text", "")))
-                out = json.dumps({k: r.get(k) for k in ("status", "output", "model", "seconds", "trace", "defects", "sources") if k in r}, ensure_ascii=False, default=str)[:8000]
-            elif name == "mission_propose":
-                pid = "P-" + secrets.token_hex(6)
-                goal = str(args.get("goal", "")).strip()[:2000]
-                if len(goal) < 15:
-                    raise ValueError("objectif trop court")
-                s.store.event("chat_proposal", {"id": pid, "goal": goal, "convo": convo, "user": self.a.who().tag}, actor="chat")
-                prop = {"proposal": pid, "mission": None}       # la mission n'existe qu'après « oui » (événement chat_mission)
-                out, verdict = (f"Proposition enregistrée ({pid}). Elle ne sera lancée que si l'utilisateur répond « oui ». "
-                                "Présente-lui l'objectif et demande-lui de confirmer."), f"proposée ({pid})"
-            elif name == "image_propose":
-                if "media" not in g.allowed(self.role):
-                    raise PermissionError("le rôle « chat » n'a pas le droit « media » (décision du propriétaire, fygo.toml [guardian.roles])")
-                prompt = str(args.get("prompt", "")).strip()[:1000]
-                if len(prompt) < 3:
-                    raise ValueError("description de l'image trop courte")
-                fmt = FORMATS.get(str(args.get("format") or "png").lower().strip("."))
-                if not fmt:
-                    raise ValueError(f"format non pris en charge : {args.get('format')} (png, jpg ou webp)")
-                model = str(args.get("model") or "") or None
-                if model and model not in s.creative.models():
-                    raise ValueError(f"modèle d'image inconnu : {model} (disponibles : {', '.join(s.creative.models())})")
-                if str(args.get("width", "")).isdigit() and str(args.get("height", "")).isdigit():
-                    w, h = int(args["width"]), int(args["height"])
-                elif args.get("cadrage") in FRAMES:
-                    w, h = FRAMES[args["cadrage"]]
-                else:
-                    w, h = FRAMES["carré"]
-                s.creative.check_size(w, h)                                   # refus avant la confirmation, pas après
-                adm = s.creative.admission("txt2img", model)
-                pid = "P-" + secrets.token_hex(6)
-                goal = f"Générer une image {w} × {h} en {fmt.upper()} ({adm.get('model') or model or '?'}) : {prompt}"
-                s.store.event("chat_proposal", {"id": pid, "goal": goal, "kind": "image", "prompt": prompt, "width": w, "height": h,
-                                                "format": fmt, "model": model, "convo": convo, "user": self.a.who().tag}, actor="chat")
-                now = "possible maintenant" if adm["ok"] else "impossible maintenant : " + " ; ".join(adm["reasons"])
-                prop = {"proposal": pid, "mission": None}
-                out, verdict = (f"Proposition enregistrée ({pid}). Génération {now}. Rien n'est généré tant que l'utilisateur ne répond pas « oui ». "
-                                "Présente-lui la description et demande-lui de confirmer."), f"proposée ({pid})"
-            elif name == "mission_resume":
-                mid = int(args.get("id", 0))
-                st = self.status(mid)
-                if st.get("erreur"):
-                    raise ValueError(st["erreur"])
-                if st["statut"] == "suspended":                 # étape interrompue après une action : vérification humaine, hors chat
-                    raise ValueError(f"mission {mid} suspendue : l'étape interrompue avait déjà agi (écriture, exécution ou réseau). "
-                                     "Le propriétaire doit vérifier l'espace de travail puis lancer lui-même "
-                                     f"`python3 -m fygo mission --resume {mid} --confirm` ; le chat ne peut pas confirmer à sa place.")
-                if not st.get("interrompue") and st["statut"] != "failed":
-                    raise ValueError(f"mission {mid} : statut « {st['statut']} », rien à reprendre")
-                pid = "P-" + secrets.token_hex(6)
-                goal = f"Reprendre la mission n° {mid} : {st['objectif'][:300]}"
-                s.store.event("chat_proposal", {"id": pid, "goal": goal, "resume": mid, "convo": convo, "user": self.a.who().tag}, actor="chat")
-                prop = {"proposal": pid, "mission": mid}
-                out, verdict = (f"Proposition de reprise enregistrée ({pid}). Elle ne sera lancée que si l'utilisateur répond « oui ». "
-                                "Présente-lui la mission et demande-lui de confirmer."), f"proposée ({pid})"
-            elif name == "skill_test":
-                if args.get("skill") not in self.skills():
-                    raise PermissionError(f"skill non disponible pour le chat : {args.get('skill')}")
-                out = json.dumps(s.skills.test(args["skill"]), ensure_ascii=False)[:6000]
-            elif name == "fygo_journal":
-                kind = JOURNAL.get(str(args.get("kind")))
-                if kind is None:
-                    raise PermissionError(f"journal inconnu : {args.get('kind')}")
-                rows = s.store.rows(f"SELECT ts, kind, actor, mission_id, data FROM events WHERE kind IN ({','.join('?' * len(kind))}) ORDER BY id DESC LIMIT 10", kind)
-                out = json.dumps([{"date": time.strftime("%d/%m %H:%M:%S", time.localtime(r["ts"])), "type": r["kind"], "acteur": r["actor"], "mission": r["mission_id"],
-                                   "donnees": json.loads(r["data"])} for r in rows], ensure_ascii=False, default=str)[:6000]
-            elif name == "fygo_plan":
-                from fygo.plan import explain
-                r = explain(s, str(args.get("request", ""))[:2000])
-                out = json.dumps({k: r[k] for k in ("decision", "forme", "modele_retenu", "modeles_locaux", "distant", "bases", "skills", "roles", "ressources")},
-                                 ensure_ascii=False, default=str)[:6000]
-            elif name == "mission_status":
-                out = json.dumps(self.status(int(args.get("id", 0))), ensure_ascii=False)
-            else:
+            if tool is None:
                 raise PermissionError(f"outil inconnu : {name}")
-            if prop is None:
-                verdict = "ok"
+            r = tool.run(self, args, convo)
+            if isinstance(r, Proposal):
+                prop = {"proposal": r.pid, "mission": r.mission}
+                out, verdict = r.out, f"proposée ({r.pid})"
+            else:
+                out, verdict = r, "ok"
         except PermissionError as e:
             out, verdict = f"REFUSÉ: {e}", "refusé"
         except Exception as e:                                  # le modèle voit l'erreur et peut s'adapter
-            out, verdict = f"ERREUR: {type(e).__name__}: {str(e)[:300]}", "erreur"
+            if type(e).__name__ == "Denied":                    # refus de périmètre (Guardian, espace documentaire)
+                out, verdict = f"REFUSÉ: {str(e)[:300]}", "refusé"
+            else:
+                out, verdict = f"ERREUR: {type(e).__name__}: {str(e)[:300]}", "erreur"
         if prop:
             # Proposition aboutie (19/11) : une ligne « tool » pour que le décompte des outils du chat soit complet, réduite à la
             # corrélation. Ni objectif, ni description, ni texte de l'utilisateur : ils sont déjà, une seule fois, dans
@@ -307,6 +198,32 @@ class Assistant:
         s.store.event("tool", {"tool": name, "risk": "chat", "verdict": {"ok": "ok", "refusé": "denied"}.get(verdict, "error"),
                                "args": {k: str(v)[:300] for k, v in args.items()}, "output": out[:500]}, None, ROLE)
         return out, verdict
+
+    def execute_bounded(self, name: str, args: dict, convo: str) -> tuple[str, str]:
+        """`execute` avec le délai propre à l'outil (V0.8) : au-delà, le modèle reçoit une erreur claire au lieu d'attendre.
+        Le travail déjà lancé n'est pas tué (fil d'exécution) ; seuls des outils sans effet ou des pipelines ont des délais longs."""
+        tool = BY_NAME.get(name)
+        limit = tool.timeout if tool else 120.0
+        box: dict = {}
+        holder = getattr(self.a, "_who", None)
+        who = getattr(holder, "p", None) if holder is not None else None       # identité de la requête : locale au fil
+
+        def work():
+            if holder is not None:
+                holder.p = who                                  # sans elle, le fil serait ANONYME (rôle propriétaire) : faille
+            try:
+                box["r"] = self.execute(name, args, convo)
+            except Exception as e:                              # execute rattrape déjà tout ; garde-fou
+                box["r"] = (f"ERREUR: {type(e).__name__}: {str(e)[:300]}", "erreur")
+
+        th = threading.Thread(target=work, daemon=True, name=f"outil-{name}")
+        th.start()
+        th.join(limit)
+        if th.is_alive():
+            self.s.store.event("chat_error", {"stage": "tool_timeout", "tool": name, "seconds": limit}, actor=ROLE)
+            return (f"ERREUR: délai dépassé ({limit:.0f} s) pour {name} ; le résultat n'est pas disponible. Dis-le à l'utilisateur "
+                    "sans inventer de résultat.", "erreur (délai)")
+        return box["r"]
 
     def mine(self, pid: str | None) -> bool:
         """Une proposition appartient-elle à l'utilisateur courant ? (sans identité : un seul utilisateur, « local »)"""
@@ -382,6 +299,8 @@ class Assistant:
             self.s.store.event("tool", {"tool": "mission_confirm", "risk": "chat", "verdict": "denied", "proposal": pid,
                                         "user": self.a.who().tag}, None, ROLE)
             return f"La proposition {pid} ne peut pas être lancée : ce compte n'a pas le droit de lancer des missions. Rien n'a été lancé."
+        if data.get("kind") == "cancel":
+            return self._cancel(pid, data)
         with self._lock:
             busy = [r["id"] for r in self.s.store.rows("SELECT id FROM missions WHERE status='running'") if not self.interrupted(r["id"])]
             if busy:
@@ -408,6 +327,24 @@ class Assistant:
         return (f"Mission n° {mid} lancée après votre confirmation (proposition {pid} ; exécution : {how}).\n\n> {goal}\n\n"
                 f"Elle dure en général plusieurs minutes. Demandez « où en est la mission {mid} ? », ou suivez-la sur http://127.0.0.1:8090/ . "
                 "Son statut final tient compte des contrôles automatiques des livrables, pas seulement de l'avis du relecteur.")
+
+    def _cancel(self, pid: str, data: dict) -> str:
+        """Annulation confirmée (V0.8) : visibilité et statut revérifiés au « oui », puis `Orchestrator.cancel` (même chemin que
+        `fygo mission --cancel`). Une mission en cours s'arrête avant son étape suivante ; rien n'est supprimé."""
+        mid = int(data.get("cancel") or 0)
+        st = self.status(mid)
+        if st.get("erreur"):
+            return f"La proposition {pid} ne peut pas être appliquée : {st['erreur']}. Rien n'a été annulé."
+        self.s.store.event("chat_mission", {"proposal": pid, "mission": mid, "kind": "cancel", "approved_by": "utilisateur du chat"}, mid, ROLE)
+        try:
+            r = self.s.orchestrator.cancel(mid, data.get("reason") or "annulation demandée depuis le chat", by=f"chat ({self.a.who().tag})")
+        except Exception as e:
+            return f"Annulation de la mission n° {mid} refusée (proposition {pid}) : {str(e)[:300]}"
+        if r.get("status") == "cancelled":
+            return (f"Mission n° {mid} **annulée** après votre confirmation (proposition {pid}). Son journal et son espace de travail "
+                    "sont conservés ; rien n'a été supprimé.")
+        return (f"Annulation de la mission n° {mid} **demandée** après votre confirmation (proposition {pid}) : "
+                f"{r.get('cancel') or r}. Demandez « où en est la mission {mid} ? » pour le vérifier.")
 
     def history(self, n: int = 20) -> list[dict]:
         """Images générées depuis le chat : description, modèle, licence, taille, durée, date, lien signé — jamais de chemin interne."""
@@ -495,7 +432,7 @@ class Assistant:
             raise KeyError(model)
         model = model or self.s.brain.pick("agent", "speed", "tools").name
         convo = str(body.get("chat_id") or "")[:64]
-        messages = [{"role": "system", "content": SYSTEM}] + [
+        messages = [{"role": "system", "content": SYSTEM + self.hints()}] + [
             {"role": m["role"], "content": text_of(m["content"]).split("\n\n---\n**Actions")[0].split("\n\n---\n**Sources citées")[0][:3000]} for m in msgs[-8:]]
         tools, actions, proposals, consulted = self.tools(), [], [], []
         docs = self.fygo_docs(text_of(msgs[-1]["content"]))
@@ -510,6 +447,8 @@ class Assistant:
         t0 = time.time()
         final = ""
         error = None
+        seen: dict[str, int] = {}                        # V0.8 : appel identique (outil + arguments) → numéro de l'action
+        per_tool: dict[str, int] = {}
         for step in range(MAX_STEPS + 1):
             try:
                 r = self.s.brain.chat("agent", messages, tools=tools if step < MAX_STEPS else None, model=model, actor="chat-assistant", max_tokens=4096)
@@ -529,12 +468,29 @@ class Assistant:
                     args = args if isinstance(args, dict) else {}
                 except ValueError:
                     args = {}
+                key = name + json.dumps(args, sort_keys=True, ensure_ascii=False)
+                tool = BY_NAME.get(name)
+                if key in seen and (tool is None or tool.read_only or tool.proposes):
+                    # V0.8 : un appel identique n'est pas réexécuté (lecture : même résultat ; proposition : déjà enregistrée)
+                    out, verdict = (f"DÉJÀ FAIT : appel identique à l'action n° {seen[key]} de cette réponse ; son résultat est plus haut. "
+                                    "Ne le répète pas : utilise ce résultat, change d'arguments ou conclus."), "doublon évité"
+                    messages.append({"role": "tool", "tool_call_id": tc.get("id", ""), "content": out})
+                    actions.append((name, args, verdict))
+                    continue
+                if per_tool.get(name, 0) >= MAX_SAME_TOOL:
+                    out, verdict = (f"LIMITE : {name} déjà appelé {per_tool[name]} fois dans cette réponse. Conclus avec les résultats "
+                                    "obtenus et dis ce qui manque, sans inventer."), "limite atteinte"
+                    messages.append({"role": "tool", "tool_call_id": tc.get("id", ""), "content": out})
+                    actions.append((name, args, verdict))
+                    continue
                 yield f"_⚙ {name}({', '.join(f'{k}={str(v)[:60]!r}' for k, v in args.items() if k != 'text')}) …_\n"
-                out, verdict = self.execute(name, args, convo)
+                out, verdict = self.execute_bounded(name, args, convo)
                 actions.append((name, args, verdict))
+                seen[key] = len(actions)
+                per_tool[name] = per_tool.get(name, 0) + 1
                 if name == "kb_search" and verdict == "ok":
                     consulted += [m.group(0) for m in self.a.CITE.finditer(out) if m.group(0) not in consulted]
-                if name in ("mission_propose", "mission_resume", "image_propose") and verdict.startswith("proposée"):
+                if name in PROPOSING and verdict.startswith("proposée"):
                     pid = verdict[10:-1]
                     row = self.s.store.rows("SELECT data FROM events WHERE kind='chat_proposal' AND json_extract(data,'$.id')=?", (pid,))
                     d = json.loads(row[0]["data"]) if row else {}
@@ -545,8 +501,8 @@ class Assistant:
         yield "\n" + (final or (f"_(Le modèle {model} a échoué : {error}. Aucune réponse n'a été inventée ; les actions déjà faites sont listées ci-dessous.)_"
                                  if error else "_(Le modèle n'a pas conclu.)_"))
         for pid, goal, kind in proposals:
-            what = "Proposition d'image" if kind == "image" else "Proposition de mission"
-            yield (f"\n\n**{what} `{pid}`** — rien n'est lancé tant que vous ne répondez pas **oui** :\n\n> {goal[:1500]}")
+            what = KIND_LABEL.get(kind, "Proposition de mission")
+            yield (f"\n\n**{what} `{pid}`** — rien n'est {'annulé' if kind == 'cancel' else 'lancé'} tant que vous ne répondez pas **oui** :\n\n> {goal[:1500]}")
         cited = {c for c, _ in cites}
         unused = [c for c in consulted if c not in cited]
         if cites or unused:

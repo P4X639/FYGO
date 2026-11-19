@@ -807,3 +807,57 @@ SIGKILL : reprise refusée tant qu'il est tenu ; état vivante / arrêtée / inc
 Limites restantes : une action externe (réseau, MCP) n'est pas annulable, la confirmation reste humaine ; une écriture en
 ajout rejouée après `--confirm` est doublée si l'humain ne l'a pas vérifiée ; les missions lancées par un service non
 redémarré tournent avec l'ancien moteur.
+
+## ADR-075 — Registre d'outils de FYGO Assistant ; suivi et annulation des missions depuis le chat (2026-11-19, branche v08)
+
+Contexte : chaque outil du chat demandait de modifier ensemble `Assistant.tools`, `Assistant.execute` et la consigne. Les
+fonctions de suivi des missions (`--history`, `--cancel`, `--active`) n'existaient qu'en ligne de commande
+(docs/AUDIT-CHAT-CLI.md). Rien n'empêchait le modèle de répéter un appel identique, et aucun outil n'avait de délai.
+
+Décision :
+1. **Registre** (`chat/tools.py`). Un outil = une entrée : schéma, condition d'accès (droits du compte), fonction, et les
+   propriétés `read_only`, `proposes`, `timeout`, `hint`.
+   - La consigne d'un outil n'est ajoutée que s'il est proposé au compte.
+   - Un outil absent de la liste du compte n'est jamais exécuté.
+2. **Nouveaux outils** :
+   - `missions_list` et `mission_history`, en lecture ; un compte qui n'est pas propriétaire ne voit que ses missions ;
+   - `mission_cancel`, proposé puis appliqué au « oui » par `Orchestrator.cancel`, avec visibilité et droit revérifiés au
+     « oui » ;
+   - `docspace_inventory`, en lecture, propriétaire seul, racines autorisées seulement.
+3. **Boucle** :
+   - un appel identique n'est pas réexécuté dans une même réponse ;
+   - un même outil est exécuté 4 fois au plus ;
+   - chaque outil a un délai propre. L'identité de la requête (locale au fil d'exécution) est propagée au fil qui exécute
+     l'outil. Sans cette propagation, l'appel s'exécutait en ANONYME, donc avec le rôle du propriétaire : faille trouvée
+     par les tests avant le commit.
+
+Conséquences :
+- Les schémas des 11 outils historiques sont **identiques octet pour octet** pour les quatre comptes du banc.
+- `--confirm` (reprise d'une mission suspendue) reste hors du chat : c'est une décision humaine après vérification.
+- Les tests ne détectent pas un outil lent qui continue en arrière-plan après son délai : le fil n'est pas tué. Seuls des
+  outils en lecture et les pipelines ont des délais longs.
+
+## ADR-076 — Import documentaire en deux temps (2026-11-19, branche v08, expérimental)
+
+Décision : une boîte de dépôt par base (`var/kb-inbox/<base>/`).
+- `fygo kb import BASE` analyse sans rien indexer. Verdicts possibles : prêt, doublon, déjà indexé, homonyme, suspect
+  (motifs d'injection), refusé.
+- `--apply` indexe les seuls fichiers prêts, plus les homonymes et les suspects si l'humain les accepte nommément.
+- Les fichiers indexés sont **déplacés** dans `var/kb-files/<base>/`, qui devient leur emplacement stable. Rien n'est
+  supprimé.
+
+Raisons : l'homonymie est la première cause de renvois ambigus (ADR-073). Une injection déposée dans une base
+deviendrait un « extrait vérifié ».
+
+Reste à faire : l'interface de dépôt dans fygo-ui. Elle demande une authentification du navigateur, que fygo-ui n'a pas
+aujourd'hui pour ses pages.
+
+## ADR-077 — Plafond de mémoire du code exécuté (2026-11-19, branche v08)
+
+Décision : `RLIMIT_AS` posé avant bwrap (hérité par tous les enfants) pour `run_python` et `run_cmd`.
+- Valeur : `[guardian] exec_memory_mb`, 4096 par défaut ; 0 désactive le plafond.
+- Mesuré en réel : une allocation de 6 Gio échoue en MemoryError, 512 Mio passent. La suite complète des tests passe sous
+  ce plafond.
+
+Raison : la mémoire est partagée avec les modèles (128 Go unifiés). Un code d'agent qui alloue sans fin pouvait faire
+décharger un modèle ou remplir l'échange.
