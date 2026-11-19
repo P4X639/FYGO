@@ -62,6 +62,7 @@ def chat(base_url: str, model: str, messages: list, *, tools: list | None = None
         # raisonnement qui épuise le budget de jetons : réponse vide, à ne pas confondre avec une réponse fausse
         "truncated": choice.get("finish_reason") == "length" and not msg.get("content") and not msg.get("tool_calls"),
         "prompt_tps": (data.get("timings") or {}).get("prompt_per_second"),
+        "finish_reason": choice.get("finish_reason"),
     }
 
 

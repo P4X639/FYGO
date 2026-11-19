@@ -253,3 +253,11 @@ class TestFlatConclusion(AssistantCase):
         self.assertTrue(out[-1]["content"].endswith("FIN"))
         self.assertIn("R1", out[-1]["content"])
         self.assertEqual(A.conclusion_messages(msgs[:2], "FIN")[-1]["content"], "FIN")
+
+    def test_llm_event_records_lengths_not_text(self):
+        self.run_to_limit()
+        ev = [json.loads(r["data"]) for r in self.sys.store.rows("SELECT data FROM events WHERE kind='llm' AND actor='chat-assistant' ORDER BY id")]
+        self.assertEqual(ev[-1]["content_chars"], len("Le port est 8080."))
+        self.assertIn("finish", ev[-1])
+        self.assertIn("reasoning_chars", ev[-1])
+        self.assertNotIn("8080", json.dumps(ev[-1]))                                    # aucun texte de réponse dans le journal

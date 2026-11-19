@@ -128,7 +128,10 @@ class Brain:
                              retry=False, **{**kw, "temperature": 0.7, "max_tokens": more})
         self.store.event("llm", {"model": m.name, "category": category, "seconds": round(r["seconds"], 2),
                                  "tps": r["tps"], "usage": r["usage"], "tool_calls": len(r["tool_calls"]),
-                                 "truncated": r["truncated"]}, mission_id, actor)
+                                 "truncated": r["truncated"],
+                                 # 19/11 : diagnostic des réponses vides (tour final sans outil) — longueurs seulement, aucun texte
+                                 "finish": r.get("finish_reason"), "content_chars": len(r.get("content") or ""),
+                                 "reasoning_chars": len(r.get("reasoning") or "")}, mission_id, actor)
         if r["truncated"] and retry:
             # boucle de raisonnement observée à température 0 : un second essai plus chaud en sort le plus souvent
             return self.chat(category, messages, tools=tools, model=m.name, mission_id=mission_id, actor=actor,
