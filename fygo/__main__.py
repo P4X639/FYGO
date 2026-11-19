@@ -132,7 +132,8 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("watch", help="veille planifiée : versions des briques suivies, nouveaux dépôts et modèles ; rapport daté")
     sub.add_parser("backup", help="sauvegarde cohérente de la base dans le dossier de sauvegardes")
     p = sub.add_parser("intel", help="Intelligence & Optimization : inventaire, veille, analyse, résumés, exécution quotidienne (var/intel.db)")
-    p.add_argument("action", choices=["inventory", "collect", "analyze", "summarize", "base", "run", "status", "bench", "compare", "candidate"])
+    p.add_argument("action", choices=["inventory", "collect", "analyze", "summarize", "base", "run", "status", "bench", "compare", "candidate", "fiches"])
+    p.add_argument("--json", action="store_true", help="fiches : sortie JSON (défaut : texte lisible)")
     p.add_argument("--only", nargs="*", help="collect : préfixes de sources (flux:, releases:, arxiv:, hf:, github:, searxng:)")
     p.add_argument("--phases", nargs="*", help="run : phases à exécuter (inventaire collecte analyse resumes base synthese)")
     p.add_argument("--trigger", default="manuel", help="run : minuterie | manuel | reprise")
@@ -443,6 +444,10 @@ def main(argv: list[str] | None = None) -> int:
         srv = make_server(s)
         print(f"FYGO OS — supervision sur http://{srv.server_address[0]}:{srv.server_address[1]}")
         srv.serve_forever()
+    elif a.cmd == "intel" and a.action == "fiches":            # centre d'innovations : lecture seule de var/intel.db
+        from .intel.fiches import fiches, texte
+        res = fiches(s.cfg.data_dir / "intel.db")
+        out(res) if a.json else print(texte(res))
     elif a.cmd == "intel":
         from .intel.core import PHASES, Intel
         it = Intel(s)

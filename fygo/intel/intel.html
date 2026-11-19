@@ -44,6 +44,7 @@ details summary{cursor:pointer;color:var(--sec);font-size:12px}.ask{position:rel
 <a href="/dashboard/optimisation">Optimisation FYGO</a><a href="/dashboard/inventaire">Inventaire</a><a href="/dashboard/bancs">Bancs et exécutions</a><a href="/a-propos">À propos de FYGO</a><a href="/supervision">Missions</a></nav>
 <section id="status"><div class="tiles" id="tiles"></div><div class="bar" id="runbar"></div></section>
 <div id="view"></div>
+<div id="fiches"></div>
 <div id="toast" role="status"></div>
 <script>
 'use strict';
@@ -281,12 +282,28 @@ function compareBox(list){
 async function installed(){try{const d=await get('/api/intel/inventory');const x=d.courant?.data;if(!x)return;
  S.installed=[...(x.moteurs||[]).filter(e=>e.present).map(e=>`${e.nom} ${e.version||''}`),...(x.modeles||[]).filter(m=>m.nature==='local').map(m=>`${m.nom} (${m.quantification_entete||m.quantification_nom})`),
   ...(x.conteneurs||[]).map(c=>c.image)].join(', ')}catch(e){}}
+/* Centre d'innovations (V0.9) : fiches décisionnelles en lecture seule ; textes de veille = données, insérés en nœuds texte */
+async function loadFiches(){
+ const d=await get('/api/intel/fiches');const box=$('#fiches');
+ const P={haute:'crit',moyenne:'warn',basse:'',aucune:''};
+ const li=(t,xs)=>el('div',{},el('b',{},t+' : '),Array.isArray(xs)?xs.join(' ; '):String(xs||'—'));
+ box.replaceChildren(el('section',{},el('h2',{},`Centre d'innovations — ${d.fiches.length} fiche(s)`),
+  el('div',{cls:'mut'},'Statuts : '+Object.entries(d.statuts||{}).map(([k,v])=>`${k} ${v}`).join(' · ')+'. '+(d.regle||'')+'. Lecture seule : aucune fiche n\'est appliquée sans décision du propriétaire.'),
+  ...d.fiches.map(f=>el('details',{cls:'card'},
+   el('summary',{},stat(P[f.priorite]||'',`priorité ${f.priorite}`),' ',stat(f.statut==='adoptée'?'good':'',f.statut),' ',el('b',{},f.titre)),
+   li('Synthèse'+(f.source&&f.source.url?' (donnée externe non vérifiée)':''),f.synthese),
+   f.source&&f.source.url?el('div',{},el('b',{},'Source : '),link(f.source.url,f.source.titre||f.source.url),' ',el('span',{cls:'mut'},`${f.source.origine||''} ${f.source.date||''}`)):null,
+   li('Intérêt pour FYGO',f.interet),li('Prérequis',f.prerequis),li('Gains potentiels',f.gains_potentiels),li('Risques',f.risques),
+   li('Tests nécessaires',f.tests),li('Recommandation',f.recommandation),
+   f.mesure?li('Mesure',`${f.mesure.reference} contre ${f.mesure.candidat} → ${f.mesure.verdict} (${f.mesure.portee||''})`):null,
+   f.anomalie?el('div',{cls:'mut'},'Anomalie : '+f.anomalie):null,li('Retour arrière',f.retour_arriere)))))}
 async function main(){
  document.querySelectorAll('#nav a').forEach(a=>{if(a.getAttribute('href')===location.pathname)a.className='on'});
  $('#title').textContent='FYGO OS — '+(TITLES[PAGE]||'veille');$('#sub').textContent=SUBS[PAGE]||'';document.title='FYGO — '+(TITLES[PAGE]||'veille');
  await loadStatus().catch(e=>toast('État indisponible : '+e.message));installed();
  const f={veille:loadItems,innovations:loadItems,optimisation:loadRecos,inventaire:()=>loadInventory(),bancs:loadBench}[PAGE]||loadItems;
  await f().catch(e=>$('#view').replaceChildren(el('section',{},'Erreur de chargement : '+e.message)));
+ if(PAGE==='innovations')await loadFiches().catch(e=>$('#fiches').replaceChildren(el('section',{},'Fiches indisponibles : '+e.message)));
  setInterval(()=>loadStatus().catch(()=>{}),20000)}
 main();
 </script>
