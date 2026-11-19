@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="400" viewBox="0 0 720 400" role="img" aria-labelledby="g824981ddd4-t g824981ddd4-d" font-family="sans-serif" font-size="12">
+<title id="g824981ddd4-t">compte(*) selon date</title>
+<desc id="g824981ddd4-d">Courbe temporelle : compte(*) par date (30 dates). Source : ventes-cp1252.csv (SHA-256 8cc35893adbcd28a…), 245 enregistrement(s).</desc>
+<rect width="720" height="400" fill="#ffffff"/>
+<text x="10" y="22" font-size="14" font-weight="bold">compte(*) selon date</text>
+<line x1="80" y1="326" x2="680" y2="326" stroke="#dddddd"/>
+<text x="74" y="330" text-anchor="end">8</text>
+<line x1="80" y1="270" x2="680" y2="270" stroke="#dddddd"/>
+<text x="74" y="274" text-anchor="end">8.2</text>
+<line x1="80" y1="214" x2="680" y2="214" stroke="#dddddd"/>
+<text x="74" y="218" text-anchor="end">8.4</text>
+<line x1="80" y1="158" x2="680" y2="158" stroke="#dddddd"/>
+<text x="74" y="162" text-anchor="end">8.6</text>
+<line x1="80" y1="102" x2="680" y2="102" stroke="#dddddd"/>
+<text x="74" y="106" text-anchor="end">8.8</text>
+<line x1="80" y1="46" x2="680" y2="46" stroke="#dddddd"/>
+<text x="74" y="50" text-anchor="end">9</text>
+<line x1="80" y1="326" x2="80" y2="331" stroke="#444444"/>
+<text x="80" y="344" text-anchor="middle">2026-01-01</text>
+<line x1="204.14" y1="326" x2="204.14" y2="331" stroke="#444444"/>
+<text x="204.14" y="344" text-anchor="middle">2026-01-07</text>
+<line x1="328.28" y1="326" x2="328.28" y2="331" stroke="#444444"/>
+<text x="328.28" y="344" text-anchor="middle">2026-01-13</text>
+<line x1="431.72" y1="326" x2="431.72" y2="331" stroke="#444444"/>
+<text x="431.72" y="344" text-anchor="middle">2026-01-18</text>
+<line x1="555.86" y1="326" x2="555.86" y2="331" stroke="#444444"/>
+<text x="555.86" y="344" text-anchor="middle">2026-01-24</text>
+<line x1="680" y1="326" x2="680" y2="331" stroke="#444444"/>
+<text x="680" y="344" text-anchor="middle">2026-01-30</text>
+<line x1="80" y1="46" x2="80" y2="326" stroke="#444444"/>
+<line x1="80" y1="326" x2="680" y2="326" stroke="#444444"/>
+<text x="380" y="364" text-anchor="middle">date</text>
+<text x="16" y="186" text-anchor="middle" transform="rotate(-90 16 186)">compte(*)</text>
+<polyline fill="none" stroke="#3b6ea5" stroke-width="2" points="80,46 100.69,46 121.38,46 142.07,46 162.76,46 183.45,326 204.14,326 224.83,326 245.52,326 266.21,326 286.9,326 307.59,326 328.28,326 348.97,326 369.66,326 390.34,326 411.03,326 431.72,326 452.41,326 473.1,326 493.79,326 514.48,326 535.17,326 555.86,326 576.55,326 597.24,326 617.93,326 638.62,326 659.31,326 680,326"/>
+<circle cx="80" cy="46" r="3" fill="#3b6ea5"><title>2026-01-01 : 9</title></circle>
+<circle cx="100.69" cy="46" r="3" fill="#3b6ea5"><title>2026-01-02 : 9</title></circle>
+<circle cx="121.38" cy="46" r="3" fill="#3b6ea5"><title>2026-01-03 : 9</title></circle>
+<circle cx="142.07" cy="46" r="3" fill="#3b6ea5"><title>2026-01-04 : 9</title></circle>
+<circle cx="162.76" cy="46" r="3" fill="#3b6ea5"><title>2026-01-05 : 9</title></circle>
+<circle cx="183.45" cy="326" r="3" fill="#3b6ea5"><title>2026-01-06 : 8</title></circle>
+<circle cx="204.14" cy="326" r="3" fill="#3b6ea5"><title>2026-01-07 : 8</title></circle>
+<circle cx="224.83" cy="326" r="3" fill="#3b6ea5"><title>2026-01-08 : 8</title></circle>
+<circle cx="245.52" cy="326" r="3" fill="#3b6ea5"><title>2026-01-09 : 8</title></circle>
+<circle cx="266.21" cy="326" r="3" fill="#3b6ea5"><title>2026-01-10 : 8</title></circle>
+<circle cx="286.9" cy="326" r="3" fill="#3b6ea5"><title>2026-01-11 : 8</title></circle>
+<circle cx="307.59" cy="326" r="3" fill="#3b6ea5"><title>2026-01-12 : 8</title></circle>
+<circle cx="328.28" cy="326" r="3" fill="#3b6ea5"><title>2026-01-13 : 8</title></circle>
+<circle cx="348.97" cy="326" r="3" fill="#3b6ea5"><title>2026-01-14 : 8</title></circle>
+<circle cx="369.66" cy="326" r="3" fill="#3b6ea5"><title>2026-01-15 : 8</title></circle>
+<circle cx="390.34" cy="326" r="3" fill="#3b6ea5"><title>2026-01-16 : 8</title></circle>
+<circle cx="411.03" cy="326" r="3" fill="#3b6ea5"><title>2026-01-17 : 8</title></circle>
+<circle cx="431.72" cy="326" r="3" fill="#3b6ea5"><title>2026-01-18 : 8</title></circle>
+<circle cx="452.41" cy="326" r="3" fill="#3b6ea5"><title>2026-01-19 : 8</title></circle>
+<circle cx="473.1" cy="326" r="3" fill="#3b6ea5"><title>2026-01-20 : 8</title></circle>
+<circle cx="493.79" cy="326" r="3" fill="#3b6ea5"><title>2026-01-21 : 8</title></circle>
+<circle cx="514.48" cy="326" r="3" fill="#3b6ea5"><title>2026-01-22 : 8</title></circle>
+<circle cx="535.17" cy="326" r="3" fill="#3b6ea5"><title>2026-01-23 : 8</title></circle>
+<circle cx="555.86" cy="326" r="3" fill="#3b6ea5"><title>2026-01-24 : 8</title></circle>
+<circle cx="576.55" cy="326" r="3" fill="#3b6ea5"><title>2026-01-25 : 8</title></circle>
+<circle cx="597.24" cy="326" r="3" fill="#3b6ea5"><title>2026-01-26 : 8</title></circle>
+<circle cx="617.93" cy="326" r="3" fill="#3b6ea5"><title>2026-01-27 : 8</title></circle>
+<circle cx="638.62" cy="326" r="3" fill="#3b6ea5"><title>2026-01-28 : 8</title></circle>
+<circle cx="659.31" cy="326" r="3" fill="#3b6ea5"><title>2026-01-29 : 8</title></circle>
+<circle cx="680" cy="326" r="3" fill="#3b6ea5"><title>2026-01-30 : 8</title></circle>
+</svg>

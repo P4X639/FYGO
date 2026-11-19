@@ -1,0 +1,741 @@
+{
+ "auteur": "FYGO OS, chantier S3 (données et documents produits)",
+ "blocs": [
+  {
+   "niveau": 2,
+   "t": "h",
+   "texte": "Résumé"
+  },
+  {
+   "t": "p",
+   "texte": "Document produit par `fygo report-doc` à partir de résultats réels de `fygo data` sur un jeu synthétique à réponses connues et sur un jeu public local (distro-info, licence ISC). Chaque chiffre est recalculable : les empreintes des fichiers sources et des résultats figurent dans le document, et celles de toutes les entrées et sorties dans manifeste.json."
+  },
+  {
+   "t": "p",
+   "texte": "Aucune donnée personnelle : jeux synthétiques et publics seulement."
+  },
+  {
+   "niveau": 2,
+   "t": "h",
+   "texte": "Profil du jeu synthétique (CP1252, décimales à virgule, marqueurs de manquants)"
+  },
+  {
+   "t": "p",
+   "texte": "Profil calculé sur ventes-cp1252.csv ; les marqueurs NA, null et - sont reconnus et comptés."
+  },
+  {
+   "csv": "tableau_01.csv",
+   "entete": [
+    "colonne",
+    "type",
+    "compte",
+    "manquants",
+    "manquants_detail",
+    "distincts",
+    "min",
+    "max",
+    "etendue",
+    "somme",
+    "moyenne",
+    "mediane",
+    "variance",
+    "ecart_type",
+    "q1",
+    "q3",
+    "valeurs_frequentes"
+   ],
+   "lignes": [
+    [
+     "id",
+     "entier",
+     245,
+     0,
+     "",
+     240,
+     1,
+     240,
+     239,
+     28935,
+     118.10204081632654,
+     118,
+     4998.411676145868,
+     70.69944608089845,
+     57.0,
+     179.0,
+     null
+    ],
+    [
+     "region",
+     "texte",
+     245,
+     0,
+     "",
+     4,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     "Nord (62); Est (61); Ouest (61); Sud (61)"
+    ],
+    [
+     "produit",
+     "texte",
+     245,
+     0,
+     "",
+     3,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     "A (82); B (82); C (81)"
+    ],
+    [
+     "ville",
+     "texte",
+     245,
+     0,
+     "",
+     4,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     "Saint-Étienne (62); Besançon (61); Nîmes (61); Orléans (61)"
+    ],
+    [
+     "date",
+     "date",
+     245,
+     0,
+     "",
+     30,
+     "2026-01-01",
+     "2026-01-30",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    [
+     "unites",
+     "entier",
+     209,
+     36,
+     "« vides » × 12; « NA » × 12; « null » × 6; « - » × 6",
+     10,
+     1,
+     10,
+     9,
+     1071,
+     5.124401913875598,
+     5,
+     7.917142068457858,
+     2.813741649202687,
+     3.0,
+     7.0,
+     null
+    ],
+    [
+     "prix",
+     "decimal",
+     245,
+     0,
+     "",
+     8,
+     1.25,
+     10.0,
+     8.75,
+     1368.75,
+     5.586734693877551,
+     5.0,
+     8.20325568752091,
+     2.8641326239406077,
+     2.5,
+     7.5,
+     null
+    ],
+    [
+     "valeur",
+     "entier",
+     245,
+     0,
+     "",
+     3,
+     -9000,
+     10000,
+     19000,
+     25300,
+     103.26530612244898,
+     100,
+     741054.8678487788,
+     860.8454378393249,
+     100.0,
+     100.0,
+     null
+    ]
+   ],
+   "t": "table",
+   "titre": "Profil des colonnes — profil ; manquants : vides + NA, N/A, null, -",
+   "total_lignes": 8
+  },
+  {
+   "t": "p",
+   "texte": "Anomalies : 5 ligne(s) en double ; colonnes constantes : aucune ; valeurs aberrantes (IQR) : valeur (2)."
+  },
+  {
+   "t": "source",
+   "texte": "Données : ventes-cp1252.csv — SHA-256 8cc35893adbcd28a9b81628baec16f97dbdb933b009115794383bdca16e661a0 — 245 enregistrement(s) utilisé(s) sur 245 — empreinte du résultat 1f6c0f3ae3164ae72c6218d198f55b5e80abb5bbbd26e6597161d858872fc3ba — fygo.dataset 0.2, calculé le 2026-11-20T00:10:12 ; recalculable par `fygo data verify`."
+  },
+  {
+   "t": "source",
+   "texte": "Entrée : sorties/profil-ventes-cp1252-csv.json — SHA-256 97239dd90bcfd758812127daada0f6a82e2244058d1780f28531de4fce6c590d — 9182 octets"
+  },
+  {
+   "niveau": 2,
+   "t": "h",
+   "texte": "Agrégation globale"
+  },
+  {
+   "csv": "tableau_02.csv",
+   "entete": [
+    "compte(*)",
+    "somme(unites)",
+    "moyenne(unites)",
+    "mediane(unites)",
+    "ecart_type(unites)",
+    "variance(unites)",
+    "distincts(ville)"
+   ],
+   "lignes": [
+    [
+     245,
+     1071,
+     5.124401913875598,
+     5,
+     2.813741649202687,
+     7.917142068457858,
+     4
+    ]
+   ],
+   "t": "table",
+   "titre": "Agrégation — groupby ; par (global) ; compte(*), somme(unites), moyenne(unites), mediane(unites), ecart_type(unites), variance(unites), distincts(ville) ; manquants : vides + NA, N/A, null, -",
+   "total_lignes": 1
+  },
+  {
+   "t": "source",
+   "texte": "Données : ventes-cp1252.csv — SHA-256 8cc35893adbcd28a9b81628baec16f97dbdb933b009115794383bdca16e661a0 — 245 enregistrement(s) utilisé(s) sur 245 — empreinte du résultat 9c452a840e49e15e26ef9e77568fff665e1f292e4314b6c8a2b2589d7ff8f4f3 — fygo.dataset 0.2, calculé le 2026-11-20T00:10:13 ; recalculable par `fygo data verify`."
+  },
+  {
+   "t": "source",
+   "texte": "Entrée : sorties/global.json — SHA-256 14edacd641fbfd0594917ed1376e1b5c045c6bfc922b5ab576fbeede4eb459a3 — 4957 octets"
+  },
+  {
+   "niveau": 2,
+   "t": "h",
+   "texte": "Tableau croisé région × produit"
+  },
+  {
+   "csv": "tableau_03.csv",
+   "entete": [
+    "region",
+    "A",
+    "B",
+    "C",
+    "(total)"
+   ],
+   "lignes": [
+    [
+     "Est",
+     20,
+     20,
+     21,
+     61
+    ],
+    [
+     "Nord",
+     21,
+     21,
+     20,
+     62
+    ],
+    [
+     "Ouest",
+     21,
+     20,
+     20,
+     61
+    ],
+    [
+     "Sud",
+     20,
+     21,
+     20,
+     61
+    ],
+    [
+     "(total)",
+     82,
+     82,
+     81,
+     245
+    ]
+   ],
+   "t": "table",
+   "titre": "Tableau croisé — pivot ; compte(*) ; lignes region × colonnes produit ; manquants : vides + NA, N/A, null, -",
+   "total_lignes": 5
+  },
+  {
+   "t": "source",
+   "texte": "Données : ventes-cp1252.csv — SHA-256 8cc35893adbcd28a9b81628baec16f97dbdb933b009115794383bdca16e661a0 — 245 enregistrement(s) utilisé(s) sur 245 — empreinte du résultat 7b121df0a7712fc2e08a7d539ad175edbf6dbc70dd0622530fdd40a3a37d02b9 — fygo.dataset 0.2, calculé le 2026-11-20T00:10:13 ; recalculable par `fygo data verify`."
+  },
+  {
+   "t": "source",
+   "texte": "Entrée : sorties/pivot-compte.json — SHA-256 0229823a5e0321356776ae1094d099d7c97a0037546b573011cf7cca5a1880b0 — 4629 octets"
+  },
+  {
+   "niveau": 2,
+   "t": "h",
+   "texte": "Unités vendues par date"
+  },
+  {
+   "fichier": "graphique_01.svg",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"720\" height=\"400\" viewBox=\"0 0 720 400\" role=\"img\" aria-labelledby=\"g824981ddd4-t g824981ddd4-d\" font-family=\"sans-serif\" font-size=\"12\">\n<title id=\"g824981ddd4-t\">compte(*) selon date</title>\n<desc id=\"g824981ddd4-d\">Courbe temporelle : compte(*) par date (30 dates). Source : ventes-cp1252.csv (SHA-256 8cc35893adbcd28a…), 245 enregistrement(s).</desc>\n<rect width=\"720\" height=\"400\" fill=\"#ffffff\"/>\n<text x=\"10\" y=\"22\" font-size=\"14\" font-weight=\"bold\">compte(*) selon date</text>\n<line x1=\"80\" y1=\"326\" x2=\"680\" y2=\"326\" stroke=\"#dddddd\"/>\n<text x=\"74\" y=\"330\" text-anchor=\"end\">8</text>\n<line x1=\"80\" y1=\"270\" x2=\"680\" y2=\"270\" stroke=\"#dddddd\"/>\n<text x=\"74\" y=\"274\" text-anchor=\"end\">8.2</text>\n<line x1=\"80\" y1=\"214\" x2=\"680\" y2=\"214\" stroke=\"#dddddd\"/>\n<text x=\"74\" y=\"218\" text-anchor=\"end\">8.4</text>\n<line x1=\"80\" y1=\"158\" x2=\"680\" y2=\"158\" stroke=\"#dddddd\"/>\n<text x=\"74\" y=\"162\" text-anchor=\"end\">8.6</text>\n<line x1=\"80\" y1=\"102\" x2=\"680\" y2=\"102\" stroke=\"#dddddd\"/>\n<text x=\"74\" y=\"106\" text-anchor=\"end\">8.8</text>\n<line x1=\"80\" y1=\"46\" x2=\"680\" y2=\"46\" stroke=\"#dddddd\"/>\n<text x=\"74\" y=\"50\" text-anchor=\"end\">9</text>\n<line x1=\"80\" y1=\"326\" x2=\"80\" y2=\"331\" stroke=\"#444444\"/>\n<text x=\"80\" y=\"344\" text-anchor=\"middle\">2026-01-01</text>\n<line x1=\"204.14\" y1=\"326\" x2=\"204.14\" y2=\"331\" stroke=\"#444444\"/>\n<text x=\"204.14\" y=\"344\" text-anchor=\"middle\">2026-01-07</text>\n<line x1=\"328.28\" y1=\"326\" x2=\"328.28\" y2=\"331\" stroke=\"#444444\"/>\n<text x=\"328.28\" y=\"344\" text-anchor=\"middle\">2026-01-13</text>\n<line x1=\"431.72\" y1=\"326\" x2=\"431.72\" y2=\"331\" stroke=\"#444444\"/>\n<text x=\"431.72\" y=\"344\" text-anchor=\"middle\">2026-01-18</text>\n<line x1=\"555.86\" y1=\"326\" x2=\"555.86\" y2=\"331\" stroke=\"#444444\"/>\n<text x=\"555.86\" y=\"344\" text-anchor=\"middle\">2026-01-24</text>\n<line x1=\"680\" y1=\"326\" x2=\"680\" y2=\"331\" stroke=\"#444444\"/>\n<text x=\"680\" y=\"344\" text-anchor=\"middle\">2026-01-30</text>\n<line x1=\"80\" y1=\"46\" x2=\"80\" y2=\"326\" stroke=\"#444444\"/>\n<line x1=\"80\" y1=\"326\" x2=\"680\" y2=\"326\" stroke=\"#444444\"/>\n<text x=\"380\" y=\"364\" text-anchor=\"middle\">date</text>\n<text x=\"16\" y=\"186\" text-anchor=\"middle\" transform=\"rotate(-90 16 186)\">compte(*)</text>\n<polyline fill=\"none\" stroke=\"#3b6ea5\" stroke-width=\"2\" points=\"80,46 100.69,46 121.38,46 142.07,46 162.76,46 183.45,326 204.14,326 224.83,326 245.52,326 266.21,326 286.9,326 307.59,326 328.28,326 348.97,326 369.66,326 390.34,326 411.03,326 431.72,326 452.41,326 473.1,326 493.79,326 514.48,326 535.17,326 555.86,326 576.55,326 597.24,326 617.93,326 638.62,326 659.31,326 680,326\"/>\n<circle cx=\"80\" cy=\"46\" r=\"3\" fill=\"#3b6ea5\"><title>2026-01-01 : 9</title></circle>\n<circle cx=\"100.69\" cy=\"46\" r=\"3\" fill=\"#3b6ea5\"><title>2026-01-02 : 9</title></circle>\n<circle cx=\"121.38\" cy=\"46\" r=\"3\" fill=\"#3b6ea5\"><title>2026-01-03 : 9</title></circle>\n<circle cx=\"142.07\" cy=\"46\" r=\"3\" fill=\"#3b6ea5\"><title>2026-01-04 : 9</title></circle>\n<circle cx=\"162.76\" cy=\"46\" r=\"3\" fill=\"#3b6ea5\"><title>2026-01-05 : 9</title></circle>\n<circle cx=\"183.45\" cy=\"326\" r=\"3\" fill=\"#3b6ea5\"><title>2026-01-06 : 8</title></circle>\n<circle cx=\"204.14\" cy=\"326\" r=\"3\" fill=\"#3b6ea5\"><title>2026-01-07 : 8</title></circle>\n<circle cx=\"224.83\" cy=\"326\" r=\"3\" fill=\"#3b6ea5\"><title>2026-01-08 : 8</title></circle>\n<circle cx=\"245.52\" cy=\"326\" r=\"3\" fill=\"#3b6ea5\"><title>2026-01-09 : 8</title></circle>\n<circle cx=\"266.21\" cy=\"326\" r=\"3\" fill=\"#3b6ea5\"><title>2026-01-10 : 8</title></circle>\n<circle cx=\"286.9\" cy=\"326\" r=\"3\" fill=\"#3b6ea5\"><title>2026-01-11 : 8</title></circle>\n<circle cx=\"307.59\" cy=\"326\" r=\"3\" fill=\"#3b6ea5\"><title>2026-01-12 : 8</title></circle>\n<circle cx=\"328.28\" cy=\"326\" r=\"3\" fill=\"#3b6ea5\"><title>2026-01-13 : 8</title></circle>\n<circle cx=\"348.97\" cy=\"326\" r=\"3\" fill=\"#3b6ea5\"><title>2026-01-14 : 8</title></circle>\n<circle cx=\"369.66\" cy=\"326\" r=\"3\" fill=\"#3b6ea5\"><title>2026-01-15 : 8</title></circle>\n<circle cx=\"390.34\" cy=\"326\" r=\"3\" fill=\"#3b6ea5\"><title>2026-01-16 : 8</title></circle>\n<circle cx=\"411.03\" cy=\"326\" r=\"3\" fill=\"#3b6ea5\"><title>2026-01-17 : 8</title></circle>\n<circle cx=\"431.72\" cy=\"326\" r=\"3\" fill=\"#3b6ea5\"><title>2026-01-18 : 8</title></circle>\n<circle cx=\"452.41\" cy=\"326\" r=\"3\" fill=\"#3b6ea5\"><title>2026-01-19 : 8</title></circle>\n<circle cx=\"473.1\" cy=\"326\" r=\"3\" fill=\"#3b6ea5\"><title>2026-01-20 : 8</title></circle>\n<circle cx=\"493.79\" cy=\"326\" r=\"3\" fill=\"#3b6ea5\"><title>2026-01-21 : 8</title></circle>\n<circle cx=\"514.48\" cy=\"326\" r=\"3\" fill=\"#3b6ea5\"><title>2026-01-22 : 8</title></circle>\n<circle cx=\"535.17\" cy=\"326\" r=\"3\" fill=\"#3b6ea5\"><title>2026-01-23 : 8</title></circle>\n<circle cx=\"555.86\" cy=\"326\" r=\"3\" fill=\"#3b6ea5\"><title>2026-01-24 : 8</title></circle>\n<circle cx=\"576.55\" cy=\"326\" r=\"3\" fill=\"#3b6ea5\"><title>2026-01-25 : 8</title></circle>\n<circle cx=\"597.24\" cy=\"326\" r=\"3\" fill=\"#3b6ea5\"><title>2026-01-26 : 8</title></circle>\n<circle cx=\"617.93\" cy=\"326\" r=\"3\" fill=\"#3b6ea5\"><title>2026-01-27 : 8</title></circle>\n<circle cx=\"638.62\" cy=\"326\" r=\"3\" fill=\"#3b6ea5\"><title>2026-01-28 : 8</title></circle>\n<circle cx=\"659.31\" cy=\"326\" r=\"3\" fill=\"#3b6ea5\"><title>2026-01-29 : 8</title></circle>\n<circle cx=\"680\" cy=\"326\" r=\"3\" fill=\"#3b6ea5\"><title>2026-01-30 : 8</title></circle>\n</svg>",
+   "t": "chart",
+   "titre": "compte(*) selon date"
+  },
+  {
+   "csv": "tableau_04.csv",
+   "entete": [
+    "date",
+    "compte(*)"
+   ],
+   "lignes": [
+    [
+     "2026-01-01",
+     9
+    ],
+    [
+     "2026-01-02",
+     9
+    ],
+    [
+     "2026-01-03",
+     9
+    ],
+    [
+     "2026-01-04",
+     9
+    ],
+    [
+     "2026-01-05",
+     9
+    ],
+    [
+     "2026-01-06",
+     8
+    ],
+    [
+     "2026-01-07",
+     8
+    ],
+    [
+     "2026-01-08",
+     8
+    ],
+    [
+     "2026-01-09",
+     8
+    ],
+    [
+     "2026-01-10",
+     8
+    ],
+    [
+     "2026-01-11",
+     8
+    ],
+    [
+     "2026-01-12",
+     8
+    ],
+    [
+     "2026-01-13",
+     8
+    ],
+    [
+     "2026-01-14",
+     8
+    ],
+    [
+     "2026-01-15",
+     8
+    ],
+    [
+     "2026-01-16",
+     8
+    ],
+    [
+     "2026-01-17",
+     8
+    ],
+    [
+     "2026-01-18",
+     8
+    ],
+    [
+     "2026-01-19",
+     8
+    ],
+    [
+     "2026-01-20",
+     8
+    ],
+    [
+     "2026-01-21",
+     8
+    ],
+    [
+     "2026-01-22",
+     8
+    ],
+    [
+     "2026-01-23",
+     8
+    ],
+    [
+     "2026-01-24",
+     8
+    ],
+    [
+     "2026-01-25",
+     8
+    ],
+    [
+     "2026-01-26",
+     8
+    ],
+    [
+     "2026-01-27",
+     8
+    ],
+    [
+     "2026-01-28",
+     8
+    ],
+    [
+     "2026-01-29",
+     8
+    ],
+    [
+     "2026-01-30",
+     8
+    ]
+   ],
+   "t": "table",
+   "titre": "Série du graphique — graphique ; courbe x=date ; manquants : vides + NA, N/A, null, -",
+   "total_lignes": 30
+  },
+  {
+   "t": "source",
+   "texte": "Données : ventes-cp1252.csv — SHA-256 8cc35893adbcd28a9b81628baec16f97dbdb933b009115794383bdca16e661a0 — 245 enregistrement(s) utilisé(s) sur 245 — empreinte du résultat 3008154cd9a8b25eef58481053e78411f6fa4c5cdcce60511aed5c79e34b0ee5 — fygo.dataset 0.2, calculé le 2026-11-20T00:10:13 ; recalculable par `fygo data verify`."
+  },
+  {
+   "t": "source",
+   "texte": "Entrée : sorties/courbe-compte-par-date.json — SHA-256 2056e9a2b2a2372f9041122a570b73dd9ad1743fca7058ff7e134257b7533338 — 5644 octets"
+  },
+  {
+   "niveau": 2,
+   "t": "h",
+   "texte": "Versions d'Ubuntu (jeu public local)"
+  },
+  {
+   "fichier": "graphique_02.svg",
+   "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"720\" height=\"400\" viewBox=\"0 0 720 400\" role=\"img\" aria-labelledby=\"g96040a9526-t g96040a9526-d\" font-family=\"sans-serif\" font-size=\"12\">\n<title id=\"g96040a9526-t\">compte(*) selon release</title>\n<desc id=\"g96040a9526-d\">Courbe temporelle : compte(*) par date (46 dates). Source : ubuntu.csv (SHA-256 4d885d8ebe21b268…), 46 enregistrement(s).</desc>\n<rect width=\"720\" height=\"400\" fill=\"#ffffff\"/>\n<text x=\"10\" y=\"22\" font-size=\"14\" font-weight=\"bold\">compte(*) selon release</text>\n<line x1=\"80\" y1=\"326\" x2=\"680\" y2=\"326\" stroke=\"#dddddd\"/>\n<text x=\"74\" y=\"330\" text-anchor=\"end\">0.9</text>\n<line x1=\"80\" y1=\"256\" x2=\"680\" y2=\"256\" stroke=\"#dddddd\"/>\n<text x=\"74\" y=\"260\" text-anchor=\"end\">0.95</text>\n<line x1=\"80\" y1=\"186\" x2=\"680\" y2=\"186\" stroke=\"#dddddd\"/>\n<text x=\"74\" y=\"190\" text-anchor=\"end\">1</text>\n<line x1=\"80\" y1=\"116\" x2=\"680\" y2=\"116\" stroke=\"#dddddd\"/>\n<text x=\"74\" y=\"120\" text-anchor=\"end\">1.05</text>\n<line x1=\"80\" y1=\"46\" x2=\"680\" y2=\"46\" stroke=\"#dddddd\"/>\n<text x=\"74\" y=\"50\" text-anchor=\"end\">1.1</text>\n<line x1=\"80\" y1=\"326\" x2=\"80\" y2=\"331\" stroke=\"#444444\"/>\n<text x=\"80\" y=\"344\" text-anchor=\"middle\">2004-10-20</text>\n<line x1=\"200.16\" y1=\"326\" x2=\"200.16\" y2=\"331\" stroke=\"#444444\"/>\n<text x=\"200.16\" y=\"344\" text-anchor=\"middle\">2009-04-23</text>\n<line x1=\"319.74\" y1=\"326\" x2=\"319.74\" y2=\"331\" stroke=\"#444444\"/>\n<text x=\"319.74\" y=\"344\" text-anchor=\"middle\">2013-10-17</text>\n<line x1=\"440.34\" y1=\"326\" x2=\"440.34\" y2=\"331\" stroke=\"#444444\"/>\n<text x=\"440.34\" y=\"344\" text-anchor=\"middle\">2018-04-26</text>\n<line x1=\"559.91\" y1=\"326\" x2=\"559.91\" y2=\"331\" stroke=\"#444444\"/>\n<text x=\"559.91\" y=\"344\" text-anchor=\"middle\">2022-10-20</text>\n<line x1=\"680\" y1=\"326\" x2=\"680\" y2=\"331\" stroke=\"#444444\"/>\n<text x=\"680\" y=\"344\" text-anchor=\"middle\">2027-04-22</text>\n<line x1=\"80\" y1=\"46\" x2=\"80\" y2=\"326\" stroke=\"#444444\"/>\n<line x1=\"80\" y1=\"326\" x2=\"680\" y2=\"326\" stroke=\"#444444\"/>\n<text x=\"380\" y=\"364\" text-anchor=\"middle\">release</text>\n<text x=\"16\" y=\"186\" text-anchor=\"middle\" transform=\"rotate(-90 16 186)\">compte(*)</text>\n<polyline fill=\"none\" stroke=\"#3b6ea5\" stroke-width=\"2\" points=\"80,186 92.41,186 106.06,186 123,186 133.73,186 146.5,186 159.79,186 173.59,186 187.39,186 200.16,186 213.96,186 227.24,186 239.22,186 253.82,186 266.08,186 280.39,186 293.16,186 306.96,186 319.74,186 333.02,186 346.82,186 360.11,186 373.39,186 386.68,186 399.45,186 412.74,186 426.54,186 440.34,186 453.11,186 466.4,186 479.68,186 493.48,186 506.77,186 520.05,186 532.83,186 546.63,186 559.91,186 573.2,186 585.97,186 600.28,186 612.55,186 626.34,186 639.12,186 653.43,186 666.2,186 680,186\"/>\n<circle cx=\"80\" cy=\"186\" r=\"3\" fill=\"#3b6ea5\"><title>2004-10-20 : 1</title></circle>\n<circle cx=\"92.41\" cy=\"186\" r=\"3\" fill=\"#3b6ea5\"><title>2005-04-08 : 1</title></circle>\n<circle cx=\"106.06\" cy=\"186\" r=\"3\" fill=\"#3b6ea5\"><title>2005-10-12 : 1</title></circle>\n<circle cx=\"123\" cy=\"186\" r=\"3\" fill=\"#3b6ea5\"><title>2006-06-01 : 1</title></circle>\n<circle cx=\"133.73\" cy=\"186\" r=\"3\" fill=\"#3b6ea5\"><title>2006-10-26 : 1</title></circle>\n<circle cx=\"146.5\" cy=\"186\" r=\"3\" fill=\"#3b6ea5\"><title>2007-04-19 : 1</title></circle>\n<circle cx=\"159.79\" cy=\"186\" r=\"3\" fill=\"#3b6ea5\"><title>2007-10-18 : 1</title></circle>\n<circle cx=\"173.59\" cy=\"186\" r=\"3\" fill=\"#3b6ea5\"><title>2008-04-24 : 1</title></circle>\n<circle cx=\"187.39\" cy=\"186\" r=\"3\" fill=\"#3b6ea5\"><title>2008-10-30 : 1</title></circle>\n<circle cx=\"200.16\" cy=\"186\" r=\"3\" fill=\"#3b6ea5\"><title>2009-04-23 : 1</title></circle>\n<circle cx=\"213.96\" cy=\"186\" r=\"3\" fill=\"#3b6ea5\"><title>2009-10-29 : 1</title></circle>\n<circle cx=\"227.24\" cy=\"186\" r=\"3\" fill=\"#3b6ea5\"><title>2010-04-29 : 1</title></circle>\n<circle cx=\"239.22\" cy=\"186\" r=\"3\" fill=\"#3b6ea5\"><title>2010-10-10 : 1</title></circle>\n<circle cx=\"253.82\" cy=\"186\" r=\"3\" fill=\"#3b6ea5\"><title>2011-04-28 : 1</title></circle>\n<circle cx=\"266.08\" cy=\"186\" r=\"3\" fill=\"#3b6ea5\"><title>2011-10-13 : 1</title></circle>\n<circle cx=\"280.39\" cy=\"186\" r=\"3\" fill=\"#3b6ea5\"><title>2012-04-26 : 1</title></circle>\n<circle cx=\"293.16\" cy=\"186\" r=\"3\" fill=\"#3b6ea5\"><title>2012-10-18 : 1</title></circle>\n<circle cx=\"306.96\" cy=\"186\" r=\"3\" fill=\"#3b6ea5\"><title>2013-04-25 : 1</title></circle>\n<circle cx=\"319.74\" cy=\"186\" r=\"3\" fill=\"#3b6ea5\"><title>2013-10-17 : 1</title></circle>\n<circle cx=\"333.02\" cy=\"186\" r=\"3\" fill=\"#3b6ea5\"><title>2014-04-17 : 1</title></circle>\n<circle cx=\"346.82\" cy=\"186\" r=\"3\" fill=\"#3b6ea5\"><title>2014-10-23 : 1</title></circle>\n<circle cx=\"360.11\" cy=\"186\" r=\"3\" fill=\"#3b6ea5\"><title>2015-04-23 : 1</title></circle>\n<circle cx=\"373.39\" cy=\"186\" r=\"3\" fill=\"#3b6ea5\"><title>2015-10-22 : 1</title></circle>\n<circle cx=\"386.68\" cy=\"186\" r=\"3\" fill=\"#3b6ea5\"><title>2016-04-21 : 1</title></circle>\n<circle cx=\"399.45\" cy=\"186\" r=\"3\" fill=\"#3b6ea5\"><title>2016-10-13 : 1</title></circle>\n<circle cx=\"412.74\" cy=\"186\" r=\"3\" fill=\"#3b6ea5\"><title>2017-04-13 : 1</title></circle>\n<circle cx=\"426.54\" cy=\"186\" r=\"3\" fill=\"#3b6ea5\"><title>2017-10-19 : 1</title></circle>\n<circle cx=\"440.34\" cy=\"186\" r=\"3\" fill=\"#3b6ea5\"><title>2018-04-26 : 1</title></circle>\n<circle cx=\"453.11\" cy=\"186\" r=\"3\" fill=\"#3b6ea5\"><title>2018-10-18 : 1</title></circle>\n<circle cx=\"466.4\" cy=\"186\" r=\"3\" fill=\"#3b6ea5\"><title>2019-04-18 : 1</title></circle>\n<circle cx=\"479.68\" cy=\"186\" r=\"3\" fill=\"#3b6ea5\"><title>2019-10-17 : 1</title></circle>\n<circle cx=\"493.48\" cy=\"186\" r=\"3\" fill=\"#3b6ea5\"><title>2020-04-23 : 1</title></circle>\n<circle cx=\"506.77\" cy=\"186\" r=\"3\" fill=\"#3b6ea5\"><title>2020-10-22 : 1</title></circle>\n<circle cx=\"520.05\" cy=\"186\" r=\"3\" fill=\"#3b6ea5\"><title>2021-04-22 : 1</title></circle>\n<circle cx=\"532.83\" cy=\"186\" r=\"3\" fill=\"#3b6ea5\"><title>2021-10-14 : 1</title></circle>\n<circle cx=\"546.63\" cy=\"186\" r=\"3\" fill=\"#3b6ea5\"><title>2022-04-21 : 1</title></circle>\n<circle cx=\"559.91\" cy=\"186\" r=\"3\" fill=\"#3b6ea5\"><title>2022-10-20 : 1</title></circle>\n<circle cx=\"573.2\" cy=\"186\" r=\"3\" fill=\"#3b6ea5\"><title>2023-04-20 : 1</title></circle>\n<circle cx=\"585.97\" cy=\"186\" r=\"3\" fill=\"#3b6ea5\"><title>2023-10-12 : 1</title></circle>\n<circle cx=\"600.28\" cy=\"186\" r=\"3\" fill=\"#3b6ea5\"><title>2024-04-25 : 1</title></circle>\n<circle cx=\"612.55\" cy=\"186\" r=\"3\" fill=\"#3b6ea5\"><title>2024-10-10 : 1</title></circle>\n<circle cx=\"626.34\" cy=\"186\" r=\"3\" fill=\"#3b6ea5\"><title>2025-04-17 : 1</title></circle>\n<circle cx=\"639.12\" cy=\"186\" r=\"3\" fill=\"#3b6ea5\"><title>2025-10-09 : 1</title></circle>\n<circle cx=\"653.43\" cy=\"186\" r=\"3\" fill=\"#3b6ea5\"><title>2026-04-23 : 1</title></circle>\n<circle cx=\"666.2\" cy=\"186\" r=\"3\" fill=\"#3b6ea5\"><title>2026-10-15 : 1</title></circle>\n<circle cx=\"680\" cy=\"186\" r=\"3\" fill=\"#3b6ea5\"><title>2027-04-22 : 1</title></circle>\n</svg>",
+   "t": "chart",
+   "titre": "compte(*) selon release"
+  },
+  {
+   "csv": "tableau_05.csv",
+   "entete": [
+    "release",
+    "compte(*)"
+   ],
+   "lignes": [
+    [
+     "2004-10-20",
+     1
+    ],
+    [
+     "2005-04-08",
+     1
+    ],
+    [
+     "2005-10-12",
+     1
+    ],
+    [
+     "2006-06-01",
+     1
+    ],
+    [
+     "2006-10-26",
+     1
+    ],
+    [
+     "2007-04-19",
+     1
+    ],
+    [
+     "2007-10-18",
+     1
+    ],
+    [
+     "2008-04-24",
+     1
+    ],
+    [
+     "2008-10-30",
+     1
+    ],
+    [
+     "2009-04-23",
+     1
+    ],
+    [
+     "2009-10-29",
+     1
+    ],
+    [
+     "2010-04-29",
+     1
+    ],
+    [
+     "2010-10-10",
+     1
+    ],
+    [
+     "2011-04-28",
+     1
+    ],
+    [
+     "2011-10-13",
+     1
+    ],
+    [
+     "2012-04-26",
+     1
+    ],
+    [
+     "2012-10-18",
+     1
+    ],
+    [
+     "2013-04-25",
+     1
+    ],
+    [
+     "2013-10-17",
+     1
+    ],
+    [
+     "2014-04-17",
+     1
+    ],
+    [
+     "2014-10-23",
+     1
+    ],
+    [
+     "2015-04-23",
+     1
+    ],
+    [
+     "2015-10-22",
+     1
+    ],
+    [
+     "2016-04-21",
+     1
+    ],
+    [
+     "2016-10-13",
+     1
+    ],
+    [
+     "2017-04-13",
+     1
+    ],
+    [
+     "2017-10-19",
+     1
+    ],
+    [
+     "2018-04-26",
+     1
+    ],
+    [
+     "2018-10-18",
+     1
+    ],
+    [
+     "2019-04-18",
+     1
+    ],
+    [
+     "2019-10-17",
+     1
+    ],
+    [
+     "2020-04-23",
+     1
+    ],
+    [
+     "2020-10-22",
+     1
+    ],
+    [
+     "2021-04-22",
+     1
+    ],
+    [
+     "2021-10-14",
+     1
+    ],
+    [
+     "2022-04-21",
+     1
+    ],
+    [
+     "2022-10-20",
+     1
+    ],
+    [
+     "2023-04-20",
+     1
+    ],
+    [
+     "2023-10-12",
+     1
+    ],
+    [
+     "2024-04-25",
+     1
+    ],
+    [
+     "2024-10-10",
+     1
+    ],
+    [
+     "2025-04-17",
+     1
+    ],
+    [
+     "2025-10-09",
+     1
+    ],
+    [
+     "2026-04-23",
+     1
+    ],
+    [
+     "2026-10-15",
+     1
+    ],
+    [
+     "2027-04-22",
+     1
+    ]
+   ],
+   "t": "table",
+   "titre": "Série du graphique — graphique ; courbe x=release ; manquants : vides + NA, N/A, null, -",
+   "total_lignes": 46
+  },
+  {
+   "t": "source",
+   "texte": "Données : ubuntu.csv — SHA-256 4d885d8ebe21b26874eb20b54e484f4a0842f5537233952a151ba5300b560358 — 46 enregistrement(s) utilisé(s) sur 46 — empreinte du résultat 0bd204f94872580828d363c75d5eea62a72a7a243ad7795efcf548a2aec0950a — fygo.dataset 0.2, calculé le 2026-11-20T00:10:13 ; recalculable par `fygo data verify`."
+  },
+  {
+   "t": "source",
+   "texte": "Entrée : sorties/ubuntu-sorties.json — SHA-256 366e3c55b15dcaf4574bbd9b985d4018cc6b86ef096b0b426d28516073cd560d — 4628 octets"
+  },
+  {
+   "niveau": 2,
+   "t": "h",
+   "texte": "Mesures de la démonstration"
+  },
+  {
+   "csv": "tableau_06.csv",
+   "entete": [
+    "mesure",
+    "valeur",
+    "unite"
+   ],
+   "lignes": [
+    [
+     "comparaison_reponses_connues_et_sqlite_code_sortie",
+     0,
+     "0 = tout concorde"
+    ],
+    [
+     "lignes_OK_dans_comparaison",
+     48,
+     "lignes"
+    ],
+    [
+     "lignes_ECART_dans_comparaison",
+     0,
+     "lignes"
+    ],
+    [
+     "verify_conformes",
+     16,
+     "résultats"
+    ],
+    [
+     "data_report_ventes_duree",
+     0.06,
+     "s"
+    ],
+    [
+     "data_report_ventes_rss_max",
+     31092,
+     "Ko"
+    ]
+   ],
+   "t": "table",
+   "titre": "mesures.csv",
+   "total_lignes": 6
+  },
+  {
+   "t": "source",
+   "texte": "Entrée : mesures.csv — SHA-256 eee8d40efa323050b6128eb5fdbc652c2e831fc849e7c9df373e8422ab3f1138 — 266 octets"
+  }
+ ],
+ "generateur": "fygo.docreport 0.1",
+ "horodatage": "2026-11-20T06:00:00",
+ "titre": "FYGO OS — analyse de données V0.9 (démonstration)"
+}

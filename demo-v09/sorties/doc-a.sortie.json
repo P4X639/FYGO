@@ -1,0 +1,21 @@
+{
+  "dossier": "/home/compte-dev/experiments/fygo-donnees2/demo-v09/sorties/doc-a",
+  "fichiers": [
+    "document.json",
+    "graphique_01.svg",
+    "graphique_02.svg",
+    "manifeste.json",
+    "rapport.html",
+    "rapport.md",
+    "rapport.odt",
+    "tableau_01.csv",
+    "tableau_02.csv",
+    "tableau_03.csv",
+    "tableau_04.csv",
+    "tableau_05.csv",
+    "tableau_06.csv"
+  ],
+  "horodatage": "2026-11-20T06:00:00",
+  "origine_horodatage": "--date",
+  "manifeste_sha256": "ab0a3583577470b3af3a7c151f964af91adeff376459c007807ceee19915ae46"
+}

@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="400" viewBox="0 0 720 400" role="img" aria-labelledby="g5c861d488b-t g5c861d488b-d" font-family="sans-serif" font-size="12">
+<title id="g5c861d488b-t">compte(*) selon created</title>
+<desc id="g5c861d488b-d">Courbe temporelle : compte(*) par date (46 dates). Source : ubuntu.csv (SHA-256 4d885d8ebe21b268…), 46 enregistrement(s).</desc>
+<rect width="720" height="400" fill="#ffffff"/>
+<text x="10" y="22" font-size="14" font-weight="bold">compte(*) selon created</text>
+<line x1="80" y1="326" x2="680" y2="326" stroke="#dddddd"/>
+<text x="74" y="330" text-anchor="end">0.9</text>
+<line x1="80" y1="256" x2="680" y2="256" stroke="#dddddd"/>
+<text x="74" y="260" text-anchor="end">0.95</text>
+<line x1="80" y1="186" x2="680" y2="186" stroke="#dddddd"/>
+<text x="74" y="190" text-anchor="end">1</text>
+<line x1="80" y1="116" x2="680" y2="116" stroke="#dddddd"/>
+<text x="74" y="120" text-anchor="end">1.05</text>
+<line x1="80" y1="46" x2="680" y2="46" stroke="#dddddd"/>
+<text x="74" y="50" text-anchor="end">1.1</text>
+<line x1="80" y1="326" x2="80" y2="331" stroke="#444444"/>
+<text x="80" y="344" text-anchor="middle">2004-03-05</text>
+<line x1="203.49" y1="326" x2="203.49" y2="331" stroke="#444444"/>
+<text x="203.49" y="344" text-anchor="middle">2008-10-30</text>
+<line x1="322.47" y1="326" x2="322.47" y2="331" stroke="#444444"/>
+<text x="322.47" y="344" text-anchor="middle">2013-04-25</text>
+<line x1="441.45" y1="326" x2="441.45" y2="331" stroke="#444444"/>
+<text x="441.45" y="344" text-anchor="middle">2017-10-19</text>
+<line x1="560.94" y1="326" x2="560.94" y2="331" stroke="#444444"/>
+<text x="560.94" y="344" text-anchor="middle">2022-04-21</text>
+<line x1="680" y1="326" x2="680" y2="331" stroke="#444444"/>
+<text x="680" y="344" text-anchor="middle">2026-10-16</text>
+<line x1="80" y1="46" x2="80" y2="326" stroke="#444444"/>
+<line x1="80" y1="326" x2="680" y2="326" stroke="#444444"/>
+<text x="380" y="364" text-anchor="middle">created</text>
+<text x="16" y="186" text-anchor="middle" transform="rotate(-90 16 186)">compte(*)</text>
+<polyline fill="none" stroke="#3b6ea5" stroke-width="2" points="80,186 96.63,186 108.98,186 122.56,186 139.42,186 150.09,186 162.81,186 176.03,186 189.76,186 203.49,186 216.2,186 229.93,186 243.15,186 255.06,186 269.59,186 281.79,186 296.03,186 308.74,186 322.47,186 335.18,186 348.4,186 362.13,186 375.35,186 388.57,186 401.79,186 414.5,186 427.72,186 441.45,186 455.18,186 467.89,186 481.11,186 494.33,186 508.06,186 521.28,186 534.5,186 547.21,186 560.94,186 574.16,186 587.38,186 600.1,186 614.33,186 626.54,186 640.27,186 652.98,186 667.29,186 680,186"/>
+<circle cx="80" cy="186" r="3" fill="#3b6ea5"><title>2004-03-05 : 1</title></circle>
+<circle cx="96.63" cy="186" r="3" fill="#3b6ea5"><title>2004-10-20 : 1</title></circle>
+<circle cx="108.98" cy="186" r="3" fill="#3b6ea5"><title>2005-04-08 : 1</title></circle>
+<circle cx="122.56" cy="186" r="3" fill="#3b6ea5"><title>2005-10-12 : 1</title></circle>
+<circle cx="139.42" cy="186" r="3" fill="#3b6ea5"><title>2006-06-01 : 1</title></circle>
+<circle cx="150.09" cy="186" r="3" fill="#3b6ea5"><title>2006-10-26 : 1</title></circle>
+<circle cx="162.81" cy="186" r="3" fill="#3b6ea5"><title>2007-04-19 : 1</title></circle>
+<circle cx="176.03" cy="186" r="3" fill="#3b6ea5"><title>2007-10-18 : 1</title></circle>
+<circle cx="189.76" cy="186" r="3" fill="#3b6ea5"><title>2008-04-24 : 1</title></circle>
+<circle cx="203.49" cy="186" r="3" fill="#3b6ea5"><title>2008-10-30 : 1</title></circle>
+<circle cx="216.2" cy="186" r="3" fill="#3b6ea5"><title>2009-04-23 : 1</title></circle>
+<circle cx="229.93" cy="186" r="3" fill="#3b6ea5"><title>2009-10-29 : 1</title></circle>
+<circle cx="243.15" cy="186" r="3" fill="#3b6ea5"><title>2010-04-29 : 1</title></circle>
+<circle cx="255.06" cy="186" r="3" fill="#3b6ea5"><title>2010-10-10 : 1</title></circle>
+<circle cx="269.59" cy="186" r="3" fill="#3b6ea5"><title>2011-04-28 : 1</title></circle>
+<circle cx="281.79" cy="186" r="3" fill="#3b6ea5"><title>2011-10-13 : 1</title></circle>
+<circle cx="296.03" cy="186" r="3" fill="#3b6ea5"><title>2012-04-26 : 1</title></circle>
+<circle cx="308.74" cy="186" r="3" fill="#3b6ea5"><title>2012-10-18 : 1</title></circle>
+<circle cx="322.47" cy="186" r="3" fill="#3b6ea5"><title>2013-04-25 : 1</title></circle>
+<circle cx="335.18" cy="186" r="3" fill="#3b6ea5"><title>2013-10-17 : 1</title></circle>
+<circle cx="348.4" cy="186" r="3" fill="#3b6ea5"><title>2014-04-17 : 1</title></circle>
+<circle cx="362.13" cy="186" r="3" fill="#3b6ea5"><title>2014-10-23 : 1</title></circle>
+<circle cx="375.35" cy="186" r="3" fill="#3b6ea5"><title>2015-04-23 : 1</title></circle>
+<circle cx="388.57" cy="186" r="3" fill="#3b6ea5"><title>2015-10-22 : 1</title></circle>
+<circle cx="401.79" cy="186" r="3" fill="#3b6ea5"><title>2016-04-21 : 1</title></circle>
+<circle cx="414.5" cy="186" r="3" fill="#3b6ea5"><title>2016-10-13 : 1</title></circle>
+<circle cx="427.72" cy="186" r="3" fill="#3b6ea5"><title>2017-04-13 : 1</title></circle>
+<circle cx="441.45" cy="186" r="3" fill="#3b6ea5"><title>2017-10-19 : 1</title></circle>
+<circle cx="455.18" cy="186" r="3" fill="#3b6ea5"><title>2018-04-26 : 1</title></circle>
+<circle cx="467.89" cy="186" r="3" fill="#3b6ea5"><title>2018-10-18 : 1</title></circle>
+<circle cx="481.11" cy="186" r="3" fill="#3b6ea5"><title>2019-04-18 : 1</title></circle>
+<circle cx="494.33" cy="186" r="3" fill="#3b6ea5"><title>2019-10-17 : 1</title></circle>
+<circle cx="508.06" cy="186" r="3" fill="#3b6ea5"><title>2020-04-23 : 1</title></circle>
+<circle cx="521.28" cy="186" r="3" fill="#3b6ea5"><title>2020-10-22 : 1</title></circle>
+<circle cx="534.5" cy="186" r="3" fill="#3b6ea5"><title>2021-04-22 : 1</title></circle>
+<circle cx="547.21" cy="186" r="3" fill="#3b6ea5"><title>2021-10-14 : 1</title></circle>
+<circle cx="560.94" cy="186" r="3" fill="#3b6ea5"><title>2022-04-21 : 1</title></circle>
+<circle cx="574.16" cy="186" r="3" fill="#3b6ea5"><title>2022-10-20 : 1</title></circle>
+<circle cx="587.38" cy="186" r="3" fill="#3b6ea5"><title>2023-04-20 : 1</title></circle>
+<circle cx="600.1" cy="186" r="3" fill="#3b6ea5"><title>2023-10-12 : 1</title></circle>
+<circle cx="614.33" cy="186" r="3" fill="#3b6ea5"><title>2024-04-25 : 1</title></circle>
+<circle cx="626.54" cy="186" r="3" fill="#3b6ea5"><title>2024-10-10 : 1</title></circle>
+<circle cx="640.27" cy="186" r="3" fill="#3b6ea5"><title>2025-04-17 : 1</title></circle>
+<circle cx="652.98" cy="186" r="3" fill="#3b6ea5"><title>2025-10-09 : 1</title></circle>
+<circle cx="667.29" cy="186" r="3" fill="#3b6ea5"><title>2026-04-24 : 1</title></circle>
+<circle cx="680" cy="186" r="3" fill="#3b6ea5"><title>2026-10-16 : 1</title></circle>
+</svg>

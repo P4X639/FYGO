@@ -1,0 +1,243 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="460" viewBox="0 0 720 460" role="img" aria-labelledby="g828206347d-t g828206347d-d" font-family="sans-serif" font-size="12">
+<title id="g828206347d-t">prix en fonction de unites</title>
+<desc id="g828206347d-d">Nuage de 209 points (36 enregistrement(s) incomplet(s) ignoré(s)). Source : ventes-cp1252.csv (SHA-256 8cc35893adbcd28a…), 245 enregistrement(s).</desc>
+<rect width="720" height="460" fill="#ffffff"/>
+<text x="10" y="22" font-size="14" font-weight="bold">prix en fonction de unites</text>
+<line x1="80" y1="386" x2="680" y2="386" stroke="#dddddd"/>
+<text x="74" y="390" text-anchor="end">0</text>
+<line x1="80" y1="318" x2="680" y2="318" stroke="#dddddd"/>
+<text x="74" y="322" text-anchor="end">2</text>
+<line x1="80" y1="250" x2="680" y2="250" stroke="#dddddd"/>
+<text x="74" y="254" text-anchor="end">4</text>
+<line x1="80" y1="182" x2="680" y2="182" stroke="#dddddd"/>
+<text x="74" y="186" text-anchor="end">6</text>
+<line x1="80" y1="114" x2="680" y2="114" stroke="#dddddd"/>
+<text x="74" y="118" text-anchor="end">8</text>
+<line x1="80" y1="46" x2="680" y2="46" stroke="#dddddd"/>
+<text x="74" y="50" text-anchor="end">10</text>
+<line x1="80" y1="386" x2="80" y2="391" stroke="#444444"/>
+<text x="80" y="404" text-anchor="middle">0</text>
+<line x1="200" y1="386" x2="200" y2="391" stroke="#444444"/>
+<text x="200" y="404" text-anchor="middle">2</text>
+<line x1="320" y1="386" x2="320" y2="391" stroke="#444444"/>
+<text x="320" y="404" text-anchor="middle">4</text>
+<line x1="440" y1="386" x2="440" y2="391" stroke="#444444"/>
+<text x="440" y="404" text-anchor="middle">6</text>
+<line x1="560" y1="386" x2="560" y2="391" stroke="#444444"/>
+<text x="560" y="404" text-anchor="middle">8</text>
+<line x1="680" y1="386" x2="680" y2="391" stroke="#444444"/>
+<text x="680" y="404" text-anchor="middle">10</text>
+<line x1="80" y1="46" x2="80" y2="386" stroke="#444444"/>
+<line x1="80" y1="386" x2="680" y2="386" stroke="#444444"/>
+<text x="380" y="424" text-anchor="middle">unites</text>
+<text x="16" y="216" text-anchor="middle" transform="rotate(-90 16 216)">prix</text>
+<circle cx="140" cy="343.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>1 ; 1.25</title></circle>
+<circle cx="200" cy="301" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>2 ; 2.5</title></circle>
+<circle cx="260" cy="258.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>3 ; 3.75</title></circle>
+<circle cx="320" cy="216" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>4 ; 5</title></circle>
+<circle cx="380" cy="173.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>5 ; 6.25</title></circle>
+<circle cx="440" cy="131" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>6 ; 7.5</title></circle>
+<circle cx="500" cy="88.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>7 ; 8.75</title></circle>
+<circle cx="620" cy="343.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>9 ; 1.25</title></circle>
+<circle cx="680" cy="301" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>10 ; 2.5</title></circle>
+<circle cx="140" cy="258.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>1 ; 3.75</title></circle>
+<circle cx="200" cy="216" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>2 ; 5</title></circle>
+<circle cx="260" cy="173.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>3 ; 6.25</title></circle>
+<circle cx="380" cy="88.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>5 ; 8.75</title></circle>
+<circle cx="440" cy="46" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>6 ; 10</title></circle>
+<circle cx="500" cy="343.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>7 ; 1.25</title></circle>
+<circle cx="560" cy="301" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>8 ; 2.5</title></circle>
+<circle cx="620" cy="258.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>9 ; 3.75</title></circle>
+<circle cx="140" cy="173.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>1 ; 6.25</title></circle>
+<circle cx="200" cy="131" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>2 ; 7.5</title></circle>
+<circle cx="260" cy="88.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>3 ; 8.75</title></circle>
+<circle cx="320" cy="46" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>4 ; 10</title></circle>
+<circle cx="380" cy="343.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>5 ; 1.25</title></circle>
+<circle cx="440" cy="301" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>6 ; 2.5</title></circle>
+<circle cx="500" cy="258.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>7 ; 3.75</title></circle>
+<circle cx="620" cy="173.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>9 ; 6.25</title></circle>
+<circle cx="680" cy="131" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>10 ; 7.5</title></circle>
+<circle cx="140" cy="88.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>1 ; 8.75</title></circle>
+<circle cx="200" cy="46" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>2 ; 10</title></circle>
+<circle cx="260" cy="343.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>3 ; 1.25</title></circle>
+<circle cx="380" cy="258.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>5 ; 3.75</title></circle>
+<circle cx="440" cy="216" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>6 ; 5</title></circle>
+<circle cx="500" cy="173.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>7 ; 6.25</title></circle>
+<circle cx="560" cy="131" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>8 ; 7.5</title></circle>
+<circle cx="620" cy="88.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>9 ; 8.75</title></circle>
+<circle cx="140" cy="343.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>1 ; 1.25</title></circle>
+<circle cx="200" cy="301" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>2 ; 2.5</title></circle>
+<circle cx="260" cy="258.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>3 ; 3.75</title></circle>
+<circle cx="320" cy="216" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>4 ; 5</title></circle>
+<circle cx="380" cy="173.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>5 ; 6.25</title></circle>
+<circle cx="440" cy="131" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>6 ; 7.5</title></circle>
+<circle cx="500" cy="88.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>7 ; 8.75</title></circle>
+<circle cx="620" cy="343.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>9 ; 1.25</title></circle>
+<circle cx="680" cy="301" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>10 ; 2.5</title></circle>
+<circle cx="140" cy="258.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>1 ; 3.75</title></circle>
+<circle cx="200" cy="216" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>2 ; 5</title></circle>
+<circle cx="260" cy="173.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>3 ; 6.25</title></circle>
+<circle cx="380" cy="88.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>5 ; 8.75</title></circle>
+<circle cx="440" cy="46" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>6 ; 10</title></circle>
+<circle cx="500" cy="343.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>7 ; 1.25</title></circle>
+<circle cx="560" cy="301" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>8 ; 2.5</title></circle>
+<circle cx="620" cy="258.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>9 ; 3.75</title></circle>
+<circle cx="140" cy="173.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>1 ; 6.25</title></circle>
+<circle cx="200" cy="131" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>2 ; 7.5</title></circle>
+<circle cx="260" cy="88.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>3 ; 8.75</title></circle>
+<circle cx="320" cy="46" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>4 ; 10</title></circle>
+<circle cx="380" cy="343.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>5 ; 1.25</title></circle>
+<circle cx="440" cy="301" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>6 ; 2.5</title></circle>
+<circle cx="500" cy="258.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>7 ; 3.75</title></circle>
+<circle cx="620" cy="173.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>9 ; 6.25</title></circle>
+<circle cx="680" cy="131" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>10 ; 7.5</title></circle>
+<circle cx="140" cy="88.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>1 ; 8.75</title></circle>
+<circle cx="200" cy="46" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>2 ; 10</title></circle>
+<circle cx="260" cy="343.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>3 ; 1.25</title></circle>
+<circle cx="380" cy="258.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>5 ; 3.75</title></circle>
+<circle cx="440" cy="216" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>6 ; 5</title></circle>
+<circle cx="500" cy="173.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>7 ; 6.25</title></circle>
+<circle cx="560" cy="131" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>8 ; 7.5</title></circle>
+<circle cx="620" cy="88.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>9 ; 8.75</title></circle>
+<circle cx="140" cy="343.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>1 ; 1.25</title></circle>
+<circle cx="200" cy="301" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>2 ; 2.5</title></circle>
+<circle cx="260" cy="258.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>3 ; 3.75</title></circle>
+<circle cx="320" cy="216" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>4 ; 5</title></circle>
+<circle cx="380" cy="173.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>5 ; 6.25</title></circle>
+<circle cx="440" cy="131" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>6 ; 7.5</title></circle>
+<circle cx="500" cy="88.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>7 ; 8.75</title></circle>
+<circle cx="620" cy="343.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>9 ; 1.25</title></circle>
+<circle cx="680" cy="301" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>10 ; 2.5</title></circle>
+<circle cx="140" cy="258.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>1 ; 3.75</title></circle>
+<circle cx="200" cy="216" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>2 ; 5</title></circle>
+<circle cx="260" cy="173.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>3 ; 6.25</title></circle>
+<circle cx="380" cy="88.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>5 ; 8.75</title></circle>
+<circle cx="440" cy="46" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>6 ; 10</title></circle>
+<circle cx="500" cy="343.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>7 ; 1.25</title></circle>
+<circle cx="560" cy="301" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>8 ; 2.5</title></circle>
+<circle cx="620" cy="258.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>9 ; 3.75</title></circle>
+<circle cx="140" cy="173.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>1 ; 6.25</title></circle>
+<circle cx="200" cy="131" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>2 ; 7.5</title></circle>
+<circle cx="260" cy="88.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>3 ; 8.75</title></circle>
+<circle cx="320" cy="46" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>4 ; 10</title></circle>
+<circle cx="380" cy="343.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>5 ; 1.25</title></circle>
+<circle cx="440" cy="301" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>6 ; 2.5</title></circle>
+<circle cx="500" cy="258.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>7 ; 3.75</title></circle>
+<circle cx="620" cy="173.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>9 ; 6.25</title></circle>
+<circle cx="680" cy="131" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>10 ; 7.5</title></circle>
+<circle cx="140" cy="88.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>1 ; 8.75</title></circle>
+<circle cx="200" cy="46" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>2 ; 10</title></circle>
+<circle cx="260" cy="343.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>3 ; 1.25</title></circle>
+<circle cx="380" cy="258.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>5 ; 3.75</title></circle>
+<circle cx="440" cy="216" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>6 ; 5</title></circle>
+<circle cx="500" cy="173.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>7 ; 6.25</title></circle>
+<circle cx="560" cy="131" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>8 ; 7.5</title></circle>
+<circle cx="620" cy="88.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>9 ; 8.75</title></circle>
+<circle cx="140" cy="343.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>1 ; 1.25</title></circle>
+<circle cx="200" cy="301" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>2 ; 2.5</title></circle>
+<circle cx="260" cy="258.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>3 ; 3.75</title></circle>
+<circle cx="320" cy="216" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>4 ; 5</title></circle>
+<circle cx="380" cy="173.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>5 ; 6.25</title></circle>
+<circle cx="440" cy="131" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>6 ; 7.5</title></circle>
+<circle cx="500" cy="88.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>7 ; 8.75</title></circle>
+<circle cx="620" cy="343.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>9 ; 1.25</title></circle>
+<circle cx="680" cy="301" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>10 ; 2.5</title></circle>
+<circle cx="140" cy="258.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>1 ; 3.75</title></circle>
+<circle cx="200" cy="216" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>2 ; 5</title></circle>
+<circle cx="260" cy="173.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>3 ; 6.25</title></circle>
+<circle cx="380" cy="88.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>5 ; 8.75</title></circle>
+<circle cx="440" cy="46" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>6 ; 10</title></circle>
+<circle cx="500" cy="343.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>7 ; 1.25</title></circle>
+<circle cx="560" cy="301" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>8 ; 2.5</title></circle>
+<circle cx="620" cy="258.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>9 ; 3.75</title></circle>
+<circle cx="140" cy="173.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>1 ; 6.25</title></circle>
+<circle cx="200" cy="131" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>2 ; 7.5</title></circle>
+<circle cx="260" cy="88.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>3 ; 8.75</title></circle>
+<circle cx="320" cy="46" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>4 ; 10</title></circle>
+<circle cx="380" cy="343.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>5 ; 1.25</title></circle>
+<circle cx="440" cy="301" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>6 ; 2.5</title></circle>
+<circle cx="500" cy="258.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>7 ; 3.75</title></circle>
+<circle cx="620" cy="173.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>9 ; 6.25</title></circle>
+<circle cx="680" cy="131" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>10 ; 7.5</title></circle>
+<circle cx="140" cy="88.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>1 ; 8.75</title></circle>
+<circle cx="200" cy="46" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>2 ; 10</title></circle>
+<circle cx="260" cy="343.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>3 ; 1.25</title></circle>
+<circle cx="380" cy="258.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>5 ; 3.75</title></circle>
+<circle cx="440" cy="216" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>6 ; 5</title></circle>
+<circle cx="500" cy="173.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>7 ; 6.25</title></circle>
+<circle cx="560" cy="131" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>8 ; 7.5</title></circle>
+<circle cx="620" cy="88.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>9 ; 8.75</title></circle>
+<circle cx="140" cy="343.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>1 ; 1.25</title></circle>
+<circle cx="200" cy="301" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>2 ; 2.5</title></circle>
+<circle cx="260" cy="258.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>3 ; 3.75</title></circle>
+<circle cx="320" cy="216" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>4 ; 5</title></circle>
+<circle cx="380" cy="173.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>5 ; 6.25</title></circle>
+<circle cx="440" cy="131" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>6 ; 7.5</title></circle>
+<circle cx="500" cy="88.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>7 ; 8.75</title></circle>
+<circle cx="620" cy="343.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>9 ; 1.25</title></circle>
+<circle cx="680" cy="301" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>10 ; 2.5</title></circle>
+<circle cx="140" cy="258.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>1 ; 3.75</title></circle>
+<circle cx="200" cy="216" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>2 ; 5</title></circle>
+<circle cx="260" cy="173.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>3 ; 6.25</title></circle>
+<circle cx="380" cy="88.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>5 ; 8.75</title></circle>
+<circle cx="440" cy="46" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>6 ; 10</title></circle>
+<circle cx="500" cy="343.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>7 ; 1.25</title></circle>
+<circle cx="560" cy="301" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>8 ; 2.5</title></circle>
+<circle cx="620" cy="258.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>9 ; 3.75</title></circle>
+<circle cx="140" cy="173.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>1 ; 6.25</title></circle>
+<circle cx="200" cy="131" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>2 ; 7.5</title></circle>
+<circle cx="260" cy="88.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>3 ; 8.75</title></circle>
+<circle cx="320" cy="46" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>4 ; 10</title></circle>
+<circle cx="380" cy="343.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>5 ; 1.25</title></circle>
+<circle cx="440" cy="301" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>6 ; 2.5</title></circle>
+<circle cx="500" cy="258.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>7 ; 3.75</title></circle>
+<circle cx="620" cy="173.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>9 ; 6.25</title></circle>
+<circle cx="680" cy="131" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>10 ; 7.5</title></circle>
+<circle cx="140" cy="88.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>1 ; 8.75</title></circle>
+<circle cx="200" cy="46" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>2 ; 10</title></circle>
+<circle cx="260" cy="343.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>3 ; 1.25</title></circle>
+<circle cx="380" cy="258.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>5 ; 3.75</title></circle>
+<circle cx="440" cy="216" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>6 ; 5</title></circle>
+<circle cx="500" cy="173.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>7 ; 6.25</title></circle>
+<circle cx="560" cy="131" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>8 ; 7.5</title></circle>
+<circle cx="620" cy="88.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>9 ; 8.75</title></circle>
+<circle cx="140" cy="343.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>1 ; 1.25</title></circle>
+<circle cx="200" cy="301" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>2 ; 2.5</title></circle>
+<circle cx="260" cy="258.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>3 ; 3.75</title></circle>
+<circle cx="320" cy="216" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>4 ; 5</title></circle>
+<circle cx="380" cy="173.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>5 ; 6.25</title></circle>
+<circle cx="440" cy="131" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>6 ; 7.5</title></circle>
+<circle cx="500" cy="88.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>7 ; 8.75</title></circle>
+<circle cx="620" cy="343.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>9 ; 1.25</title></circle>
+<circle cx="680" cy="301" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>10 ; 2.5</title></circle>
+<circle cx="140" cy="258.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>1 ; 3.75</title></circle>
+<circle cx="200" cy="216" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>2 ; 5</title></circle>
+<circle cx="260" cy="173.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>3 ; 6.25</title></circle>
+<circle cx="380" cy="88.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>5 ; 8.75</title></circle>
+<circle cx="440" cy="46" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>6 ; 10</title></circle>
+<circle cx="500" cy="343.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>7 ; 1.25</title></circle>
+<circle cx="560" cy="301" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>8 ; 2.5</title></circle>
+<circle cx="620" cy="258.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>9 ; 3.75</title></circle>
+<circle cx="140" cy="173.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>1 ; 6.25</title></circle>
+<circle cx="200" cy="131" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>2 ; 7.5</title></circle>
+<circle cx="260" cy="88.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>3 ; 8.75</title></circle>
+<circle cx="320" cy="46" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>4 ; 10</title></circle>
+<circle cx="380" cy="343.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>5 ; 1.25</title></circle>
+<circle cx="440" cy="301" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>6 ; 2.5</title></circle>
+<circle cx="500" cy="258.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>7 ; 3.75</title></circle>
+<circle cx="620" cy="173.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>9 ; 6.25</title></circle>
+<circle cx="680" cy="131" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>10 ; 7.5</title></circle>
+<circle cx="140" cy="88.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>1 ; 8.75</title></circle>
+<circle cx="200" cy="46" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>2 ; 10</title></circle>
+<circle cx="260" cy="343.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>3 ; 1.25</title></circle>
+<circle cx="380" cy="258.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>5 ; 3.75</title></circle>
+<circle cx="440" cy="216" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>6 ; 5</title></circle>
+<circle cx="500" cy="173.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>7 ; 6.25</title></circle>
+<circle cx="560" cy="131" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>8 ; 7.5</title></circle>
+<circle cx="620" cy="88.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>9 ; 8.75</title></circle>
+<circle cx="140" cy="343.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>1 ; 1.25</title></circle>
+<circle cx="200" cy="301" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>2 ; 2.5</title></circle>
+<circle cx="260" cy="258.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>3 ; 3.75</title></circle>
+<circle cx="320" cy="216" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>4 ; 5</title></circle>
+<circle cx="380" cy="173.5" r="2.5" fill="#3b6ea5" fill-opacity="0.6"><title>5 ; 6.25</title></circle>
+</svg>
