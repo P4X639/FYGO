@@ -72,7 +72,9 @@ def find_chunk(store, kb: str, doc: str, n: int, of: int | None = None):
     """Extrait désigné par un renvoi `[kb · doc #n/of]`. `doc` est un nom de fichier ou un libellé « dossier/nom ».
     Nom ambigu (plusieurs documents homonymes dans la base) : l'extrait n'est retenu que si (n, of) le désigne sans
     équivoque ; sinon None — jamais un extrait pris au hasard. Retour : {id, text, doc_id, name, label} ou None."""
-    doc = doc.strip()
+    # graphies réellement écrites par les modèles (19/11) : traits d'union typographiques (U+2010, U+2011, U+2013),
+    # espaces insécables, espaces autour de « / »
+    doc = re.sub(r"\s*/\s*", "/", re.sub(r"[\u2010\u2011\u2012\u2013]", "-", doc.replace("\u00a0", " ").replace("\u202f", " "))).strip()
     base = doc.rsplit("/", 1)[-1]
     docs = store.rows("SELECT id, source FROM kb_docs WHERE kb=? AND name=?", (kb, base))
     if "/" in doc:

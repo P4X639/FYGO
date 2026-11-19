@@ -58,6 +58,8 @@ class CiteLabels(unittest.TestCase):
         self.assertEqual(find_chunk(st, "python-docs", "library/argparse.txt", 1, 1)["text"], "library")
         self.assertIsNone(find_chunk(st, "fygo-docs", "inexistant/SKILL.md", 1))
         self.assertIsNone(find_chunk(st, "python-docs", "anonymisation/SKILL.md", 1))   # cloisonnement des bases
+        self.assertEqual(find_chunk(st, "fygo-docs", "anonymisation\u2011/SKILL.md".replace("\u2011/", "/"), 1)["text"], "anon un")
+        self.assertEqual(find_chunk(st, "fygo-docs", "analyse\u2011csv/SKILL.md", 2, 2)["text"], "csv deux")   # trait insécable
 
     def test_checks_resolve(self):
         self.assertEqual(checks.resolve(self.sys.store, "[fygo-docs · analyse-csv/SKILL.md #1/2]"), "csv un")

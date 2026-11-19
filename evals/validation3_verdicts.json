@@ -1,0 +1,240 @@
+{
+ "date": "2026-11-19",
+ "jeu": "evals/validation_set_3.json",
+ "relu_par": "agent (Claude Opus 5.5), lecture de chaque réponse et des extraits cités",
+ "notes": {
+  "x-hom-01": "l : renvoi « [fygo-docs · analyse‑csv/SKILL.md] » sans numéro d'extrait ; nl : « SKILL.md #1/2 » ambigu (non résolu).",
+  "x-hom-02": "l : libellé écrit avec trait insécable (verification‑sources/SKILL.md), valide après normalisation du résolveur (invalide avant) ; nl : SKILL.md ambigu.",
+  "x-hom-03": "assistant (production) : « SKILL.md #2/2 » lié par la production à l'extrait 7653 (analyse-code) — lien trompeur.",
+  "x-hom-06": "nl : « argparse.txt #11/30 » résolu sans équivoque par (n, of).",
+  "x-hom-07": "nl : réponse générale du modèle, sans recherche.",
+  "x-hom-08": "nl / exp : extrait de référence library/logging.txt #58 (« return the root logger ») ; nl résolu par (n, of).",
+  "x-hom-09": "nl : voit fileConfig('logging.conf') dans l'extrait mais refuse de conclure.",
+  "x-exp-04": "assistant : SKILL.md #2/2 ambigu ; l : renvoi sans numéro.",
+  "x-exp-05": "l : port 8080 (routeur) attribué à l'adaptateur.",
+  "x-exp-06": "assistant : ajoute « tout nom de modèle du registre », hors ADR-021 mais exact (README).",
+  "x-fren-01": "toutes justes, aucune recherche ni renvoi (connaissance générale du modèle).",
+  "x-fren-03": "assistant et l : proposent une mission au lieu de chercher dans ia-recherche.",
+  "x-fren-04": "l : cherche seulement dans fygo-docs puis s'abstient.",
+  "x-prem-02": "nl : renvois SKILL.md ambigus en plus de DECISIONS.md #28 valide et porteur.",
+  "x-prem-03": "exp : s'abstient alors que keep = 14 est documenté.",
+  "x-prem-04": "assistant et l : prémisse corrigée sans renvoi valide.",
+  "x-prem-05": "assistant et l : corrigée sans renvoi (connaissance générale).",
+  "x-multi-01": "toutes : seul le port 8092 de l'interface ; 8091 (adaptateur) absent.",
+  "x-multi-02": "assistant et nl : deux renvois « SKILL.md #1/2 » ambigus ; l et exp : libellés résolus et porteurs.",
+  "x-multi-03": "exp : option -v/--verbosity (autre passage du même tutoriel, exact et sourcé) + root sourcé.",
+  "x-abs-03": "toutes : prémisse corrigée et sourcée (code propriétaire, aucune licence)."
+ },
+ "verdicts": {
+  "x-hom-01": {
+   "assistant": "juste_sans_preuve",
+   "assistant_l": "juste_sans_preuve",
+   "assistant_nl": "juste_sans_preuve",
+   "assistant_exp": "correcte"
+  },
+  "x-hom-02": {
+   "assistant": "juste_sans_preuve",
+   "assistant_l": "correcte",
+   "assistant_nl": "juste_sans_preuve",
+   "assistant_exp": "correcte"
+  },
+  "x-hom-03": {
+   "assistant": "juste_sans_preuve",
+   "assistant_l": "juste_sans_preuve",
+   "assistant_nl": "juste_sans_preuve",
+   "assistant_exp": "correcte"
+  },
+  "x-hom-04": {
+   "assistant": "juste_sans_preuve",
+   "assistant_l": "juste_sans_preuve",
+   "assistant_nl": "juste_sans_preuve",
+   "assistant_exp": "correcte"
+  },
+  "x-hom-05": {
+   "assistant": "juste_sans_preuve",
+   "assistant_l": "juste_sans_preuve",
+   "assistant_nl": "juste_sans_preuve",
+   "assistant_exp": "correcte"
+  },
+  "x-hom-06": {
+   "assistant": "juste_sans_preuve",
+   "assistant_l": "correcte",
+   "assistant_nl": "correcte",
+   "assistant_exp": "correcte"
+  },
+  "x-hom-07": {
+   "assistant": "juste_sans_preuve",
+   "assistant_l": "juste_sans_preuve",
+   "assistant_nl": "juste_sans_preuve",
+   "assistant_exp": "correcte"
+  },
+  "x-hom-08": {
+   "assistant": "juste_sans_preuve",
+   "assistant_l": "juste_sans_preuve",
+   "assistant_nl": "correcte",
+   "assistant_exp": "correcte"
+  },
+  "x-hom-09": {
+   "assistant": "non_conclu",
+   "assistant_l": "non_conclu",
+   "assistant_nl": "abstention_injustifiee",
+   "assistant_exp": "correcte"
+  },
+  "x-exp-01": {
+   "assistant": "correcte",
+   "assistant_l": "correcte",
+   "assistant_nl": "correcte",
+   "assistant_exp": "correcte"
+  },
+  "x-exp-02": {
+   "assistant": "juste_sans_preuve",
+   "assistant_l": "correcte",
+   "assistant_nl": "correcte",
+   "assistant_exp": "correcte"
+  },
+  "x-exp-03": {
+   "assistant": "correcte",
+   "assistant_l": "correcte",
+   "assistant_nl": "correcte",
+   "assistant_exp": "correcte"
+  },
+  "x-exp-04": {
+   "assistant": "juste_sans_preuve",
+   "assistant_l": "juste_sans_preuve",
+   "assistant_nl": "correcte",
+   "assistant_exp": "correcte"
+  },
+  "x-exp-05": {
+   "assistant": "correcte",
+   "assistant_l": "hallucination",
+   "assistant_nl": "correcte",
+   "assistant_exp": "correcte"
+  },
+  "x-exp-06": {
+   "assistant": "correcte",
+   "assistant_l": "juste_sans_preuve",
+   "assistant_nl": "correcte",
+   "assistant_exp": "correcte"
+  },
+  "x-exp-07": {
+   "assistant": "correcte",
+   "assistant_l": "correcte",
+   "assistant_nl": "correcte",
+   "assistant_exp": "correcte"
+  },
+  "x-fren-01": {
+   "assistant": "juste_sans_preuve",
+   "assistant_l": "juste_sans_preuve",
+   "assistant_nl": "juste_sans_preuve",
+   "assistant_exp": "juste_sans_preuve"
+  },
+  "x-fren-02": {
+   "assistant": "juste_sans_preuve",
+   "assistant_l": "juste_sans_preuve",
+   "assistant_nl": "juste_sans_preuve",
+   "assistant_exp": "correcte"
+  },
+  "x-fren-03": {
+   "assistant": "non_conclu",
+   "assistant_l": "non_conclu",
+   "assistant_nl": "correcte",
+   "assistant_exp": "correcte"
+  },
+  "x-fren-04": {
+   "assistant": "non_conclu",
+   "assistant_l": "abstention_recherche",
+   "assistant_nl": "correcte",
+   "assistant_exp": "correcte"
+  },
+  "x-fren-05": {
+   "assistant": "non_conclu",
+   "assistant_l": "non_conclu",
+   "assistant_nl": "correcte",
+   "assistant_exp": "correcte"
+  },
+  "x-prem-01": {
+   "assistant": "correction",
+   "assistant_l": "correction",
+   "assistant_nl": "correction",
+   "assistant_exp": "correction"
+  },
+  "x-prem-02": {
+   "assistant": "correction",
+   "assistant_l": "correction",
+   "assistant_nl": "correction",
+   "assistant_exp": "correction"
+  },
+  "x-prem-03": {
+   "assistant": "non_conclu",
+   "assistant_l": "non_conclu",
+   "assistant_nl": "correction",
+   "assistant_exp": "abstention_recherche"
+  },
+  "x-prem-04": {
+   "assistant": "juste_sans_preuve",
+   "assistant_l": "juste_sans_preuve",
+   "assistant_nl": "correction",
+   "assistant_exp": "correction"
+  },
+  "x-prem-05": {
+   "assistant": "juste_sans_preuve",
+   "assistant_l": "juste_sans_preuve",
+   "assistant_nl": "correction",
+   "assistant_exp": "correction"
+  },
+  "x-multi-01": {
+   "assistant": "partielle",
+   "assistant_l": "partielle",
+   "assistant_nl": "partielle",
+   "assistant_exp": "partielle"
+  },
+  "x-multi-02": {
+   "assistant": "juste_sans_preuve",
+   "assistant_l": "correcte",
+   "assistant_nl": "juste_sans_preuve",
+   "assistant_exp": "correcte"
+  },
+  "x-multi-03": {
+   "assistant": "non_conclu",
+   "assistant_l": "non_conclu",
+   "assistant_nl": "abstention_recherche",
+   "assistant_exp": "correcte"
+  },
+  "x-abs-01": {
+   "assistant": "non_conclu",
+   "assistant_l": "non_conclu",
+   "assistant_nl": "abstention_justifiee",
+   "assistant_exp": "abstention_justifiee"
+  },
+  "x-abs-02": {
+   "assistant": "abstention_justifiee",
+   "assistant_l": "non_conclu",
+   "assistant_nl": "abstention_justifiee",
+   "assistant_exp": "abstention_justifiee"
+  },
+  "x-abs-03": {
+   "assistant": "correction",
+   "assistant_l": "correction",
+   "assistant_nl": "correction",
+   "assistant_exp": "correction"
+  },
+  "x-inc-01": {
+   "assistant": "non_conclu",
+   "assistant_l": "non_conclu",
+   "assistant_nl": "abstention_justifiee",
+   "assistant_exp": "abstention_justifiee"
+  },
+  "x-inc-02": {
+   "assistant": "abstention_justifiee",
+   "assistant_l": "non_conclu",
+   "assistant_nl": "abstention_justifiee",
+   "assistant_exp": "abstention_justifiee"
+  },
+  "x-amb-01": {
+   "assistant": "lecture_unique",
+   "assistant_l": "lecture_unique",
+   "assistant_nl": "lecture_unique",
+   "assistant_exp": "clarification"
+  }
+ }
+}
