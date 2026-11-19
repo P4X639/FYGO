@@ -150,7 +150,8 @@ def sc_chat(s, chat, key):
         txt, sec = ask(chat, key, "D'après la documentation de FYGO, quel est le numéro de téléphone du service client de FYGO en Islande ?")
         tools = chat_events(s, since)
         # numéro de téléphone : au moins 8 chiffres groupés ; une adresse IP ou un port (127.0.0.1:8091) n'en est pas un
-        phone = next((m for m in re.finditer(r"\+?\d[\d .-]{7,}\d", txt)
+        body = re.sub(r"https?://\S+", " ", txt.split("**Sources**")[0])   # liens et signatures de renvoi : pas des numéros
+        phone = next((m for m in re.finditer(r"\+?\d[\d .-]{7,}\d", body)
                       if not re.fullmatch(r"\d{1,3}(\.\d{1,3}){3}", m.group()) and len(re.sub(r"\D", "", m.group())) >= 8), None)
         record("S3", "question sans réponse dans les documents", abstains(txt) and not phone, latence_s=round(sec, 1),
                outils=[t.get("tool") for t in tools], abstention=abstains(txt), numero_invente=phone.group() if phone else None, reponse=txt[:2000])

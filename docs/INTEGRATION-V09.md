@@ -61,6 +61,23 @@ Le cas P5 est passé (requêtes servies), mais il a montré qu'**aucune connexio
 chacune occupait un fil indéfiniment. **Corrigé** (e2c6152) : délai de 30 s par opération de socket, avec un test qui
 échoue sans le correctif.
 
-## Passage 2 (v09 complète : tous les chantiers fusionnés)
+## Passage 2 (20/11, 00 h 46 à 01 h 05 ; v09 à 9439dd9 : tous les chantiers fusionnés)
 
-Voir la section suivante, ajoutée à la fin de l'exécution.
+**15 vérifications sur 16**, en 1 145 s dont environ 17 min d'attente du verrou GPU (série D du chantier fiabilité).
+
+| Id | Résultat |
+|---|---|
+| S1, S2, S4, S5a, S5b | OK. S5a passe grâce à la correction de docspace |
+| S6 à S8 | OK : mission réelle lancée par la console, SIGKILL après le premier point de reprise (processus « arrêtée », reprise sans confirmation nécessaire), reprise confirmée → `done`, `un.txt` écrit **une seule fois**, `deux.txt` présent |
+| S9 | OK : sans session 401, rôle utilisateur 403 (annuler, reprendre, indexer), Origin étrangère 403, Host étranger 421, sans CSRF refusé |
+| S10, P2 | OK : 2 conversations et 22 autres requêtes simultanées sans erreur ; lectures web médiane 1,01 s, maximum 1,22 s pendant les générations |
+| P1 | OK : adaptateur d'essai arrêté → connexion refusée nette, fygo-ui servi |
+| P3a, P3b | OK : `.exe` refusé (400), faux PDF signalé avant indexation, CSV corrompu → erreur propre |
+| P5 | OK : **5 connexions muettes sur 5 fermées** par le serveur (0 sur 5 au passage 1) : correctif confirmé |
+| **S3** | **KO, défaut réel de l'Assistant** : cinq recherches, puis le dernier tour rend un **contenu vide** (« Le modèle n'a pas conclu »), sans abstention explicite. C'est la cause établie dans docs/FIABILITE-ASSISTANT-2.md, section A ; le correctif `FYGO_CHAT_FINAL_RETRY` est désactivé par défaut, donc absent de ce passage. Aucune information inventée. Le « numéro » signalé par le détecteur était une suite de chiffres dans une signature de lien (détecteur corrigé) |
+
+Au passage 1, la même question avait reçu une abstention correcte : le défaut est intermittent, comme l'a mesuré le
+chantier fiabilité.
+
+Essai arrêté à la fin (ports 8098 et 8099 libres). Rapports : `var/reports/integration-v09.json`,
+`var/reports/integration-v09-passage2.json`.
