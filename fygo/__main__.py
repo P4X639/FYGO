@@ -49,6 +49,10 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--profile", help="profil imposé (conversation, raisonnement, programmation, extraction, synthese, agent, embeddings, reranking, creatif)")
     p.add_argument("--model", help="mode manuel : modèle imposé (refusé, sans substitution, s'il n'est pas admissible)")
     p.add_argument("--tokens", type=int, help="taille de l'entrée en jetons (défaut : estimée sur la demande)")
+    p.add_argument("--explain", action="store_true", help="explication en texte lisible (profil, capacité, qualité et latence mesurées, chargement, mémoire GPU, file)")
+    p.add_argument("--tools", action="store_true", help="avec --explain : la demande transmet des outils (capacité tools exigée)")
+    p.add_argument("--advisory-report", action="store_true", help="mode conseil : accord / désaccord entre le choix réel et le conseil, sur le journal")
+    p.add_argument("--days", type=float, default=7.0, help="avec --advisory-report : période en jours (défaut 7)")
     p = sub.add_parser("mission", help="exécute une mission multi-agents")
     p.add_argument("goal", nargs="?", default="")
     p.add_argument("--resume", type=int, metavar="ID", help="reprend une mission interrompue ou en échec là où son journal s'arrête")
@@ -196,8 +200,15 @@ def main(argv: list[str] | None = None) -> int:
         except (Denied, ValueError) as e:
             raise SystemExit(f"fygo docspace : refusé — {e}")
     elif a.cmd == "route":
-        from .route import route
-        out(route(s, a.request, profile=a.profile, model=a.model, tokens=a.tokens))
+        if a.advisory_report:
+            from .advisory import enabled, report
+            out(report(s.store, a.days) | {"mode_conseil_actif": enabled(s.cfg)})
+        elif a.explain:
+            from .advisory import explain
+            print(explain(s, a.request, tools=a.tools))
+        else:
+            from .route import route
+            out(route(s, a.request, profile=a.profile, model=a.model, tokens=a.tokens))
     elif a.cmd == "mission":
         if a.cancel is not None:
             out(s.orchestrator.cancel(a.cancel, a.reason))
