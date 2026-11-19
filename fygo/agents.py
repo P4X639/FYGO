@@ -733,11 +733,18 @@ class Orchestrator:
                         rv["ok"] = False
                         rv["text"] = "Les tests échouent :\n" + tests["tail"][-900:] + "\n\n" + rv["text"]
                 return rv
+            def checkpoint() -> None:
+                """Annulation demandée pendant la dernière étape, la relecture ou une reprise : appliquée ici aussi, pas
+                seulement avant une étape (défaut constaté en réel le 19/11, mission 32 : finie « terminée » malgré le « oui »)."""
+                if self._cancel_requested(mid):
+                    raise MissionCancelled()
+            checkpoint()
             review = judged()
             self.store.event("review", review, mid, "reviewer")
             for attempt in range(int(self.brain.cfg.get("missions.max_repairs", 1))):
                 if review["ok"]:
                     break
+                checkpoint()
                 # escalade : le modèle le mieux noté en travail d'agent reprend avec la critique du relecteur
                 strong = self.brain.pick("agent", "quality", "tools").name
                 self.store.event("repair", {"attempt": attempt + 1, "model": strong, "previous": last_model}, mid)
@@ -752,6 +759,7 @@ class Orchestrator:
                 review = judged()
                 review["repairs"] = attempt + 1
                 self.store.event("review", review, mid, "reviewer")
+            checkpoint()
             result = notes[-1].split("Résultat : ", 1)[-1] if notes else ""
             status = "done" if review["ok"] else "needs_review"
             self.memory.add("lesson", f"Mission « {goal} » — statut {status}. Plan : "
