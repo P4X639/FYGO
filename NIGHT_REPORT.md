@@ -1,4 +1,4 @@
-# NIGHT_REPORT — mission autonome FYGO OS V0.8 (19/11/2026, 15 h 00 à 16 h 10)
+# NIGHT_REPORT — mission autonome FYGO OS V0.8 (19/11/2026, 15 h 00 à 16 h 00)
 
 Rapport précédent (nuit du 18 au 19/11) : docs/NIGHT_REPORT-2026-11-18.md.
 
@@ -17,7 +17,7 @@ les scénarios historiques.
 
 ## 1. État initial et final
 
-| | Début (15 h 00) | Fin (16 h 10) |
+| | Début (15 h 00) | Fin (16 h 00) |
 |---|---|---|
 | Services | 5 actifs, santé VERT | **inchangés** : aucun redémarré, adaptateur PID 596564, santé VERT |
 | `main` | 4a557eb, propre | 4a557eb + un commit de documentation seulement |
