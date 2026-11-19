@@ -183,8 +183,8 @@ description = "Quel modèle pour quelle demande, et pourquoi (décision seulemen
 categorie = "routage"
 maturite = "experimental"
 acces = "proprietaire"
-commande = "python3 -m fygo route \"demande\""
-doc = "docs/ROUTAGE-V08.md"
+commande = "python3 -m fygo route --explain \"demande\""
+doc = "docs/ROUTAGE-CONSEIL.md"
 
 [[service]]
 id = "plan-ressources"

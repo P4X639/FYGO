@@ -131,6 +131,11 @@ def gateway_stream(system: System, body: dict):
     else:
         raise KeyError(name)
     base, key = system.cfg.endpoint(m.endpoint)
+    if system.cfg.get("routing.advisory", False):       # MODE CONSEIL (V0.9) : après le choix réel, qui reste celui utilisé
+        from .advisory import advise
+        advise(system.brain, category, messages, tools, m.name,
+               f"passerelle en flux : {'Brain.pick' if name in ALIASES else 'modèle demandé'} ({name})", actor="gateway",
+               max_tokens=int(body.get("max_tokens") or 2048))
     payload = {k: v for k, v in body.items() if k in ("messages", "tools", "temperature", "max_tokens", "top_p", "stop", "tool_choice")}
     wants_usage = bool((body.get("stream_options") or {}).get("include_usage"))
     t0 = time.time()

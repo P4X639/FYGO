@@ -129,3 +129,19 @@ class TestConfigDefault(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestGatewayStreamAdvisory(Base):
+    def test_stream_gateway_logs_advice_and_keeps_model(self):
+        from fygo.web import gateway_stream
+        body = {"model": "fygo-auto", "messages": [{"role": "user", "content": "Bonjour"}], "stream": True}
+        name_off, it = gateway_stream(self.sys, body)
+        list(it)
+        self.sys.cfg.raw.setdefault("routing", {})["advisory"] = True
+        name_on, it = gateway_stream(self.sys, body)
+        list(it)
+        self.assertEqual(name_off, name_on)
+        ev = advice_events(self.sys)
+        self.assertEqual(len(ev), 1)
+        self.assertEqual(ev[0]["reel"], name_on)
+        self.assertIn("passerelle en flux", ev[0]["reel_raison"])

@@ -21,7 +21,7 @@
 | Élément | Où |
 |---|---|
 | Activation | `fygo.toml`, section `[routing]`, `advisory = false` (défaut) |
-| Calcul | `fygo/advisory.py` — appelé par `Brain.chat` après le choix réel, appels locaux seulement |
+| Calcul | `fygo/advisory.py` — appelé par `Brain.chat` après le choix réel (appels locaux seulement) et par la passerelle en flux de fygo-ui (`gateway_stream`, qui choisit son modèle sans passer par `Brain.chat`) |
 | Décision conseillée | `fygo/route.py` (`route()`), inchangé dans sa politique ; la pénalité de file est désormais chiffrée |
 | Journal | table `events`, `kind = 'route_advice'` |
 | Rapport | `python3 -m fygo route --advisory-report [--days 7]` |
