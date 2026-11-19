@@ -24,7 +24,7 @@ const FYGO = (() => {
     return {ok: r.ok, status: r.status, data};
   }
   const LINKS = [["/", "Portail"], ["/missions", "Missions"], ["/import", "Documents"], ["/dashboard", "Tableau de bord"],
-                 ["/supervision", "Supervision"], ["http://127.0.0.1:8092/", "Chat"], ["/a-propos", "À propos"]];
+                 ["/supervision", "Supervision"], ["/labo", "Labo modèles"], ["http://127.0.0.1:8092/", "Chat"], ["/a-propos", "À propos"]];
   async function nav() {
     const r = await api("/api/session"); if (r.ok) session = r.data;
     const who = session.mode === "off" ? "identité web non activée — lecture seule"

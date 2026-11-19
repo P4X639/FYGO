@@ -53,6 +53,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--tools", action="store_true", help="avec --explain : la demande transmet des outils (capacité tools exigée)")
     p.add_argument("--advisory-report", action="store_true", help="mode conseil : accord / désaccord entre le choix réel et le conseil, sur le journal")
     p.add_argument("--days", type=float, default=7.0, help="avec --advisory-report : période en jours (défaut 7)")
+    p = sub.add_parser("labo", help="laboratoire de modèles : comparaison depuis les mesures enregistrées (lecture seule)")
+    p.add_argument("--collecte", action="store_true", help="relit le journal du llama-server et la mémoire estimée par le routeur (aucune génération)")
+    p.add_argument("--depuis", default="14 days ago", help="avec --collecte : début de la période du journal")
     p = sub.add_parser("mission", help="exécute une mission multi-agents")
     p.add_argument("goal", nargs="?", default="")
     p.add_argument("--resume", type=int, metavar="ID", help="reprend une mission interrompue ou en échec là où son journal s'arrête")
@@ -199,6 +202,9 @@ def main(argv: list[str] | None = None) -> int:
             out(ds.analyze(a.folder, Path(a.analyze).read_text()) if a.analyze else ds.inventory(a.folder))
         except (Denied, ValueError) as e:
             raise SystemExit(f"fygo docspace : refusé — {e}")
+    elif a.cmd == "labo":
+        from . import labo
+        out(labo.collect(s, a.depuis) if a.collecte else labo.payload(s))
     elif a.cmd == "route":
         if a.advisory_report:
             from .advisory import enabled, report

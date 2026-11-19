@@ -169,7 +169,7 @@ def make_server(system: System, host: str | None = None, port: int | None = None
     from .config import ROOT
     from .webauth import AuthError, WebAuth, set_cookie
     PUBLIC_API = ("/api/portal", "/api/version", "/api/session", "/api/discover")
-    PAGES = {"/missions": "missions.html", "/import": "import.html", "/connexion": "connexion.html"}
+    PAGES = {"/missions": "missions.html", "/import": "import.html", "/connexion": "connexion.html", "/labo": "labo.html"}
     MID = re.compile(r"^/api/missions/(\d{1,9})(/fichier|/reprise|/annuler|/reprendre)?$")
     ref = {}
 
@@ -310,6 +310,9 @@ def make_server(system: System, host: str | None = None, port: int | None = None
                 from .discover import doc
                 text = doc(system, q.get("name", [""])[0])
                 return self._send(200, {"texte": text}) if text is not None else self._send(404, {"error": "document non consultable"})
+            if u.path == "/api/labo":                           # laboratoire de modèles : mesures enregistrées, lecture seule
+                from .labo import payload as labo_payload
+                return self._send(200, labo_payload(system))
             if u.path == "/api/dashboard":
                 from .dashboard import snapshot
                 return self._send(200, snapshot(system))
