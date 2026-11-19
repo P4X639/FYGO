@@ -160,6 +160,12 @@ def gateway_stream(system: System, body: dict):
     return m.name, relay()
 
 
+# Injecté (mode « session » seulement) avant le premier script des pages qui n'utilisent pas /static/ui.js : une réponse 401
+# d'une API envoie vers /connexion au lieu de laisser la page vide. Aucune donnée, aucun secret.
+REDIRECT_401 = ('<script>(()=>{const f=window.fetch;window.fetch=async(...a)=>{const r=await f(...a);'
+                'if(r.status===401&&location.pathname!=="/connexion")location.href="/connexion";return r}})()</script>')
+
+
 def make_server(system: System, host: str | None = None, port: int | None = None) -> ThreadingHTTPServer:
     host = host or system.cfg.get("ui.host", "127.0.0.1")
     port = system.cfg.get("ui.port", 8090) if port is None else port
@@ -183,6 +189,8 @@ def make_server(system: System, host: str | None = None, port: int | None = None
             pass
 
         def _send(self, code: int, body, ctype: str = "application/json", headers: dict | None = None):
+            if ctype == "text/html" and isinstance(body, str) and ref["auth"].mode == "session" and "<script" in body:
+                body = body.replace("<script", REDIRECT_401 + "<script", 1)   # pages anciennes : 401 → page de connexion
             data = body.encode() if isinstance(body, str) else json.dumps(body, ensure_ascii=False, default=str).encode()
             self.send_response(code)
             self.send_header("Content-Type", ctype + "; charset=utf-8")

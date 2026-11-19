@@ -358,3 +358,26 @@ class TestSlowClient(WebBase):
         self.assertEqual(so.recv(1), b"")                               # le serveur ferme la connexion muette
         self.assertLess(time.time() - t0, 5)
         so.close()
+
+
+class TestLegacyPages401(WebBase):
+    ui = {"auth": "session"}
+
+    def test_legacy_pages_redirect_on_401(self):
+        for path in ("/dashboard", "/supervision", "/dashboard/veille", "/dashboard/decouvrir"):
+            c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=30)
+            c.request("GET", path, headers={"Host": f"127.0.0.1:{self.port}"})
+            r = c.getresponse()
+            html = r.read().decode()
+            c.close()
+            self.assertEqual(r.status, 200, path)
+            self.assertIn('location.href="/connexion"', html, path)
+            self.assertLess(html.index('location.href="/connexion"'), html.index("<script", html.index("</script>")) if html.count("<script") > 1 else 10**9, path)
+
+
+class TestLegacyPagesOff(WebBase):
+    def test_no_injection_when_auth_off(self):
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=30)
+        c.request("GET", "/dashboard", headers={"Host": f"127.0.0.1:{self.port}"})
+        self.assertNotIn('location.href="/connexion"', c.getresponse().read().decode())
+        c.close()
