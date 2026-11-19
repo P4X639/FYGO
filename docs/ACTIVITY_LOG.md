@@ -322,3 +322,19 @@ Légende : [T] testé en réel · [S] couvert par tests unitaires seulement.
 - [T] Lecture du code d'Open WebUI 0.13.3 (image locale, conteneur jetable sans réseau) : jeton, profil, permissions.
 - [T] Sauvegarde `fygo-full-20261119-134753` vérifiée ; repère `prod-2026-11-19` (038ee1c). Production inchangée.
 
+
+### 19/11, 15 h à 16 h — mission autonome V0.8 (NIGHT_REPORT.md)
+- 15 h 00 : état initial vérifié (VERT, Git propre, aucune mission, sauvegarde du 19/11 à 13 h 47). Étiquette
+  `avant-v08-2026-11-19`. Clone isolé `~/experiments/fygo-v08`, branche `v08`.
+- 15 h 04 à 15 h 48 : bancs n° 6 (qwen3.6) et n° 7 (gpt-oss-120b), profil complet ; banc de concurrence. Sans
+  perturbation.
+- 15 h 30 : jeu de 12 scénarios figé avant développement (43eea8a).
+- Développement et tests :
+  - registre d'outils et outils de missions (une faille d'identité dans un fil d'exécution, trouvée par les tests et
+    corrigée avant commit) ;
+  - État général ;
+  - import documentaire ;
+  - plafond mémoire ;
+  - contrôle préalable de l'identité.
+- 15 h 48 à 15 h 54 : mesure hors production, référence 6 / 12 contre v08 11 / 12 ; historiques 10 / 10 des deux côtés.
+- 16 h : branche rapatriée, documentation sur `main`. Aucun service redémarré, rien d'activé, rien de publié.

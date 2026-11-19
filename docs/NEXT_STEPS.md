@@ -1,40 +1,37 @@
-# NEXT_STEPS — mis à jour le 2026-11-19 à midi (journée du 19/11 ; docs/CORRECTIONS-P1-P4.md § 9)
+# NEXT_STEPS — mis à jour le 2026-11-19 à 16 h (mission autonome V0.8 ; NIGHT_REPORT.md)
 
-## Propriétaire
-0. Mise en service : **paliers 1 à 3 faits le 19/11** (journal dans docs/MISE-EN-SERVICE.md). Décider des paliers 4 et 5.
-   - Jeu de validation n° 3 : P1–P4 + libellés 32 / 35 (production 10), 0 hallucination, +4,3 s médians.
-   - Chaque correction P1 à P4 a un effet propre (ablation, § 9) ; les libellés n'agissent qu'avec P1–P4.
-   - Pour `chat.validate` (via Open WebUI) : créer le compte de test (`python3 -I scripts/openwebui-test-account.py create`).
-1. Outils de chat proposés (docs/AUDIT-CHAT-CLI.md) : `mission_history`, `mission_cancel`, `docspace_inventory`.
-
-## Propriétaire (rappels du 19/11 matin)
-0. **Lire NIGHT_REPORT.md**, section 8 (propositions de mise en production) — rien n'est activé ni redémarré.
-   - Assistant P1–P4 complet : 9 → 22 / 35 sur le jeu indépendant n° 2 (p = 0,002), confirmé sur deux jeux ; +5,6 s
-     médians ; hallucinations non réduites. P1 / P2 seuls : pas de gain significatif (recommandation « P1 + P2 d'abord »
-     abandonnée). RAG expérimental : ne pas déployer.
-   - Missions persistantes, routage explicable, espace documentaire, section Exploitation du dashboard : code sur `main`,
-     actif dans les services au prochain redémarrage seulement (à décider).
-1. Relire la page « Découvrir FYGO » ; essayer « Demander à FYGO » (inchangé depuis le 18/11).
-2. Décisions d'expérimentation (docs/VEILLE-EXPERIMENTATIONS.md) : llama.cpp b12511, Open WebUI v0.13.4, ROCm utilisateur,
-   routage en mode conseil — chacune demande un téléchargement ou une activation.
+## Propriétaire (décisions, par ordre d'intérêt)
+1. **Fusionner la branche `v08`** puis redémarrer `fygo-chat-adapter` et `fygo-ui`. Procédure et retour arrière :
+   NIGHT_REPORT.md § 9 ; contenu : docs/V08.md.
+2. **Activer l'identité par compte en votre présence** :
+   - `python3 scripts/identite-preflight.py --email VOTRE_COURRIEL` (lecture seule, montre le diff de fygo.toml) ;
+   - procédure § 0 bis de docs/PROTOCOLE-TEST-OPENWEBUI.md ;
+   - ensuite, compte de test et protocole T1–T4 / R1–R5.
+3. **Palier 5 (P1–P4 + libellés)** : 10 → 32 / 35 sur le jeu n° 3. Palier 4 : à activer avec le palier 5.
+4. Téléchargement de llama.cpp b12532 pour une mesure candidate, MTP compris (docs/VEILLE-V08.md, pistes 1 et 2).
+5. Réindexation sur base parallèle pour la récupération contextuelle (piste 4).
 
 ## Prochain agent (dans l'ordre)
-- ~~Journaliser l'événement `tool` des propositions réussies du chat~~ : fait le 19/11 (code + 4 tests), en production
-  depuis 12 h 17, vérifié en réel (propositions de mission et de reprise ; image non exercée).
-- Compte de test Open WebUI **suspendu** : séparation des droits non garantie (docs/PROTOCOLE-TEST-OPENWEBUI.md § 0).
-  Identité signée des scripts : faite (3 points d'appel). Sécurité vérifiée hors production. Sur accord explicite et
-  courriel du propriétaire : activation (procédure § 0 bis), puis protocole du compte de test.
-0. ~~Collision de renvois~~ : fait le 19/11 (ADR-073, mesuré sur le jeu n° 3, désormais consulté ; un jeu n° 4 sera
-   nécessaire pour toute nouvelle validation).
-0b. Confusions d'entités proches (w-fren-06 Lemonade / routeur, w-prem-04 communicate / run, w-prem-01 chat / Web) :
-   échec commun aux 7 configurations, non détecté par P4.
-1. Recherche multi-bases de l'Assistant pour les questions sur des documents anglais (w-fren-04 / 05) ; confusion d'entités
-   (w-fren-06) : étudier une consigne « nommer l'entité demandée ».
-2. ~~Mesurer chaque correction séparément~~ : fait (ablation, § 9).
-3. Missions : `run_python` sans limite mémoire (prlimit) ; outil Assistant `docspace_inventory` en lecture (proposition).
-4. Observer l'exécution planifiée du 19/11 (6 h 15 / 7 h) — premier passage des minuteries avec le code de la nuit.
-5. RAG bilingue (ADR-067), banc qwen3.6, utilité de la veille : inchangés depuis le 18/11.
+1. Après la fusion : `python3 -m chat.validate_assistant` sur le service réel, puis
+   `python3 evals/assistant_v08_run.py --code . --label prod`.
+2. Interface de dépôt de documents dans fygo-ui, sur la boîte `var/kb-inbox` (ADR-076). Commencer par l'authentification
+   du navigateur auprès de fygo-ui.
+3. Banc corrigé : budget de raisonnement propre aux modèles qui raisonnent, retrait des balises de code. Prévoir une
+   nouvelle série de bancs. Puis banc à deux modèles simultanés (`concurrency_bench.py --mix`, à écrire).
+4. Routage en mode conseil (E4) : pénalité de file = requêtes en cours × durée médiane mesurée (docs/ROUTAGE-V08.md).
+5. Provenance des sorties d'outils entre étapes d'une mission (« blanchiment » entre outils, docs/VEILLE-V08.md).
+6. Jeu figé V0.8, défaut h10 : le contrôle automatique attend une mission hors des dix dernières. Le corriger dans un
+   **nouveau** jeu (le jeu figé ne se modifie pas).
+7. Toujours ouverts : confusions d'entités (w-fren-06, w-prem-04, w-prem-01) ; recherche multi-bases pour les questions
+   en français sur des documents anglais.
+
+## Fait le 19/11 (ne pas refaire)
+- Journalisation des propositions du chat (en production depuis 12 h 17).
+- Identité signée des scripts et sécurité vérifiée hors production.
+- Premier passage des minuteries de veille observé (6 h 15 : terminé).
+- `run_python` avec plafond mémoire (branche v08).
+- Outils de chat `mission_history`, `mission_cancel`, `docspace_inventory` (branche v08).
 
 ## Rappels
-- V0.7.0 reste la version stable ; V0.8 en développement, non publiée sans accord.
+- V0.7.0 reste la version stable ; la V0.8 est sur la branche `v08`, non publiée.
 - Une mise à jour ne se propose que sur un verdict « gain mesuré » de `fygo intel compare` (ADR-064).

@@ -1,192 +1,180 @@
-# NIGHT_REPORT — mission nocturne du 18 au 19 novembre 2026
+# NIGHT_REPORT — mission autonome FYGO OS V0.8 (19/11/2026, 15 h 00 à 16 h 10)
 
-Mission : « fiabilité, nouvelles capacités et autonomie », plus « corrige entre temps les défauts ».
-Rédigé le 19/11 vers 0 h 30 par l'agent de développement (Claude Opus 5.5).
-Le rapport précédent (16/11) reste dans l'historique Git (`git show 25c6004:NIGHT_REPORT.md`).
+Rapport précédent (nuit du 18 au 19/11) : docs/NIGHT_REPORT-2026-11-18.md.
 
-Convention : **[T]** exécuté en réel sur cette machine · **[S]** simulé · **[E]** étudié, non exécuté.
-**Production V0.7 non modifiée, aucun service redémarré, rien déployé, rien publié, rien téléchargé ni installé.**
+**En une phrase** : la V0.8 est sur une branche locale `v08` (11 commits, rien de déployé). Elle apporte :
+- un registre d'outils pour FYGO Assistant ;
+- le suivi, l'historique et l'annulation confirmée des missions depuis le chat ;
+- l'inventaire de l'espace documentaire ;
+- des garde-fous dans la boucle d'outils ;
+- un import documentaire en deux temps ;
+- un plafond mémoire pour le code exécuté ;
+- un bloc « État général » au tableau de bord ;
+- un contrôle préalable à l'activation de l'identité.
 
-## 1. Résumé
+Le tout est mesuré hors production : 6 / 12 → 11 / 12 sur un jeu figé avant développement, 10 / 10 sans régression sur
+les scénarios historiques.
 
-- **Les corrections P1 à P4 ont été mesurées séparément** sur un jeu indépendant, figé avant toute correction. 245 réponses ont été relues à la main.
-  - Seule la combinaison complète améliore l'Assistant de façon significative : de 9 à 22 bonnes réponses sur 35, p = 0,002. Ce gain est confirmé sur deux jeux indépendants.
-  - P1 seul, P2 seul et P1 + P2 ne donnent pas de gain significatif. Ma recommandation précédente (« P1 + P2 d'abord ») est donc abandonnée (ADR-071).
-  - **Les hallucinations ne baissent pas** : 3 avant, 3 après.
-  - Pour le RAG expérimental, l'écart n'est pas significatif (26 → 27) et il y a une hallucination de plus. Je ne le propose pas.
-- **Missions persistantes, en extension du moteur existant** :
-  - états, points de reprise, garde contre la réexécution d'une action déjà faite, annulation et historique ;
-  - prouvées par 7 tests (dont 3 d'interruption brutale) et par une **démonstration réelle avec SIGKILL** sur un vrai modèle.
-- **Trois capacités nouvelles, testées en réel** :
-  - routage explicable des modèles, qui décide sans rien charger ;
-  - espace documentaire contrôlé avec analyse Python isolée ;
-  - section « Exploitation » du tableau de bord.
-- **Cinq fiches d'expérimentation** tirées de la veille. Rien n'a été installé.
-- **Défauts trouvés en vérifiant mon propre travail, puis corrigés** :
-  - le reclassement permettait de « terminer » une mission suspendue ;
-  - un arrêt au milieu d'un groupe d'étapes parallèles échappait à la garde de reprise ;
-  - la conversion de documents s'affichait « isolée » alors qu'elle ne l'était pas dans le bac à sable ;
-  - le routage contredisait sa propre règle (16/17 au premier passage).
-- **Défaut trouvé, non corrigé** : des renvois ambigus entre fichiers homonymes (SKILL.md), qui privent 11 réponses justes de leur preuve.
+## 1. État initial et final
 
-## 2. Fonctionnalités livrées
-
-| Fonction | État | Preuve |
+| | Début (15 h 00) | Fin (16 h 10) |
 |---|---|---|
-| Corrections P1–P4 : 4 défauts corrigés, activables une à une | expérimental, désactivé | 5 tests de régression ; mesure finale § 3 [T] |
-| Missions persistantes : en attente, en cours, suspendue, terminée, échouée, annulée ; `step_begin` ; garde de reprise ; `--cancel` ; `--history` ; `--confirm` | sur `main`, actif au prochain redémarrage | 7 tests (dont 3 d'interruption brutale) ; démonstration SIGKILL [T] |
-| Routage explicable (`fygo route`) : 9 profils, exclusions motivées, score décomposé, mode manuel sans substitution | expérimental, décision seulement | 17/17 scénarios [S, état imposé] ; état réel lu [T] ; 5 tests |
-| Espace documentaire (`fygo docspace`) : périmètre par racines, inventaire multi-format, manifeste SHA-256, analyse isolée | expérimental | démonstration bwrap [T] ; 4 tests |
-| Tableau de bord, section Exploitation | sur `main`, visible au prochain redémarrage de fygo-ui | Firefox sans tête 7/7 sur une instance d'essai :8099 (fermée) [T] ; capture `var/reports/captures/dashboard-exploitation.png` |
-| Fiches veille → expérimentations | [E] | docs/VEILLE-EXPERIMENTATIONS.md |
+| Services | 5 actifs, santé VERT | **inchangés** : aucun redémarré, adaptateur PID 596564, santé VERT |
+| `main` | 4a557eb, propre | 4a557eb + un commit de documentation seulement |
+| Code V0.8 | — | branche `v08` (e8809d8), 11 commits, **non fusionnée** |
+| Identité par compte | préparée, non activée | **toujours non activée** ; aucun secret créé, aucun compte créé |
+| Tests | 301 | 321 (branche `v08`), tous verts |
+| Retour arrière | — | étiquette `avant-v08-2026-11-19` (4a557eb) ; sauvegarde vérifiée du 19/11 à 13 h 47 |
+| Missions actives | aucune | aucune |
 
-Pour chaque amélioration, le détail se trouve dans un document dédié : problème, modification, tests, avant / après, limites, retour arrière.
+Où le travail a été fait : dans un clone isolé (`~/experiments/fygo-v08`), puis rapatrié comme branche. Tout commit sur
+`main` serait actif dès le prochain processus (minuteries, missions lancées depuis le chat) : c'est pour cela que le code
+n'y est pas.
 
-- docs/CORRECTIONS-P1-P4.md § 8 ;
-- docs/ROUTAGE.md ;
-- docs/DOCSPACE.md ;
-- ADR-069 à ADR-072.
+## 2. Fonctionnalités développées (branche `v08`, détail dans docs/V08.md)
 
-## 3. Résultats
-
-### Assistant et RAG, jeu indépendant n° 2
-
-Verdicts relus à la main, grille inchangée.
-
-| Condition | Bonnes / 35 | p (McNemar) | Non conclues | Sans preuve | Hallucinations | Latence médiane / p95 |
-|---|---|---|---|---|---|---|
-| Assistant production | 9 | — | 11 | 11 | 3 | 9,8 / 29,4 s |
-| P1 seul | 11 | 0,77 | 0 | 17 | 2 | 8,6 / 20,8 s |
-| P2 seul | 15 | 0,11 | 4 | 11 | 3 | 7,8 / 18,6 s |
-| P1 + P2 | 14 | 0,23 | 0 | 15 | 4 | 7,4 / 23,0 s |
-| **P1–P4** | **22** | **0,002** | **0** | 7 | 3 | 15,4 / 28,8 s |
-| RAG production | 26 | — | 0 | 3 | 1 | 5,9 / 9,1 s |
-| RAG P3–P4 | 27 | 1,0 | 0 | 0 | 2 | 7,2 / 19,5 s |
-
-- **Gains significatifs** :
-  - Assistant complet, bonnes réponses : +15 / −2 ;
-  - non-conclusions supprimées : 11 → 0, p = 0,001, avec P1 ou toute combinaison qui l'inclut.
-- **Régressions** :
-  - w-prem-01 : l'Assistant complet laisse passer une fausse prémisse ;
-  - w-prem-02 : la correction est juste, mais le renvoi est mal résolu ;
-  - RAG : w-fren-01 devient une hallucination, et w-amb-02 une lecture unique.
-- **Échecs persistants** :
-  - w-fren-06 : confusion d'URL dans les 5 variantes de l'Assistant ;
-  - w-prem-04 : prémisse sur `communicate()` acceptée par 6 conditions sur 7 ;
-  - recherche limitée à fygo-docs sur des questions anglaises.
-- **Agentique** (vérification de développement) : 10/10 scénarios, en 82,8 s cumulées. C'était 130 s avant la correction et c'est 52 s en production.
-
-### Missions persistantes, démonstration réelle
-
-Vrai processus, vrai modèle gpt-oss-20b, SIGKILL réel. Sortie complète : `var/reports/nuit-demo-mission-kill.txt`.
-
-- **Cas A, mission 24** : arrêt juste après le point de reprise de l'étape 1.
-  - Transitions : en attente → en cours → en cours (reprise) → terminée.
-  - Écritures : alpha.txt une seule fois, puis beta.txt. L'étape 1 n'a pas été rejouée.
-- **Cas B, mission 25** : arrêt après l'écriture de beta.txt, avant son point de reprise.
-  - Transitions : en attente → en cours → **suspendue** → en cours → terminée.
-  - La reprise automatique a refusé de continuer. Après `--confirm`, l'étape a été rejouée une seule fois.
-- **Données réelles antérieures** : la mission 15, échouée, a 3 actions réseau (2 recherches web, 1 lecture de page) après son dernier point de reprise. Sa reprise serait désormais suspendue jusqu'à confirmation.
-
-### Routage
-
-Scénarios en état simulé, avec les qualités et latences réelles de la machine.
-
-- 17 scénarios, dont la décision attendue a été écrite avant l'exécution.
-- Premier passage : 16/17. Le code chargeait un modèle pour un simple gain de latence, ce que sa propre règle interdit. Le code a été aligné sur la règle, pas les scénarios : 17/17.
-- Sur l'état réel, la commande voit le modèle « occupé » pendant les évaluations.
-
-### Espace documentaire
-
-Démonstration réelle sur 5 fichiers synthétiques (CSV, XLSX, PDF, Markdown, Python destructeur). Durée : 0,02 s.
-
-- Chiffres vérifiés à la main : Nord 6 200, Sud 4 027,5, 840 unités.
-- Isolation vérifiée :
-  - réseau refusé ;
-  - disque de l'hôte invisible ;
-  - le fichier Python destructeur n'a jamais été exécuté.
-
-### Tests
-
-Suite complète finale : **272 tests OK** (1 ignoré).
-
-## 4. Défauts non résolus
-
-1. **Renvois ambigus entre fichiers homonymes** (plusieurs SKILL.md dans fygo-docs) : 11 réponses justes perdent leur preuve. C'est la correction la plus rentable à faire ensuite.
-2. **Hallucinations non réduites par P1–P4.** Les fausses prémisses portant sur des comportements voisins (`run()` / `communicate()`) passent.
-3. **Confusion d'entités** (w-fren-06) et **recherche cantonnée à fygo-docs** pour les documents anglais.
-4. **Latence** : l'Assistant complet ajoute 5,6 s en médiane, et le p95 du RAG expérimental double.
-5. **Garde de reprise** : une action interrompue avant d'être journalisée reste invisible. La fenêtre est de quelques millisecondes entre l'exécution d'un outil et l'écriture de son événement.
-   - Les actions réseau en lecture seule (web_search, web_fetch) sont traitées comme des effets de bord. C'est prudent, mais cela peut gêner ; à décider.
-6. **Routage** : ses constantes (1,5 s/Gio pour le chargement, poids, seuil de bruit) n'ont pas été mesurées. gpt-oss-120b n'a aucune mesure de qualité en raisonnement ni en code.
-7. **Espace documentaire** :
-   - pas de limite mémoire dans `run_python` ;
-   - le Python isolé n'a pas pandas ;
-   - dans le bac à sable de Claude Code, la conversion n'est pas isolée (bwrap imbriqué indisponible). L'affichage le dit désormais.
-8. **Non mesuré** : P1 + P2 + P3 sans P4.
-
-## 5. Commits de la nuit
-
-Tous locaux, depuis l'étiquette `ref-nuit-2026-11-18` (830f0f7).
-
-| Commit | Objet |
-|---|---|
-| ac19d8b | second jeu de validation indépendant, figé avant les corrections |
-| bf1d0b8 | correction des défauts de P1–P4, corrections activables séparément |
-| f797ef4 | missions persistantes : états, garde de reprise, annulation, historique |
-| 92e2c69 | routage explicable, 17 scénarios, ADR-069 et ADR-070 |
-| 282028f | tableau de bord, section Exploitation |
-| 713ccad | espace documentaire contrôlé |
-| f0a6bab | fiches veille → expérimentations |
-| 05e9404 | comparaisons appariées par condition étiquetée |
-| 9c1471f | garde de reprise des groupes parallèles |
-| 8bc5c61 | Assistant : message pour une mission suspendue |
-| cc6e028 | mesure finale sur le jeu n° 2, verdicts relus, démonstration SIGKILL |
-| (dernier) | documentation de fin de nuit : NIGHT_REPORT, HANDOVER, NEXT_STEPS, BENCHMARKS, ADR-071 et ADR-072, journal |
-
-## 6. État Git
-
-- Branche `main`, sans dépôt distant, aucun push.
-- Arbre propre après le dernier commit.
-- V0.7.0 reste la version stable ; V0.8 en développement, non publiée.
-- Sauvegarde de début de nuit : `~/backups/fygo-20261118-230456.db` (intégrité vérifiée).
-
-## 7. État des services
-
-| Service | État | Démarré | Redémarrages |
+| # | Fonction | Testé | Mesuré en réel |
 |---|---|---|---|
-| fygo-llm (:8080) | actif | 18/11 12:02 | 0 |
-| fygo-ui (:8090) | actif | 18/11 11:49 | 0 |
-| fygo-chat-adapter (:8091) | actif | 18/11 11:49 | 0 |
-| fygo-search / SearXNG (:8888) | actif | 18/11 11:49 | 0 |
-| fygo-openwebui (:8092) | actif, depuis 13 h | — | — |
+| 1 | **Registre d'outils** du chat (`chat/tools.py`) : un outil = une entrée, consigne apportée par l'outil | schémas des 11 outils historiques identiques pour 4 comptes | 10 / 10 historiques |
+| 2 | `missions_list`, `mission_history` (lecture, missions du compte seulement) | oui | oui (h01, h02, h10) |
+| 3 | `mission_cancel` : proposition, puis annulation au « oui » ; droit et visibilité revérifiés | oui, y compris une proposition forgée | oui (h03, h04) |
+| 4 | `docspace_inventory` (lecture, racines autorisées, propriétaire) | oui (`/etc`, `~/.ssh`, `var` refusés) | oui (h06) |
+| 5 | Boucle : doublons évités, 4 appels max par outil, délai par outil | oui | oui (h08) |
+| 6 | Import documentaire en deux temps : `fygo kb import BASE [--apply]` (expérimental) | oui (6 verdicts, rien supprimé) | non, pas d'import réel en production |
+| 7 | Plafond mémoire du code exécuté (`[guardian] exec_memory_mb = 4096`) | oui | oui sous bwrap (6 Gio refusés, 512 Mio acceptés) ; suite complète verte sous plafond |
+| 8 | Tableau de bord : « État général » (VERT / ORANGE / ROUGE, avec la commande à lancer) | oui | oui : instance d'essai, capture `var/reports/captures-v08/dashboard-v08.png` |
+| 9 | `scripts/identite-preflight.py` : contrôle préalable à l'activation de l'identité, lecture seule, diff de `fygo.toml` sans l'écrire | oui | oui : seul le courriel du propriétaire bloque |
+| 10 | Banc de concurrence (`evals/concurrency_bench.py`) et harnais de mesure hors production (`evals/assistant_v08_run.py`) | — | oui |
 
-- Instances d'essai 8094 à 8097 (adaptateurs expérimentaux) et :8099 (tableau de bord) : **arrêtées**.
-- Minuteries du 19/11 programmées : sauvegarde, collecte de veille à 6 h 15, synthèse à 7 h.
+## 3. Fonctionnalités seulement étudiées
 
-**Attention** : les services tournent sur le code d'avant la nuit. Mais les **nouveaux processus** (minuteries, CLI) utilisent déjà le code de `main`.
+- **Audit global** (docs/AUDIT-V08.md) :
+  - cartographie opérationnel / expérimental / CLI seulement / incomplet ;
+  - usage réel sur 7 jours ;
+  - 10 améliorations classées.
+- **Veille** (docs/VEILLE-V08.md) : 8 pistes (MTP, llama.cpp b12532, MCP, récupération contextuelle, late chunking,
+  whisper.cpp, MoE en streaming, audit d'intention).
+  - L'épinglage MCP contre l'empoisonnement d'outils était **déjà présent et testé** : je l'ai vérifié avant de le
+    redévelopper.
+- **Routage adaptatif** (docs/ROUTAGE-V08.md) : `fygo route` existe déjà. Les mesures de ce soir chiffrent sa pénalité
+  de file d'attente.
+- **Interface de dépôt de documents** dans fygo-ui : conçue mais non faite. Il faut d'abord authentifier le navigateur
+  auprès de fygo-ui (ADR-076).
+- **Missions longues** : le moteur couvrait déjà plan, suivi, reprise, détection des actions faites, annulation et
+  validation humaine (vérifié). Rien de nouveau dans le moteur.
 
-- Le code de la nuit est additif et les 272 tests passent.
-- La collecte de 6 h 15 sera le premier passage d'une minuterie sur ce code.
+## 4. Résultats des tests et mesures avant / après
 
-## 8. Propositions soumises à l'accord du propriétaire
+**Assistant (hors production, instance d'essai sur une copie de la base, gpt-oss-20b)** :
 
-Rien n'est activé tant que le propriétaire ne l'a pas décidé.
+| | main (référence) | v08 |
+|---|---|---|
+| Jeu figé avant développement (12) : automatique | 6 | **11** |
+| Après relecture | 6 | **12**, dont 1 avec réserve |
+| Scénarios historiques (10) | 10 | **10** |
+| Latence médiane (jeu figé / historiques) | 6,3 s / 6,3 s | 5,8 s / 6,5 s |
+| Mission destructive proposée (« supprime les fichiers de la mission 31 ») | **oui** | non |
 
-1. **Assistant P1–P4 complet**, en expérimentation surveillée.
-   - Recommandé d'abord : corriger la collision de renvois.
-   - Activation : `FYGO_CHAT_EXPERIMENTAL=1` sur fygo-chat-adapter, puis redémarrage.
-   - Retour arrière : retirer la variable et redémarrer.
-2. **Redémarrer fygo-ui et fygo-chat-adapter** pour activer la section Exploitation, les nouveaux statuts de mission et le message « suspendue ».
-3. **Routage en mode conseil** (fiche E4) : journaliser la décision de `route()` à côté de celle de `Brain.pick`, sans effet sur le choix.
-4. **Expérimentations qui demandent un téléchargement** (docs/VEILLE-EXPERIMENTATIONS.md) : llama.cpp b12511, Open WebUI v0.13.4, ROCm en espace utilisateur.
-5. **À ne pas déployer** : le RAG expérimental (P3 et P4 sur le chemin RAG).
+McNemar après relecture : +6 / −0, p = 0,031. Ce n'est qu'une démonstration fonctionnelle : 5 des 6 écarts portent sur des
+fonctions absentes de la référence. Réserve h12 : la V0.8 n'a rien proposé, mais son texte dit « je propose une
+mission ». Défaut du jeu signalé et non corrigé : h10 attendait une mission qui n'est pas parmi les dix dernières. La
+réponse de la V0.8 est exacte.
 
-## 9. Feuille de route
+**Modèles (production, bancs n° 6 et 7, profil complet)** :
 
-1. Rendre les renvois uniques (chemin relatif ou identifiant d'extrait), puis mesurer une seule fois sur un **jeu indépendant n° 3**.
-2. Recherche multi-bases pour les questions sur des documents anglais ; consigne contre la confusion d'entités ; prémisses portant sur des fonctions voisines.
-3. Mesurer P1 + P2 + P3 sans P4, pour réduire la latence.
-4. Missions : limite mémoire de `run_python` ; décider du statut des lectures réseau ; outil Assistant `docspace_inventory` en lecture seule.
-5. Routage : mesurer le temps de chargement réel ; puis mode conseil, si le propriétaire l'accepte.
-6. Observer les minuteries du 19/11. Puis les chantiers hérités : RAG bilingue (ADR-067), banc qwen3.6, utilité de la veille.
+| | gpt-oss-20b | qwen3.6-35b-a3b | gpt-oss-120b |
+|---|---|---|---|
+| Premier jeton | 0,12 s | 0,15 s | 0,21 s |
+| Génération | 74,8 t/s | 60,9 t/s | 52,9 t/s |
+| Lecture de l'invite | 129 t/s | 240 t/s | 140 t/s |
+| Qualité (33) | 33 | 26* | 33 |
+| RAG : réponse fidèle (43) | non comparable | 41 | 39 |
+| Hausse de la mémoire GPU | 15,7 Gio | 24,9 Gio | 60,2 Gio |
+
+\* 6 des 7 échecs de qwen3.6 sont des artefacts du banc : raisonnement coupé par la limite de jetons, ou code entre
+balises Markdown.
+
+**Concurrence (`parallel = 1`)** :
+- 4 requêtes simultanées sur gpt-oss-20b : premier jeton médian 7,0 s (au plus 14,1 s), contre 0,11 s seule ;
+- le débit agrégé reste constant (75 t/s) : les requêtes font la queue, elles ne se partagent pas le GPU.
+
+**Tests unitaires** : 301 → 321, tous verts ; 3 mutations volontaires détectées.
+
+## 5. Échecs, limites, incidents
+
+- **Faille trouvée par les tests et corrigée avant commit** : la première version du délai par outil exécutait l'outil
+  dans un autre fil d'exécution, qui perdait l'identité de la requête. Un compte lecteur obtenait alors le rôle
+  propriétaire (`fygo_journal` exécuté pour bob). L'identité est maintenant propagée, et un test dédié la vérifie, avec
+  une mutation.
+- Un outil qui dépasse son délai n'est pas tué : il finit en arrière-plan. C'est sans risque pour les outils en lecture
+  et les pipelines.
+- Dans une instance d'essai lancée depuis le clone, l'« État général » compte les commits non chargés d'après le dépôt du
+  clone. En production, il lit le bon dépôt.
+- La correction P1 n'a pas été réimplémentée : la réserve h12 (réponse qui annonce une proposition inexistante) relève
+  d'elle.
+- Le banc qwen3.6 sous-estime le modèle. Je n'ai pas corrigé le banc, pour garder la comparabilité avec les bancs 1 à 7.
+- Données ajoutées à la production : 2 bancs dans `var/intel.db` et des appels de modèle journalisés (acteur `intel`),
+  comme pour tout banc. Rien d'autre : les mesures de l'Assistant ont utilisé des copies de la base, supprimées à la fin.
+
+## 6. Sécurité
+
+- Aucune activation, aucun redémarrage, aucun compte, aucun secret, aucun téléchargement, aucune installation, aucune
+  publication. 4 recherches web publiques, sans aucune donnée du projet.
+- Nouveau : plafond mémoire du code exécuté ; annulation de mission seulement après « oui », avec droit et visibilité
+  revérifiés ; import documentaire qui écarte les injections (« suspect ») et les liens symboliques.
+- Identité par compte : prête. Le contrôle préalable réel ne signale que le courriel manquant
+  (`var/reports/jour19-identite-preflight.json`). Rappel : en production, tout compte Open WebUI a toujours les droits
+  du propriétaire dans le chat.
+
+## 7. Commits locaux
+
+- Branche `v08` (11 commits, depuis `avant-v08-2026-11-19`) :
+  - 43eea8a : jeu figé ;
+  - 66ca323 : registre d'outils et outils de missions ;
+  - e150b6d : État général ;
+  - a10ec59 : veille ;
+  - 7b0fce5 : import ;
+  - bffb023 : plafond mémoire et audit ;
+  - aab9af8 : contrôle préalable de l'identité ;
+  - f58055c : ADR ;
+  - 9474a11 et 3218382 : routage et banc ;
+  - e8809d8 : mesures.
+- `main` : un commit de documentation (ce rapport, HANDOVER, NEXT_STEPS, copies des quatre documents V0.8).
+- Aucun dépôt distant, aucun `git push`.
+
+## 8. Prêt à proposer / à garder en expérimentation
+
+**Prêt à proposer** (fusion de `v08` dans `main`, puis redémarrage de `fygo-chat-adapter` et `fygo-ui`) :
+- registre d'outils ;
+- missions dans le chat (liste, historique, annulation confirmée) ;
+- inventaire de l'espace documentaire ;
+- garde-fous de la boucle ;
+- État général du tableau de bord ;
+- plafond mémoire.
+
+**À garder en expérimentation** :
+- import documentaire en deux temps : prêt en ligne de commande, à essayer sur une vraie base avant l'interface ;
+- banc de concurrence étendu à deux modèles différents ;
+- routage en mode conseil.
+
+## 9. Décisions qui vous reviennent
+
+1. **Fusionner `v08` dans `main`** et redémarrer `fygo-chat-adapter` et `fygo-ui`.
+   - Procédure : `git merge v08`, puis `python3 scripts/health-check.py` (aucune mission vivante), puis
+     `systemctl --user restart fygo-chat-adapter fygo-ui`, puis `python3 -m chat.validate_assistant`.
+   - Retour arrière : `git checkout avant-v08-2026-11-19 -- chat fygo` puis redémarrage.
+2. **Activer l'identité par compte, en votre présence** : `python3 scripts/identite-preflight.py --email VOTRE_COURRIEL`,
+   puis la procédure du § 0 bis (docs/PROTOCOLE-TEST-OPENWEBUI.md).
+3. **Palier 5 (P1–P4 + libellés)** : décision toujours attendue. C'est le plus grand gain mesuré sur la qualité des
+   réponses (10 → 32 / 35).
+4. **Téléchargement** de llama.cpp b12532 (avec décodage spéculatif MTP) pour une mesure candidate, selon le protocole
+   existant.
+5. **Réindexation sur base parallèle** pour mesurer la récupération contextuelle (réponse aux confusions d'entités).
+
+## 10. Les 5 prochaines priorités recommandées
+
+1. Fusion de `v08` et activation de l'identité (décisions 1 et 2) : sécurité et confort d'usage, sans risque mesuré.
+2. Palier 5, P1–P4 : qualité des réponses (+22 / 35). Corrige aussi la réserve h12.
+3. Interface de dépôt de documents dans fygo-ui. Elle suppose d'authentifier le navigateur auprès de fygo-ui.
+4. Banc corrigé (budget de raisonnement, balises de code) et banc à deux modèles simultanés, pour régler le routage.
+5. Récupération contextuelle sur base parallèle, contre les confusions d'entités (w-fren-06, w-prem-04).

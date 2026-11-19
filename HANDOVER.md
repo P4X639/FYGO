@@ -1,4 +1,4 @@
-# HANDOVER — FYGO OS
+Dernière mise à jour : 2026-11-19, 16 h (mission autonome V0.8 : branche `v08` développée et mesurée hors production, rien de déployé — NIGHT_REPORT.md ; docs/V08.md). Précédente : # HANDOVER — FYGO OS
 
 Dernière mise à jour : 2026-11-19, journée (renvois non ambigus, ablation P1–P4, reprise après SIGKILL, procédure de mise en service proposée — voir « En attente du propriétaire ») ; précédente : 2026-11-18, nuit, session 6 (Claude Opus 5.5) — **FYGO Intelligence & Optimization en service** (lots A à F : inventaire, veille quotidienne, recommandations explicables, bancs, pages du dashboard, minuteries 6 h 15 / 7 h) ; compte de test et droits orphelins retirés (vérifié) ; V0.7.0 stable, V0.8 non publiée. Rapport : docs/RAPPORT-NUIT.md.
 Ce fichier suffit pour reprendre le projet. Règles : `AGENTS.md` et `CLAUDE.md` (directives V1.1 à
@@ -136,6 +136,23 @@ vérifier le lancement automatique des services ; charge parallèle ; usage prol
 déchargement d'un modèle sous pression mémoire provoqué à dessein.
 
 ## En attente du propriétaire
+
+- **Mission autonome V0.8 (19/11, 15 h à 16 h) — NIGHT_REPORT.md, docs/V08.md**. Branche locale `v08` (11 commits depuis
+  l'étiquette `avant-v08-2026-11-19`), **non fusionnée** ; services non redémarrés ; identité non activée ; 321 tests.
+  - Contenu :
+    - registre d'outils du chat ;
+    - `missions_list`, `mission_history`, `mission_cancel` (au « oui »), `docspace_inventory` ;
+    - doublons, limite et délai par outil ;
+    - `fygo kb import` (expérimental) ;
+    - plafond mémoire du code exécuté ;
+    - « État général » du tableau de bord ;
+    - `scripts/identite-preflight.py`.
+  - Mesure hors production : jeu figé 6 → 11 / 12 (12 / 12 relu, une réserve) ; historiques 10 / 10 → 10 / 10.
+  - Décisions : fusion et redémarrage de `fygo-chat-adapter` et `fygo-ui` ; activation de l'identité en présence du
+    propriétaire (`identite-preflight.py --email …`) ; palier 5 ; téléchargement de llama.cpp b12532 pour une mesure
+    candidate.
+  - Audit, veille et routage : docs/AUDIT-V08.md, docs/VEILLE-V08.md, docs/ROUTAGE-V08.md (bancs n° 6 et 7 :
+    qwen3.6 et 120b ; concurrence).
 
 - **Journée du 19/11 — mise en service progressive (docs/MISE-EN-SERVICE.md)**. **Paliers 1 à 3 faits le 19/11 à 10 h 41**
   (accord du propriétaire ; fygo-ui et fygo-chat-adapter sur 917fea7 ; tout VERT ; reprise depuis le chat vérifiée 3/3).
