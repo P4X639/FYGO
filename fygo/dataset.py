@@ -1072,7 +1072,7 @@ def chart_series(t: Table, idx: list[int], spec: dict, types: dict, limits: Limi
         top = _top(spec.get("top")) or 30
         _sorted_top(g, [{"colonne": agg_label(a), "ordre": "desc"}], top, t.decimal_comma)
         return {"genre": kind, "x": x, "agregat": agg_label(a), "etiquettes": [r[0] for r in g["lignes"]],
-                "valeurs": [r[1] for r in g["lignes"]], "groupes_total": g["groupes"], "top": top}
+                "valeurs": [r[1] for r in g["lignes"]], "groupes_total": g["groupes"], "premiers": top}
     if kind == "courbe":
         if xt != "date":
             raise DataError(f"courbe : « {x} » n'est pas une date ({xt})")
@@ -1112,7 +1112,7 @@ def render_chart(r: dict) -> str:
         return C.histogram(f"Distribution de {s['x']}", s["classes"], column=s["x"],
                            desc=f"Histogramme de {s['x']} : {s['valeurs']} valeurs en {len(s['classes'])} classes. {src}.")
     if s["genre"] == "barres":
-        more = f" ({s['top']} premiers groupes sur {s['groupes_total']})" if s["groupes_total"] > len(s["etiquettes"]) else ""
+        more = f" ({s['premiers']} premiers groupes sur {s['groupes_total']})" if s["groupes_total"] > len(s["etiquettes"]) else ""
         return C.bar(f"{s['agregat']} par {s['x']}{more}", s["etiquettes"], s["valeurs"], value_label=s["agregat"],
                      category_label=s["x"], desc=f"Barres : {s['agregat']} pour {len(s['etiquettes'])} valeurs de {s['x']}{more}. {src}.")
     if s["genre"] == "courbe":
@@ -1206,8 +1206,14 @@ def run(operation: dict, roots: list[Path], limits: Limits | None = None, prepar
     elif kind == "lignes":
         cols = list(operation.get("colonnes") or []) or None
         op.update(colonnes=cols, tri=tri, top=top)
-        res = rows_select(t, idx, cols, types)
+        res = rows_select(t, idx, None, types)        # tri possible sur une colonne non rendue : projection après
         _sorted_top(res, tri, top, False, res["enregistrements"])
+        if cols:
+            for c in cols:
+                if c not in t.columns:
+                    raise DataError(f"colonne inconnue « {c} »")
+            js = [t.columns.index(c) for c in cols]
+            res["colonnes"], res["lignes"] = cols, [[r[j] for j in js] for r in res["lignes"]]
     elif kind == "pivot":
         a = parse_agg(operation.get("agg") or "compte") if not isinstance(operation.get("agg"), list) else \
             parse_agg((operation["agg"] or ["compte"])[0])
