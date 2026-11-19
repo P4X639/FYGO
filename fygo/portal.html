@@ -133,7 +133,7 @@ function home(){
  box.append(el("h2",{},"Actions principales"),el("div",{class:"homegrid"},D.accueil.map(id=>by[id]).filter(Boolean).map(s=>{
   const href=safeHref(s.url), ok=href&&s.etat==="actif";
   return el(ok?"a":"div",{class:"homecard"+(ok?"":" off"),href:ok?href:null},el("b",{},s.nom),
-   el("span",{class:"b e-"+s.etat},ETATS[s.etat]||s.etat),el("span",{class:"desc"},s.description.split(/[.:;]/)[0]+"."))})))}
+   el("span",{class:"b e-"+s.etat},ETATS[s.etat]||s.etat),el("span",{class:"desc"},s.description.split(/[.:;]/)[0].trim()+"."))})))}
 function render(){
  home();
  const list=D.services.filter(matches), out=document.getElementById("out");out.replaceChildren();
