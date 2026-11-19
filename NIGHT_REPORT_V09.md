@@ -64,7 +64,7 @@ réglage), **validé** (exercé sur une vraie instance, avec de vrais modèles),
 | Laboratoire de modèles `/labo` | **testé** (lecture seule) | docs/LABO-MODELES.md |
 | Fiches d'innovation (ADR-064 : jamais « adoptée » sans gain mesuré) | **testé** | docs/INNOVATIONS-V09.md |
 | Architecture, phase 5 : mesures et propositions chiffrées | **mesuré**, rien n'est appliqué | docs/ARCHITECTURE-V09.md |
-| Tests d'intégration : 10 scénarios et 6 cas de panne | **validé** (deux passages) | docs/INTEGRATION-V09.md |
+| Tests d'intégration : 10 scénarios et 6 cas de panne | **validé** (passage 2 : 15/16) | docs/INTEGRATION-V09.md |
 
 ## 4. Corrections
 
@@ -95,13 +95,17 @@ réglage), **validé** (exercé sur une vraie instance, avec de vrais modèles),
   - 24 mutations sur 24 détectées ;
   - 89 attaques sur 89 refusées sur l'instance réelle, deux fois.
 - Données : 48 comparaisons à réponse connue, 0 écart ; 16 `verify` conformes ; falsification détectée.
-- Intégration : passage 1, 12 sur 16 ; passage 2 : **voir section 5 bis**.
+- Intégration, sur une instance d'essai avec de vrais modèles (docs/INTEGRATION-V09.md) :
+  - passage 1 : **12 sur 16**, avec 2 vrais défauts corrigés et 3 défauts du script ;
+  - passage 2, sur la v09 complète : **15 sur 16**.
+  - Seul échec restant : S3, une réponse finale vide de l'Assistant sur une question sans réponse. C'est la cause
+    établie en A ; le correctif expérimental n'était pas actif. Aucune information inventée.
 
 ## 6. Mesures avant / après
 
 | Mesure | Avant | Après | Source |
 |---|---|---|---|
-| Connexions muettes fermées par fygo-ui en 40 s | 0 sur 5 | fermées à 30 s | intégration P5, passages 1 et 2 |
+| Connexions muettes fermées par fygo-ui en 40 s | 0 sur 5 | **5 sur 5** | intégration P5, passages 1 et 2 |
 | Défauts de sécurité connus de la branche v09 | 12 (non connus) | 0 connu | docs/SECURITE-ADVERSARIALE.md |
 | Conclusion vide au dernier tour (rejeu direct, 16 essais) | 15 vides | effort « low » : 11 textes sur 11 ; aplati + « low » : 9 sur 9 | docs/FIABILITE-ASSISTANT-2.md |
 | Signal de base (jeu de développement séparé) | 50/126 redirections justes, 8 fausses pistes | 64/126, 13 fausses pistes | idem |
