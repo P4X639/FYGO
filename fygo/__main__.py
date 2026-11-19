@@ -70,12 +70,14 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--quality", action="store_true", help="PDF : conversion par Docling (titres, tableaux ; plus lent)")
     p = sub.add_parser("kb", help="bases de connaissances (RAG) : create, add, list, docs, search, ask, drop ; "
                                   "bilingual stats|clear|purge (cache de la requête bilingue expérimentale)")
-    p.add_argument("action", choices=["create", "add", "list", "docs", "search", "ask", "remove", "drop", "bilingual"])
+    p.add_argument("action", choices=["create", "add", "list", "docs", "search", "ask", "remove", "drop", "bilingual", "import"])
     p.add_argument("name", nargs="?"); p.add_argument("args", nargs="*")
     p.add_argument("--license", default=""); p.add_argument("--url", default=""); p.add_argument("--quality", action="store_true")
     p.add_argument("-k", type=int, default=6); p.add_argument("--mode", choices=["hybrid", "lexical", "semantic"], default="hybrid")
     p.add_argument("--no-rerank", action="store_true"); p.add_argument("--model")
     p.add_argument("--bilingual", choices=["on", "off"], help="requête bilingue expérimentale pour cet appel (défaut : configuration)")
+    p.add_argument("--apply", action="store_true", help="import : indexer les fichiers « prêt » de la boîte (sans --apply : analyse seule)")
+    p.add_argument("--accept", nargs="*", default=[], choices=["homonyme", "suspect"], help="import --apply : accepter aussi ces verdicts")
     p = sub.add_parser("skills", help="catalogue de skills : list, show, test, enable, disable, select, run")
     p.add_argument("action", choices=["list", "show", "test", "enable", "disable", "select", "run"])
     p.add_argument("name", nargs="?"); p.add_argument("text", nargs="?"); p.add_argument("--role"); p.add_argument("--params", default="{}")
@@ -236,6 +238,13 @@ def main(argv: list[str] | None = None) -> int:
                 out({"supprimees": b.purge(), **b.stats()})
             else:
                 print("usage : fygo kb bilingual stats|clear|purge"); return 2
+        elif a.action == "import":                          # V0.8 : boîte de dépôt var/kb-inbox/BASE, analyse puis indexation approuvée
+            from .kbimport import KbImport
+            ki = KbImport(s)
+            if not a.name:
+                out({"en_attente": ki.pending(), "usage": "fygo kb import BASE [--apply [--accept homonyme suspect]]"})
+            else:
+                out(ki.apply(a.name, accept=tuple(a.accept), license=a.license, url=a.url) if a.apply else ki.scan(a.name))
         elif a.action == "list":
             out(kb.list())
         elif a.action == "create":

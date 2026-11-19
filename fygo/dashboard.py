@@ -693,6 +693,12 @@ def attention(snap: dict) -> dict:
         add("warn", f"échange (swap) presque plein : {r['swap_used_gib']} / {r['swap_total_gib']} Gio", "")
     if r.get("disk_free_gib") is not None and r["disk_free_gib"] < 50:
         add("warn", f"disque : {r['disk_free_gib']} Gio libres", "")
+    inbox = Path(__file__).resolve().parent.parent / "var" / "kb-inbox"
+    if inbox.is_dir():
+        for b in sorted(x for x in inbox.iterdir() if x.is_dir()):
+            n = sum(1 for f in b.iterdir() if f.is_file())
+            if n:
+                add("info", f"{n} fichier(s) déposé(s) pour la base {b.name}, non indexé(s)", f"python3 -m fygo kb import {b.name}")
     if _run(["git", "status", "--porcelain"]):
         add("info", "modifications non commitées dans le dépôt", "git status")
     order = {"crit": 0, "warn": 1, "info": 2}
