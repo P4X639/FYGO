@@ -54,6 +54,7 @@ def main() -> int:
     ap.add_argument("--label", required=True)
     ap.add_argument("--port", type=int, default=8096)
     ap.add_argument("--skip-legacy", action="store_true")
+    ap.add_argument("--experimental", action="store_true", help="P1–P4 + libellés (palier 5) dans l'instance d'essai")
     a = ap.parse_args()
     code = Path(os.path.expanduser(a.code)).resolve()
     prod = Path(os.path.expanduser("~/workspace/fygo-os"))
@@ -89,9 +90,11 @@ def main() -> int:
            "PYTHONPATH": str(code), "FYGO_CHAT_URL": url + "/v1/chat/completions"}
     for k in ("FYGO_CHAT_EXPERIMENTAL", "FYGO_CITE_LABELS"):
         env.pop(k, None)
+    if a.experimental:
+        env.update(FYGO_CHAT_EXPERIMENTAL="1", FYGO_CITE_LABELS="1")
     p = subprocess.Popen([sys.executable, "-m", "chat.adapter"], cwd=code, env=env, stdout=subprocess.DEVNULL,
                          stderr=open(trial / "adapter.err", "w"), start_new_session=True)
-    out = {"date": time.strftime("%Y-%m-%d %H:%M:%S"), "label": a.label, "code": str(code),
+    out = {"date": time.strftime("%Y-%m-%d %H:%M:%S"), "label": a.label, "experimental": a.experimental, "code": str(code),
            "commit": subprocess.run(["git", "-C", str(code), "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip(),
            "variables": subst, "jeu_sha256_16": __import__("hashlib").sha256((HERE / "evals" / "assistant_v08_heldout.json").read_bytes()).hexdigest()[:16],
            "scenarios": []}
