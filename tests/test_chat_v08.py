@@ -190,3 +190,26 @@ class TestDocspaceTool(AssistantCase):
         inv = json.loads(T._docspace(a, {"dossier": demo}, ""))
         self.assertGreater(inv["fichiers"], 0)
         self.assertNotIn("sha256", json.dumps(inv["elements"]))                   # inventaire réduit, pas d'empreintes inutiles
+
+
+class TestDashboardAttention(AssistantCase):
+    def test_attention_flags_what_needs_action_and_stays_green_otherwise(self):
+        from fygo import dashboard as D
+        calm = {"units": {"fygo-llm": {"active": "active"}}, "operations": {"missions": [], "erreurs_24h": {}},
+                "resources": {"ram_available_gib": 60, "swap_used_gib": 0, "swap_total_gib": 8, "disk_free_gib": 500}}
+        with mock.patch.object(D, "_run", lambda cmd, timeout=8: "Result=success" if "Result" in cmd else ""), \
+                mock.patch.object(D, "_started", lambda u: None), \
+                mock.patch.object(D.Path, "glob", lambda self, pat: iter([D.Path(__file__)])):
+            self.assertEqual(D.attention(calm)["verdict"], "VERT")
+            bad = json.loads(json.dumps(calm))
+            bad["units"]["fygo-ui"] = {"active": "failed"}
+            bad["operations"]["missions"] = [{"id": 7, "status": "suspended", "actions_a_confirmer": 2},
+                                             {"id": 8, "status": "running", "processus": "arrêtée", "actions_a_confirmer": 0}]
+            bad["operations"]["erreurs_24h"] = {"llm_error": 3}
+            bad["resources"]["disk_free_gib"] = 12
+            A = D.attention(bad)
+        self.assertEqual(A["verdict"], "ROUGE")
+        self.assertEqual(A["alertes"][0]["niveau"], "crit")
+        text = json.dumps(A, ensure_ascii=False)
+        for frag in ("fygo-ui : failed", "mission 7 suspendue", "--resume 7 --confirm", "mission 8", "3 erreur(s)", "12 Gio libres"):
+            self.assertIn(frag, text)

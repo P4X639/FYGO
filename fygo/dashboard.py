@@ -639,15 +639,80 @@ def operations(system) -> dict:
                                   for e in errs]}
 
 
+def _started(unit: str) -> float | None:
+    pid = _run(["systemctl", "--user", "show", unit, "-p", "MainPID"]).split("=")[-1].strip()
+    try:
+        ticks = int(Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[19])
+        boot = next(float(x.split()[1]) for x in Path("/proc/stat").read_text().splitlines() if x.startswith("btime"))
+        return boot + ticks / os.sysconf("SC_CLK_TCK")
+    except (OSError, ValueError, IndexError, StopIteration):
+        return None
+
+
+def attention(snap: dict) -> dict:
+    """État général (V0.8, 19/11) : ce qui demande une action, avec la commande à lancer — calculé à partir des sections
+    déjà mesurées (services, missions, ressources, erreurs) et de trois lectures de plus (code chargé par les services,
+    dernière sauvegarde, résultat des minuteries). Lecture seule. Niveaux : crit (agir), warn (vérifier), info (à savoir)."""
+    al = []
+    add = lambda lvl, what, action="": al.append({"niveau": lvl, "constat": what, "action": action})
+    for u, v in (snap.get("units") or {}).items():
+        if v.get("active") not in ("active", "activating"):
+            add("crit", f"{u} : {v.get('active')}", f"systemctl --user status {u} (redémarrage : décision du propriétaire)")
+    for svc in ("fygo-ui", "fygo-chat-adapter"):
+        t = _started(svc)
+        if t:
+            loaded = _run(["git", "log", "-1", f"--before=@{int(t)}", "--format=%h"])
+            behind = _run(["git", "rev-list", "--count", f"{loaded}..HEAD", "--", "fygo", "chat"]) if loaded else ""
+            if behind.isdigit() and int(behind):
+                add("info", f"{svc} exécute {loaded} : {behind} commit(s) de fygo/ ou chat/ pas encore chargés",
+                    f"activés au prochain redémarrage de {svc} (décision du propriétaire)")
+    for m in (snap.get("operations") or {}).get("missions", []):
+        if m["status"] == "suspended":
+            add("warn", f"mission {m['id']} suspendue : {m['actions_a_confirmer']} action(s) à vérifier avant reprise",
+                f"python3 -m fygo mission --history {m['id']} puis --resume {m['id']} --confirm, ou --cancel {m['id']}")
+        elif m["status"] == "running" and m.get("processus") == "arrêtée":
+            add("warn", f"mission {m['id']} « en cours » mais son processus est arrêté", f"python3 -m fygo mission --resume {m['id']}")
+    backups = sorted(Path.home().glob("backups/fygo-*.db"), key=lambda p: p.stat().st_mtime)
+    if not backups:
+        add("crit", "aucune sauvegarde de la base trouvée", "python3 -m fygo backup")
+    else:
+        age = (time.time() - backups[-1].stat().st_mtime) / 3600
+        if age > 30:
+            add("crit", f"dernière sauvegarde vieille de {age:.0f} h ({backups[-1].name})", "systemctl --user status fygo-backup.timer")
+    for job in ("fygo-backup", "fygo-intel-collect", "fygo-intel-synthesis"):
+        res = _run(["systemctl", "--user", "show", f"{job}.service", "-p", "Result"]).split("=")[-1].strip()
+        if res and res != "success":
+            add("warn", f"dernière exécution de {job} : {res}", f"journalctl --user -u {job}.service -n 50")
+    errs = (snap.get("operations") or {}).get("erreurs_24h") or {}
+    if errs.get("llm_error"):
+        add("warn", f"{errs['llm_error']} erreur(s) du serveur de modèles sur 24 h", "section Exploitation, « Erreurs et refus »")
+    r = snap.get("resources") or {}
+    if r.get("ram_available_gib") is not None and r["ram_available_gib"] < 6:
+        add("warn", f"mémoire système disponible : {r['ram_available_gib']} Gio", "modèles chargés : section Exploitation")
+    if r.get("swap_total_gib") and r["swap_used_gib"] / r["swap_total_gib"] > 0.8:
+        add("warn", f"échange (swap) presque plein : {r['swap_used_gib']} / {r['swap_total_gib']} Gio", "")
+    if r.get("disk_free_gib") is not None and r["disk_free_gib"] < 50:
+        add("warn", f"disque : {r['disk_free_gib']} Gio libres", "")
+    if _run(["git", "status", "--porcelain"]):
+        add("info", "modifications non commitées dans le dépôt", "git status")
+    order = {"crit": 0, "warn": 1, "info": 2}
+    al.sort(key=lambda x: order[x["niveau"]])
+    verdict = "ROUGE" if any(a["niveau"] == "crit" for a in al) else "ORANGE" if any(a["niveau"] == "warn" for a in al) else "VERT"
+    return {"verdict": verdict, "alertes": al, "controles": ["services", "code chargé", "missions", "sauvegarde", "minuteries",
+                                                             "erreurs du serveur de modèles", "mémoire", "disque", "dépôt"]}
+
+
 def snapshot(system) -> dict:
     """Toutes les sections du dashboard, mesurées maintenant."""
     cfg, store = system.cfg, system.store
     u = units()
     st = system.status()
-    return {"generated_at": time.strftime("%Y-%m-%d %H:%M:%S"), "version": version_info(), "head": _run(["git", "rev-parse", "--short", "HEAD"]),
+    snap = {"generated_at": time.strftime("%Y-%m-%d %H:%M:%S"), "version": version_info(), "head": _run(["git", "rev-parse", "--short", "HEAD"]),
             "modules": modules(), "externals": externals(cfg, u), "components": components(cfg), "units": u,
             "models": st["models"], "endpoints": st["endpoints"], "resources": resources(cfg), "performance": performance(store),
             "incidents": incidents(store), "experiments": system.evolution.list(), "decisions": decisions(), "commits": commits(),
             "maturity": maturity(store), "roadmap": roadmap(), "v02": v02(system), "rag": rag(system), "chat": chat(system),
             "agents": {role: sorted(cfg.get(f"guardian.roles.{role}", []) or []) for role in (cfg.get("guardian.roles", {}) or {})},
             "operations": operations(system)}
+    snap["attention"] = attention(snap)
+    return snap
