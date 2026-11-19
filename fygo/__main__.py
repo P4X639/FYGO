@@ -62,6 +62,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--confirm", action="store_true", help="avec --resume : rejouer une étape interrompue qui avait déjà agi (écriture, exécution, réseau) — après vérification")
     p.add_argument("--cancel", type=int, metavar="ID", help="annule une mission (en cours : avant l'étape suivante) ; motif par --reason")
     p.add_argument("--history", type=int, metavar="ID", help="historique : états, plan, points de reprise, erreurs, décisions")
+    p.add_argument("--data", metavar="DOSSIER", help="dossier autorisé de l'espace documentaire copié dans l'espace de travail "
+                   "(donnees/, manifeste SHA-256 ; aucun code du dossier exécuté)")
+    p.add_argument("--active", action="store_true", help="missions non terminées et état réel de leur processus (avant un redémarrage)")
     p = sub.add_parser("ingest", help="ingère des documents (texte, PDF, DOCX, XLSX, PPTX…) dans la mémoire, avec source citée")
     p.add_argument("paths", nargs="+")
     p.add_argument("--quality", action="store_true", help="PDF : conversion par Docling (titres, tableaux ; plus lent)")
@@ -184,6 +187,9 @@ def main(argv: list[str] | None = None) -> int:
         if a.cancel is not None:
             out(s.orchestrator.cancel(a.cancel, a.reason))
             return 0
+        if a.active:
+            out({"missions_actives": s.orchestrator.active()})
+            return 0
         if a.history is not None:
             out(s.orchestrator.history(a.history))
             return 0
@@ -203,7 +209,17 @@ def main(argv: list[str] | None = None) -> int:
             raise SystemExit(0 if r["ok"] else 1)
         if a.resume is None and not a.goal:
             raise SystemExit("fygo mission : un objectif ou --resume ID est requis")
-        out(s.orchestrator.resume(a.resume, confirm=a.confirm) if a.resume is not None else s.orchestrator.run(a.goal, repo=a.repo, test_cmd=a.tests))
+        prepare = None
+        if a.data:
+            from .docspace import DocSpace
+            ds = DocSpace(s)
+            try:
+                ds.check_dir(a.data)                          # refus avant toute création de mission (périmètre)
+            except Exception as e:
+                raise SystemExit(f"fygo mission --data : {e}")
+            prepare = lambda ws: ds.stage(a.data, ws)
+        out(s.orchestrator.resume(a.resume, confirm=a.confirm) if a.resume is not None
+            else s.orchestrator.run(a.goal, repo=a.repo, test_cmd=a.tests, prepare=prepare))
     elif a.cmd == "kb":
         kb = s.knowledge
         rr = False if a.no_rerank else None

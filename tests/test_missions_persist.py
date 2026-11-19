@@ -173,5 +173,77 @@ class TestCancelAndHistory(MissionCase):
             self.sys.orchestrator.set_status(1, "bizarre")
 
 
+class TestKillDuringTool(MissionCase):
+    def test_kill_during_tool_execution_is_detected(self):
+        """Arrêt brutal PENDANT l'exécution d'un outil à effet (l'écriture a eu lieu, le journal « tool » n'est pas encore
+        écrit) : l'intention journalisée avant l'exécution doit suffire à bloquer la reprise automatique (19/11)."""
+        cls = type(self.sys.guardian)                            # la mission utilise un Guardian enfant : patch de la classe
+        orig = cls._t_fs_write
+
+        def dying_write(g, path, content, append=False):
+            out = orig(g, path, content, append)
+            if path == "b.txt":
+                raise Killed()                                   # meurt après l'effet, avant la journalisation
+            return out
+        cls._t_fs_write = dying_write
+        self.fake.responder = self.plan_script(TestInterruption.worker.__get__(self))
+        try:
+            with self.assertRaises(Killed):
+                self.sys.orchestrator.run("Produire a.txt puis b.txt")
+        finally:
+            cls._t_fs_write = orig
+        mid = self.sys.store.rows("SELECT MAX(id) AS n FROM missions")[0]["n"]
+        pend = self.sys.orchestrator.pending_side_effects(mid)
+        self.assertEqual([(x["tool"], x["args"]["path"], x["verdict"]) for x in pend], [("fs_write", "b.txt", "interrompue")])
+        r = self.sys.orchestrator.resume(mid)
+        self.assertEqual(r["status"], "suspended")
+        ws = Path(self.sys.cfg.workspace / f"mission-{mid}")
+        self.assertEqual((ws / "b.txt").read_text(), "x")
+        self.assertIn("b.txt", r["fichiers_modifies"])           # aide à la vérification humaine
+        r = self.sys.orchestrator.resume(mid, confirm=True)
+        self.assertEqual(r["status"], "done")
+        self.assertEqual(self.sys.orchestrator.pending_side_effects(mid), [])
+
+
+class TestConcurrentResume(MissionCase):
+    def test_resume_refused_while_mission_process_alive(self):
+        """Une mission « en cours » dont le processus vit encore (verrou tenu) ne peut pas être reprise par un second
+        processus : sinon deux exécutions simultanées des mêmes étapes (19/11)."""
+        from fygo.agents import MissionLock
+        st = self.sys.store
+        mid = st.mission_create("x")
+        st.event("plan", {"steps": STEPS}, mid, "planner")
+        ws = Path(self.sys.cfg.workspace / f"mission-{mid}")
+        ws.mkdir(parents=True, exist_ok=True)
+        holder = MissionLock(ws)
+        self.assertTrue(holder.acquire())
+        self.assertEqual(self.sys.orchestrator.liveness(mid), "vivante")
+        self.fake.responder = lambda p: (_ for _ in ()).throw(AssertionError("rien ne doit être exécuté"))
+        with self.assertRaises(ValueError) as cm:
+            self.sys.orchestrator.resume(mid)
+        self.assertIn("encore en cours", str(cm.exception))
+        holder.release()
+        self.assertEqual(self.sys.orchestrator.liveness(mid), "arrêtée")
+        act = {m["id"]: m for m in self.sys.orchestrator.active()}
+        self.assertEqual(act[mid]["processus"], "arrêtée")
+
+
+class TestMissionData(MissionCase):
+    def test_prepare_stages_data_before_plan(self):
+        def prepare(ws):
+            d = ws / "donnees"
+            d.mkdir(parents=True)
+            (d / "ventes.csv").write_text("a,b\n1,2\n")
+            return {"origine": "/demo", "fichiers": [{"fichier": "ventes.csv", "sha256": "0" * 64}]}
+        self.fake.responder = self.plan_script(TestInterruption.worker.__get__(self))
+        r = self.sys.orchestrator.run("Produire a.txt puis b.txt", prepare=prepare)
+        self.assertEqual(r["status"], "done")
+        ws = Path(r["workspace"])
+        self.assertTrue((ws / "donnees" / "ventes.csv").exists())                # pas effacé par la mission
+        kinds = [x["kind"] for x in self.sys.orchestrator.history(r["mission_id"])["chronologie"]]
+        self.assertLess(kinds.index("mission_data"), kinds.index("plan"))
+        self.assertEqual(self.sys.orchestrator.liveness(r["mission_id"]), "arrêtée")   # verrou relâché en fin de mission
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -603,11 +603,14 @@ def operations(system) -> dict:
         plan = store.rows("SELECT data FROM events WHERE mission_id=? AND kind='plan' ORDER BY id DESC LIMIT 1", (mid,))
         planned = len(json.loads(plan[0]["data"]).get("steps") or []) if plan else None
         last = store.rows("SELECT MAX(ts) AS t FROM events WHERE mission_id=?", (mid,))[0]["t"]
-        effects = orch.pending_side_effects(mid) if m["status"] in ("running", "suspended", "failed") else []
+        live = orch.liveness(mid) if m["status"] in ("running", "pending") else None
+        # processus vivant : ses actions de l'étape en cours ne sont pas « à confirmer » (seulement après un arrêt)
+        effects = orch.pending_side_effects(mid) if m["status"] in ("running", "suspended", "failed") and live != "vivante" else []
         ms.append({"id": mid, "goal": m["goal"][:140], "status": m["status"], "statut": STATUSES.get(m["status"], m["status"]),
                    "etapes_validees": ev.get("step", 0), "etapes_prevues": planned, "reprises": ev.get("mission_resume", 0),
                    "reprises_bloquees": ev.get("resume_blocked", 0), "annulation_demandee": bool(ev.get("cancel_requested")),
-                   "actions_a_confirmer": len(effects), "inactive_depuis_s": round(now - last) if last else None})
+                   "actions_a_confirmer": len(effects), "inactive_depuis_s": round(now - last) if last else None,
+                   "processus": live})
     counts = {r["status"]: r["n"] for r in store.rows("SELECT status, COUNT(*) AS n FROM missions GROUP BY status")}
     state = router_state(system.cfg)
     chat = {}
