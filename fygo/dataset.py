@@ -25,7 +25,7 @@ import stat
 import statistics
 import time
 import zipfile
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, fields
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
@@ -33,9 +33,13 @@ from xml.etree import ElementTree as ET
 
 from .guardian import Denied
 
-VERSION = "fygo.dataset 0.1"
+VERSION = "fygo.dataset 0.2"
 TYPES = ("entier", "decimal", "date", "booleen", "texte", "vide")
-AGGS = ("somme", "moyenne", "compte", "min", "max")
+AGGS = ("somme", "moyenne", "compte", "min", "max", "mediane", "ecart_type", "variance", "distincts")
+NUMERIC_AGGS = ("somme", "moyenne", "mediane", "ecart_type", "variance")
+MISSING_DEFAULT = ("NA", "N/A", "null", "-")          # marqueurs de valeur manquante (en plus des cellules vides), casse ignorée
+OP_TYPES = ("profil", "groupby", "lignes", "pivot", "graphique")
+CHARTS = ("histogramme", "barres", "courbe", "nuage")
 OPS = ("=", "!=", "<", "<=", ">", ">=", "contient", "commence_par", "vide", "non_vide")
 
 
@@ -57,6 +61,8 @@ class Limits:
     max_decompresse: int = 200 * 2**20    # XLSX : somme des tailles décompressées
     delai_s: float = 60.0                 # lecture + calcul
     memoire_mo: int = 4096                # plafond RLIMIT_AS appliqué par la CLI (0 = aucun)
+    max_colonnes_pivot: int = 50          # tableau croisé : valeurs distinctes de la colonne en colonnes
+    max_points: int = 20_000              # graphique : points d'une courbe ou d'un nuage
 
     @classmethod
     def from_cfg(cls, cfg) -> "Limits":
@@ -723,8 +729,9 @@ def _numeric_stats(vals: list) -> dict:
     n = len(vals)
     allint = all(isinstance(v, int) for v in vals)
     total = sum(vals) if allint else math.fsum(vals)
-    d = {"min": min(vals), "max": max(vals), "somme": total, "moyenne": math.fsum(vals) / n,
-         "mediane": _num(statistics.median(vals)), "ecart_type": statistics.stdev(vals) if n > 1 else None}
+    d = {"min": min(vals), "max": max(vals), "etendue": max(vals) - min(vals), "somme": total, "moyenne": math.fsum(vals) / n,
+         "mediane": _num(statistics.median(vals)), "variance": statistics.variance(vals) if n > 1 else None,
+         "ecart_type": statistics.stdev(vals) if n > 1 else None}
     if n > 1:
         q1, q2, q3 = statistics.quantiles(vals, n=4, method="inclusive")
         d.update(q1=q1, q3=q3)
@@ -745,14 +752,18 @@ def _iqr_outliers(vals_idx: list[tuple[int, float]]) -> dict | None:
             "valeurs": [{"enregistrement": i + 1, "valeur": v} for i, v in out[:20]]}
 
 
-def profile_rows(t: Table, idx: list[int], types: dict, clock: Clock) -> dict:
+def profile_rows(t: Table, idx: list[int], types: dict, clock: Clock, marks: dict | None = None) -> dict:
     cols, anomalies = [], {"doublons": None, "aberrantes": {}, "constantes": [], "vides": []}
+    keep = set(idx) if marks else None
     for j, c in enumerate(t.columns):
         ctype, observed_all = types[c]
         cells = [t.rows[i][j] for i in idx]
         present = [(i, x) for i, x in zip(idx, cells) if x.strip()]
         d = {"nom": c, "type": ctype, "types_observes": observed_all, "compte": len(present),
              "manquants": len(cells) - len(present)}
+        found = {tok: sum(1 for i in rows if i in keep) for tok, rows in (marks or {}).get(c, {}).items()}
+        found = {tok: n for tok, n in found.items() if n}
+        d["manquants_detail"] = dict({"vides": d["manquants"] - sum(found.values())}, **found)
         if ctype in ("entier", "decimal", "date", "booleen"):
             vals = [(i, value(x, ctype, t.decimal_comma)) for i, x in present]
         else:
@@ -790,9 +801,12 @@ def profile_rows(t: Table, idx: list[int], types: dict, clock: Clock) -> dict:
     return {"lignes": len(idx), "colonnes": cols, "anomalies": anomalies}
 
 
-def parse_agg(spec: str) -> dict:
-    fn, _, col = spec.partition(":")
-    fn = fn.strip()
+def parse_agg(spec) -> dict:
+    if isinstance(spec, dict):
+        fn, col = str(spec.get("fonction", "")).strip(), spec.get("colonne") or ""
+    else:
+        fn, _, col = str(spec).partition(":")
+        fn = fn.strip()
     if fn not in AGGS:
         raise DataError(f"agrégat inconnu « {fn} » ({', '.join(AGGS)})")
     if not col and fn != "compte":
@@ -800,47 +814,344 @@ def parse_agg(spec: str) -> dict:
     return {"fonction": fn, "colonne": col or None}
 
 
+def agg_label(a: dict) -> str:
+    return f"{a['fonction']}({a['colonne'] or '*'})"
+
+
+def _check_aggs(t: Table, aggs: list[dict], types: dict) -> None:
+    for a in aggs:
+        if a["colonne"] and a["colonne"] not in t.columns:
+            raise DataError(f"colonne inconnue « {a['colonne']} »")
+        if a["fonction"] in NUMERIC_AGGS and types[a["colonne"]][0] not in ("entier", "decimal"):
+            raise DataError(f"{a['fonction']}:{a['colonne']} : colonne non numérique ({types[a['colonne']][0]})")
+
+
+def _agg(a: dict, members: list[int], t: Table, types: dict):
+    """(valeur, cellules vides ignorées) d'un agrégat sur des enregistrements (indices base 0)."""
+    fn, col = a["fonction"], a["colonne"]
+    if fn == "compte" and not col:
+        return len(members), 0
+    j, ct = t.columns.index(col), types[col][0]
+    cells = [t.rows[i][j] for i in members if t.rows[i][j].strip()]
+    ignored = len(members) - len(cells)
+    if fn == "compte":
+        return len(cells), ignored
+    if ct == "texte":
+        vals = [x.strip() for x in cells]
+    else:
+        vals = [value(x, ct, t.decimal_comma) for x in cells]
+    if fn == "distincts":
+        return len(set(vals)), ignored
+    if not vals:
+        return None, ignored
+    if fn == "somme":
+        return (sum(vals) if ct == "entier" else math.fsum(vals)), ignored
+    if fn == "moyenne":
+        return math.fsum(vals) / len(vals), ignored
+    if fn == "mediane":
+        return _num(statistics.median(vals)), ignored
+    if fn == "ecart_type":
+        return (statistics.stdev(vals) if len(vals) > 1 else None), ignored
+    if fn == "variance":
+        return (statistics.variance(vals) if len(vals) > 1 else None), ignored
+    return _iso((min if fn == "min" else max)(vals)), ignored
+
+
+def _key_order(k: tuple):
+    """Ordre des groupes : nombres (valeur), puis dates (chronologique, ISO ou JJ/MM/AAAA), puis texte, vides en dernier."""
+    out = []
+    for x in k:
+        c = classify(x)
+        if c in ("entier", "decimal"):
+            out.append((0, float(x), ""))
+        elif c == "date":
+            out.append((1, _parse_date(x.strip())[0].timestamp(), x))
+        else:
+            out.append((2 if x else 3, 0.0, x))
+    return tuple(out)
+
+
 def groupby_rows(t: Table, idx: list[int], by: list[str], aggs: list[dict], types: dict, clock: Clock) -> dict:
-    for c in by + [a["colonne"] for a in aggs if a["colonne"]]:
+    """Regroupement (une ou plusieurs colonnes ; aucune = agrégation globale, une seule ligne) et agrégats."""
+    for c in by:
         if c not in t.columns:
             raise DataError(f"colonne inconnue « {c} »")
-    for a in aggs:
-        if a["fonction"] in ("somme", "moyenne") and types[a["colonne"]][0] not in ("entier", "decimal"):
-            raise DataError(f"{a['fonction']}:{a['colonne']} : colonne non numérique ({types[a['colonne']][0]})")
+    _check_aggs(t, aggs, types)
     bj = [t.columns.index(c) for c in by]
-    groups: dict[tuple, list[int]] = {}
-    for n, i in enumerate(idx):
+    groups: dict[tuple, list[int]] = {} if by else {(): list(idx)}
+    for n, i in enumerate(idx if by else []):
         groups.setdefault(tuple(t.rows[i][j].strip() for j in bj), []).append(i)
         if n % 1000 == 0:
             clock.check()
-    labels = [f"{a['fonction']}({a['colonne'] or '*'})" for a in aggs]
+    labels = [agg_label(a) for a in aggs]
     ignored = {lab: 0 for lab in labels}
     lines = []
-    for key in sorted(groups, key=lambda k: tuple((0, float(x)) if classify(x) in ("entier", "decimal") else (1, x)
-                                                  for x in k)):
+    for key in sorted(groups, key=_key_order):
         members, row = groups[key], [x if x else "(vide)" for x in key]
         for a, lab in zip(aggs, labels):
-            if a["fonction"] == "compte" and not a["colonne"]:
-                row.append(len(members))
-                continue
-            j, ct = t.columns.index(a["colonne"]), types[a["colonne"]][0]
-            cells = [t.rows[i][j] for i in members if t.rows[i][j].strip()]
-            ignored[lab] += len(members) - len(cells)
-            if a["fonction"] == "compte":
-                row.append(len(cells))
-                continue
-            vals = [value(x, ct, t.decimal_comma) for x in cells]
-            if not vals:
-                row.append(None)
-            elif a["fonction"] == "somme":
-                row.append(sum(vals) if ct == "entier" else math.fsum(vals))
-            elif a["fonction"] == "moyenne":
-                row.append(math.fsum(vals) / len(vals))
-            else:
-                row.append(_iso((min if a["fonction"] == "min" else max)(vals)))
+            v, ign = _agg(a, members, t, types)
+            ignored[lab] += ign
+            row.append(v)
         lines.append(row)
+        clock.check()
     return {"colonnes": by + labels, "lignes": lines, "groupes": len(lines),
             "valeurs_vides_ignorees": {k: v for k, v in ignored.items() if v}}
+
+
+# --- tri et top-N ------------------------------------------------------------------------------------------------------
+def parse_sort(spec) -> dict:
+    """« COLONNE » ou « COLONNE:desc » (ou « :asc ») → {"colonne", "ordre"}."""
+    if isinstance(spec, dict):
+        col, order = str(spec.get("colonne", "")), str(spec.get("ordre", "asc"))
+    else:
+        col, sep, order = str(spec).rpartition(":")
+        if not sep or order.strip().lower() not in ("asc", "desc"):
+            col, order = str(spec), "asc"
+    order = order.strip().lower()
+    if order not in ("asc", "desc") or not col.strip():
+        raise DataError(f"tri illisible : « {spec} » (forme COLONNE ou COLONNE:desc)")
+    return {"colonne": col.strip(), "ordre": order}
+
+
+def _sort_kind(vals: list, decimal_comma: bool) -> str:
+    present = [v for v in vals if v is not None and v != "" and v != "(vide)"]
+    if all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in present):
+        return "nombre"
+    if all(isinstance(v, str) for v in present):
+        kinds = {classify(v, decimal_comma) for v in present}
+        if kinds <= {"entier", "decimal"}:
+            return "nombre_texte"
+        if kinds == {"date"}:
+            return "date"
+    return "texte"
+
+
+def sort_index(header: list, rows: list[list], tri: list[dict], decimal_comma: bool = False) -> list[int]:
+    """Permutation des lignes selon les clés de tri (typées par colonne) ; vides en dernier quel que soit l'ordre ;
+    tri stable : les égalités gardent l'ordre d'origine."""
+    import functools
+    keys = []
+    for k in tri:
+        if k["colonne"] not in header:
+            raise DataError(f"tri : colonne inconnue « {k['colonne']} » (colonnes : {', '.join(map(str, header))})")
+        j = header.index(k["colonne"])
+        kind = _sort_kind([r[j] for r in rows], decimal_comma)
+        if kind == "nombre":
+            conv = lambda v: v                                                     # noqa: E731
+        elif kind == "nombre_texte":
+            conv = lambda v: float(v.strip().replace(",", ".") if decimal_comma else v.strip())   # noqa: E731
+        elif kind == "date":
+            conv = lambda v: _parse_date(v.strip())[0]                             # noqa: E731
+        else:
+            conv = lambda v: str(v)                                                # noqa: E731
+        keys.append((j, conv, k["ordre"] == "desc"))
+    conv_rows = [[None if (r[j] is None or r[j] == "" or r[j] == "(vide)") else c(r[j]) for j, c, _ in keys] for r in rows]
+
+    def cmp(a, b):
+        for (_, _, desc), va, vb in zip(keys, conv_rows[a], conv_rows[b]):
+            if va is None or vb is None:
+                if va is None and vb is None:
+                    continue
+                return 1 if va is None else -1
+            if va != vb:
+                r = -1 if va < vb else 1
+                return -r if desc else r
+        return 0
+    return sorted(range(len(rows)), key=functools.cmp_to_key(cmp))
+
+
+def _top(n) -> int | None:
+    if n is None or n == "":
+        return None
+    try:
+        n = int(n)
+    except (TypeError, ValueError):
+        raise DataError(f"top : entier positif attendu, trouvé « {n} »") from None
+    if n < 1:
+        raise DataError("top : entier positif attendu")
+    return n
+
+
+def _sorted_top(res: dict, tri: list[dict], top: int | None, decimal_comma: bool, extra: list | None = None) -> dict:
+    if tri:
+        order = sort_index(res["colonnes"], res["lignes"], tri, decimal_comma)
+        res["lignes"] = [res["lignes"][k] for k in order]
+        if extra is not None:
+            extra[:] = [extra[k] for k in order]
+    total = len(res["lignes"])
+    if top is not None and total > top:
+        res["lignes"] = res["lignes"][:top]
+        if extra is not None:
+            del extra[top:]
+    if tri or top is not None:                    # absent sinon : les résultats du prototype 0.1 restent vérifiables
+        res["top"] = {"n": top, "lignes_avant_top": total, "lignes_rendues": len(res["lignes"])}
+    return res
+
+
+# --- enregistrements, tableau croisé, séries de graphique -------------------------------------------------------------
+def _typed(cell: str, ctype: str, decimal_comma: bool):
+    if not cell.strip():
+        return None
+    return _iso(value(cell, ctype, decimal_comma)) if ctype != "texte" else cell
+
+
+def rows_select(t: Table, idx: list[int], columns: list[str] | None, types: dict) -> dict:
+    cols = list(columns or t.columns)
+    for c in cols:
+        if c not in t.columns:
+            raise DataError(f"colonne inconnue « {c} »")
+    js = [t.columns.index(c) for c in cols]
+    return {"colonnes": cols, "lignes": [[_typed(t.rows[i][j], types[c][0], t.decimal_comma) for j, c in zip(js, cols)]
+                                         for i in idx],
+            "enregistrements": [i + 1 for i in idx]}
+
+
+def pivot_rows(t: Table, idx: list[int], row_col: str, col_col: str, a: dict, types: dict, limits: Limits) -> dict:
+    """Tableau croisé : une ligne par valeur de `row_col`, une colonne par valeur de `col_col`, cellule = agrégat des
+    enregistrements correspondants ; totaux de ligne / colonne / général recalculés sur leurs membres (pas sommés)."""
+    for c in (row_col, col_col):
+        if c not in t.columns:
+            raise DataError(f"colonne inconnue « {c} »")
+    _check_aggs(t, [a], types)
+    rj, cj = t.columns.index(row_col), t.columns.index(col_col)
+    by_row, by_col, cells = {}, {}, {}
+    for i in idx:
+        rk, ck = t.rows[i][rj].strip(), t.rows[i][cj].strip()
+        by_row.setdefault(rk, []).append(i)
+        by_col.setdefault(ck, []).append(i)
+        cells.setdefault((rk, ck), []).append(i)
+    if len(by_col) > limits.max_colonnes_pivot:
+        raise LimitError(f"tableau croisé : {len(by_col)} valeurs distinctes de « {col_col} » > limite {limits.max_colonnes_pivot}")
+    rks = [k[0] for k in sorted(((k,) for k in by_row), key=_key_order)]
+    cks = [k[0] for k in sorted(((k,) for k in by_col), key=_key_order)]
+    empty = 0 if a["fonction"] in ("compte", "distincts") else None
+    lab = lambda k: k if k else "(vide)"                                                    # noqa: E731
+    lines = []
+    for rk in rks:
+        lines.append([lab(rk)] + [(_agg(a, cells[(rk, ck)], t, types)[0] if (rk, ck) in cells else empty) for ck in cks]
+                     + [_agg(a, by_row[rk], t, types)[0]])
+    total = ["(total)"] + [_agg(a, by_col[ck], t, types)[0] for ck in cks] + [_agg(a, list(idx), t, types)[0]]
+    return {"colonnes": [row_col] + [lab(c) for c in cks] + ["(total)"], "lignes": lines, "total": total,
+            "agregat": agg_label(a), "lignes_pivot": row_col, "colonnes_pivot": col_col,
+            "note": "totaux recalculés sur les enregistrements de la ligne / colonne (pas la somme des cellules)"}
+
+
+def histogram(vals: list, bins: int = 10) -> list[tuple[float, float, int]]:
+    lo, hi = min(vals), max(vals)
+    if lo == hi:
+        return [(lo, hi, len(vals))]
+    width = (hi - lo) / bins
+    counts = [0] * bins
+    for v in vals:
+        counts[min(int((v - lo) / width), bins - 1)] += 1
+    return [(lo + k * width, lo + (k + 1) * width, counts[k]) for k in range(bins)]
+
+
+def chart_series(t: Table, idx: list[int], spec: dict, types: dict, limits: Limits, clock: Clock) -> dict:
+    """Données d'un graphique (le SVG en est un rendu déterministe : `fygo.datachart`)."""
+    kind, x, y = spec.get("genre"), spec.get("x"), spec.get("y")
+    if kind not in CHARTS:
+        raise DataError(f"graphique inconnu « {kind} » ({', '.join(CHARTS)})")
+    if not x or x not in t.columns:
+        raise DataError(f"graphique : colonne x inconnue ou absente « {x} »")
+    if y and y not in t.columns:
+        raise DataError(f"graphique : colonne y inconnue « {y} »")
+    xt = types[x][0]
+    xj = t.columns.index(x)
+    if kind == "histogramme":
+        if xt not in ("entier", "decimal"):
+            raise DataError(f"histogramme : « {x} » n'est pas numérique ({xt})")
+        bins = int(spec.get("classes") or 10)
+        if not 1 <= bins <= 100:
+            raise DataError("histogramme : 1 à 100 classes")
+        vals = [value(t.rows[i][xj], xt, t.decimal_comma) for i in idx if t.rows[i][xj].strip()]
+        return {"genre": kind, "x": x, "classes": [list(b) for b in histogram(vals, bins)] if vals else [], "valeurs": len(vals)}
+    if kind == "barres":
+        a = parse_agg(spec.get("agg") or "compte")
+        g = groupby_rows(t, idx, [x], [a], types, clock)
+        top = _top(spec.get("top")) or 30
+        _sorted_top(g, [{"colonne": agg_label(a), "ordre": "desc"}], top, t.decimal_comma)
+        return {"genre": kind, "x": x, "agregat": agg_label(a), "etiquettes": [r[0] for r in g["lignes"]],
+                "valeurs": [r[1] for r in g["lignes"]], "groupes_total": g["groupes"], "top": top}
+    if kind == "courbe":
+        if xt != "date":
+            raise DataError(f"courbe : « {x} » n'est pas une date ({xt})")
+        a = parse_agg(spec.get("agg") or (f"somme:{y}" if y else "compte"))
+        if a["colonne"] and y and a["colonne"] != y:
+            raise DataError("courbe : l'agrégat porte sur la colonne y")
+        _check_aggs(t, [a], types)
+        groups: dict = {}
+        for i in idx:
+            if t.rows[i][xj].strip():
+                groups.setdefault(value(t.rows[i][xj], "date"), []).append(i)
+        if len(groups) > limits.max_points:
+            raise LimitError(f"courbe : {len(groups)} dates > limite {limits.max_points} points")
+        pts = [[_iso(d), _agg(a, groups[d], t, types)[0]] for d in sorted(groups)]
+        return {"genre": kind, "x": x, "y": y, "agregat": agg_label(a), "points": pts,
+                "sans_date": sum(1 for i in idx if not t.rows[i][xj].strip())}
+    # nuage
+    if not y:
+        raise DataError("nuage : colonne y requise")
+    yt, yj = types[y][0], t.columns.index(y)
+    for c, ct in ((x, xt), (y, yt)):
+        if ct not in ("entier", "decimal"):
+            raise DataError(f"nuage : « {c} » n'est pas numérique ({ct})")
+    pts = [[value(t.rows[i][xj], xt, t.decimal_comma), value(t.rows[i][yj], yt, t.decimal_comma)]
+           for i in idx if t.rows[i][xj].strip() and t.rows[i][yj].strip()]
+    if len(pts) > limits.max_points:
+        raise LimitError(f"nuage : {len(pts)} points > limite {limits.max_points}")
+    return {"genre": kind, "x": x, "y": y, "points": pts, "ignores_incomplets": len(idx) - len(pts)}
+
+
+def render_chart(r: dict) -> str:
+    """SVG accessible d'un résultat `graphique` (description : source, empreinte, opération)."""
+    from . import datachart as C
+    s, p = r["resultat"], r["provenance"]
+    src = f"Source : {p['fichier']} (SHA-256 {p['sha256'][:16]}…), {r['enregistrements_utilises']['compte']} enregistrement(s)"
+    if s["genre"] == "histogramme":
+        return C.histogram(f"Distribution de {s['x']}", s["classes"], column=s["x"],
+                           desc=f"Histogramme de {s['x']} : {s['valeurs']} valeurs en {len(s['classes'])} classes. {src}.")
+    if s["genre"] == "barres":
+        more = f" ({s['top']} premiers groupes sur {s['groupes_total']})" if s["groupes_total"] > len(s["etiquettes"]) else ""
+        return C.bar(f"{s['agregat']} par {s['x']}{more}", s["etiquettes"], s["valeurs"], value_label=s["agregat"],
+                     category_label=s["x"], desc=f"Barres : {s['agregat']} pour {len(s['etiquettes'])} valeurs de {s['x']}{more}. {src}.")
+    if s["genre"] == "courbe":
+        return C.line(f"{s['agregat']} selon {s['x']}", s["points"], x_label=s["x"], y_label=s["agregat"],
+                      desc=f"Courbe temporelle : {s['agregat']} par date ({len(s['points'])} dates). {src}.")
+    return C.scatter(f"{s['y']} en fonction de {s['x']}", s["points"], x_label=s["x"], y_label=s["y"],
+                     desc=f"Nuage de {len(s['points'])} points ({s['ignores_incomplets']} enregistrement(s) incomplet(s) ignoré(s)). {src}.")
+
+
+# --- valeurs manquantes ------------------------------------------------------------------------------------------------
+def parse_missing(spec) -> list[str]:
+    """« NA,null,- » ou liste → marqueurs (vides retirés). Chaîne vide → aucun marqueur (seules les cellules vides)."""
+    if spec is None:
+        return list(MISSING_DEFAULT)
+    items = spec.split(",") if isinstance(spec, str) else list(spec)
+    out = []
+    for x in items:
+        x = str(x).strip()
+        if x and x not in out:
+            out.append(x)
+    return out
+
+
+def apply_missing(t: Table, tokens: list[str]) -> dict:
+    """Remplace par "" les cellules égales (espaces de bord et casse ignorés) à un marqueur ; retourne
+    {colonne: {marqueur: [indices base 0]}} pour les signaler."""
+    lut = {tok.lower(): tok for tok in tokens}
+    if not lut:
+        return {}
+    longest = max(len(k) for k in lut)
+    marks: dict = {}
+    for i, r in enumerate(t.rows):
+        for j, x in enumerate(r):
+            if x and len(x) <= longest + 8:
+                tok = lut.get(x.strip().lower())
+                if tok is not None:
+                    r[j] = ""
+                    marks.setdefault(t.columns[j], {}).setdefault(tok, []).append(i)
+    return marks
 
 
 # --- résultats vérifiables ------------------------------------------------------------------------------------------
@@ -858,42 +1169,79 @@ def _used(idx: list[int]) -> dict:
     return d
 
 
-def run(operation: dict, roots: list[Path], limits: Limits | None = None) -> dict:
-    """Exécute une opération déclarative et retourne un résultat avec provenance. `operation` :
-    {"type": "profil" | "groupby", "fichier": chemin, "feuille": nom|None, "filtres": [...], "by": [...], "agg": [...]}"""
-    limits = limits or Limits()
-    clock = Clock(limits.delai_s)
-    t0 = time.monotonic()
+def prepare(operation: dict, roots: list[Path], limits: Limits, clock: Clock):
+    """Lecture + marqueurs de manquants + typage + filtres : (table, types, filtres, indices, marqueurs, détections)."""
     t = load(operation["fichier"], roots, limits, operation.get("feuille"), clock)
+    tokens = parse_missing(operation.get("manquants"))
+    marks = apply_missing(t, tokens)
     types = types_of(t)
     filters = [f if isinstance(f, dict) else parse_filter(f, t.columns) for f in operation.get("filtres") or []]
     idx = apply_filters(t, filters, types)
-    op = {"type": operation["type"], "feuille": t.meta.get("feuille"), "filtres": filters}
-    if operation["type"] == "profil":
-        res = profile_rows(t, idx, types, clock)
-    elif operation["type"] == "groupby":
+    return t, types, filters, idx, tokens, marks
+
+
+def run(operation: dict, roots: list[Path], limits: Limits | None = None, prepared: tuple | None = None) -> dict:
+    """Exécute une opération déclarative et retourne un résultat avec provenance. `operation` :
+    {"type": "profil" | "groupby" | "lignes" | "pivot" | "graphique", "fichier": chemin, "feuille": nom|None,
+     "filtres": [...], "manquants": [...] (défaut MISSING_DEFAULT), "by": [...], "agg": [...], "tri": [...], "top": n,
+     "colonnes": [...] (lignes), "lignes"/"colonnes_pivot" (pivot), "genre"/"x"/"y"/"classes" (graphique)}"""
+    limits = limits or Limits()
+    clock = Clock(limits.delai_s)
+    t0 = time.monotonic()
+    kind = operation.get("type")
+    if kind not in OP_TYPES:
+        raise DataError(f"opération inconnue : {kind}")
+    # `prepared` : table déjà lue par `prepare` pour la même source (rapport : une seule lecture pour plusieurs opérations)
+    t, types, filters, idx, tokens, marks = prepared or prepare(operation, roots, limits, clock)
+    op = {"type": kind, "feuille": t.meta.get("feuille"), "filtres": filters, "manquants": tokens}
+    tri = [parse_sort(k) for k in operation.get("tri") or []]
+    top = _top(operation.get("top"))
+    if kind == "profil":
+        res = profile_rows(t, idx, types, clock, marks)
+    elif kind == "groupby":
         by = list(operation.get("by") or [])
-        aggs = [a if isinstance(a, dict) else parse_agg(a) for a in operation.get("agg") or []] or [parse_agg("compte")]
-        if not by:
-            raise DataError("groupby : au moins une colonne --by")
-        op.update(by=by, agg=aggs)
-        res = groupby_rows(t, idx, by, aggs, types, clock)
+        aggs = [parse_agg(a) for a in operation.get("agg") or []] or [parse_agg("compte")]
+        op.update(by=by, agg=aggs, tri=tri, top=top)
+        res = _sorted_top(groupby_rows(t, idx, by, aggs, types, clock), tri, top, t.decimal_comma)
+    elif kind == "lignes":
+        cols = list(operation.get("colonnes") or []) or None
+        op.update(colonnes=cols, tri=tri, top=top)
+        res = rows_select(t, idx, cols, types)
+        _sorted_top(res, tri, top, False, res["enregistrements"])
+    elif kind == "pivot":
+        a = parse_agg(operation.get("agg") or "compte") if not isinstance(operation.get("agg"), list) else \
+            parse_agg((operation["agg"] or ["compte"])[0])
+        rl, cl = operation.get("lignes"), operation.get("colonnes_pivot")
+        if not rl or not cl:
+            raise DataError("pivot : --lignes COLONNE et --colonnes COLONNE requis")
+        op.update(lignes=rl, colonnes_pivot=cl, agg=a)
+        res = pivot_rows(t, idx, rl, cl, a, types, limits)
     else:
-        raise DataError(f"opération inconnue : {operation['type']}")
+        spec = {k: operation.get(k) for k in ("genre", "x", "y", "agg", "classes", "top")}
+        if spec["agg"] is not None:
+            spec["agg"] = parse_agg(spec["agg"][0] if isinstance(spec["agg"], list) else spec["agg"])
+        op.update(spec)
+        res = chart_series(t, idx, spec, types, limits, clock)
+    if marks:
+        res["manquants_marques"] = {c: {tok: len(v) for tok, v in d.items()} for c, d in marks.items()}
     return {"module": VERSION, "provenance": dict(t.provenance, total_enregistrements=len(t.rows), colonnes=t.columns,
                                                   notes=t.meta.get("notes", [])),
-            "operation": op, "limites": asdict(limits), "enregistrements_utilises": _used(idx),
+            "operation": op, "empreinte_operation": hashlib.sha256(canonical(op).encode()).hexdigest(),
+            "limites": asdict(limits), "enregistrements_utilises": _used(idx),
             "resultat": res, "empreinte_resultat": hashlib.sha256(canonical(res).encode()).hexdigest(),
             "calcule_le": datetime.now().isoformat(timespec="seconds"), "secondes": round(time.monotonic() - t0, 3)}
 
 
 def verify(result: dict, roots: list[Path]) -> dict:
     """Relit le fichier d'origine (mêmes racines autorisées), contrôle son empreinte, recalcule l'opération et compare."""
-    items = result.get("resultats") if "resultats" in result else [result]
+    items = (result.get("resultats") if "resultats" in result else [result]) + list(result.get("graphiques_resultats") or [])
     checks = []
     for r in items:
-        prov, op = r["provenance"], r["operation"]
-        lim = Limits(**r.get("limites", {}))
+        prov, op = r["provenance"], dict(r["operation"])
+        if "manquants" not in op:                    # résultat du prototype 0.1 : seules les cellules vides manquaient
+            op["manquants"] = []
+        known = {f.name for f in fields(Limits)}
+        lim = Limits(**{k: v for k, v in r.get("limites", {}).items() if k in known})
         c = {"fichier": prov["chemin"], "operation": op["type"], "sha256_attendu": prov["sha256"]}
         try:
             again = run(dict(op, fichier=prov["chemin"]), roots, lim)
@@ -905,10 +1253,13 @@ def verify(result: dict, roots: list[Path]) -> dict:
         same_rows = again["enregistrements_utilises"]["empreinte"] == r["enregistrements_utilises"]["empreinte"]
         same_res = again["empreinte_resultat"] == r["empreinte_resultat"] == \
             hashlib.sha256(canonical(r["resultat"]).encode()).hexdigest()
+        same_op = "empreinte_operation" not in r or r["empreinte_operation"] == hashlib.sha256(canonical(r["operation"]).encode()).hexdigest()
         c.update(fichier_identique=same_file, enregistrements_identiques=same_rows, resultat_identique=same_res,
-                 conforme=same_file and same_rows and same_res)
+                 operation_identique=same_op, conforme=same_file and same_rows and same_res and same_op)
         if not same_file:
             c["raison"] = "le fichier a changé depuis le calcul"
+        elif not same_op:
+            c["raison"] = "l'opération enregistrée a été modifiée (empreinte d'opération)"
         elif not same_res:
             c["raison"] = "le résultat enregistré diffère du recalcul (ou a été modifié)"
         checks.append(c)
@@ -960,50 +1311,107 @@ def to_csv(header: list, rows: list[list]) -> str:
     return buf.getvalue()
 
 
-_CTRL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
-
-
 def svg_text(s, width: int = 40) -> str:
-    s = _CTRL.sub("", str(s))
-    s = s if len(s) <= width else s[:width - 1] + "…"
-    return html.escape(s, quote=True)
+    from .datachart import text
+    return text(s, width)
 
 
 def bar_svg(title: str, labels: list, values: list, unit: str = "") -> str:
-    """Barres horizontales ; texte échappé ; aucune dépendance."""
-    n = len(labels)
-    w, left, top, bh = 720, 220, 40, 22
-    h = top + n * bh + 20
-    vmax = max([abs(v) for v in values if v is not None] or [1]) or 1
-    parts = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" '
-             f'font-family="sans-serif" font-size="12">',
-             f'<rect width="{w}" height="{h}" fill="#ffffff"/>',
-             f'<text x="10" y="22" font-size="14" font-weight="bold">{svg_text(title, 95)}</text>']
-    for k, (lab, v) in enumerate(zip(labels, values)):
-        y = top + k * bh
-        bw = 0 if v is None else (w - left - 90) * abs(v) / vmax
-        parts.append(f'<text x="{left - 6}" y="{y + 15}" text-anchor="end">{svg_text(lab)}</text>')
-        parts.append(f'<rect x="{left}" y="{y + 3}" width="{bw:.1f}" height="{bh - 6}" fill="#3b6ea5"/>')
-        parts.append(f'<text x="{left + bw + 4:.1f}" y="{y + 15}">{svg_text(_fmt(v) + unit)}</text>')
-    parts.append("</svg>")
-    return "\n".join(parts)
-
-
-def histogram(vals: list, bins: int = 10) -> list[tuple[float, float, int]]:
-    lo, hi = min(vals), max(vals)
-    if lo == hi:
-        return [(lo, hi, len(vals))]
-    width = (hi - lo) / bins
-    counts = [0] * bins
-    for v in vals:
-        counts[min(int((v - lo) / width), bins - 1)] += 1
-    return [(lo + k * width, lo + (k + 1) * width, counts[k]) for k in range(bins)]
+    """Barres horizontales accessibles (compatibilité : délègue à `fygo.datachart.bar`)."""
+    from .datachart import bar
+    return bar(title, labels, values, unit=unit)
 
 
 def histogram_svg(title: str, vals: list, bins: int = 10) -> str:
-    hist = histogram(vals, bins)
-    labels = [f"[{_fmt(a)} ; {_fmt(b)}{']' if k == len(hist) - 1 else '['}" for k, (a, b, _) in enumerate(hist)]
-    return bar_svg(title, labels, [c for _, _, c in hist])
+    from .datachart import histogram as hist_svg
+    return hist_svg(title, [list(b) for b in histogram(vals, bins)], column=title)
+
+
+# --- export des résultats (CSV / JSON / Markdown) -----------------------------------------------------------------------
+PROFILE_FIELDS = ["nom", "type", "compte", "manquants", "manquants_detail", "distincts", "min", "max", "etendue", "somme",
+                  "moyenne", "mediane", "variance", "ecart_type", "q1", "q3", "valeurs_frequentes"]
+
+
+def _cell_out(v):
+    if isinstance(v, dict):
+        return "; ".join(f"« {k} » × {n}" for k, n in v.items() if n)
+    if isinstance(v, list):
+        return "; ".join(f"{x[0]} ({x[1]})" if isinstance(x, list) and len(x) == 2 else str(x) for x in v)
+    return v
+
+
+def result_table(r: dict) -> tuple[list, list[list]]:
+    """En-tête et lignes tabulaires d'un résultat, quel que soit son type (valeurs brutes, non arrondies)."""
+    kind, res = r["operation"]["type"], r["resultat"]
+    if kind == "profil":
+        return (["colonne"] + PROFILE_FIELDS[1:],
+                [[_cell_out(c.get(f)) for f in PROFILE_FIELDS] for c in res["colonnes"]])
+    if kind == "groupby":
+        return res["colonnes"], res["lignes"]
+    if kind == "lignes":
+        return ["enregistrement"] + res["colonnes"], [[n] + row for n, row in zip(res["enregistrements"], res["lignes"])]
+    if kind == "pivot":
+        return res["colonnes"], res["lignes"] + [res["total"]]
+    g = res["genre"]
+    if g == "histogramme":
+        return ["borne_basse", "borne_haute", "effectif"], res["classes"]
+    if g == "barres":
+        return [res["x"], res["agregat"]], [list(x) for x in zip(res["etiquettes"], res["valeurs"])]
+    if g == "courbe":
+        return [res["x"], res["agregat"]], res["points"]
+    return [res["x"], res["y"]], res["points"]
+
+
+def source_line(r: dict) -> str:
+    p = r["provenance"]
+    return (f"Source : {md_cell(p['fichier'])} — SHA-256 {p['sha256']} — {r['enregistrements_utilises']['compte']} "
+            f"enregistrement(s) utilisé(s) sur {p['total_enregistrements']} — opération {md_cell(describe_op(r['operation']))} — "
+            f"empreinte du résultat {r['empreinte_resultat']}")
+
+
+def describe_op(op: dict) -> str:
+    parts = [op["type"]]
+    if op.get("by") is not None:
+        parts.append("par " + (", ".join(op["by"]) or "(global)"))
+    if op.get("agg"):
+        aggs = op["agg"] if isinstance(op["agg"], list) else [op["agg"]]
+        parts.append(", ".join(agg_label(a) for a in aggs))
+    if op.get("lignes"):
+        parts.append(f"lignes {op['lignes']} × colonnes {op['colonnes_pivot']}")
+    if op.get("genre"):
+        parts.append(f"{op['genre']} x={op['x']}" + (f" y={op['y']}" if op.get("y") else ""))
+    if op.get("filtres"):
+        parts.append("filtres " + " ET ".join(f"{f['colonne']} {f['op']} {f.get('valeur') or ''}".strip() for f in op["filtres"]))
+    if op.get("tri"):
+        parts.append("tri " + ", ".join(f"{k['colonne']} {k['ordre']}" for k in op["tri"]))
+    if op.get("top"):
+        parts.append(f"top {op['top']}")
+    parts.append("manquants : vides" + (" + " + ", ".join(op["manquants"]) if op.get("manquants") else ""))
+    return " ; ".join(parts)
+
+
+def export(r: dict, fmt: str) -> str:
+    """Résultat → texte JSON (complet, valeurs brutes), CSV (neutralisé) ou Markdown (neutralisé, échappé, + source)."""
+    if fmt == "json":
+        return json.dumps(r, ensure_ascii=False, indent=2, default=str) + "\n"
+    header, rows = result_table(r)
+    if fmt == "csv":
+        return to_csv(header, rows)
+    if fmt != "md":
+        raise DataError(f"format inconnu : {fmt} (json, csv, md)")
+    out = [md_table(header, rows), "", source_line(r)]
+    res = r["resultat"]
+    if r["operation"]["type"] == "profil":
+        a = res["anomalies"]
+        out += ["", f"Doublons : {a['doublons']['lignes_en_trop']} ligne(s) en trop ; constantes : "
+                    f"{md_cell(', '.join(a['constantes'])) or 'aucune'} ; aberrantes (IQR) : "
+                    + (md_cell(", ".join(f"{c} ({o['compte']})" for c, o in a["aberrantes"].items())) or "aucune")]
+    if res.get("manquants_marques"):
+        out += ["", "Marqueurs de valeur manquante reconnus : " + md_cell("; ".join(
+            f"{c} : " + ", ".join(f"{t} × {n}" for t, n in d.items()) for c, d in res["manquants_marques"].items()))]
+    if res.get("top") and res["top"]["lignes_avant_top"] > res["top"]["lignes_rendues"]:
+        out += ["", f"Top {res['top']['n']} : {res['top']['lignes_rendues']} ligne(s) rendue(s) sur {res['top']['lignes_avant_top']}."]
+    return "\n".join(out) + "\n"
 
 
 def _safe_write(path: Path, text: str) -> None:
@@ -1013,49 +1421,68 @@ def _safe_write(path: Path, text: str) -> None:
 
 
 def report(fichier, out_dir, roots: list[Path], limits: Limits | None = None, sheet: str | None = None,
-           filters: list | None = None, by: list | None = None, aggs: list | None = None) -> dict:
-    """Écrit rapport.json (résultats complets et vérifiables), rapport.md et des graphiques SVG dans `out_dir`."""
+           filters: list | None = None, by: list | None = None, aggs: list | None = None, missing=None) -> dict:
+    """Écrit rapport.json (résultats complets et vérifiables, y compris les séries de chaque graphique), rapport.md et des
+    graphiques SVG accessibles dans `out_dir`. Le fichier est lu une seule fois."""
+    from . import datachart as C
     limits = limits or Limits()
     out = Path(os.path.expanduser(str(out_dir)))
     if out.is_symlink() or (out.exists() and not out.is_dir()):
         raise Denied(f"dossier de sortie refusé (lien symbolique ou fichier) : {out}")
     out.mkdir(parents=True, exist_ok=True)
-    base = {"fichier": fichier, "feuille": sheet, "filtres": filters or []}
-    results = [run(dict(base, type="profil"), roots, limits)]
-    if by:
-        results.append(run(dict(base, type="groupby", by=by, agg=aggs or ["compte"]), roots, limits))
+    base = {"fichier": fichier, "feuille": sheet, "filtres": filters or [], "manquants": parse_missing(missing)}
+    prep = prepare(base, roots, limits, Clock(limits.delai_s))
+    results = [run(dict(base, type="profil"), roots, limits, prep)]
+    if by or aggs:
+        results.append(run(dict(base, type="groupby", by=by or [], agg=aggs or ["compte"]), roots, limits, prep))
     prof = results[0]
-    # graphiques : recalculés depuis le fichier relu par `run` (même empreinte)
-    t = load(fichier, roots, limits, sheet)
-    if t.provenance["sha256"] != prof["provenance"]["sha256"]:
-        raise DataError("le fichier a changé pendant la génération du rapport")
-    types = types_of(t)
-    idx = apply_filters(t, [f for f in prof["operation"]["filtres"]], types)
-    charts = []
-    for c in prof["resultat"]["colonnes"]:
-        j = t.columns.index(c["nom"])
-        if c["type"] in ("entier", "decimal") and c["compte"] and len([x for x in charts if x[0] == "h"]) < 6:
-            vals = [value(t.rows[i][j], c["type"], t.decimal_comma) for i in idx if t.rows[i][j].strip()]
-            charts.append(("h", f"histogramme_{len(charts) + 1:02d}.svg", f"Distribution de {c['nom']} (10 classes)",
-                           histogram_svg(f"Distribution de {c['nom']}", vals)))
-        elif c["type"] == "texte" and c.get("valeurs_frequentes") and len([x for x in charts if x[0] == "b"]) < 4:
-            vf = c["valeurs_frequentes"]
-            charts.append(("b", f"barres_{len(charts) + 1:02d}.svg", f"Valeurs fréquentes de {c['nom']}",
-                           bar_svg(f"Valeurs fréquentes de {c['nom']} (top {len(vf)})", [v for v, _ in vf], [n for _, n in vf])))
-    if by:
+    cols = prof["resultat"]["colonnes"]
+    specs = []
+    for c in cols:
+        if c["type"] in ("entier", "decimal") and c["compte"] and sum(1 for g in specs if g["genre"] == "histogramme") < 6:
+            specs.append({"genre": "histogramme", "x": c["nom"]})
+        elif c["type"] == "texte" and c["compte"] and sum(1 for g in specs if g["genre"] == "barres") < 4:
+            specs.append({"genre": "barres", "x": c["nom"], "top": 10})
+    dates = [c["nom"] for c in cols if c["type"] == "date" and c["compte"]]
+    nums = [c["nom"] for c in cols if c["type"] in ("entier", "decimal") and c["compte"]]
+    if dates:
+        specs.append({"genre": "courbe", "x": dates[0], "y": nums[0] if nums else None})
+    if len(nums) >= 2:
+        specs.append({"genre": "nuage", "x": nums[0], "y": nums[1]})
+    chart_results, charts = [], []
+    for k, spec in enumerate(specs, 1):
+        try:
+            g = run(dict(base, type="graphique", **spec), roots, limits, prep)
+        except LimitError as e:                      # un graphique trop grand est signalé, pas tronqué
+            prof.setdefault("graphiques_omis", []).append(f"{spec['genre']} {spec['x']} : {e}")
+            continue
+        chart_results.append(g)
+        name = f"{spec['genre']}_{k:02d}.svg"
+        charts.append((name, C_title(g), render_chart(g)))
+    if len(results) > 1:
         g = results[1]["resultat"]
-        k = len(by)
-        labels = [" / ".join(str(x) for x in r[:k]) for r in g["lignes"][:30]]
-        title = f"{g['colonnes'][k]} par {', '.join(by)}" + (f" (30 premiers groupes sur {len(g['lignes'])})" if len(g["lignes"]) > 30 else "")
-        charts.append(("g", "groupby.svg", title, bar_svg(title, labels, [r[k] for r in g["lignes"][:30]])))
-    for _, name, _, svg in charts:
+        nb = len(results[1]["operation"]["by"])
+        labels = [" / ".join(str(x) for x in r[:nb]) or "(global)" for r in g["lignes"][:30]]
+        title = f"{g['colonnes'][nb]} par {', '.join(results[1]['operation']['by']) or '(global)'}" + \
+            (f" (30 premiers groupes sur {len(g['lignes'])})" if len(g["lignes"]) > 30 else "")
+        p = results[1]["provenance"]
+        charts.append(("groupby.svg", title, C.bar(title, labels, [r[nb] for r in g["lignes"][:30]], value_label=g["colonnes"][nb],
+                                                    category_label=", ".join(results[1]["operation"]["by"]),
+                                                    desc=f"{title}. Source : {p['fichier']} (SHA-256 {p['sha256'][:16]}…).")))
+    for name, _, svg in charts:
         _safe_write(out / name, svg)
-    doc = {"module": VERSION, "resultats": results, "graphiques": [n for _, n, _, _ in charts],
-           "verification": "python3 -m fygo data verify rapport.json"}
+    doc = {"module": VERSION, "resultats": results, "graphiques_resultats": chart_results,
+           "graphiques": [n for n, _, _ in charts], "verification": "python3 -m fygo data verify rapport.json"}
     _safe_write(out / "rapport.json", json.dumps(doc, ensure_ascii=False, indent=1, default=str))
-    _safe_write(out / "rapport.md", report_md(results, [(n, ttl) for _, n, ttl, _ in charts]))
-    return {"dossier": str(out.resolve()), "fichiers": ["rapport.json", "rapport.md"] + [n for _, n, _, _ in charts],
-            "sha256": prof["provenance"]["sha256"], "empreintes": [r["empreinte_resultat"] for r in results]}
+    _safe_write(out / "rapport.md", report_md(results, [(n, ttl) for n, ttl, _ in charts]))
+    return {"dossier": str(out.resolve()), "fichiers": ["rapport.json", "rapport.md"] + [n for n, _, _ in charts],
+            "sha256": prof["provenance"]["sha256"], "empreintes": [r["empreinte_resultat"] for r in results + chart_results]}
+
+
+def C_title(g: dict) -> str:
+    s = g["resultat"]
+    return {"histogramme": f"Distribution de {s['x']}", "barres": f"{s.get('agregat')} par {s['x']}",
+            "courbe": f"{s.get('agregat')} selon {s['x']}", "nuage": f"{s.get('y')} en fonction de {s['x']}"}[s["genre"]]
 
 
 def report_md(results: list[dict], charts: list[tuple[str, str]]) -> str:
@@ -1072,13 +1499,17 @@ def report_md(results: list[dict], charts: list[tuple[str, str]]) -> str:
                                         ["enregistrements utilisés", prof["enregistrements_utilises"]["compte"]],
                                         ["filtres", "; ".join(f"{f['colonne']} {f['op']} {f.get('valeur') or ''}".strip()
                                                               for f in prof["operation"]["filtres"]) or "aucun"],
+                                        ["valeurs manquantes", "cellules vides" + (" + marqueurs " + ", ".join(
+                                            prof["operation"].get("manquants") or []) if prof["operation"].get("manquants") else "")],
                                         ["calculé le", prof["calcule_le"]], ["empreinte du profil", prof["empreinte_resultat"]]])]
     if p.get("notes"):
         L += ["", "Notes de lecture :", ""] + [f"- {md_cell(n)}" for n in p["notes"]]
     L += ["", "## Colonnes", "",
-          md_table(["Colonne", "Type", "Compte", "Manquants", "Distincts", "Min", "Max", "Moyenne", "Médiane", "Écart-type",
-                    "Q1", "Q3", "Valeurs fréquentes"],
-                   [[c["nom"], c["type"], c["compte"], c["manquants"], c["distincts"], c.get("min"), c.get("max"),
+          md_table(["Colonne", "Type", "Compte", "Manquants", "dont marqueurs", "Distincts", "Min", "Max", "Moyenne", "Médiane",
+                    "Écart-type", "Q1", "Q3", "Valeurs fréquentes"],
+                   [[c["nom"], c["type"], c["compte"], c["manquants"],
+                     ", ".join(f"{k} × {n}" for k, n in c.get("manquants_detail", {}).items() if k != "vides" and n),
+                     c["distincts"], c.get("min"), c.get("max"),
                      c.get("moyenne"), c.get("mediane"), c.get("ecart_type"), c.get("q1"), c.get("q3"),
                      ", ".join(f"{neutralize(v)} ({n})" for v, n in c.get("valeurs_frequentes", []))]
                     for c in r["colonnes"]]),
@@ -1104,7 +1535,7 @@ def report_md(results: list[dict], charts: list[tuple[str, str]]) -> str:
     for g in results[1:]:
         res = g["resultat"]
         L += ["", f"## Agrégation : {md_cell(', '.join(x['fonction'] + '(' + (x['colonne'] or '*') + ')' for x in g['operation']['agg']))}"
-              f" par {md_cell(', '.join(g['operation']['by']))}", "", md_table(res["colonnes"], res["lignes"]), "",
+              f" par {md_cell(', '.join(g['operation']['by']) or '(global)')}", "", md_table(res["colonnes"], res["lignes"]), "",
               f"Empreinte du résultat : `{g['empreinte_resultat']}`"]
         if res["valeurs_vides_ignorees"]:
             L.append(f"Valeurs vides ignorées : {md_cell(json.dumps(res['valeurs_vides_ignorees'], ensure_ascii=False))}")
@@ -1127,23 +1558,35 @@ def apply_memory_limit(mb: int) -> None:
 
 
 def add_parser(sub) -> None:
-    p = sub.add_parser("data", help="assistant d'analyse de données (EXPÉRIMENTAL) : profile, groupby, report, verify — "
-                                    "CSV / JSON / JSON Lines / XLSX sous les racines autorisées, résultats vérifiables")
-    p.add_argument("action", choices=["profile", "groupby", "report", "verify"])
+    p = sub.add_parser("data", help="assistant d'analyse de données (EXPÉRIMENTAL) : profile, groupby, rows, pivot, chart, "
+                                    "report, verify — CSV / JSON / JSON Lines / XLSX sous les racines autorisées, résultats vérifiables")
+    p.add_argument("action", choices=["profile", "groupby", "rows", "pivot", "chart", "report", "verify"])
     p.add_argument("fichier", help="fichier de données (verify : rapport.json ou résultat JSON)")
     p.add_argument("--feuille", help="XLSX : nom de la feuille (défaut : la première)")
     p.add_argument("--filtre", action="append", default=[], help="« colonne opérateur valeur » (répétable, ET logique) ; "
                                                                  "opérateurs : " + " ".join(OPS))
-    p.add_argument("--by", action="append", default=[], help="groupby / report : colonne de regroupement (répétable)")
-    p.add_argument("--agg", action="append", default=[], help="fonction:COLONNE — somme, moyenne, compte, min, max (répétable)")
-    p.add_argument("--format", choices=["json", "md", "csv"], default="json", help="groupby : format de sortie")
-    p.add_argument("--out", help="report : dossier de sortie")
+    p.add_argument("--manquants", help="marqueurs de valeur manquante séparés par des virgules, casse ignorée (défaut : "
+                                       + ",".join(MISSING_DEFAULT) + " ou [data] manquants ; \"\" = seulement les cellules vides)")
+    p.add_argument("--by", action="append", default=[], help="groupby / report : colonne de regroupement (répétable ; aucune = global)")
+    p.add_argument("--agg", action="append", default=[], help="fonction:COLONNE — " + ", ".join(AGGS) + " (répétable)")
+    p.add_argument("--tri", action="append", default=[], help="groupby / rows : COLONNE ou COLONNE:desc (répétable, clés successives)")
+    p.add_argument("--top", type=int, help="groupby / rows / chart barres : N premières lignes après tri")
+    p.add_argument("--colonne", action="append", default=[], help="rows : colonne à rendre (répétable ; défaut : toutes)")
+    p.add_argument("--lignes", help="pivot : colonne dont les valeurs forment les lignes")
+    p.add_argument("--colonnes", help="pivot : colonne dont les valeurs forment les colonnes")
+    p.add_argument("--genre", choices=list(CHARTS), help="chart : type de graphique")
+    p.add_argument("--x", help="chart : colonne en abscisse (catégorie, nombre ou date)")
+    p.add_argument("--y", help="chart : colonne en ordonnée (courbe, nuage)")
+    p.add_argument("--classes", type=int, help="chart histogramme : nombre de classes (défaut 10)")
+    p.add_argument("--format", choices=["json", "md", "csv"], default="json", help="format de sortie (défaut json)")
+    p.add_argument("--out", help="report : dossier de sortie ; chart : fichier SVG (le résultat JSON est écrit à côté)")
 
 
 def cli(a, cfg=None) -> int:
     from .config import Config
     cfg = cfg or Config()
     roots, limits = allowed_roots(cfg), Limits.from_cfg(cfg)
+    missing = a.manquants if a.manquants is not None else cfg.get("data.manquants", None)
     apply_memory_limit(limits.memoire_mo)
     try:
         if a.action == "verify":
@@ -1153,27 +1596,44 @@ def cli(a, cfg=None) -> int:
             v = verify(json.loads(p.read_text(encoding="utf-8")), roots)
             print(json.dumps(v, ensure_ascii=False, indent=2))
             return 0 if v["conforme"] else 2
-        if a.action == "profile":
-            print(json.dumps(run({"type": "profil", "fichier": a.fichier, "feuille": a.feuille, "filtres": a.filtre},
-                                 roots, limits), ensure_ascii=False, indent=2, default=str))
-        elif a.action == "groupby":
-            if not a.by:
-                raise DataError("groupby : --by COLONNE requis")
-            r = run({"type": "groupby", "fichier": a.fichier, "feuille": a.feuille, "filtres": a.filtre,
-                     "by": a.by, "agg": a.agg}, roots, limits)
-            if a.format == "json":
-                print(json.dumps(r, ensure_ascii=False, indent=2, default=str))
-            elif a.format == "csv":
-                sys_out(to_csv(r["resultat"]["colonnes"], r["resultat"]["lignes"]))
-            else:
-                sys_out(md_table(r["resultat"]["colonnes"], r["resultat"]["lignes"]) +
-                        f"\n\nSource : {md_cell(r['provenance']['fichier'])} — SHA-256 {r['provenance']['sha256']} — "
-                        f"{r['enregistrements_utilises']['compte']} enregistrement(s) — empreinte {r['empreinte_resultat']}\n")
-        elif a.action == "report":
+        base = {"fichier": a.fichier, "feuille": a.feuille, "filtres": a.filtre, "manquants": parse_missing(missing)}
+        if a.action == "report":
             if not a.out:
                 raise DataError("report : --out DOSSIER requis")
-            print(json.dumps(report(a.fichier, a.out, roots, limits, a.feuille, a.filtre, a.by or None, a.agg or None),
+            print(json.dumps(report(a.fichier, a.out, roots, limits, a.feuille, a.filtre, a.by or None, a.agg or None, missing),
                              ensure_ascii=False, indent=2))
+            return 0
+        if a.action == "profile":
+            op = dict(base, type="profil")
+        elif a.action == "groupby":
+            if not a.by and not a.agg:
+                raise DataError("groupby : --by COLONNE et/ou --agg fonction:COLONNE requis (sans --by : agrégation globale)")
+            op = dict(base, type="groupby", by=a.by, agg=a.agg, tri=a.tri, top=a.top)
+        elif a.action == "rows":
+            op = dict(base, type="lignes", colonnes=a.colonne, tri=a.tri, top=a.top)
+        elif a.action == "pivot":
+            if len(a.agg) > 1:
+                raise DataError("pivot : un seul --agg")
+            op = dict(base, type="pivot", lignes=a.lignes, colonnes_pivot=a.colonnes, agg=a.agg[0] if a.agg else "compte")
+        else:
+            if not a.genre:
+                raise DataError("chart : --genre requis (" + ", ".join(CHARTS) + ")")
+            if len(a.agg) > 1:
+                raise DataError("chart : un seul --agg")
+            op = dict(base, type="graphique", genre=a.genre, x=a.x, y=a.y, agg=a.agg[0] if a.agg else None,
+                      classes=a.classes, top=a.top)
+        r = run(op, roots, limits)
+        if a.action == "chart" and a.out:
+            out = Path(os.path.expanduser(a.out))
+            if out.suffix.lower() != ".svg":
+                raise DataError("chart : --out doit nommer un fichier .svg")
+            if out.is_symlink() or out.with_suffix(".json").is_symlink():
+                raise Denied(f"sortie refusée (lien symbolique) : {out}")
+            svg = render_chart(r)
+            _safe_write(out, svg)
+            r["svg"] = {"fichier": out.name, "sha256": hashlib.sha256(svg.encode()).hexdigest()}
+            _safe_write(out.with_suffix(".json"), export(r, "json"))
+        sys_out(export(r, a.format))
     except (Denied, DataError) as e:
         raise SystemExit(f"fygo data : refusé — {e}")
     except MemoryError:

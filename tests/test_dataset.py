@@ -362,7 +362,7 @@ class GroupFilterTests(Base):
         with self.assertRaises(D.DataError):
             self.gb(["inconnue"], ["compte"])
         with self.assertRaises(D.DataError):
-            D.parse_agg("mediane:x")
+            D.parse_agg("centile:x")                        # (mediane est un agrégat depuis la V0.9)
         with self.assertRaises(D.DataError):
             D.parse_agg("somme")
 
