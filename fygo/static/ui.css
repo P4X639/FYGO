@@ -19,14 +19,14 @@ header.nav .who{margin-left:auto;font-size:12.5px;color:var(--mut)}
 main{padding:18px 0 40px}
 h1{font-size:20px;margin:0 0 4px}h2{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:22px 0 10px;font-weight:600}
 .lead{color:var(--mut);margin:0 0 14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 14px;margin-bottom:12px;min-width:0;overflow-wrap:anywhere}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 14px;margin-bottom:12px;min-width:0;overflow-wrap:break-word}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .b{font-size:11.5px;padding:1px 7px;border-radius:6px;white-space:nowrap;display:inline-block}
 .s-done{background:var(--ok-bg);color:var(--ok)}.s-failed,.s-needs_review,.s-suspended{background:var(--off-bg);color:var(--off)}
 .s-running,.s-pending{background:var(--exp-bg);color:var(--exp)}.s-cancelled{background:var(--plan-bg);color:var(--plan)}
 .mut{color:var(--mut)}.ok{color:var(--ok)}.ko{color:var(--off)}
 table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
-th{color:var(--mut);font-weight:600;font-size:12.5px}
+th{color:var(--mut);font-weight:600;font-size:12.5px;white-space:nowrap}td:first-child{white-space:nowrap}
 .scroll{overflow-x:auto}
 tr.click{cursor:pointer}tr.click:hover td,tr.sel td{background:var(--acc-bg)}
 input,select,textarea{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);font:inherit;max-width:100%}

@@ -40,6 +40,10 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)
 .badges{display:flex;flex-wrap:wrap;gap:5px}
 .b{font-size:11.5px;padding:1px 7px;border-radius:6px;white-space:nowrap}
 .e-actif{background:var(--ok-bg);color:var(--ok)}.e-arrete{background:var(--off-bg);color:var(--off)}
+.e-indisponible,.dep.e-arrete,.dep.e-absent,.dep.e-indisponible{background:var(--off-bg);color:var(--off)}.dep{padding:0 4px;border-radius:4px}
+.homegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-bottom:6px}
+.homecard{display:flex;flex-direction:column;gap:6px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-decoration:none;color:var(--fg)}
+a.homecard:hover{border-color:var(--acc)}.homecard b{font-size:15px}.homecard.off{opacity:.75}
 .e-sans-interface,.e-inconnu{background:var(--plan-bg);color:var(--plan)}.e-prevu{background:var(--plan-bg);color:var(--plan);border:1px dashed var(--plan)}
 .m-production{border:1px solid var(--line);color:var(--mut)}.m-experimental{background:var(--exp-bg);color:var(--exp)}
 .m-developpement{background:var(--exp-bg);color:var(--exp)}.m-prevu{border:1px dashed var(--line);color:var(--mut)}
@@ -61,10 +65,11 @@ footer{color:var(--mut);font-size:12px;border-top:1px solid var(--line);padding:
 <header><div class="wrap top">
  <p class="brand">FYGO OS</p><span class="ver" id="ver">…</span>
  <nav class="quick" aria-label="Accès rapides">
-  <a href="http://127.0.0.1:8092/">FYGO Chat</a><a href="/dashboard">Tableau de bord</a><a href="/supervision">Missions</a><a href="/a-propos">À propos de FYGO</a>
+  <a href="http://127.0.0.1:8092/">FYGO Chat</a><a href="/missions">Missions</a><a href="/import">Documents</a><a href="/dashboard">Tableau de bord</a><a href="/supervision">Supervision</a><a href="/a-propos">À propos de FYGO</a>
  </nav>
 </div></header>
 <main class="wrap">
+ <section id="home" aria-label="Actions principales"></section>
  <div class="stats" id="stats" role="group" aria-label="Filtrer par état"></div>
  <div class="tools">
   <input id="q" type="search" placeholder="Rechercher un service, une fonction, une commande…" aria-label="Rechercher">
@@ -78,9 +83,9 @@ footer{color:var(--mut);font-size:12px;border-top:1px solid var(--line);padding:
 </main>
 <script>
 "use strict";
-const ETATS={actif:"Actif et accessible",arrete:"Installé, arrêté",
+const ETATS={actif:"Actif et accessible",arrete:"Installé, arrêté",indisponible:"Indisponible (dépendance)",
  "sans-interface":"Sans interface web",prevu:"Prévu",inconnu:"État inconnu"};
-const STATS=[["","Tous les services"],["actif","Actifs"],["arrete","Installés, arrêtés"],["experimental","Expérimentaux"],["sans-interface","Ligne de commande"],["prevu","Prévus"]];
+const STATS=[["","Tous les services"],["actif","Actifs"],["arrete","Installés, arrêtés"],["indisponible","Indisponibles"],["experimental","Expérimentaux"],["sans-interface","Ligne de commande"],["prevu","Prévus"]];
 let D=null, F={q:"",etat:"",cat:"",mat:"",acc:""};
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let favs=new Set(store.get("fygo-portail-favoris",[]));
@@ -90,7 +95,7 @@ function el(tag,attrs,...kids){const e=document.createElement(tag);for(const [k,
 function safeHref(u){if(typeof u!=="string")return null;if(/^\/(?!\/)[A-Za-z0-9\/_.\-#?=&%]*$/.test(u))return u;
  try{const p=new URL(u);return p.protocol==="http:"&&["127.0.0.1","localhost","[::1]"].includes(p.hostname)&&!p.username&&!p.password?p.href:null}catch(e){return null}}
 function matches(s){const q=F.q.trim().toLowerCase();
- if(q&&![s.nom,s.description,s.commande,s.id,D.categories[s.categorie],s.doc].join(" ").toLowerCase().includes(q))return false;
+ if(q&&![s.nom,s.description,s.commande,s.id,D.categories[s.categorie],s.doc,s.prerequis,(s.dependances||[]).map(d=>d.nom).join(" ")].join(" ").toLowerCase().includes(q))return false;
  if(F.cat&&s.categorie!==F.cat)return false;if(F.mat&&s.maturite!==F.mat)return false;if(F.acc&&s.acces!==F.acc)return false;
  if(F.etat==="experimental")return s.maturite==="experimental"||s.maturite==="developpement";
  if(F.etat&&s.etat!==F.etat)return false;return true}
@@ -102,6 +107,8 @@ function card(s){
   s.version?[el("dt",{},"Version"),el("dd",{},s.version)]:null,
   s.vue==="api"&&s.url?[el("dt",{},"Adresse"),el("dd",{},s.url)]:null,
   s.detail?[el("dt",{},"État"),el("dd",{},s.detail)]:null,
+  s.dependances&&s.dependances.length?[el("dt",{},"Dépend de"),el("dd",{},s.dependances.map((d,i)=>[i?", ":"",el("span",{class:"dep e-"+d.etat},d.nom+" ("+(ETATS[d.etat]||"absent du registre").toLowerCase()+")")]))]:null,
+  s.prerequis?[el("dt",{},"Prérequis"),el("dd",{},s.prerequis)]:null,
   s.doc?[el("dt",{},"Doc"),el("dd",{},s.doc)]:null);
  let cmd=null;if(s.commande){const c=el("code",{},s.commande);cmd=el("div",{class:"cmd"},c,el("button",{type:"button",title:"Copier la commande",onclick:e=>{
   try{navigator.clipboard.writeText(s.commande).then(()=>{e.target.textContent="Copié"},()=>{e.target.textContent="Sélectionnez"})}catch(x){e.target.textContent="Sélectionnez"}}},"Copier"))}
@@ -109,6 +116,7 @@ function card(s){
  if(s.vue==="api"){act=el("span",{class:"note"},"API pour programmes : pas de page à ouvrir.")}
  else if(href&&s.etat!=="arrete"){act=el("a",{class:"open",href,rel:"noopener"},s.vue==="supervision"?"Voir":"Ouvrir")}
  else if(href&&s.etat==="arrete"){act=el("span",{class:"note"},"Service arrêté : lien indisponible.")}
+ else if(href&&s.etat==="indisponible"){act=el("span",{class:"note"},"Indisponible : "+s.detail)}
  else if(s.etat==="prevu"){act=el("span",{class:"note"},"Pas encore disponible.")}
  else if(s.commande){act=el("span",{class:"note"},"Pas d'interface web : en ligne de commande.")}
  else act=el("span",{class:"note"},"Sans interface.");
@@ -118,7 +126,16 @@ function card(s){
    el("span",{class:"b m-"+s.maturite},D.maturites[s.maturite]||s.maturite),
    s.vue?el("span",{class:"b m-production"},D.vues[s.vue]||s.vue):null),
   el("p",{class:"desc"},s.description),meta,cmd,el("div",{class:"actions"},act))}
+function home(){
+ const box=document.getElementById("home"), on=!F.q&&!F.etat&&!F.cat&&!F.mat&&!F.acc;box.replaceChildren();
+ if(!on||!D.accueil||!D.accueil.length)return;
+ const by=Object.fromEntries(D.services.map(s=>[s.id,s]));
+ box.append(el("h2",{},"Actions principales"),el("div",{class:"homegrid"},D.accueil.map(id=>by[id]).filter(Boolean).map(s=>{
+  const href=safeHref(s.url), ok=href&&s.etat==="actif";
+  return el(ok?"a":"div",{class:"homecard"+(ok?"":" off"),href:ok?href:null},el("b",{},s.nom),
+   el("span",{class:"b e-"+s.etat},ETATS[s.etat]||s.etat),el("span",{class:"desc"},s.description.split(/[.:;]/)[0]+"."))})))}
 function render(){
+ home();
  const list=D.services.filter(matches), out=document.getElementById("out");out.replaceChildren();
  const fl=list.filter(s=>favs.has(s.id));
  if(fl.length){out.append(el("h2",{},"Favoris"),el("div",{class:"grid"},fl.map(card)))}

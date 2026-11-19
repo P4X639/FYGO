@@ -231,3 +231,40 @@ class TestRoutes(Base):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestDependencies(unittest.TestCase):
+    """V0.9 : dépendances, prérequis, actions principales."""
+
+    def svc(self, **kw):
+        return portal.validate({"id": "aa", "nom": "A", "description": "d", "categorie": "veille", "maturite": "production", "acces": "local", **kw})
+
+    def test_dependency_validation(self):
+        self.assertEqual(self.svc(depend="bb, cc")["depend"], "bb, cc")
+        for bad in ("aa", "B", "bb;cc", "../x", ",".join("x%d" % i for i in range(9)), "bb,,cc"):
+            with self.assertRaises(portal.Invalid, msg=bad):
+                self.svc(depend=bad)
+        for bad in ("0", "x", "10"):
+            with self.assertRaises(portal.Invalid):
+                self.svc(accueil=bad)
+
+    def test_stopped_or_missing_dependency_makes_unavailable(self):
+        ss = [self.svc(sonde="route", depend="bb"), {**self.svc(sonde="systemd:fygo-x.service"), "id": "bb", "nom": "B"},
+              {**self.svc(sonde="route", depend="disparu"), "id": "cc"}, {**self.svc(sonde="route", depend="bb"), "id": "dd"}]
+        with mock.patch.object(portal, "_units", lambda n: {"fygo-x.service": "inactive"}):
+            st = portal.probe(ss, "v")
+        self.assertEqual((st["aa"]["etat"], st["bb"]["etat"], st["cc"]["etat"]), ("indisponible", "arrete", "indisponible"))
+        self.assertIn("B (arrêté)", st["aa"]["detail"])
+        self.assertEqual(st["cc"]["dependances"], [{"id": "disparu", "nom": "disparu", "etat": "absent"}])
+        with mock.patch.object(portal, "_units", lambda n: {"fygo-x.service": "active"}):
+            self.assertEqual(portal.probe(ss, "v")["aa"]["etat"], "actif")
+
+    def test_real_registry_dependencies_exist_and_home_listed(self):
+        ok, _ = portal.load()
+        ids = {s["id"] for s in ok}
+        for s in ok:
+            for d in filter(None, (x.strip() for x in s.get("depend", "").split(","))):
+                self.assertIn(d, ids, f"{s['id']} dépend de {d}")
+        homes = [s for s in ok if s.get("accueil")]
+        self.assertTrue(all(s.get("url") for s in homes))
+        self.assertEqual(len({s["accueil"] for s in homes}), len(homes))

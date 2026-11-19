@@ -8,6 +8,7 @@ exécutions simultanées ; la reprise d'une étape qui avait agi exige `--confir
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -114,7 +115,9 @@ def _launch(system, args: list[str], tag: str, by: str) -> dict:
     if not shutil.which("systemd-run"):
         raise RuntimeError("systemd-run indisponible : action refusée (jamais d'exécution dans le processus de l'interface)")
     unit = f"fygo-mission-web-{tag}-{time.strftime('%H%M%S')}"
-    p = subprocess.run(["systemd-run", "--user", "--quiet", "--collect", f"--unit={unit}", f"--working-directory={ROOT}",
+    # même configuration que l'interface (instance d'essai comprise) : sinon la mission écrirait dans une autre base
+    env = [f"--setenv=FYGO_CONFIG={system.cfg.file}"] if os.environ.get("FYGO_CONFIG") else []
+    p = subprocess.run(["systemd-run", "--user", "--quiet", "--collect", f"--unit={unit}", f"--working-directory={ROOT}", *env,
                         "--property=Description=FYGO OS — mission lancée depuis l'interface web", sys.executable, "-m", "fygo",
                         "mission", *args], capture_output=True, text=True, timeout=30)
     if p.returncode:

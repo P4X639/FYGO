@@ -45,9 +45,11 @@ MATURITES = {"production": "Production", "experimental": "Expérimental", "devel
 ACCES = {"local": "Toute session de cette machine", "compte-openwebui": "Compte Open WebUI",
          "cle-api": "Clé d'API (programmes du propriétaire)", "proprietaire": "Propriétaire (compte système, ligne de commande)"}
 VUES = {"interface": "Interface", "supervision": "Supervision (lecture)", "api": "API"}
-FIELDS = {"id", "nom", "description", "categorie", "maturite", "acces", "url", "vue", "commande", "sonde", "version", "doc"}
+FIELDS = {"id", "nom", "description", "categorie", "maturite", "acces", "url", "vue", "commande", "sonde", "version", "doc",
+          "depend", "prerequis", "accueil"}
 REQUIRED = ("id", "nom", "description", "categorie", "maturite", "acces")
-LIMITS = {"id": 41, "nom": 80, "description": 300, "commande": 200, "doc": 120, "version": 120, "url": 200, "sonde": 200}
+LIMITS = {"id": 41, "nom": 80, "description": 300, "commande": 200, "doc": 120, "version": 120, "url": 200, "sonde": 200,
+          "depend": 200, "prerequis": 240, "accueil": 1}
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,40}$")
 PATH_RE = re.compile(r"^/(?!/)[A-Za-z0-9/_.\-#?=&%]*$")
 UNIT_RE = re.compile(r"^fygo-[a-z0-9-]{1,40}\.(service|timer)$")
@@ -129,6 +131,12 @@ def validate(e: dict) -> dict:
                 raise Invalid("unité systemd refusée (fygo-*.service|timer seulement)")
         elif s != "route":
             loopback_url(s)
+    if "depend" in e:                                  # identifiants d'autres services, séparés par des virgules
+        deps = [d.strip() for d in e["depend"].split(",")]
+        if not all(ID_RE.match(d) for d in deps) or e["id"] in deps or len(deps) > 8:
+            raise Invalid("dépendances invalides (identifiants séparés par des virgules, 8 au plus, pas soi-même)")
+    if "accueil" in e and e["accueil"] not in "123456789":
+        raise Invalid("accueil : rang de 1 à 9")
     v = e.get("version")
     if v and v.startswith(("http:", "https:", "javascript:", "data:", "file:")) and v != "fygo":
         loopback_url(v)
@@ -225,6 +233,16 @@ def probe(services: list[dict], fygo_version: str) -> dict:
         v = s.get("version")
         version = fygo_version if v == "fygo" else vres.get(v) if v and v.startswith("http") else v
         out[s["id"]] = {"etat": etat, "detail": detail, "version": version}
+    # dépendances : un service dont une dépendance est arrêtée ou absente du registre est « indisponible » (sa propre sonde
+    # peut répondre, mais il ne rend pas le service attendu) ; l'état de chaque dépendance est joint à l'entrée
+    names = {s["id"]: s.get("nom", s["id"]) for s in services}
+    for s in services:
+        deps = [d.strip() for d in s.get("depend", "").split(",") if d.strip()]
+        out[s["id"]]["dependances"] = [{"id": d, "nom": names.get(d, d), "etat": out[d]["etat"] if d in out else "absent"} for d in deps]
+        down = [x for x in out[s["id"]]["dependances"] if x["etat"] in ("arrete", "absent")]
+        if down and out[s["id"]]["etat"] in ("actif", "sans-interface", "inconnu"):
+            out[s["id"]]["etat"] = "indisponible"
+            out[s["id"]]["detail"] = "dépend de : " + ", ".join(f"{x['nom']} ({'arrêté' if x['etat'] == 'arrete' else 'absent du registre'})" for x in down)
     return out
 
 
@@ -244,7 +262,8 @@ def payload(system=None, *, paths: list[Path] | None = None, now: float | None =
         states = probe(services, f"{vi.get('stable')} (dév. {vi.get('development')}) · {vi.get('commit')}")
         data = {"genere": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(now)), "cache_s": CACHE_S, "version": vi.get("label"),
                 "categories": CATEGORIES, "maturites": MATURITES, "acces": ACCES, "vues": VUES,
-                "services": [s | states[s["id"]] for s in services], "rejets": rejected}
+                "services": [s | states[s["id"]] for s in services], "rejets": rejected,
+                "accueil": [s["id"] for s in sorted((s for s in services if s.get("accueil")), key=lambda s: s["accueil"])]}
         if paths is None:
             _cache.update(t=now, data=data)
         return data
