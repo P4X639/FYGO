@@ -905,3 +905,14 @@ Mesures avant / après, McNemar exact. Données dans `var/reports/p14-*-2026-11-
 passage). **Missions** : 7 tests (dont 3 d'interruption brutale) ; démonstration réelle SIGKILL (missions 24 et 25,
 `var/reports/nuit-demo-mission-kill.txt`) : A reprise sans rejouer l'étape 1 ; B suspendue puis rejouée une fois après
 `--confirm`. **Espace documentaire** : analyse sous bwrap 0,02 s, réseau refusé (`var/reports/nuit-docspace-demo.txt`).
+
+## Renvois non ambigus et ablation P1–P4 (19/11, hors production ; docs/CORRECTIONS-P1-P4.md § 9)
+
+| Mesure | Production | P1–P4 sans libellés | P1–P4 + libellés |
+|---|---|---|---|
+| Jeu n° 3 (validation), bonnes / 35 | 10 | 22 | **32** (p = 0,006 contre sans libellés) |
+| Jeu n° 3, latence médiane | 14,9 s | 26,3 s | 19,2 s |
+| Jeu n° 2 (développement), bonnes / 35 | 7 | 22 | 29 |
+
+Ablation (jeu n° 2) : sans P1 21, sans P2 23, sans P3 20, sans P4 23. Relecture manuelle :
+evals/validation3_verdicts.json, evals/ablation2_verdicts.json ; test : evals/paired_any.py.

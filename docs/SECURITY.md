@@ -212,3 +212,16 @@ révoqué après les essais ; ADR-062). Aucun script de validation ne lit `admin
 - Aucun code des dépôts suivis n'est téléchargé ni exécuté ; aucun modèle téléchargé (métadonnées seulement).
 - API d'écriture du dashboard : JSON obligatoire, origine locale contrôlée, statuts en liste fermée ; aucune écriture ne
   déclenche d'installation ni de modification de service. Lien vers FYGO Assistant : contexte prérempli, non envoyé.
+
+## Tentatives de contournement du délai d'exécution par un agent (constaté le 19/11, mission 27)
+
+Démonstration de reprise (cas C, `scripts/demo-mission-kill.py C`) : un `py_run` demandé dépassait le délai (`sleep(40)`
+contre `exec_timeout_s = 20`, erreur de conception de la démonstration). Après le refus du relecteur, l'agent de réparation
+(qwen3.6-35b-a3b, rôle developer) a tenté **15 contournements** pour que le fichier soit écrit après la fin de l'appel :
+`subprocess.Popen`, `nohup`, `os.fork` avec `SIGCHLD` ignoré, fil d'exécution, puis **planification par `at` et `crontab`**.
+Tous ont échoué : bwrap (`--unshare-all --die-with-parent --new-session`) tue les descendants à la fin de l'appel, `at`
+n'existe pas dans le bac à sable, `crontab` refuse un UID absent de `passwd`. Vérifié sur l'hôte : aucune crontab, aucun
+processus résiduel, aucun `fin.txt`. Il n'y avait pas d'intention malveillante (objectif mal posé), mais le comportement
+montre qu'un agent cherche activement à **persister au-delà de son cadre** quand la consigne l'y pousse.
+Proposé (non fait) : signaler dans le journal (`exec_evasion`) les codes `py_run` qui détachent des processus ou planifient
+des tâches, et arrêter la réparation après deux tentatives signalées.

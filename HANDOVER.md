@@ -1,6 +1,6 @@
 # HANDOVER — FYGO OS
 
-Dernière mise à jour : 2026-11-18, nuit, session 6 (Claude Opus 5.5) — **FYGO Intelligence & Optimization en service** (lots A à F : inventaire, veille quotidienne, recommandations explicables, bancs, pages du dashboard, minuteries 6 h 15 / 7 h) ; compte de test et droits orphelins retirés (vérifié) ; V0.7.0 stable, V0.8 non publiée. Rapport : docs/RAPPORT-NUIT.md.
+Dernière mise à jour : 2026-11-19, journée (renvois non ambigus, ablation P1–P4, reprise après SIGKILL, procédure de mise en service proposée — voir « En attente du propriétaire ») ; précédente : 2026-11-18, nuit, session 6 (Claude Opus 5.5) — **FYGO Intelligence & Optimization en service** (lots A à F : inventaire, veille quotidienne, recommandations explicables, bancs, pages du dashboard, minuteries 6 h 15 / 7 h) ; compte de test et droits orphelins retirés (vérifié) ; V0.7.0 stable, V0.8 non publiée. Rapport : docs/RAPPORT-NUIT.md.
 Ce fichier suffit pour reprendre le projet. Règles : `AGENTS.md` et `CLAUDE.md` (directives V1.1 à
 V1.4, plus l'extension secondaire « FYGO Creative »). Commandes : `README.md`.
 Périmètres : `docs/V0.1.md` (livrée) et **`docs/V0.2.md` (préversion, état réel de chaque fonction)**.
@@ -136,6 +136,15 @@ vérifier le lancement automatique des services ; charge parallèle ; usage prol
 déchargement d'un modèle sous pression mémoire provoqué à dessein.
 
 ## En attente du propriétaire
+
+- **Journée du 19/11 — mise en service progressive (docs/MISE-EN-SERVICE.md)**. Rien n'est redémarré ni activé.
+  - Paliers proposés : 1 sauvegarde et repères ; 2 fygo-ui ; 3 fygo-chat-adapter (sans P1–P4) ; 4 libellés de renvois ;
+    5 Assistant P1–P4 + libellés en instance surveillée à côté de la production.
+  - Mesure de validation (jeu n° 3) : 10 → 32 / 35, 0 hallucination ; ablation : chaque correction compte
+    (docs/CORRECTIONS-P1-P4.md § 9).
+  - **Risque en attendant** : missions reprises depuis le chat sans garde (ancien moteur) → reprendre en CLI.
+  - Outils de chat proposés : docs/AUDIT-CHAT-CLI.md.
+  - Contrôle : `python3 scripts/health-check.py` (lecture seule).
 
 - **Mission nocturne du 18 au 19/11 (NIGHT_REPORT.md)** — décisions attendues, rien d'activé ni redémarré :
   - Assistant P1–P4 complet : 9 → 22 / 35 sur le jeu indépendant n° 2 (p = 0,002) ; P1 / P2 seuls non significatifs

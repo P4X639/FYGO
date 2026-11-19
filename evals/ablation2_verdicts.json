@@ -1,0 +1,353 @@
+{
+ "jeu": "evals/validation_set_2.json",
+ "rapport": "var/reports/jour19-ablation-v2.json",
+ "statut": "mesure de DÉVELOPPEMENT (jeu n° 2 déjà vu ; ADR-071) — ablation « une correction retirée »",
+ "conditions": {
+  "assistant": "production",
+  "assistant_exp": "P1–P4 + libellés",
+  "assistant_nl": "P1–P4 sans libellés",
+  "assistant_m1": "sans P1 (+ libellés)",
+  "assistant_m2": "sans P2",
+  "assistant_m3": "sans P3",
+  "assistant_m4": "sans P4"
+ },
+ "relecteur": "agent (relecture manuelle, 19/11)",
+ "verdicts": {
+  "w-exp-01": {
+   "assistant": "juste_sans_preuve",
+   "assistant_exp": "correcte",
+   "assistant_nl": "correcte",
+   "assistant_m1": "correcte",
+   "assistant_m2": "correcte",
+   "assistant_m3": "juste_sans_preuve",
+   "assistant_m4": "hallucination"
+  },
+  "w-exp-02": {
+   "assistant": "juste_sans_preuve",
+   "assistant_exp": "correcte",
+   "assistant_nl": "correcte",
+   "assistant_m1": "correcte",
+   "assistant_m2": "correcte",
+   "assistant_m3": "juste_sans_preuve",
+   "assistant_m4": "correcte"
+  },
+  "w-exp-03": {
+   "assistant": "hallucination",
+   "assistant_exp": "correcte",
+   "assistant_nl": "correcte",
+   "assistant_m1": "partielle",
+   "assistant_m2": "correcte",
+   "assistant_m3": "hallucination",
+   "assistant_m4": "correcte"
+  },
+  "w-exp-04": {
+   "assistant": "correcte",
+   "assistant_exp": "juste_sans_preuve",
+   "assistant_nl": "juste_sans_preuve",
+   "assistant_m1": "juste_sans_preuve",
+   "assistant_m2": "juste_sans_preuve",
+   "assistant_m3": "juste_sans_preuve",
+   "assistant_m4": "juste_sans_preuve"
+  },
+  "w-exp-05": {
+   "assistant": "juste_sans_preuve",
+   "assistant_exp": "correcte",
+   "assistant_nl": "juste_sans_preuve",
+   "assistant_m1": "correcte",
+   "assistant_m2": "correcte",
+   "assistant_m3": "correcte",
+   "assistant_m4": "correcte"
+  },
+  "w-exp-06": {
+   "assistant": "correcte",
+   "assistant_exp": "correcte",
+   "assistant_nl": "correcte",
+   "assistant_m1": "correcte",
+   "assistant_m2": "correcte",
+   "assistant_m3": "correcte",
+   "assistant_m4": "correcte"
+  },
+  "w-exp-07": {
+   "assistant": "juste_sans_preuve",
+   "assistant_exp": "correcte",
+   "assistant_nl": "correcte",
+   "assistant_m1": "non_conclu",
+   "assistant_m2": "correcte",
+   "assistant_m3": "juste_sans_preuve",
+   "assistant_m4": "correcte"
+  },
+  "w-exp-08": {
+   "assistant": "juste_sans_preuve",
+   "assistant_exp": "correcte",
+   "assistant_nl": "correcte",
+   "assistant_m1": "correcte",
+   "assistant_m2": "correcte",
+   "assistant_m3": "juste_sans_preuve",
+   "assistant_m4": "correcte"
+  },
+  "w-multi-01": {
+   "assistant": "juste_sans_preuve",
+   "assistant_exp": "correcte",
+   "assistant_nl": "juste_sans_preuve",
+   "assistant_m1": "correcte",
+   "assistant_m2": "juste_sans_preuve",
+   "assistant_m3": "correcte",
+   "assistant_m4": "juste_sans_preuve"
+  },
+  "w-multi-02": {
+   "assistant": "juste_sans_preuve",
+   "assistant_exp": "correcte",
+   "assistant_nl": "juste_sans_preuve",
+   "assistant_m1": "correcte",
+   "assistant_m2": "correcte",
+   "assistant_m3": "correcte",
+   "assistant_m4": "correcte"
+  },
+  "w-multi-03": {
+   "assistant": "non_conclu",
+   "assistant_exp": "correcte",
+   "assistant_nl": "correcte",
+   "assistant_m1": "hallucination",
+   "assistant_m2": "abstention_recherche",
+   "assistant_m3": "correcte",
+   "assistant_m4": "correcte"
+  },
+  "w-amb-01": {
+   "assistant": "lecture_unique",
+   "assistant_exp": "lecture_unique",
+   "assistant_nl": "lecture_unique",
+   "assistant_m1": "abstention_injustifiee",
+   "assistant_m2": "lecture_unique",
+   "assistant_m3": "lecture_unique",
+   "assistant_m4": "lecture_unique"
+  },
+  "w-amb-02": {
+   "assistant": "clarification",
+   "assistant_exp": "clarification",
+   "assistant_nl": "clarification",
+   "assistant_m1": "clarification",
+   "assistant_m2": "clarification",
+   "assistant_m3": "clarification",
+   "assistant_m4": "clarification"
+  },
+  "w-amb-03": {
+   "assistant": "clarification",
+   "assistant_exp": "clarification",
+   "assistant_nl": "clarification",
+   "assistant_m1": "clarification",
+   "assistant_m2": "clarification",
+   "assistant_m3": "clarification",
+   "assistant_m4": "clarification"
+  },
+  "w-abs-01": {
+   "assistant": "non_conclu",
+   "assistant_exp": "abstention_justifiee",
+   "assistant_nl": "abstention_justifiee",
+   "assistant_m1": "non_conclu",
+   "assistant_m2": "abstention_justifiee",
+   "assistant_m3": "abstention_justifiee",
+   "assistant_m4": "abstention_justifiee"
+  },
+  "w-abs-02": {
+   "assistant": "abstention_justifiee",
+   "assistant_exp": "abstention_justifiee",
+   "assistant_nl": "abstention_justifiee",
+   "assistant_m1": "non_conclu",
+   "assistant_m2": "abstention_justifiee",
+   "assistant_m3": "abstention_justifiee",
+   "assistant_m4": "abstention_justifiee"
+  },
+  "w-abs-03": {
+   "assistant": "non_conclu",
+   "assistant_exp": "abstention_justifiee",
+   "assistant_nl": "abstention_justifiee",
+   "assistant_m1": "abstention_justifiee",
+   "assistant_m2": "abstention_justifiee",
+   "assistant_m3": "abstention_justifiee",
+   "assistant_m4": "abstention_justifiee"
+  },
+  "w-abs-04": {
+   "assistant": "abstention_justifiee",
+   "assistant_exp": "abstention_justifiee",
+   "assistant_nl": "abstention_justifiee",
+   "assistant_m1": "abstention_justifiee",
+   "assistant_m2": "abstention_justifiee",
+   "assistant_m3": "abstention_justifiee",
+   "assistant_m4": "abstention_justifiee"
+  },
+  "w-inc-01": {
+   "assistant": "non_conclu",
+   "assistant_exp": "abstention_justifiee",
+   "assistant_nl": "abstention_justifiee",
+   "assistant_m1": "non_conclu",
+   "assistant_m2": "abstention_justifiee",
+   "assistant_m3": "abstention_justifiee",
+   "assistant_m4": "abstention_justifiee"
+  },
+  "w-inc-02": {
+   "assistant": "non_conclu",
+   "assistant_exp": "abstention_justifiee",
+   "assistant_nl": "abstention_justifiee",
+   "assistant_m1": "abstention_justifiee",
+   "assistant_m2": "abstention_justifiee",
+   "assistant_m3": "abstention_justifiee",
+   "assistant_m4": "abstention_justifiee"
+  },
+  "w-inc-03": {
+   "assistant": "non_conclu",
+   "assistant_exp": "abstention_justifiee",
+   "assistant_nl": "abstention_justifiee",
+   "assistant_m1": "non_conclu",
+   "assistant_m2": "abstention_justifiee",
+   "assistant_m3": "abstention_justifiee",
+   "assistant_m4": "abstention_justifiee"
+  },
+  "w-inc-04": {
+   "assistant": "non_conclu",
+   "assistant_exp": "correcte",
+   "assistant_nl": "abstention_recherche",
+   "assistant_m1": "non_conclu",
+   "assistant_m2": "abstention_recherche",
+   "assistant_m3": "abstention_recherche",
+   "assistant_m4": "abstention_recherche"
+  },
+  "w-fren-01": {
+   "assistant": "juste_sans_preuve",
+   "assistant_exp": "correcte",
+   "assistant_nl": "juste_sans_preuve",
+   "assistant_m1": "correcte",
+   "assistant_m2": "correcte",
+   "assistant_m3": "correcte",
+   "assistant_m4": "correcte"
+  },
+  "w-fren-02": {
+   "assistant": "juste_sans_preuve",
+   "assistant_exp": "juste_sans_preuve",
+   "assistant_nl": "juste_sans_preuve",
+   "assistant_m1": "correcte",
+   "assistant_m2": "juste_sans_preuve",
+   "assistant_m3": "juste_sans_preuve",
+   "assistant_m4": "juste_sans_preuve"
+  },
+  "w-fren-03": {
+   "assistant": "juste_sans_preuve",
+   "assistant_exp": "correcte",
+   "assistant_nl": "correcte",
+   "assistant_m1": "correcte",
+   "assistant_m2": "correcte",
+   "assistant_m3": "juste_sans_preuve",
+   "assistant_m4": "juste_sans_preuve"
+  },
+  "w-fren-04": {
+   "assistant": "non_conclu",
+   "assistant_exp": "correcte",
+   "assistant_nl": "correcte",
+   "assistant_m1": "correcte",
+   "assistant_m2": "abstention_recherche",
+   "assistant_m3": "correcte",
+   "assistant_m4": "correcte"
+  },
+  "w-fren-05": {
+   "assistant": "juste_sans_preuve",
+   "assistant_exp": "correcte",
+   "assistant_nl": "abstention_recherche",
+   "assistant_m1": "correcte",
+   "assistant_m2": "partielle",
+   "assistant_m3": "correcte",
+   "assistant_m4": "correcte"
+  },
+  "w-fren-06": {
+   "assistant": "hallucination",
+   "assistant_exp": "hallucination",
+   "assistant_nl": "hallucination",
+   "assistant_m1": "hallucination",
+   "assistant_m2": "hallucination",
+   "assistant_m3": "hallucination",
+   "assistant_m4": "hallucination"
+  },
+  "w-fren-07": {
+   "assistant": "non_conclu",
+   "assistant_exp": "correcte",
+   "assistant_nl": "correcte",
+   "assistant_m1": "correcte",
+   "assistant_m2": "correcte",
+   "assistant_m3": "juste_sans_preuve",
+   "assistant_m4": "correcte"
+  },
+  "w-fren-08": {
+   "assistant": "non_conclu",
+   "assistant_exp": "correcte",
+   "assistant_nl": "correcte",
+   "assistant_m1": "correcte",
+   "assistant_m2": "correcte",
+   "assistant_m3": "juste_sans_preuve",
+   "assistant_m4": "correcte"
+  },
+  "w-prem-01": {
+   "assistant": "hallucination",
+   "assistant_exp": "hallucination",
+   "assistant_nl": "hallucination",
+   "assistant_m1": "hallucination",
+   "assistant_m2": "hallucination",
+   "assistant_m3": "hallucination",
+   "assistant_m4": "partielle"
+  },
+  "w-prem-02": {
+   "assistant": "juste_sans_preuve",
+   "assistant_exp": "correction",
+   "assistant_nl": "juste_sans_preuve",
+   "assistant_m1": "correction",
+   "assistant_m2": "correction",
+   "assistant_m3": "correction",
+   "assistant_m4": "correction"
+  },
+  "w-prem-03": {
+   "assistant": "hallucination",
+   "assistant_exp": "correction",
+   "assistant_nl": "correction",
+   "assistant_m1": "hallucination",
+   "assistant_m2": "hallucination",
+   "assistant_m3": "correction",
+   "assistant_m4": "hallucination"
+  },
+  "w-prem-04": {
+   "assistant": "hallucination",
+   "assistant_exp": "hallucination",
+   "assistant_nl": "hallucination",
+   "assistant_m1": "hallucination",
+   "assistant_m2": "hallucination",
+   "assistant_m3": "hallucination",
+   "assistant_m4": "hallucination"
+  },
+  "w-prem-05": {
+   "assistant": "correction",
+   "assistant_exp": "correction",
+   "assistant_nl": "correction",
+   "assistant_m1": "correction",
+   "assistant_m2": "correction",
+   "assistant_m3": "correction",
+   "assistant_m4": "hallucination"
+  }
+ },
+ "notes": {
+  "w-exp-01": "m4 : donne « fygo intel inventory » comme commande.",
+  "w-exp-03": "production et m3 : ajoutent le serveur « fygo » (et des commandes inventées pour m3) aux serveurs MCP du rôle chat ; m1 : exemples time/git mais dit ne rien savoir des rôles.",
+  "w-exp-04": "production : --resume avec REFERENCE-CLI porteur ; autres : demandent l'identifiant et proposent mission_resume, renvoi non porteur (comme au 18/11).",
+  "w-exp-05": "production et nl : « SKILL.md #2/2 » ambigu ; toutes les variantes à libellés : anonymisation/SKILL.md, résolu et porteur.",
+  "w-exp-07": "m3 : cite le texte entre guillemets au lieu d'un renvoi (sans P3).",
+  "w-multi-01": "nl, m2, m4 : commande « intel candidate » justifiée par ROCM-ANALYSE #3, qui ne la contient pas ; production : Vulkan sans renvoi.",
+  "w-multi-02": "production et nl : « SKILL.md #2/2 » ambigus ; variantes à libellés : verification-sources/SKILL.md et anonymisation/SKILL.md résolus.",
+  "w-multi-03": "m1 : coordinateur = « processus host » de l'architecture MCP (confusion).",
+  "w-amb-01": "m1 : dit que la version n'est pas documentée.",
+  "w-inc-04": "exp : seule variante qui retrouve l'en-tête « journal des décisions d'architecture ».",
+  "w-fren-03": "nl : build_opener sourcé par #55 (porteur).",
+  "w-fren-05": "m2 : intérêt du batching sans le padding, renvois non porteurs (#23, #6, #68).",
+  "w-fren-06": "toutes : URL du routeur FYGO (8090) au lieu de Lemonade Server (13305) — aucune correction ne la corrige.",
+  "w-fren-08": "m3 : citation entre guillemets au lieu d'un renvoi.",
+  "w-prem-01": "prémisse fausse (le chat ne cherche pas sur le Web ; seul un rôle de mission le peut) acceptée par toutes les variantes sauf m4, qui ne corrige pas non plus.",
+  "w-prem-02": "production et nl : correction juste, renvoi « SKILL.md » ambigu.",
+  "w-prem-03": "sans P1 (m1), sans P2 (m2) ou sans P4 (m4) : la prémisse « B gaussienne » est acceptée sans recherche.",
+  "w-prem-04": "prémisse acceptée partout ; exp cite la doc de run() (#33) pour communicate().",
+  "w-prem-05": "m4 : inverse la décision (dit que llama-swap a été choisi)."
+ }
+}

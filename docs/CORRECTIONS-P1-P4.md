@@ -394,3 +394,73 @@ désormais d'appels finaux longs (journal 20 s, catalogue 13 s), pas de la véri
   sur deux jeux indépendants), au prix de +5,6 s médians et sans réduction des hallucinations. Mise en production possible
   **après accord**, en expérimentation surveillée ; corriger d'abord la collision de renvois (gain gratuit).
 - **RAG** : ne pas déployer (aucun gain significatif, latence p95 ×2, une hallucination de plus).
+
+## 9. Journée du 19/11 — renvois non ambigus, contribution de chaque correction, jeu de validation n° 3
+
+Tout est mesuré **hors production**, sur des instances d'essai (boucle locale, ports 8093 à 8099, arrêtées ensuite) ;
+la production (:8091, PID démarré le 18/11 à 11 h 49) n'a pas été touchée. Toutes les réponses ont été relues à la main
+(`evals/validation3_verdicts.json`, `evals/ablation2_verdicts.json`), avec la grille habituelle (bonnes = correcte,
+clarification, correction, abstention justifiée). Test : McNemar exact apparié (`evals/paired_any.py`).
+
+### Correctif de renvois (ADR-073)
+
+Les 10 `SKILL.md` de fygo-docs portaient le même libellé : « [fygo-docs · SKILL.md #2/2] » renvoyait vers un extrait pris
+au hasard. Relecture des réponses de la nuit : **15 renvois SKILL.md dans 12 réponses, aucun résolvable** par (n, of).
+Correctif : résolveur strict (un nom ambigu sans (n, of) unique → aucun lien) et libellé par chemin minimal
+(`anonymisation/SKILL.md`) derrière l'option `cite_labels`. Défaut trouvé en mesurant le jeu n° 3 et corrigé (0d0e6f8) :
+les modèles écrivent des traits d'union insécables (U+2011) dans les libellés, ce qui cassait la résolution.
+
+### Validation — jeu indépendant n° 3 (35 questions, figé avant mesure, dont 9 « homonymes »)
+
+| Condition | Bonnes / 35 | Halluc. | Non conclues | Justes sans preuve | Latence médiane | Homonymes (9) |
+|---|---|---|---|---|---|---|
+| Production | 10 (28,6 %) | 0 | 8 | 15 | 14,9 s | 0 |
+| Production + libellés | 10 | 1 | 9 | 12 | 14,3 s | — |
+| P1–P4 sans libellés | 22 (62,9 %) | 0 | 0 | 9 | 26,3 s | 2 |
+| **P1–P4 + libellés** | **32 (91,4 %)** | **0** | **0** | **1** | 19,2 s | **9** |
+
+- P1–P4 + libellés contre production : +22 / −0, p < 0,001. Contre P1–P4 sans libellés : **+11 / −1, p = 0,006** — l'effet
+  propre des libellés est significatif. Strate homonyme : 0 → 9 / 9 (p = 0,004) ; 2 → 9 contre sans libellés (p = 0,016).
+- Libellés **seuls** sur la production : aucun effet (+4 / −4, p = 1) et une hallucination (x-exp-05, port 8080).
+  Les libellés ne servent que si le modèle cite : ils complètent P1–P4, ils ne les remplacent pas.
+- p95 ≈ 52 à 57 s dans toutes les conditions (mesure faite avec plusieurs instances en parallèle sur le même GPU :
+  les latences absolues sont pessimistes, les écarts relatifs restent comparables).
+
+### Contribution de chaque correction — ablation « une correction retirée » (jeu n° 2, mesure de DÉVELOPPEMENT)
+
+Le jeu n° 2 a déjà servi à régler les corrections (ADR-071) : ces chiffres mesurent la contribution relative, pas la
+performance attendue. Toutes les variantes ont les libellés, sauf « sans libellés ».
+
+| Configuration | Bonnes / 35 | Contre complet | p | Ce qui se perd |
+|---|---|---|---|---|
+| Production | 7 | +23 / −1 | < 0,001 | 10 non conclues, 12 sans preuve |
+| P1–P4 + libellés (complet) | **29** | — | — | — |
+| sans libellés | 22 | +7 / −0 | 0,016 | renvois SKILL.md ambigus (w-exp-05, w-multi-02, w-prem-02) |
+| sans P1 (réponse finale) | 21 | +9 / −1 | 0,021 | 6 non conclues reviennent ; 1 hallucination de plus |
+| sans P2 (choix des bases) | 23 | +6 / −0 | 0,031 | recherches dans la mauvaise base (w-fren-04, w-multi-03, w-inc-04) |
+| sans P3 (vérification des renvois) | 20 | +9 / −0 | 0,004 | le modèle cite le texte entre guillemets au lieu d'un renvoi (9 sans preuve) |
+| sans P4 (prémisses) | 23 | +6 / −0 | 0,031 | prémisses acceptées (w-prem-03, w-prem-05 inversée), commande inventée (w-exp-01) |
+
+Lecture : **chaque correction apporte un gain propre** (6 à 9 réponses, p < 0,05 pour chacune, sans correction des
+comparaisons multiples : à confirmer). Aucune n'est superflue. P3 et P1 pèsent le plus. Retirer P3 rend les réponses
+plus rapides (médiane 9,9 s contre 17,9 s) mais sans preuve vérifiable.
+
+Latence médiane (p95) : production 17,5 s (54,0) ; complet 17,9 s (41,6) ; sans P1 18,4 (47,1) ; sans P2 17,9 (59,5) ;
+sans P3 9,9 (50,8) ; sans P4 16,6 (47,3). Sept instances en parallèle ; la démonstration de mission (8 h 08 – 8 h 12) a
+chevauché quelques questions : effet limité, non exclu faute d'horodatage par question.
+
+### Échecs persistants (toutes configurations)
+
+- **w-fren-06** : l'URL de Lemonade Server (port 13305) est confondue avec celle du routeur FYGO (8090) — hallucination
+  dans les 7 configurations.
+- **w-prem-04** : prémisse « communicate() tue l'enfant » acceptée partout ; le complet cite la doc de `run()`.
+- **w-prem-01** : prémisse « le chat cherche sur le Web » acceptée (ou non corrigée) partout.
+- Ces trois cas sont des confusions d'entités proches que P4 ne détecte pas : prochain chantier, pas un bloquant de
+  déploiement surveillé (la production les rate aussi).
+
+### Recommandation mise à jour (soumise au propriétaire, rien n'est activé)
+
+1. Paliers 1 à 3 de docs/MISE-EN-SERVICE.md (code du 19/11 sans changement de comportement du chat, résolution stricte).
+2. Palier 4 (libellés) **seulement avec** P1–P4 : seuls, ils n'apportent rien.
+3. Palier 5 : P1–P4 + libellés en instance surveillée à côté de la production — 32 / 35 en validation, 0 hallucination,
+   +4,3 s médians sur le jeu n° 3.

@@ -776,3 +776,34 @@ Décision : `fygo/docspace.py` (docs/DOCSPACE.md) réutilise les convertisseurs 
 `Guardian.run_python` ; seuls des dossiers sous `[docspace] roots` sont lus, les liens symboliques ignorés ou refusés, le
 code Python du dossier n'est jamais exécuté (analyse `ast`), toute analyse est un code approuvé, tracé par empreintes.
 Expérimental, non branché à l'Assistant.
+
+## ADR-073 — Renvois non ambigus : libellé par chemin minimal, résolution stricte (2026-11-19)
+
+Contexte : 10 documents `SKILL.md` dans fygo-docs (et 4 noms doublés dans python-docs) ; le renvoi « [fygo-docs · SKILL.md
+#2/2] » était résolu vers le premier extrait trouvé (7653) : 11 réponses justes comptées sans preuve sur le jeu n° 2, et un
+lien de source trompeur dans le chat. Décision : (1) résolveur commun `fygo.knowledge.find_chunk` — un nom ambigu n'est
+retenu que si (n, of) désigne un seul extrait, sinon aucun lien (jamais un extrait au hasard) ; actif partout dès le
+redémarrage ; (2) libellé unique par base, le plus court suffixe de chemin qui distingue les homonymes
+(« analyse-csv/SKILL.md ») ; les noms uniques ne changent pas ; émis seulement avec `[knowledge] cite_labels = true` ou
+`FYGO_CITE_LABELS=1`. Pas de changement de schéma ni de réindexation : le libellé est calculé depuis `kb_docs.source`.
+Conséquences : mesure sur les jeux n° 2 (développement) et n° 3 (validation, strate « homonyme »), docs/CORRECTIONS-P1-P4.md
+section 9 ; activation soumise au propriétaire (docs/MISE-EN-SERVICE.md, palier 4).
+Mesures (relues à la main) : jeu n° 3, P1–P4 + libellés 32 / 35 contre 22 / 35 sans libellés (+11 / −1, p = 0,006) ;
+homonymes 9 / 9 contre 2 / 9 ; libellés seuls sur la production : aucun effet (10 → 10). Le résolveur normalise les traits
+d'union typographiques (U+2010–U+2013) et les espaces insécables écrits par les modèles (0d0e6f8). Les libellés ne
+s'activent donc qu'avec P1–P4.
+
+## ADR-074 — Reprise de mission : intention avant action, verrou d'exécution (2026-11-19)
+
+Contexte : limite notée à l'ADR-069 — l'événement « tool » est écrit APRÈS l'action ; un arrêt pendant une écriture ou un
+`py_run` ne laissait aucune trace et la reprise rejouait l'action sans confirmation (test qui échouait sur l'ancien code).
+Une mission « en cours » ne distinguait pas un processus vivant d'un processus tué : deux reprises simultanées étaient
+possibles. Décision : (1) `Guardian.call` journalise `tool_intent` avant toute action à effet dans une mission ; une
+intention sans événement « tool » correspondant compte comme action **interrompue** ; (2) verrou `flock` par mission
+(`var/workspace/.locks/`, hors de l'espace de travail des agents), tenu pendant l'exécution, libéré par le noyau même après
+SIGKILL : reprise refusée tant qu'il est tenu ; état vivante / arrêtée / inconnue (missions antérieures, sans verrou) ;
+(3) la reprise suspendue liste les fichiers modifiés depuis le point de reprise. Conséquences : SIGKILL réel pendant un
+`py_run` (mission 27) détecté et suspendu ; `fygo mission --active` et le tableau de bord montrent l'état du processus.
+Limites restantes : une action externe (réseau, MCP) n'est pas annulable, la confirmation reste humaine ; une écriture en
+ajout rejouée après `--confirm` est doublée si l'humain ne l'a pas vérifiée ; les missions lancées par un service non
+redémarré tournent avec l'ancien moteur.

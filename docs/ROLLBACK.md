@@ -119,3 +119,9 @@ Exercé en partie : une base vide est recréée et les pages répondent (tests `
   (:8094), arrêtée en fin de mission.
 - Retrait complet : revenir sur le commit 9a23c97, qui contient `chat/experimental.py`, `chat/claims.py`, les crochets
   de `chat/adapter.py` et `tests/test_chat_experimental.py`.
+
+## Mise en service progressive du 19/11 (proposée, non exécutée)
+
+Chaque palier de docs/MISE-EN-SERVICE.md a son retour : repère `prod-2026-11-18` (9f06a89) → `git switch --detach
+prod-2026-11-18 && systemctl --user restart <service>`, puis `git switch main`. Options : `cite_labels = false` ;
+instance d'essai P1–P4 : l'arrêter. Aucun schéma modifié, aucune donnée à restaurer.

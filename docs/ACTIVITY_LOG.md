@@ -261,3 +261,19 @@ Légende : [T] testé en réel · [S] couvert par tests unitaires seulement.
   (p = 0,002) ; P1 11, P2 15, P1 + P2 14 (non significatifs) ; hallucinations 3 → 3 ; RAG 26 → 27 (n.s.). ADR-071.
 - 00:19 [T] Démonstration réelle SIGKILL (missions 24, 25) : reprise sans rejouer ; reprise suspendue puis confirmée.
 - 00:21 [T] Instances d'essai 8094–8097 arrêtées ; services de production intacts (aucun redémarrage depuis le 18/11 midi).
+
+## 2026-11-19 (journée) — demandes du propriétaire après le bilan nocturne
+- [T] Renvois non ambigus (6b74220, 0d0e6f8, ADR-073) : résolveur strict, libellés par chemin minimal (option), traits
+  d'union typographiques normalisés. Relecture de la nuit : 15 renvois SKILL.md, aucun résolvable.
+- [T] Jeu de validation n° 3 (b08db33, figé avant mesure) : 4 conditions, 140 réponses relues. P1–P4 + libellés 32 / 35,
+  production 10, P1–P4 sans libellés 22 ; libellés seuls : aucun effet.
+- [T] Ablation sur le jeu n° 2 (développement) : 7 conditions, 245 réponses relues ; chaque correction retirée coûte
+  6 à 9 bonnes réponses (p de 0,004 à 0,031).
+- [T] Reprise après interruption brutale (a7df91d, ADR-074) : intention journalisée avant action, verrou flock, fichiers
+  modifiés ; SIGKILL pendant py_run détecté (mission 27).
+- [T] Démonstration de bout en bout (mission 26) : CSV analysé, résultat vérifié indépendamment, suivi dans le tableau de bord
+  d'essai, SIGKILL, reprise suspendue puis confirmée, terminée en 222 s.
+- [T] Audit chat / CLI (docs/AUDIT-CHAT-CLI.md), contrôle de santé en lecture seule, procédure de mise en service proposée.
+- [T] Sécurité : 15 tentatives de contournement du délai d'exécution par l'agent réparateur (fork, nohup, at, crontab…),
+  toutes contenues par bwrap ; hôte vérifié propre (docs/SECURITY.md).
+- Instances d'essai 8093–8099 arrêtées ; production (:8091 PID 2309, démarré le 18/11 11 h 49) intacte ; aucun redémarrage.

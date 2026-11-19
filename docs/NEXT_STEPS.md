@@ -1,6 +1,13 @@
-# NEXT_STEPS — mis à jour le 2026-11-19 (fin de la mission nocturne du 18 au 19/11 ; NIGHT_REPORT.md)
+# NEXT_STEPS — mis à jour le 2026-11-19 à midi (journée du 19/11 ; docs/CORRECTIONS-P1-P4.md § 9)
 
 ## Propriétaire
+0. **Décider de la mise en service progressive** (docs/MISE-EN-SERVICE.md, paliers 1 à 5) — rien n'est redémarré.
+   - Jeu de validation n° 3 : P1–P4 + libellés 32 / 35 (production 10), 0 hallucination, +4,3 s médians.
+   - Chaque correction P1 à P4 a un effet propre (ablation, § 9) ; les libellés n'agissent qu'avec P1–P4.
+   - Risque actuel : une mission reprise **depuis le chat** utilise l'ancien moteur (pas de garde) → reprendre en CLI.
+1. Outils de chat proposés (docs/AUDIT-CHAT-CLI.md) : `mission_history`, `mission_cancel`, `docspace_inventory`.
+
+## Propriétaire (rappels du 19/11 matin)
 0. **Lire NIGHT_REPORT.md**, section 8 (propositions de mise en production) — rien n'est activé ni redémarré.
    - Assistant P1–P4 complet : 9 → 22 / 35 sur le jeu indépendant n° 2 (p = 0,002), confirmé sur deux jeux ; +5,6 s
      médians ; hallucinations non réduites. P1 / P2 seuls : pas de gain significatif (recommandation « P1 + P2 d'abord »
@@ -12,12 +19,13 @@
    routage en mode conseil — chacune demande un téléchargement ou une activation.
 
 ## Prochain agent (dans l'ordre)
-0. **Collision de renvois** (docs/CORRECTIONS-P1-P4.md § 8) : renvois « SKILL.md #2/2 » ambigus entre fichiers homonymes →
-   libellé avec chemin relatif ou identifiant d'extrait ; mesurer sur le jeu de développement, puis UNE fois sur un
-   nouveau jeu indépendant n° 3 (le n° 2 est désormais consulté).
+0. ~~Collision de renvois~~ : fait le 19/11 (ADR-073, mesuré sur le jeu n° 3, désormais consulté ; un jeu n° 4 sera
+   nécessaire pour toute nouvelle validation).
+0b. Confusions d'entités proches (w-fren-06 Lemonade / routeur, w-prem-04 communicate / run, w-prem-01 chat / Web) :
+   échec commun aux 7 configurations, non détecté par P4.
 1. Recherche multi-bases de l'Assistant pour les questions sur des documents anglais (w-fren-04 / 05) ; confusion d'entités
    (w-fren-06) : étudier une consigne « nommer l'entité demandée ».
-2. Mesurer P1 + P2 + P3 sans P4 (non mesuré cette nuit).
+2. ~~Mesurer chaque correction séparément~~ : fait (ablation, § 9).
 3. Missions : `run_python` sans limite mémoire (prlimit) ; outil Assistant `docspace_inventory` en lecture (proposition).
 4. Observer l'exécution planifiée du 19/11 (6 h 15 / 7 h) — premier passage des minuteries avec le code de la nuit.
 5. RAG bilingue (ADR-067), banc qwen3.6, utilité de la veille : inchangés depuis le 18/11.
