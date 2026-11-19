@@ -24,7 +24,7 @@ table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:5px 8px;
 .ok{color:var(--ok)}.ko{color:var(--ko)}.mut{color:var(--mut)}.kv span{display:inline-block;margin-right:18px}
 form{display:flex;gap:8px}input{flex:1;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
 button{padding:8px 14px;border:0;border-radius:8px;background:var(--acc);color:#fff;cursor:pointer}code{font-size:12px;word-break:break-word}
-</style><main><h1>FYGO OS — supervision</h1><p><a href="/dashboard" style="color:var(--acc)">Architecture, composants, performances : dashboard</a></p>
+</style><main><p><a href="/" style="color:var(--acc)">← Portail FYGO OS</a></p><h1>FYGO OS — supervision des missions</h1><p><a href="/dashboard" style="color:var(--acc)">Architecture, composants, performances : dashboard</a></p>
 <section><h2>Système</h2><div id="sys" class="kv"></div></section>
 <section><h2>Modèles</h2><table id="models"></table></section>
 <section><h2>Nouvelle mission</h2><form id="f"><input id="goal" placeholder="Objectif de la mission" required><button>Lancer</button></form><div id="msg" class="mut"></div></section>
@@ -191,7 +191,13 @@ def make_server(system: System, host: str | None = None, port: int | None = None
                     return self._send(401, {"error": "clé d'API requise"})
                 names = list(ALIASES) + [m.name for m in system.brain.available("chat")]
                 return self._send(200, {"object": "list", "data": [{"id": n, "object": "model", "owned_by": "fygo"} for n in names]})
-            if u.path == "/":
+            if u.path in ("/", "/portail"):                      # portail : point d'entrée unique (ADR-078)
+                from .config import ROOT
+                return self._send(200, (ROOT / "fygo" / "portal.html").read_text(), "text/html")
+            if u.path == "/api/portal":
+                from .portal import payload
+                return self._send(200, payload(system))
+            if u.path == "/supervision":                        # ancienne page d'accueil, inchangée
                 return self._send(200, PAGE, "text/html")
             if u.path == "/dashboard":
                 from .config import ROOT
@@ -202,7 +208,7 @@ def make_server(system: System, host: str | None = None, port: int | None = None
             if u.path.startswith("/api/intel/"):
                 from .intel.web import handle_get
                 return self._send(*handle_get(system, u.path, q))
-            if u.path == "/dashboard/decouvrir":                 # « Découvrir FYGO » : présentation, guide, FAQ (lecture seule)
+            if u.path in ("/dashboard/decouvrir", "/a-propos"):                 # « Découvrir FYGO » : présentation, guide, FAQ (lecture seule)
                 from .config import ROOT
                 return self._send(200, (ROOT / "fygo" / "discover.html").read_text(), "text/html")
             if u.path == "/api/discover":
