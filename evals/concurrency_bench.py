@@ -39,11 +39,15 @@ def gpu_used() -> int | None:
 
 
 def wave(base, key, model, n) -> dict:
+    """N requêtes simultanées ; `model` peut être une liste (une requête par modèle, mode --mix)."""
+    targets = model if isinstance(model, list) else [model] * n
+    n = len(targets)
     res, peak, stop = [None] * n, [gpu_used() or 0], threading.Event()
 
     def one(i):
         try:
-            r = timed_stream(base, key, model, PROMPT, MAX_TOKENS)
+            r = timed_stream(base, key, targets[i], PROMPT, MAX_TOKENS)
+            r["modele"] = targets[i]
             r.pop("texte", None)
             res[i] = r
         except Exception as e:                       # noqa: BLE001 — une requête en échec est comptée, pas masquée
@@ -78,6 +82,8 @@ def main() -> int:
     ap.add_argument("--models", nargs="+", required=True)
     ap.add_argument("--levels", nargs="+", type=int, default=[1, 2, 4])
     ap.add_argument("--repeat", type=int, default=2)
+    ap.add_argument("--mix", action="store_true", help="en plus : une requête vers CHAQUE modèle en même temps (processus distincts "
+                    "du routeur), à comparer à N=2 sur un seul modèle")
     a = ap.parse_args()
     cfg = Config()
     out = {"date": time.strftime("%Y-%m-%d %H:%M:%S"), "consigne": PROMPT, "max_tokens": MAX_TOKENS,
@@ -100,6 +106,20 @@ def main() -> int:
                                        "erreurs": sum(1 for r in reqs if "erreur" in r)}}
             print(f"{m} N={n}: {lv[str(n)]['synthese']}", file=sys.stderr, flush=True)
         out["modeles"][m] = {"gpu_avant_gio": round((avant or 0) / 2**30, 2), "niveaux": lv}
+    if a.mix and len(a.models) >= 2:
+        base, key = cfg.endpoint(cfg.models()[a.models[0]].endpoint)
+        for m in a.models:                                  # les deux modèles chargés avant de mesurer
+            timed_stream(base, key, m, "Bonjour.", 8)
+        waves = [wave(base, key, list(a.models), 0) for _ in range(a.repeat)]
+        reqs = [r for w in waves for r in w["requetes"] if r]
+        out["mix"] = {"modeles": a.models, "vagues": waves, "synthese": {
+            "premier_jeton_median_s": med([r.get("ttft_s") for r in reqs]),
+            "premier_jeton_max_s": max([r.get("ttft_s") or 0 for r in reqs] or [0]),
+            "duree_vague_mediane_s": med([w["duree_vague_s"] for w in waves]),
+            "debit_agrege_median_tps": med([w["debit_agrege_tps"] for w in waves]),
+            "par_modele_tps": {m: med([r.get("gen_tps") for r in reqs if r.get("modele") == m]) for m in a.models},
+            "erreurs": sum(1 for r in reqs if "erreur" in r)}}
+        print(f"mix {a.models}: {out['mix']['synthese']}", file=sys.stderr, flush=True)
     json.dump(out, sys.stdout, ensure_ascii=False, indent=1)
     return 0
 
