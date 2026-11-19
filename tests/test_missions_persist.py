@@ -140,6 +140,45 @@ class TestCancelAndHistory(MissionCase):
         with self.assertRaises(ValueError):
             self.sys.orchestrator.cancel(mid, "encore")
 
+    def _cancel_during(self, phase):
+        """Annulation demandée pendant la DERNIÈRE étape ou pendant la relecture : la mission finit « annulée »."""
+        state = {"reviews": 0}
+        mid_of = lambda: self.sys.store.rows("SELECT MAX(id) AS n FROM missions")[0]["n"]
+
+        def script(p):
+            sys_msg = p["messages"][0]["content"]
+            if "planificateur" in sys_msg:
+                return {"content": json.dumps(STEPS)}
+            if "relecteur" in sys_msg:
+                state["reviews"] += 1
+                if phase == "relecture" and "asked" not in state:
+                    state["asked"] = True
+                    self.sys.orchestrator.cancel(mid_of(), "plus utile pendant la relecture")
+                return {"content": "VERDICT: OK"}
+            task = p["messages"][1]["content"]
+            if p["messages"][-1]["role"] == "tool":
+                if phase == "derniere" and "b.txt" in task and "asked" not in state:
+                    state["asked"] = True
+                    self.sys.orchestrator.cancel(mid_of(), "plus utile pendant la dernière étape")
+                return {"content": "fait"}
+            return tool_call("fs_write", {"path": "b.txt" if "b.txt" in task else "a.txt", "content": "x"})
+        self.fake.responder = script
+        r = self.sys.orchestrator.run("Produire a.txt puis b.txt")
+        self.assertEqual(r["status"], "cancelled", phase)
+        self.assertIn("annulée", r["result"])
+        mid = r["mission_id"]
+        paths = [json.loads(x["data"])["args"]["path"] for x in self.sys.store.rows(
+            "SELECT data FROM events WHERE mission_id=? AND kind='tool'", (mid,))]
+        self.assertEqual(paths, ["a.txt", "b.txt"])                              # livrables conservés, rien d'effacé
+        self.assertEqual(self.sys.orchestrator.history(mid)["statut"], "annulée")
+        return state
+
+    def test_cancel_during_last_step_skips_review(self):
+        self.assertEqual(self._cancel_during("derniere")["reviews"], 0)
+
+    def test_cancel_during_review_is_applied(self):
+        self.assertGreaterEqual(self._cancel_during("relecture")["reviews"], 1)
+
     def test_cancel_of_stopped_mission_and_resume_applies_it(self):
         st = self.sys.store
         mid = st.mission_create("x")
