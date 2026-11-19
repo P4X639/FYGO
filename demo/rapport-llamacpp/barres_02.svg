@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="170" viewBox="0 0 720 170" font-family="sans-serif" font-size="12">
+<rect width="720" height="170" fill="#ffffff"/>
+<text x="10" y="22" font-size="14" font-weight="bold">Valeurs fréquentes de op_name (top 5)</text>
+<text x="214" y="55" text-anchor="end">FLASH_ATTN_EXT</text>
+<rect x="220" y="43" width="410.0" height="16" fill="#3b6ea5"/>
+<text x="634.0" y="55">5308</text>
+<text x="214" y="77" text-anchor="end">CONV_2D</text>
+<rect x="220" y="65" width="242.8" height="16" fill="#3b6ea5"/>
+<text x="466.8" y="77">3144</text>
+<text x="214" y="99" text-anchor="end">IM2COL_3D</text>
+<rect x="220" y="87" width="158.4" height="16" fill="#3b6ea5"/>
+<text x="382.4" y="99">2051</text>
+<text x="214" y="121" text-anchor="end">MUL_MAT</text>
+<rect x="220" y="109" width="130.2" height="16" fill="#3b6ea5"/>
+<text x="354.2" y="121">1685</text>
+<text x="214" y="143" text-anchor="end">OUT_PROD</text>
+<rect x="220" y="131" width="109.3" height="16" fill="#3b6ea5"/>
+<text x="333.3" y="143">1415</text>
+</svg>

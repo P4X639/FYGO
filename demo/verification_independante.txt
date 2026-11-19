@@ -1,0 +1,30 @@
+== awk ==
+llamacpp-ops-CPU.csv : enregistrements = 20408
+llamacpp-ops-CPU.csv : supported par valeur (champ 5, guillemets retirés) :
+  0 3008
+  1 17400
+llamacpp-ops-CPU.csv : non supportés par op_name :
+  CONV_2D,1114
+  CPY,105
+  GET_ROWS_BACK,54
+  MUL_MAT,359
+  OUT_PROD,1184
+  SET_ROWS,168
+  SOFT_MAX_BACK,24
+ubuntu.csv : lignes courtes (moins de 9 champs) = 39
+ubuntu.csv : eol-server renseigné = 11
+== SQLite ==
+ops : n=20408 somme(supported)=17400 moyenne=0.8526068208545668 ecart_type(n-1)=0.35450611841110985
+ops : 3 premières op_name (ordre alphabétique) — compte, somme(supported), moyenne(supported) :
+   ('ABS', 8, 8, 1.0)
+   ('ACC', 6, 6, 1.0)
+   ('ADD', 92, 92, 1.0)
+ops : nombre de groupes op_name = 114
+ubu : min(created), max(release), max(eol-legacy) = ('2004-03-05', '2027-04-22', '2041-04-30')
+ubu : LTS encore maintenues au 2026-11-19 = ['22.04 LTS', '24.04 LTS', '26.04 LTS']
+== awk, jeu généré genere-200k.csv (graine 42) : groupe, moyenne(valeur), compte ==
+  A 100.024 40144
+  B 100.004 39875
+  C 100.115 40098
+  D 100.131 40005
+  E 100.039 39878

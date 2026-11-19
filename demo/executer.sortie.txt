@@ -1,0 +1,11 @@
+entrees/ubuntu.csv: OK
+entrees/llamacpp-ops-CPU.csv: OK
+verify demo/rapport-ubuntu/rapport.json → code 0 (0 = conforme, 2 = écart)
+verify demo/rapport-llamacpp/rapport.json → code 0 (0 = conforme, 2 = écart)
+verify demo/llamacpp-groupby-supported.json → code 0 (0 = conforme, 2 = écart)
+verify demo/ubuntu-lts-encore-maintenues.json → code 0 (0 = conforme, 2 = écart)
+verify demo/ventes-groupby.json → code 0 (0 = conforme, 2 = écart)
+verify demo/ventes-groupby-falsifie.json → code 2 (0 = conforme, 2 = écart)
+hors racine → code 1
+lien symbolique → code 1
+« .. » → code 1
