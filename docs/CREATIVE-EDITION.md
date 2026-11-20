@@ -49,7 +49,7 @@ Licences : **du code** et **des poids**, relevées sur les fiches publiques le 2
 | image → image (variante) | img2img | sd.cpp | Z-Image Turbo | idem | 0 | idem | **Vulkan mesuré** | § 5 | sujet conservé à force ≤ 0,5 ; recomposé au-delà | **mesuré** |
 | inpainting avec masque | img2img masqué | sd.cpp | Z-Image Turbo | idem | 0 | idem | **Vulkan mesuré** | § 5 | bonne sur une bande (fleurs) ; couture invisible ici | **mesuré** |
 | inpainting dédié | modèle « inpaint » (canal masque) | sd.cpp, ComfyUI | SDXL Inpainting 0.1 / FLUX.1 Fill dev | MIT / OpenRAIL++-M ; **FLUX.1 Fill dev : non commerciale** | 6,9 Go / 12–24 Go | 8–24 Gio | sd.cpp Vulkan : documenté | 20–60 s (estimé) | meilleure cohérence aux bords d'objets | proposé, **non prioritaire** (le masqué suffit ici) |
-| outpainting | fit-pad + masque | sd.cpp | Z-Image Turbo | idem | 0 | idem | **Vulkan mesuré** | § 5 | correcte sur fond simple (prairie) ; à juger sur fonds structurés | **mesuré** |
+| outpainting | toile agrandie + masque | sd.cpp | Z-Image Turbo | idem | 0 | idem | **Vulkan mesuré** | § 5 | correcte sur fond simple (prairie) ; à juger sur fonds structurés | **mesuré** |
 | édition par instructions | édition à référence | sd.cpp (`-r`) | **FLUX.2 klein 4B** (distillé, 4 pas) | MIT / **Apache-2.0** | GGUF Q4_K_M 2,6 Go (Q8_0 4,3 Go) + VAE FLUX.2 ≈ 0,3 Go + Qwen3-4B (**déjà installé**, à vérifier : la doc amont cite `qwen_3_4b`, base et non Instruct) | ≈ 8–13 Gio (fiche : « ~13 Go » en BF16) | sd.cpp Vulkan : documenté amont, **non vérifié** | quelques s à 30 s (4 pas, estimé) | multi-référence ; qualité d'édition à mesurer | **proposé, premier choix** (§ 8) |
 | édition par instructions | édition à référence | sd.cpp (`-r`, `--model-args qwen_image_zero_cond_t=true`) | **Qwen-Image-Edit-2511** | MIT / **Apache-2.0** | GGUF Q4_K_M 12,8 Go (Q8_0 22,4 Go) + Qwen2.5-VL-7B (≈ 5–8 Go) + VAE Qwen-Image (≈ 0,25 Go) | ≈ 20–30 Gio (estimé) ; possible grâce à la mémoire unifiée | sd.cpp Vulkan : documenté amont ; ComfyUI ROCm : rapporté par des utilisateurs | 1 à 3 min (20B, estimé) | référence open source de l'édition (texte dans l'image, conservation) | proposé, **second choix** (lourd) |
 | édition par instructions | édition à référence | sd.cpp / ComfyUI | FLUX.1 Kontext dev | MIT / **licence non commerciale FLUX.1 [dev]** | ≈ 7–12 Go GGUF + T5-XXL + CLIP-L | ≈ 16 Gio | documenté | ≈ 1 min | bonne | **écarté** (licence) |
@@ -108,8 +108,12 @@ Choix d'implémentation :
 - **stdlib seulement dans `fygo/`** (AGENTS.md) : dimensions lues dans les en-têtes PNG / JPEG / WebP, masques écrits en PNG
   niveaux de gris avec `zlib`. Pillow, présent sur la machine, n'est utilisé que par l'outil de mesure
   `scripts/creative-edit-quality.py` (hors de FYGO).
-- **Le moteur fait les opérations d'image** : redimensionnement Lanczos et calage de la toile d'outpainting par
-  `--image-preprocess` de sd-cli ; FYGO ne décode jamais les pixels.
+- **Le moteur fait le redimensionnement** (Lanczos, `--image-preprocess`) ; **la toile d'outpainting est préparée par FYGO** :
+  décodeur / encodeur PNG 8 bits minimal en stdlib (`png_read_rgb`, `write_canvas` ; 0,4 s pour 832×1216, octets identiques à
+  Pillow — test `TestPngDecoder`), image parente collée sur une toile grise, enregistrée en `vN-canvas.png` (lecture seule).
+  Raison : sd-cli applique au masque la géométrie de l'image d'entrée ; avec `fit-pad`, la bande ajoutée restait « à
+  conserver » (premier essai, v4), et une règle propre au masque est refusée. Outpainting d'un parent JPEG / WebP : refusé
+  (repartir d'une version PNG produite par FYGO).
 - **Chat** : le résultat d'une modification est copié en `P-<proposition>.png` (nom contrôlé par l'adaptateur, lien signé) ;
   une modification d'une image déjà modifiée continue le même projet à partir de la bonne version (`chat_media_edited`).
   La proposition dit en clair « Modifier l'image P-… (original conservé, nouvelle version) : … », jamais « générer ».
@@ -164,7 +168,7 @@ de débruitage sur 8 et dure 18 s. Un serveur résident (`sd-server`, livré ave
 - **Agrandissement ×1,25 (v5)** : fidèle et net, sans artefact ; pas de détail réellement nouveau (et il n'en faut pas).
 - **Outpainting (v4)** : **défaut trouvé** — la bande ajoutée est restée grise, seule une couture de ≈ 36 px a été
   régénérée (un arbre et un second mouton coupé). Masque correct (vérifié pixel par pixel) : sd-cli applique au masque le même
-  calage `fit-pad` que l'image d'entrée, la bande ajoutée devenant « à conserver ». Correction : règle explicite
+  calage `fit-pad` que l'image d'entrée, la bande ajoutée devenant « à conserver ». Règle explicite
   tentée ensuite (règle propre au masque) : **refusée par sd-cli** (« mask geometry conflicts with init; configure geometry on
   init and filter on mask »). Correction retenue : toile préparée par FYGO, sans prétraitement (voir § 3) ; nouvel essai
   ci-dessous.
