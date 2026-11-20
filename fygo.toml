@@ -181,6 +181,7 @@ max_tokens = 8192                 # par appel, raisonnement compris ; 2 048 coup
 
 [missions]
 max_repairs = 1                   # reprises par le modèle le plus fort après un refus du relecteur
+claims_blocking = false           # V0.11 : chiffre du livrable introuvable dans les sources → « à relire » si true ; signalé seulement si false (décision du propriétaire, docs/V011-DEPLOYMENT.md)
 test_cmd = "python3 -m unittest discover -s tests -t ."   # missions --repo : commande de tests par défaut
 
 [guardian]
