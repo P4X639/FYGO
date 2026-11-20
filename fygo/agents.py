@@ -613,7 +613,8 @@ class Orchestrator:
                         "conseil": ("ne pas redémarrer le service qui l'exécute avant sa fin" if live == "vivante" else
                                     "interrompue : `fygo mission --resume ID` (confirmation exigée si des actions ont eu lieu)"
                                     if m["status"] == "running" else
-                                    "attend une vérification humaine puis `--resume ID --confirm`" if m["status"] == "suspended" else
+                                    ("attend une vérification humaine puis `--resume ID --confirm`" if self.pending_side_effects(m["id"])
+                                     else "suspendue à la demande : `--resume ID` pour reprendre") if m["status"] == "suspended" else
                                     "processus non vérifiable (lancée avant le 19/11) : vérifier son journal")})
         return out
 
