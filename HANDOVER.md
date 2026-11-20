@@ -6,6 +6,18 @@ V1.4, plus l'extension secondaire « FYGO Creative »). Commandes : `README.md`.
 Périmètres : `docs/V0.1.md` (livrée) et **`docs/V0.2.md` (préversion, état réel de chaque fonction)**.
 Compte rendu de la nuit du 16/11 : `NIGHT_REPORT.md`.
 
+## Mission V0.11 du 20/11 (15 h 18 → 17 h 30) — branche `v011` (rapatriée ici sans fusion), étiquette `v011-rc1`
+
+- **Rien n'est fusionné ni activé.** La production reste la V0.10 du palier 1 (main 65e45d4 + cette note).
+- Rapport : `NIGHT_REPORT_V011.md` sur la branche (`git show v011-rc1:NIGHT_REPORT_V011.md`).
+- **En attente du propriétaire** :
+  - activer le palier 5 de l'Assistant (24,7/31 contre 7,7/31 sur un 2ᵉ jeu neuf) ;
+  - fusionner `v011-rc1` (5 failles serveur corrigées, dont l'injection `--resume` depuis le chat : **à fusionner avant
+    toute activation de l'identité web**) ;
+  - `claims_blocking` ;
+  - FLUX.2 klein ;
+  - mémoire de fygo-llm.
+
 ## Fusion V0.10 du 20/11, 14 h (palier 1 de docs/V010-DEPLOYMENT.md, accord du propriétaire)
 
 - `v010` (avec la V0.9) **est sur main** :
