@@ -181,7 +181,7 @@ def make_server(system: System, host: str | None = None, port: int | None = None
     from .webauth import AuthError, WebAuth, is_json
     PUBLIC_API = ("/api/portal", "/api/version", "/api/session", "/api/discover")
     PAGES = {"/missions": "missions.html", "/import": "import.html", "/connexion": "connexion.html", "/labo": "labo.html"}
-    MID = re.compile(r"^/api/missions/(\d{1,9})(/fichier|/reprise|/journal|/annuler|/reprendre)?$")
+    MID = re.compile(r"^/api/missions/(\d{1,9})(/fichier|/reprise|/journal|/annuler|/reprendre|/suspendre)?$")
     ref = {}
     jobs, jobs_lock = {}, threading.Lock()                       # indexations lancées depuis l'interface (une à la fois)
 
@@ -300,6 +300,11 @@ def make_server(system: System, host: str | None = None, port: int | None = None
                 return self._send(200, wm.listing(system, st or None))
             if u.path == "/api/missions/actives":
                 return self._send(200, system.orchestrator.active())
+            if u.path == "/api/missions/notifications":           # V0.10 : fins de mission (locales, aucune notification externe)
+                return self._send(200, wm.notifications(system, int(q.get("limite", ["20"])[0] or 20)))
+            if u.path == "/api/missions/estimation":              # V0.10 : ressources avant lancement (lecture seule, aucun modèle)
+                from .missionestim import estimate
+                return self._send(200, estimate(system, q.get("objectif", [""])[0][:4000]))
             if u.path == "/api/import/progression":
                 jid = int(q.get("tache", ["0"])[0] or 0)
                 j = jobs.get(jid)
@@ -478,17 +483,22 @@ def make_server(system: System, host: str | None = None, port: int | None = None
                 except (KeyError, ValueError, TypeError):
                     return self._send(400, {"error": "requête invalide"})
             m = MID.match(path)
-            if m and m.group(2) in ("/annuler", "/reprendre") or path == "/api/missions/proposer":
-                perm = {"/annuler": "missions.annuler", "/reprendre": "missions.reprendre"}.get(m.group(2) if m else None, "missions.proposer")
+            if m and m.group(2) in ("/annuler", "/reprendre", "/suspendre") or path == "/api/missions/proposer":
+                perm = {"/annuler": "missions.annuler", "/reprendre": "missions.reprendre",
+                        "/suspendre": "missions.suspendre"}.get(m.group(2) if m else None, "missions.proposer")
                 s = auth.write(self.headers, perm)
                 by = f"web ({s.role}, session {s.id})"
                 try:
                     if path == "/api/missions/proposer":
-                        return self._send(200, wm.propose(system, str(body.get("objectif", "")), body.get("confirmation"), by))
+                        return self._send(200, wm.propose(system, str(body.get("objectif", "")), body.get("confirmation"), by,
+                                                          str(body.get("dossier") or "") or None))
                     mid = int(m.group(1))
                     if m.group(2) == "/annuler":
                         return self._send(200, wm.cancel(system, mid, str(body.get("motif", "")), str(body.get("confirmation", "")), by))
-                    return self._send(200, wm.resume(system, mid, body.get("rejouer_actions") is True, str(body.get("confirmation", "")), by))
+                    if m.group(2) == "/suspendre":
+                        return self._send(200, wm.pause(system, mid, str(body.get("motif", "")), str(body.get("confirmation", "")), by))
+                    return self._send(200, wm.resume(system, mid, body.get("rejouer_actions") is True, str(body.get("confirmation", "")), by,
+                                                     str(body.get("interrompues") or "a_refaire")))
                 except ValueError as e:
                     return self._send(400, {"error": str(e)[:300]})
                 except RuntimeError as e:

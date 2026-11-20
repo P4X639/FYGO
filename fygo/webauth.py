@@ -14,7 +14,7 @@ import time
 from dataclasses import dataclass, field
 from urllib.parse import urlsplit
 
-PERMISSIONS = {"missions.lire", "missions.proposer", "missions.annuler", "missions.reprendre", "import.lire", "import.deposer",
+PERMISSIONS = {"missions.lire", "missions.proposer", "missions.annuler", "missions.reprendre", "missions.suspendre", "import.lire", "import.deposer",
                "import.indexer", "veille.ecrire"}
 DEFAULT_ROLES = {
     "proprietaire": sorted(PERMISSIONS),
