@@ -552,7 +552,8 @@ def _data_analyse(a, args, convo):
     payload["rapport"] = {"html": str(out / "rapport.html"), "markdown": str(out / "rapport.md"), "journal": str(out / "journal.json"),
                           "verification": f"python3 -m fygo data verify {out / 'journal.json'}"}
     payload["consigne"] = ("chaque chiffre cité doit être recopié d'ici, suivi de son identifiant de calcul entre crochets, ex. [C03] ; "
-                           "ne calcule rien toi-même ; signale les points d'attention ; donne le chemin du rapport et des graphiques")
+                           "ne calcule rien toi-même ; annonce la formule de la mesure (regles.mesure) ; signale les points d'attention ; "
+                           "donne le chemin du rapport et des graphiques")
     return _bounded(payload, None)
 
 

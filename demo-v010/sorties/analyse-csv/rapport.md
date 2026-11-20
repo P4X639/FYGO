@@ -11,6 +11,10 @@ Fichier : `/home/compte-dev/experiments/fygo-v010-data/demo-v010/entrees/ventes.
 - lignes où ca est calculé : **585** [C03]
 - 1re valeur de region : **Nord : 142 923,79 (22,4 %)** [C04]
 
+## Points d'attention
+
+- Valeur aberrante : enregistrement n° 309, ca = 70 775,00 (z = 22,69) ; elle représente 54,7 % de ca de region = Centre (rang 3) ; 57,9 % de ca du mois 2025-10. À vérifier avant toute conclusion. [C02, C04, C05]
+
 ## Règles de calcul
 
 - mesure : ca = quantite * prix_unitaire * (1 - remise)

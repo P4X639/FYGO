@@ -1,5 +1,33 @@
 {
  "source": "demo-v010/entrees/ventes.csv",
+ "variante_brute": {
+  "definition": "quantite × prix_unitaire (remise ignorée)",
+  "ca_total": 678728.07,
+  "lignes_avec_ca": 591,
+  "ca_par_region": {
+   "Sud": 139804.33,
+   "Ouest": 130474.75,
+   "Est": 115271.11,
+   "Nord": 149766.83,
+   "Centre": 138844.8,
+   "(vide)": 4566.25
+  },
+  "ca_mensuel": {
+   "2025-08": 49062.53,
+   "2025-02": 44757.23,
+   "2025-07": 52372.78,
+   "2025-01": 62602.23,
+   "2025-12": 46817.36,
+   "2025-04": 57680.55,
+   "2025-09": 54744.8,
+   "2025-05": 49540.5,
+   "2025-10": 128863.19,
+   "2025-03": 48573.82,
+   "2025-06": 46534.49,
+   "2025-11": 33402.74,
+   "(vide)": 3775.85
+  }
+ },
  "regles": "(identiques à celles déclarées à FYGO, mais implémentées séparément) :\n1. Manquant : cellule vide (après retrait des espaces) ou marqueur NA, N/A, null, - (casse ignorée).\n2. Doublons : lignes identiques sur toutes les colonnes (espaces de bord retirés, après la règle 1) ; la première\n   occurrence est gardée, les suivantes retirées.\n3. CA d'une ligne = quantite × prix_unitaire × (1 − remise), dans cet ordre de calcul. Si l'une des trois variables manque,\n   la ligne n'a pas de CA (exclue des sommes) ; la cause comptée est la PREMIÈRE variable manquante dans l'ordre\n   quantite, prix_unitaire, remise.\n4. Région manquante → groupe « (vide) » (sa ligne compte dans le total). Date manquante → mois « (vide) ».\n5. Sommes par math.fsum ; quartiles « inclusifs » (interpolation linéaire, = QUARTILE.INCLUS) ; z-score avec l'écart-type\n   d'échantillon (n − 1), seuil 3 ; IQR 1,5.",
  "lignes_fichier": 612,
  "doublons_retires": 12,

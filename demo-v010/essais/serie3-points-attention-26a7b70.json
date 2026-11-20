@@ -1,0 +1,231 @@
+{
+ "date": "2026-11-20 11:00",
+ "question": "Analyse les ventes, identifie les régions les plus performantes, calcule les chiffres d'affaires mensuels, crée un graphique et rédige un rapport.",
+ "essais": [
+  {
+   "essai": 1,
+   "secondes": 24.0,
+   "attente_verrou_s": 476.4,
+   "outils": [
+    {
+     "outil": "kb_search",
+     "verdict": "ok",
+     "args": {
+      "query": "ventes",
+      "kb": "fygo-docs"
+     }
+    },
+    {
+     "outil": "docspace_inventory",
+     "verdict": "ok",
+     "args": {
+      "dossier": ""
+     }
+    },
+    {
+     "outil": "docspace_inventory",
+     "verdict": "ok",
+     "args": {
+      "dossier": "ventes"
+     }
+    },
+    {
+     "outil": "data_analyse",
+     "verdict": "ok",
+     "args": {
+      "fichier": "ventes.csv",
+      "mesure": "revenue = quantite * prix_unitaire * (1 - remise)",
+      "dimensions": "['region']",
+      "periode": "date",
+      "dedoublonner": "True"
+     }
+    }
+   ],
+   "appels_llm": 5,
+   "verification": {
+    "chiffres_attendus": 20,
+    "retrouves": 18,
+    "detail": {
+     "CA total": false,
+     "CA région Nord": true,
+     "CA région Sud": true,
+     "CA région Centre": true,
+     "CA région Ouest": true,
+     "CA région Est": true,
+     "CA région (vide)": true,
+     "CA mois 2025-01": true,
+     "CA mois 2025-02": true,
+     "CA mois 2025-03": true,
+     "CA mois 2025-04": true,
+     "CA mois 2025-05": true,
+     "CA mois 2025-06": true,
+     "CA mois 2025-07": true,
+     "CA mois 2025-08": true,
+     "CA mois 2025-09": true,
+     "CA mois 2025-10": true,
+     "CA mois 2025-11": true,
+     "CA mois 2025-12": true,
+     "CA mois (vide)": false
+    },
+    "regions_dans_le_texte": [
+     "Nord",
+     "Sud",
+     "Centre",
+     "Ouest",
+     "Est"
+    ],
+    "meilleure_region_citee_en_premier": true,
+    "montants_non_retrouves": [
+     70775.0
+    ]
+   },
+   "reponse": "[texte retiré par précaution]",
+   "corps": "\n**Analyse des ventes (fichier : `ventes.csv`)**\n\n| Région | Revenus (euros) | Part du total |\n|--------|-----------------|---------------|\n| Nord | 142 923,79 € [C04] | 22,37 % |\n| Sud | 132 750,78 € [C04] | 20,78 % |\n| Centre | 129 323,86 € [C04] | 20,24 % |\n| Ouest | 119 665,41 € [C04] | 18,73 % |\n| Est | 110 014,90 € [C04] | 17,22 % |\n| (vide) | 4 298,08 € [C04] | 0,67 % |\n\n**Revenus mensuels (2025)**\n\n| Mois | Revenus (euros) |\n|------|------------------|\n| Janv. | 59 665,63 € [C05] |\n| Fév. | 40 366,50 € [C05] |\n| Mar. | 45 025,67 € [C05] |\n| Avr. | 55 472,57 € [C05] |\n| Mai | 47 247,96 € [C05] |\n| Juin | 44 778,57 € [C05] |\n| Juil. | 45 039,19 € [C05] |\n| Août | 47 106,14 € [C05] |\n| Sept. | 51 665,26 € [C05] |\n| Oct. | 122 157,05 € [C05] |\n| Nov. | 31 954,58 € [C05] |\n| Déc. | 44 744,62 € [C05] |\n\n**Points d’attention**\n\n- Enregistrement n° 309 présente un revenu de 70 775,00 € (z = 22,69) [C02] ; il représente 54,7 % du revenu de la région Centre et 57,9 % du revenu d’octobre 2025. À vérifier avant toute conclusion.\n\n**Graphiques générés**\n\n- Revenue par région : `/home/compte-dev/experiments/essais/data/var/donnees-analyses/ee18b10d81c8ac15/graphique_C04.svg`  \n- Revenue mensuel : `/home/compte-dev/experiments/essais/data/var/donnees-analyses/ee18b10d81c8ac15/graphique_C05.svg`\n\n**Rapport complet**\n\n- HTML : `/home/compte-dev/experiments/essais/data/var/donnees-analyses/ee18b10d81c8ac15/rapport.html`  \n- Markdown : `/home/compte-dev/experiments/essais/data/var/donnees-analyses/ee18b10d81c8ac15/rapport.md`  \n- Journal de vérification : `/home/compte-dev/experiments/essais/data/var/donnees-analyses/ee18b10d81c8ac15/journal.json`\n\nLes chiffres cités proviennent du rapport généré par `data_analyse`."
+  },
+  {
+   "essai": 2,
+   "secondes": 20.1,
+   "attente_verrou_s": 125.8,
+   "outils": [
+    {
+     "outil": "docspace_inventory",
+     "verdict": "ok",
+     "args": {
+      "dossier": ""
+     }
+    },
+    {
+     "outil": "docspace_inventory",
+     "verdict": "ok",
+     "args": {
+      "dossier": "ventes"
+     }
+    },
+    {
+     "outil": "data_analyse",
+     "verdict": "ok",
+     "args": {
+      "fichier": "ventes.csv",
+      "mesure": "revenue = quantite * prix_unitaire",
+      "dimensions": "['region']",
+      "periode": "date",
+      "filtres": "[]",
+      "manquants": "NA,N/A,null,-",
+      "dedoublonner": "True"
+     }
+    }
+   ],
+   "appels_llm": 4,
+   "verification": {
+    "chiffres_attendus": 20,
+    "retrouves": 0,
+    "detail": {
+     "CA total": false,
+     "CA région Nord": false,
+     "CA région Sud": false,
+     "CA région Centre": false,
+     "CA région Ouest": false,
+     "CA région Est": false,
+     "CA région (vide)": false,
+     "CA mois 2025-01": false,
+     "CA mois 2025-02": false,
+     "CA mois 2025-03": false,
+     "CA mois 2025-04": false,
+     "CA mois 2025-05": false,
+     "CA mois 2025-06": false,
+     "CA mois 2025-07": false,
+     "CA mois 2025-08": false,
+     "CA mois 2025-09": false,
+     "CA mois 2025-10": false,
+     "CA mois 2025-11": false,
+     "CA mois 2025-12": false,
+     "CA mois (vide)": false
+    },
+    "regions_dans_le_texte": [
+     "Nord",
+     "Sud",
+     "Centre",
+     "Ouest",
+     "Est"
+    ],
+    "meilleure_region_citee_en_premier": true,
+    "montants_non_retrouves": [
+     4566.25,
+     115271.11,
+     130474.75,
+     138844.8,
+     139804.33,
+     149766.83
+    ]
+   },
+   "reponse": "_⚙ docspace_inventory(dossier='') …_\n_⚙ docspace_inventory(dossier='ventes') …_\n_⚙ data_analyse(fichier='ventes.csv', mesure='revenue = quantite * prix_unitaire', dimensions=\"['region']\", periode='date', filtres='[]', manquants='NA,N/A,null,-', dedoublonner='True') …_\n\n[texte retiré par précaution]\n\n---\n\n### Chiffre d’affaires mensuel\n\n| Mois | Revenue mensuel | Lignes |\n|------|-----------------|--------|\n| 2025‑01 | 62 602,23 € [C05] | 51 |\n| 2025‑02 | 44 757,23 € [C05] | 51 |\n| 2025‑03 | 48 573,82 € [C05] | 47 |\n| 2025‑04 | 57 680,55 € [C05] | 43 |\n| 2025‑05 | 49 540,50 € [C05] | 49 |\n| 2025‑06 | 46 534,49 € [C05] | 53 |\n| 2025‑07 | 52 372,78 € [C05] | 46 |\n| 2025‑08 | 49 062,53 € [C05] | 52 |\n| 2025‑09 | 54 744,80 € [C05] | 55 |\n| 2025‑10 | 128 863,19 € [C05] | 53 |\n| 2025‑11 | 33 402,74 € [C05] | 41 |\n| 2025‑12 | 46 817,36 € [C05] | 48 |\n| (vide) | 3 775,85 € [C05] | 2 |\n\n---\n\n### Graphiques générés\n\n* **Revenue par région** : `/home/compte-dev/experiments/essais/data/var/donnees-analyses/fe28b3979b46dfab/graphique_C04.svg`\n* **Revenue mensuel** : `/home/compte-dev/experiments/essais/data/var/donnees-analyses/fe28b3979b46dfab/graphique_C05.svg`\n\n### Rapport\n\n* **HTML** : `/home/compte-dev/experiments/essais/data/var/donnees-analyses/fe28b3979b46dfab/rapport.html`\n* **Markdown** : `/home/compte-dev/experiments/essais/data/var/donnees-analyses/fe28b3979b46dfab/rapport.md`\n* **Journal de vérification** : `/home/compte-dev/experiments/essais/data/var/donnees-analyses/fe28b3979b46dfab/journal.json`\n\n---\n\n### Points d’attention\n\n* Valeur aberrante : enregistrement n° 309, revenue = 74 500,00 € (z = 22,81) [C02] ; elle représente 53,7 % du revenue de la région Centre (rang 3) et 57,8 % du revenue du mois 2025‑10. À vérifier avant toute conclusion.  \n* 12 doublons ont été retirés, 5 lignes avec `quantite` manquante et 4 lignes avec `prix_unitaire` manquante ont été exclues de la mesure.  \n\n> **Remarque** : tous les chiffres cités proviennent du rapport généré par `data_analyse` et sont accompagnés de leur identifiant de calcul. Aucun calcul n’a été effectué manuellement.\n\n---\n**Sources**\n\nExtraits consultés par le modèle (il ne les a pas recopiés : vérifiez la réponse) :\n\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 19.4 s) :\n- `documentation FYGO` — consultée d'office (1 extrait) (`fygo-docs`)\n- `docspace_inventory` — ok\n- `docspace_inventory` — ok\n- `data_analyse` — ok",
+   "corps": "\n[texte retiré par précaution]"
+  },
+  {
+   "essai": 3,
+   "secondes": 21.2,
+   "attente_verrou_s": 151.6,
+   "outils": [
+    {
+     "outil": "docspace_inventory",
+     "verdict": "ok",
+     "args": {
+      "dossier": ""
+     }
+    },
+    {
+     "outil": "docspace_inventory",
+     "verdict": "ok",
+     "args": {
+      "dossier": "ventes"
+     }
+    },
+    {
+     "outil": "data_analyse",
+     "verdict": "ok",
+     "args": {
+      "fichier": "ventes/ventes.csv",
+      "mesure": "revenue = quantite * prix_unitaire",
+      "dimensions": "['region']",
+      "periode": "date",
+      "filtres": "[]",
+      "manquants": "NA,N/A,null,-",
+      "dedoublonner": "True"
+     }
+    }
+   ],
+   "appels_llm": 4,
+   "verification": {
+    "chiffres_attendus": 20,
+    "retrouves": 0,
+    "detail": {
+     "CA total": false,
+     "CA région Nord": false,
+     "CA région Sud": false,
+     "CA région Centre": false,
+     "CA région Ouest": false,
+     "CA région Est": false,
+     "CA région (vide)": false,
+     "CA mois 2025-01": false,
+     "CA mois 2025-02": false,
+     "CA mois 2025-03": false,
+     "CA mois 2025-04": false,
+     "CA mois 2025-05": false,
+     "CA mois 2025-06": false,
+     "CA mois 2025-07": false,
+     "CA mois 2025-08": false,
+     "CA mois 2025-09": false,
+     "CA mois 2025-10": false,
+     "CA mois 2025-11": false,
+     "CA mois 2025-12": false,
+     "CA mois (vide)": false
+    },
+    "regions_dans_le_texte": [],
+    "meilleure_region_citee_en_premier": false,
+    "montants_non_retrouves": []
+   },
+   "reponse": "[texte retiré par précaution]",
+   "corps": "\n**Analyse des ventes – Rapport FYGO**"
+  }
+ ]
+}

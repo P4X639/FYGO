@@ -31,7 +31,7 @@ _Données du tableau : `tableau_01.csv`._
 
 Anomalies : 0 ligne(s) en double ; colonnes constantes : aucune ; valeurs aberrantes (IQR) : quantite (1), ca (36).
 
-> Données : ventes.csv — SHA-256 7dfa3e2a5016dfcdea59a527c64abe9288e80ac4757b21e8168875e90a600c93 — 600 enregistrement(s) utilisé(s) sur 612 — empreinte du résultat 4c16b57bf0cd6c5356a4eca1cc1c4029af2ed2d19523a73e9e08edb4ef98206a — fygo.dataset 0.3, calculé le 2026-11-20T09:38:13 ; recalculable par `fygo data verify`.
+> Données : ventes.csv — SHA-256 7dfa3e2a5016dfcdea59a527c64abe9288e80ac4757b21e8168875e90a600c93 — 600 enregistrement(s) utilisé(s) sur 612 — empreinte du résultat 4c16b57bf0cd6c5356a4eca1cc1c4029af2ed2d19523a73e9e08edb4ef98206a — fygo.dataset 0.3, calculé le 2026-11-20T11:02:19 ; recalculable par `fygo data verify`.
 
 **[C02] Valeurs aberrantes de ca — anomalies ; calculs ca = quantite * prix_unitaire * (1 - remise) ; mois = mois([date]) ; doublons exacts retirés ; IQR 1,5 et z-score &gt; 3.0 ; manquants : vides + NA, N/A, null, -**
 
@@ -41,7 +41,7 @@ Anomalies : 0 ligne(s) en double ; colonnes constantes : aucune ; valeurs aberra
 
 _Données du tableau : `tableau_02.csv`._
 
-> Données : ventes.csv — SHA-256 7dfa3e2a5016dfcdea59a527c64abe9288e80ac4757b21e8168875e90a600c93 — 600 enregistrement(s) utilisé(s) sur 612 — empreinte du résultat ad0b5fba30fd10e92e05d329e2d5b37c8a24d94dd186a8e66d68bb38c38b5202 — fygo.dataset 0.3, calculé le 2026-11-20T09:38:13 ; recalculable par `fygo data verify`.
+> Données : ventes.csv — SHA-256 7dfa3e2a5016dfcdea59a527c64abe9288e80ac4757b21e8168875e90a600c93 — 600 enregistrement(s) utilisé(s) sur 612 — empreinte du résultat ad0b5fba30fd10e92e05d329e2d5b37c8a24d94dd186a8e66d68bb38c38b5202 — fygo.dataset 0.3, calculé le 2026-11-20T11:02:19 ; recalculable par `fygo data verify`.
 
 **[C03] Total de ca — groupby ; par (global) ; somme(ca), compte(ca), moyenne(ca), compte(*) ; calculs ca = quantite * prix_unitaire * (1 - remise) ; mois = mois([date]) ; doublons exacts retirés ; manquants : vides + NA, N/A, null, -**
 
@@ -51,7 +51,7 @@ _Données du tableau : `tableau_02.csv`._
 
 [texte retiré par précaution]
 
-> Données : ventes.csv — SHA-256 7dfa3e2a5016dfcdea59a527c64abe9288e80ac4757b21e8168875e90a600c93 — 600 enregistrement(s) utilisé(s) sur 612 — empreinte du résultat 8907852d1f54fd6fa7ef33bfe304c3b08e2ff102a322901bdb4960c80d089779 — fygo.dataset 0.3, calculé le 2026-11-20T09:38:13 ; recalculable par `fygo data verify`.
+> Données : ventes.csv — SHA-256 7dfa3e2a5016dfcdea59a527c64abe9288e80ac4757b21e8168875e90a600c93 — 600 enregistrement(s) utilisé(s) sur 612 — empreinte du résultat 8907852d1f54fd6fa7ef33bfe304c3b08e2ff102a322901bdb4960c80d089779 — fygo.dataset 0.3, calculé le 2026-11-20T11:02:19 ; recalculable par `fygo data verify`.
 
 **[C04] ca par region (classement) — groupby ; par region ; somme(ca), compte(ca), moyenne(ca) ; tri somme(ca) desc ; calculs ca = quantite * prix_unitaire * (1 - remise) ; mois = mois([date]) ; doublons exacts retirés ; manquants : vides + NA, N/A, null, -**
 
@@ -66,7 +66,7 @@ _Données du tableau : `tableau_02.csv`._
 
 _Données du tableau : `tableau_04.csv`._
 
-> Données : ventes.csv — SHA-256 7dfa3e2a5016dfcdea59a527c64abe9288e80ac4757b21e8168875e90a600c93 — 600 enregistrement(s) utilisé(s) sur 612 — empreinte du résultat 901326b7e14a96da7e52d91d81ee1a8dcf4dfdac039890e11d65859f5564138f — fygo.dataset 0.3, calculé le 2026-11-20T09:38:13 ; recalculable par `fygo data verify`.
+> Données : ventes.csv — SHA-256 7dfa3e2a5016dfcdea59a527c64abe9288e80ac4757b21e8168875e90a600c93 — 600 enregistrement(s) utilisé(s) sur 612 — empreinte du résultat 901326b7e14a96da7e52d91d81ee1a8dcf4dfdac039890e11d65859f5564138f — fygo.dataset 0.3, calculé le 2026-11-20T11:02:19 ; recalculable par `fygo data verify`.
 
 **[C05] ca mensuel — groupby ; par mois ; somme(ca), compte(ca) ; calculs ca = quantite * prix_unitaire * (1 - remise) ; mois = mois([date]) ; doublons exacts retirés ; manquants : vides + NA, N/A, null, -**
 
@@ -88,7 +88,7 @@ _Données du tableau : `tableau_04.csv`._
 
 _Données du tableau : `tableau_05.csv`._
 
-> Données : ventes.csv — SHA-256 7dfa3e2a5016dfcdea59a527c64abe9288e80ac4757b21e8168875e90a600c93 — 600 enregistrement(s) utilisé(s) sur 612 — empreinte du résultat a3c415f5a52e706b107ff71b65e14c09a67297589d6e01b3227773cd6768294c — fygo.dataset 0.3, calculé le 2026-11-20T09:38:13 ; recalculable par `fygo data verify`.
+> Données : ventes.csv — SHA-256 7dfa3e2a5016dfcdea59a527c64abe9288e80ac4757b21e8168875e90a600c93 — 600 enregistrement(s) utilisé(s) sur 612 — empreinte du résultat a3c415f5a52e706b107ff71b65e14c09a67297589d6e01b3227773cd6768294c — fygo.dataset 0.3, calculé le 2026-11-20T11:02:19 ; recalculable par `fygo data verify`.
 
 **[C06] ca par region et par mois — pivot ; somme(ca) ; lignes region × colonnes mois ; calculs ca = quantite * prix_unitaire * (1 - remise) ; mois = mois([date]) ; doublons exacts retirés ; manquants : vides + NA, N/A, null, -**
 
@@ -104,9 +104,9 @@ _Données du tableau : `tableau_05.csv`._
 
 [texte retiré par précaution]
 
-> Données : ventes.csv — SHA-256 7dfa3e2a5016dfcdea59a527c64abe9288e80ac4757b21e8168875e90a600c93 — 600 enregistrement(s) utilisé(s) sur 612 — empreinte du résultat 65142ae49fd85446a7046143cc9ea0cf1e0e909a17ecf0736e762355b74af5bf — fygo.dataset 0.3, calculé le 2026-11-20T09:38:13 ; recalculable par `fygo data verify`.
+> Données : ventes.csv — SHA-256 7dfa3e2a5016dfcdea59a527c64abe9288e80ac4757b21e8168875e90a600c93 — 600 enregistrement(s) utilisé(s) sur 612 — empreinte du résultat 65142ae49fd85446a7046143cc9ea0cf1e0e909a17ecf0736e762355b74af5bf — fygo.dataset 0.3, calculé le 2026-11-20T11:02:19 ; recalculable par `fygo data verify`.
 
-> Entrée : analyse/journal.json — SHA-256 df0b0869b51d778dec6624d56331b16a07e1b9261b3543e277fac726471a2a4d — 57972 octets
+> Entrée : analyse/journal.json — SHA-256 94e59cd5fc38e553908d758bc726a4689db3fc3aee84c8eeac65601fdba71dfe — 58342 octets
 
 ## CA par région (export CSV du calcul C04)
 

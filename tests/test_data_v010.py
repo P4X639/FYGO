@@ -372,7 +372,8 @@ class ChatDataV010Fixes(ChatDataV010):
 class OutlierImpactTests(SalesCaseTests):
     def test_outlier_impact_against_oracle(self):
         j = self.out["csv"]["journal"]
-        self.assertEqual([x["enregistrement"] for x in j["alertes"]], self.att["zscore"]["aberrantes"])   # [309]
+        self.assertEqual([x["enregistrement"] for x in j["alertes"] if "enregistrement" in x], self.att["zscore"]["aberrantes"])   # [309]
+        self.assertFalse([x for x in j["alertes"] if "colonnes" in x])          # la mesure utilise toutes les colonnes numériques
         rec = j["alertes"][0]
         # oracle : CA de la ligne aberrante / CA de sa région (Centre) et de son mois (2025-10)
         centre = next(r["ca"] for r in self.att["ca_par_region"] if r["region"] == "Centre")
@@ -381,3 +382,15 @@ class OutlierImpactTests(SalesCaseTests):
         self.assertIn(A.fr(100 * rec["valeur"] / octobre, 1) + " % de ca du mois 2025-10", rec["texte"])
         self.assertEqual(rec["calculs"], ["C02", "C04", "C05"])
         self.assertIn("## Points d'attention", (self.root / "rapport-csv" / "rapport.md").read_text())
+
+
+class UnusedColumnsAlertTests(unittest.TestCase):
+    def test_measure_ignoring_a_numeric_column_is_flagged(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d).resolve()
+            (d / "v.csv").write_text(GEN.csv_text(), encoding="utf-8")
+            j = A.analyse(d / "v.csv", d / "o", [d], mesure="brut = quantite * prix_unitaire", dimensions=["region"],
+                          periode="date", ecrire=False)["journal"]
+            cols = [x for x in j["alertes"] if "colonnes" in x]
+            self.assertEqual(cols[0]["colonnes"], ["remise"])
+            self.assertIn("NON utilisées", j and A.render_md(j))

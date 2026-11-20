@@ -137,6 +137,14 @@ def analyse(fichier, out_dir, roots: list[Path], limits: D.Limits | None = None,
             pivot = calc(f"{name} par {dims[0]} et par mois", f"somme({name}) : {dims[0]} × mois({periode}) ; {mdef}",
                          {"type": "pivot", "lignes": dims[0], "colonnes_pivot": mois, "agg": f"somme:{name}"})
     alerts = _outlier_impact(t, an, name, by_dim, month, mois)
+    used = set(next((c["variables"] for c in t.meta.get("calculs", []) if c["nom"] == name), [name]))
+    calc_names = {c["nom"] for c in t.meta.get("calculs", [])}
+    unused = [c for c in t.columns if c not in used and c not in calc_names and c not in dims and c != periode
+              and types[c][0] in ("entier", "decimal")]
+    if unused:
+        alerts.append({"colonnes": unused, "calculs": [q["id"]],
+                       "texte": f"Colonnes numériques du fichier NON utilisées par la mesure « {mdef} » : {', '.join(unused)}. "
+                                "Si elles entrent dans la définition attendue (remise, coût, taxe…), la mesure est à redéfinir."})
     # graphiques : rendus des résultats ci-dessus (rattachés à leur calcul)
     charts = []
     p = q["resultat"]["provenance"]

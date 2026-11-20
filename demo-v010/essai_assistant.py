@@ -49,7 +49,29 @@ def present(value: float, nums: list[float]) -> bool:
 
 
 def check(text: str, att: dict) -> dict:
+    """Exactitude contre l'oracle (CA net de remise) ; et, si le modèle a choisi le CA BRUT (sans remise), fidélité à cette
+    variante calculée par l'oracle — un choix de définition n'est pas une invention, mais doit être signalé."""
     nums = numbers(text)
+    v = att.get("variante_brute")
+    out = _check(nums, att)
+    if v:
+        brut = {"ca_total": v["ca_total"], "ca_moyen_par_ligne": v["ca_total"] / v["lignes_avec_ca"],
+                "ca_par_region": [{"region": k, "ca": x} for k, x in v["ca_par_region"].items()],
+                "ca_mensuel": [{"mois": k, "ca": x} for k, x in v["ca_mensuel"].items()]}
+        b = _check(nums, brut)
+        out["variante_brute"] = {"retrouves": b["retrouves"], "chiffres_attendus": b["chiffres_attendus"]}
+        known_b = {round(x, 2) for x in [brut["ca_total"]] + list(v["ca_par_region"].values()) + list(v["ca_mensuel"].values())}
+        out["montants_non_retrouves"] = [n for n in out["montants_non_retrouves"]
+                                         if not any(abs(n - k) <= 0.006 or abs(n - round(k)) < 1e-9 for k in known_b)]
+    order = [r["region"] for r in att["ca_par_region"] if r["region"] != "(vide)"]
+    pos = {r: text.find(r) for r in order}
+    out["regions_dans_le_texte"] = [r for r in order if pos[r] >= 0]
+    out["meilleure_region_citee_en_premier"] = bool(order) and pos.get(order[0], -1) >= 0 and all(pos[order[0]] <= p for p in pos.values() if p >= 0)
+    out["point_d_attention_309"] = "309" in text
+    return out
+
+
+def _check(nums: list[float], att: dict) -> dict:
     want = {"CA total": att["ca_total"]}
     want.update({f"CA région {r['region']}": r["ca"] for r in att["ca_par_region"]})
     want.update({f"CA mois {m['mois']}": m["ca"] for m in att["ca_mensuel"]})
@@ -57,19 +79,13 @@ def check(text: str, att: dict) -> dict:
     known = list(want.values()) + [att["ca_moyen_par_ligne"]]
     unknown = sorted({n for n in nums if n >= 1000 and n not in (2025, 2026) and not any(
         abs(n - k) <= 0.006 or abs(n - round(k)) < 1e-9 or abs(n - round(k, 1)) < 1e-9 for k in known)})
-    order = [r["region"] for r in att["ca_par_region"] if r["region"] != "(vide)"]
-    pos = {r: text.find(r) for r in order}
-    return {"chiffres_attendus": len(want), "retrouves": sum(found.values()), "detail": found,
-            "regions_dans_le_texte": [r for r in order if pos[r] >= 0],
-            "meilleure_region_citee_en_premier": bool(order) and pos.get(order[0], -1) >= 0 and
-            all(pos[order[0]] <= p for p in pos.values() if p >= 0),
-            "montants_non_retrouves": unknown[:30]}
+    return {"chiffres_attendus": len(want), "retrouves": sum(found.values()), "detail": found, "montants_non_retrouves": unknown[:30]}
 
 
 def body(text: str) -> str:
     """Corps de la réponse du modèle : sans les lignes d'actions en cours (« _⚙ … _ ») ni les blocs ajoutés par l'adaptateur
     (Sources, Actions, proposition) qui contiennent des numéros d'extraits, pas des chiffres du modèle."""
-    t = text.split("\n\n---\n")[0].split("\n\n**Proposition")[0]
+    t = re.split(r"\n\n---\n\*\*(?:Sources|Actions)|\n\n\*\*Proposition de mission `", text)[0]
     return "\n".join(x for x in t.splitlines() if not x.startswith("_⚙"))
 
 

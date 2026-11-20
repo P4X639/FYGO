@@ -83,7 +83,22 @@ def main(path: str) -> dict:
     lo, hi = q1 - 1.5 * (q3 - q1), q3 + 1.5 * (q3 - q1)
     mean = math.fsum(cas) / len(cas)
     sd = math.sqrt(math.fsum((c - mean) ** 2 for c in cas) / (len(cas) - 1))
-    return {"source": path, "regles": __doc__.split("Règles")[1].strip(),
+    # variante « CA brut » (sans remise) : même règle, la remise n'est pas une variable (une remise manquante n'exclut rien)
+    brut, brut_reg, brut_mois = [], {}, {}
+    for n, r in kept:
+        if r["quantite"] == "" or r["prix_unitaire"] == "":
+            continue
+        v = num(r["quantite"]) * num(r["prix_unitaire"])
+        brut.append(v)
+        brut_reg.setdefault(r["region"] or "(vide)", []).append(v)
+        if r["date"]:
+            d, m, y = r["date"].split("/")
+            brut_mois.setdefault(f"{int(y):04d}-{int(m):02d}", []).append(v)
+        else:
+            brut_mois.setdefault("(vide)", []).append(v)
+    variante = {"definition": "quantite × prix_unitaire (remise ignorée)", "ca_total": math.fsum(brut), "lignes_avec_ca": len(brut),
+                "ca_par_region": {k: math.fsum(v) for k, v in brut_reg.items()}, "ca_mensuel": {k: math.fsum(v) for k, v in brut_mois.items()}}
+    return {"source": path, "variante_brute": variante, "regles": __doc__.split("Règles")[1].strip(),
             "lignes_fichier": len(raw), "doublons_retires": len(dup), "doublons_enregistrements": dup,
             "lignes_retenues": len(kept), "ca_manquant_par_cause": causes, "lignes_avec_ca": len(ca_rows),
             "ca_total": total, "ca_moyen_par_ligne": mean,
