@@ -93,6 +93,9 @@ réglage), **validé** (exercé sur une vraie instance, avec de vrais modèles),
 ## 5. Tests et résultats
 
 - Suite complète : **532 tests OK**, 1 ignoré, comme avant la mission.
+  - Au moment de l'étiquette, une exécution sur quatre a donné **1 erreur intermittente**. Elle n'a pas été capturée ni
+    reproduite sur trois relances.
+  - Elle est à identifier avant fusion : relancer la suite plusieurs fois.
 - Sécurité :
   - 37 tests adversariaux ; ils produisent 15 échecs et 3 erreurs sur le code d'avant correction ;
   - 24 mutations sur 24 détectées ;
