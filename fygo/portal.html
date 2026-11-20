@@ -90,7 +90,7 @@ let D=null, F={q:"",etat:"",cat:"",mat:"",acc:""};
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let favs=new Set(store.get("fygo-portail-favoris",[]));
 function el(tag,attrs,...kids){const e=document.createElement(tag);for(const [k,v] of Object.entries(attrs||{})){if(v==null)continue;if(k==="class")e.className=v;else if(k.startsWith("on"))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v)}
- for(const c of kids.flat()){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(String(c)))}return e}
+ for(const c of kids.flat(Infinity)){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(String(c)))}return e}
 // défense en profondeur : le serveur a déjà validé les adresses ; la page n'ouvre que la boucle locale ou un chemin de fygo-ui
 function safeHref(u){if(typeof u!=="string")return null;if(/^\/(?!\/)[A-Za-z0-9\/_.\-#?=&%]*$/.test(u))return u;
  try{const p=new URL(u);return p.protocol==="http:"&&["127.0.0.1","localhost","[::1]"].includes(p.hostname)&&!p.username&&!p.password?p.href:null}catch(e){return null}}
