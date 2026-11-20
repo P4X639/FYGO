@@ -19,12 +19,14 @@ import hashlib
 import html
 import json
 import os
+import re
+import unicodedata
 from pathlib import Path
 
 from . import dataset as D
 from .guardian import Denied
 
-VERSION = "fygo.dataanalyse 0.1"
+VERSION = "fygo.dataanalyse 0.2"
 
 
 def fr(v, nd: int = 2) -> str:
@@ -37,16 +39,74 @@ def fr(v, nd: int = 2) -> str:
     return s.replace(",", " ").replace(".", ",")
 
 
-def _mesure(mesure: str, columns: list[str]) -> tuple[str, list[str]]:
+def _words(name: str) -> list[str]:
+    """Mots d'un nom de colonne : minuscules, sans accents, séparés par tout caractère non alphanumérique."""
+    s = "".join(ch for ch in unicodedata.normalize("NFD", str(name).lower()) if unicodedata.category(ch) != "Mn")
+    return [w for w in re.split(r"[^a-z0-9]+", s) if w]
+
+
+def _stem(name: str) -> str:
+    w = _words(name)
+    return w[0] if w and len(w[0]) >= 3 else ""
+
+
+_RENAMED = re.compile(r"nom de colonne en double renommé : (.+) → (.+)")
+
+
+def repeated_headers(meta: dict) -> dict:
+    """{en-tête : [colonnes]} pour un en-tête présent plusieurs fois dans le fichier (renommé nom_2, nom_3… à la lecture)."""
+    out: dict = {}
+    for n in meta.get("notes", []):
+        m = _RENAMED.fullmatch(n)
+        if m:
+            out.setdefault(m[1], [m[1]]).append(m[2])
+    return out
+
+
+def _quote(cols) -> str:
+    return ", ".join(f"« {c} »" for c in cols)
+
+
+def resolve_column(name: str, columns: list[str], repeated: dict, role: str) -> str:
+    """Nom donné → colonne du fichier, SANS deviner (V0.11) : nom exact, ou unique colonne de même nom à la casse et aux
+    accents près. Un en-tête répété, ou un nom qui désigne plusieurs colonnes (« montant » → « Montant HT », « Montant TTC »),
+    est REFUSÉ en nommant les candidates ; un nom inconnu est refusé en proposant la colonne proche s'il y en a une."""
+    n = str(name or "").strip()
+    if n in repeated:
+        raise D.DataError(f"analyse : {role} « {n} » ambiguë : l'en-tête « {n} » apparaît {len(repeated[n])} fois dans le fichier "
+                          f"(colonnes {_quote(repeated[n])}) ; aucune n'est choisie par défaut : préciser laquelle")
+    if n in columns:
+        return n
+    w = _words(n)
+    same = [c for c in columns if w and _words(c) == w]
+    if len(same) == 1:
+        return same[0]
+    cands = same or [c for c in columns if w and set(w) <= set(_words(c))]
+    if len(cands) > 1:
+        raise D.DataError(f"analyse : {role} « {n} » ambiguë : plusieurs colonnes correspondent ({_quote(cands)}) ; "
+                          "aucune n'est choisie par défaut : préciser laquelle (nom exact)")
+    if cands:
+        raise D.DataError(f"analyse : {role} inconnue « {n} » ; colonne proche : « {cands[0]} » (donner le nom exact)")
+    raise D.DataError(f"analyse : {role} inconnue « {n} » (colonnes : {', '.join(columns[:30])})")
+
+
+def _mesure(mesure: str, columns: list[str], repeated: dict | None = None) -> tuple[str, list[str]]:
     """(nom de la mesure, colonnes calculées à ajouter)."""
     m = (mesure or "").strip()
     if not m:
         raise D.DataError("analyse : --mesure requise (colonne numérique ou « nom = expression »)")
     if "=" in m:
-        return m.partition("=")[0].strip(), [m]
-    if m not in columns:
-        raise D.DataError(f"analyse : colonne de mesure inconnue « {m} »")
-    return m, []
+        from . import dataexpr as X
+        name, _, expr = m.partition("=")
+        try:
+            used = X.parse_calc(m, columns)["variables"]
+        except X.ExprError:
+            used = []                               # l'erreur précise sera levée par la préparation
+        for v in used:
+            if v in (repeated or {}):
+                resolve_column(v, columns, repeated, "colonne de l'expression")
+        return name.strip(), [m]
+    return resolve_column(m, columns, repeated or {}, "colonne de mesure"), []
 
 
 def _lines(r: dict, mesure: str | None = None) -> dict:
@@ -63,49 +123,102 @@ def _lines(r: dict, mesure: str | None = None) -> dict:
     return d
 
 
+# --- valeurs dérivées d'un résultat (parts, évolutions) : fonctions PURES, recalculées par `verify` ----------------------
+def _prev_period(key: str, kind: str) -> str | None:
+    try:
+        y, n = key.split("-")
+        y = int(y)
+        if kind == "mois":
+            m = int(n)
+            return f"{y - 1}-12" if m == 1 else f"{y}-{m - 1:02d}"
+        q = int(n[1:]) if n[:1] == "T" else 0
+        return (f"{y - 1}-T4" if q == 1 else f"{y}-T{q - 1}") if 1 <= q <= 4 else None
+    except (ValueError, IndexError):
+        return None
+
+
+def derive(spec: dict, res: dict):
+    """valeurs_cles d'un calcul à partir de son résultat (groupby) : classement (rang, part du total) ou série temporelle
+    (somme, lignes, évolution en % par rapport à la période calendaire IMMÉDIATEMENT précédente ; nulle pour la première
+    période, si la précédente est absente du fichier — trou de calendrier — ou nulle)."""
+    rows = res["lignes"]
+    if spec["fonction"] == "total":
+        return dict(zip(res["colonnes"], rows[0]))
+    if spec["fonction"] == "classement":
+        total = spec.get("total")
+        return [{"rang": k + 1, "valeur": row[0], "somme": row[1], "lignes": row[2],
+                 "part": (row[1] / total if total and row[1] is not None else None)} for k, row in enumerate(rows)]
+    kind = spec["periode"]
+    sums = {row[0]: row[1] for row in rows}
+    out = []
+    for row in rows:
+        p = _prev_period(row[0], kind) if row[0] != "(vide)" else None
+        prev = sums.get(p) if p else None
+        d = {kind: row[0], "somme": row[1], "lignes": row[2]}
+        if row[0] != "(vide)":
+            d["precedent"] = p if p in sums else None
+            d["evolution_pct"] = ((row[1] - prev) / prev * 100 if prev and row[1] is not None else None)
+        out.append(d)
+    return out
+
+
 def analyse(fichier, out_dir, roots: list[Path], limits: D.Limits | None = None, *, mesure: str, dimensions=None,
             periode: str | None = None, feuille: str | None = None, filtres=None, manquants=None, dedoublonner: bool = True,
-            seuil_z: float = 3.0, calculs=None, ecrire: bool = True) -> dict:
+            seuil_z: float = 3.0, calculs=None, ecrire: bool = True, normaliser: bool = True) -> dict:
     from . import datachart as C
     limits = limits or D.Limits()
-    dims = [d for d in (dimensions or []) if d][:4]
     out = Path(os.path.expanduser(str(out_dir))) if ecrire else None
     if out is not None:
         if out.is_symlink() or (out.exists() and not out.is_dir()):
             raise Denied(f"dossier de sortie refusé (lien symbolique ou fichier) : {out}")
     # première lecture : seulement pour connaître les colonnes (les noms de calculs ne doivent pas les masquer)
     head = D.load(fichier, roots, limits, feuille, D.Clock(limits.delai_s))
-    name, mcalc = _mesure(mesure, head.columns)
-    calcs = list(calculs or []) + mcalc
-    mois = None
+    rep = repeated_headers(head.meta)
+    name, mcalc = _mesure(mesure, head.columns, rep)
+    dims = [resolve_column(d, head.columns, rep, "dimension") for d in (dimensions or []) if d][:4]
     if periode:
-        if periode not in head.columns:
-            raise D.DataError(f"analyse : colonne de période inconnue « {periode} »")
+        periode = resolve_column(periode, head.columns, rep, "colonne de période")
+    calcs = list(calculs or []) + mcalc
+    mois = trim = None
+    if periode:
         taken = set(head.columns) | {c.partition("=")[0].strip() for c in calcs}
         mois = next(n for n in ("mois", "mois_calc", "mois_periode") if n not in taken)
         calcs.append(f"{mois} = mois([{periode}])")
+        if normaliser:
+            trim = next(n for n in ("trimestre", "trimestre_calc", "trimestre_periode") if n not in taken)
+            calcs.append(f"{trim} = trimestre([{periode}])")
     base = {"fichier": fichier, "feuille": feuille, "filtres": list(filtres or []), "manquants": D.parse_missing(manquants),
             "calculs": calcs}
     if dedoublonner:
         base["dedoublonner"] = True
+    if normaliser:
+        base["normaliser"] = True
     prep = D.prepare(base, roots, limits, D.Clock(limits.delai_s))
     t, types = prep[0], prep[1]
+    norm = t.meta.get("normalisation") or {}
+    used_cols = next((c["variables"] for c in t.meta.get("calculs", []) if c["nom"] == name), [name])
+    for v in used_cols:
+        if v in norm.get("unites_heterogenes", {}):
+            raise D.DataError(f"analyse : la colonne « {v} » mélange des unités ({', '.join(norm['unites_heterogenes'][v])}) : "
+                              "aucune conversion implicite ; convertir dans le fichier, ou filtrer une seule unité")
+        if v in norm.get("presque_numeriques", {}):
+            x = norm["presque_numeriques"][v]
+            raise D.DataError(f"analyse : la colonne « {v} » est presque numérique : {x['non_numeriques']} valeur(s) non "
+                              f"numérique(s) (ex. {_quote(x['exemples'])}) ; corriger ou déclarer ces valeurs manquantes (manquants)")
     if name not in t.columns or types[name][0] not in ("entier", "decimal"):
         raise D.DataError(f"analyse : la mesure « {name} » n'est pas numérique ({types.get(name, ('absente',))[0]})")
-    for d in dims:
-        if d not in t.columns:
-            raise D.DataError(f"analyse : dimension inconnue « {d} »")
     entries: list[dict] = []
 
-    def calc(libelle: str, formule: str, op: dict, cles=None) -> dict:
+    def calc(libelle: str, formule: str, op: dict, derivation: dict | None = None) -> dict:
         r = D.run(dict(base, **op), roots, limits, prep)
         cid = f"C{len(entries) + 1:02d}"
         e = {"id": cid, "libelle": libelle, "formule": formule, "operation": D.describe_op(r["operation"]),
              "colonnes": sorted({c for c in [name] + dims + ([periode] if periode else []) if c}),
              "filtres": r["operation"]["filtres"], "lignes": _lines(r, name), "fichier": r["provenance"]["fichier"],
              "sha256_fichier": r["provenance"]["sha256"], "empreinte_resultat": r["empreinte_resultat"], "resultat": r}
-        if cles:
-            e["valeurs_cles"] = cles(r["resultat"])
+        if derivation:
+            e["derivation"] = derivation
+            e["valeurs_cles"] = derive(derivation, r["resultat"])
         entries.append(e)
         return e
 
@@ -117,64 +230,83 @@ def analyse(fichier, out_dir, roots: list[Path], limits: D.Limits | None = None,
               {"type": "anomalies", "colonnes": [name], "seuil_z": seuil_z})
     tot = calc(f"Total de {name}", f"somme({name}) sur toutes les lignes retenues ; {mdef}",
                {"type": "groupby", "by": [], "agg": [f"somme:{name}", f"compte:{name}", f"moyenne:{name}", "compte"]},
-               lambda res: dict(zip(res["colonnes"], res["lignes"][0])))
+               {"fonction": "total"})
     total = tot["valeurs_cles"][f"somme({name})"]
     by_dim = []
     for d in dims:
         e = calc(f"{name} par {d} (classement)", f"somme({name}) par {d}, tri décroissant ; {mdef}",
                  {"type": "groupby", "by": [d], "agg": [f"somme:{name}", f"compte:{name}", f"moyenne:{name}"],
-                  "tri": [f"somme({name}):desc"]},
-                 lambda res: [{"rang": k + 1, "valeur": row[0], "somme": row[1], "lignes": row[2],
-                               "part": (row[1] / total if total and row[1] is not None else None)}
-                              for k, row in enumerate(res["lignes"])])
+                  "tri": [f"somme({name}):desc"]}, {"fonction": "classement", "total": total})
         by_dim.append((d, e))
-    month = pivot = None
+    month = quarter = pivot = None
     if mois:
-        month = calc(f"{name} mensuel", f"somme({name}) par mois({periode}) ; {mdef}",
+        month = calc(f"{name} mensuel", f"somme({name}) par mois({periode}) ; évolution en % par rapport au mois précédent ; {mdef}",
                      {"type": "groupby", "by": [mois], "agg": [f"somme:{name}", f"compte:{name}"]},
-                     lambda res: [{"mois": row[0], "somme": row[1], "lignes": row[2]} for row in res["lignes"]])
+                     {"fonction": "serie", "periode": "mois"})
+        if trim:
+            quarter = calc(f"{name} trimestriel", f"somme({name}) par trimestre({periode}) ; évolution en % par rapport au "
+                                                  f"trimestre précédent ; {mdef}",
+                           {"type": "groupby", "by": [trim], "agg": [f"somme:{name}", f"compte:{name}"]},
+                           {"fonction": "serie", "periode": "trimestre"})
         if dims:
             pivot = calc(f"{name} par {dims[0]} et par mois", f"somme({name}) : {dims[0]} × mois({periode}) ; {mdef}",
                          {"type": "pivot", "lignes": dims[0], "colonnes_pivot": mois, "agg": f"somme:{name}"})
     alerts = _outlier_impact(t, an, name, by_dim, month, mois)
-    used = set(next((c["variables"] for c in t.meta.get("calculs", []) if c["nom"] == name), [name]))
+    used = set(used_cols)
     calc_names = {c["nom"] for c in t.meta.get("calculs", [])}
-    unused = [c for c in t.columns if c not in used and c not in calc_names and c not in dims and c != periode
-              and types[c][0] in ("entier", "decimal")]
+    file_cols = [c for c in t.columns if c not in calc_names]
+    unused = [c for c in file_cols if c not in used and c not in dims and c != periode and types[c][0] in ("entier", "decimal")]
     if unused:
         alerts.append({"colonnes": unused, "calculs": [q["id"]],
                        "texte": f"Colonnes numériques du fichier NON utilisées par la mesure « {mdef} » : {', '.join(unused)}. "
                                 "Si elles entrent dans la définition attendue (remise, coût, taxe…), la mesure est à redéfinir."})
+    alerts += _v011_alerts(t, types, q, by_dim, used, file_cols, periode, mdef)
     # graphiques : rendus des résultats ci-dessus (rattachés à leur calcul)
     charts = []
     p = q["resultat"]["provenance"]
     src = f"Source : {p['fichier']} (SHA-256 {p['sha256'][:16]}…)"
     for d, e in by_dim:
-        rows = [x for x in e["valeurs_cles"] if x["somme"] is not None][:30]
-        title = f"{name} par {d} [{e['id']}]"
+        allrows = [x for x in e["valeurs_cles"] if x["somme"] is not None]
+        rows = allrows[:30]
+        more = f" — {len(rows)} premières valeurs sur {len(allrows)}" if len(allrows) > len(rows) else ""
+        title = f"{name} par {d}{more} [{e['id']}]"
         svg = C.bar(title, [x["valeur"] for x in rows], [x["somme"] for x in rows], value_label=f"somme({name})",
-                    category_label=d, desc=f"Barres : somme de {name} pour {len(rows)} valeurs de {d}, calcul {e['id']}. {src}.")
+                    category_label=d, desc=f"Barres : somme de {name} pour {len(rows)} valeurs de {d}{more}, calcul {e['id']}. {src}.")
         charts.append((f"graphique_{e['id']}.svg", title, svg, e["id"]))
-    if month:
-        pts = [[x["mois"] + "-01", x["somme"]] for x in month["valeurs_cles"] if x["mois"] != "(vide)"]
-        title = f"{name} mensuel [{month['id']}]"
-        svg = C.line(title, pts, x_label=f"mois ({periode})", y_label=f"somme({name})",
-                     desc=f"Courbe : somme de {name} par mois, {len(pts)} mois, calcul {month['id']} (point au 1er du mois). {src}.")
-        charts.append((f"graphique_{month['id']}.svg", title, svg, month["id"]))
+    for e, kind, lab in ((month, "mois", "mensuel"), (quarter, "trimestre", "trimestriel")):
+        if not e:
+            continue
+        pts = [x for x in e["valeurs_cles"] if x[kind] != "(vide)" and x["somme"] is not None]
+        title = f"{name} {lab} [{e['id']}]"
+        if kind == "mois" and len(pts) >= 3:
+            svg = C.line(title, [[x["mois"] + "-01", x["somme"]] for x in pts], x_label=f"mois ({periode})", y_label=f"somme({name})",
+                         desc=f"Courbe : somme de {name} par mois, {len(pts)} mois, calcul {e['id']} (point au 1er du mois). {src}.")
+        else:                                   # peu de points, ou trimestres : barres (une courbe à 2 points ne dit rien)
+            svg = C.bar(title, [x[kind] for x in pts], [x["somme"] for x in pts], value_label=f"somme({name})",
+                        category_label=f"{kind} ({periode})",
+                        desc=f"Barres : somme de {name} par {kind}, {len(pts)} période(s), ordre chronologique, calcul {e['id']}. {src}.")
+        charts.append((f"graphique_{e['id']}.svg", title, svg, e["id"]))
+    regles = {"mesure": mdef,
+              "manquants": "cellules vides + marqueurs " + ", ".join(base["manquants"]) + " ; une variable manquante "
+                           "rend la mesure manquante pour la ligne (exclue des sommes, comptée par cause)",
+              "doublons": ("lignes exactement identiques (texte d'origine) retirées, première occurrence gardée" if dedoublonner
+                           else "conservés"),
+              "mois": f"mois({periode}) = AAAA-MM de la date ; date manquante → mois « (vide) »" if periode else None}
+    if normaliser:
+        regles["nombres_et_dates"] = norm.get("regle")
+        regles["quasi_doublons"] = "signalés (identiques après normalisation : nombre et unité, date, casse, espaces), non retirés"
+        if periode:
+            regles["evolution"] = ("(période − période calendaire précédente) / période précédente × 100 ; non calculée pour la "
+                                   "première période, si la précédente est absente du fichier ou nulle")
+    regles["arrondis"] = "valeurs exactes ici ; le rapport arrondit à 2 décimales"
     journal = {"module": VERSION, "fichier": p["chemin"], "sha256": p["sha256"], "mesure": mdef, "dimensions": dims,
-               "periode": periode,
-               "regles": {"mesure": mdef,
-                          "manquants": "cellules vides + marqueurs " + ", ".join(base["manquants"]) + " ; une variable manquante "
-                                       "rend la mesure manquante pour la ligne (exclue des sommes, comptée par cause)",
-                          "doublons": ("lignes exactement identiques retirées, première occurrence gardée" if dedoublonner
-                                       else "conservés"),
-                          "mois": f"mois({periode}) = AAAA-MM de la date ; date manquante → mois « (vide) »" if periode else None,
-                          "arrondis": "valeurs exactes ici ; le rapport arrondit à 2 décimales"},
-               "alertes": alerts,
-               "calculs": entries,
+               "periode": periode, "regles": regles, "alertes": alerts, "calculs": entries,
                "graphiques": [{"fichier": n, "titre": ttl, "calcul": cid, "sha256": hashlib.sha256(svg.encode()).hexdigest()}
                               for n, ttl, svg, cid in charts],
                "verification": "python3 -m fygo data verify journal.json"}
+    if normaliser:
+        journal["normalisation"] = {"colonnes": norm.get("colonnes", {}), "calcul": q["id"]}
+        journal["quasi_doublons"] = dict(q["resultat"]["resultat"].get("quasi_doublons") or {}, calcul=q["id"])
     summary = {"journal": journal, "rapport_md": render_md(journal), "fichiers": []}
     if out is not None:
         out.mkdir(parents=True, exist_ok=True)
@@ -185,11 +317,64 @@ def analyse(fichier, out_dir, roots: list[Path], limits: D.Limits | None = None,
         for e in entries:
             if e["resultat"]["operation"]["type"] in ("groupby", "pivot", "anomalies"):
                 files[f"{e['id']}.csv"] = D.export(e["resultat"], "csv")
+                files[f"{e['id']}.fr.csv"] = D.export(e["resultat"], "csv-fr")
         for n, txt in files.items():
             D._safe_write(out / n, txt)
         summary["fichiers"] = sorted(files)
         summary["dossier"] = str(out.resolve())
     return summary
+
+
+def _v011_alerts(t, types: dict, q: dict, by_dim: list, used: set, file_cols: list, periode, mdef: str) -> list[dict]:
+    """Points d'attention V0.11, tous rattachés au calcul de qualité ou de classement : colonnes ambiguës (même premier mot
+    que la mesure), autres colonnes de dates, unités mélangées, colonnes presque numériques, quasi-doublons, variantes
+    d'écriture d'une même valeur de dimension. Signaler, ne jamais choisir à la place de l'utilisateur."""
+    out = []
+    res = q["resultat"]["resultat"]
+    norm = res.get("normalisation")
+    num = {c for c in file_cols if types[c][0] in ("entier", "decimal")}
+    for u in sorted(used):
+        st = _stem(u)
+        others = [c for c in file_cols if c in num and c not in used and st and _stem(c) == st]
+        if others:
+            out.append({"type": "colonnes_ambigues", "colonnes": [u], "autres": others, "calculs": [q["id"]],
+                        "texte": (f"La mesure « {mdef} » utilise « {u} »" if mdef != u else f"Mesure « {u} »")
+                                 + f" ; le fichier contient aussi {_quote(others)} (même premier "
+                                 "mot) : vérifier que c'est bien la colonne voulue (ex. HT / TTC)."})
+    if periode:
+        other_dates = [c for c in file_cols if c != periode and types[c][0] == "date"]
+        if other_dates:
+            out.append({"type": "periode_ambigue", "colonnes": [periode], "autres": other_dates, "calculs": [q["id"]],
+                        "texte": f"Évolution calculée sur « {periode} » ; autres colonnes de dates : {_quote(other_dates)}."})
+        nc = (norm or {}).get("colonnes", {}).get(periode, {})
+        if nc.get("ordre_suppose"):
+            out.append({"type": "ordre_jour_mois", "colonnes": [periode], "calculs": [q["id"]],
+                        "texte": f"Dates de « {periode} » : ordre jour/mois SUPPOSÉ (aucun jour > 12 ne le prouve)."})
+    if norm:
+        for c, us in norm.get("unites_heterogenes", {}).items():
+            out.append({"type": "unites_heterogenes", "colonnes": [c], "unites": us, "calculs": [q["id"]],
+                        "texte": f"« {c} » mélange des unités ({', '.join(us)}) : colonne laissée en texte, aucune conversion."})
+        for c, x in norm.get("presque_numeriques", {}).items():
+            out.append({"type": "presque_numerique", "colonnes": [c], "calculs": [q["id"]],
+                        "texte": f"« {c} » est presque numérique : {x['non_numeriques']} valeur(s) non numérique(s) "
+                                 f"(ex. {_quote(x['exemples'])}) ; colonne laissée en texte."})
+        qd = res.get("quasi_doublons") or {}
+        if qd.get("lignes_en_trop"):
+            ex = "; ".join("n° " + ", ".join(map(str, g)) for g in qd["exemples"][:5])
+            out.append({"type": "quasi_doublons", "colonnes": [], "calculs": [q["id"]],
+                        "texte": f"{qd['lignes_en_trop']} quasi-doublon(s) dans {qd['groupes']} groupe(s) (même contenu, écriture "
+                                 f"différente : {ex}) : conservés dans les calculs ; à vérifier (saisie en double ?)."})
+    for d, e in by_dim:
+        groups: dict = {}
+        for x in e["valeurs_cles"]:
+            if x["valeur"] != "(vide)":
+                groups.setdefault(" ".join(str(x["valeur"]).split()).casefold(), []).append(str(x["valeur"]))
+        var = sorted(sorted(g) for g in groups.values() if len(g) > 1)
+        if var:
+            out.append({"type": "variantes_dimension", "dimension": d, "groupes": var, "colonnes": [d], "calculs": [e["id"]],
+                        "texte": f"Valeurs de « {d} » écrites de plusieurs façons (casse, espaces) : "
+                                 + " ; ".join(" / ".join(g) for g in var) + " — comptées comme groupes distincts."})
+    return out
 
 
 def _outlier_impact(t, an: dict, name: str, by_dim: list, month: dict | None, mois: str | None) -> list[dict]:
@@ -219,6 +404,15 @@ def _outlier_impact(t, an: dict, name: str, by_dim: list, month: dict | None, mo
     return out
 
 
+def _evo(x: dict) -> str:
+    if "evolution_pct" not in x:
+        return "—"
+    if x["evolution_pct"] is None:
+        return "— (" + ("période précédente absente" if x.get("precedent") is None else "précédente nulle") + ")"
+    v = x["evolution_pct"]                      # flèche en tête : un « - » / « + » initial serait neutralisé (anti-formule)
+    return ("↗ +" if v > 0 else "↘ −" if v < 0 else "= ") + fr(abs(v), 1) + " %"
+
+
 def _pct(x) -> str:
     return "—" if x is None else fr(100 * x, 1) + " %"
 
@@ -237,6 +431,14 @@ def key_figures(j: dict) -> list[tuple[str, str, str]]:
             best = e["valeurs_cles"][0]
             out.append((f"1re valeur de {e['libelle'].split(' par ')[1].split(' (')[0]}", f"{best['valeur']} : {fr(best['somme'])} "
                         f"({_pct(best['part'])})", e["id"]))
+    for e in j["calculs"]:
+        vc = e.get("valeurs_cles")
+        if isinstance(vc, list) and vc and ("trimestre" in vc[0] or "mois" in vc[0]):
+            kind = "trimestre" if "trimestre" in vc[0] else "mois"
+            last = [x for x in vc if x[kind] != "(vide)"]
+            if len(last) >= 2:
+                out.append((f"dernier {kind} ({last[-1][kind]}) vs {last[-1].get('precedent') or 'précédent absent'}",
+                            f"{fr(last[-1]['somme'])} ({_evo(last[-1])})", e["id"]))
     del c
     return out
 
@@ -285,8 +487,9 @@ def render_md(j: dict) -> str:
             L.append(D.md_table(["Rang", "Valeur", f"Somme de {name}", "Lignes", "Part"],
                                 [[x["rang"], x["valeur"], fr(x["somme"]), x["lignes"], _pct(x["part"])] for x in e["valeurs_cles"]]))
         elif e.get("valeurs_cles") and isinstance(e["valeurs_cles"], list):
-            L.append(D.md_table(["Mois", f"Somme de {name}", "Lignes"],
-                                [[x["mois"], fr(x["somme"]), x["lignes"]] for x in e["valeurs_cles"]]))
+            kind = "trimestre" if "trimestre" in e["valeurs_cles"][0] else "mois"
+            L.append(D.md_table([kind.capitalize(), f"Somme de {name}", "Lignes", "Évolution"],
+                                [[x[kind], fr(x["somme"]), x["lignes"], _evo(x)] for x in e["valeurs_cles"]]))
         else:
             hd, rows = D.result_table(r)
             L.append(D.md_table(hd, [[fr(v) if isinstance(v, float) else v for v in row] for row in rows]))

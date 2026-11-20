@@ -146,6 +146,7 @@ class Table:
     meta: dict = field(default_factory=dict)
     decimal_comma: bool = False
     provenance: dict = field(default_factory=dict)
+    brut: list | None = None                # V0.11 : cellules AVANT normalisation (doublons exacts = texte d'origine)
 
 
 def _decode(data: bytes) -> tuple[str, str]:
@@ -769,6 +770,9 @@ def profile_rows(t: Table, idx: list[int], types: dict, clock: Clock, marks: dic
         found = {tok: sum(1 for i in rows if i in keep) for tok, rows in (marks or {}).get(c, {}).items()}
         found = {tok: n for tok, n in found.items() if n}
         d["manquants_detail"] = dict({"vides": d["manquants"] - sum(found.values())}, **found)
+        nc = (t.meta.get("normalisation") or {}).get("colonnes", {}).get(c)
+        if nc and nc.get("unite"):
+            d["unite"] = nc["unite"]
         if ctype in ("entier", "decimal", "date", "booleen"):
             vals = [(i, value(x, ctype, t.decimal_comma)) for i, x in present]
         else:
@@ -798,7 +802,7 @@ def profile_rows(t: Table, idx: list[int], types: dict, clock: Clock, marks: dic
         clock.check()
     seen = {}
     for i in idx:
-        seen.setdefault(tuple(x.strip() for x in t.rows[i]), []).append(i + 1)
+        seen.setdefault(tuple(x.strip() for x in _raw(t, i)), []).append(i + 1)
     groups = [g for g in seen.values() if len(g) > 1]
     anomalies["doublons"] = {"lignes_en_trop": sum(len(g) - 1 for g in groups), "groupes": len(groups),
                              "exemples": groups[:10]}
@@ -1219,12 +1223,163 @@ def apply_calcs(t: Table, specs: list, types: dict) -> list[dict]:
     return out
 
 
+def _raw(t: Table, i: int) -> list[str]:
+    return t.brut[i] if t.brut is not None else t.rows[i]
+
+
+# --- V0.11 : normalisation « à la française » (nombres, unités, dates) -------------------------------------------------
+_FR_NUM = re.compile(r"(?P<sign>[+-]?)(?P<int>\d{1,3}(?:[ \u00a0\u202f]\d{3})+|\d{1,3}(?:\.\d{3})+(?=,)|\d+)"
+                     r"(?:(?P<sep>[,.])(?P<dec>\d+))?\s*(?P<unit>[A-Za-zµ€$£%°][A-Za-zµ€$£%°/²³]{0,5})?")
+_FR_DATE_LOOSE = re.compile(r"(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})")
+
+
+def parse_number_fr(cell: str):
+    """« 1 234,50 € » → (1234.5, "€", True) ; « 12 kg » → (12, "kg", False) ; « 1.234,5 » → (1234.5, None, True) ;
+    None si ce n'est pas un nombre. Milliers : espace, espace insécable, espace fine insécable (ou points suivis d'une
+    virgule décimale) ; décimales après « , » ou « . » ; unité en suffixe (6 caractères au plus). Un code à zéros de
+    tête (« 007 ») n'est pas un nombre. Aucun eval : expression régulière puis int() / float()."""
+    s = cell.strip()
+    m = _FR_NUM.fullmatch(s)
+    if not m:
+        return None
+    ip, dec = m["int"], m["dec"]
+    digits = re.sub(r"\D", "", ip)
+    if dec is None and len(digits) > 1 and digits[0] == "0" and ip.isdigit():
+        return None
+    if len(digits) > 30:
+        return None
+    if dec is None:
+        return int(m["sign"] + digits), m["unit"], False
+    v = float(f"{m['sign']}{digits}.{dec}")
+    return (v, m["unit"], True) if math.isfinite(v) else None
+
+
+def parse_date_fr(cell: str):
+    """Date ISO (AAAA-MM-JJ, avec heure éventuelle) ou française JJ/MM/AAAA (aussi J/M/AAAA, JJ-MM-AAAA, JJ.MM.AAAA) →
+    (datetime, texte ISO) ; None sinon. Jamais MM/JJ : l'ordre jour/mois est celui de l'usage français."""
+    s = cell.strip()
+    d = _parse_date(s)
+    if d:
+        return d
+    m = _FR_DATE_LOOSE.fullmatch(s)
+    if m:
+        try:
+            x = date(int(m[3]), int(m[2]), int(m[1]))
+        except ValueError:
+            return None
+        return datetime.combine(x, datetime.min.time()), x.isoformat()
+    return None
+
+
+def _num_text(v) -> str:
+    return str(v) if isinstance(v, int) else repr(v)
+
+
+def normalize_fr(t: Table, clock: Clock) -> dict:
+    """Réécrit EN PLACE (t.rows ; t.brut garde l'original) les colonnes dont TOUTES les valeurs non manquantes sont des
+    nombres « à la française » portant au plus une unité, ou des dates ISO / françaises : cellule → texte canonique
+    (« 1234.5 », « 2025-03-05 »), l'unité est retirée et déclarée. Ne devine jamais :
+    - plusieurs unités dans une colonne (« 1,5 h » et « 45 min ») → colonne laissée en texte, signalée (`unites_heterogenes`) ;
+    - colonne presque numérique (≥ 80 % de nombres) → laissée en texte, signalée (`presque_numeriques`, exemples) ;
+    - dates JJ/MM toutes ≤ 12 des deux côtés → ordre jour/mois SUPPOSÉ, déclaré (`ordre_suppose`)."""
+    out = {"colonnes": {}, "unites_heterogenes": {}, "presque_numeriques": {},
+           "regle": "nombres FR (1 234,50 ; 1.234,50 ; 3,5) et unité unique en suffixe ; dates JJ/MM/AAAA ou ISO → ISO ; "
+                    "plusieurs unités ou valeurs non numériques : colonne laissée en texte et signalée"}
+    for j, c in enumerate(t.columns):
+        cells = [(i, r[j]) for i, r in enumerate(t.rows) if r[j].strip()]
+        if not cells:
+            continue
+        nums = [(i, parse_number_fr(x)) for i, x in cells]
+        ok = [(i, p) for i, p in nums if p]
+        if len(ok) == len(cells):
+            units = sorted({p[1] for _, p in ok if p[1]})
+            if len(units) > 1:
+                out["unites_heterogenes"][c] = units
+                continue
+            changed = 0
+            for i, p in ok:
+                txt = _num_text(p[0])
+                if t.rows[i][j].strip() != txt:
+                    t.rows[i][j] = txt
+                    changed += 1
+            if changed or units:
+                d = {"type": "nombre", "cellules_modifiees": changed}
+                if units:
+                    d.update(unite=units[0], sans_unite=sum(1 for _, p in ok if not p[1]))
+                out["colonnes"][c] = d
+            continue
+        dates = [(i, x, parse_date_fr(x)) for i, x in cells]
+        if all(p for _, _, p in dates):
+            changed, fr, proof = 0, 0, False
+            for i, x, p in dates:
+                m = _FR_DATE_LOOSE.fullmatch(x.strip())
+                if m:
+                    fr += 1
+                    proof = proof or int(m[1]) > 12
+                if x.strip() != p[1]:
+                    t.rows[i][j] = p[1]
+                    changed += 1
+            if changed:
+                d = {"type": "date", "cellules_modifiees": changed, "format_francais": fr}
+                if fr and not proof:
+                    d["ordre_suppose"] = "jour/mois (aucun jour > 12 ne le prouve)"
+                out["colonnes"][c] = d
+            continue
+        if len(cells) >= 5 and len(ok) >= 0.8 * len(cells):
+            bad = [x.strip() for (i, x), (_, p) in zip(cells, nums) if not p]
+            out["presque_numeriques"][c] = {"non_numeriques": len(bad), "exemples": sorted(set(bad))[:3]}
+        clock.check()
+    t.decimal_comma = False                       # toutes les colonnes numériques reconnues sont désormais en notation « . »
+    return out
+
+
+def normalize_filter(f: dict, t: Table) -> dict:
+    """Valeur d'un filtre ramenée à la notation canonique de sa colonne normalisée (« 1 000,00 » → « 1000.0 »,
+    « 01/03/2025 » → « 2025-03-01 ») ; le filtre ENREGISTRÉ reste celui de l'utilisateur."""
+    nc = (t.meta.get("normalisation") or {}).get("colonnes", {}).get(f.get("colonne"))
+    raw = f.get("valeur")
+    if not nc or raw is None or f.get("op") in ("vide", "non_vide", "contient", "commence_par"):
+        return f
+    p = parse_number_fr(str(raw)) if nc["type"] == "nombre" else parse_date_fr(str(raw))
+    if not p:
+        return f
+    return dict(f, valeur=_num_text(p[0]) if nc["type"] == "nombre" else p[1])
+
+
+def _quasi_key(cell: str):
+    s = cell.strip()
+    if not s:
+        return ""
+    n = parse_number_fr(s)
+    if n:
+        return ("n", round(float(n[0]), 6), (n[1] or "").casefold())
+    d = parse_date_fr(s)
+    if d:
+        return ("d", d[1])
+    return " ".join(s.split()).casefold()
+
+
+def quasi_duplicates(t: Table, idx: list[int], ncols: int) -> dict:
+    """Quasi-doublons parmi les enregistrements retenus : identiques une fois chaque cellule normalisée (nombre → valeur
+    et unité, date → ISO, texte → minuscules et espaces réduits) mais PAS exactement identiques. Signalés, jamais retirés."""
+    exact, groups = set(), {}
+    for i in idx:
+        raw = tuple(x.strip() for x in _raw(t, i)[:ncols])
+        if raw in exact:
+            continue
+        exact.add(raw)
+        groups.setdefault(tuple(_quasi_key(x) for x in raw), []).append(i + 1)
+    g = [v for v in groups.values() if len(v) > 1]
+    return {"regle": "identiques après normalisation (nombre et unité, date ISO, casse, espaces), pas exactement identiques ; "
+                     "signalés, non retirés", "groupes": len(g), "lignes_en_trop": sum(len(v) - 1 for v in g), "exemples": g[:10]}
+
+
 def duplicate_rows(t: Table, ncols: int) -> list[int]:
     """Indices (base 0) des lignes identiques à une ligne PRÉCÉDENTE sur les `ncols` premières colonnes (colonnes du fichier,
     espaces de bord ignorés, après marqueurs de manquants) : la première occurrence est gardée."""
     seen, dup = set(), []
     for i, r in enumerate(t.rows):
-        k = tuple(x.strip() for x in r[:ncols])
+        k = tuple(x.strip() for x in (t.brut[i] if t.brut is not None else r)[:ncols])
         if k in seen:
             dup.append(i)
         else:
@@ -1238,12 +1393,15 @@ def prepare(operation: dict, roots: list[Path], limits: Limits, clock: Clock):
     t = load(operation["fichier"], roots, limits, operation.get("feuille"), clock)
     tokens = parse_missing(operation.get("manquants"))
     marks = apply_missing(t, tokens)
+    if operation.get("normaliser"):              # V0.11 : nombres et dates « à la française », unités (règles : normalize_fr)
+        t.brut = [list(r) for r in t.rows]
+        t.meta["normalisation"] = normalize_fr(t, clock)
     types = types_of(t)
     ncols = len(t.columns)
     calcs = apply_calcs(t, operation.get("calculs") or [], types) if operation.get("calculs") else []
     t.meta["calculs"] = calcs
     filters = [f if isinstance(f, dict) else parse_filter(f, t.columns) for f in operation.get("filtres") or []]
-    idx = apply_filters(t, filters, types)
+    idx = apply_filters(t, [normalize_filter(f, t) for f in filters] if operation.get("normaliser") else filters, types)
     if operation.get("dedoublonner"):
         dup = set(duplicate_rows(t, ncols))
         before = len(idx)
@@ -1252,6 +1410,8 @@ def prepare(operation: dict, roots: list[Path], limits: Limits, clock: Clock):
                                             "première occurrence gardée", "retirees_du_fichier": len(dup),
                                    "retirees_de_la_selection": before - len(idx),
                                    "enregistrements_retires": [i + 1 for i in sorted(dup)][:200]}
+    if operation.get("normaliser"):
+        t.meta["quasi_doublons"] = quasi_duplicates(t, idx, ncols)
     return t, types, filters, idx, tokens, marks
 
 
@@ -1283,7 +1443,7 @@ def anomalies_rows(t: Table, idx: list[int], types: dict, cols: list[str] | None
         clock.check()
     seen = {}
     for i in idx:
-        seen.setdefault(tuple(x.strip() for x in t.rows[i]), []).append(i + 1)
+        seen.setdefault(tuple(x.strip() for x in _raw(t, i)), []).append(i + 1)
     groups = [g for g in seen.values() if len(g) > 1]
     return {"colonnes": out, "doublons": {"lignes_en_trop": sum(len(g) - 1 for g in groups), "groupes": len(groups),
                                           "exemples": groups[:20]}}
@@ -1303,10 +1463,15 @@ def run(operation: dict, roots: list[Path], limits: Limits | None = None, prepar
     # `prepared` : table déjà lue par `prepare` pour la même source (rapport : une seule lecture pour plusieurs opérations)
     t, types, filters, idx, tokens, marks = prepared or prepare(operation, roots, limits, clock)
     op = {"type": kind, "feuille": t.meta.get("feuille"), "filtres": filters, "manquants": tokens}
+    if operation.get("normaliser"):              # V0.11 : présent seulement s'il est demandé (résultats antérieurs vérifiables)
+        op["normaliser"] = True
     tri = [parse_sort(k) for k in operation.get("tri") or []]
     top = _top(operation.get("top"))
     if kind == "profil":
         res = profile_rows(t, idx, types, clock, marks)
+        if t.meta.get("normalisation") is not None:
+            res["normalisation"] = t.meta["normalisation"]
+            res["quasi_doublons"] = t.meta["quasi_doublons"]
     elif kind == "groupby":
         by = list(operation.get("by") or [])
         aggs = [parse_agg(a) for a in operation.get("agg") or []] or [parse_agg("compte")]
@@ -1368,8 +1533,10 @@ def run(operation: dict, roots: list[Path], limits: Limits | None = None, prepar
 
 def verify(result: dict, roots: list[Path]) -> dict:
     """Relit le fichier d'origine (mêmes racines autorisées), contrôle son empreinte, recalcule l'opération et compare."""
+    derived = []
     if "calculs" in result:                          # journal de calcul de `fygo data analyse` (V0.10)
         items = [c["resultat"] for c in result["calculs"]]
+        derived = [c for c in result["calculs"] if c.get("derivation")]
     else:
         items = (result.get("resultats") if "resultats" in result else [result]) + list(result.get("graphiques_resultats") or [])
     checks = []
@@ -1400,6 +1567,15 @@ def verify(result: dict, roots: list[Path]) -> dict:
         elif not same_res:
             c["raison"] = "le résultat enregistré diffère du recalcul (ou a été modifié)"
         checks.append(c)
+    if derived:                                      # V0.11 : parts et évolutions recalculées depuis le résultat vérifié
+        from .dataanalyse import derive
+        for c in derived:
+            try:
+                ok = canonical(derive(c["derivation"], c["resultat"]["resultat"])) == canonical(c.get("valeurs_cles"))
+            except (KeyError, TypeError, ValueError, IndexError, ZeroDivisionError):
+                ok = False
+            checks.append({"calcul": c["id"], "operation": "valeurs dérivées (" + c["derivation"]["fonction"] + ")",
+                           "conforme": ok, **({} if ok else {"raison": "valeurs dérivées (parts, évolutions) modifiées"})})
     return {"conforme": all(c["conforme"] for c in checks), "verifications": checks}
 
 
@@ -1541,6 +1717,23 @@ def describe_op(op: dict) -> str:
     return " ; ".join(parts)
 
 
+def to_csv_fr(header: list, rows: list[list]) -> str:
+    """CSV pour un tableur réglé en français (V0.11) : BOM UTF-8, séparateur « ; », virgule décimale, sans séparateur de
+    milliers (relu comme nombre) ; texte neutralisé contre l'injection de formules comme `to_csv`."""
+    def cell(x):
+        if x is None:
+            return ""
+        if isinstance(x, float) and not isinstance(x, bool):
+            return repr(x).replace(".", ",") if abs(x) < 1e15 else repr(x)
+        return neutralize(x)
+    buf = io.StringIO()
+    w = csv.writer(buf, delimiter=";", lineterminator="\r\n")
+    w.writerow([neutralize(h) for h in header])
+    for r in rows:
+        w.writerow([cell(x) for x in r])
+    return "\ufeff" + buf.getvalue()
+
+
 def export(r: dict, fmt: str) -> str:
     """Résultat → texte JSON (complet, valeurs brutes), CSV (neutralisé) ou Markdown (neutralisé, échappé, + source)."""
     if fmt == "json":
@@ -1548,11 +1741,13 @@ def export(r: dict, fmt: str) -> str:
     header, rows = result_table(r)
     if fmt == "csv":
         return to_csv(header, rows)
+    if fmt == "csv-fr":
+        return to_csv_fr(header, rows)
     if fmt == "html":
         return html_page(f"Résultat {r['operation']['type']} — {r['provenance']['fichier']}", [html_table(header, rows)],
                          source_line(r))
     if fmt != "md":
-        raise DataError(f"format inconnu : {fmt} (json, csv, md, html)")
+        raise DataError(f"format inconnu : {fmt} (json, csv, csv-fr, md, html)")
     out = [md_table(header, rows), "", source_line(r)]
     res = r["resultat"]
     if r["operation"]["type"] == "profil":
@@ -1761,7 +1956,11 @@ def add_parser(sub) -> None:
     p.add_argument("--x", help="chart : colonne en abscisse (catégorie, nombre ou date)")
     p.add_argument("--y", help="chart : colonne en ordonnée (courbe, nuage)")
     p.add_argument("--classes", type=int, help="chart histogramme : nombre de classes (défaut 10)")
-    p.add_argument("--format", choices=["json", "md", "csv", "html"], default="json", help="format de sortie (défaut json)")
+    p.add_argument("--format", choices=["json", "md", "csv", "csv-fr", "html"], default="json",
+                   help="format de sortie (défaut json ; csv-fr : « ; » et virgule décimale pour un tableur français)")
+    p.add_argument("--normaliser", action="store_true", help="nombres « 1 234,50 € », unités et dates JJ/MM/AAAA reconnus "
+                                                            "(V0.11 ; toujours actif pour analyse, sauf --brut)")
+    p.add_argument("--brut", action="store_true", help="analyse : sans normalisation française (comportement V0.10)")
     p.add_argument("--calcul", action="append", default=[], help="colonne calculée « nom = expression » (répétable ; + - * / "
                                                                 "parenthèses, mois() annee() trimestre() jour() defaut() arrondi() abs() ; "
                                                                 "aucun eval)")
@@ -1792,13 +1991,16 @@ def cli(a, cfg=None) -> int:
             base["calculs"] = a.calcul
         if a.dedoublonner:
             base["dedoublonner"] = True
+        if a.normaliser:
+            base["normaliser"] = True
         if a.action == "analyse":
             from . import dataanalyse
             if not a.out or not a.mesure:
                 raise DataError("analyse : --mesure et --out DOSSIER requis")
             print(json.dumps(dataanalyse.analyse(a.fichier, a.out, roots, limits, mesure=a.mesure, dimensions=a.dimension,
                                                  periode=a.periode, feuille=a.feuille, filtres=a.filtre, manquants=missing,
-                                                 dedoublonner=a.dedoublonner, seuil_z=a.seuil_z, calculs=a.calcul),
+                                                 dedoublonner=a.dedoublonner, seuil_z=a.seuil_z, calculs=a.calcul,
+                                                 normaliser=not a.brut),
                              ensure_ascii=False, indent=2))
             return 0
         if a.action == "report":
