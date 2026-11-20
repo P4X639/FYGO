@@ -16,6 +16,7 @@ revérifie ce qui dépend des arguments (base, skill, mission d'un autre compte)
 from __future__ import annotations
 
 import json
+import re
 import secrets
 import time
 from dataclasses import dataclass, field
@@ -486,7 +487,18 @@ def _strs(v, name: str, most: int = 10) -> list[str]:
     if v is None or v == "":
         return []
     if isinstance(v, str):
-        v = [v]
+        s = v.strip()
+        if s.startswith("[") and s.endswith("]"):
+            # V0.11 (essai réel) : gpt-oss-20b envoie souvent la liste sous forme de texte (« ['Fournisseur'] »). Lecture de
+            # LITTÉRAUX seulement (ast.literal_eval n'exécute rien) ; en cas d'échec, le texte reste tel quel.
+            import ast
+            try:
+                lit = ast.literal_eval(s)
+                v = lit if isinstance(lit, list) else [v]
+            except (ValueError, SyntaxError):
+                v = [v]
+        else:
+            v = [v]
     if not isinstance(v, list) or len(v) > most or not all(isinstance(x, (str, int, float)) for x in v):
         raise ValueError(f"{name} : liste de {most} textes au plus attendue")
     return [str(x)[:300] for x in v]
@@ -560,7 +572,8 @@ def _data_query_raw(a, args, convo):
           "manquants": None if args.get("manquants") is None else str(args["manquants"])[:200], "normaliser": True}
     _data_v010(op, args)
     if kind == "groupby":
-        op.update(by=_strs(args.get("by"), "by", 5), agg=_strs(args.get("agg"), "agg"), tri=_strs(args.get("tri"), "tri", 5), top=top)
+        aggs = [re.sub(r"^\s*(\w+)\s*\(\s*(.+?)\s*\)\s*$", r"\1:\2", x) for x in _strs(args.get("agg"), "agg")]   # « somme(X) » → « somme:X »
+        op.update(by=_strs(args.get("by"), "by", 5), agg=aggs, tri=_strs(args.get("tri"), "tri", 5), top=top)
         if not op["by"] and not op["agg"]:
             raise ValueError("groupby : by et/ou agg requis")
     elif kind == "lignes":

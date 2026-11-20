@@ -306,3 +306,19 @@ class TestQueryDuplicatesWarning(unittest.TestCase):
             out2 = T._data_query(None, {"fichier": "a.csv", "operation": "groupby", "by": ["F"], "agg": ["somme:M"],
                                         "dedoublonner": "true"}, "")
             self.assertNotIn("double exact", out2)
+
+
+class TestToleranceArgs(unittest.TestCase):
+    def test_stringified_list_and_function_syntax(self):
+        import tempfile
+        from pathlib import Path
+        from unittest import mock
+        from chat import tools as T
+        self.assertEqual(T._strs("['Fournisseur', 'Mois']", "by"), ["Fournisseur", "Mois"])
+        self.assertEqual(T._strs("[__import__('os')]", "by"), ["[__import__('os')]"])     # rien n'est exécuté
+        d = Path(tempfile.mkdtemp())
+        (d / "a.csv").write_text("F;M\nX;10\nY;5\n", encoding="utf-8")
+        with mock.patch.object(T, "_data_roots", lambda a: [d]), mock.patch.object(T, "_data_file", lambda a, f: str(d / "a.csv")):
+            out = T._data_query(None, {"fichier": "a.csv", "operation": "groupby", "by": "['F']", "agg": "['somme(M)']"}, "")
+        self.assertIn("somme", out)
+        self.assertIn("10", out)
