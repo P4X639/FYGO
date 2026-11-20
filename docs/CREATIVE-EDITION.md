@@ -30,7 +30,7 @@ Ce qui reste hors de portée sans nouveau modèle : l'**édition guidée par ins
 |---|---|---|
 | image → image | `-i/--init-img`, `--strength` (0 à 1, défaut 0,75) | **oui, mesuré** |
 | inpainting avec masque | `--mask` (PNG ; **blanc = régénéré, noir = conservé** — vérifié ici) | **oui, mesuré** (img2img masqué : le modèle n'est pas un modèle d'inpainting dédié) |
-| outpainting | pas d'option dédiée : `--image-preprocess target=init,mode=fit-pad,anchor=…,pad_color=…` + masque | **oui, mesuré** |
+| outpainting | pas d'option dédiée ; `--image-preprocess fit-pad` cale l'image d'entrée **mais impose la même géométrie au masque** (« mask geometry conflicts with init ») | **oui** : FYGO prépare lui-même la toile agrandie (PNG, stdlib), puis inpainting masqué de la bande |
 | agrandissement « hires fix » | `--hires`, `--hires-upscaler Lanczos|Latent…` | prévu pour txt2img (2ᵉ passe) ; pour une image existante FYGO fait l'équivalent : Lanczos (`--image-preprocess …filter=lanczos`) + img2img à faible force |
 | super-résolution ESRGAN | `-M upscale --upscale-model …` | **non : aucun modèle ESRGAN installé** (proposition § 8) |
 | édition par instructions / images de référence | `-r/--ref-image`, `--ref-image-args`, `--llm_vision` | **non** : Z-Image Turbo n'est pas un modèle d'édition ; nécessite Qwen-Image-Edit, FLUX.2 klein ou FLUX.1 Kontext (§ 2) |
@@ -165,7 +165,9 @@ de débruitage sur 8 et dure 18 s. Un serveur résident (`sd-server`, livré ave
 - **Outpainting (v4)** : **défaut trouvé** — la bande ajoutée est restée grise, seule une couture de ≈ 36 px a été
   régénérée (un arbre et un second mouton coupé). Masque correct (vérifié pixel par pixel) : sd-cli applique au masque le même
   calage `fit-pad` que l'image d'entrée, la bande ajoutée devenant « à conserver ». Correction : règle explicite
-  `target=mask,mode=stretch,…` (test unitaire ajouté) ; nouvel essai ci-dessous.
+  tentée ensuite (règle propre au masque) : **refusée par sd-cli** (« mask geometry conflicts with init; configure geometry on
+  init and filter on mask »). Correction retenue : toile préparée par FYGO, sans prétraitement (voir § 3) ; nouvel essai
+  ci-dessous.
 
 ## 6. Commandes pour essayer (dans le clone ; GPU : hors bac à sable Claude Code, sous le verrou des bancs)
 

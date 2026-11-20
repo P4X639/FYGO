@@ -14,7 +14,7 @@ Opérations, toutes exécutées par le moteur local de `Creative.generate` (stab
 - `inpaint`  : régénère la seule zone du masque (zone nommée — bas, haut, gauche, droite, centre — ou masque PNG fourni).
                Avec un modèle texte → image comme Z-Image Turbo, c'est un « img2img masqué » (le moteur mélange les latents
                hors masque), pas un modèle d'inpainting dédié ni une édition guidée par instructions.
-- `outpaint` : agrandit la toile d'un côté (le moteur cale l'image d'origine, `fit-pad`) et régénère la bande ajoutée.
+- `outpaint` : agrandit la toile d'un côté (toile préparée par FYGO, bande grise) et régénère la bande ajoutée + 32 px de couture.
 - `upscale`  : agrandissement Lanczos par le moteur suivi d'un raffinement par diffusion à faible force. **Ce n'est pas une
                super-résolution IA** (ESRGAN n'est pas installé) : les détails ajoutés sont réinventés par le modèle.
 
@@ -106,6 +106,78 @@ def write_mask(path: Path, w: int, h: int, rects: list[tuple[int, int, int, int]
     chunk = lambda t, d: struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xFFFFFFFF)
     Path(path).write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 0, 0, 0, 0))
                            + chunk(b"IDAT", zlib.compress(b"".join(rows), 6)) + chunk(b"IEND", b""))
+
+
+def _chunk(t: bytes, d: bytes) -> bytes:
+    return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xFFFFFFFF)
+
+
+def png_read_rgb(path: Path) -> tuple[int, int, list[bytearray]]:
+    """Décode un PNG 8 bits gris, RVB ou RVBA non entrelacé (sorties de sd-cli) en rangées RVB. Stdlib : sert à préparer la toile
+    d'un outpainting. Autres PNG (palette, 16 bits, entrelacés), JPEG, WebP : refusés avec un message clair."""
+    b = Path(path).read_bytes()
+    if b[:8] != b"\x89PNG\r\n\x1a\n":
+        raise CreativeError("outpainting : la version parente doit être un PNG (repartir d'une version produite par FYGO)")
+    i, idat, hdr = 8, [], None
+    while i < len(b):
+        n = struct.unpack(">I", b[i:i + 4])[0]
+        t, d = b[i + 4:i + 8], b[i + 8:i + 8 + n]
+        if t == b"IHDR":
+            hdr = struct.unpack(">IIBBBBB", d)
+        elif t == b"IDAT":
+            idat.append(d)
+        elif t == b"IEND":
+            break
+        i += 12 + n
+    w, h, depth, ctype, _, _, inter = hdr
+    if depth != 8 or ctype not in (0, 2, 6) or inter:
+        raise CreativeError("outpainting : PNG 8 bits (gris, RVB ou RVBA) non entrelacé attendu")
+    bpp = {0: 1, 2: 3, 6: 4}[ctype]
+    raw, stride = zlib.decompress(b"".join(idat)), w * bpp
+    if len(raw) != h * (stride + 1):
+        raise CreativeError("PNG tronqué")
+    rows, prev = [], bytearray(stride)
+    for y in range(h):
+        f, cur = raw[y * (stride + 1)], bytearray(raw[y * (stride + 1) + 1:(y + 1) * (stride + 1)])
+        if f == 1:
+            for x in range(bpp, stride):
+                cur[x] = (cur[x] + cur[x - bpp]) & 0xFF
+        elif f == 2:
+            cur = bytearray((c + p) & 0xFF for c, p in zip(cur, prev))
+        elif f == 3:
+            for x in range(stride):
+                cur[x] = (cur[x] + ((cur[x - bpp] if x >= bpp else 0) + prev[x]) // 2) & 0xFF
+        elif f == 4:
+            for x in range(stride):
+                a = cur[x - bpp] if x >= bpp else 0
+                c = prev[x - bpp] if x >= bpp else 0
+                bb = prev[x]
+                pa, pb, pc = abs(bb - c), abs(a - c), abs(a + bb - 2 * c)
+                cur[x] = (cur[x] + (a if pa <= pb and pa <= pc else bb if pb <= pc else c)) & 0xFF
+        elif f != 0:
+            raise CreativeError("PNG : filtre inconnu")
+        rows.append(cur)
+        prev = cur
+    if bpp == 4:
+        rows = [bytearray(r[k] for k in range(len(r)) if k % 4 != 3) for r in rows]
+    elif bpp == 1:
+        rows = [bytearray(v for v in r for _ in range(3)) for r in rows]
+    return w, h, rows
+
+
+def write_canvas(path: Path, parent: Path, w: int, h: int, dx: int, dy: int, fill: bytes = b"\x80\x80\x80") -> None:
+    """Toile d'outpainting : PNG RVB w × h rempli de `fill`, image parente collée en (dx, dy)."""
+    pw, ph, rows = png_read_rgb(parent)
+    blank = fill * w
+    out = []
+    for y in range(h):
+        if dy <= y < dy + ph:
+            r = rows[y - dy]
+            out.append(b"\x00" + blank[:dx * 3] + bytes(r) + blank[(dx + pw) * 3:])
+        else:
+            out.append(b"\x00" + blank)
+    Path(path).write_bytes(b"\x89PNG\r\n\x1a\n" + _chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0))
+                           + _chunk(b"IDAT", zlib.compress(b"".join(out), 6)) + _chunk(b"IEND", b""))
 
 
 def region_rect(region: str, w: int, h: int, frac: float = 0.3) -> tuple[int, int, int, int]:
@@ -230,18 +302,21 @@ class Editor:
                 rect = region_rect(region, pw, ph, frac)
                 write_mask(mask, pw, ph, [rect], feather)
                 entry["mask"] = {"zone": region, "part": round(float(frac), 2), "rect": list(rect), "fondu_px": feather}
-            if (w, h) != (pw, ph):
-                pre.append(f"target=mask,mode=stretch,filter=nearest,width={w},height={h}")
+            # le masque suit la géométrie de l'image d'entrée (règle imposée par sd-cli) : pas de règle propre
         elif op == "outpaint":
             if direction not in DIRECTIONS:
                 raise CreativeError(f"côté inconnu : {direction} ({', '.join(DIRECTIONS)})")
             px = max(64, int(pixels) // 16 * 16)
             w, h = (w, h + px) if direction in ("bas", "haut") else (w + px, h)
             self.cr.check_size(w, h)
-            # le masque est déjà à la taille de la nouvelle toile : règle explicite, sinon sd-cli lui applique le même calage que
-            # l'image d'entrée et la bande ajoutée devient « conservée » (constaté le 20/11 : bande restée grise, v4 du projet mouton)
-            pre = [f"target=init,mode=fit-pad,filter=lanczos,width={w},height={h},anchor={DIRECTIONS[direction]},pad_color=#808080",
-                   f"target=mask,mode=stretch,filter=nearest,width={w},height={h}"]
+            # toile préparée par FYGO (stdlib) : sd-cli impose au masque la géométrie de l'image d'entrée (« mask geometry
+            # conflicts with init ») ; avec --image-preprocess fit-pad, la bande ajoutée devenait « à conserver » (20/11, v4)
+            dx = px if direction == "gauche" else 0
+            dy = px if direction == "haut" else 0
+            canvas = d / f"{vid}-canvas.png"
+            write_canvas(canvas, src, w, h, dx, dy)
+            src, pre = canvas, []
+            entry["toile"] = canvas.name
             ov = 32                                          # recouvrement : la couture est régénérée elle aussi
             rect = {"bas": (0, h - px - ov, w, h), "haut": (0, 0, w, px + ov),
                     "droite": (w - px - ov, 0, w, h), "gauche": (0, 0, px + ov, h)}[direction]
@@ -264,13 +339,16 @@ class Editor:
                                  init_img=src, mask=mask, strength=s, preprocess=tuple(pre), protect=protect, actor=actor,
                                  mission_id=mission_id)
         except Exception:
-            if mask and mask.exists() and not (d / f"{vid}.png").exists():
-                mask.unlink()                               # masque d'une tentative échouée : pas de trace orpheline
+            if not (d / f"{vid}.png").exists():             # tentative échouée : ni masque ni toile orphelins
+                for f in (mask, d / f"{vid}-canvas.png"):
+                    if f and f.exists():
+                        f.unlink()
             raise
         out = d / f"{vid}.png"
         out.chmod(0o444)
-        if mask:
-            mask.chmod(0o444)
+        for f in (mask, d / f"{vid}-canvas.png"):
+            if f and f.exists():
+                f.chmod(0o444)
         v = {"id": vid, "file": out.name, "parent": par["id"], "op": op, "task": OPS[op], "prompt": prompt[:500], "seed": int(seed),
              "strength": r.get("strength"), "steps": r.get("steps"), "model": r["model"], "license": r.get("license", ""),
              "width": w, "height": h, "format": "png", "sha256": r["sha256"], "parent_sha256": par["sha256"],

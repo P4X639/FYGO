@@ -109,8 +109,12 @@ class TestEditor(Base):
         self.ed.start("p", self.src)
         r = self.ed.edit("p", "outpaint", "more meadow", direction="bas", pixels=256)
         self.assertEqual((r["width"], r["height"], r["mask"]["pixels"]), (832, 1472, 256))
-        self.assertIn("anchor=top", self.calls.read_text().splitlines()[-1])
-        self.assertIn("target=mask,mode=stretch,filter=nearest,width=832,height=1472", self.calls.read_text().splitlines()[-1])
+        args = self.calls.read_text().splitlines()[-1]
+        self.assertNotIn("--image-preprocess", args)                   # sd-cli impose au masque la géométrie de l'entrée
+        self.assertIn(f"-i {self.ed.root / 'p' / 'v1-canvas.png'}", args)
+        from fygo.creative_edit import png_read_rgb
+        w, h, rows = png_read_rgb(self.ed.root / "p" / "v1-canvas.png")
+        self.assertEqual((w, h, bytes(rows[1300][:3]), bytes(rows[150][300:303])), (832, 1472, b"\x80\x80\x80", b"\xff\xff\xff"))
         self.assertEqual(image_info(self.ed.root / "p" / r["mask_file"])[1:], (832, 1472))
         r = self.ed.edit("p", "upscale", "sharp photo", scale=1.2, parent="v0")
         self.assertEqual((r["width"], r["height"], r["strength"]), (992, 1456, 0.3))
@@ -163,3 +167,22 @@ class TestEditor(Base):
             self.cr.generate("img2img", "x", out, name="o.png", width=832, height=1216, init_img=out / "in.png")   # pas d'écrasement
         with self.assertRaises(CreativeError):
             self.cr.generate("img2img", "x", out, name="p.png", width=832, height=1216, init_img=out / "in.png", preprocess=("a;rm -rf",))
+
+
+class TestPngDecoder(Base):
+    def test_matches_pillow_on_all_filters(self):
+        try:
+            from PIL import Image
+        except ImportError:                                            # Pillow n'est pas une dépendance de FYGO
+            self.skipTest("Pillow absent")
+        import random
+        from fygo.creative_edit import png_read_rgb
+        rnd = random.Random(3)
+        im = Image.new("RGB", (37, 23))
+        im.putdata([(rnd.randrange(256), (x * 7) % 256, (x * y) % 256) for y in range(23) for x in range(37)] and
+                   [(rnd.randrange(256), (i * 7) % 256, (i // 37 * 11) % 256) for i in range(37 * 23)])
+        for mode in ("RGB", "RGBA"):
+            p = Path(self.tmp.name) / f"t-{mode}.png"
+            im.convert(mode).save(p, optimize=True)                   # optimize : Pillow choisit les filtres 0 à 4 par rangée
+            w, h, rows = png_read_rgb(p)
+            self.assertEqual((w, h, b"".join(rows)), (37, 23, im.tobytes()), mode)
