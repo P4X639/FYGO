@@ -118,7 +118,24 @@ face à l'extrait d'une autre question (« croisé ») et un nombre altéré («
 Le vérificateur combiné ne déclare aucun négatif « soutenu » et garde 91 % de rappel ; c'est la méthode retenue.
 Limite : étiquettes relues par l'agent, pas par le propriétaire ; 2 vrais négatifs seulement, le reste construit.
 
-<!-- C_APPLY -->
+### Application aux 12 passages de la série D (mesuré, 390 appels du juge, `reports/nuit-C-verif.json`)
+
+Moyennes par passage (35 réponses ; valeurs des 3 passages entre parenthèses) :
+
+| Configuration | Réponses aux citations valides | Affirmations citées | Soutenues | Non soutenues | Affirmations factuelles non citées | Part soutenue des citées |
+|---|---|---|---|---|---|---|
+| prod | 7,3 (9, 8, 5) | 20,3 | 12,7 | 7,3 | 72,3 | **0,62** |
+| prodfix | 8,3 (8, 11, 6) | 22,3 | 13,7 | 7,0 | 108,3 | 0,61 |
+| exp (palier 5) | 23,7 (22, 24, 25) | 53,3 | 43,0 | 5,3 | 26,3 | **0,81** |
+| exp2 | **25,3** (26, 25, 25) | 60,0 | 54,0 | **3,3** | 24,7 | **0,90** |
+
+Lecture :
+- En production, plus d'un tiers des affirmations citées ne sont **pas** soutenues par l'extrait qu'elles citent, et la
+  plupart des affirmations factuelles ne citent rien.
+- Le palier 5 multiplie par 2,6 les affirmations citées et porte la part soutenue à 0,81.
+- exp2 (P2 élargi, nouvel essai, « décomposer ») fait mieux sur la fidélité des citations : 0,90, et 3,3 non soutenues
+  contre 5,3. Il n'apporte pourtant rien sur la justesse (section D). Ce gain de fidélité est une mesure, pas encore une
+  décision : il reste à isoler la part de chaque élément.
 
 ## D. Production contre P1–P4 : 3 passages indépendants par configuration (mesuré, 20/11, 00 h 23 à 02 h 03)
 
@@ -169,8 +186,9 @@ Lecture :
    Proposition : l'activer en production (redémarrage de fygo-chat-adapter), puis le mesurer à nouveau sur la production.
 2. **Ajouter `FYGO_CHAT_FINAL_RETRY` au palier 5** (déjà actif dans exp2 sans effet négatif sur la justesse) : cause
    établie, suppression totale des réponses vides. Seul, il ne suffit pas.
-3. **Ne pas retenir** pour l'instant le signal P2 élargi ni la consigne « décomposer » : pas de gain mesuré, latence p95
-   plus élevée.
+3. Signal P2 élargi et consigne « décomposer » : pas de gain de justesse et p95 plus élevé (+8 s), mais citations plus
+   fidèles (part soutenue 0,90 contre 0,81). **À isoler** par une mesure dédiée de 3 passages par élément avant toute
+   décision ; pas d'activation en l'état.
 4. Jeu n° 3 : reclasser x-abs-03 (prémisse fausse) et revoir la clé de x-multi-01 avant la prochaine mesure.
 
 

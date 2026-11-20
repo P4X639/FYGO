@@ -117,6 +117,8 @@ réglage), **validé** (exercé sur une vraie instance, avec de vrais modèles),
 | Assistant : latence médiane, p95 | 7,8 s ; 22,0 s | palier 5 : 11,1 s ; 24,7 s | idem |
 | Hallucinations relues (12 passages) | 0 | 0 | idem |
 | Vérificateur de citations (ancres + juge), étalonnage | — | rappel 0,91 ; 0 négatif accepté sur 26 | idem, section C |
+| Part des affirmations citées réellement soutenues par l'extrait cité (juge étalonné, 12 passages) | production 0,62 | palier 5 0,81 ; exp2 0,90 | idem, section C |
+| Réponses aux citations toutes valides, sur 35 | production 7,3 | palier 5 23,7 ; exp2 25,3 | idem |
 | Débit des modèles, stabilité (5 répétitions) | — | 20b 75,8 t/s (CV 0,7 %) ; qwen3.6 61,7 t/s (CV 0,1 %) | docs/LABO-MODELES.md |
 | Mode conseil : coût par décision | — | médiane 4,7 ms | docs/ROUTAGE-CONSEIL.md |
 | Mémoire hôte de gpt-oss-20b | 8,0 Gio de RSS (vérifié) dont ≈ 8 Gio de cache d'invites | proposition A1 : ≈ 6 Gio rendus (non appliquée) | docs/ARCHITECTURE-V09.md |
@@ -126,7 +128,9 @@ réglage), **validé** (exercé sur une vraie instance, avec de vrais modèles),
 - **Assistant** :
   - le correctif des réponses vides supprime toutes les réponses vides, mais seul il n'améliore pas la justesse de
     façon significative : la cause principale des erreurs de production reste le choix de base, corrigé par P1–P4 ;
-  - le signal P2 élargi n'apporte pas de gain en ligne (exp2 = exp) ; le choix de base en ligne n'a pas été mesuré seul ;
+  - le signal P2 élargi et la consigne « décomposer » (exp2) n'améliorent pas la justesse, mais rendent les citations plus
+    fidèles (0,90 contre 0,81) : la part de chaque élément reste à isoler ; le choix de base en ligne n'a pas été mesuré
+    seul ;
   - défaut confirmé par l'intégration (S3, passage 2) : réponse vide en configuration de production.
 - **Navigateur** : non vérifiés, l'envoi du CSRF par la page de veille, le rendu des graphiques SVG dans un lecteur
   d'écran et l'ouverture de l'ODT dans LibreOffice (absent de la machine).
