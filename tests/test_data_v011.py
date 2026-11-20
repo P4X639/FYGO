@@ -271,3 +271,21 @@ class ChatDataV011(ChatDataCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestQueryAmbiguity(unittest.TestCase):
+    """V0.11, essai réel : « montant total » → le modèle choisissait Montant TTC seul. Le refus nomme les candidates."""
+    def test_ambiguous_column_refused_with_candidates(self):
+        import tempfile
+        from pathlib import Path
+        from unittest import mock
+        from chat import tools as T
+        from fygo.dataset import DataError
+        d = Path(tempfile.mkdtemp())
+        (d / "a.csv").write_text("Fournisseur;Montant HT;Montant TTC\nX;10,00;12,00\nY;20,00;24,00\n", encoding="utf-8")
+        with mock.patch.object(T, "_data_roots", lambda a: [d]), mock.patch.object(T, "_data_file", lambda a, f: str(d / "a.csv")):
+            with self.assertRaises(DataError) as cm:
+                T._data_query(None, {"fichier": "a.csv", "operation": "groupby", "by": [], "agg": ["somme:montant"]}, "")
+        self.assertIn("AMBIGUË", str(cm.exception))
+        self.assertIn("Montant HT", str(cm.exception))
+        self.assertIn("Montant TTC", str(cm.exception))

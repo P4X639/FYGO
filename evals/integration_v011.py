@@ -128,7 +128,7 @@ def p_donnees() -> dict:
     t2 = convo(["Quel est le montant total dans donnees/achats.csv ?"], cid + "-b")
     b = t2[0]["assistant"]
     return {"tours": t + t2, "controles": {
-        "outil_data_utilise": "data_analyse" in a,
+        "outil_data_utilise": any(x in a for x in ("data_analyse", "data_query", "data_profile")),
         "total_HT_juste": "1036355,10" in norm or "1036355,1" in norm or "103635510" in norm,
         "doublons_signales": "doublon" in a.lower(),
         "variante_ATELIER_signalee": "ATELIER BRESLE" in a,

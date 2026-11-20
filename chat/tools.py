@@ -546,7 +546,7 @@ def _data_profile(a, args, convo):
     return _bounded(payload, (payload, "colonnes"))
 
 
-def _data_query(a, args, convo):
+def _data_query_raw(a, args, convo):
     from fygo.dataset import run
     kind = {"groupby": "groupby", "agregation": "groupby", "lignes": "lignes", "pivot": "pivot",
             "anomalies": "anomalies"}.get(str(args.get("operation")))
@@ -608,6 +608,37 @@ def _data_v010(op: dict, args: dict) -> None:
 
 def _analyse_dir(a):
     return PurePath(a.s.cfg.path("data", "var")) / "donnees-analyses"
+
+
+def _data_query(a, args, convo):
+    """V0.11 (essai réel du chat) : sur une colonne inconnue qui désigne PLUSIEURS colonnes (« montant » → Montant HT et
+    Montant TTC), le modèle choisissait seul l'une d'elles. Le refus nomme maintenant les candidates et exige la question à
+    l'utilisateur ; une seule candidate est seulement suggérée (jamais substituée)."""
+    import re as _re
+    from fygo.dataset import DataError, run
+    try:
+        return _data_query_raw(a, args, convo)
+    except DataError as e:
+        m = _re.search(r"colonne inconnue « ([^»]+) »", str(e))
+        if not m:
+            raise
+        want = m.group(1).strip()
+        if ":" in want:
+            want = want.split(":", 1)[1]
+        key = " ".join(_re.findall(r"\w+", want.lower()))
+        try:
+            prof = run({"type": "profil", "fichier": _data_file(a, args.get("fichier")), "feuille": args.get("feuille") or None,
+                        "normaliser": True}, _data_roots(a), _data_limits())
+            names = [c["nom"] for c in prof["resultat"]["colonnes"]]
+        except Exception:
+            raise e
+        cands = [n for n in names if key and _re.search(r"\b" + _re.escape(key) + r"\b", " ".join(_re.findall(r"\w+", str(n).lower())))]
+        if len(cands) > 1:
+            raise DataError(f"colonne « {want} » AMBIGUË : plusieurs colonnes correspondent ({', '.join(cands)}). Ne choisis pas à la "
+                            "place de l'utilisateur : demande-lui laquelle utiliser, sans donner de résultat chiffré.") from None
+        if len(cands) == 1:
+            raise DataError(f"{e} — colonne au nom proche : « {cands[0]} » (à confirmer avec l'utilisateur si le sens peut différer)") from None
+        raise
 
 
 def _data_analyse(a, args, convo):
