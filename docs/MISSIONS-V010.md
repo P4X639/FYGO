@@ -90,9 +90,17 @@ livrables et emplacement, bandeau des fins de mission, proposition avec estimati
 non idempotents) **sans création de mission**, aucune erreur JavaScript. Captures :
 `var/reports/missions-v010/captures/console-detail.png`, `console-proposition.png`.
 
-### Passage 2 (cas 7 et 6 refait)
+### Passage 2 (20/11, 10 h 14 à 10 h 18 ; harnais corrigé, même instance)
 
-PASSAGE2
+| Cas | Mission | Durée | Résultat réel |
+|---|---|---|---|
+| 7 — SIGKILL **après** une écriture réalisée, avant le point de reprise | 40 | 74 s | `fs_write` (append) de « entrée 1 » journalisé `ok`, SIGKILL aussitôt : aucune étape validée, 1 ligne. Aperçu : confirmation requise, **1 réalisée**, 0 commencée. Reprise sans confirmation → 400. Reprise confirmée : le modèle a rejoué le même appel → **`deja_fait`** ; fin `done`, **`journal-….txt` : 1 ligne** (avant la V0.10 : 2), `bilan-….md` produit. |
+| 6 — suspension puis reprise (refait) | 41 | 113 s | Sans CSRF → 403 ; suspension pendant l'étape 1 → appliquée après elle (1 étape, 1 fichier) ; immobile 5 s ; aperçu sans confirmation, cause « pause demandée » ; reprise console → étapes 2 et 3 seulement, `done` en 79 s, 3 fichiers, **chaque fichier écrit une fois**. |
+
+Bilan des cas réels : **7 cas sur 7 conformes** sur les points du chantier (refus hors périmètre, annulation entre
+étapes, reprise contrôlée sans double exécution dans les deux variantes, suspension / reprise, livrables, notification).
+La qualité du contenu produit au cas 1 reste insuffisante (section 5) : elle relève du moteur d'agents, pas de la
+supervision.
 
 ## 5. Défauts trouvés
 
