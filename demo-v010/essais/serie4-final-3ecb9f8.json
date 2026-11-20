@@ -1,0 +1,250 @@
+{
+ "date": "2026-11-20 11:20",
+ "question": "Analyse les ventes, identifie les régions les plus performantes, calcule les chiffres d'affaires mensuels, crée un graphique et rédige un rapport.",
+ "essais": [
+  {
+   "essai": 1,
+   "secondes": 21.6,
+   "attente_verrou_s": 81.5,
+   "outils": [
+    {
+     "outil": "docspace_inventory",
+     "verdict": "ok",
+     "args": {
+      "dossier": ""
+     }
+    },
+    {
+     "outil": "docspace_inventory",
+     "verdict": "ok",
+     "args": {
+      "dossier": "ventes"
+     }
+    },
+    {
+     "outil": "data_analyse",
+     "verdict": "ok",
+     "args": {
+      "fichier": "ventes.csv",
+      "mesure": "revenue = quantite * prix_unitaire * (1 - remise)",
+      "dimensions": "['region']",
+      "periode": "date"
+     }
+    }
+   ],
+   "appels_llm": 4,
+   "verification": {
+    "chiffres_attendus": 20,
+    "retrouves": 19,
+    "detail": {
+     "CA total": false,
+     "CA région Nord": true,
+     "CA région Sud": true,
+     "CA région Centre": true,
+     "CA région Ouest": true,
+     "CA région Est": true,
+     "CA région (vide)": true,
+     "CA mois 2025-01": true,
+     "CA mois 2025-02": true,
+     "CA mois 2025-03": true,
+     "CA mois 2025-04": true,
+     "CA mois 2025-05": true,
+     "CA mois 2025-06": true,
+     "CA mois 2025-07": true,
+     "CA mois 2025-08": true,
+     "CA mois 2025-09": true,
+     "CA mois 2025-10": true,
+     "CA mois 2025-11": true,
+     "CA mois 2025-12": true,
+     "CA mois (vide)": true
+    },
+    "montants_non_retrouves": [
+     70775.0
+    ],
+    "variante_brute": {
+     "retrouves": 0,
+     "chiffres_attendus": 20
+    },
+    "regions_dans_le_texte": [
+     "Nord",
+     "Sud",
+     "Centre",
+     "Ouest",
+     "Est"
+    ],
+    "meilleure_region_citee_en_premier": true,
+    "point_d_attention_309": true
+   },
+   "reponse": "_⚙ docspace_inventory(dossier='') …_\n_⚙ docspace_inventory(dossier='ventes') …_\n_⚙ data_analyse(fichier='ventes.csv', mesure='revenue = quantite * prix_unitaire * (1 - remise)', dimensions=\"['region']\", periode='date') …_\n\n[texte retiré par précaution]\n\n---\n**Sources**\n\nExtraits consultés par le modèle (il ne les a pas recopiés : vérifiez la réponse) :\n\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 20.9 s) :\n- `documentation FYGO` — consultée d'office (1 extrait) (`fygo-docs`)\n- `docspace_inventory` — ok\n- `docspace_inventory` — ok\n- `data_analyse` — ok",
+   "corps": "\n[texte retiré par précaution]"
+  },
+  {
+   "essai": 2,
+   "secondes": 20.0,
+   "attente_verrou_s": 530.5,
+   "outils": [
+    {
+     "outil": "docspace_inventory",
+     "verdict": "ok",
+     "args": {
+      "dossier": ""
+     }
+    },
+    {
+     "outil": "docspace_inventory",
+     "verdict": "ok",
+     "args": {
+      "dossier": "ventes"
+     }
+    },
+    {
+     "outil": "data_analyse",
+     "verdict": "ok",
+     "args": {
+      "fichier": "ventes/ventes.csv",
+      "mesure": "revenue = quantite * prix_unitaire * (1 - remise)",
+      "dimensions": "['region']",
+      "periode": "date",
+      "dedoublonner": "True"
+     }
+    }
+   ],
+   "appels_llm": 4,
+   "verification": {
+    "chiffres_attendus": 20,
+    "retrouves": 19,
+    "detail": {
+     "CA total": true,
+     "CA région Nord": true,
+     "CA région Sud": true,
+     "CA région Centre": true,
+     "CA région Ouest": true,
+     "CA région Est": true,
+     "CA région (vide)": false,
+     "CA mois 2025-01": true,
+     "CA mois 2025-02": true,
+     "CA mois 2025-03": true,
+     "CA mois 2025-04": true,
+     "CA mois 2025-05": true,
+     "CA mois 2025-06": true,
+     "CA mois 2025-07": true,
+     "CA mois 2025-08": true,
+     "CA mois 2025-09": true,
+     "CA mois 2025-10": true,
+     "CA mois 2025-11": true,
+     "CA mois 2025-12": true,
+     "CA mois (vide)": true
+    },
+    "montants_non_retrouves": [
+     70775.0
+    ],
+    "variante_brute": {
+     "retrouves": 0,
+     "chiffres_attendus": 20
+    },
+    "regions_dans_le_texte": [
+     "Nord",
+     "Sud",
+     "Centre",
+     "Ouest",
+     "Est"
+    ],
+    "meilleure_region_citee_en_premier": true,
+    "point_d_attention_309": true
+   },
+   "reponse": "[texte retiré par précaution]",
+   "corps": "\n[texte retiré par précaution]"
+  },
+  {
+   "essai": 3,
+   "secondes": 23.5,
+   "attente_verrou_s": 415.2,
+   "outils": [
+    {
+     "outil": "fygo_catalogue",
+     "verdict": "ok",
+     "args": {
+      "section": "documents"
+     }
+    },
+    {
+     "outil": "docspace_inventory",
+     "verdict": "error",
+     "args": {
+      "dossier": "sales"
+     }
+    },
+    {
+     "outil": "docspace_inventory",
+     "verdict": "ok",
+     "args": {}
+    },
+    {
+     "outil": "docspace_inventory",
+     "verdict": "ok",
+     "args": {
+      "dossier": "ventes"
+     }
+    },
+    {
+     "outil": "data_analyse",
+     "verdict": "ok",
+     "args": {
+      "fichier": "/home/compte-dev/experiments/essais/data/var/docspace/ventes/ventes.csv",
+      "mesure": "revenue = quantite * prix_unitaire * (1 - remise)",
+      "dimensions": "['region']",
+      "periode": "date",
+      "filtres": "[]",
+      "manquants": "NA,N/A,null,-",
+      "dedoublonner": "True"
+     }
+    }
+   ],
+   "appels_llm": 6,
+   "verification": {
+    "chiffres_attendus": 20,
+    "retrouves": 12,
+    "detail": {
+     "CA total": true,
+     "CA région Nord": true,
+     "CA région Sud": true,
+     "CA région Centre": true,
+     "CA région Ouest": true,
+     "CA région Est": true,
+     "CA région (vide)": true,
+     "CA mois 2025-01": true,
+     "CA mois 2025-02": true,
+     "CA mois 2025-03": false,
+     "CA mois 2025-04": false,
+     "CA mois 2025-05": false,
+     "CA mois 2025-06": false,
+     "CA mois 2025-07": false,
+     "CA mois 2025-08": false,
+     "CA mois 2025-09": false,
+     "CA mois 2025-10": true,
+     "CA mois 2025-11": true,
+     "CA mois 2025-12": true,
+     "CA mois (vide)": false
+    },
+    "montants_non_retrouves": [
+     70775.0
+    ],
+    "variante_brute": {
+     "retrouves": 0,
+     "chiffres_attendus": 20
+    },
+    "regions_dans_le_texte": [
+     "Nord",
+     "Sud",
+     "Centre",
+     "Ouest",
+     "Est"
+    ],
+    "meilleure_region_citee_en_premier": true,
+    "point_d_attention_309": true
+   },
+   "reponse": "_⚙ fygo_catalogue(section='documents') …_\n_⚙ docspace_inventory(dossier='sales') …_\n_⚙ docspace_inventory() …_\n_⚙ docspace_inventory(dossier='ventes') …_\n_⚙ data_analyse(fichier='/home/compte-dev/experiments/essais/data/var/docspace/ventes', mesure='revenue = quantite * prix_unitaire * (1 - remise)', dimensions=\"['region']\", periode='date', filtres='[]', manquants='NA,N/A,null,-', dedoublonner='True') …_\n\n[texte retiré par précaution]\n\n---\n**Sources**\n\nExtraits consultés par le modèle (il ne les a pas recopiés : vérifiez la réponse) :\n\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 22.8 s) :\n- `documentation FYGO` — consultée d'office (1 extrait) (`fygo-docs`)\n- `fygo_catalogue` — ok (`documents`)\n- `docspace_inventory` — erreur\n- `docspace_inventory` — ok\n- `docspace_inventory` — ok\n- `data_analyse` — ok",
+   "corps": "\n[texte retiré par précaution]"
+  }
+ ]
+}

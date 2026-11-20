@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="326" viewBox="0 0 720 326" role="img" aria-labelledby="g862be6aed3-t g862be6aed3-d" font-family="sans-serif" font-size="12">
+<title id="g862be6aed3-t">Distribution de prix</title>
+<desc id="g862be6aed3-d">Histogramme de prix : 245 valeurs en 10 classes. Source : ventes-cp1252.csv (SHA-256 8cc35893adbcd28a…), 245 enregistrement(s).</desc>
+<rect width="720" height="326" fill="#ffffff"/>
+<text x="10" y="22" font-size="14" font-weight="bold">Distribution de prix</text>
+<text x="214" y="40" text-anchor="end" font-style="italic">classes de prix</text>
+<line x1="220" y1="46" x2="220" y2="266" stroke="#dddddd"/>
+<text x="220" y="280" text-anchor="middle">0</text>
+<line x1="322.5" y1="46" x2="322.5" y2="266" stroke="#dddddd"/>
+<text x="322.5" y="280" text-anchor="middle">10</text>
+<line x1="425" y1="46" x2="425" y2="266" stroke="#dddddd"/>
+<text x="425" y="280" text-anchor="middle">20</text>
+<line x1="527.5" y1="46" x2="527.5" y2="266" stroke="#dddddd"/>
+<text x="527.5" y="280" text-anchor="middle">30</text>
+<line x1="630" y1="46" x2="630" y2="266" stroke="#dddddd"/>
+<text x="630" y="280" text-anchor="middle">40</text>
+<line x1="220" y1="46" x2="220" y2="266" stroke="#444444"/>
+<line x1="220" y1="266" x2="630" y2="266" stroke="#444444"/>
+<text x="425" y="298" text-anchor="middle">effectif</text>
+<text x="214" y="61" text-anchor="end">[1.25 ; 2.125[</text>
+<rect x="220" y="49" width="317.75" height="16" fill="#3b6ea5"><title>[1.25 ; 2.125[ : 31</title></rect>
+<text x="541.75" y="61">31</text>
+<text x="214" y="83" text-anchor="end">[2.125 ; 3[</text>
+<rect x="220" y="71" width="317.75" height="16" fill="#3b6ea5"><title>[2.125 ; 3[ : 31</title></rect>
+<text x="541.75" y="83">31</text>
+<text x="214" y="105" text-anchor="end">[3 ; 3.875[</text>
+<rect x="220" y="93" width="317.75" height="16" fill="#3b6ea5"><title>[3 ; 3.875[ : 31</title></rect>
+<text x="541.75" y="105">31</text>
+<text x="214" y="127" text-anchor="end">[3.875 ; 4.75[</text>
+<rect x="220" y="115" width="0" height="16" fill="#3b6ea5"><title>[3.875 ; 4.75[ : 0</title></rect>
+<text x="224" y="127">0</text>
+<text x="214" y="149" text-anchor="end">[4.75 ; 5.625[</text>
+<rect x="220" y="137" width="317.75" height="16" fill="#3b6ea5"><title>[4.75 ; 5.625[ : 31</title></rect>
+<text x="541.75" y="149">31</text>
+<text x="214" y="171" text-anchor="end">[5.625 ; 6.5[</text>
+<rect x="220" y="159" width="317.75" height="16" fill="#3b6ea5"><title>[5.625 ; 6.5[ : 31</title></rect>
+<text x="541.75" y="171">31</text>
+<text x="214" y="193" text-anchor="end">[6.5 ; 7.375[</text>
+<rect x="220" y="181" width="0" height="16" fill="#3b6ea5"><title>[6.5 ; 7.375[ : 0</title></rect>
+<text x="224" y="193">0</text>
+<text x="214" y="215" text-anchor="end">[7.375 ; 8.25[</text>
+<rect x="220" y="203" width="307.5" height="16" fill="#3b6ea5"><title>[7.375 ; 8.25[ : 30</title></rect>
+<text x="531.5" y="215">30</text>
+<text x="214" y="237" text-anchor="end">[8.25 ; 9.125[</text>
+<rect x="220" y="225" width="307.5" height="16" fill="#3b6ea5"><title>[8.25 ; 9.125[ : 30</title></rect>
+<text x="531.5" y="237">30</text>
+<text x="214" y="259" text-anchor="end">[9.125 ; 10]</text>
+<rect x="220" y="247" width="307.5" height="16" fill="#3b6ea5"><title>[9.125 ; 10] : 30</title></rect>
+<text x="531.5" y="259">30</text>
+</svg>

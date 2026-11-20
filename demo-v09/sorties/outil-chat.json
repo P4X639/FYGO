@@ -1,0 +1,333 @@
+{
+ "outils_proposes": [
+  "data_profile",
+  "data_query"
+ ],
+ "data_query_groupby": {
+  "fichier": "ventes.xlsx",
+  "sha256": "2c1db533f5d2736b67521a55cea8f676d172abad54e8db71f521110d7a6d20fa",
+  "format": "xlsx",
+  "encodage": "xml (utf-8)",
+  "enregistrements_total": 245,
+  "enregistrements_utilises": 245,
+  "operation": "groupby ; par region ; somme(unites), mediane(unites) ; tri somme(unites) desc ; manquants : vides + NA, N/A, null, -",
+  "empreinte_resultat": "8bc8b56a4d149e03e5215d4804002cea08478760c8ac2a3bd021988b47e683c5",
+  "consigne": "citer le fichier et le SHA-256 ; ne rapporter que des chiffres présents ici",
+  "resultat": {
+   "colonnes": [
+    "region",
+    "somme(unites)",
+    "mediane(unites)"
+   ],
+   "lignes": [
+    [
+     "Sud",
+     314,
+     6
+    ],
+    [
+     "Nord",
+     306,
+     5.0
+    ],
+    [
+     "Est",
+     303,
+     5
+    ],
+    [
+     "Ouest",
+     148,
+     4
+    ]
+   ],
+   "top": {
+    "n": null,
+    "lignes_avant_top": 4,
+    "lignes_rendues": 4
+   },
+   "valeurs_vides_ignorees": {
+    "somme(unites)": 36,
+    "mediane(unites)": 36
+   }
+  }
+ },
+ "data_query_lignes_borne": {
+  "fichier": "ventes.xlsx",
+  "sha256": "2c1db533f5d2736b67521a55cea8f676d172abad54e8db71f521110d7a6d20fa",
+  "format": "xlsx",
+  "encodage": "xml (utf-8)",
+  "enregistrements_total": 245,
+  "enregistrements_utilises": 245,
+  "operation": "lignes ; manquants : vides + NA, N/A, null, -",
+  "empreinte_resultat": "7619d76a9f71ef7f13ec470359e0bb68a16db6867f0d7069ce3c55d8df5114c0",
+  "consigne": "citer le fichier et le SHA-256 ; ne rapporter que des chiffres présents ici",
+  "resultat": {
+   "colonnes": [
+    "id",
+    "date"
+   ],
+   "lignes": [
+    [
+     1,
+     "2026-01-01"
+    ],
+    [
+     2,
+     "2026-01-02"
+    ],
+    [
+     3,
+     "2026-01-03"
+    ],
+    [
+     4,
+     "2026-01-04"
+    ],
+    [
+     5,
+     "2026-01-05"
+    ],
+    [
+     6,
+     "2026-01-06"
+    ],
+    [
+     7,
+     "2026-01-07"
+    ],
+    [
+     8,
+     "2026-01-08"
+    ],
+    [
+     9,
+     "2026-01-09"
+    ],
+    [
+     10,
+     "2026-01-10"
+    ],
+    [
+     11,
+     "2026-01-11"
+    ],
+    [
+     12,
+     "2026-01-12"
+    ],
+    [
+     13,
+     "2026-01-13"
+    ],
+    [
+     14,
+     "2026-01-14"
+    ],
+    [
+     15,
+     "2026-01-15"
+    ],
+    [
+     16,
+     "2026-01-16"
+    ],
+    [
+     17,
+     "2026-01-17"
+    ],
+    [
+     18,
+     "2026-01-18"
+    ],
+    [
+     19,
+     "2026-01-19"
+    ],
+    [
+     20,
+     "2026-01-20"
+    ],
+    [
+     21,
+     "2026-01-21"
+    ],
+    [
+     22,
+     "2026-01-22"
+    ],
+    [
+     23,
+     "2026-01-23"
+    ],
+    [
+     24,
+     "2026-01-24"
+    ],
+    [
+     25,
+     "2026-01-25"
+    ],
+    [
+     26,
+     "2026-01-26"
+    ],
+    [
+     27,
+     "2026-01-27"
+    ],
+    [
+     28,
+     "2026-01-28"
+    ],
+    [
+     29,
+     "2026-01-29"
+    ],
+    [
+     30,
+     "2026-01-30"
+    ],
+    [
+     31,
+     "2026-01-01"
+    ],
+    [
+     32,
+     "2026-01-02"
+    ],
+    [
+     33,
+     "2026-01-03"
+    ],
+    [
+     34,
+     "2026-01-04"
+    ],
+    [
+     35,
+     "2026-01-05"
+    ],
+    [
+     36,
+     "2026-01-06"
+    ],
+    [
+     37,
+     "2026-01-07"
+    ],
+    [
+     38,
+     "2026-01-08"
+    ],
+    [
+     39,
+     "2026-01-09"
+    ],
+    [
+     40,
+     "2026-01-10"
+    ],
+    [
+     41,
+     "2026-01-11"
+    ],
+    [
+     42,
+     "2026-01-12"
+    ],
+    [
+     43,
+     "2026-01-13"
+    ],
+    [
+     44,
+     "2026-01-14"
+    ],
+    [
+     45,
+     "2026-01-15"
+    ],
+    [
+     46,
+     "2026-01-16"
+    ],
+    [
+     47,
+     "2026-01-17"
+    ],
+    [
+     48,
+     "2026-01-18"
+    ],
+    [
+     49,
+     "2026-01-19"
+    ],
+    [
+     50,
+     "2026-01-20"
+    ]
+   ],
+   "enregistrements": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50
+   ]
+  },
+  "troncature": {
+   "lignes_totales": 245,
+   "lignes_rendues": 50,
+   "note": "résultat partiel : ne pas extrapoler ; affiner par filtre, tri ou top"
+  }
+ },
+ "refus_hors_racine": "[texte retiré par précaution]",
+ "sans_reglage_outils_proposes": []
+}

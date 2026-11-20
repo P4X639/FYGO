@@ -861,3 +861,44 @@ Décision : `RLIMIT_AS` posé avant bwrap (hérité par tous les enfants) pour `
 
 Raison : la mémoire est partagée avec les modèles (128 Go unifiés). Un code d'agent qui alloue sans fin pouvait faire
 décharger un modèle ou remplir l'échange.
+
+## ADR-078 — Portail FYGO OS : registre déclaratif des services et point d'entrée unique (19/11/2026, proposé)
+
+**Contexte.** Les fonctions de FYGO sont dispersées :
+- tableau de bord ;
+- six pages de veille et d'optimisation ;
+- « Découvrir FYGO » ;
+- supervision des missions à `/` ;
+- Open WebUI ;
+- SearXNG ;
+- une trentaine de commandes.
+
+Le propriétaire demande une adresse unique, qui évolue sans qu'on retouche l'interface à chaque nouveau module.
+
+**Décision.**
+- **Registre** : `fygo/services.toml`, plus `fygo/services.d/*.toml`, en TOML lu par la bibliothèque standard. Chaque
+  entrée déclare : identifiant, nom, description, catégorie, maturité, accès, adresse, vue, commande, sonde, version et
+  document.
+- **Module `fygo/portal.py`** : il valide chaque entrée et écarte les invalides en les signalant, mesure l'état par les
+  sondes déclarées seulement, et garde le résultat en cache 30 s.
+- **Page `fygo/portal.html`** : servie à `/`.
+- L'ancienne page d'accueil passe à `/supervision`, sans modification. « Découvrir FYGO » est réutilisée comme
+  « À propos de FYGO » (`/a-propos`).
+
+**Alternatives écartées.**
+- Découverte automatique des ports ou des unités : c'est un balayage, et on ne peut pas faire confiance à ce qu'un
+  service annonce de lui-même.
+- Portail séparé, sur un nouveau port, avec un nouveau service : un service de plus à maintenir, sans gain.
+- Registre en base de données : un fichier versionné dans Git se relit et se retire mieux.
+
+**Conséquences.**
+- Un module ajoute sa carte en ajoutant un fichier.
+- Une déclaration ne peut ni pointer hors de la boucle locale, ni injecter de HTML, ni faire exécuter une commande.
+- La disponibilité affichée ne vaut pas autorisation : l'accès reste contrôlé par chaque service.
+- Limites :
+  - Open WebUI ne reçoit pas de lien de retour, car son interface n'est pas contrôlée par le projet ;
+  - les favoris restent dans le navigateur ;
+  - `/` ne montre plus directement la supervision des missions.
+
+**Mesures.** 9 tests, dont 24 déclarations malveillantes ou mal formées refusées. Contrôle réel dans Firefox (bureau et
+mobile). Réponse en cache : 5 ms. Détail : docs/PORTAIL.md.

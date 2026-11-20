@@ -30,6 +30,25 @@ class TestDocSpace(Base):
             with self.assertRaises(Denied):
                 d.inventory(link)
 
+    def test_relative_name_resolved_under_roots_only(self):
+        with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:
+            ra, rb = Path(a).resolve(), Path(b).resolve()
+            (ra / "integ").mkdir()
+            (ra / "integ" / "note.md").write_text("x")
+            d = self.ds()
+            d.roots = [ra, rb]
+            self.assertEqual(d.check_dir("integ"), ra / "integ")              # relatif aux racines, pas au dossier courant
+            with self.assertRaises(Denied):
+                d.check_dir("../../etc")                                     # toujours confiné
+            (rb / "lien").symlink_to("/etc")
+            with self.assertRaises(Denied):
+                d.check_dir("lien")
+            (rb / "integ").mkdir()
+            with self.assertRaises(ValueError):
+                d.check_dir("integ")                                         # ambigu : refusé plutôt que deviné
+            with self.assertRaises(ValueError):
+                d.check_dir("absent")
+
     def test_inventory_never_executes_python(self):
         inv = self.ds().inventory(DEMO)
         py = next(e for e in inv["elements"] if e["fichier"] == "outil_suspect.py")
@@ -38,6 +57,23 @@ class TestDocSpace(Base):
         csvd = next(e for e in inv["elements"] if e["fichier"] == "ventes.csv")
         self.assertEqual((csvd["lignes"], csvd["colonnes"][0]), (9, "mois"))
         self.assertFalse((DEMO / "PREUVE_EXECUTION").exists())
+
+    def test_inventory_reads_semicolon_csv_and_xlsx_without_converter(self):
+        """V0.10 (défaut signalé par le chantier data) : CSV « ; » lu comme une seule colonne, XLSX en erreur sans openpyxl."""
+        from tests import data_synth
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            (root / "ventes.csv").write_text("region;ca;mois\nNord;12,5;janvier\nSud;8;février\n")
+            (root / "ventes.xlsx").write_bytes(data_synth.xlsx_bytes())
+            self.sys.cfg.raw["ingest"] = {"converter_python": "/nonexistent/python"}       # aucun convertisseur externe
+            with mock.patch.object(DocSpace, "convert", side_effect=AssertionError("convertisseur appelé")):
+                csvd = self.ds().describe(root / "ventes.csv")
+                xl = self.ds().describe(root / "ventes.xlsx")
+            self.assertEqual((csvd["colonnes"], csvd["lignes"], csvd["separateur"]), (["region", "ca", "mois"], 2, ";"))
+            self.assertNotIn("erreur", xl)
+            self.assertGreater(len(xl["colonnes"]), 3)
+            self.assertGreater(xl["lignes"], 0)
+            self.assertTrue(xl["feuilles"])
 
     def test_stage_manifest_hashes(self):
         with tempfile.TemporaryDirectory() as t:

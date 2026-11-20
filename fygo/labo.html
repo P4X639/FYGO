@@ -1,0 +1,72 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Labo modèles</title><link rel="stylesheet" href="/static/ui.css">
+<body><main class="wrap">
+<h1>Laboratoire de modèles</h1>
+<p class="lead">Comparaison des modèles locaux à partir des <b>mesures enregistrées</b> : débit, premier jeton, mémoire, latence, qualité,
+concurrence, stabilité. Chaque chiffre indique sa source et sa date. <b>Lecture seule</b> : aucune mesure n'est lancée depuis cette page.</p>
+<div class="note">Compléter les mesures : <span class="cli">fygo labo --collecte</span> (journal du llama-server et mémoire estimée par le routeur, sans génération),
+bancs : <span class="cli">fygo intel bench MODELE</span>, <span class="cli">evals/concurrency_bench.py</span>, <span class="cli">scripts/labo-stabilite.py</span>
+— sous <span class="cli">flock ~/experiments/.gpu-bench.lock</span>. Règle : une décision = une mesure locale datée et reproductible.</div>
+<h2>Vue d'ensemble</h2>
+<div class="card scroll" style="padding:0"><table id="synthese"></table></div>
+<p class="mut" id="synthese-note"></p>
+<h2>Concurrence (requêtes simultanées)</h2>
+<div class="card scroll" style="padding:0"><table id="conc"></table></div>
+<h2>Détail par modèle</h2>
+<div id="detail"></div>
+<h2>Sources</h2>
+<div class="card scroll" style="padding:0"><table id="sources"></table></div>
+</main>
+<script src="/static/ui.js"></script>
+<script>
+"use strict";
+const {el, api, date} = FYGO;
+const COLS = [["generation_tps", "Génération"], ["premier_jeton_s", "Premier jeton"], ["lecture_invite_tps", "Lecture invite"],
+  ["memoire_gio", "Mémoire"], ["latence_s", "Latence"], ["chargement_s", "Chargement"], ["reveil_s", "Réveil"], ["stabilite", "Stabilité (CV)"]];
+const LIB = Object.fromEntries(COLS.concat([["qualite", "Qualité"], ["latence_tache_s", "Durée par tâche (évaluations)"], ["exploitation", "Exploitation"]]));
+const fmt = v => v == null ? "—" : typeof v === "number" ? (Math.abs(v) >= 100 ? Math.round(v) : Math.round(v * 100) / 100).toLocaleString("fr-FR") : String(v);
+
+function cell(list) {
+  if (!list || !list.length) return el("td", {class: "mut"}, "non mesuré");
+  const m = list[0];                                   // la plus récente
+  return el("td", {title: `${m.source} — ${date(m.date)}`},
+    el("b", {}, fmt(m.valeur)), " ", el("span", {class: "mut"}, m.unite || ""),
+    m.cv_pct != null ? el("div", {class: "mut", style: "font-size:12px"}, `CV ${fmt(m.cv_pct)} %` + (m.n ? `, n = ${m.n}` : "")) : null,
+    el("div", {class: "mut", style: "font-size:11.5px"}, (m.source || "").slice(0, 60) + " · " + date(m.date)),
+    list.length > 1 ? el("div", {class: "mut", style: "font-size:11.5px"}, `+ ${list.length - 1} autre(s) mesure(s)`) : null);
+}
+
+function render(d) {
+  const ms = d.modeles;
+  document.getElementById("synthese").replaceChildren(
+    el("tr", {}, el("th", {}, "Modèle"), COLS.map(([, t]) => el("th", {}, t))),
+    ...ms.map(m => el("tr", {}, el("td", {}, el("b", {}, m.nom), el("div", {class: "mut", style: "font-size:12px"}, m.capacites.join(", "))),
+      COLS.map(([k]) => cell(m.mesures[k])))));
+  const abs = Object.entries(d.mesures_absentes || {});
+  document.getElementById("synthese-note").textContent = "Valeur affichée : la mesure la plus récente ; survol : source complète. "
+    + (abs.length ? "Mesures absentes — " + abs.map(([n, ks]) => `${n} : ${ks.map(k => LIB[k] || k).join(", ")}`).join(" ; ") : "");
+  document.getElementById("conc").replaceChildren(
+    el("tr", {}, ["Modèle(s)", "N simultanées", "Premier jeton médian (max)", "Débit par requête", "Débit agrégé", "Erreurs", "Source"].map(h => el("th", {}, h))),
+    ...d.concurrence.map(c => el("tr", {}, el("td", {}, c.modele, c.mix ? el("span", {class: "b s-running", style: "margin-left:6px"}, "modèles différents") : null),
+      el("td", {}, c.n), el("td", {}, `${fmt(c.premier_jeton_median_s)} s (${fmt(c.premier_jeton_max_s)})`),
+      el("td", {}, c.par_modele_tps ? Object.entries(c.par_modele_tps).map(([k, v]) => `${k} ${fmt(v)}`).join(" · ") + " t/s" : fmt(c.debit_par_requete_tps) + " t/s"),
+      el("td", {}, fmt(c.debit_agrege_tps) + " t/s"), el("td", {class: c.erreurs ? "ko" : "ok"}, fmt(c.erreurs)),
+      el("td", {class: "mut"}, `${c.source} · ${date(c.date)}`))));
+  document.getElementById("detail").replaceChildren(...ms.map(m => el("details", {class: "card"},
+    el("summary", {}, el("b", {}, m.nom), el("span", {class: "mut"}, ` — ${m.fichier || ""} · contexte ${m.contexte || "?"} · licence ${m.licence || "non renseignée"}`)),
+    el("div", {class: "scroll"}, el("table", {}, el("tr", {}, ["Mesure", "Valeur", "Unité", "n", "CV", "Source", "Date", "Note"].map(h => el("th", {}, h))),
+      Object.entries(m.mesures).flatMap(([k, list]) => list.map(x => el("tr", {}, el("td", {}, LIB[k] || k), el("td", {}, el("b", {}, fmt(x.valeur))),
+        el("td", {class: "mut"}, x.unite || ""), el("td", {}, x.n == null ? "—" : x.n), el("td", {}, x.cv_pct == null ? "—" : fmt(x.cv_pct) + " %"),
+        el("td", {class: "mut"}, x.source), el("td", {class: "mut"}, date(x.date)), el("td", {class: "mut"}, x.note || "")))))))));
+  document.getElementById("sources").replaceChildren(el("tr", {}, ["Source", "Date", "Détail"].map(h => el("th", {}, h))),
+    ...d.sources.map(s => el("tr", {}, el("td", {}, s.source), el("td", {class: "mut"}, date(s.date)),
+      el("td", {class: "mut"}, s.lignes != null ? `${s.lignes} lignes` : s.periode ? `période ${date(s.periode.debut)} → ${date(s.periode.fin)}` : ""))));
+}
+
+(async () => {
+  await FYGO.nav();
+  const r = await api("/api/labo");
+  if (!r.ok) { document.getElementById("synthese").replaceChildren(el("tr", {}, el("td", {}, "Lecture refusée : " + (r.data && r.data.error || r.status)))); return; }
+  render(r.data);
+})();
+</script></body></html>

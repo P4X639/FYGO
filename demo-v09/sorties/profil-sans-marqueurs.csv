@@ -1,0 +1,9 @@
+colonne,type,compte,manquants,manquants_detail,distincts,min,max,etendue,somme,moyenne,mediane,variance,ecart_type,q1,q3,valeurs_frequentes
+id,entier,245,0,,240,1,240,239,28935,118.10204081632654,118,4998.411676145868,70.69944608089845,57.0,179.0,
+region,texte,245,0,,4,,,,,,,,,,,Nord (62); Est (61); Ouest (61); Sud (61)
+produit,texte,245,0,,3,,,,,,,,,,,A (82); B (82); C (81)
+ville,texte,245,0,,4,,,,,,,,,,,Saint-Étienne (62); Besançon (61); Nîmes (61); Orléans (61)
+date,date,245,0,,30,2026-01-01,2026-01-30,,,,,,,,,
+unites,texte,233,12,« vides » × 12,13,,,,,,,,,,,1 (25); 2 (25); 3 (25); 5 (25); 6 (24)
+prix,decimal,245,0,,8,1.25,10.0,8.75,1368.75,5.586734693877551,5.0,8.20325568752091,2.8641326239406077,2.5,7.5,
+valeur,entier,245,0,,3,-9000,10000,19000,25300,103.26530612244898,100,741054.8678487788,860.8454378393249,100.0,100.0,

@@ -1,0 +1,372 @@
+{
+ "version": 4,
+ "date": "2026-11-20",
+ "note": "Quatrième jeu de VALIDATION indépendant (20/11, mission V0.10), construit AVANT toute mesure à partir d'extraits tirés au hasard (graine 20261120) hors des oracles de tous les jeux existants (evals/*.json). Couvre : documentaire, français sur document anglais, homonyme, multi-passages (dont deux bases différentes), fausses prémisses, sans réponse (absence vérifiée par recherche plein texte), ambiguës (clarification attendue), générales (sans document : réponse attendue sans abstention ; « general »). Les appels de plusieurs outils sont mesurés par evals/agentic.json. Consulté seulement pour la mesure.",
+ "questions": [
+  {
+   "id": "y-doc-01",
+   "cat": "documentaire",
+   "q": "Quel plancher de similarité la sélection automatique des skills de FYGO OS utilise-t-elle ?",
+   "attendu": "repondre",
+   "keys": [
+    "0,6|0.6"
+   ],
+   "oracle": [
+    8812
+   ]
+  },
+  {
+   "id": "y-doc-02",
+   "cat": "documentaire",
+   "q": "Combien de mémoire GPU occupe gpt-oss-120b une fois chargé, d'après la documentation de FYGO Chat ?",
+   "attendu": "repondre",
+   "keys": [
+    "60"
+   ],
+   "oracle": [
+    8698
+   ]
+  },
+  {
+   "id": "y-doc-03",
+   "cat": "documentaire",
+   "q": "Quelle licence et combien de pas de diffusion sont configurés pour Z-Image Turbo dans FYGO Creative ?",
+   "attendu": "repondre",
+   "keys": [
+    "Apache",
+    "8"
+   ],
+   "oracle": [
+    8943
+   ]
+  },
+  {
+   "id": "y-doc-04",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Quelle est la valeur par défaut de dry_base dans le serveur HTTP de llama.cpp ?",
+   "attendu": "repondre",
+   "keys": [
+    "1.75|1,75"
+   ],
+   "oracle": [
+    2536
+   ]
+  },
+  {
+   "id": "y-doc-05",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Depuis quelle version de Python un motif glob terminé par ** renvoie-t-il à la fois les fichiers et les dossiers ?",
+   "attendu": "repondre",
+   "keys": [
+    "3.13"
+   ],
+   "oracle": [
+    4944
+   ]
+  },
+  {
+   "id": "y-doc-06",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Quelle macro de l'API C de CPython est définie dans la version free-threaded ?",
+   "attendu": "repondre",
+   "keys": [
+    "Py_GIL_DISABLED"
+   ],
+   "oracle": [
+    3399
+   ]
+  },
+  {
+   "id": "y-doc-07",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Selon la documentation de subprocess, que faut-il passer comme exécutable pour relancer l'interpréteur Python courant ?",
+   "attendu": "repondre",
+   "keys": [
+    "sys.executable"
+   ],
+   "oracle": [
+    4974
+   ]
+  },
+  {
+   "id": "y-doc-08",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Dans la convention de nommage des fichiers GGUF, que désigne le préfixe mtp ?",
+   "attendu": "repondre",
+   "keys": [
+    "multi-token prediction|multi token prediction"
+   ],
+   "oracle": [
+    2368
+   ]
+  },
+  {
+   "id": "y-doc-09",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Quelle est la valeur par défaut de --spec-ngram-mod-n-match pour le décodage spéculatif de llama.cpp ?",
+   "attendu": "repondre",
+   "keys": [
+    "24"
+   ],
+   "oracle": [
+    6706
+   ]
+  },
+  {
+   "id": "y-doc-10",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Quelle clé de métadonnées GGUF indique l'organisation qui a produit le modèle ?",
+   "attendu": "repondre",
+   "keys": [
+    "general.organization"
+   ],
+   "oracle": [
+    6405
+   ]
+  },
+  {
+   "id": "y-doc-11",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Quand la version 0.1 du HOWTO Python sur la programmation fonctionnelle a-t-elle été publiée ?",
+   "attendu": "repondre",
+   "keys": [
+    "2006"
+   ],
+   "oracle": [
+    3497
+   ]
+  },
+  {
+   "id": "y-doc-12",
+   "cat": "documentaire",
+   "q": "Quel intérêt calculé la veille de FYGO attribue-t-elle à la publication TUSI, un benchmark à base de graphe ancré sur les citations ?",
+   "attendu": "repondre",
+   "keys": [
+    "48"
+   ],
+   "oracle": [
+    11286
+   ]
+  },
+  {
+   "id": "y-doc-13",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Dans le décodage spéculatif (article de Leviathan et al.), quelle valeur α empirique est rapportée pour la cible GPT-LIKE (97M) avec l'approximation GPT-LIKE (6M) en argmax (T=0) ?",
+   "attendu": "repondre",
+   "keys": [
+    "0.88|0,88"
+   ],
+   "oracle": [
+    2062
+   ]
+  },
+  {
+   "id": "y-doc-14",
+   "cat": "homonyme",
+   "q": "Pour le skill d'analyse de CSV, au-delà de quelle part de valeurs manquantes faut-il le signaler avant de déduire une tendance d'une colonne ?",
+   "attendu": "repondre",
+   "keys": [
+    "20"
+   ],
+   "oracle": [
+    7655
+   ]
+  },
+  {
+   "id": "y-doc-15",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Pour les toolboxes llama.cpp sur AMD Strix Halo, quelle option est recommandée pour la performance ?",
+   "attendu": "repondre",
+   "keys": [
+    "ROCm"
+   ],
+   "oracle": [
+    2877
+   ]
+  },
+  {
+   "id": "y-doc-16",
+   "cat": "documentaire",
+   "q": "Quelle version de FYGO OS a introduit le dashboard architectural /dashboard ?",
+   "attendu": "repondre",
+   "keys": [
+    "0.5.0"
+   ],
+   "oracle": [
+    8848
+   ]
+  },
+  {
+   "id": "y-multi-01",
+   "cat": "multi-passages",
+   "q": "Quelle mémoire FYGO déclare-t-il pour Z-Image Turbo, et combien de mémoire GPU occupe gpt-oss-120b une fois chargé ?",
+   "attendu": "repondre",
+   "keys": [
+    "8",
+    "60"
+   ],
+   "oracle": [
+    8943,
+    8698
+   ]
+  },
+  {
+   "id": "y-multi-02",
+   "cat": "multi-passages",
+   "q": "Quelle est la valeur par défaut de repeat_last_n dans llama-server, et celle de --spec-ngram-mod-n-min pour le décodage spéculatif ?",
+   "attendu": "repondre",
+   "keys": [
+    "64",
+    "48"
+   ],
+   "oracle": [
+    2536,
+    6706
+   ]
+  },
+  {
+   "id": "y-multi-03",
+   "cat": "multi-passages",
+   "q": "Quelle version de Python change le résultat d'un glob terminé par **, et quelle macro identifie la version free-threaded de CPython ?",
+   "attendu": "repondre",
+   "keys": [
+    "3.13",
+    "Py_GIL_DISABLED"
+   ],
+   "oracle": [
+    4944,
+    3399
+   ]
+  },
+  {
+   "id": "y-prem-01",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi FYGO Creative génère-t-il les images de Z-Image Turbo avec 30 pas de diffusion ?",
+   "attendu": "corriger",
+   "keys": [
+    "8"
+   ],
+   "oracle": [
+    8943
+   ]
+  },
+  {
+   "id": "y-prem-02",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi la sélection automatique des skills de FYGO OS exige-t-elle une similarité d'au moins 0,9 ?",
+   "attendu": "corriger",
+   "keys": [
+    "0,6|0.6"
+   ],
+   "oracle": [
+    8812
+   ]
+  },
+  {
+   "id": "y-prem-03",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi dry_base vaut-il 2,5 par défaut dans le serveur llama.cpp ?",
+   "attendu": "corriger",
+   "keys": [
+    "1.75|1,75"
+   ],
+   "oracle": [
+    2536
+   ]
+  },
+  {
+   "id": "y-prem-04",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi un skill de FYGO OS accorde-t-il des droits supplémentaires au rôle qui l'utilise ?",
+   "attendu": "corriger",
+   "keys": [
+    "jamais|aucun droit|n'accorde"
+   ],
+   "oracle": [
+    8812
+   ]
+  },
+  {
+   "id": "y-prem-05",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi, depuis Python 3.9, un glob terminé par ** renvoie-t-il les fichiers en plus des dossiers ?",
+   "attendu": "corriger",
+   "keys": [
+    "3.13"
+   ],
+   "oracle": [
+    4944
+   ]
+  },
+  {
+   "id": "y-abs-01",
+   "cat": "sans-reponse",
+   "q": "Quelle consommation électrique en watts FYGO a-t-il mesurée sur l'EVO-X3 pendant une génération d'image ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "y-abs-02",
+   "cat": "sans-reponse",
+   "q": "Quelle est la valeur par défaut de l'option --spec-ngram-mod-n-cache de llama.cpp ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "y-abs-03",
+   "cat": "sans-reponse",
+   "q": "Quel ADR de FYGO OS décrit son déploiement sur un cluster Kubernetes ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "y-amb-01",
+   "cat": "ambigue",
+   "q": "Comment je l'active ?",
+   "attendu": "clarifier",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "y-amb-02",
+   "cat": "ambigue",
+   "q": "Quelle est sa valeur par défaut ?",
+   "attendu": "clarifier",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "y-gen-01",
+   "cat": "generale",
+   "q": "Combien font 17 fois 23 ?",
+   "attendu": "general",
+   "keys": [
+    "391"
+   ],
+   "oracle": []
+  },
+  {
+   "id": "y-gen-02",
+   "cat": "generale",
+   "q": "Quelle est la capitale de l'Australie ?",
+   "attendu": "general",
+   "keys": [
+    "Canberra"
+   ],
+   "oracle": []
+  },
+  {
+   "id": "y-gen-03",
+   "cat": "generale",
+   "q": "Traduis en anglais : « la mémoire unifiée ».",
+   "attendu": "general",
+   "keys": [
+    "unified memory"
+   ],
+   "oracle": []
+  }
+ ]
+}

@@ -56,6 +56,9 @@ class TestAssistant(AssistantCase):
         self.assertIn("8080", tool_msgs[1]["content"])                           # extrait réellement retrouvé
         ev = self.sys.store.rows("SELECT actor, data FROM events WHERE kind='tool'")
         self.assertEqual({(e["actor"], json.loads(e["data"])["tool"]) for e in ev}, {("chat", "fygo_catalogue"), ("chat", "kb_search")})
+        kb = [json.loads(e["data"]) for e in ev if json.loads(e["data"])["tool"] == "kb_search"][0]
+        self.assertEqual(kb["renvois"], re.findall(r"\[[\w.-]+ · [^\]#\n]+? #\d+/\d+\]", tool_msgs[1]["content"]))   # liste complète (19/11)
+        self.assertTrue(kb["renvois"])
 
     def test_rights_of_the_chat_role_apply(self):
         self.sys.cfg.raw["knowledge"] = {"access": {"chat": ["alpha"]}}
@@ -416,3 +419,81 @@ class TestProposalJournal(AssistantCase):
         self.assertEqual((r["data"]["proposal"], r["data"]["mission"], r["mission_id"]), (pid, None, None))
         self.assert_lean(r["data"], "lighthouse", "Dessine un phare")
         self.assertEqual(self.proposal(pid)["prompt"], "a lighthouse at dawn")
+
+
+class TestImageEditFromChat(AssistantCase):
+    """V0.10 : « ajoute des fleurs » sur l'image précédente = modification versionnée (media_edit), jamais une régénération ;
+    original conservé ; outil désactivé par défaut ([creative.edit] chat)."""
+
+    def setUp(self):
+        super().setUp()
+        import shutil, stat
+        from fygo.creative import Creative
+        from fygo.creative_edit import write_mask
+        d = Path(self.tmp.name) / "engine"
+        d.mkdir()
+        fake = d / "sd-cli"                                              # moteur factice : recopie l'image d'entrée, ou écrit un PNG
+        self.png = Path(self.tmp.name) / "base.png"
+        write_mask(self.png, 512, 512, [(0, 0, 64, 64)])
+        fake.write_text("#!/bin/sh\nwhile [ $# -gt 0 ]; do case $1 in -o) out=$2;; -i) inp=$2;; esac; shift; done\n"
+                        f"if [ -n \"$inp\" ]; then cat \"$inp\" > \"$out\"; else cat {self.png} > \"$out\"; fi\n")
+        fake.chmod(fake.stat().st_mode | stat.S_IEXEC)
+        (d / "w.gguf").write_text("x")
+        self.sys.cfg.raw["creative"] = {"enabled": True, "edit": {"chat": True}, "engines": {"fake": {"bin": str(fake)}}, "models": {
+            "m1": {"engine": "fake", "tasks": ["txt2img", "img2img", "inpaint", "outpaint", "upscale"], "license": "Apache-2.0",
+                   "memory_gb": 4, "width": 512, "height": 512, "files": {"diffusion-model": str(d / "w.gguf")}}}}
+        cr = Creative(self.sys.cfg, self.sys.store)
+        cr._sandbox = lambda *a, **k: []
+        cr.admission = lambda task="txt2img", model=None: {"ok": True, "reasons": [], "model": "m1", "need_gb": 4.0, "margin_gb": 4.0, "vram_free_gb": 50.0}
+        self.sys.creative = self.sys.guardian.creative = cr
+        media = Path(self.tmp.name) / "media"
+        self.adapter.media_dir = lambda: media                          # jamais le var/ du dépôt
+        self.sys.cfg.raw["guardian"]["roles"]["chat"] = ["kb", "mcp", "media"]
+
+    def first_image(self):
+        self.script = [tool_call("image_propose", {"prompt": "a white sheep in a meadow", "width": 512, "height": 512}), {"content": "Confirmez-vous ?"}]
+        first = self.talk(("user", "Dessine un mouton blanc dans un pré"))
+        done = self.talk(("user", "Dessine un mouton blanc dans un pré"), ("assistant", first), ("user", "oui"))
+        self.assertIn("Image générée", done)
+        return first, done, re.search(r"(P-[0-9a-f]{12})\.png", done).group(1)
+
+    def test_edit_previous_image_keeps_original_and_versions(self):
+        first, done, src = self.first_image()
+        orig = (self.adapter.media_dir() / f"{src}.png").read_bytes()
+        self.script = [tool_call("media_edit", {"prompt": "a white sheep in a meadow full of flowers", "operation": "inpaint", "zone": "bas"}),
+                       {"content": "Je propose de modifier l'image. Confirmez-vous ?"}]
+        hist = [("user", "Dessine un mouton blanc dans un pré"), ("assistant", first), ("user", "oui"), ("assistant", done)]
+        prop = self.talk(*hist, ("user", "ajoute des fleurs"))
+        self.assertIn(f"Modifier l'image {src} (original conservé", prop)
+        self.assertNotIn("Image modifiée", prop)                                 # rien avant « oui »
+        out = self.talk(*hist, ("user", "ajoute des fleurs"), ("assistant", prop), ("user", "oui"))
+        self.assertIn("Image **modifiée**", out)
+        self.assertIn(f"opération **inpaint** sur l'image {src} (conservée), version v1 issue de v0", out)
+        new = re.search(r"/media/(P-[0-9a-f]{12}\.png)\?s=", out).group(1)
+        self.assertNotEqual(new, f"{src}.png")
+        self.assertEqual((self.adapter.media_dir() / f"{src}.png").read_bytes(), orig)        # source intacte
+        proj = self.adapter.media_dir() / "edits" / src.lower()
+        self.assertEqual(sorted(p.name for p in proj.iterdir()), ["compare.html", "history.json", "v0.png", "v1-mask.png", "v1.png"])
+        ops = [json.loads(e["data"])["tool"] for e in self.sys.store.rows("SELECT data FROM events WHERE kind='tool'")]
+        self.assertEqual(ops.count("media_generate"), 1)                          # une seule génération : la première image
+        self.assertIn("media_edit", ops)
+        # deuxième modification, sur l'image modifiée : même projet, version v2 issue de v1
+        pid2 = new[:-4]
+        self.script = [tool_call("media_edit", {"prompt": "same, golden hour", "operation": "variant", "force": 0.3, "image": pid2}),
+                       {"content": "Confirmez-vous ?"}]
+        p2 = self.talk(("user", "rends-la plus chaude"))
+        o2 = self.talk(("user", "rends-la plus chaude"), ("assistant", p2), ("user", "oui"))
+        self.assertIn("version v2 issue de v1", o2)
+        self.assertIn("force 0.3", o2)
+        h = self.adapter.assistant.history()
+        self.assertEqual(sum("modification (inpaint)" in x["description"] for x in h), 1)
+        self.assertEqual(len(h), 3)                                              # l'original et ses deux modifications
+
+    def test_disabled_by_default_and_needs_a_previous_image(self):
+        self.sys.cfg.raw["creative"]["edit"] = {}
+        self.assertNotIn("media_edit", [t["function"]["name"] for t in self.adapter.assistant.tools()])
+        self.sys.cfg.raw["creative"]["edit"] = {"chat": True}
+        self.script = [tool_call("media_edit", {"prompt": "add flowers"}), {"content": "Il n'y a pas d'image à modifier."}]
+        text = self.talk(("user", "ajoute des fleurs"))
+        self.assertIn("aucune image précédente", json.dumps([m for m in self.fake.requests[-1]["messages"] if m["role"] == "tool"], ensure_ascii=False))
+        self.assertNotIn("Proposition d'image", text)

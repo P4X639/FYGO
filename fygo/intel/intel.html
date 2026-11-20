@@ -40,10 +40,11 @@ details summary{cursor:pointer;color:var(--sec);font-size:12px}.ask{position:rel
 </style><main>
 <h1 id="title">FYGO OS — veille et optimisation</h1>
 <div class="mut" id="sub">chargement…</div>
-<nav id="nav"><a href="/dashboard">Dashboard</a><a href="/dashboard/veille">Veille IA</a><a href="/dashboard/innovations">Innovations technologiques</a>
-<a href="/dashboard/optimisation">Optimisation FYGO</a><a href="/dashboard/inventaire">Inventaire</a><a href="/dashboard/bancs">Bancs et exécutions</a><a href="/dashboard/decouvrir">Découvrir FYGO</a><a href="/">Missions</a></nav>
+<nav id="nav"><a href="/"><b>← Portail</b></a><a href="/dashboard">Dashboard</a><a href="/dashboard/veille">Veille IA</a><a href="/dashboard/innovations">Innovations technologiques</a>
+<a href="/dashboard/optimisation">Optimisation FYGO</a><a href="/dashboard/inventaire">Inventaire</a><a href="/dashboard/bancs">Bancs et exécutions</a><a href="/a-propos">À propos de FYGO</a><a href="/supervision">Missions</a></nav>
 <section id="status"><div class="tiles" id="tiles"></div><div class="bar" id="runbar"></div></section>
 <div id="view"></div>
+<div id="fiches"></div>
 <div id="toast" role="status"></div>
 <script>
 'use strict';
@@ -64,7 +65,10 @@ function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';cl
 const fmt=ts=>ts?new Date(ts*1000).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'}):'—';
 const fdate=s=>s?new Date(s).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'}):'';
 async function get(u){const r=await fetch(u);if(!r.ok)throw new Error(r.status);return r.json()}
-async function post(u,b){const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.status);return j}
+let CSRF,RO=false;async function csrf(){if(CSRF===undefined){try{const s=await (await fetch('/api/session')).json();CSRF=s.csrf||null;RO=s.mode==='session'&&!(s.permissions||[]).includes('veille.ecrire')}catch(e){CSRF=null}}return CSRF}
+// lecture seule (identité active sans « veille.ecrire ») : bandeau, et aucune requête d'écriture envoyée (le serveur refuserait de toute façon)
+csrf().then(()=>{if(RO){const n=document.createElement('div');n.setAttribute('role','note');n.style.cssText='margin:8px 0;padding:8px 12px;border:1px solid #d9b44a;border-radius:8px;background:#fff8e1;color:#5b4500';n.textContent='Lecture seule : les boutons de cette page (lancer la veille, décisions, pondérations, bancs) exigent la permission « veille.ecrire ».';document.body.prepend(n)}});
+async function post(u,b){const h={'Content-Type':'application/json'},c=await csrf();if(RO)throw new Error('lecture seule : permission « veille.ecrire » requise');if(c)h['X-FYGO-CSRF']=c;const r=await fetch(u,{method:'POST',headers:h,body:JSON.stringify(b)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.status);return j}
 function meter(v,max=100){return el('span',{cls:'meter'},el('i',{style:`width:${Math.max(0,Math.min(100,100*v/max))}%`}))}
 function natCls(n){return n==='mesure locale'?'mesure':n==='inconnu'?'inconnu':n==='hypothèse'?'hyp':n==='affirmation des auteurs'?'aut':''}
 function stat(cls,txt){return el('span',{cls:'st '+cls+(String(txt).length>40?' wrap':'')},el('i',{'aria-hidden':'true'},cls==='good'?'●':cls==='crit'?'▲':cls==='warn'?'◆':'○'),txt)}
@@ -281,12 +285,28 @@ function compareBox(list){
 async function installed(){try{const d=await get('/api/intel/inventory');const x=d.courant?.data;if(!x)return;
  S.installed=[...(x.moteurs||[]).filter(e=>e.present).map(e=>`${e.nom} ${e.version||''}`),...(x.modeles||[]).filter(m=>m.nature==='local').map(m=>`${m.nom} (${m.quantification_entete||m.quantification_nom})`),
   ...(x.conteneurs||[]).map(c=>c.image)].join(', ')}catch(e){}}
+/* Centre d'innovations (V0.9) : fiches décisionnelles en lecture seule ; textes de veille = données, insérés en nœuds texte */
+async function loadFiches(){
+ const d=await get('/api/intel/fiches');const box=$('#fiches');
+ const P={haute:'crit',moyenne:'warn',basse:'',aucune:''};
+ const li=(t,xs)=>el('div',{},el('b',{},t+' : '),Array.isArray(xs)?xs.join(' ; '):String(xs||'—'));
+ box.replaceChildren(el('section',{},el('h2',{},`Centre d'innovations — ${d.fiches.length} fiche(s)`),
+  el('div',{cls:'mut'},'Statuts : '+Object.entries(d.statuts||{}).map(([k,v])=>`${k} ${v}`).join(' · ')+'. '+(d.regle||'')+'. Lecture seule : aucune fiche n\'est appliquée sans décision du propriétaire.'),
+  ...d.fiches.map(f=>el('details',{cls:'card'},
+   el('summary',{},stat(P[f.priorite]||'',`priorité ${f.priorite}`),' ',stat(f.statut==='adoptée'?'good':'',f.statut),' ',el('b',{},f.titre)),
+   li('Synthèse'+(f.source&&f.source.url?' (donnée externe non vérifiée)':''),f.synthese),
+   f.source&&f.source.url?el('div',{},el('b',{},'Source : '),link(f.source.url,f.source.titre||f.source.url),' ',el('span',{cls:'mut'},`${f.source.origine||''} ${f.source.date||''}`)):null,
+   li('Intérêt pour FYGO',f.interet),li('Prérequis',f.prerequis),li('Gains potentiels',f.gains_potentiels),li('Risques',f.risques),
+   li('Tests nécessaires',f.tests),li('Recommandation',f.recommandation),
+   f.mesure?li('Mesure',`${f.mesure.reference} contre ${f.mesure.candidat} → ${f.mesure.verdict} (${f.mesure.portee||''})`):null,
+   f.anomalie?el('div',{cls:'mut'},'Anomalie : '+f.anomalie):null,li('Retour arrière',f.retour_arriere)))))}
 async function main(){
  document.querySelectorAll('#nav a').forEach(a=>{if(a.getAttribute('href')===location.pathname)a.className='on'});
  $('#title').textContent='FYGO OS — '+(TITLES[PAGE]||'veille');$('#sub').textContent=SUBS[PAGE]||'';document.title='FYGO — '+(TITLES[PAGE]||'veille');
  await loadStatus().catch(e=>toast('État indisponible : '+e.message));installed();
  const f={veille:loadItems,innovations:loadItems,optimisation:loadRecos,inventaire:()=>loadInventory(),bancs:loadBench}[PAGE]||loadItems;
  await f().catch(e=>$('#view').replaceChildren(el('section',{},'Erreur de chargement : '+e.message)));
+ if(PAGE==='innovations')await loadFiches().catch(e=>$('#fiches').replaceChildren(el('section',{},'Fiches indisponibles : '+e.message)));
  setInterval(()=>loadStatus().catch(()=>{}),20000)}
 main();
 </script>

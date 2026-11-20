@@ -1,0 +1,112 @@
+{
+  "module": "fygo.dataset 0.1",
+  "provenance": {
+    "fichier": "objectifs.xlsx",
+    "chemin": "[texte retiré par précaution]",
+    "sha256": "77fbd9041637b58b29d6b12bfa06cf7416a2e1c1061d3054f5b0adfad63b6d9d",
+    "octets": 5389,
+    "format": "xlsx",
+    "encodage": "xml (utf-8)",
+    "delimiteur": null,
+    "feuille": "objectifs",
+    "total_enregistrements": 2,
+    "colonnes": [
+      "region",
+      "objectif_trimestre"
+    ],
+    "notes": []
+  },
+  "operation": {
+    "type": "profil",
+    "feuille": "objectifs",
+    "filtres": []
+  },
+  "limites": {
+    "max_octets": 52428800,
+    "max_lignes": 200000,
+    "max_colonnes": 500,
+    "max_cellule": 100000,
+    "max_profondeur": 20,
+    "max_decompresse": 209715200,
+    "delai_s": 60.0,
+    "memoire_mo": 4096
+  },
+  "enregistrements_utilises": {
+    "compte": 2,
+    "empreinte": "17f8af97ad4a7f7639a4c9171d5185cbafb85462877a4746c21bdb0a4f940ca0",
+    "numerotation": "1 = premier enregistrement de données (après l'en-tête)",
+    "liste": [
+      1,
+      2
+    ]
+  },
+  "resultat": {
+    "lignes": 2,
+    "colonnes": [
+      {
+        "nom": "region",
+        "type": "texte",
+        "types_observes": {
+          "texte": 2
+        },
+        "compte": 2,
+        "manquants": 0,
+        "distincts": 2,
+        "valeurs_frequentes": [
+          [
+            "Nord",
+            1
+          ],
+          [
+            "Sud",
+            1
+          ]
+        ],
+        "longueur_min": 3,
+        "longueur_max": 4
+      },
+      {
+        "nom": "objectif_trimestre",
+        "type": "entier",
+        "types_observes": {
+          "entier": 2
+        },
+        "compte": 2,
+        "manquants": 0,
+        "distincts": 2,
+        "min": 3500,
+        "max": 5000,
+        "somme": 8500,
+        "moyenne": 4250.0,
+        "mediane": 4250.0,
+        "ecart_type": 1060.6601717798212,
+        "q1": 3875.0,
+        "q3": 4625.0
+      }
+    ],
+    "anomalies": {
+      "doublons": {
+        "lignes_en_trop": 0,
+        "groupes": 0,
+        "exemples": []
+      },
+      "aberrantes": {},
+      "constantes": [],
+      "vides": [],
+      "structure": {
+        "lignes_courtes": {
+          "compte": 0,
+          "enregistrements": []
+        },
+        "lignes_longues": {
+          "compte": 0,
+          "enregistrements": [],
+          "note": ""
+        }
+      }
+    }
+  },
+  "empreinte_resultat": "dac94f436e1b55667d4c20a7406a3292114d66a1b6e52f1ade3bf8ad0a02bee5",
+  "calcule_le": "2026-11-19T20:08:54",
+  "secondes": 0.001
+}

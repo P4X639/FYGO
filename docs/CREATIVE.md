@@ -102,3 +102,9 @@ la demande ensuite. Une seule génération à la fois. Non développé.
   que des générations concurrentes), image → image, retouche, agrandissement, LoRA d'image, pipelines `exec = "media"`,
   exposition par le serveur MCP, choix automatique entre plusieurs moteurs (un seul est installé), ComfyUI, ROCm.
 - Vérifié sur cette machine dans la matrice (section 3) : la voie « sd.cpp + Vulkan » seulement.
+
+## 7. V0.10 (20/11) — édition progressive d'une image
+
+Image → image, inpainting masqué, outpainting et agrandissement (Lanczos + raffinement) avec Z-Image Turbo : projets
+versionnés (original conservé), `fygo creative start|edit|history`, outil de chat `media_edit` désactivé par défaut.
+Comparatif, mesures, limites et décisions en attente : **docs/CREATIVE-EDITION.md**.

@@ -49,6 +49,13 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--profile", help="profil imposé (conversation, raisonnement, programmation, extraction, synthese, agent, embeddings, reranking, creatif)")
     p.add_argument("--model", help="mode manuel : modèle imposé (refusé, sans substitution, s'il n'est pas admissible)")
     p.add_argument("--tokens", type=int, help="taille de l'entrée en jetons (défaut : estimée sur la demande)")
+    p.add_argument("--explain", action="store_true", help="explication en texte lisible (profil, capacité, qualité et latence mesurées, chargement, mémoire GPU, file)")
+    p.add_argument("--tools", action="store_true", help="avec --explain : la demande transmet des outils (capacité tools exigée)")
+    p.add_argument("--advisory-report", action="store_true", help="mode conseil : accord / désaccord entre le choix réel et le conseil, sur le journal")
+    p.add_argument("--days", type=float, default=7.0, help="avec --advisory-report : période en jours (défaut 7)")
+    p = sub.add_parser("labo", help="laboratoire de modèles : comparaison depuis les mesures enregistrées (lecture seule)")
+    p.add_argument("--collecte", action="store_true", help="relit le journal du llama-server et la mémoire estimée par le routeur (aucune génération)")
+    p.add_argument("--depuis", default="14 days ago", help="avec --collecte : début de la période du journal")
     p = sub.add_parser("mission", help="exécute une mission multi-agents")
     p.add_argument("goal", nargs="?", default="")
     p.add_argument("--resume", type=int, metavar="ID", help="reprend une mission interrompue ou en échec là où son journal s'arrête")
@@ -62,6 +69,13 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--confirm", action="store_true", help="avec --resume : rejouer une étape interrompue qui avait déjà agi (écriture, exécution, réseau) — après vérification")
     p.add_argument("--cancel", type=int, metavar="ID", help="annule une mission (en cours : avant l'étape suivante) ; motif par --reason")
     p.add_argument("--history", type=int, metavar="ID", help="historique : états, plan, points de reprise, erreurs, décisions")
+    p.add_argument("--interrompues", choices=["a_refaire", "faites"], default="a_refaire",
+                   help="avec --resume --confirm : actions commencées sans résultat (effet inconnu) — « faites » si la vérification "
+                        "constate leur effet (jamais réexécutées), « a_refaire » sinon (défaut)")
+    p.add_argument("--pause", type=int, metavar="ID", help="suspend une mission entre deux étapes (motif par --reason) ; reprise explicite par --resume ID")
+    p.add_argument("--estimate", action="store_true", help="avec un objectif : ressources estimées avant lancement (modèles, outils, durée réelle des missions passées) ; rien n'est lancé")
+    p.add_argument("--deliverables", type=int, metavar="ID", help="livrables d'une mission et leur emplacement")
+    p.add_argument("--idempotence", action="store_true", help="registre des outils idempotents / non idempotents (contrôle de reprise)")
     p.add_argument("--data", metavar="DOSSIER", help="dossier autorisé de l'espace documentaire copié dans l'espace de travail "
                    "(donnees/, manifeste SHA-256 ; aucun code du dossier exécuté)")
     p.add_argument("--active", action="store_true", help="missions non terminées et état réel de leur processus (avant un redémarrage)")
@@ -94,8 +108,13 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("panel", help="délibération : deux modèles répondent, se critiquent, un arbitre tranche")
     p.add_argument("question")
     p = sub.add_parser("hybrid-demo", help="SIMULATION : parcourt les cinq modes et les budgets avec un faux fournisseur distant local")
-    p = sub.add_parser("creative", help="FYGO Creative (expérimental) : list, ou generate \"consigne\" --out DOSSIER")
-    p.add_argument("action", choices=["list", "generate"]); p.add_argument("prompt", nargs="?", default="")
+    p = sub.add_parser("creative", help="FYGO Creative (expérimental) : list ; generate \"consigne\" --out DOSSIER ; "
+                       "start --project NOM --source IMAGE ; edit \"consigne\" --project NOM --op variant|inpaint|outpaint|upscale ; history --project NOM")
+    p.add_argument("action", choices=["list", "generate", "start", "edit", "history"]); p.add_argument("prompt", nargs="?", default="")
+    p.add_argument("--project", default=""); p.add_argument("--source", default=""); p.add_argument("--op", default="variant")
+    p.add_argument("--parent", default=""); p.add_argument("--strength", type=float, default=None); p.add_argument("--region", default="bas")
+    p.add_argument("--frac", type=float, default=0.3); p.add_argument("--mask", default=""); p.add_argument("--direction", default="bas")
+    p.add_argument("--pixels", type=int, default=256); p.add_argument("--scale", type=float, default=1.5); p.add_argument("--feather", type=int, default=0)
     p.add_argument("--out", default="var/creative"); p.add_argument("--file", default="image.png"); p.add_argument("--model", default="")
     p.add_argument("--width", type=int, default=0); p.add_argument("--height", type=int, default=0); p.add_argument("--steps", type=int, default=0); p.add_argument("--seed", type=int, default=42)
     p.add_argument("--task", default="txt2img"); p.add_argument("--frames", type=int, default=0)
@@ -113,11 +132,20 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("doctor", help="vérifie l'environnement : moteur, modèles, GPU, isolation, services")
     sub.add_parser("release-check", help="vérifie les critères objectifs de fin de la V0.1 (docs/V0.1.md)")
     sub.add_parser("ui", help="interface de supervision locale")
+    p = sub.add_parser("ui-login", help="code de connexion à usage unique pour l'interface web (mode [ui] auth = \"session\")")
+    p.add_argument("--role", required=True, help="proprietaire | utilisateur | test")
+    p.add_argument("--label", default="", help="nom lisible de la session (journal)")
+    p.add_argument("--ttl", type=int, help="durée de la session en secondes (défaut : [ui] session_ttl_s, 8 h)")
+    sub.add_parser("ui-sessions", help="sessions web : actives, expirées, révoquées")
+    p = sub.add_parser("ui-logout", help="révoque une session web, ou toutes")
+    p.add_argument("id", nargs="?", type=int)
+    p.add_argument("--all", action="store_true")
     sub.add_parser("mcp", help="serveur MCP sur stdio (mémoire, missions, état, question routée)")
     sub.add_parser("watch", help="veille planifiée : versions des briques suivies, nouveaux dépôts et modèles ; rapport daté")
     sub.add_parser("backup", help="sauvegarde cohérente de la base dans le dossier de sauvegardes")
     p = sub.add_parser("intel", help="Intelligence & Optimization : inventaire, veille, analyse, résumés, exécution quotidienne (var/intel.db)")
-    p.add_argument("action", choices=["inventory", "collect", "analyze", "summarize", "base", "run", "status", "bench", "compare", "candidate"])
+    p.add_argument("action", choices=["inventory", "collect", "analyze", "summarize", "base", "run", "status", "bench", "compare", "candidate", "fiches"])
+    p.add_argument("--json", action="store_true", help="fiches : sortie JSON (défaut : texte lisible)")
     p.add_argument("--only", nargs="*", help="collect : préfixes de sources (flux:, releases:, arxiv:, hf:, github:, searxng:)")
     p.add_argument("--phases", nargs="*", help="run : phases à exécuter (inventaire collecte analyse resumes base synthese)")
     p.add_argument("--trigger", default="manuel", help="run : minuterie | manuel | reprise")
@@ -128,7 +156,17 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--profile", default="rapide", choices=["rapide", "complet"], help="bench : rapide (≈ 3 min) ou complet (≈ 15 min)")
     p.add_argument("--binary", help="candidate : dossier du llama-server candidat (dans ~/upstream), comparé au binaire de production")
     p.add_argument("--ids", nargs=2, type=int, help="compare : banc de référence puis banc candidat")
+    from .dataset import add_parser as data_parser
+    data_parser(sub)                                     # assistant d'analyse de données (fygo/dataset.py, EXPÉRIMENTAL)
+    from .docreport import add_parser as doc_parser
+    doc_parser(sub)                                      # documents produits reproductibles (fygo/docreport.py, EXPÉRIMENTAL)
     a = ap.parse_args(argv)
+    if a.cmd == "data":                                  # n'ouvre ni la base, ni les modèles : configuration seule
+        from .dataset import cli as data_cli
+        return data_cli(a)
+    if a.cmd == "report-doc":                            # idem : fichiers seulement, ni base ni modèles
+        from .docreport import cli as doc_cli
+        return doc_cli(a)
     s = System()
 
     if a.cmd == "version":
@@ -182,15 +220,41 @@ def main(argv: list[str] | None = None) -> int:
             out(ds.analyze(a.folder, Path(a.analyze).read_text()) if a.analyze else ds.inventory(a.folder))
         except (Denied, ValueError) as e:
             raise SystemExit(f"fygo docspace : refusé — {e}")
+    elif a.cmd == "labo":
+        from . import labo
+        out(labo.collect(s, a.depuis) if a.collecte else labo.payload(s))
     elif a.cmd == "route":
-        from .route import route
-        out(route(s, a.request, profile=a.profile, model=a.model, tokens=a.tokens))
+        if a.advisory_report:
+            from .advisory import enabled, report
+            out(report(s.store, a.days) | {"mode_conseil_actif": enabled(s.cfg)})
+        elif a.explain:
+            from .advisory import explain
+            print(explain(s, a.request, tools=a.tools))
+        else:
+            from .route import route
+            out(route(s, a.request, profile=a.profile, model=a.model, tokens=a.tokens))
     elif a.cmd == "mission":
         if a.cancel is not None:
             out(s.orchestrator.cancel(a.cancel, a.reason))
             return 0
         if a.active:
             out({"missions_actives": s.orchestrator.active()})
+            return 0
+        if a.pause is not None:
+            out(s.orchestrator.pause(a.pause, a.reason))
+            return 0
+        if a.deliverables is not None:
+            out(s.orchestrator.deliverables(a.deliverables))
+            return 0
+        if a.idempotence:
+            from .idempotence import table
+            out(table())
+            return 0
+        if a.estimate:
+            if not a.goal:
+                raise SystemExit("fygo mission --estimate : un objectif est requis")
+            from .missionestim import estimate
+            out(estimate(s, a.goal))
             return 0
         if a.history is not None:
             out(s.orchestrator.history(a.history))
@@ -220,7 +284,7 @@ def main(argv: list[str] | None = None) -> int:
             except Exception as e:
                 raise SystemExit(f"fygo mission --data : {e}")
             prepare = lambda ws: ds.stage(a.data, ws)
-        out(s.orchestrator.resume(a.resume, confirm=a.confirm) if a.resume is not None
+        out(s.orchestrator.resume(a.resume, confirm=a.confirm, interrupted=a.interrompues) if a.resume is not None
             else s.orchestrator.run(a.goal, repo=a.repo, test_cmd=a.tests, prepare=prepare))
     elif a.cmd == "kb":
         kb = s.knowledge
@@ -343,6 +407,19 @@ def main(argv: list[str] | None = None) -> int:
     elif a.cmd == "creative":
         if a.action == "list":
             out(s.creative.catalog())
+        elif a.action in ("start", "edit", "history"):
+            from .creative_edit import Editor
+            ed = Editor(s.creative)
+            if a.action == "start":
+                out(ed.start(a.project, Path(a.source), actor="propriétaire"))
+            elif a.action == "history":
+                out(ed.history(a.project))
+            else:
+                r = ed.edit(a.project, a.op, a.prompt, parent=a.parent, strength=a.strength, seed=a.seed, region=a.region, frac=a.frac,
+                            mask_file=Path(a.mask) if a.mask else None, direction=a.direction, pixels=a.pixels, scale=a.scale,
+                            steps=a.steps, model=a.model or None, feather=a.feather, actor="propriétaire")
+                r.pop("log_tail", None)
+                out({**r, "comparaison": str(ed._dir(a.project) / "compare.html")})
         else:
             d = Path(a.out).resolve(); d.mkdir(parents=True, exist_ok=True)
             out(s.creative.generate(a.task, a.prompt, d, name=a.file, frames=a.frames, width=a.width, height=a.height, steps=a.steps, seed=a.seed, model=a.model or None, actor="propriétaire"))
@@ -391,11 +468,32 @@ def main(argv: list[str] | None = None) -> int:
     elif a.cmd == "mcp":
         from .mcp import Server
         Server(s).serve()
+    elif a.cmd in ("ui-login", "ui-sessions", "ui-logout"):
+        from .webauth import WebAuth
+        port = int(s.cfg.get("ui.port", 8090))
+        wa = WebAuth(s.cfg, s.store, port)
+        if a.cmd == "ui-login":
+            if wa.mode != "session":
+                raise SystemExit("[ui] auth = \"off\" : l'identité par session n'est pas activée (docs/SECURITE-WEB.md)")
+            code = wa.new_code(a.role, a.label, a.ttl)
+            # le code est dans le fragment (#) : jamais envoyé au serveur dans l'URL ni écrit dans un journal
+            print(f"Lien valable 2 minutes, une seule fois : http://127.0.0.1:{port}/connexion#code={code}")
+        elif a.cmd == "ui-sessions":
+            for r in wa.sessions():
+                print(f"{r['id']:>4}  {r['etat']:<10} {r['role']:<13} {r['label'][:30]:<30} créée {r['creee']}  expire {r['expire']}")
+        else:
+            if a.id is None and not a.all:
+                raise SystemExit("préciser un numéro de session ou --all")
+            print(f"{wa.revoke(None if a.all else a.id)} session(s) révoquée(s)")
     elif a.cmd == "ui":
         from .web import make_server
         srv = make_server(s)
         print(f"FYGO OS — supervision sur http://{srv.server_address[0]}:{srv.server_address[1]}")
         srv.serve_forever()
+    elif a.cmd == "intel" and a.action == "fiches":            # centre d'innovations : lecture seule de var/intel.db
+        from .intel.fiches import fiches, texte
+        res = fiches(s.cfg.data_dir / "intel.db")
+        out(res) if a.json else print(texte(res))
     elif a.cmd == "intel":
         from .intel.core import PHASES, Intel
         it = Intel(s)

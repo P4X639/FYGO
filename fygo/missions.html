@@ -1,0 +1,213 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Missions FYGO</title><link rel="stylesheet" href="/static/ui.css">
+<body><main class="wrap">
+<h1>Missions</h1>
+<p class="lead">Missions persistantes de FYGO : progression, étapes, actions, erreurs, fichiers produits. Les actions passent par le même
+moteur que la ligne de commande et le chat (verrou contre les doubles exécutions, confirmation avant de rejouer une action).</p>
+<div id="actions-note"></div>
+<div id="notices"></div>
+<div class="grid2">
+ <section>
+  <div class="row" style="margin-bottom:8px">
+   <label>Statut <select id="st"><option value="">tous</option><option value="running">en cours</option><option value="pending">en attente</option>
+    <option value="suspended">suspendue</option><option value="done">terminée</option><option value="needs_review">à relire</option>
+    <option value="failed">échouée</option><option value="cancelled">annulée</option></select></label>
+   <button class="sec" id="refresh">Actualiser</button><span class="mut" id="count"></span>
+  </div>
+  <div class="card scroll" style="padding:0"><table id="list"></table></div>
+  <div id="propose"></div>
+ </section>
+ <section id="detail"><div class="card mut">Choisissez une mission pour voir son détail.</div></section>
+</div>
+</main>
+<script src="/static/ui.js"></script>
+<script>
+"use strict";
+const {el, api, can, date, dur} = FYGO;
+const ST = {pending: "en attente", running: "en cours", suspended: "suspendue", done: "terminée", needs_review: "à relire", failed: "échouée", cancelled: "annulée"};
+let SEL = null;
+const badge = s => el("span", {class: "b s-" + s}, ST[s] || s);
+const bar = p => p == null ? el("span", {class: "mut"}, "—") : el("div", {class: "bar", title: p + " %"}, el("i", {style: `width:${Math.max(0, Math.min(100, p))}%`}));
+
+async function list() {
+  const st = document.getElementById("st").value;
+  const r = await api("/api/missions/liste" + (st ? "?statut=" + encodeURIComponent(st) : ""));
+  const t = document.getElementById("list"); t.replaceChildren();
+  if (!r.ok) { t.append(el("tr", {}, el("td", {}, "Lecture refusée : " + (r.data && r.data.error || r.status)))); return; }
+  document.getElementById("count").textContent = r.data.length + " mission(s)";
+  t.append(el("tr", {}, ["#", "Objectif", "Statut", "Progression", "Durée"].map(h => el("th", {}, h))));
+  for (const m of r.data) {
+    t.append(el("tr", {class: "click" + (m.id === SEL ? " sel" : ""), tabindex: 0, onclick: () => show(m.id),
+                      onkeydown: e => { if (e.key === "Enter") show(m.id); }},
+      el("td", {}, m.id), el("td", {}, m.objectif.slice(0, 140)),
+      el("td", {}, badge(m.statut), m.processus === "arrêtée" && m.statut === "running" ? el("div", {class: "ko", style: "font-size:12px"}, "processus arrêté") : null),
+      el("td", {}, bar(m.pourcentage), el("span", {class: "mut", style: "font-size:12px"}, m.etapes_prevues ? `${m.etapes_validees}/${m.etapes_prevues} étapes` : "")),
+      el("td", {}, dur(m.duree_s))));
+  }
+}
+
+function section(title, ...kids) { return el("div", {class: "card"}, el("h2", {style: "margin-top:0"}, title), ...kids); }
+function cli(cmd) { return el("span", {class: "cli"}, cmd); }
+
+async function show(id) {
+  SEL = id; list();
+  const box = document.getElementById("detail");
+  const r = await api("/api/missions/" + id);
+  if (!r.ok) { box.replaceChildren(el("div", {class: "card ko"}, r.data && r.data.error || "erreur")); return; }
+  const d = r.data, p = d.progression;
+  const head = section(`Mission n° ${d.mission_id}`,
+    el("p", {}, d.goal),
+    el("div", {class: "row"}, badge(d.status), el("span", {}, "processus : " + d.processus),
+       el("span", {}, `étapes : ${p.etapes_validees}/${p.etapes_prevues ?? "?"}`), el("span", {}, "durée : " + dur(p.duree_s)),
+       el("span", {}, "début : " + date(p.debut)), el("span", {}, `actions d'outils : ${d.actions_outils.total} (dont ${d.actions_outils.effets} à effet)`)),
+    el("div", {style: "margin-top:8px"}, bar(p.pourcentage)));
+  const parts = [head, actionsBox(d)];
+  if (d.status === "suspended" && d.suspension) parts.splice(1, 0, el("div", {class: "card note"},
+    "Suspendue — cause : " + (d.suspension.cause || "inconnue") + (d.suspension.derniere ? ` (motif : ${d.suspension.derniere.motif}, par ${d.suspension.derniere.par || "?"})` : "")));
+  else if (d.suspension && d.suspension.demandee) parts.splice(1, 0, el("div", {class: "card note"}, "Suspension demandée : appliquée avant l'étape suivante."));
+  if (d.estimation && d.estimation.duree_restante) {
+    const e = d.estimation.duree_restante;
+    parts.push(section("Estimation", el("p", {}, e.estimation_s != null ? `Durée restante estimée : ${dur(e.estimation_s)} (${e.etapes_restantes} étape(s) ; ${e.base})` : "Durée restante : inconnue — " + (e.raison || "")),
+      d.estimation.plan ? el("table", {}, d.estimation.plan.map(s => el("tr", {}, el("td", {}, s.n), el("td", {}, s.role), el("td", {}, s.modele || ""), el("td", {class: "mut"}, (s.outils || []).join(", "))))) : null));
+  }
+  if (d.livrables) parts.push(section(`Livrables (${d.livrables.fichiers.length})`,
+    el("p", {}, "Emplacement : ", el("code", {}, d.livrables.emplacement)),
+    d.livrables.fichiers.length ? el("table", {}, d.livrables.fichiers.map(f => el("tr", {}, el("td", {}, f.chemin), el("td", {class: "mut"}, f.octets + " o"), el("td", {class: "mut"}, f.sha256))))
+      : el("p", {class: "mut"}, "aucun"),
+    d.livrables.entrees_exclues ? el("p", {class: "mut"}, `${d.livrables.entrees_exclues} fichier(s) d'entrée (données copiées) non comptés.`) : null));
+  if (d.resultat) parts.push(section("Résultat", el("pre", {}, d.resultat)));
+  if (d.erreurs.length) parts.push(section(`Erreurs (${d.erreurs.length})`, el("div", {class: "scroll"}, el("table", {},
+    d.erreurs.map(e => el("tr", {}, el("td", {class: "mut"}, date(e.ts)), el("td", {}, e.type), el("td", {}, e.acteur), el("td", {}, e.message)))))));
+  parts.push(section(`Étapes validées (${d.etapes.length})`, d.etapes.length ? el("table", {},
+    d.etapes.map(s => el("tr", {}, el("td", {}, s.n), el("td", {}, s.role), el("td", {}, el("pre", {style: "max-height:160px"}, s.resultat))))) : el("p", {class: "mut"}, "aucune")));
+  for (const rv of d.relecture) parts.push(section("Relecture " + (rv.ok ? "favorable" : "défavorable") + " — " + (rv.juge || ""), el("pre", {}, rv.texte)));
+  parts.push(section(`Actions effectuées (${d.actions.length})`, d.actions.length ? el("div", {class: "scroll"}, el("table", {},
+    el("tr", {}, ["Heure", "Rôle", "Outil", "Verdict", "Arguments"].map(h => el("th", {}, h))),
+    d.actions.map(a => el("tr", {}, el("td", {class: "mut"}, date(a.ts)), el("td", {}, a.role), el("td", {}, a.outil),
+      el("td", {class: a.verdict === "ok" ? "ok" : "ko"}, a.verdict), el("td", {}, Object.entries(a.args).map(([k, v]) => k + "=" + v).join(", ")))))) : el("p", {class: "mut"}, "aucune")));
+  const files = el("div");
+  parts.push(section(`Fichiers produits (${d.fichiers.length})`, d.fichiers.length ? el("table", {}, d.fichiers.map(f =>
+    el("tr", {}, el("td", {}, el("a", {href: "#", onclick: async e => { e.preventDefault();
+      const v = await api(`/api/missions/${id}/fichier?chemin=${encodeURIComponent(f.chemin)}`);
+      files.replaceChildren(el("h3", {}, f.chemin), v.ok ? (v.data.apercu != null ? el("pre", {}, v.data.apercu + (v.data.tronque ? "\n… (tronqué)" : "")) : el("p", {class: "mut"}, v.data.raison))
+                                             : el("p", {class: "ko"}, v.data.error)); }}, f.chemin)), el("td", {class: "mut"}, f.octets + " o"))))
+    : el("p", {class: "mut"}, "aucun"), files));
+  parts.push(section("Chronologie", el("div", {class: "scroll"}, el("table", {}, d.chronologie.map(c => el("tr", {},
+    el("td", {class: "mut"}, date(c.ts)), el("td", {}, c.kind), el("td", {}, c.actor || ""),
+    el("td", {}, Object.entries(c).filter(([k]) => !["id", "ts", "kind", "actor"].includes(k)).map(([k, v]) => k + " : " + (typeof v === "object" ? JSON.stringify(v) : v)).join(" · ").slice(0, 300))))))));
+  const jbox = el("div"), more = el("button", {class: "sec"}, "Charger le journal");
+  let after = 0;
+  more.onclick = async () => {
+    const j = await api(`/api/missions/${id}/journal?apres=${after}&limite=100`);
+    if (!j.ok) { jbox.append(el("p", {class: "ko"}, j.data.error)); return; }
+    if (!jbox.firstChild) jbox.append(el("div", {class: "scroll"}, el("table", {id: "jtab"}, el("tr", {}, ["#", "Heure", "Type", "Acteur", "Données"].map(h => el("th", {}, h))))));
+    const tab = jbox.querySelector("#jtab");
+    for (const e of j.data.evenements) tab.append(el("tr", {}, el("td", {class: "mut"}, e.id), el("td", {class: "mut"}, date(e.ts)), el("td", {}, e.kind), el("td", {}, e.actor || ""), el("td", {}, el("code", {}, e.data))));
+    after = j.data.suite || after;
+    if (j.data.suite) { more.textContent = "Suite du journal"; } else { more.disabled = true; more.textContent = "Fin du journal"; }
+  };
+  parts.push(section("Journal brut", el("p", {class: "mut"}, "Événements de la mission, dans l'ordre, données tronquées à 600 caractères."), more, jbox));
+  box.replaceChildren(...parts);
+  if (d.status === "running" || d.status === "pending") setTimeout(() => { if (SEL === id && !document.hidden) show(id); }, 8000);
+}
+
+function actionsBox(d) {
+  const id = d.mission_id, out = el("div", {role: "status"});
+  const canCancel = ["pending", "running", "suspended", "failed"].includes(d.status);
+  const canResume = ["running", "failed", "suspended"].includes(d.status);
+  const canPause = ["running", "pending"].includes(d.status);
+  if (!canCancel && !canResume && !canPause) return section("Actions", el("p", {class: "mut"}, "Mission finie : aucune action (reclassement en ligne de commande : ", cli(`fygo mission --reclassify ${id} --status … --reason "…"`), ")."));
+  const box = section("Actions");
+  if (canCancel) {
+    if (can("missions.annuler")) {
+      const motif = el("input", {placeholder: "Motif (5 caractères au moins)", style: "flex:1 1 220px"});
+      box.append(el("div", {class: "row"}, motif, el("button", {class: "danger", onclick: async () => {
+        const c = prompt(`Tapez ANNULER ${id} pour confirmer. En cours : l'arrêt a lieu avant l'étape suivante ; le journal et les fichiers sont conservés.`);
+        if (c === null) return;
+        const r = await api(`/api/missions/${id}/annuler`, {body: {motif: motif.value, confirmation: c}});
+        out.textContent = r.ok ? `Annulation : ${r.data.status}${r.data.cancel ? " — " + r.data.cancel : ""}` : "Refusé : " + r.data.error; show(id); }}, "Annuler…")));
+    } else box.append(el("p", {}, "Annuler : ", cli(`fygo mission --cancel ${id} --reason "…"`), el("span", {class: "mut"}, " (ligne de commande ; action web non autorisée pour cette session)")));
+  }
+  if (canPause) {
+    if (can("missions.suspendre")) {
+      const motif = el("input", {placeholder: "Motif de la suspension (5 caractères au moins)", style: "flex:1 1 220px"});
+      box.append(el("div", {class: "row", style: "margin-top:8px"}, motif, el("button", {class: "sec", onclick: async () => {
+        const c = prompt(`Tapez SUSPENDRE ${id} pour confirmer. La mission s'arrête proprement avant l'étape suivante (l'action en cours n'est pas coupée) ; reprise explicite ensuite.`);
+        if (c === null) return;
+        const r = await api(`/api/missions/${id}/suspendre`, {body: {motif: motif.value, confirmation: c}});
+        out.textContent = r.ok ? `Suspension : ${r.data.status}${r.data.pause ? " — " + r.data.pause : ""}` : "Refusé : " + r.data.error; show(id); }}, "Suspendre…")));
+    } else box.append(el("p", {}, "Suspendre : ", cli(`fygo mission --pause ${id} --reason "…"`), el("span", {class: "mut"}, " (ligne de commande)")));
+  }
+  if (canResume) {
+    box.append(el("div", {class: "row", style: "margin-top:8px"}, el("button", {class: "sec", onclick: async () => {
+      const r = await api(`/api/missions/${id}/reprise`);
+      if (!r.ok) { out.textContent = r.data.error; return; }
+      const p = r.data, info = el("div", {class: "note"},
+        el("div", {}, p.reprenable ? "Reprise possible." : "Reprise impossible : " + p.raison),
+        p.annulation_demandee ? el("div", {}, "Une annulation est demandée : la reprise l'appliquera sans rien rejouer.") : null,
+        p.cause_suspension ? el("div", {}, "Cause de la suspension : " + p.cause_suspension) : null,
+        p.actions_a_rejouer.length ? el("div", {}, `Étape interrompue : ${p.deja_faites} action(s) réalisée(s) — un appel identique ne sera pas réexécuté ; ${p.interrompues} action(s) commencée(s) sans résultat — effet inconnu, à vérifier.`) : null,
+        p.actions_a_rejouer.length ? el("div", {}, `${p.actions_a_rejouer.length} action(s) à effet seraient rejouées : `,
+          el("ul", {}, p.actions_a_rejouer.map(a => el("li", {}, `${a.tool} (${a.verdict}) ${Object.entries(a.args).map(([k, v]) => k + "=" + v).join(", ")}`)))) : el("div", {}, "Aucune action à effet à rejouer."),
+        p.fichiers_modifies.length ? el("div", {}, "Fichiers modifiés depuis le dernier point de reprise : " + p.fichiers_modifies.join(", ")) : null);
+      out.replaceChildren(info);
+      if (!p.reprenable) return;
+      if (can("missions.reprendre")) {
+        const chk = el("input", {type: "checkbox"});
+        const itr = el("select", {}, el("option", {value: "a_refaire"}, "à refaire (effet absent)"), el("option", {value: "faites"}, "faites (effet constaté : ne pas réexécuter)"));
+        info.append(p.confirmation_requise ? el("label", {}, chk, " J'ai vérifié l'espace de travail : reprendre l'étape interrompue") : "",
+          p.interrompues ? el("label", {style: "display:block"}, "Actions commencées sans résultat : ", itr) : "",
+          el("div", {style: "margin-top:6px"}, el("button", {onclick: async () => {
+            const c = prompt(`Tapez REPRENDRE ${id} pour lancer la reprise (processus séparé, verrou de mission).`);
+            if (c === null) return;
+            const r2 = await api(`/api/missions/${id}/reprendre`, {body: {confirmation: c, rejouer_actions: chk.checked, interrompues: itr.value}});
+            out.append(el("p", {class: r2.ok ? "ok" : "ko"}, r2.ok ? "Reprise lancée : " + r2.data.unite : "Refusé : " + r2.data.error)); }}, "Reprendre…")));
+      } else info.append(el("p", {}, "Reprendre : ", cli(`fygo mission --resume ${id}${p.confirmation_requise ? " --confirm" + (p.interrompues ? " --interrompues faites|a_refaire" : "") : ""}`), el("span", {class: "mut"}, " (ligne de commande)")));
+    }}, "Vérifier la reprise")));
+  }
+  box.append(out);
+  return box;
+}
+
+function proposeBox() {
+  const box = document.getElementById("propose");
+  if (!can("missions.proposer")) {
+    box.replaceChildren(el("div", {class: "card"}, el("h2", {style: "margin-top:0"}, "Nouvelle mission"),
+      el("p", {}, "En ligne de commande : ", cli('fygo mission "objectif"'), ", ou depuis FYGO Chat (proposition puis « oui »)."),
+      el("p", {class: "mut"}, "Le lancement depuis cette page exige l'identité web (docs/SECURITE-WEB.md).")));
+    return;
+  }
+  const goal = el("textarea", {placeholder: "Objectif de la mission (10 caractères au moins)"}), out = el("div", {role: "status"});
+  const folder = el("input", {placeholder: "Dossier de l'espace documentaire à analyser (facultatif, copié dans donnees/)", style: "width:100%;margin-top:6px"});
+  box.replaceChildren(el("div", {class: "card"}, el("h2", {style: "margin-top:0"}, "Nouvelle mission"), goal, folder,
+    el("div", {class: "row", style: "margin-top:6px"}, el("button", {onclick: async () => {
+      const r = await api("/api/missions/proposer", {body: {objectif: goal.value, dossier: folder.value}});
+      if (!r.ok) { out.textContent = "Refusé : " + r.data.error; return; }
+      const est = r.data.estimation || {}, du = est.duree || {};
+      const estBox = el("div", {class: "mut"},
+        el("div", {}, "Durée estimée : " + (du.estimation_s != null ? `${dur(du.estimation_s)} (fourchette ${dur(du.fourchette_s[0])} – ${dur(du.fourchette_s[1])} ; ${du.base})` : "inconnue — " + (du.raison || est.erreur || ""))),
+        est.modeles ? el("div", {}, "Modèles retenus : " + Object.entries(est.modeles).map(([r, m]) => r + " → " + m).join(" · ")) : null,
+        est.outils_par_role ? el("div", {}, "Outils par rôle : " + Object.entries(est.outils_par_role).map(([r, t]) => r + " (" + t.map(x => x.outil + (x.classe === "idempotent" ? "" : "*")).join(", ") + ")").join(" · ") + " — * : non idempotent ou externe") : null,
+        (est.operations_sensibles || []).length ? el("div", {class: "ko"}, "Opérations sensibles demandées : " + est.operations_sensibles.map(o => o.type + " (" + o.controle + ")").join(" ; ")) : null);
+      out.replaceChildren(el("div", {class: "note"}, el("p", {}, "Proposition : " + r.data.objectif), estBox, el("button", {onclick: async () => {
+        const r2 = await api("/api/missions/proposer", {body: {objectif: goal.value, dossier: folder.value, confirmation: true}});
+        out.textContent = r2.ok ? "Mission lancée (" + r2.data.unite + ")." : "Refusé : " + r2.data.error; setTimeout(list, 3000); }}, "Confirmer et lancer"),
+        " ", el("button", {class: "sec", onclick: () => out.replaceChildren()}, "Abandonner")));
+    }}, "Proposer")), out));
+}
+
+(async () => {
+  const s = await FYGO.nav();
+  if (s.mode === "off" || !s.actions) document.getElementById("actions-note").append(el("div", {class: "note"},
+    "Lecture seule : les actions (annuler, reprendre, lancer) restent en ligne de commande tant que l'identité web n'est pas activée par le propriétaire."));
+  proposeBox();
+  const nr = await api("/api/missions/notifications?limite=5");
+  if (nr.ok && nr.data.length) document.getElementById("notices").append(el("div", {class: "card"}, el("h2", {style: "margin-top:0"}, "Dernières fins de mission"),
+    el("ul", {}, nr.data.map(n => el("li", {}, el("a", {href: "?id=" + n.mission, onclick: e => { e.preventDefault(); show(n.mission); }}, n.message), el("span", {class: "mut"}, " — " + date(n.ts)))))));
+  document.getElementById("st").onchange = list;
+  document.getElementById("refresh").onclick = () => { list(); if (SEL) show(SEL); };
+  const want = +new URLSearchParams(location.search).get("id");
+  await list(); if (want) show(want);
+  setInterval(() => { if (!document.hidden) list(); }, 15000);
+})();
+</script></body></html>

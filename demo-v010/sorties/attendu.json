@@ -1,0 +1,220 @@
+{
+ "source": "demo-v010/entrees/ventes.csv",
+ "variante_brute": {
+  "definition": "quantite × prix_unitaire (remise ignorée)",
+  "ca_total": 678728.07,
+  "lignes_avec_ca": 591,
+  "ca_par_region": {
+   "Sud": 139804.33,
+   "Ouest": 130474.75,
+   "Est": 115271.11,
+   "Nord": 149766.83,
+   "Centre": 138844.8,
+   "(vide)": 4566.25
+  },
+  "ca_mensuel": {
+   "2025-08": 49062.53,
+   "2025-02": 44757.23,
+   "2025-07": 52372.78,
+   "2025-01": 62602.23,
+   "2025-12": 46817.36,
+   "2025-04": 57680.55,
+   "2025-09": 54744.8,
+   "2025-05": 49540.5,
+   "2025-10": 128863.19,
+   "2025-03": 48573.82,
+   "2025-06": 46534.49,
+   "2025-11": 33402.74,
+   "(vide)": 3775.85
+  }
+ },
+ "regles": "(identiques à celles déclarées à FYGO, mais implémentées séparément) :\n1. Manquant : cellule vide (après retrait des espaces) ou marqueur NA, N/A, null, - (casse ignorée).\n2. Doublons : lignes identiques sur toutes les colonnes (espaces de bord retirés, après la règle 1) ; la première\n   occurrence est gardée, les suivantes retirées.\n3. CA d'une ligne = quantite × prix_unitaire × (1 − remise), dans cet ordre de calcul. Si l'une des trois variables manque,\n   la ligne n'a pas de CA (exclue des sommes) ; la cause comptée est la PREMIÈRE variable manquante dans l'ordre\n   quantite, prix_unitaire, remise.\n4. Région manquante → groupe « (vide) » (sa ligne compte dans le total). Date manquante → mois « (vide) ».\n5. Sommes par math.fsum ; quartiles « inclusifs » (interpolation linéaire, = QUARTILE.INCLUS) ; z-score avec l'écart-type\n   d'échantillon (n − 1), seuil 3 ; IQR 1,5.",
+ "lignes_fichier": 612,
+ "doublons_retires": 12,
+ "doublons_enregistrements": [
+  353,
+  366,
+  404,
+  431,
+  443,
+  457,
+  554,
+  557,
+  563,
+  568,
+  604,
+  607
+ ],
+ "lignes_retenues": 600,
+ "ca_manquant_par_cause": {
+  "quantite": 5,
+  "remise": 6,
+  "prix_unitaire": 4
+ },
+ "lignes_avec_ca": 585,
+ "ca_total": 638976.819,
+ "ca_moyen_par_ligne": 1092.2680666666668,
+ "ca_par_region": [
+  {
+   "rang": 1,
+   "region": "Nord",
+   "ca": 142923.786,
+   "lignes": 129,
+   "part": 0.22367601100721618
+  },
+  {
+   "rang": 2,
+   "region": "Sud",
+   "ca": 132750.78149999998,
+   "lignes": 138,
+   "part": 0.20775523861375006
+  },
+  {
+   "rang": 3,
+   "region": "Centre",
+   "ca": 129323.863,
+   "lignes": 77,
+   "part": 0.2023921043057432
+  },
+  {
+   "rang": 4,
+   "region": "Ouest",
+   "ca": 119665.4135,
+   "lignes": 131,
+   "part": 0.1872766115166378
+  },
+  {
+   "rang": 5,
+   "region": "Est",
+   "ca": 110014.895,
+   "lignes": 107,
+   "part": 0.1721735307583983
+  },
+  {
+   "rang": 6,
+   "region": "(vide)",
+   "ca": 4298.08,
+   "lignes": 3,
+   "part": 0.0067265037982543775
+  }
+ ],
+ "ca_mensuel": [
+  {
+   "mois": "2025-01",
+   "ca": 59665.629,
+   "lignes": 51
+  },
+  {
+   "mois": "2025-02",
+   "ca": 40366.5015,
+   "lignes": 50
+  },
+  {
+   "mois": "2025-03",
+   "ca": 45025.672,
+   "lignes": 45
+  },
+  {
+   "mois": "2025-04",
+   "ca": 55472.565,
+   "lignes": 43
+  },
+  {
+   "mois": "2025-05",
+   "ca": 47247.960999999996,
+   "lignes": 49
+  },
+  {
+   "mois": "2025-06",
+   "ca": 44778.570999999996,
+   "lignes": 52
+  },
+  {
+   "mois": "2025-07",
+   "ca": 45039.186,
+   "lignes": 45
+  },
+  {
+   "mois": "2025-08",
+   "ca": 47106.14,
+   "lignes": 52
+  },
+  {
+   "mois": "2025-09",
+   "ca": 51665.2555,
+   "lignes": 55
+  },
+  {
+   "mois": "2025-10",
+   "ca": 122157.05,
+   "lignes": 52
+  },
+  {
+   "mois": "2025-11",
+   "ca": 31954.5795,
+   "lignes": 41
+  },
+  {
+   "mois": "2025-12",
+   "ca": 44744.6185,
+   "lignes": 48
+  },
+  {
+   "mois": "(vide)",
+   "ca": 3753.09,
+   "lignes": 2
+  }
+ ],
+ "iqr": {
+  "q1": 251.39999999999998,
+  "q3": 1343.7900000000002,
+  "borne_basse": -1387.1850000000004,
+  "borne_haute": 2982.375000000001,
+  "aberrantes": [
+   3,
+   5,
+   39,
+   58,
+   59,
+   70,
+   113,
+   140,
+   156,
+   166,
+   187,
+   192,
+   201,
+   225,
+   247,
+   249,
+   251,
+   273,
+   283,
+   285,
+   309,
+   326,
+   327,
+   354,
+   365,
+   369,
+   371,
+   407,
+   417,
+   445,
+   451,
+   460,
+   471,
+   523,
+   532,
+   534
+  ]
+ },
+ "zscore": {
+  "moyenne": 1092.2680666666668,
+  "ecart_type": 3071.4844795519184,
+  "seuil": 3,
+  "aberrantes": [
+   309
+  ]
+ }
+}

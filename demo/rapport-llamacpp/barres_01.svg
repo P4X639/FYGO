@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="82" viewBox="0 0 720 82" font-family="sans-serif" font-size="12">
+<rect width="720" height="82" fill="#ffffff"/>
+<text x="10" y="22" font-size="14" font-weight="bold">Valeurs fréquentes de backend_name (top 1)</text>
+<text x="214" y="55" text-anchor="end">CPU</text>
+<rect x="220" y="43" width="410.0" height="16" fill="#3b6ea5"/>
+<text x="634.0" y="55">20408</text>
+</svg>

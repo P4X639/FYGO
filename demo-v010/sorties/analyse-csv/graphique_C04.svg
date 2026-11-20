@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="238" viewBox="0 0 720 238" role="img" aria-labelledby="g4ad5d45af5-t g4ad5d45af5-d" font-family="sans-serif" font-size="12">
+<title id="g4ad5d45af5-t">ca par region [C04]</title>
+<desc id="g4ad5d45af5-d">Barres : somme de ca pour 6 valeurs de region, calcul C04. Source : ventes.csv (SHA-256 7dfa3e2a5016dfcd…).</desc>
+<rect width="720" height="238" fill="#ffffff"/>
+<text x="10" y="22" font-size="14" font-weight="bold">ca par region [C04]</text>
+<text x="214" y="40" text-anchor="end" font-style="italic">region</text>
+<line x1="220" y1="46" x2="220" y2="178" stroke="#dddddd"/>
+<text x="220" y="192" text-anchor="middle">0</text>
+<line x1="356.67" y1="46" x2="356.67" y2="178" stroke="#dddddd"/>
+<text x="356.67" y="192" text-anchor="middle">50000</text>
+<line x1="493.33" y1="46" x2="493.33" y2="178" stroke="#dddddd"/>
+<text x="493.33" y="192" text-anchor="middle">100000</text>
+<line x1="630" y1="46" x2="630" y2="178" stroke="#dddddd"/>
+<text x="630" y="192" text-anchor="middle">150000</text>
+<line x1="220" y1="46" x2="220" y2="178" stroke="#444444"/>
+<line x1="220" y1="178" x2="630" y2="178" stroke="#444444"/>
+<text x="425" y="210" text-anchor="middle">somme(ca)</text>
+<text x="214" y="61" text-anchor="end">Nord</text>
+<rect x="220" y="49" width="390.66" height="16" fill="#3b6ea5"><title>Nord : 142924</title></rect>
+<text x="614.66" y="61">142924</text>
+<text x="214" y="83" text-anchor="end">Sud</text>
+<rect x="220" y="71" width="362.85" height="16" fill="#3b6ea5"><title>Sud : 132751</title></rect>
+<text x="586.85" y="83">132751</text>
+<text x="214" y="105" text-anchor="end">Centre</text>
+<rect x="220" y="93" width="353.49" height="16" fill="#3b6ea5"><title>Centre : 129324</title></rect>
+<text x="577.49" y="105">129324</text>
+<text x="214" y="127" text-anchor="end">Ouest</text>
+<rect x="220" y="115" width="327.09" height="16" fill="#3b6ea5"><title>Ouest : 119665</title></rect>
+<text x="551.09" y="127">119665</text>
+<text x="214" y="149" text-anchor="end">Est</text>
+<rect x="220" y="137" width="300.71" height="16" fill="#3b6ea5"><title>Est : 110015</title></rect>
+<text x="524.71" y="149">110015</text>
+<text x="214" y="171" text-anchor="end">(vide)</text>
+<rect x="220" y="159" width="11.75" height="16" fill="#3b6ea5"><title>(vide) : 4298.08</title></rect>
+<text x="235.75" y="171">4298.08</text>
+</svg>

@@ -1,0 +1,809 @@
+{
+ "date": "2026-11-19 22:57:06",
+ "conseils": [
+  {
+   "tour": 0,
+   "categorie": "reasoning",
+   "reel": "gpt-oss-20b",
+   "conseil": "qwen3.6-35b-a3b",
+   "accord": false,
+   "profil": "conversation",
+   "ms": 33.2,
+   "erreur": null,
+   "file": {
+    "gpt-oss-20b": [
+     1,
+     2.29
+    ],
+    "qwen3.6-35b-a3b": [
+     0,
+     21.45
+    ]
+   },
+   "explication": [
+    "profil « conversation simple » (aucun indice de tâche particulière) : préférence vitesse à qualité proche, catégorie mesurée « reasoning »",
+    "qwen3.6-35b-a3b : qualité 1.0 (mesurée), latence 9.0 s, chargé → score 0.9",
+    "écarté : gpt-oss-20b (score 0.885, −0.015 ; pénalité principale : file 0.115)"
+   ]
+  },
+  {
+   "tour": 0,
+   "categorie": "reasoning",
+   "reel": "gpt-oss-20b",
+   "conseil": "qwen3.6-35b-a3b",
+   "accord": false,
+   "profil": "raisonnement",
+   "ms": 5.9,
+   "erreur": null,
+   "file": {
+    "gpt-oss-20b": [
+     1,
+     2.29
+    ],
+    "qwen3.6-35b-a3b": [
+     0,
+     21.45
+    ]
+   },
+   "explication": [
+    "profil « raisonnement complexe » (mot-clé « pourquoi ») : préférence qualité, catégorie mesurée « reasoning »",
+    "qwen3.6-35b-a3b : qualité 1.0 (mesurée), latence 9.0 s, chargé → score 0.98",
+    "écarté : gpt-oss-20b (score 0.977, −0.003 ; pénalité principale : file 0.023)"
+   ]
+  },
+  {
+   "tour": 0,
+   "categorie": "reasoning",
+   "reel": "gpt-oss-20b",
+   "conseil": "qwen3.6-35b-a3b",
+   "accord": false,
+   "profil": "raisonnement",
+   "ms": 4.2,
+   "erreur": null,
+   "file": {
+    "gpt-oss-20b": [
+     1,
+     2.29
+    ],
+    "qwen3.6-35b-a3b": [
+     0,
+     21.45
+    ]
+   },
+   "explication": [
+    "profil « raisonnement complexe » (mot-clé « compare ») : préférence qualité, catégorie mesurée « reasoning »",
+    "qwen3.6-35b-a3b : qualité 1.0 (mesurée), latence 9.0 s, chargé → score 0.98",
+    "écarté : gpt-oss-20b (score 0.977, −0.003 ; pénalité principale : file 0.023)"
+   ]
+  },
+  {
+   "tour": 0,
+   "categorie": "code",
+   "reel": "gpt-oss-20b",
+   "conseil": "gpt-oss-20b",
+   "accord": true,
+   "profil": "programmation",
+   "ms": 5.5,
+   "erreur": null,
+   "file": {
+    "gpt-oss-20b": [
+     1,
+     2.29
+    ],
+    "qwen3.6-35b-a3b": [
+     0,
+     21.45
+    ]
+   },
+   "explication": [
+    "profil « programmation » (catégorie de l'appel « code ») : préférence qualité, catégorie mesurée « code »",
+    "gpt-oss-20b : qualité 1.0 (mesurée), latence 7.0 s, chargé, occupé, file 1 × 2.29 s → score 0.977",
+    "écarté : qwen3.6-35b-a3b (score 0.813, −0.164 ; pénalité principale : latence 0.02 ; qualité 0.833, mesurée)"
+   ]
+  },
+  {
+   "tour": 0,
+   "categorie": "reasoning",
+   "reel": "gpt-oss-20b",
+   "conseil": "gpt-oss-20b",
+   "accord": true,
+   "profil": "programmation",
+   "ms": 4.9,
+   "erreur": null,
+   "file": {
+    "gpt-oss-20b": [
+     1,
+     2.29
+    ],
+    "qwen3.6-35b-a3b": [
+     0,
+     21.45
+    ]
+   },
+   "explication": [
+    "profil « programmation » (mot-clé « script ») : préférence qualité, catégorie mesurée « code »",
+    "gpt-oss-20b : qualité 1.0 (mesurée), latence 7.0 s, chargé, occupé, file 1 × 2.29 s → score 0.977",
+    "écarté : qwen3.6-35b-a3b (score 0.813, −0.164 ; pénalité principale : latence 0.02 ; qualité 0.833, mesurée)"
+   ]
+  },
+  {
+   "tour": 0,
+   "categorie": "extraction",
+   "reel": "gpt-oss-20b",
+   "conseil": "qwen3.6-35b-a3b",
+   "accord": false,
+   "profil": "extraction",
+   "ms": 5.1,
+   "erreur": null,
+   "file": {
+    "gpt-oss-20b": [
+     1,
+     2.29
+    ],
+    "qwen3.6-35b-a3b": [
+     0,
+     21.45
+    ]
+   },
+   "explication": [
+    "profil « extraction documentaire » (catégorie de l'appel « extraction ») : préférence vitesse à qualité proche, catégorie mesurée « extraction »",
+    "qwen3.6-35b-a3b : qualité 1.0 (mesurée), latence 9.0 s, chargé → score 0.9",
+    "écarté : gpt-oss-20b (score 0.885, −0.015 ; pénalité principale : file 0.115)"
+   ]
+  },
+  {
+   "tour": 0,
+   "categorie": "reasoning",
+   "reel": "gpt-oss-20b",
+   "conseil": "qwen3.6-35b-a3b",
+   "accord": false,
+   "profil": "synthese",
+   "ms": 4.5,
+   "erreur": null,
+   "file": {
+    "gpt-oss-20b": [
+     1,
+     2.29
+    ],
+    "qwen3.6-35b-a3b": [
+     0,
+     21.45
+    ]
+   },
+   "explication": [
+    "profil « synthèse » (mot-clé « résume ») : préférence qualité, catégorie mesurée « agent »",
+    "écart de qualité avec gpt-oss-20b inférieur à 0.05 (bruit de mesure) : ex æquo",
+    "qwen3.6-35b-a3b : qualité 0.935 (mesurée), latence 9.0 s, chargé → score 0.915"
+   ]
+  },
+  {
+   "tour": 0,
+   "categorie": "agent",
+   "reel": "qwen3.6-35b-a3b",
+   "conseil": "qwen3.6-35b-a3b",
+   "accord": true,
+   "profil": "agent",
+   "ms": 3.9,
+   "erreur": null,
+   "file": {
+    "gpt-oss-20b": [
+     1,
+     2.29
+    ],
+    "qwen3.6-35b-a3b": [
+     0,
+     21.45
+    ]
+   },
+   "explication": [
+    "profil « mission multi-étapes avec outils » (catégorie de l'appel « agent ») : préférence qualité, catégorie mesurée « agent »",
+    "écart de qualité avec gpt-oss-20b inférieur à 0.05 (bruit de mesure) : ex æquo",
+    "qwen3.6-35b-a3b : qualité 0.935 (mesurée), latence 9.0 s, chargé → score 0.915"
+   ]
+  },
+  {
+   "tour": 0,
+   "categorie": "reasoning",
+   "reel": "gpt-oss-20b",
+   "conseil": "qwen3.6-35b-a3b",
+   "accord": false,
+   "profil": "raisonnement",
+   "ms": 3.7,
+   "erreur": null,
+   "file": {
+    "gpt-oss-20b": [
+     1,
+     2.29
+    ],
+    "qwen3.6-35b-a3b": [
+     0,
+     21.45
+    ]
+   },
+   "explication": [
+    "profil « raisonnement complexe » (mot-clé « calcule ») : préférence qualité, catégorie mesurée « reasoning »",
+    "qwen3.6-35b-a3b : qualité 1.0 (mesurée), latence 9.0 s, chargé → score 0.98",
+    "écarté : gpt-oss-20b (score 0.977, −0.003 ; pénalité principale : file 0.023)"
+   ]
+  },
+  {
+   "tour": 0,
+   "categorie": "reasoning",
+   "reel": "gpt-oss-20b",
+   "conseil": "qwen3.6-35b-a3b",
+   "accord": false,
+   "profil": "conversation",
+   "ms": 4.5,
+   "erreur": null,
+   "file": {
+    "gpt-oss-20b": [
+     1,
+     2.29
+    ],
+    "qwen3.6-35b-a3b": [
+     0,
+     21.45
+    ]
+   },
+   "explication": [
+    "profil « conversation simple » (aucun indice de tâche particulière) : préférence vitesse à qualité proche, catégorie mesurée « reasoning »",
+    "qwen3.6-35b-a3b : qualité 1.0 (mesurée), latence 9.0 s, chargé → score 0.9",
+    "écarté : gpt-oss-20b (score 0.885, −0.015 ; pénalité principale : file 0.115)"
+   ]
+  },
+  {
+   "tour": 1,
+   "categorie": "reasoning",
+   "reel": "gpt-oss-20b",
+   "conseil": "qwen3.6-35b-a3b",
+   "accord": false,
+   "profil": "conversation",
+   "ms": 7.0,
+   "erreur": null,
+   "file": {
+    "gpt-oss-20b": [
+     1,
+     2.29
+    ],
+    "qwen3.6-35b-a3b": [
+     0,
+     21.45
+    ]
+   },
+   "explication": [
+    "profil « conversation simple » (aucun indice de tâche particulière) : préférence vitesse à qualité proche, catégorie mesurée « reasoning »",
+    "qwen3.6-35b-a3b : qualité 1.0 (mesurée), latence 9.0 s, chargé → score 0.9",
+    "écarté : gpt-oss-20b (score 0.885, −0.015 ; pénalité principale : file 0.115)"
+   ]
+  },
+  {
+   "tour": 1,
+   "categorie": "reasoning",
+   "reel": "gpt-oss-20b",
+   "conseil": "qwen3.6-35b-a3b",
+   "accord": false,
+   "profil": "raisonnement",
+   "ms": 7.2,
+   "erreur": null,
+   "file": {
+    "gpt-oss-20b": [
+     1,
+     2.29
+    ],
+    "qwen3.6-35b-a3b": [
+     0,
+     21.45
+    ]
+   },
+   "explication": [
+    "profil « raisonnement complexe » (mot-clé « pourquoi ») : préférence qualité, catégorie mesurée « reasoning »",
+    "qwen3.6-35b-a3b : qualité 1.0 (mesurée), latence 9.0 s, chargé → score 0.98",
+    "écarté : gpt-oss-20b (score 0.977, −0.003 ; pénalité principale : file 0.023)"
+   ]
+  },
+  {
+   "tour": 1,
+   "categorie": "reasoning",
+   "reel": "gpt-oss-20b",
+   "conseil": "qwen3.6-35b-a3b",
+   "accord": false,
+   "profil": "raisonnement",
+   "ms": 3.9,
+   "erreur": null,
+   "file": {
+    "gpt-oss-20b": [
+     1,
+     2.29
+    ],
+    "qwen3.6-35b-a3b": [
+     0,
+     21.45
+    ]
+   },
+   "explication": [
+    "profil « raisonnement complexe » (mot-clé « compare ») : préférence qualité, catégorie mesurée « reasoning »",
+    "qwen3.6-35b-a3b : qualité 1.0 (mesurée), latence 9.0 s, chargé → score 0.98",
+    "écarté : gpt-oss-20b (score 0.977, −0.003 ; pénalité principale : file 0.023)"
+   ]
+  },
+  {
+   "tour": 1,
+   "categorie": "code",
+   "reel": "gpt-oss-20b",
+   "conseil": "gpt-oss-20b",
+   "accord": true,
+   "profil": "programmation",
+   "ms": 4.1,
+   "erreur": null,
+   "file": {
+    "gpt-oss-20b": [
+     1,
+     2.29
+    ],
+    "qwen3.6-35b-a3b": [
+     0,
+     21.45
+    ]
+   },
+   "explication": [
+    "profil « programmation » (catégorie de l'appel « code ») : préférence qualité, catégorie mesurée « code »",
+    "gpt-oss-20b : qualité 1.0 (mesurée), latence 7.0 s, chargé, occupé, file 1 × 2.29 s → score 0.977",
+    "écarté : qwen3.6-35b-a3b (score 0.813, −0.164 ; pénalité principale : latence 0.02 ; qualité 0.833, mesurée)"
+   ]
+  },
+  {
+   "tour": 1,
+   "categorie": "reasoning",
+   "reel": "gpt-oss-20b",
+   "conseil": "gpt-oss-20b",
+   "accord": true,
+   "profil": "programmation",
+   "ms": 4.3,
+   "erreur": null,
+   "file": {
+    "gpt-oss-20b": [
+     1,
+     2.29
+    ],
+    "qwen3.6-35b-a3b": [
+     0,
+     21.45
+    ]
+   },
+   "explication": [
+    "profil « programmation » (mot-clé « script ») : préférence qualité, catégorie mesurée « code »",
+    "gpt-oss-20b : qualité 1.0 (mesurée), latence 7.0 s, chargé, occupé, file 1 × 2.29 s → score 0.977",
+    "écarté : qwen3.6-35b-a3b (score 0.813, −0.164 ; pénalité principale : latence 0.02 ; qualité 0.833, mesurée)"
+   ]
+  },
+  {
+   "tour": 1,
+   "categorie": "extraction",
+   "reel": "gpt-oss-20b",
+   "conseil": "qwen3.6-35b-a3b",
+   "accord": false,
+   "profil": "extraction",
+   "ms": 3.8,
+   "erreur": null,
+   "file": {
+    "gpt-oss-20b": [
+     1,
+     2.29
+    ],
+    "qwen3.6-35b-a3b": [
+     0,
+     21.45
+    ]
+   },
+   "explication": [
+    "profil « extraction documentaire » (catégorie de l'appel « extraction ») : préférence vitesse à qualité proche, catégorie mesurée « extraction »",
+    "qwen3.6-35b-a3b : qualité 1.0 (mesurée), latence 9.0 s, chargé → score 0.9",
+    "écarté : gpt-oss-20b (score 0.885, −0.015 ; pénalité principale : file 0.115)"
+   ]
+  },
+  {
+   "tour": 1,
+   "categorie": "reasoning",
+   "reel": "gpt-oss-20b",
+   "conseil": "qwen3.6-35b-a3b",
+   "accord": false,
+   "profil": "synthese",
+   "ms": 3.4,
+   "erreur": null,
+   "file": {
+    "gpt-oss-20b": [
+     1,
+     2.29
+    ],
+    "qwen3.6-35b-a3b": [
+     0,
+     21.45
+    ]
+   },
+   "explication": [
+    "profil « synthèse » (mot-clé « résume ») : préférence qualité, catégorie mesurée « agent »",
+    "écart de qualité avec gpt-oss-20b inférieur à 0.05 (bruit de mesure) : ex æquo",
+    "qwen3.6-35b-a3b : qualité 0.935 (mesurée), latence 9.0 s, chargé → score 0.915"
+   ]
+  },
+  {
+   "tour": 1,
+   "categorie": "agent",
+   "reel": "qwen3.6-35b-a3b",
+   "conseil": "qwen3.6-35b-a3b",
+   "accord": true,
+   "profil": "agent",
+   "ms": 4.0,
+   "erreur": null,
+   "file": {
+    "gpt-oss-20b": [
+     1,
+     2.29
+    ],
+    "qwen3.6-35b-a3b": [
+     0,
+     21.45
+    ]
+   },
+   "explication": [
+    "profil « mission multi-étapes avec outils » (catégorie de l'appel « agent ») : préférence qualité, catégorie mesurée « agent »",
+    "écart de qualité avec gpt-oss-20b inférieur à 0.05 (bruit de mesure) : ex æquo",
+    "qwen3.6-35b-a3b : qualité 0.935 (mesurée), latence 9.0 s, chargé → score 0.915"
+   ]
+  },
+  {
+   "tour": 1,
+   "categorie": "reasoning",
+   "reel": "gpt-oss-20b",
+   "conseil": "qwen3.6-35b-a3b",
+   "accord": false,
+   "profil": "raisonnement",
+   "ms": 3.1,
+   "erreur": null,
+   "file": {
+    "gpt-oss-20b": [
+     1,
+     2.29
+    ],
+    "qwen3.6-35b-a3b": [
+     0,
+     21.45
+    ]
+   },
+   "explication": [
+    "profil « raisonnement complexe » (mot-clé « calcule ») : préférence qualité, catégorie mesurée « reasoning »",
+    "qwen3.6-35b-a3b : qualité 1.0 (mesurée), latence 9.0 s, chargé → score 0.98",
+    "écarté : gpt-oss-20b (score 0.977, −0.003 ; pénalité principale : file 0.023)"
+   ]
+  },
+  {
+   "tour": 1,
+   "categorie": "reasoning",
+   "reel": "gpt-oss-20b",
+   "conseil": "qwen3.6-35b-a3b",
+   "accord": false,
+   "profil": "conversation",
+   "ms": 3.6,
+   "erreur": null,
+   "file": {
+    "gpt-oss-20b": [
+     1,
+     2.29
+    ],
+    "qwen3.6-35b-a3b": [
+     0,
+     21.45
+    ]
+   },
+   "explication": [
+    "profil « conversation simple » (aucun indice de tâche particulière) : préférence vitesse à qualité proche, catégorie mesurée « reasoning »",
+    "qwen3.6-35b-a3b : qualité 1.0 (mesurée), latence 9.0 s, chargé → score 0.9",
+    "écarté : gpt-oss-20b (score 0.885, −0.015 ; pénalité principale : file 0.115)"
+   ]
+  },
+  {
+   "tour": 2,
+   "categorie": "reasoning",
+   "reel": "gpt-oss-20b",
+   "conseil": "qwen3.6-35b-a3b",
+   "accord": false,
+   "profil": "conversation",
+   "ms": 7.7,
+   "erreur": null,
+   "file": {
+    "gpt-oss-20b": [
+     1,
+     2.29
+    ],
+    "qwen3.6-35b-a3b": [
+     0,
+     21.45
+    ]
+   },
+   "explication": [
+    "profil « conversation simple » (aucun indice de tâche particulière) : préférence vitesse à qualité proche, catégorie mesurée « reasoning »",
+    "qwen3.6-35b-a3b : qualité 1.0 (mesurée), latence 9.0 s, chargé → score 0.9",
+    "écarté : gpt-oss-20b (score 0.885, −0.015 ; pénalité principale : file 0.115)"
+   ]
+  },
+  {
+   "tour": 2,
+   "categorie": "reasoning",
+   "reel": "gpt-oss-20b",
+   "conseil": "qwen3.6-35b-a3b",
+   "accord": false,
+   "profil": "raisonnement",
+   "ms": 6.1,
+   "erreur": null,
+   "file": {
+    "gpt-oss-20b": [
+     1,
+     2.29
+    ],
+    "qwen3.6-35b-a3b": [
+     0,
+     21.45
+    ]
+   },
+   "explication": [
+    "profil « raisonnement complexe » (mot-clé « pourquoi ») : préférence qualité, catégorie mesurée « reasoning »",
+    "qwen3.6-35b-a3b : qualité 1.0 (mesurée), latence 9.0 s, chargé → score 0.98",
+    "écarté : gpt-oss-20b (score 0.977, −0.003 ; pénalité principale : file 0.023)"
+   ]
+  },
+  {
+   "tour": 2,
+   "categorie": "reasoning",
+   "reel": "gpt-oss-20b",
+   "conseil": "qwen3.6-35b-a3b",
+   "accord": false,
+   "profil": "raisonnement",
+   "ms": 4.9,
+   "erreur": null,
+   "file": {
+    "gpt-oss-20b": [
+     1,
+     2.29
+    ],
+    "qwen3.6-35b-a3b": [
+     0,
+     21.45
+    ]
+   },
+   "explication": [
+    "profil « raisonnement complexe » (mot-clé « compare ») : préférence qualité, catégorie mesurée « reasoning »",
+    "qwen3.6-35b-a3b : qualité 1.0 (mesurée), latence 9.0 s, chargé → score 0.98",
+    "écarté : gpt-oss-20b (score 0.977, −0.003 ; pénalité principale : file 0.023)"
+   ]
+  },
+  {
+   "tour": 2,
+   "categorie": "code",
+   "reel": "gpt-oss-20b",
+   "conseil": "gpt-oss-20b",
+   "accord": true,
+   "profil": "programmation",
+   "ms": 4.9,
+   "erreur": null,
+   "file": {
+    "gpt-oss-20b": [
+     1,
+     2.29
+    ],
+    "qwen3.6-35b-a3b": [
+     0,
+     21.45
+    ]
+   },
+   "explication": [
+    "profil « programmation » (catégorie de l'appel « code ») : préférence qualité, catégorie mesurée « code »",
+    "gpt-oss-20b : qualité 1.0 (mesurée), latence 7.0 s, chargé, occupé, file 1 × 2.29 s → score 0.977",
+    "écarté : qwen3.6-35b-a3b (score 0.813, −0.164 ; pénalité principale : latence 0.02 ; qualité 0.833, mesurée)"
+   ]
+  },
+  {
+   "tour": 2,
+   "categorie": "reasoning",
+   "reel": "gpt-oss-20b",
+   "conseil": "gpt-oss-20b",
+   "accord": true,
+   "profil": "programmation",
+   "ms": 511.0,
+   "erreur": null,
+   "file": {
+    "gpt-oss-20b": [
+     1,
+     2.29
+    ],
+    "qwen3.6-35b-a3b": [
+     0,
+     21.45
+    ]
+   },
+   "explication": [
+    "profil « programmation » (mot-clé « script ») : préférence qualité, catégorie mesurée « code »",
+    "gpt-oss-20b : qualité 1.0 (mesurée), latence 7.0 s, chargé, occupé, file 1 × 2.29 s → score 0.977",
+    "écarté : qwen3.6-35b-a3b (score 0.813, −0.164 ; pénalité principale : latence 0.02 ; qualité 0.833, mesurée)"
+   ]
+  },
+  {
+   "tour": 2,
+   "categorie": "extraction",
+   "reel": "gpt-oss-20b",
+   "conseil": "qwen3.6-35b-a3b",
+   "accord": false,
+   "profil": "extraction",
+   "ms": 6.0,
+   "erreur": null,
+   "file": {
+    "gpt-oss-20b": [
+     1,
+     2.29
+    ],
+    "qwen3.6-35b-a3b": [
+     0,
+     21.45
+    ]
+   },
+   "explication": [
+    "profil « extraction documentaire » (catégorie de l'appel « extraction ») : préférence vitesse à qualité proche, catégorie mesurée « extraction »",
+    "qwen3.6-35b-a3b : qualité 1.0 (mesurée), latence 9.0 s, chargé → score 0.9",
+    "écarté : gpt-oss-20b (score 0.885, −0.015 ; pénalité principale : file 0.115)"
+   ]
+  },
+  {
+   "tour": 2,
+   "categorie": "reasoning",
+   "reel": "gpt-oss-20b",
+   "conseil": "qwen3.6-35b-a3b",
+   "accord": false,
+   "profil": "synthese",
+   "ms": 5.1,
+   "erreur": null,
+   "file": {
+    "gpt-oss-20b": [
+     1,
+     2.29
+    ],
+    "qwen3.6-35b-a3b": [
+     0,
+     21.45
+    ]
+   },
+   "explication": [
+    "profil « synthèse » (mot-clé « résume ») : préférence qualité, catégorie mesurée « agent »",
+    "écart de qualité avec gpt-oss-20b inférieur à 0.05 (bruit de mesure) : ex æquo",
+    "qwen3.6-35b-a3b : qualité 0.935 (mesurée), latence 9.0 s, chargé → score 0.915"
+   ]
+  },
+  {
+   "tour": 2,
+   "categorie": "agent",
+   "reel": "qwen3.6-35b-a3b",
+   "conseil": "qwen3.6-35b-a3b",
+   "accord": true,
+   "profil": "agent",
+   "ms": 5.0,
+   "erreur": null,
+   "file": {
+    "gpt-oss-20b": [
+     1,
+     2.29
+    ],
+    "qwen3.6-35b-a3b": [
+     0,
+     21.45
+    ]
+   },
+   "explication": [
+    "profil « mission multi-étapes avec outils » (catégorie de l'appel « agent ») : préférence qualité, catégorie mesurée « agent »",
+    "écart de qualité avec gpt-oss-20b inférieur à 0.05 (bruit de mesure) : ex æquo",
+    "qwen3.6-35b-a3b : qualité 0.935 (mesurée), latence 9.0 s, chargé → score 0.915"
+   ]
+  },
+  {
+   "tour": 2,
+   "categorie": "reasoning",
+   "reel": "gpt-oss-20b",
+   "conseil": "qwen3.6-35b-a3b",
+   "accord": false,
+   "profil": "raisonnement",
+   "ms": 4.2,
+   "erreur": null,
+   "file": {
+    "gpt-oss-20b": [
+     1,
+     2.29
+    ],
+    "qwen3.6-35b-a3b": [
+     0,
+     21.45
+    ]
+   },
+   "explication": [
+    "profil « raisonnement complexe » (mot-clé « calcule ») : préférence qualité, catégorie mesurée « reasoning »",
+    "qwen3.6-35b-a3b : qualité 1.0 (mesurée), latence 9.0 s, chargé → score 0.98",
+    "écarté : gpt-oss-20b (score 0.977, −0.003 ; pénalité principale : file 0.023)"
+   ]
+  },
+  {
+   "tour": 2,
+   "categorie": "reasoning",
+   "reel": "gpt-oss-20b",
+   "conseil": "qwen3.6-35b-a3b",
+   "accord": false,
+   "profil": "conversation",
+   "ms": 4.1,
+   "erreur": null,
+   "file": {
+    "gpt-oss-20b": [
+     1,
+     2.29
+    ],
+    "qwen3.6-35b-a3b": [
+     0,
+     21.45
+    ]
+   },
+   "explication": [
+    "profil « conversation simple » (aucun indice de tâche particulière) : préférence vitesse à qualité proche, catégorie mesurée « reasoning »",
+    "qwen3.6-35b-a3b : qualité 1.0 (mesurée), latence 9.0 s, chargé → score 0.9",
+    "écarté : gpt-oss-20b (score 0.885, −0.015 ; pénalité principale : file 0.115)"
+   ]
+  }
+ ],
+ "generations": [],
+ "rapport": {
+  "periode_jours": 1,
+  "evenements": 30,
+  "sans_conseil": 0,
+  "erreurs": 0,
+  "accords": 9,
+  "desaccords": 21,
+  "taux_accord": 0.3,
+  "par_profil": {
+   "agent": {
+    "appels": 3,
+    "accords": 3,
+    "taux": 1.0
+   },
+   "conversation": {
+    "appels": 6,
+    "accords": 0,
+    "taux": 0.0
+   },
+   "extraction": {
+    "appels": 3,
+    "accords": 0,
+    "taux": 0.0
+   },
+   "programmation": {
+    "appels": 6,
+    "accords": 6,
+    "taux": 1.0
+   },
+   "raisonnement": {
+    "appels": 9,
+    "accords": 0,
+    "taux": 0.0
+   },
+   "synthese": {
+    "appels": 3,
+    "accords": 0,
+    "taux": 0.0
+   }
+  },
+  "desaccords_par_paire": {
+   "gpt-oss-20b → qwen3.6-35b-a3b": 21
+  },
+  "exemple_de_raison": {
+   "gpt-oss-20b → qwen3.6-35b-a3b": "qwen3.6-35b-a3b : qualité 1.0 (mesurée), latence 9.0 s, chargé → score 0.9"
+  },
+  "cout_ms": {
+   "median": 4.7,
+   "max": 511.0,
+   "n": 30
+  },
+  "note": "conseil seulement : le modèle effectivement utilisé n'a jamais été modifié"
+ }
+}

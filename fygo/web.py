@@ -24,7 +24,7 @@ table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:5px 8px;
 .ok{color:var(--ok)}.ko{color:var(--ko)}.mut{color:var(--mut)}.kv span{display:inline-block;margin-right:18px}
 form{display:flex;gap:8px}input{flex:1;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
 button{padding:8px 14px;border:0;border-radius:8px;background:var(--acc);color:#fff;cursor:pointer}code{font-size:12px;word-break:break-word}
-</style><main><h1>FYGO OS — supervision</h1><p><a href="/dashboard" style="color:var(--acc)">Architecture, composants, performances : dashboard</a></p>
+</style><main><p><a href="/" style="color:var(--acc)">← Portail FYGO OS</a></p><h1>FYGO OS — supervision des missions</h1><p><a href="/dashboard" style="color:var(--acc)">Architecture, composants, performances : dashboard</a></p>
 <section><h2>Système</h2><div id="sys" class="kv"></div></section>
 <section><h2>Modèles</h2><table id="models"></table></section>
 <section><h2>Nouvelle mission</h2><form id="f"><input id="goal" placeholder="Objectif de la mission" required><button>Lancer</button></form><div id="msg" class="mut"></div></section>
@@ -131,6 +131,11 @@ def gateway_stream(system: System, body: dict):
     else:
         raise KeyError(name)
     base, key = system.cfg.endpoint(m.endpoint)
+    if system.cfg.get("routing.advisory", False):       # MODE CONSEIL (V0.9) : après le choix réel, qui reste celui utilisé
+        from .advisory import advise
+        advise(system.brain, category, messages, tools, m.name,
+               f"passerelle en flux : {'Brain.pick' if name in ALIASES else 'modèle demandé'} ({name})", actor="gateway",
+               max_tokens=int(body.get("max_tokens") or 2048))
     payload = {k: v for k, v in body.items() if k in ("messages", "tools", "temperature", "max_tokens", "top_p", "stop", "tool_choice")}
     wants_usage = bool((body.get("stream_options") or {}).get("include_usage"))
     t0 = time.time()
@@ -160,21 +165,47 @@ def gateway_stream(system: System, body: dict):
     return m.name, relay()
 
 
+# Injecté (mode « session » seulement) avant le premier script des pages qui n'utilisent pas /static/ui.js : une réponse 401
+# d'une API envoie vers /connexion au lieu de laisser la page vide. Aucune donnée, aucun secret.
+REDIRECT_401 = ('<script>(()=>{const f=window.fetch;window.fetch=async(...a)=>{const r=await f(...a);'
+                'if(r.status===401&&location.pathname!=="/connexion")location.href="/connexion";return r}})()</script>')
+
+
 def make_server(system: System, host: str | None = None, port: int | None = None) -> ThreadingHTTPServer:
     host = host or system.cfg.get("ui.host", "127.0.0.1")
     port = system.cfg.get("ui.port", 8090) if port is None else port
     if host not in ("127.0.0.1", "localhost", "::1"):
         raise ValueError("l'interface ne s'expose que sur la boucle locale")
+    from . import webmissions as wm
+    from .config import ROOT
+    from .webauth import AuthError, WebAuth, is_json
+    PUBLIC_API = ("/api/portal", "/api/version", "/api/session", "/api/discover")
+    PAGES = {"/missions": "missions.html", "/import": "import.html", "/connexion": "connexion.html", "/labo": "labo.html"}
+    MID = re.compile(r"^/api/missions/(\d{1,9})(/fichier|/reprise|/journal|/annuler|/reprendre|/suspendre)?$")
+    ref = {}
+    jobs, jobs_lock = {}, threading.Lock()                       # indexations lancées depuis l'interface (une à la fois)
 
     class H(BaseHTTPRequestHandler):
+        # client muet ou trop lent : la connexion est fermée au bout de 30 s au lieu d'occuper un fil indéfiniment
+        # (s'applique à chaque lecture ou écriture du socket, pas à la durée totale d'une réponse en flux)
+        timeout = 30
+
         def log_message(self, *a):
             pass
 
-        def _send(self, code: int, body, ctype: str = "application/json"):
+        def _send(self, code: int, body, ctype: str = "application/json", headers: dict | None = None):
+            if ctype == "text/html" and isinstance(body, str) and ref["auth"].mode == "session" and "<script" in body:
+                body = body.replace("<script", REDIRECT_401 + "<script", 1)   # pages anciennes : 401 → page de connexion
             data = body.encode() if isinstance(body, str) else json.dumps(body, ensure_ascii=False, default=str).encode()
             self.send_response(code)
             self.send_header("Content-Type", ctype + "; charset=utf-8")
             self.send_header("Content-Length", str(len(data)))
+            self.send_header("X-Frame-Options", "DENY")                 # pas d'intégration dans une autre page (clic détourné)
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Referrer-Policy", "no-referrer")
+            self.send_header("Cache-Control", "no-store")
+            for k, v in (headers or {}).items():
+                self.send_header(k, v)
             self.end_headers()
             self.wfile.write(data)
 
@@ -183,7 +214,54 @@ def make_server(system: System, host: str | None = None, port: int | None = None
             given = (self.headers.get("Authorization") or "").removeprefix("Bearer ").strip()
             return bool(key) and hmac.compare_digest(given, key)
 
+        def _length(self, limit: int) -> int:
+            """Content-Length validé : jamais de lecture négative (bloquante) ni démesurée."""
+            raw = (self.headers.get("Content-Length") or "0").strip()
+            if not raw.isdigit() or len(raw) > 12:
+                raise AuthError(400, "Content-Length invalide")
+            if int(raw) > limit:
+                raise AuthError(413, "requête trop grande")
+            return int(raw)
+
+        def _json(self) -> dict:
+            # les navigateurs n'envoient du JSON inter-origines qu'après pré-vérification CORS,
+            # que ce serveur n'accorde pas : exiger ce type (exact) bloque les formulaires d'autres sites.
+            if not is_json(self.headers.get("Content-Type")):
+                raise AuthError(415, "Content-Type application/json requis")
+            n = self._length(65536)
+            try:
+                body = json.loads(self.rfile.read(n) or b"{}", parse_constant=lambda c: (_ for _ in ()).throw(ValueError(c)))
+            except (ValueError, RecursionError):
+                raise AuthError(400, "JSON invalide") from None
+            if not isinstance(body, dict):
+                raise AuthError(400, "JSON invalide")
+            return body
+
+        def _guard(self, fn):
+            auth = ref["auth"]
+            try:
+                auth.check_host(self.headers)
+                auth.check_unique(self.headers)
+                if self.command == "POST":
+                    auth.check_origin(self.headers)
+                return fn()
+            except AuthError as e:
+                auth.refused(self.path, e, auth.session(self.headers) if auth.mode == "session" else None)
+                return self._send(e.code, {"error": e.reason})
+            except ValueError:                                      # paramètre de requête mal formé
+                return self._send(400, {"error": "requête invalide"})
+            except Exception as e:                                  # jamais de connexion coupée sans réponse ni de détail interne
+                system.store.event("ui_error", {"chemin": self.path.split("?", 1)[0][:120], "type": type(e).__name__}, actor="web")
+                return self._send(500, {"error": "erreur interne"})
+
         def do_GET(self):
+            return self._guard(self._get)
+
+        def do_POST(self):
+            return self._guard(self._post)
+
+        def _get(self):
+            auth = ref["auth"]
             u = urlparse(self.path)
             q = parse_qs(u.query)
             if u.path == "/v1/models":
@@ -191,10 +269,75 @@ def make_server(system: System, host: str | None = None, port: int | None = None
                     return self._send(401, {"error": "clé d'API requise"})
                 names = list(ALIASES) + [m.name for m in system.brain.available("chat")]
                 return self._send(200, {"object": "list", "data": [{"id": n, "object": "model", "owned_by": "fygo"} for n in names]})
-            if u.path == "/":
+            if u.path in ("/static/ui.css", "/static/ui.js"):        # styles et fonctions communs des pages (aucune donnée)
+                return self._send(200, (ROOT / "fygo" / "static" / u.path.rsplit("/", 1)[1]).read_text(),
+                                  "text/css" if u.path.endswith(".css") else "text/javascript")
+            if u.path in PAGES:                                   # pages statiques : aucune donnée, l'API décide des droits
+                return self._send(200, (ROOT / "fygo" / PAGES[u.path]).read_text(), "text/html")
+            if u.path.startswith("/api/") and not u.path.startswith(PUBLIC_API):
+                auth.read(self.headers, "import.lire" if u.path.startswith("/api/import/") else "missions.lire")
+            if u.path == "/api/session":
+                return self._send(200, auth.describe(self.headers))
+            m = MID.match(u.path)
+            if m:
+                mid, sub = int(m.group(1)), m.group(2)
+                try:
+                    if sub is None:
+                        return self._send(200, wm.detail(system, mid))
+                    if sub == "/fichier":
+                        return self._send(200, wm.file_view(system, mid, q.get("chemin", [""])[0]))
+                    if sub == "/reprise":
+                        return self._send(200, wm.resume_preview(system, mid))
+                    if sub == "/journal":
+                        return self._send(200, wm.journal(system, mid, int(q.get("apres", ["0"])[0] or 0), int(q.get("limite", ["100"])[0] or 100)))
+                except ValueError as e:
+                    return self._send(404, {"error": str(e)[:200]})
+                return self._send(405, {"error": "méthode non permise"})
+            if u.path == "/api/missions/liste":
+                st = q.get("statut", [""])[0]
+                if st and not wm.STATUS_OK.match(st):
+                    return self._send(400, {"error": "statut inconnu"})
+                return self._send(200, wm.listing(system, st or None))
+            if u.path == "/api/missions/actives":
+                return self._send(200, system.orchestrator.active())
+            if u.path == "/api/missions/notifications":           # V0.10 : fins de mission (locales, aucune notification externe)
+                return self._send(200, wm.notifications(system, int(q.get("limite", ["20"])[0] or 20)))
+            if u.path == "/api/missions/estimation":              # V0.10 : ressources avant lancement (lecture seule, aucun modèle)
+                from .missionestim import estimate
+                return self._send(200, estimate(system, q.get("objectif", [""])[0][:4000]))
+            if u.path == "/api/import/progression":
+                jid = int(q.get("tache", ["0"])[0] or 0)
+                j = jobs.get(jid)
+                if not j:
+                    return self._send(404, {"error": "tâche inconnue"})
+                done = system.store.rows("SELECT data FROM events WHERE kind='kb_import_file' AND ts>=? ORDER BY id", (j["debut"],))
+                return self._send(200, {**{k: v for k, v in j.items() if k != "resultat"}, "resultat": j["resultat"],
+                                        "faits": [json.loads(r["data"]) for r in done if json.loads(r["data"]).get("kb") == j["base"]]})
+            if u.path == "/api/import/bases":
+                from .kbimport import KbImport
+                pend = KbImport(system).pending()
+                return self._send(200, [{**{k: b[k] for k in ("name", "description", "docs", "chunks", "embedded", "updated")},
+                                         "en_attente": pend.get(b["name"], 0)} for b in system.knowledge.list()])
+            if u.path in ("/api/import/analyse", "/api/import/documents"):
+                base = q.get("base", [""])[0]
+                try:
+                    if u.path.endswith("/documents"):
+                        system.knowledge.info(base)
+                        return self._send(200, [{k: d[k] for k in ("id", "name", "source", "url", "license", "chars", "chunks", "ts")}
+                                                | {"sha256": (d["sha256"] or "")[:16]} for d in system.knowledge.documents(base)])
+                    from .kbimport import KbImport
+                    return self._send(200, KbImport(system).scan(base, log=False, create=False))
+                except Exception as e:                              # base inconnue ou nom invalide
+                    return self._send(404, {"error": str(e)[:200]})
+            if u.path in ("/", "/portail"):                      # portail : point d'entrée unique (ADR-078)
+                return self._send(200, (ROOT / "fygo" / "portal.html").read_text(), "text/html")
+            if u.path == "/api/portal":
+                from .portal import payload
+                # V0.10 : les pages déclarées sont réellement demandées à cette instance (lien et ancre vérifiés)
+                return self._send(200, payload(system, base=f"http://127.0.0.1:{self.server.server_address[1]}"))
+            if u.path == "/supervision":                        # ancienne page d'accueil, inchangée
                 return self._send(200, PAGE, "text/html")
             if u.path == "/dashboard":
-                from .config import ROOT
                 return self._send(200, (ROOT / "fygo" / "dashboard.html").read_text(), "text/html")
             if u.path in ("/dashboard/veille", "/dashboard/innovations", "/dashboard/optimisation", "/dashboard/inventaire", "/dashboard/bancs"):
                 from .intel.web import page
@@ -202,8 +345,7 @@ def make_server(system: System, host: str | None = None, port: int | None = None
             if u.path.startswith("/api/intel/"):
                 from .intel.web import handle_get
                 return self._send(*handle_get(system, u.path, q))
-            if u.path == "/dashboard/decouvrir":                 # « Découvrir FYGO » : présentation, guide, FAQ (lecture seule)
-                from .config import ROOT
+            if u.path in ("/dashboard/decouvrir", "/a-propos"):                 # « Découvrir FYGO » : présentation, guide, FAQ (lecture seule)
                 return self._send(200, (ROOT / "fygo" / "discover.html").read_text(), "text/html")
             if u.path == "/api/discover":
                 from .discover import payload
@@ -215,6 +357,9 @@ def make_server(system: System, host: str | None = None, port: int | None = None
                 from .discover import doc
                 text = doc(system, q.get("name", [""])[0])
                 return self._send(200, {"texte": text}) if text is not None else self._send(404, {"error": "document non consultable"})
+            if u.path == "/api/labo":                           # laboratoire de modèles : mesures enregistrées, lecture seule
+                from .labo import payload as labo_payload
+                return self._send(200, labo_payload(system))
             if u.path == "/api/dashboard":
                 from .dashboard import snapshot
                 return self._send(200, snapshot(system))
@@ -240,13 +385,14 @@ def make_server(system: System, host: str | None = None, port: int | None = None
                 return self._send(200, system.store.rows("SELECT * FROM bench ORDER BY id DESC LIMIT 100"))
             self._send(404, {"error": "introuvable"})
 
-        def do_POST(self):
+        def _post(self):
+            auth = ref["auth"]
             path = urlparse(self.path).path
             if path == "/v1/chat/completions":
                 if not self._authorized():
                     return self._send(401, {"error": "clé d'API requise"})
                 try:
-                    body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
+                    body = json.loads(self.rfile.read(self._length(32 * 1024 * 1024)))
                     if isinstance(body, dict) and body.get("stream"):
                         model, chunks = gateway_stream(system, body)
                         self.send_response(200)
@@ -270,33 +416,111 @@ def make_server(system: System, host: str | None = None, port: int | None = None
                 except (ValueError, TypeError, AttributeError):
                     return self._send(400, {"error": "requête invalide"})
                 return self._send(200, out)
-            if path.startswith("/api/intel/"):                  # veille et optimisation : mêmes règles que /api/missions
-                if "application/json" not in (self.headers.get("Content-Type") or ""):
-                    return self._send(415, {"error": "Content-Type application/json requis"})
+            if auth.mode == "session" and path != "/api/session" and auth.session(self.headers) is None:
+                raise AuthError(401, "session requise")              # aucune route POST n'est examinée sans session
+            if path == "/api/import/depot":                         # fichier brut : type non « simple », donc pré-vérification CORS
+                s = auth.write(self.headers, "import.deposer")
+                if (self.headers.get("Content-Type") or "").split(";")[0].strip() != "application/octet-stream":
+                    raise AuthError(415, "Content-Type application/octet-stream requis")
+                from .kbimport import MAX_BYTES, KbImport
+                raw_n = self.headers.get("Content-Length", "")
+                if not raw_n.isdigit():
+                    raise AuthError(400, "Content-Length invalide")
+                n = int(raw_n)
+                if n > MAX_BYTES:
+                    raise AuthError(413, f"fichier trop gros (> {MAX_BYTES // 2**20} Mio)")
+                q = parse_qs(urlparse(self.path).query)
+                data = self.rfile.read(n)
                 try:
-                    body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
-                    if not isinstance(body, dict):
-                        raise ValueError
-                except ValueError:
-                    return self._send(400, {"error": "JSON invalide"})
+                    return self._send(200, KbImport(system).deposit(q.get("base", [""])[0], q.get("nom", [""])[0], data,
+                                                                     f"web ({s.role}, session {s.id})"))
+                except Exception as e:                             # base inconnue, nom ou type refusé
+                    return self._send(400, {"error": str(e)[:200]})
+            body = self._json()
+            if path == "/api/import/indexer":
+                s = auth.write(self.headers, "import.indexer")
+                base = str(body.get("base", ""))
+                if body.get("confirmation") != f"INDEXER {base}":
+                    return self._send(400, {"error": f"confirmation attendue : « INDEXER {base} »"})
+                files = body.get("fichiers")
+                if not isinstance(files, list) or not files or not all(isinstance(f, str) for f in files):
+                    return self._send(400, {"error": "liste « fichiers » requise"})
+                accept = tuple(a for a in (body.get("accepter") or []) if a in ("homonyme", "suspect"))
+                with jobs_lock:
+                    if any(j["etat"] == "en cours" for j in jobs.values()):
+                        return self._send(409, {"error": "une indexation est déjà en cours"})
+                    jid = len(jobs) + 1
+                    jobs[jid] = {"id": jid, "base": base, "etat": "en cours", "debut": time.time(), "fichiers": files, "resultat": None}
+
+                def work():
+                    from .kbimport import KbImport
+                    try:
+                        jobs[jid]["resultat"] = KbImport(system).apply(base, accept=accept, license=str(body.get("licence", ""))[:80],
+                                                                       only=set(files), by=f"web ({s.role}, session {s.id})")
+                        jobs[jid]["etat"] = "terminée"
+                    except Exception as e:                         # noqa: BLE001 — rapporté à l'interface
+                        jobs[jid].update(etat="échec", erreur=str(e)[:200])
+                threading.Thread(target=work, daemon=True, name=f"indexation-{jid}").start()
+                return self._send(202, {"tache": jid})
+            if path == "/api/session":                               # échange d'un code à usage unique contre une session
+                if auth.mode != "session":
+                    raise AuthError(403, "identité par session non activée")
+                token, s = auth.redeem(body.get("code"))
+                return self._send(200, {"connecte": True, "role": s.role, "label": s.label},
+                                  headers={"Set-Cookie": auth.set_cookie(token, s.expires - time.time())})
+            if path == "/api/session/fin":
+                s = auth.session(self.headers)
+                if s is None or not hmac.compare_digest(self.headers.get("X-FYGO-CSRF") or "", s.csrf):
+                    raise AuthError(403, "session ou jeton anti-falsification absent")
+                auth.revoke(s.id)
+                return self._send(200, {"connecte": False}, headers={"Set-Cookie": auth.set_cookie("", 0)})
+            if path.startswith("/api/intel/"):                  # veille et optimisation : écritures (bancs, décisions, pondérations)
+                if auth.mode == "session":                      # session + permission + CSRF, comme les autres écritures
+                    auth.write(self.headers, "veille.ecrire", actions_required=False)
                 from .intel.web import handle_post
                 try:
                     return self._send(*handle_post(system, path, body, self.headers.get("Origin"), self.server.server_address))
                 except (KeyError, ValueError, TypeError):
                     return self._send(400, {"error": "requête invalide"})
+            m = MID.match(path)
+            if m and m.group(2) in ("/annuler", "/reprendre", "/suspendre") or path == "/api/missions/proposer":
+                perm = {"/annuler": "missions.annuler", "/reprendre": "missions.reprendre",
+                        "/suspendre": "missions.suspendre"}.get(m.group(2) if m else None, "missions.proposer")
+                s = auth.write(self.headers, perm)
+                by = f"web ({s.role}, session {s.id})"
+                try:
+                    if path == "/api/missions/proposer":
+                        return self._send(200, wm.propose(system, str(body.get("objectif", "")), body.get("confirmation"), by,
+                                                          str(body.get("dossier") or "") or None))
+                    mid = int(m.group(1))
+                    if m.group(2) == "/annuler":
+                        return self._send(200, wm.cancel(system, mid, str(body.get("motif", "")), str(body.get("confirmation", "")), by))
+                    if m.group(2) == "/suspendre":
+                        return self._send(200, wm.pause(system, mid, str(body.get("motif", "")), str(body.get("confirmation", "")), by))
+                    return self._send(200, wm.resume(system, mid, body.get("rejouer_actions") is True, str(body.get("confirmation", "")), by,
+                                                     str(body.get("interrompues") or "a_refaire")))
+                except ValueError as e:
+                    return self._send(400, {"error": str(e)[:300]})
+                except RuntimeError as e:
+                    return self._send(503, {"error": str(e)[:300]})
             if path != "/api/missions":
                 return self._send(404, {"error": "introuvable"})
-            # les navigateurs n'envoient du JSON inter-origines qu'après pré-vérification CORS,
-            # que ce serveur n'accorde pas : exiger ce type bloque les formulaires d'autres sites.
-            if "application/json" not in (self.headers.get("Content-Type") or ""):
-                return self._send(415, {"error": "Content-Type application/json requis"})
             try:
-                goal = str(json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))["goal"]).strip()
+                goal = str(body["goal"]).strip()
                 if not goal:
                     raise ValueError
             except Exception:
                 return self._send(400, {"error": "champ « goal » requis"})
+            if auth.mode == "session":                          # identité activée : même chemin que la console (systemd, confirmé)
+                s = auth.write(self.headers, "missions.proposer")
+                try:
+                    return self._send(202, {"accepted": True, **wm.propose(system, goal, True, f"web ({s.role}, session {s.id})")})
+                except (ValueError, RuntimeError) as e:
+                    return self._send(400, {"error": str(e)[:300]})
+            # mode « off » : comportement historique inchangé (constat A1/A4 de docs/SECURITE-WEB.md)
             threading.Thread(target=system.orchestrator.run, args=(goal,), daemon=True).start()
             self._send(202, {"accepted": True})
 
-    return ThreadingHTTPServer((host, port), H)
+    srv = ThreadingHTTPServer((host, port), H)
+    ref["auth"] = WebAuth(system.cfg, system.store, srv.server_address[1])
+    return srv

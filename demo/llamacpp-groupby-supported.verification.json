@@ -1,0 +1,15 @@
+{
+  "conforme": true,
+  "verifications": [
+    {
+      "fichier": "/home/compte-dev/experiments/fygo-donnees/demo/entrees/llamacpp-ops-CPU.csv",
+      "operation": "groupby",
+      "sha256_attendu": "2974ec405179f27273ee24b8fe8faa7b6dd715e486e6c6e0304d1b8a4af90008",
+      "sha256_relu": "2974ec405179f27273ee24b8fe8faa7b6dd715e486e6c6e0304d1b8a4af90008",
+      "fichier_identique": true,
+      "enregistrements_identiques": true,
+      "resultat_identique": true,
+      "conforme": true
+    }
+  ]
+}

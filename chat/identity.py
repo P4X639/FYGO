@@ -22,6 +22,7 @@ import base64
 import hashlib
 import hmac
 import json
+import math
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -34,6 +35,7 @@ LOCAL_ISSUER = "fygo-local"    # scripts locaux de validation (19/11) : émetteu
 LOCAL_SUB = "fygo-local"
 LOCAL_EMAIL = "fygo-local@fygo.local"
 LOCAL_TTL = 120
+MAX_LIFETIME = 3600            # durée de vie maximale admise d'un jeton (Open WebUI : 300 s) : au-delà, rejeu trop long
 
 
 @dataclass(frozen=True)
@@ -60,14 +62,20 @@ def _b64(s: str) -> bytes:
     return base64.urlsafe_b64decode(s + "=" * (-len(s) % 4))
 
 
+def _num(v) -> bool:
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+
+
 def verify(token: str, secret: str, now: float | None = None, leeway: int = 30, issuers: tuple = (OWUI_ISSUER,)) -> dict:
-    """Vérifie un jeton HS256 (signature, algorithme, émetteur, expiration). Lève IdentityError sinon."""
+    """Vérifie un jeton HS256 (signature, algorithme, émetteur, expiration, date d'effet, durée de vie). Lève IdentityError sinon."""
     try:
         head, body, sig = token.split(".")
         h = json.loads(_b64(head))
         p = json.loads(_b64(body))
         given = _b64(sig)
-    except (ValueError, json.JSONDecodeError):
+    except (ValueError, json.JSONDecodeError, RecursionError):
+        raise IdentityError("identité illisible")
+    if not isinstance(h, dict) or not isinstance(p, dict):
         raise IdentityError("identité illisible")
     if h.get("alg") != "HS256":
         raise IdentityError("algorithme d'identité refusé")
@@ -75,8 +83,13 @@ def verify(token: str, secret: str, now: float | None = None, leeway: int = 30, 
     if not hmac.compare_digest(good, given):
         raise IdentityError("signature d'identité invalide")
     t = time.time() if now is None else now
-    if p.get("iss") not in issuers or not p.get("sub") or not isinstance(p.get("exp"), (int, float)) or p["exp"] + leeway < t:
+    if p.get("iss") not in issuers or not p.get("sub") or not _num(p.get("exp")) or p["exp"] + leeway < t:
         raise IdentityError("identité expirée ou incomplète")
+    for claim in ("iat", "nbf"):                   # facultatifs, mais vérifiés s'ils sont présents
+        if claim in p and (not _num(p[claim]) or p[claim] - leeway > t):
+            raise IdentityError("identité pas encore valable")
+    if p["exp"] - t > MAX_LIFETIME + leeway or (_num(p.get("iat")) and p["exp"] - p["iat"] > MAX_LIFETIME):
+        raise IdentityError("durée de vie de l'identité excessive")
     return p
 
 
@@ -105,6 +118,9 @@ def principal(cfg, headers, secret: str | None) -> Principal:
     """Utilisateur de la requête. Sans identité configurée : l'utilisateur unique historique."""
     if str(cfg.get("chat.identity", "off")) != "jwt":
         return ANONYMOUS
+    get_all = getattr(headers, "get_all", None)
+    if get_all and len(get_all(HEADER) or []) > 1:
+        raise IdentityError("identité transmise plusieurs fois")
     token = (headers.get(HEADER) or "").strip()
     if not token or not secret:
         raise IdentityError("identité de l'utilisateur absente (Open WebUI doit transmettre un jeton signé)")

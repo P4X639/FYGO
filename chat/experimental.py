@@ -27,7 +27,8 @@ import time
 
 from chat import claims
 from fygo.knowledge import find_chunk
-from chat.assistant import (Assistant, DOCS_BASE, SYSTEM, ROLE, MAX_STEPS, documented_commands, KIND_LABEL)
+from chat.assistant import (Assistant, DOCS_BASE, SYSTEM, ROLE, MAX_STEPS, documented_commands, KIND_LABEL, conclusion_messages,
+                            flat_conclusion, final_retry, RETRY_EXTRA)
 from chat.tools import PROPOSING
 
 ROUNDS = 4
@@ -57,15 +58,29 @@ PARTS = {
 }
 
 
-def system_for(fixes) -> str:
+# Chantier fiabilité 2 (E) — DÉSACTIVÉ par défaut, FYGO_CHAT_DECOMPOSE=1 : questions doubles et composants proches (x-multi-01 :
+# « FYGO Chat » = adaptateur 8091 ET interface 8092 ; le modèle n'en gardait qu'un ; x-multi-03 : une seule moitié cherchée).
+DECOMPOSE = ("Si la question porte sur plusieurs points, traite chacun séparément : cherche chaque point dans la base de son sujet "
+             "et réponds à tous, chacun avec son renvoi. Si plusieurs composants proches peuvent correspondre au nom employé "
+             "(par exemple un service et son interface, un serveur et son client), donne la valeur de chacun en le nommant, "
+             "au lieu d'en choisir un. ")
+
+
+def decompose_enabled() -> bool:
+    return os.environ.get("FYGO_CHAT_DECOMPOSE") == "1"
+
+
+def system_for(fixes, decompose: bool | None = None) -> str:
     """Consigne de l'Assistant selon les corrections actives ; sans aucune, c'est exactement la consigne de production."""
     add = "".join(PARTS[k] for k in ("p4", "p2", "p3", "p4b", "p1") if k.rstrip("b") in fixes)
+    if (decompose_enabled() if decompose is None else decompose) and add:
+        add += DECOMPOSE
     if not add:
         return SYSTEM
     return SYSTEM.replace(PROD_CITE, ("" if "p3" in fixes else PROD_CITE + " ") + add.strip())
 
 
-SYSTEM_EXP = system_for(ALL_FIXES)
+SYSTEM_EXP = system_for(ALL_FIXES, decompose=False)
 assert SYSTEM_EXP != SYSTEM and PROD_CITE in SYSTEM, "consigne de production modifiée : revoir le point d'insertion"
 
 CONCLUDE = ("Tu ne peux plus utiliser d'outil. Réponds maintenant à la question de l'utilisateur, uniquement à partir des extraits "
@@ -96,7 +111,7 @@ PREMISE = ("Question : {q}\n\nExtraits :\n\n{ctx}\n\nTâche : la question tient-
            "CORRECTION : <ce que l'extrait établit, en une phrase, en français>")
 CONFIRM = ("Affirmation : « {p} »\nPassage d'un document : « {c} »\n\nLe passage montre-t-il que l'affirmation est FAUSSE ? "
            "Réponds par un seul mot : FAUSSE, VRAIE ou INDÉTERMINÉ.")
-NOT_FOUND = re.compile(r"ne permettent pas de répondre|n'ai pas trouvé|ne (?:contient|contiennent|mentionne\w*|précise\w*|décri\w*|donne\w*|"
+NOT_FOUND = re.compile(r"ne permet(?:tent)? pas de répondre|n['’]ai pas trouvé|ne (?:contient|contiennent|mentionne\w*|précise\w*|décri\w*|donne\w*|"
                        r"fourni\w*|indique\w*) (?:pas|aucun)|aucune (?:information|mention|explication|référence)|pas d'explication", re.I)
 STOP = set("""le la les un une des du de d l à au aux et ou en dans sur pour par avec sans que qui quoi quel quelle quels quelles est sont
 fygo the a an of in on for to and or is are what which how why does do with""".split())
@@ -146,7 +161,32 @@ def premise_check(brain, question: str, texts: list[str], labels: list[str] | No
 HYPHENS = str.maketrans({"‑": "-", "‐": "-", "–": "-", "\u00a0": " ", "\u202f": " "})
 
 
-def fix_cites(text: str, doc_kb=None) -> str:
+def cite_repair_enabled() -> bool:
+    """Mission V0.10 — DÉSACTIVÉ par défaut : FYGO_CHAT_CITE_REPAIR=1. Un renvoi sans base ou écrit avec le titre de section
+    (« [server-README.md #17/174] », « [GGUF > General metadata #24/72] ») est remplacé par le renvoi exact SEULEMENT s'il
+    désigne sans ambiguïté un extrait que kb_search a réellement fourni dans cette conversation."""
+    return os.environ.get("FYGO_CHAT_CITE_REPAIR") == "1"
+
+
+RECEIVED = re.compile(r"(\[[\w.-]+ · ([^\]#\n]+?) #(\d+)/(\d+)\])(?: \(([^)\n]{1,300})\))?")
+
+
+def received_cites(tool_output: str) -> dict:
+    """Renvois fournis par une sortie de kb_search, indexés par (nom ou section en minuscules, n, of) → renvoi exact.
+    Une clé qui désigne deux extraits différents est marquée ambiguë (None)."""
+    out = {}
+    for m in RECEIVED.finditer(tool_output or ""):
+        cite, doc, n, of, section = m.group(1), m.group(2).strip(), m.group(3), m.group(4), m.group(5)
+        names = {doc.lower(), doc.rsplit("/", 1)[-1].lower()}
+        if section:
+            names.add(section.strip().lower())
+        for k in names:
+            key = (k.translate(HYPHENS), n, of)
+            out[key] = cite if out.get(key, cite) == cite else None
+    return out
+
+
+def fix_cites(text: str, doc_kb=None, received: dict | None = None) -> str:
     """Renvois nommés mal formés → forme canonique, sans changer ce qu'ils désignent :
     【…】 → […] ; espaces intérieurs ; traits d'union insécables (base ET document) ; base absente (« [LICENSES.md #2/7] »)
     complétée seulement si `doc_kb(nom)` désigne une base unique."""
@@ -155,6 +195,11 @@ def fix_cites(text: str, doc_kb=None) -> str:
     def canon(m):
         inner = m.group(1).translate(HYPHENS).strip()
         inner = re.sub(r"\s*·\s*", " · ", inner)
+        if " · " not in inner and received:
+            mm = re.match(r"(.+?) #(\d+)/(\d+)$", inner)
+            hit = received.get((mm.group(1).strip().lower().translate(HYPHENS), mm.group(2), mm.group(3))) if mm else None
+            if hit:
+                return hit
         if " · " not in inner and doc_kb:
             doc = re.match(r"(.+?) #\d+/\d+$", inner)
             kb = doc_kb(doc.group(1).strip()) if doc else None
@@ -185,11 +230,85 @@ def term_bases(store, term: str) -> dict[str, int]:
     return {r["kb"]: r["n"] for r in rows}
 
 
-def signal(store, query: str, searched: list[str], allowed: list[str], elsewhere_too: bool = True) -> str:
-    """P1 : terme distinctif absent de la base interrogée ; P2 (`elsewhere_too`) : bases où il figure."""
+# --- signal P2 élargi (nuit du 19 au 20/11, docs/FIABILITE-ASSISTANT-2.md) — DÉSACTIVÉ par défaut : FYGO_CHAT_P2_WIDE=1 ------
+# Constat : le signal ne regarde que les termes « distinctifs » (sigles, chiffres, tirets, majuscules) ; il ne voit rien dans
+# « argparse tutoriel option -v » (x-multi-03). Élargi : tout mot plein d'au moins 5 lettres de la requête, absent de la base
+# interrogée, présent dans une autre base autorisée (au moins 2 extraits) et rare dans l'ensemble des bases autorisées.
+# Garde de langue : un mot présent seulement dans des bases de la langue de la question, alors que la base interrogée est
+# d'une autre langue, est un effet de langue (« tutoriel » absent d'une documentation anglaise), pas un indice de sujet.
+WIDE_STOP = set("""avoir être faire quelle quelles quels comment pourquoi quand combien selon après avant entre depuis pendant
+dans avec sans pour sous leur leurs cette ceux celle celles autre autres toute toutes chaque aussi encore plusieurs donne donnent
+renvoie renvoient propose proposent utilise utiliser utilisé utilisée exemple option options fonction fonctions fichier fichiers
+documentation guide tutoriel article articles question réponse valeur valeurs nombre premier première dernière forme courte
+about after again against because before being below between could doing during further having other should their there these
+those through under until which while would where what when whose using value values option options function return returns
+example document guide tutorial paper""".split())
+_LANGS: dict = {}
+FR_SW = set("le la les des une est que qui dans pour avec sur pas par ce cette sont du au aux ou".split())
+EN_SW = set("the is are of and to in that with for on this be by it as an or not from".split())
+
+
+def text_lang(t: str) -> str:
+    w = re.findall(r"[a-zàâçéèêëîïôûùüÿœ']+", (t or "").lower())
+    return "fr" if sum(x in FR_SW for x in w) >= sum(x in EN_SW for x in w) else "en"
+
+
+def base_langs(store) -> dict[str, str]:
+    """Langue dominante de chaque base (échantillon de 60 extraits), mise en cache par base de données."""
+    key = id(store)
+    if key not in _LANGS:
+        out = {}
+        for r in store.rows("SELECT DISTINCT kb FROM kb_chunks"):
+            rows = store.rows("SELECT text FROM kb_chunks WHERE kb=? ORDER BY id LIMIT 60", (r["kb"],))
+            out[r["kb"]] = text_lang(" ".join(x["text"][:400] for x in rows))
+        _LANGS[key] = out
+    return _LANGS[key]
+
+
+def kb_sizes(store) -> dict[str, int]:
+    return {r["kb"]: r["n"] for r in store.rows("SELECT kb, COUNT(*) AS n FROM kb_chunks GROUP BY kb")}
+
+
+def wide_terms(query: str) -> list[str]:
+    """Mots pleins de la requête (≥ 5 lettres, identifiants compris : argparse, getLogger, fileConfig), hors mots courants."""
+    out = []
+    for w in re.findall(r"[A-Za-zÀ-ÿ_][A-Za-zÀ-ÿ0-9_]{4,}", query or ""):
+        if w.lower() in WIDE_STOP or w.lower() in STOP:
+            continue
+        out.append(w)
+    return list(dict.fromkeys(out))[:10]
+
+
+def wide_enabled() -> bool:
+    return os.environ.get("FYGO_CHAT_P2_WIDE") == "1"
+
+
+def signal(store, query: str, searched: list[str], allowed: list[str], elsewhere_too: bool = True, wide: bool | None = None,
+           question: str = "", exclude: tuple = (), share: float = 0.5) -> str:
+    """P1 : terme distinctif absent de la base interrogée ; P2 (`elsewhere_too`) : bases où il figure.
+    `wide` (défaut : FYGO_CHAT_P2_WIDE=1) : aussi les mots pleins (wide_terms). Pour eux : bases cibles hors `exclude`
+    (bases hors choix automatique, ex. veille-ia), garde de langue (si la base interrogée n'est pas dans la langue de la question,
+    les bases de la langue de la question ne comptent pas : effet de langue), au moins 2 extraits et concentration (la base
+    désignée porte au moins `share` des extraits du mot)."""
+    wide = wide_enabled() if wide is None else wide
+    terms = [(t, False) for t in distinct_terms(query)]
+    if wide and elsewhere_too:
+        seen = {t.lower() for t, _ in terms}
+        terms += [(t, True) for t in wide_terms(query) if t.lower() not in seen]
+        langs = base_langs(store)
+        qlang = text_lang(question or query)
+        shift = any(langs.get(k) != qlang for k in searched)
     lines = []
-    for t in distinct_terms(query):
+    for t, plain in terms:
         where = {k: n for k, n in term_bases(store, t).items() if k in allowed}
+        if plain:
+            if sum(where.get(k, 0) for k in searched):
+                continue                                 # présent dans la base interrogée
+            where = {k: n for k, n in where.items() if k not in exclude}
+            others = {k: n for k, n in where.items() if k not in searched and not (shift and langs.get(k) == qlang)}
+            if not others or max(others.values()) < 2 or max(others.values()) < share * sum(where.values()):
+                continue                                 # mot courant, effet de langue ou trop dispersé : pas un indice de sujet
+            where = others
         here = sum(where.get(k, 0) for k in searched)
         if here:
             continue
@@ -198,6 +317,28 @@ def signal(store, query: str, searched: list[str], allowed: list[str], elsewhere
                      (f" ; présent dans {', '.join(f'{k} ({n} extraits)' for k, n in elsewhere[:3])}" if elsewhere else
                       (" et de toutes les autres bases" if elsewhere_too else "")))
     return ("\n\n[Signal de recherche — calculé par FYGO, pas par les documents] " + " ; ".join(lines) + ".") if lines else ""
+
+
+# --- élargissement automatique (mission V0.10, chantier 1) — DÉSACTIVÉ par défaut : FYGO_CHAT_WIDEN=1 -------------------------
+# Quand le modèle cherche dans UNE base et que les autres bases du choix automatique ont un extrait nettement mieux classé par
+# le modèle de reclassement, FYGO ajoute (au plus) deux de ces extraits, étiquetés comme tels, au résultat de kb_search.
+# Déterministe et explicable : seuils étalonnés sur evals/base_choice_dev.json (jamais sur les jeux de validation).
+WIDEN_MIN = float(os.environ.get("FYGO_CHAT_WIDEN_MIN", "0.5"))
+WIDEN_MARGIN = float(os.environ.get("FYGO_CHAT_WIDEN_MARGIN", "0.2"))
+WIDEN_HEAD = "\n\n[Élargissement automatique — FYGO a aussi cherché dans les autres bases ; extraits mieux classés que ceux de {kb}]\n"
+
+
+def widen_enabled() -> bool:
+    return os.environ.get("FYGO_CHAT_WIDEN") == "1"
+
+
+def widen_pick(here: list[dict], there: list[dict], lo: float = None, margin: float = None) -> list[dict]:
+    """Extraits d'autres bases à ajouter : score de reclassement ≥ max(lo, meilleur score de la base cherchée + margin)."""
+    lo = WIDEN_MIN if lo is None else lo
+    margin = WIDEN_MARGIN if margin is None else margin
+    top = max([h.get("rerank") or 0.0 for h in here] or [0.0])
+    bar = max(lo, top + margin)
+    return [h for h in there if (h.get("rerank") or 0.0) >= bar][:2]
 
 
 class AssistantExp(Assistant):
@@ -247,9 +388,35 @@ class AssistantExp(Assistant):
             allowed = self.a.allowed()
             searched = [kb] if kb else (self.s.knowledge.auto_names(allowed) or allowed)
             if self.fixes & {"p1", "p2"}:
-                out += signal(self.s.store, str(args.get("query") or ""), searched, allowed, elsewhere_too="p2" in self.fixes)
+                out += signal(self.s.store, str(args.get("query") or ""), searched, allowed, elsewhere_too="p2" in self.fixes,
+                              question=st.get("question", ""), exclude=tuple(self.s.cfg.get("knowledge.auto_exclude", []) or []))
             st["queries"].append((str(args.get("query") or ""), kb or "auto"))
+            if kb and widen_enabled():
+                out += self._widen(st, str(args.get("query") or ""), kb, allowed)
+            if cite_repair_enabled():
+                for k, v in received_cites(out).items():
+                    rec = st.setdefault("received", {})
+                    rec[k] = v if rec.get(k, v) == v else None
         return out, verdict
+
+    def _widen(self, st, query: str, kb: str, allowed: list[str]) -> str:
+        others = [b for b in (self.s.knowledge.auto_names(allowed) or allowed) if b != kb and b in allowed]
+        if not others:
+            return ""
+        try:
+            here = self.s.knowledge.search(query, [kb], k=3)["hits"]
+            there = self.s.knowledge.search(query, others, k=3)["hits"]
+        except Exception:            # noqa: BLE001 — l'élargissement ne doit jamais casser la recherche principale
+            return ""
+        picked = [h for h in widen_pick(here, there) if (h["kb"], h["name"], h["n"]) not in st["evidence"]]
+        if not picked:
+            return ""
+        st.setdefault("widened", []).append({"query": query, "kb": kb, "ajouts": [h["cite"] for h in picked]})
+        for h in picked:
+            st["evidence"][(h["kb"], h["name"], h["n"])] = h["text"][:1500]
+            st["evidence"][(h["kb"], h.get("label", h["name"]), h["n"])] = h["text"][:1500]
+        return WIDEN_HEAD.format(kb=kb) + "\n\n".join(
+            f"{h['cite']}{' (' + h['section'] + ')' if h['section'] else ''}\n{h['text'][:1500]}" for h in picked)
 
     def _of(self, kb: str, doc: str) -> int:
         hit = find_chunk(self.s.store, kb, doc, 1)
@@ -285,6 +452,11 @@ class AssistantExp(Assistant):
         model = model or self.s.brain.pick("agent", "speed", "tools").name
         convo = str(body.get("chat_id") or "")[:64]
         question = text_of(msgs[-1]["content"])
+        from chat import clarify
+        if clarify.enabled() and clarify.needs_clarification(question, sum(m["role"] == "user" for m in msgs[:-1])):
+            self.s.store.event("chat_clarify", {"question": question[:200]}, None, "chat")   # demande de précision, sans outil
+            yield clarify.QUESTION
+            return
         fx = self.fixes
         messages = [{"role": "system", "content": system_for(fx) + self.hints()}] + [
             {"role": m["role"], "content": text_of(m["content"]).split("\n\n---\n**Actions")[0].split("\n\n---\n**Sources citées")[0][:3000]} for m in msgs[-8:]]
@@ -338,8 +510,13 @@ class AssistantExp(Assistant):
                 if final or error:
                     break
                 try:
-                    r = self.s.brain.chat("agent", messages + [{"role": "user", "content": CONCLUDE}], tools=None, model=model,
-                                          actor="chat-assistant", max_tokens=4096)
+                    if attempt == 1 and final_retry():    # fiabilité 2 : second essai aplati, effort « low » (cause du tour vide établie)
+                        r = self.s.brain.chat("agent", conclusion_messages(messages, CONCLUDE), tools=None, model=model,
+                                              actor="chat-assistant", max_tokens=4096, extra=RETRY_EXTRA)
+                    else:
+                        r = self.s.brain.chat("agent", conclusion_messages(messages, CONCLUDE) if flat_conclusion() else
+                                              messages + [{"role": "user", "content": CONCLUDE}], tools=None, model=model,
+                                              actor="chat-assistant", max_tokens=4096)
                 except Exception as e:
                     error = f"{type(e).__name__}: {str(e)[:200]}"
                     self.s.store.event("chat_error", {"stage": "conclusion", "model": model, "error": error}, actor=ROLE)
@@ -352,7 +529,7 @@ class AssistantExp(Assistant):
                          f"source. Recherches effectuées : {searched}.")
             report = None
             if final and "p3" in fx:
-                final = fix_cites(final, self._doc_kb)
+                final = fix_cites(final, self._doc_kb, st.get("received"))
             # P3 seulement sur une réponse documentaire : une recherche kb_search, ou des renvois vers la documentation
             # fournie d'office ; jamais sur le résultat d'un outil non documentaire (journal, pipeline, catalogue, plan…)
             documentary = bool(st["queries"]) or (bool(docs) and bool(claims.CITE_NAMED.search(final or "")))
@@ -366,7 +543,7 @@ class AssistantExp(Assistant):
                             r2 = self.s.brain.chat("agent", messages + [{"role": "assistant", "content": final},
                                                                         {"role": "user", "content": REVISE.format(lines="\n".join(bad[:8]))}],
                                                    tools=None, model=model, actor="chat-assistant", max_tokens=4096)
-                            cand = fix_cites((r2["content"] or "").strip(), self._doc_kb)
+                            cand = fix_cites((r2["content"] or "").strip(), self._doc_kb, st.get("received"))
                             if cand:
                                 rep2 = self._verify(st, cand)
                                 score = lambda x: (x["non_soutenues"] + x["renvois_invalides"] + x["non_citees"], -x["soutenues"])

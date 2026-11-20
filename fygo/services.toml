@@ -1,0 +1,648 @@
+# Registre des services FYGO OS — source unique du portail (http://127.0.0.1:8090/), ADR-078.
+#
+# Ajouter un service = ajouter une entrée [[service]] ici, ou un fichier fygo/services.d/<id>.toml qui contient ses propres
+# entrées [[service]]. Le portail les découvre au chargement, sans modification de son code. Champs (docs/PORTAIL.md) :
+#   id          identifiant unique, minuscules, chiffres et tirets (2 à 41 caractères)
+#   nom, description, categorie (liste fermée : fygo/portal.py, CATEGORIES)
+#   maturite    production | experimental | developpement | prevu
+#   acces       local (toute session de cette machine) | compte-openwebui | cle-api | proprietaire (compte système)
+#   url         facultatif : chemin de fygo-ui (« /dashboard ») ou adresse de boucle locale (« http://127.0.0.1:8092/ »)
+#   vue         interface (on agit) | supervision (lecture) | api (pour programmes)
+#   commande    facultatif : commande à taper (affichée, JAMAIS exécutée par le portail)
+#   sonde       facultatif : « route » (page de fygo-ui), « systemd:fygo-….service|timer », « http://127.0.0.1:PORT/chemin »
+#   version     facultatif : texte, « fygo » (version de FYGO OS) ou « http://127.0.0.1:PORT/chemin » (JSON, clé version)
+#   doc         facultatif : document de référence (docs/…)
+# Interdits (entrée rejetée et signalée) : autre hôte que la boucle locale, autre schéma que http, chemins « // »,
+# identifiants d'utilisateur dans l'URL, unités hors fygo-*, champs inconnus, textes trop longs.
+# Ne déclarer que ce qui existe réellement ; une fonction en ligne de commande n'a pas d'« url » d'interface.
+
+# --- Portail, supervision, présentation ----------------------------------------------------------------------------
+
+[[service]]
+id = "portail"
+nom = "Portail FYGO OS"
+description = "Point d'entrée unique : tous les services, leur état, leur maturité et leurs droits d'accès."
+categorie = "surveillance"
+maturite = "production"
+acces = "local"
+url = "/"
+vue = "interface"
+sonde = "route"
+version = "fygo"
+doc = "docs/PORTAIL.md"
+
+[[service]]
+id = "tableau-de-bord"
+nom = "Tableau de bord"
+description = "État général, ressources, exploitation, architecture, RAG, chat, services, modèles, performances, composants, maturité, historique, incidents."
+categorie = "surveillance"
+maturite = "production"
+usages = "voir l'état du système, les ressources, les performances"
+ressources = "lecture seule"
+acces = "local"
+accueil = "4"
+url = "/dashboard"
+vue = "supervision"
+sonde = "route"
+version = "fygo"
+doc = "docs/ADMINISTRATION.md"
+
+[[service]]
+id = "supervision-missions"
+nom = "Supervision des missions"
+description = "Ancienne page d'accueil : système, modèles, missions et leur détail, auto-diagnostic, évaluations, expériences, journal ; lancement direct d'une mission."
+categorie = "missions"
+maturite = "production"
+acces = "local"
+url = "/supervision"
+vue = "interface"
+sonde = "route"
+commande = "python3 -m fygo mission \"objectif\""
+
+[[service]]
+id = "a-propos"
+nom = "À propos de FYGO"
+description = "Fiche d'identité, vision et objectifs, histoire, architecture, guide, développement, feuille de route, FAQ et recherche dans la documentation."
+categorie = "administration"
+maturite = "production"
+usages = "comprendre FYGO OS, ses principes et ses limites"
+ressources = "aucune"
+acces = "local"
+accueil = "6"
+url = "/a-propos"
+vue = "interface"
+sonde = "route"
+version = "fygo"
+doc = "docs/GUIDE.md"
+
+# --- Assistant, chat, recherche ------------------------------------------------------------------------------------
+
+[[service]]
+id = "fygo-chat"
+nom = "FYGO Chat et FYGO Assistant"
+description = "Conversation (Open WebUI) : FYGO RAG sur les bases documentaires, FYGO Assistant avec outils, missions et images sur confirmation."
+categorie = "assistant"
+maturite = "production"
+usages = "poser une question, discuter, chercher dans les documents, générer une image, proposer une mission"
+ressources = "modèle chargé : gpt-oss-20b ~13 Gio ; conteneur Open WebUI ~1 Gio"
+acces = "compte-openwebui"
+depend = "adaptateur-chat, serveur-inference"
+prerequis = "Compte Open WebUI (créé par le propriétaire)."
+accueil = "1"
+url = "http://127.0.0.1:8092/"
+vue = "interface"
+sonde = "systemd:fygo-chat.service"
+version = "http://127.0.0.1:8092/api/version"
+doc = "docs/CHAT.md"
+
+[[service]]
+id = "adaptateur-chat"
+nom = "Adaptateur de chat (API)"
+description = "API compatible OpenAI entre Open WebUI et FYGO : RAG, outils, missions, renvois vérifiables (/extrait)."
+categorie = "assistant"
+maturite = "production"
+acces = "cle-api"
+depend = "serveur-inference"
+url = "http://127.0.0.1:8091/health"
+vue = "api"
+sonde = "http://127.0.0.1:8091/health"
+version = "fygo"
+doc = "docs/CHAT.md"
+
+[[service]]
+id = "recherche-web"
+nom = "Recherche web locale (SearXNG)"
+description = "Métamoteur local utilisé par la recherche web de FYGO ; aucune donnée envoyée à un service payant."
+categorie = "assistant"
+maturite = "production"
+acces = "local"
+url = "http://127.0.0.1:8888/"
+vue = "interface"
+sonde = "systemd:fygo-search.service"
+
+[[service]]
+id = "question-cli"
+nom = "Question routée en ligne de commande"
+description = "Une question, modèle choisi automatiquement par le routeur."
+categorie = "assistant"
+maturite = "production"
+acces = "proprietaire"
+depend = "serveur-inference"
+commande = "python3 -m fygo ask \"question\""
+
+# --- Modèles, GPU, routage -----------------------------------------------------------------------------------------
+
+[[service]]
+id = "serveur-inference"
+nom = "Serveur d'inférence (llama-server)"
+description = "Modèles locaux en mode routeur, chargés à la demande (Vulkan). API seulement : l'interface web de llama.cpp est désactivée."
+categorie = "modeles"
+maturite = "production"
+usages = "faire tourner les modèles locaux"
+ressources = "mémoire unifiée : 13 à 60 Gio selon le modèle"
+acces = "cle-api"
+vue = "api"
+sonde = "systemd:fygo-llm.service"
+commande = "python3 -m fygo status"
+doc = "docs/ROUTAGE.md"
+
+[[service]]
+id = "passerelle-llm"
+nom = "Passerelle OpenAI de FYGO"
+description = "API /v1 de fygo-ui : modèles et alias routés, journalisation des appels."
+categorie = "modeles"
+maturite = "production"
+acces = "cle-api"
+depend = "serveur-inference"
+prerequis = "Clé d'API locale (var/llm-api-key), jamais affichée."
+url = "/v1/models"
+vue = "api"
+sonde = "route"
+
+[[service]]
+id = "modeles-gpu"
+nom = "Modèles, GPU et ressources"
+description = "Modèles disponibles, scores mesurés, plan de calcul, mémoire GPU et RAM."
+categorie = "modeles"
+maturite = "production"
+acces = "local"
+url = "/dashboard#s-mod"
+vue = "supervision"
+sonde = "route"
+commande = "python3 -m fygo doctor"
+
+[[service]]
+id = "labo-modeles"
+nom = "Laboratoire de modèles"
+description = "Comparaison des modèles locaux depuis les mesures enregistrées (débit, premier jeton, mémoire, latence, qualité, concurrence, stabilité), avec source et date de chaque chiffre. Lecture seule."
+categorie = "modeles"
+maturite = "experimental"
+usages = "comparer les modèles mesurés, choisir un modèle"
+ressources = "lecture seule"
+acces = "local"
+url = "/labo"
+vue = "supervision"
+sonde = "route"
+commande = "python3 -m fygo labo --collecte"
+doc = "docs/LABO-MODELES.md"
+
+[[service]]
+id = "routage"
+nom = "Routage explicable des modèles"
+description = "Quel modèle pour quelle demande, et pourquoi (décision seulement, aucun chargement)."
+categorie = "modeles"
+maturite = "experimental"
+acces = "proprietaire"
+commande = "python3 -m fygo route --explain \"demande\""
+doc = "docs/ROUTAGE-CONSEIL.md"
+
+[[service]]
+id = "plan-ressources"
+nom = "Plan de l'orchestrateur"
+description = "Ressources qui seraient retenues pour une demande (rien n'est exécuté)."
+categorie = "modeles"
+maturite = "production"
+acces = "proprietaire"
+commande = "python3 -m fygo plan \"demande\""
+
+[[service]]
+id = "deliberation"
+nom = "Délibération entre modèles"
+description = "Deux modèles répondent, se critiquent, un arbitre tranche."
+categorie = "missions"
+maturite = "experimental"
+acces = "proprietaire"
+depend = "serveur-inference"
+commande = "python3 -m fygo panel \"question\""
+
+# --- Connaissances -------------------------------------------------------------------------------------------------
+
+[[service]]
+id = "bases-rag"
+nom = "Bases documentaires (RAG)"
+description = "Bases cloisonnées, recherche hybride et reclassement, renvois vérifiables. Interrogation dans FYGO Chat (FYGO RAG)."
+categorie = "documents"
+maturite = "production"
+usages = "retrouver une information dans les documents, citer ses sources"
+ressources = "modèles d'embedding et de reclassement (~1,5 Gio)"
+acces = "proprietaire"
+depend = "serveur-inference"
+prerequis = "Recherche lexicale sans modèle ; sémantique et reclassement : serveur d'inférence actif."
+url = "/dashboard#s-rag"
+vue = "supervision"
+sonde = "route"
+commande = "python3 -m fygo kb list"
+doc = "docs/AUDIT-RAG.md"
+
+[[service]]
+id = "import-documentaire"
+nom = "Import documentaire en deux temps"
+description = "Boîte de dépôt var/kb-inbox/<base> : analyse (prêt, doublon, homonyme, suspect, refusé), puis indexation sur décision."
+categorie = "documents"
+maturite = "experimental"
+acces = "proprietaire"
+depend = "bases-rag"
+prerequis = "Fichiers déposés dans var/kb-inbox/BASE/ ; indexation décidée en ligne de commande (--apply)."
+commande = "python3 -m fygo kb import BASE [--apply]"
+doc = "docs/V08.md"
+
+[[service]]
+id = "ingestion"
+nom = "Ingestion dans la mémoire"
+description = "Textes, PDF, DOCX, XLSX, PPTX ingérés avec leur source."
+categorie = "documents"
+maturite = "production"
+acces = "proprietaire"
+commande = "python3 -m fygo ingest FICHIER"
+
+[[service]]
+id = "espace-documentaire"
+nom = "Espace documentaire contrôlé"
+description = "Inventaire d'un dossier autorisé et analyse isolée (bwrap, sans réseau) ; aussi dans FYGO Assistant."
+categorie = "documents"
+maturite = "production"
+usages = "inventorier ou analyser un dossier autorisé"
+ressources = "CPU, exécution isolée sans réseau"
+acces = "proprietaire"
+commande = "python3 -m fygo docspace DOSSIER"
+
+[[service]]
+id = "memoire"
+nom = "Mémoire persistante"
+description = "Souvenirs et leçons des missions."
+categorie = "documents"
+maturite = "production"
+acces = "proprietaire"
+commande = "python3 -m fygo memory search \"texte\""
+
+# --- Missions, agents, pipelines, skills, MCP ----------------------------------------------------------------------
+
+[[service]]
+id = "missions"
+nom = "Missions autonomes multi-agents"
+description = "Plan, étapes, contrôles, relecture, reprise sécurisée, annulation ; lancement depuis le chat après « oui »."
+categorie = "missions"
+maturite = "production"
+acces = "proprietaire"
+depend = "serveur-inference"
+url = "/dashboard#s-ops"
+vue = "supervision"
+sonde = "route"
+commande = "python3 -m fygo mission --history N | --cancel N | --resume N"
+doc = "docs/REFERENCE-CLI.md"
+
+[[service]]
+id = "agents"
+nom = "Agents et rôles"
+description = "Rôles, modèles et outils autorisés par rôle (Guardian)."
+categorie = "missions"
+maturite = "production"
+acces = "local"
+url = "/dashboard#s-agents"
+vue = "supervision"
+sonde = "route"
+
+[[service]]
+id = "pipelines"
+nom = "Pipelines de traitement"
+description = "Pré et post-traitements réutilisables par skills ; aussi dans FYGO Assistant."
+categorie = "automatisation"
+maturite = "production"
+usages = "enchaîner pré-traitement, modèle et post-traitement"
+ressources = "selon le pipeline"
+acces = "proprietaire"
+commande = "python3 -m fygo pipeline list"
+
+[[service]]
+id = "skills"
+nom = "Catalogue de skills"
+description = "Skills versionnés et testés, sélection automatique ; aussi dans FYGO Assistant."
+categorie = "automatisation"
+maturite = "production"
+usages = "appliquer un savoir-faire réutilisable à un texte"
+ressources = "exécution isolée sans réseau"
+acces = "proprietaire"
+url = "/dashboard#s-v02"
+vue = "supervision"
+sonde = "route"
+commande = "python3 -m fygo skills list"
+
+[[service]]
+id = "mcp-client"
+nom = "Serveurs MCP externes"
+description = "Découverte, épinglage des outils (contre l'empoisonnement), appels contrôlés."
+categorie = "automatisation"
+maturite = "production"
+acces = "proprietaire"
+url = "/dashboard#s-mcp"
+vue = "supervision"
+sonde = "route"
+commande = "python3 -m fygo mcp-client list"
+
+[[service]]
+id = "mcp-serveur"
+nom = "Serveur MCP de FYGO"
+description = "FYGO exposé à d'autres clients MCP sur stdio (mémoire, missions, état, question routée). Pas de port réseau."
+categorie = "automatisation"
+maturite = "production"
+acces = "proprietaire"
+commande = "python3 -m fygo mcp"
+
+# --- Créatif -------------------------------------------------------------------------------------------------------
+
+[[service]]
+id = "creative"
+nom = "FYGO Creative — images et vidéo"
+description = "Génération locale (stable-diffusion.cpp, Z-Image Turbo, Wan 2.1) ; images proposées dans FYGO Chat, générées après « oui »."
+categorie = "images"
+maturite = "experimental"
+usages = "générer une image à partir d'un texte, vidéo courte"
+ressources = "GPU ~8 Gio, ~34 s par image 832 × 1216"
+acces = "proprietaire"
+prerequis = "Mémoire GPU libre suffisante (contrôle d'admission avant chaque génération)."
+url = "/dashboard#s-creative"
+vue = "supervision"
+sonde = "route"
+commande = "python3 -m fygo creative generate \"consigne\" --out DOSSIER"
+doc = "docs/CREATIVE.md"
+
+# --- Veille, optimisation, bancs -----------------------------------------------------------------------------------
+
+[[service]]
+id = "veille"
+nom = "Veille IA"
+description = "Sources suivies, nouveautés analysées et résumées chaque matin (minuteries 6 h 15 et 7 h)."
+categorie = "veille"
+maturite = "production"
+usages = "suivre les nouveautés IA, évaluer une innovation"
+ressources = "réseau public via SearXNG ; aucune installation"
+acces = "local"
+depend = "recherche-web"
+url = "/dashboard/veille"
+vue = "interface"
+sonde = "systemd:fygo-intel-collect.timer"
+
+[[service]]
+id = "innovations"
+nom = "Innovations technologiques"
+description = "Innovations évaluées : intérêt, compatibilité matérielle, risques."
+categorie = "veille"
+maturite = "production"
+acces = "local"
+url = "/dashboard/innovations"
+vue = "interface"
+sonde = "route"
+
+[[service]]
+id = "optimisation"
+nom = "Optimisation et recommandations"
+description = "Recommandations pondérées, décisions mémorisées, « Demander à FYGO »."
+categorie = "surveillance"
+maturite = "production"
+acces = "local"
+url = "/dashboard/optimisation"
+vue = "interface"
+sonde = "route"
+
+[[service]]
+id = "inventaire"
+nom = "Inventaire matériel et logiciel"
+description = "Moteurs, modèles (en-têtes GGUF), services et capacités, daté et comparable."
+categorie = "surveillance"
+maturite = "production"
+acces = "local"
+url = "/dashboard/inventaire"
+vue = "interface"
+sonde = "route"
+
+[[service]]
+id = "bancs"
+nom = "Bancs et évaluations"
+description = "Bancs reproductibles (débit, premier jeton, mémoire, qualité, fidélité RAG) et exécutions."
+categorie = "surveillance"
+maturite = "production"
+acces = "local"
+url = "/dashboard/bancs"
+vue = "interface"
+sonde = "route"
+commande = "python3 -m fygo intel bench MODELE"
+doc = "docs/BENCHMARKS.md"
+
+[[service]]
+id = "veille-versions"
+nom = "Veille planifiée des versions"
+description = "Versions des briques suivies, nouveaux dépôts et modèles (rapport daté). Minuterie désactivée volontairement le 18/11 : remplacée par la collecte quotidienne de la veille (fygo-intel-collect)."
+categorie = "veille"
+maturite = "production"
+acces = "proprietaire"
+sonde = "systemd:fygo-watch.timer"
+commande = "python3 -m fygo watch"
+
+[[service]]
+id = "evolution"
+nom = "Expérimentation contrôlée (Evolution)"
+description = "Expériences isolées, hypothèse et verdict, sans promotion automatique."
+categorie = "automatisation"
+maturite = "experimental"
+acces = "proprietaire"
+url = "/dashboard#s-evo"
+vue = "supervision"
+sonde = "route"
+commande = "python3 -m fygo evolve"
+
+[[service]]
+id = "adaptateurs-lora"
+nom = "Adaptateurs LoRA"
+description = "Registre des adaptateurs (enregistrement, activation)."
+categorie = "modeles"
+maturite = "developpement"
+acces = "proprietaire"
+commande = "python3 -m fygo adapters list"
+
+# --- Budgets, traçabilité, sauvegardes, administration --------------------------------------------------------------
+
+[[service]]
+id = "budgets"
+nom = "Budgets et quotas"
+description = "Budget externe à zéro euro ; grand livre des appels distants ; fournisseur distant SIMULÉ pour la démonstration."
+categorie = "administration"
+maturite = "production"
+acces = "proprietaire"
+url = "/dashboard#s-hyb"
+vue = "supervision"
+sonde = "route"
+commande = "python3 -m fygo budget"
+
+[[service]]
+id = "journal"
+nom = "Journaux et traçabilité"
+description = "Journal des événements, incidents récents, historique des modifications (Git)."
+categorie = "surveillance"
+maturite = "production"
+acces = "local"
+url = "/dashboard#s-inc"
+vue = "supervision"
+sonde = "route"
+commande = "python3 -m fygo report"
+
+[[service]]
+id = "sauvegardes"
+nom = "Sauvegardes"
+description = "Sauvegarde quotidienne de la base (minuterie) ; sauvegarde complète restaurable et vérifiable."
+categorie = "securite"
+maturite = "production"
+usages = "sauvegarder, restaurer, vérifier une sauvegarde"
+ressources = "disque ~100 Mio par sauvegarde complète"
+acces = "proprietaire"
+sonde = "systemd:fygo-backup.timer"
+commande = "python3 -I scripts/fygo-snapshot.py [--verify DOSSIER]"
+doc = "docs/ROLLBACK.md"
+
+[[service]]
+id = "diagnostic"
+nom = "Diagnostic et santé"
+description = "Environnement, moteur, GPU, isolation, services ; contrôle de santé en lecture seule ; critères de version."
+categorie = "surveillance"
+maturite = "production"
+acces = "proprietaire"
+commande = "python3 scripts/health-check.py · python3 -m fygo doctor · python3 -m fygo release-check"
+
+[[service]]
+id = "configuration"
+nom = "Configuration"
+description = "fygo.toml : modèles, rôles et droits (Guardian), bases accessibles, budgets. Modifiée par le propriétaire seulement."
+categorie = "administration"
+maturite = "production"
+acces = "proprietaire"
+doc = "fygo.toml"
+
+[[service]]
+id = "identite-comptes"
+nom = "Identification par compte dans le chat"
+description = "Rôle de chaque compte Open WebUI vérifié par jeton signé. Préparée et testée, NON activée : activation en présence du propriétaire."
+categorie = "securite"
+maturite = "developpement"
+acces = "proprietaire"
+prerequis = "Activation en présence du propriétaire (procédure docs/PROTOCOLE-TEST-OPENWEBUI.md)."
+commande = "python3 scripts/identite-preflight.py --email COURRIEL"
+doc = "docs/PROTOCOLE-TEST-OPENWEBUI.md"
+
+# --- V0.9 (branche v09) ---------------------------------------------------------------------------------------------
+
+[[service]]
+id = "console-missions"
+nom = "Console des missions"
+description = "Missions persistantes : estimation avant lancement, progression, étapes, erreurs, livrables et leur emplacement, fins de mission. Annulation, suspension et reprise confirmées en mode session ; sinon commandes affichées."
+categorie = "missions"
+maturite = "experimental"
+usages = "suivre, annuler, reprendre une mission ; voir son journal et ses fichiers"
+ressources = "aucune en lecture ; une mission utilise le modèle"
+acces = "local"
+prerequis = "Lecture : aucune. Actions : identité web activée ([ui] auth = \"session\", actions = true) et rôle autorisé."
+accueil = "2"
+url = "/missions"
+vue = "interface"
+sonde = "route"
+commande = "python3 -m fygo mission --history N"
+doc = "docs/MISSIONS-V010.md"
+
+[[service]]
+id = "documents-web"
+nom = "Bases documentaires et import"
+description = "Bases, documents indexés et leurs sources ; analyse préalable de la boîte de dépôt (format, taille, doublons, fichiers suspects, aperçu), dépôt depuis le navigateur (session requise), indexation après confirmation tapée."
+categorie = "documents"
+maturite = "experimental"
+usages = "ajouter des documents, vérifier un fichier avant indexation, suivre une indexation"
+ressources = "CPU ; embeddings pour l'indexation"
+acces = "local"
+depend = "bases-rag"
+accueil = "3"
+url = "/import"
+vue = "supervision"
+sonde = "route"
+commande = "python3 -m fygo kb import BASE [--apply]"
+doc = "docs/SECURITE-WEB.md"
+
+[[service]]
+id = "identite-web"
+nom = "Identité de l'interface web"
+description = "Sessions par code à usage unique, rôles propriétaire / utilisateur / test, jeton anti-falsification, expiration, révocation. Désactivée par défaut."
+categorie = "securite"
+maturite = "developpement"
+acces = "proprietaire"
+prerequis = "Activation décidée par le propriétaire : [ui] auth = \"session\" puis redémarrage de fygo-ui."
+commande = "python3 -m fygo ui-login --role proprietaire · ui-sessions · ui-logout --all"
+doc = "docs/SECURITE-WEB.md"
+
+[[service]]
+id = "essais-isoles"
+nom = "Instances d'essai isolées"
+description = "Une expérimentation = un dossier, une extraction de code figée, une configuration, un port réservé (8096-8099), un processus identifiable, des journaux, un nettoyage."
+categorie = "administration"
+maturite = "production"
+acces = "proprietaire"
+commande = "python3 scripts/essai.py creer|demarrer|etat|arreter|nettoyer NOM"
+doc = "docs/ESSAIS.md"
+
+# --- V0.10 : catégories « Analyse de données » et « Vidéo et audio » ----------------------------------------------------
+
+[[service]]
+id = "analyse-donnees"
+nom = "FYGO Data — analyse de données"
+description = "CSV, JSON, XLSX : qualité, statistiques, colonnes calculées, regroupements, tableau croisé, graphiques, anomalies, rapport traçable (journal de calcul vérifiable)."
+categorie = "donnees"
+maturite = "experimental"
+usages = "analyser un fichier CSV ou XLSX, calculer un chiffre d'affaires, détecter des doublons ou des anomalies, faire un graphique, produire un rapport"
+ressources = "CPU ; < 0,1 s et ~35 Mo pour 600 lignes ; exécution isolée sans réseau"
+acces = "proprietaire"
+commande = "python3 -m fygo data analyse FICHIER --mesure \"ca = quantite * prix * (1 - remise)\" --dimension region --periode date --dedoublonner --out DOSSIER"
+doc = "docs/DATA-V010.md"
+
+[[service]]
+id = "documents-produits"
+nom = "Documents produits (report-doc)"
+description = "Rapport Markdown, HTML autonome et ODT à partir de résultats FYGO ; manifeste SHA-256, reproductible."
+categorie = "donnees"
+maturite = "experimental"
+usages = "produire un rapport, vérifier qu'un rapport n'a pas été modifié"
+acces = "proprietaire"
+commande = "python3 -m fygo report-doc build SPEC.json --out DOSSIER"
+doc = "docs/DONNEES.md"
+
+[[service]]
+id = "video-courte"
+nom = "Vidéo courte depuis un texte"
+description = "Wan 2.1 T2V 1.3B par stable-diffusion.cpp (Vulkan, sans réseau). Vidéo produite, qualité limitée (mesure du 17/11)."
+categorie = "video-audio"
+maturite = "experimental"
+usages = "générer une courte vidéo à partir d'un texte"
+ressources = "GPU ~10 Gio ; plusieurs minutes par vidéo"
+acces = "proprietaire"
+commande = "python3 -m fygo creative generate --task txt2vid \"description\""
+doc = "docs/CREATIVE.md"
+
+[[service]]
+id = "missions-reprise"
+nom = "Suspension et reprise contrôlée des missions"
+description = "Suspension entre deux étapes, reprise explicite ; registre d'idempotence des outils : une action déjà réalisée n'est jamais réexécutée, une action interrompue exige une vérification."
+categorie = "missions"
+maturite = "experimental"
+usages = "suspendre une mission, reprendre une mission interrompue sans refaire ce qui est fait"
+ressources = "aucune en plus de la mission"
+acces = "local"
+commande = "python3 -m fygo mission --idempotence"
+doc = "docs/MISSIONS-V010.md"
+
+[[service]]
+id = "creative-edition"
+nom = "FYGO Creative — édition d'images"
+description = "Modifier une image existante sans la régénérer : inpainting masqué, variante, outpainting, agrandissement ; original conservé, versions et historique."
+categorie = "images"
+maturite = "experimental"
+usages = "modifier une image, ajouter un élément à une image, agrandir une image, prolonger une image, comparer avant et après"
+ressources = "GPU : +4 à 5 Gio de VRAM et +6 Gio de GTT ; 18 à 44 s par opération (832 × 1216)"
+acces = "proprietaire"
+depend = "creative"
+prerequis = "Mémoire GPU libre suffisante (même contrôle d'admission que la génération)."
+commande = "python3 -m fygo creative edit \"consigne\" --project NOM --op inpaint|variant|outpaint|upscale"
+doc = "docs/CREATIVE-EDITION.md"

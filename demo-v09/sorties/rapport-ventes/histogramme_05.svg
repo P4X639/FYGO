@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="326" viewBox="0 0 720 326" role="img" aria-labelledby="g599dfbaf01-t g599dfbaf01-d" font-family="sans-serif" font-size="12">
+<title id="g599dfbaf01-t">Distribution de unites</title>
+<desc id="g599dfbaf01-d">Histogramme de unites : 209 valeurs en 10 classes. Source : ventes-cp1252.csv (SHA-256 8cc35893adbcd28a…), 245 enregistrement(s).</desc>
+<rect width="720" height="326" fill="#ffffff"/>
+<text x="10" y="22" font-size="14" font-weight="bold">Distribution de unites</text>
+<text x="214" y="40" text-anchor="end" font-style="italic">classes de unites</text>
+<line x1="220" y1="46" x2="220" y2="266" stroke="#dddddd"/>
+<text x="220" y="280" text-anchor="middle">0</text>
+<line x1="302" y1="46" x2="302" y2="266" stroke="#dddddd"/>
+<text x="302" y="280" text-anchor="middle">5</text>
+<line x1="384" y1="46" x2="384" y2="266" stroke="#dddddd"/>
+<text x="384" y="280" text-anchor="middle">10</text>
+<line x1="466" y1="46" x2="466" y2="266" stroke="#dddddd"/>
+<text x="466" y="280" text-anchor="middle">15</text>
+<line x1="548" y1="46" x2="548" y2="266" stroke="#dddddd"/>
+<text x="548" y="280" text-anchor="middle">20</text>
+<line x1="630" y1="46" x2="630" y2="266" stroke="#dddddd"/>
+<text x="630" y="280" text-anchor="middle">25</text>
+<line x1="220" y1="46" x2="220" y2="266" stroke="#444444"/>
+<line x1="220" y1="266" x2="630" y2="266" stroke="#444444"/>
+<text x="425" y="298" text-anchor="middle">effectif</text>
+<text x="214" y="61" text-anchor="end">[1 ; 1.9[</text>
+<rect x="220" y="49" width="410" height="16" fill="#3b6ea5"><title>[1 ; 1.9[ : 25</title></rect>
+<text x="634" y="61">25</text>
+<text x="214" y="83" text-anchor="end">[1.9 ; 2.8[</text>
+<rect x="220" y="71" width="410" height="16" fill="#3b6ea5"><title>[1.9 ; 2.8[ : 25</title></rect>
+<text x="634" y="83">25</text>
+<text x="214" y="105" text-anchor="end">[2.8 ; 3.7[</text>
+<rect x="220" y="93" width="410" height="16" fill="#3b6ea5"><title>[2.8 ; 3.7[ : 25</title></rect>
+<text x="634" y="105">25</text>
+<text x="214" y="127" text-anchor="end">[3.7 ; 4.6[</text>
+<rect x="220" y="115" width="213.2" height="16" fill="#3b6ea5"><title>[3.7 ; 4.6[ : 13</title></rect>
+<text x="437.2" y="127">13</text>
+<text x="214" y="149" text-anchor="end">[4.6 ; 5.5[</text>
+<rect x="220" y="137" width="410" height="16" fill="#3b6ea5"><title>[4.6 ; 5.5[ : 25</title></rect>
+<text x="634" y="149">25</text>
+<text x="214" y="171" text-anchor="end">[5.5 ; 6.4[</text>
+<rect x="220" y="159" width="393.6" height="16" fill="#3b6ea5"><title>[5.5 ; 6.4[ : 24</title></rect>
+<text x="617.6" y="171">24</text>
+<text x="214" y="193" text-anchor="end">[6.4 ; 7.3[</text>
+<rect x="220" y="181" width="393.6" height="16" fill="#3b6ea5"><title>[6.4 ; 7.3[ : 24</title></rect>
+<text x="617.6" y="193">24</text>
+<text x="214" y="215" text-anchor="end">[7.3 ; 8.2[</text>
+<rect x="220" y="203" width="196.8" height="16" fill="#3b6ea5"><title>[7.3 ; 8.2[ : 12</title></rect>
+<text x="420.8" y="215">12</text>
+<text x="214" y="237" text-anchor="end">[8.2 ; 9.1[</text>
+<rect x="220" y="225" width="393.6" height="16" fill="#3b6ea5"><title>[8.2 ; 9.1[ : 24</title></rect>
+<text x="617.6" y="237">24</text>
+<text x="214" y="259" text-anchor="end">[9.1 ; 10]</text>
+<rect x="220" y="247" width="196.8" height="16" fill="#3b6ea5"><title>[9.1 ; 10] : 12</title></rect>
+<text x="420.8" y="259">12</text>
+</svg>

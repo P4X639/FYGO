@@ -1,0 +1,117 @@
+{
+ "entrees": [
+  {
+   "fichier": "sorties/profil-ventes-cp1252-csv.json",
+   "octets": 9182,
+   "sha256": "97239dd90bcfd758812127daada0f6a82e2244058d1780f28531de4fce6c590d",
+   "type": "data"
+  },
+  {
+   "fichier": "sorties/global.json",
+   "octets": 4957,
+   "sha256": "14edacd641fbfd0594917ed1376e1b5c045c6bfc922b5ab576fbeede4eb459a3",
+   "type": "data"
+  },
+  {
+   "fichier": "sorties/pivot-compte.json",
+   "octets": 4629,
+   "sha256": "0229823a5e0321356776ae1094d099d7c97a0037546b573011cf7cca5a1880b0",
+   "type": "data"
+  },
+  {
+   "fichier": "sorties/courbe-compte-par-date.json",
+   "octets": 5644,
+   "sha256": "2056e9a2b2a2372f9041122a570b73dd9ad1743fca7058ff7e134257b7533338",
+   "type": "data"
+  },
+  {
+   "fichier": "sorties/ubuntu-sorties.json",
+   "octets": 4628,
+   "sha256": "366e3c55b15dcaf4574bbd9b985d4018cc6b86ef096b0b426d28516073cd560d",
+   "type": "data"
+  },
+  {
+   "fichier": "mesures.csv",
+   "octets": 266,
+   "sha256": "eee8d40efa323050b6128eb5fdbc652c2e831fc849e7c9df373e8422ab3f1138",
+   "type": "csv"
+  }
+ ],
+ "formats": [
+  "md",
+  "html",
+  "odt"
+ ],
+ "generateur": "fygo.docreport 0.1",
+ "horodatage": "2026-11-20T06:00:00",
+ "origine_horodatage": "--date",
+ "reproductible": true,
+ "sorties": [
+  {
+   "fichier": "document.json",
+   "octets": 25711,
+   "sha256": "bedd4c5d05d18e518a20bce1182bc781b4f23524aa08dd1e5b387a841911983c"
+  },
+  {
+   "fichier": "graphique_01.svg",
+   "octets": 5260,
+   "sha256": "3d85f3364ebb1abbb570036ecac64b395efdd854b8f8fd7b935750478a6e1870"
+  },
+  {
+   "fichier": "graphique_02.svg",
+   "octets": 6753,
+   "sha256": "19a0fabc7328e65fbd3cae23ed898b7cb2e9ce3035de51c522366f30ff0a7064"
+  },
+  {
+   "fichier": "rapport.html",
+   "octets": 26724,
+   "sha256": "2e4c997b1de1256d9a8f8665a065412e49f963832a6166c8b7ec14b4a69a6c57"
+  },
+  {
+   "fichier": "rapport.md",
+   "octets": 8139,
+   "sha256": "defa464421479d9723c393f7fb2301bfd69d4d9a09053b120cc0464cf64a61d4"
+  },
+  {
+   "fichier": "rapport.odt",
+   "octets": 8157,
+   "sha256": "e51b25708e89f67d3290fe1d84b28d19d7a7f41164d41ca2e14c5ea827936699"
+  },
+  {
+   "fichier": "tableau_01.csv",
+   "octets": 921,
+   "sha256": "9d4621f9489d3a90c6ad876282146e018cd784f2fb0f8de58b32207b59c02a25"
+  },
+  {
+   "fichier": "tableau_02.csv",
+   "octets": 176,
+   "sha256": "6aa0c2e16c37d55d12a6779b8e2bf0f5a3d779fef9b6bb6d5631bfaca2a11eb2"
+  },
+  {
+   "fichier": "tableau_03.csv",
+   "octets": 109,
+   "sha256": "10fbd64ef3eb28ec329654a7ecabd08c0587900d3827565584d708a782c6d750"
+  },
+  {
+   "fichier": "tableau_04.csv",
+   "octets": 405,
+   "sha256": "b14bd6522ed0dc900a66a32cd2b1a0c501434293efa745f3c8af3b119b1cd9d9"
+  },
+  {
+   "fichier": "tableau_05.csv",
+   "octets": 616,
+   "sha256": "4d9dbff0ed76830daab9121674075f75d85d0cbead92579a29ef71f5a3f49e2e"
+  },
+  {
+   "fichier": "tableau_06.csv",
+   "octets": 266,
+   "sha256": "eee8d40efa323050b6128eb5fdbc652c2e831fc849e7c9df373e8422ab3f1138"
+  }
+ ],
+ "specification": {
+  "dossier": "/home/compte-dev/experiments/fygo-donnees2/demo-v09",
+  "fichier": "rapport-spec.json",
+  "sha256": "2164404c883bf8a8f16e110fa09255c047795f887cf9e21b271471328b733768"
+ },
+ "verification": "python3 -m fygo report-doc verify DOSSIER [--rebuild]"
+}

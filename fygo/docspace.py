@@ -13,9 +13,7 @@ Règles :
 from __future__ import annotations
 
 import ast
-import csv
 import hashlib
-import io
 import json
 import os
 import shutil
@@ -53,6 +51,11 @@ class DocSpace:
     # --- périmètre -------------------------------------------------------------------
     def check_dir(self, folder) -> Path:
         p = Path(os.path.expanduser(str(folder)))
+        if not p.is_absolute():                                    # « integ » : relatif aux racines, jamais au dossier courant
+            hits = [r / p for r in self.roots if (r / p).is_dir() or (r / p).is_symlink()]
+            if len(hits) > 1:
+                raise ValueError(f"nom ambigu, présent sous plusieurs racines : {', '.join(map(str, hits))}")
+            p = hits[0] if hits else self.roots[0] / p
         if p.is_symlink():
             raise Denied(f"lien symbolique refusé : {p}")
         p = p.resolve()
@@ -81,9 +84,20 @@ class DocSpace:
             d["note"] = "trop gros, non lu"
             return d
         try:
-            if ext in (".csv", ".tsv"):
-                rows = list(csv.reader(io.StringIO(f.read_text(errors="replace")), delimiter="\t" if ext == ".tsv" else ","))
-                d.update(colonnes=rows[0] if rows else [], lignes=max(0, len(rows) - 1))
+            if ext in (".csv", ".tsv", ".xlsx"):
+                # V0.10 : lecteurs de fygo/dataset.py (bibliothèque standard, limites, aucune exécution) — séparateur détecté
+                # (un CSV « ; » n'est plus lu comme une seule colonne) ; XLSX lu sans le convertisseur openpyxl
+                from . import dataset
+                lim = dataset.Limits.from_cfg(self.s.cfg)
+                clock = dataset.Clock(lim.delai_s)
+                data = f.read_bytes()
+                tab = (dataset._read_xlsx(data, lim, clock, None) if ext == ".xlsx"
+                       else dataset._read_csv(data, lim, clock, tsv=ext == ".tsv"))
+                d.update(colonnes=tab.columns, lignes=len(tab.rows))
+                if ext == ".xlsx":
+                    d["feuilles"] = tab.meta.get("feuilles", [])
+                else:
+                    d["separateur"] = tab.meta.get("delimiteur")
             elif ext == ".py":
                 tree = ast.parse(f.read_text(errors="replace"))
                 d.update(fonctions=[n.name for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))],
@@ -96,12 +110,10 @@ class DocSpace:
             elif ext in (".md", ".txt", ".rst"):
                 t = f.read_text(errors="replace")
                 d.update(caracteres=len(t), lignes=t.count("\n") + 1)
-            elif ext in (".xlsx", ".pdf", ".docx", ".pptx", ".odt"):
+            elif ext in (".pdf", ".docx", ".pptx", ".odt"):
                 t = self.convert(f)
                 d.update(caracteres=len(t), conversion="convertisseur isolé (bwrap, sans réseau)" if self.s.guardian.bwrap_ok()
                          else "convertisseur NON isolé (bwrap indisponible ici)")
-                if ext == ".xlsx":
-                    d["feuilles"] = [r[1] for r in csv.reader(io.StringIO(t)) if r and r[0] == "#feuille"]
         except Exception as e:                            # fichier malformé : décrit, pas bloquant
             d["erreur"] = f"{type(e).__name__}: {str(e)[:160]}"
         return d

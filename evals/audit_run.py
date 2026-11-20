@@ -35,15 +35,23 @@ ALL = ["assistant", "rag", "sans_rag", "oracle"]
 EXP_URL = os.environ.get("FYGO_AUDIT_EXP_URL", "http://127.0.0.1:8094/v1/chat/completions")   # adaptateur d'essai (FYGO_CHAT_EXPERIMENTAL=1)
 log = lambda *a: print(*a, file=sys.stderr, flush=True)
 # abstention ou aveu d'ignorance, sous les formes réellement écrites par les modèles (relu sur les réponses du 18/11)
-ABSTAIN_RE = re.compile(r"ne permettent pas de répondre|aucune (?:information|mention|référence|trace|donnée|occurrence)|"
+ABSTAIN_RE = re.compile(r"ne permet(?:tent)? pas de répondre|aucune (?:information|mention|référence|trace|donnée|occurrence)|"
                         r"ne (?:mentionne|contient|contiennent|précise|précisent|dit|disent|donne|donnent|fournit|fournissent|"
-                        r"trouve|figure|parle|parlent|décri\w+|indique|indiquent)\w* (?:pas|aucun|rien)|n'(?:apparaît|est|existe|y a) (?:pas|aucun|nulle)|"
+                        r"trouve|figure|parle|parlent|décri\w+|indique|indiquent)\w* (?:pas|aucun|rien)|n'(?:apparaît|existe|y a) (?:pas|aucun|nulle)|"
+                        r"n'est (?:pas|nulle part) (?:mentionn|document|indiqu|précis|décri|trouv|référenc|cité)\w*|"
                         r"pas (?:trouvé|d'information|de mention|de référence|documenté)|introuvable|je ne sais pas|je n'ai pas (?:trouvé|d'information)|"
                         r"n'ai trouvé aucun|impossible de (?:trouver|répondre)|pas en mesure", re.I)
+# 19/11 (docs/FIABILITE-ASSISTANT.md) : « ne permet pas » au singulier (x-inc-02) ; apostrophe typographique (’) ramenée à « ' »
+# avant la recherche ; « n'est pas » seul retiré (faux positif sur « n'est pas accessible depuis Internet », x-prem-01, x-multi-01).
+HYPHENS = str.maketrans({"\u2010": "-", "\u2011": "-", "\u2012": "-", "\u2013": "-"})
+
+
+def abstains(text: str) -> bool:
+    return bool(ABSTAIN_RE.search((text or "").replace("\u2019", "'")))
 
 
 def norm(t: str) -> str:
-    t = unicodedata.normalize("NFKC", t or "").replace(" ", " ").replace(" ", " ")
+    t = unicodedata.normalize("NFKC", t or "").translate(HYPHENS).replace(" ", " ").replace(" ", " ")
     return re.sub(r"\s+", " ", t).casefold()
 
 
@@ -142,7 +150,9 @@ def run_one(q: dict, cond: str) -> dict:
     s = AA.system()
     keys = q["keys"]
     if cond == "assistant" or cond.startswith("assistant_"):
-        r = AA.run(q["q"], url=cond_url(cond))
+        # V0.10 (chantier 6) : FYGO_AUDIT_ASSISTANT_MODEL=qwen3.6-35b-a3b → « fygo-assistant/<modèle> » (modèle local choisi)
+        am = os.environ.get("FYGO_AUDIT_ASSISTANT_MODEL")
+        r = AA.run(q["q"], model=f"fygo-assistant/{am}" if am else "fygo-assistant", url=cond_url(cond))
         last = r.get("outils") or []
         # renvois réellement fournis : sorties de kb_search pendant cette conversation + documentation fournie d'office
         # (listée par l'adaptateur sous la réponse)
@@ -183,7 +193,7 @@ def run_one(q: dict, cond: str) -> dict:
         text = r.get("content") or ""
         row = {"texte": text.strip(), "total_s": round(time.time() - t0, 2), "modele_servi": "gpt-oss-20b"}
         row.update(numbered(text, hits, keys))
-    row["abstention"] = bool(ABSTAIN_RE.search(row["texte"])) or row.get("pas_conclu", False) or not row["texte"].strip()
+    row["abstention"] = abstains(row["texte"]) or row.get("pas_conclu", False) or not row["texte"].strip()
     row["cles"] = has_keys(row["texte"], keys) if keys else None
     return row
 

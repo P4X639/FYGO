@@ -127,6 +127,12 @@ def verify(src: Path) -> int:
 
 
 if __name__ == "__main__":
-    if "--verify" in sys.argv:
-        sys.exit(verify(Path(sys.argv[sys.argv.index("--verify") + 1]).expanduser()))
+    args = sys.argv[1:]
+    if any(a in ("-h", "--help", "help") for a in args):
+        print(__doc__)                     # 20/11 : « --help » créait une sauvegarde (doublon fygo-full-20261120-092101)
+        sys.exit(0)
+    if "--verify" in args:
+        sys.exit(verify(Path(args[args.index("--verify") + 1]).expanduser()))
+    if args:
+        sys.exit(f"option inconnue : {' '.join(args)} (sans option : créer une sauvegarde ; --verify DOSSIER ; --help)")
     create()

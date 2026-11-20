@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="720" viewBox="0 0 720 720" font-family="sans-serif" font-size="12">
+<rect width="720" height="720" fill="#ffffff"/>
+<text x="10" y="22" font-size="14" font-weight="bold">compte(*) par op_name (30 premiers groupes sur 114)</text>
+<text x="214" y="55" text-anchor="end">ABS</text>
+<rect x="220" y="43" width="1.0" height="16" fill="#3b6ea5"/>
+<text x="225.0" y="55">8</text>
+<text x="214" y="77" text-anchor="end">ACC</text>
+<rect x="220" y="65" width="0.8" height="16" fill="#3b6ea5"/>
+<text x="224.8" y="77">6</text>
+<text x="214" y="99" text-anchor="end">ADD</text>
+<rect x="220" y="87" width="12.0" height="16" fill="#3b6ea5"/>
+<text x="236.0" y="99">92</text>
+<text x="214" y="121" text-anchor="end">ADD_ID</text>
+<rect x="220" y="109" width="4.7" height="16" fill="#3b6ea5"/>
+<text x="228.7" y="121">36</text>
+<text x="214" y="143" text-anchor="end">ARANGE</text>
+<rect x="220" y="131" width="0.3" height="16" fill="#3b6ea5"/>
+<text x="224.3" y="143">2</text>
+<text x="214" y="165" text-anchor="end">ARGMAX</text>
+<rect x="220" y="153" width="0.9" height="16" fill="#3b6ea5"/>
+<text x="224.9" y="165">7</text>
+<text x="214" y="187" text-anchor="end">ARGSORT</text>
+<rect x="220" y="175" width="12.8" height="16" fill="#3b6ea5"/>
+<text x="236.8" y="187">98</text>
+<text x="214" y="209" text-anchor="end">CEIL</text>
+<rect x="220" y="197" width="1.8" height="16" fill="#3b6ea5"/>
+<text x="225.8" y="209">14</text>
+<text x="214" y="231" text-anchor="end">CLAMP</text>
+<rect x="220" y="219" width="0.8" height="16" fill="#3b6ea5"/>
+<text x="224.8" y="231">6</text>
+<text x="214" y="253" text-anchor="end">COL2IM_1D</text>
+<rect x="220" y="241" width="4.3" height="16" fill="#3b6ea5"/>
+<text x="228.3" y="253">33</text>
+<text x="214" y="275" text-anchor="end">CONCAT</text>
+<rect x="220" y="263" width="25.0" height="16" fill="#3b6ea5"/>
+<text x="249.0" y="275">192</text>
+<text x="214" y="297" text-anchor="end">CONT</text>
+<rect x="220" y="285" width="10.2" height="16" fill="#3b6ea5"/>
+<text x="234.2" y="297">78</text>
+<text x="214" y="319" text-anchor="end">CONV_2D</text>
+<rect x="220" y="307" width="410.0" height="16" fill="#3b6ea5"/>
+<text x="634.0" y="319">3144</text>
+<text x="214" y="341" text-anchor="end">CONV_2D_DW</text>
+<rect x="220" y="329" width="1.0" height="16" fill="#3b6ea5"/>
+<text x="225.0" y="341">8</text>
+<text x="214" y="363" text-anchor="end">CONV_3D</text>
+<rect x="220" y="351" width="36.0" height="16" fill="#3b6ea5"/>
+<text x="260.0" y="363">276</text>
+<text x="214" y="385" text-anchor="end">CONV_TRANSPOSE_1D</text>
+<rect x="220" y="373" width="15.1" height="16" fill="#3b6ea5"/>
+<text x="239.1" y="385">116</text>
+<text x="214" y="407" text-anchor="end">CONV_TRANSPOSE_2D</text>
+<rect x="220" y="395" width="1.0" height="16" fill="#3b6ea5"/>
+<text x="225.0" y="407">8</text>
+<text x="214" y="429" text-anchor="end">COS</text>
+<rect x="220" y="417" width="0.8" height="16" fill="#3b6ea5"/>
+<text x="224.8" y="429">6</text>
+<text x="214" y="451" text-anchor="end">COUNT_EQUAL</text>
+<rect x="220" y="439" width="0.3" height="16" fill="#3b6ea5"/>
+<text x="224.3" y="451">2</text>
+<text x="214" y="473" text-anchor="end">CPY</text>
+<rect x="220" y="461" width="78.0" height="16" fill="#3b6ea5"/>
+<text x="302.0" y="473">598</text>
+<text x="214" y="495" text-anchor="end">CROSS_ENTROPY_LOSS</text>
+<rect x="220" y="483" width="0.3" height="16" fill="#3b6ea5"/>
+<text x="224.3" y="495">2</text>
+<text x="214" y="517" text-anchor="end">CROSS_ENTROPY_LOSS_BACK</text>
+<rect x="220" y="505" width="0.3" height="16" fill="#3b6ea5"/>
+<text x="224.3" y="517">2</text>
+<text x="214" y="539" text-anchor="end">CUMSUM</text>
+<rect x="220" y="527" width="2.0" height="16" fill="#3b6ea5"/>
+<text x="226.0" y="539">15</text>
+<text x="214" y="561" text-anchor="end">DIAG</text>
+<rect x="220" y="549" width="0.4" height="16" fill="#3b6ea5"/>
+<text x="224.4" y="561">3</text>
+<text x="214" y="583" text-anchor="end">DIV</text>
+<rect x="220" y="571" width="12.0" height="16" fill="#3b6ea5"/>
+<text x="236.0" y="583">92</text>
+<text x="214" y="605" text-anchor="end">DSV4_HC_COMB</text>
+<rect x="220" y="593" width="1.4" height="16" fill="#3b6ea5"/>
+<text x="225.4" y="605">11</text>
+<text x="214" y="627" text-anchor="end">DSV4_HC_POST</text>
+<rect x="220" y="615" width="0.8" height="16" fill="#3b6ea5"/>
+<text x="224.8" y="627">6</text>
+<text x="214" y="649" text-anchor="end">DSV4_HC_PRE</text>
+<rect x="220" y="637" width="2.3" height="16" fill="#3b6ea5"/>
+<text x="226.3" y="649">18</text>
+<text x="214" y="671" text-anchor="end">DUP</text>
+<rect x="220" y="659" width="1.3" height="16" fill="#3b6ea5"/>
+<text x="225.3" y="671">10</text>
+<text x="214" y="693" text-anchor="end">ELU</text>
+<rect x="220" y="681" width="1.0" height="16" fill="#3b6ea5"/>
+<text x="225.0" y="693">8</text>
+</svg>

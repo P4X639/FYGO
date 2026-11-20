@@ -1,0 +1,71 @@
+{
+  "conforme": true,
+  "verifications": [
+    {
+      "fichier": "/home/compte-dev/experiments/fygo-v010-data/demo-v010/entrees/ventes.csv",
+      "operation": "profil",
+      "sha256_attendu": "7dfa3e2a5016dfcdea59a527c64abe9288e80ac4757b21e8168875e90a600c93",
+      "sha256_relu": "7dfa3e2a5016dfcdea59a527c64abe9288e80ac4757b21e8168875e90a600c93",
+      "fichier_identique": true,
+      "enregistrements_identiques": true,
+      "resultat_identique": true,
+      "operation_identique": true,
+      "conforme": true
+    },
+    {
+      "fichier": "/home/compte-dev/experiments/fygo-v010-data/demo-v010/entrees/ventes.csv",
+      "operation": "anomalies",
+      "sha256_attendu": "7dfa3e2a5016dfcdea59a527c64abe9288e80ac4757b21e8168875e90a600c93",
+      "sha256_relu": "7dfa3e2a5016dfcdea59a527c64abe9288e80ac4757b21e8168875e90a600c93",
+      "fichier_identique": true,
+      "enregistrements_identiques": true,
+      "resultat_identique": true,
+      "operation_identique": true,
+      "conforme": true
+    },
+    {
+      "fichier": "/home/compte-dev/experiments/fygo-v010-data/demo-v010/entrees/ventes.csv",
+      "operation": "groupby",
+      "sha256_attendu": "7dfa3e2a5016dfcdea59a527c64abe9288e80ac4757b21e8168875e90a600c93",
+      "sha256_relu": "7dfa3e2a5016dfcdea59a527c64abe9288e80ac4757b21e8168875e90a600c93",
+      "fichier_identique": true,
+      "enregistrements_identiques": true,
+      "resultat_identique": true,
+      "operation_identique": true,
+      "conforme": true
+    },
+    {
+      "fichier": "/home/compte-dev/experiments/fygo-v010-data/demo-v010/entrees/ventes.csv",
+      "operation": "groupby",
+      "sha256_attendu": "7dfa3e2a5016dfcdea59a527c64abe9288e80ac4757b21e8168875e90a600c93",
+      "sha256_relu": "7dfa3e2a5016dfcdea59a527c64abe9288e80ac4757b21e8168875e90a600c93",
+      "fichier_identique": true,
+      "enregistrements_identiques": true,
+      "resultat_identique": true,
+      "operation_identique": true,
+      "conforme": true
+    },
+    {
+      "fichier": "/home/compte-dev/experiments/fygo-v010-data/demo-v010/entrees/ventes.csv",
+      "operation": "groupby",
+      "sha256_attendu": "7dfa3e2a5016dfcdea59a527c64abe9288e80ac4757b21e8168875e90a600c93",
+      "sha256_relu": "7dfa3e2a5016dfcdea59a527c64abe9288e80ac4757b21e8168875e90a600c93",
+      "fichier_identique": true,
+      "enregistrements_identiques": true,
+      "resultat_identique": true,
+      "operation_identique": true,
+      "conforme": true
+    },
+    {
+      "fichier": "/home/compte-dev/experiments/fygo-v010-data/demo-v010/entrees/ventes.csv",
+      "operation": "pivot",
+      "sha256_attendu": "7dfa3e2a5016dfcdea59a527c64abe9288e80ac4757b21e8168875e90a600c93",
+      "sha256_relu": "7dfa3e2a5016dfcdea59a527c64abe9288e80ac4757b21e8168875e90a600c93",
+      "fichier_identique": true,
+      "enregistrements_identiques": true,
+      "resultat_identique": true,
+      "operation_identique": true,
+      "conforme": true
+    }
+  ]
+}

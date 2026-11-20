@@ -9,6 +9,7 @@ from unittest import mock
 
 os.environ["FYGO_CHAT_MISSIONS"] = "thread"
 
+from chat import assistant as A
 from chat import tools as T
 from chat.identity import Principal
 from tests.fake import tool_call
@@ -18,6 +19,9 @@ from tests.test_chat_identity import IdentityCase
 HISTORIC = ["fygo_catalogue", "kb_search", "skill_run", "skill_test", "fygo_journal", "pipeline_run", "mission_propose", "fygo_plan",
             "image_propose", "mission_resume", "mission_status"]
 NEW = ["missions_list", "mission_history", "mission_cancel", "docspace_inventory"]
+DATA = ["data_profile", "data_query", "data_analyse"]   # V0.9 / V0.10, expérimental, désactivés par défaut
+V010 = ["mission_pause"]                              # V0.10, expérimental, désactivé par défaut
+EDIT = ["media_edit"]                                 # V0.10, expérimental, désactivé par défaut
 
 
 def tool_events(store, name):
@@ -26,9 +30,9 @@ def tool_events(store, name):
 
 class TestRegistry(AssistantCase):
     def test_registry_order_names_and_flags(self):
-        self.assertEqual([t.name for t in T.REGISTRY], HISTORIC + NEW)           # ordre de présentation historique conservé
+        self.assertEqual([t.name for t in T.REGISTRY], HISTORIC + NEW + DATA + V010 + EDIT)    # ordre de présentation historique conservé
         self.assertEqual(len(T.BY_NAME), len(T.REGISTRY))
-        self.assertEqual(T.PROPOSING, {"mission_propose", "image_propose", "mission_resume", "mission_cancel"})
+        self.assertEqual(T.PROPOSING, {"mission_propose", "image_propose", "mission_resume", "mission_cancel", "mission_pause", "media_edit"})
         for t in T.REGISTRY:
             self.assertTrue(t.proposes or t.read_only or t.name == "pipeline_run", t.name)   # tout outil à effet passe par « oui »
             self.assertTrue(t.guardian or t.run is not None, t.name)
@@ -213,3 +217,50 @@ class TestDashboardAttention(AssistantCase):
         text = json.dumps(A, ensure_ascii=False)
         for frag in ("fygo-ui : failed", "mission 7 suspendue", "--resume 7 --confirm", "mission 8", "3 erreur(s)", "12 Gio libres"):
             self.assertIn(frag, text)
+
+
+class TestFlatConclusion(AssistantCase):
+    """Dernier tour sans outil (19/11) : historique aplati, seulement avec FYGO_CHAT_FLAT_CONCLUSION=1."""
+    def run_to_limit(self):
+        qs = ["un", "deux", "trois", "quatre", "cinq", "six"]
+        self.script = [tool_call("kb_search", {"query": q, "kb": "alpha"}, f"c{i}") for i, q in enumerate(qs)] + [{"content": "Le port est 8080."}]
+        return self.talk(("user", "Quel est le port par défaut ?"))
+
+    def test_default_keeps_the_production_history(self):
+        os.environ.pop("FYGO_CHAT_FLAT_CONCLUSION", None)
+        self.run_to_limit()
+        last = self.fake.requests[-1]
+        self.assertNotIn("tools", last)
+        self.assertTrue(any(m["role"] == "tool" for m in last["messages"]))
+
+    def test_flat_history_without_tool_messages(self):
+        os.environ["FYGO_CHAT_FLAT_CONCLUSION"] = "1"
+        try:
+            text = self.run_to_limit()
+        finally:
+            os.environ.pop("FYGO_CHAT_FLAT_CONCLUSION", None)
+        self.assertIn("Le port est 8080.", text)
+        last = self.fake.requests[-1]
+        self.assertNotIn("tools", last)
+        self.assertFalse(any(m["role"] == "tool" or m.get("tool_calls") for m in last["messages"]))
+        self.assertIn("Résultats des outils déjà appelés", last["messages"][-1]["content"])
+        self.assertIn("8080", last["messages"][-1]["content"])                 # l'extrait retrouvé est transmis tel quel
+        self.assertIn("Tu ne peux plus utiliser d'outil", last["messages"][-1]["content"])
+        self.assertEqual(last["messages"][-2]["content"], "Quel est le port par défaut ?")
+
+    def test_conclusion_messages_keeps_text_only(self):
+        msgs = [{"role": "system", "content": "S"}, {"role": "user", "content": "Q"},
+                {"role": "assistant", "content": "", "tool_calls": [{"id": "1"}]}, {"role": "tool", "tool_call_id": "1", "content": "R1"}]
+        out = A.conclusion_messages(msgs, "FIN")
+        self.assertEqual([m["role"] for m in out], ["system", "user", "user"])
+        self.assertTrue(out[-1]["content"].endswith("FIN"))
+        self.assertIn("R1", out[-1]["content"])
+        self.assertEqual(A.conclusion_messages(msgs[:2], "FIN")[-1]["content"], "FIN")
+
+    def test_llm_event_records_lengths_not_text(self):
+        self.run_to_limit()
+        ev = [json.loads(r["data"]) for r in self.sys.store.rows("SELECT data FROM events WHERE kind='llm' AND actor='chat-assistant' ORDER BY id")]
+        self.assertEqual(ev[-1]["content_chars"], len("Le port est 8080."))
+        self.assertIn("finish", ev[-1])
+        self.assertIn("reasoning_chars", ev[-1])
+        self.assertNotIn("8080", json.dumps(ev[-1]))                                    # aucun texte de réponse dans le journal

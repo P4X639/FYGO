@@ -51,6 +51,8 @@
    en français sur des documents anglais.
 
 ## Fait le 19/11 (ne pas refaire)
+- Prototype `fygo data` (analyse de données vérifiable, branche `donnees` du clone ~/experiments/fygo-donnees, non fusionné) :
+  suites possibles = outil du chat avec confirmation, page web en lecture seule (docs/DONNEES.md § 9).
 - Journalisation des propositions du chat (en production depuis 12 h 17).
 - Identité signée des scripts et sécurité vérifiée hors production.
 - Premier passage des minuteries de veille observé (6 h 15 : terminé).

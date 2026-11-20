@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="172" viewBox="0 0 720 172" role="img" aria-labelledby="g59010dff30-t g59010dff30-d" font-family="sans-serif" font-size="12">
+<title id="g59010dff30-t">compte(*) par produit</title>
+<desc id="g59010dff30-d">Barres : compte(*) pour 3 valeurs de produit. Source : ventes-cp1252.csv (SHA-256 8cc35893adbcd28a…), 245 enregistrement(s).</desc>
+<rect width="720" height="172" fill="#ffffff"/>
+<text x="10" y="22" font-size="14" font-weight="bold">compte(*) par produit</text>
+<text x="214" y="40" text-anchor="end" font-style="italic">produit</text>
+<line x1="220" y1="46" x2="220" y2="112" stroke="#dddddd"/>
+<text x="220" y="126" text-anchor="middle">0</text>
+<line x1="302" y1="46" x2="302" y2="112" stroke="#dddddd"/>
+<text x="302" y="126" text-anchor="middle">20</text>
+<line x1="384" y1="46" x2="384" y2="112" stroke="#dddddd"/>
+<text x="384" y="126" text-anchor="middle">40</text>
+<line x1="466" y1="46" x2="466" y2="112" stroke="#dddddd"/>
+<text x="466" y="126" text-anchor="middle">60</text>
+<line x1="548" y1="46" x2="548" y2="112" stroke="#dddddd"/>
+<text x="548" y="126" text-anchor="middle">80</text>
+<line x1="630" y1="46" x2="630" y2="112" stroke="#dddddd"/>
+<text x="630" y="126" text-anchor="middle">100</text>
+<line x1="220" y1="46" x2="220" y2="112" stroke="#444444"/>
+<line x1="220" y1="112" x2="630" y2="112" stroke="#444444"/>
+<text x="425" y="144" text-anchor="middle">compte(*)</text>
+<text x="214" y="61" text-anchor="end">A</text>
+<rect x="220" y="49" width="336.2" height="16" fill="#3b6ea5"><title>A : 82</title></rect>
+<text x="560.2" y="61">82</text>
+<text x="214" y="83" text-anchor="end">B</text>
+<rect x="220" y="71" width="336.2" height="16" fill="#3b6ea5"><title>B : 82</title></rect>
+<text x="560.2" y="83">82</text>
+<text x="214" y="105" text-anchor="end">C</text>
+<rect x="220" y="93" width="332.1" height="16" fill="#3b6ea5"><title>C : 81</title></rect>
+<text x="556.1" y="105">81</text>
+</svg>

@@ -1,0 +1,17 @@
+Demande : profil « synthèse » (mot-clé « résume »).
+Contexte requis ≈ 2062 jetons ; mémoire GPU libre : 59.3 Gio ; état : réel.
+Conseil : gpt-oss-20b.
+
+Candidats :
+  - gpt-oss-20b : chargé, qualité 0.891 (mesurée), latence mesurée 7.0 s, file : 0 en cours × 2.29 s (journal llm (300 appels)) = 0.0 s ; pénalités latence 0.0, chargement 0.0, file 0.0 → score 0.935
+  - qwen3.6-35b-a3b : chargé, qualité 0.935 (mesurée), latence mesurée 9.0 s, file : 0 en cours × 21.45 s (journal llm (300 appels)) = 0.0 s ; pénalités latence 0.02, chargement 0.0, file 0.0 → score 0.915
+  - gpt-oss-120b : exclu — non chargé ; chargement ≈ 61 Gio > 59.3 Gio libres (il faudrait décharger)
+  - sim-expert : exclu — modèle distant ou simulé : jamais choisi par le routage local
+
+Raisons :
+  - profil « synthèse » (mot-clé « résume ») : préférence qualité, catégorie mesurée « agent »
+  - écart de qualité avec qwen3.6-35b-a3b inférieur à 0.05 (bruit de mesure) : ex æquo
+  - gpt-oss-20b : qualité 0.891 (mesurée), latence 7.0 s, chargé → score 0.935
+  - écarté : qwen3.6-35b-a3b (score 0.915, −0.02 ; pénalité principale : latence 0.02 ; qualité 0.935, mesurée)
+  - exclu : gpt-oss-120b — non chargé ; chargement ≈ 61 Gio > 59.3 Gio libres (il faudrait décharger)
+  - exclu : sim-expert — modèle distant ou simulé : jamais choisi par le routage local

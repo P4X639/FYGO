@@ -1,0 +1,258 @@
+{
+ "date": "2026-11-20 10:18",
+ "question": "Analyse les ventes, identifie les régions les plus performantes, calcule les chiffres d'affaires mensuels, crée un graphique et rédige un rapport.",
+ "essais": [
+  {
+   "essai": 1,
+   "secondes": 41.2,
+   "attente_verrou_s": 314.5,
+   "outils": [
+    {
+     "outil": "docspace_inventory",
+     "verdict": "ok",
+     "args": {
+      "dossier": ""
+     }
+    },
+    {
+     "outil": "docspace_inventory",
+     "verdict": "ok",
+     "args": {
+      "dossier": "ventes"
+     }
+    },
+    {
+     "outil": "data_query",
+     "verdict": "denied",
+     "args": {
+      "fichier": "ventes.csv",
+      "operation": "groupby",
+      "by": "['region']",
+      "agg": "['somme(revenue)']",
+      "calculs": "['revenue = quantite * prix_unitaire * (1 - remise)']",
+      "dedoublonner": "True"
+     }
+    },
+    {
+     "outil": "data_query",
+     "verdict": "error",
+     "args": {
+      "fichier": "/home/compte-dev/experiments/essais/data/var/docspace/ventes/ventes.csv",
+      "operation": "groupby",
+      "by": "['region']",
+      "agg": "['somme(revenue)']",
+      "calculs": "['revenue = quantite * prix_unitaire * (1 - remise)']",
+      "dedoublonner": "True"
+     }
+    },
+    {
+     "outil": "kb_search",
+     "verdict": "ok",
+     "args": {
+      "query": "somme(revenue) data_query",
+      "kb": "fygo-docs"
+     }
+    },
+    {
+     "outil": "data_query",
+     "verdict": "error",
+     "args": {
+      "fichier": "/home/compte-dev/experiments/essais/data/var/docspace/ventes/ventes.csv",
+      "operation": "groupby",
+      "by": "['region', 'month']",
+      "agg": "['somme(revenue)']",
+      "calculs": "['revenue = quantite * prix_unitaire * (1 - remise)', 'month = substr(date, 1, 7)']",
+      "dedoublonner": "True"
+     }
+    }
+   ],
+   "appels_llm": 7,
+   "verification": {
+    "chiffres_attendus": 19,
+    "retrouves": 0,
+    "detail": {
+     "CA total": false,
+     "CA Nord": false,
+     "CA Sud": false,
+     "CA Centre": false,
+     "CA Ouest": false,
+     "CA Est": false,
+     "CA (vide)": false,
+     "CA 2025-01": false,
+     "CA 2025-02": false,
+     "CA 2025-03": false,
+     "CA 2025-04": false,
+     "CA 2025-05": false,
+     "CA 2025-06": false,
+     "CA 2025-07": false,
+     "CA 2025-08": false,
+     "CA 2025-09": false,
+     "CA 2025-10": false,
+     "CA 2025-11": false,
+     "CA 2025-12": false
+    },
+    "regions_dans_le_texte": [],
+    "meilleure_region_citee_en_premier": false,
+    "montants_non_retrouves": [
+     7379.0,
+     7673.0,
+     8093.0,
+     8901.0,
+     8903.0,
+     94468.0
+    ]
+   },
+   "reponse": "_⚙ docspace_inventory(dossier='') …_\n_⚙ docspace_inventory(dossier='ventes') …_\n_⚙ data_query(fichier='ventes.csv', operation='groupby', by=\"['region']\", agg=\"['somme(revenue)']\", calculs=\"['revenue = quantite * prix_unitaire * (1 - remise)']\", dedoublonner='True') …_\n_⚙ data_query(fichier='/home/compte-dev/experiments/essais/data/var/docspace/ventes', operation='groupby', by=\"['region']\", agg=\"['somme(revenue)']\", calculs=\"['revenue = quantite * prix_unitaire * (1 - remise)']\", dedoublonner='True') …_\n_⚙ kb_search(query='somme(revenue) data_query', kb='fygo-docs') …_\n_⚙ data_query(fichier='/home/compte-dev/experiments/essais/data/var/docspace/ventes', operation='groupby', by=\"['region', 'month']\", agg=\"['somme(revenue)']\", calculs=\"['revenue = quantite * prix_unitaire * (1 - remise)', 'month\", dedoublonner='True') …_\n\n_(Le modèle n'a pas conclu.)_\n\n---\n**Sources**\n\nExtraits consultés par le modèle (il ne les a pas recopiés : vérifiez la réponse) :\n- [fygo-docs · extraction-json.toml #1/1](http://127.0.0.1:8093/extrait/7673?s=000000000000000000000000)\n- [fygo-docs · INTELLIGENCE.md #10/21](http://127.0.0.1:8093/extrait/8903?s=000000000000000000000000)\n- [fygo-docs · INTELLIGENCE.md #8/21](http://127.0.0.1:8093/extrait/8901?s=000000000000000000000000)\n- [fygo-docs · REFERENCE-CLI.md #5/36](http://127.0.0.1:8093/extrait/7379?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 40.5 s) :\n- `documentation FYGO` — consultée d'office (1 extrait) (`fygo-docs`)\n- `docspace_inventory` — ok\n- `docspace_inventory` — ok\n- `data_query` — refusé\n- `data_query` — erreur\n- `kb_search` — ok (`fygo-docs`)\n- `data_query` — erreur"
+  },
+  {
+   "essai": 2,
+   "secondes": 14.7,
+   "attente_verrou_s": 1126.7,
+   "outils": [
+    {
+     "outil": "docspace_inventory",
+     "verdict": "ok",
+     "args": {
+      "dossier": ""
+     }
+    },
+    {
+     "outil": "docspace_inventory",
+     "verdict": "ok",
+     "args": {
+      "dossier": "ventes"
+     }
+    },
+    {
+     "outil": "mission_propose",
+     "verdict": "ok",
+     "args": null
+    }
+   ],
+   "appels_llm": 4,
+   "verification": {
+    "chiffres_attendus": 19,
+    "retrouves": 0,
+    "detail": {
+     "CA total": false,
+     "CA Nord": false,
+     "CA Sud": false,
+     "CA Centre": false,
+     "CA Ouest": false,
+     "CA Est": false,
+     "CA (vide)": false,
+     "CA 2025-01": false,
+     "CA 2025-02": false,
+     "CA 2025-03": false,
+     "CA 2025-04": false,
+     "CA 2025-05": false,
+     "CA 2025-06": false,
+     "CA 2025-07": false,
+     "CA 2025-08": false,
+     "CA 2025-09": false,
+     "CA 2025-10": false,
+     "CA 2025-11": false,
+     "CA 2025-12": false
+    },
+    "regions_dans_le_texte": [],
+    "meilleure_region_citee_en_premier": false,
+    "montants_non_retrouves": []
+   },
+   "reponse": "_⚙ docspace_inventory(dossier='') …_\n_⚙ docspace_inventory(dossier='ventes') …_\n_⚙ mission_propose(goal='Analyse les ventes, identifie les régions les plus performan') …_\n\n✅ Mission proposée :  \n**Objectif** : analyser les ventes, identifier les régions les plus performantes, calculer les chiffres d’affaires mensuels, créer un graphique et rédiger un rapport.  \n**Livrable attendu** : fichier nommé `rapport_ventes.pdf` (ou `.md`).  \n**ID de la mission** : `P-87a2e664af4b`.\n\nSouhaitez‑vous lancer cette mission ? (Répondez « oui » pour démarrer.)\n\n**Proposition de mission `P-87a2e664af4b`** — rien n'est lancé tant que vous ne répondez pas **oui** :\n\n> Analyse les ventes, identifie les régions les plus performantes, calcule les chiffres d'affaires mensuels, crée un graphique et rédige un rapport. Le livrable attendu est un fichier nommé \"rapport_ventes.pdf\" (ou .md).\n\n---\n**Sources**\n\nExtraits consultés par le modèle (il ne les a pas recopiés : vérifiez la réponse) :\n\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 12.8 s) :\n- `documentation FYGO` — consultée d'office (1 extrait) (`fygo-docs`)\n- `docspace_inventory` — ok\n- `docspace_inventory` — ok\n- `mission_propose` — proposée (P-87a2e664af4b)"
+  },
+  {
+   "essai": 3,
+   "secondes": 26.8,
+   "attente_verrou_s": 915.0,
+   "outils": [
+    {
+     "outil": "docspace_inventory",
+     "verdict": "ok",
+     "args": {
+      "dossier": ""
+     }
+    },
+    {
+     "outil": "docspace_inventory",
+     "verdict": "ok",
+     "args": {
+      "dossier": "ventes"
+     }
+    },
+    {
+     "outil": "data_query",
+     "verdict": "denied",
+     "args": {
+      "fichier": "ventes/ventes.csv",
+      "operation": "groupby",
+      "by": "['region']",
+      "agg": "['somme(revenue)']",
+      "calculs": "['revenue = quantite * prix_unitaire * (1 - remise)']",
+      "dedoublonner": "True"
+     }
+    },
+    {
+     "outil": "data_query",
+     "verdict": "error",
+     "args": {
+      "fichier": "/home/compte-dev/experiments/essais/data/var/docspace/ventes/ventes.csv",
+      "operation": "groupby",
+      "by": "['region']",
+      "agg": "['somme(revenue)']",
+      "calculs": "['revenue = quantite * prix_unitaire * (1 - remise)']",
+      "dedoublonner": "True"
+     }
+    },
+    {
+     "outil": "kb_search",
+     "verdict": "ok",
+     "args": {
+      "query": "data_query agg",
+      "kb": "fygo-docs"
+     }
+    },
+    {
+     "outil": "data_profile",
+     "verdict": "denied",
+     "args": {
+      "fichier": "ventes/ventes.csv"
+     }
+    }
+   ],
+   "appels_llm": 7,
+   "verification": {
+    "chiffres_attendus": 19,
+    "retrouves": 0,
+    "detail": {
+     "CA total": false,
+     "CA Nord": false,
+     "CA Sud": false,
+     "CA Centre": false,
+     "CA Ouest": false,
+     "CA Est": false,
+     "CA (vide)": false,
+     "CA 2025-01": false,
+     "CA 2025-02": false,
+     "CA 2025-03": false,
+     "CA 2025-04": false,
+     "CA 2025-05": false,
+     "CA 2025-06": false,
+     "CA 2025-07": false,
+     "CA 2025-08": false,
+     "CA 2025-09": false,
+     "CA 2025-10": false,
+     "CA 2025-11": false,
+     "CA 2025-12": false
+    },
+    "regions_dans_le_texte": [],
+    "meilleure_region_citee_en_premier": false,
+    "montants_non_retrouves": [
+     7673.0,
+     8093.0,
+     8911.0
+    ]
+   },
+   "reponse": "_⚙ docspace_inventory(dossier='') …_\n_⚙ docspace_inventory(dossier='ventes') …_\n_⚙ data_query(fichier='ventes/ventes.csv', operation='groupby', by=\"['region']\", agg=\"['somme(revenue)']\", calculs=\"['revenue = quantite * prix_unitaire * (1 - remise)']\", dedoublonner='True') …_\n_⚙ data_query(fichier='/home/compte-dev/experiments/essais/data/var/docspace/ventes', operation='groupby', by=\"['region']\", agg=\"['somme(revenue)']\", calculs=\"['revenue = quantite * prix_unitaire * (1 - remise)']\", dedoublonner='True') …_\n_⚙ kb_search(query='data_query agg', kb='fygo-docs') …_\n_⚙ data_profile(fichier='ventes/ventes.csv') …_\n\n_(Le modèle n'a pas conclu.)_\n\n---\n**Sources**\n\nExtraits consultés par le modèle (il ne les a pas recopiés : vérifiez la réponse) :\n- [fygo-docs · extraction-json.toml #1/1](http://127.0.0.1:8093/extrait/7673?s=000000000000000000000000)\n- [fygo-docs · INTELLIGENCE.md #18/21](http://127.0.0.1:8093/extrait/8911?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 25.8 s) :\n- `documentation FYGO` — consultée d'office (1 extrait) (`fygo-docs`)\n- `docspace_inventory` — ok\n- `docspace_inventory` — ok\n- `data_query` — refusé\n- `data_query` — erreur\n- `kb_search` — ok (`fygo-docs`)\n- `data_profile` — refusé"
+  }
+ ]
+}

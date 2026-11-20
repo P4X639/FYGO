@@ -38,3 +38,9 @@ initiale, quatre documents. Aucun code.
   aussi révélé trois défauts du système (imports, développeur muet, appel d'outil mal formé).
 - Limite réelle identifiée : la RAM système, pas la VRAM ; plafond de trois modèles.
 - Passerelle compatible OpenAI devant le routeur. Version 0.3.0, 33 tests.
+
+## 2026-11-19 soir — prototype d'analyse de données (branche `donnees`, clone isolé)
+- `fygo/dataset.py` + `fygo data profile|groupby|report|verify` : CSV / JSON / JSON Lines / XLSX en bibliothèque standard,
+  profil, anomalies, group-by, filtres déclaratifs, provenance SHA-256 et recalcul, rapport Markdown / JSON / SVG.
+- 57 tests (suite complète 378, OK) ; démonstration sur deux jeux publics locaux, chiffres recoupés par awk et SQLite.
+- Non fusionné, non branché au chat : docs/DONNEES.md.

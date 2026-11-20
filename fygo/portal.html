@@ -1,0 +1,170 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FYGO OS</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--fg:#18202c;--mut:#5d6878;--line:#e2e6ec;--acc:#2f5fd0;--acc-bg:#eaf0fd;
+ --ok:#16794a;--ok-bg:#e6f4ec;--off:#b42318;--off-bg:#fdecea;--exp:#8a5a00;--exp-bg:#fdf3dc;--plan:#55606f;--plan-bg:#eef0f3;--star:#c98a00}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11151b;--card:#1a2029;--fg:#e6e9ef;--mut:#9aa4b2;--line:#2a313d;--acc:#7ea3ff;--acc-bg:#1d2a45;
+ --ok:#4cc38a;--ok-bg:#15301f;--off:#f97066;--off-bg:#3a1a18;--exp:#f2c14e;--exp-bg:#3a2e12;--plan:#a8b1bf;--plan-bg:#252c37;--star:#f2c14e}}
+:root[data-theme="dark"]{--bg:#11151b;--card:#1a2029;--fg:#e6e9ef;--mut:#9aa4b2;--line:#2a313d;--acc:#7ea3ff;--acc-bg:#1d2a45;
+ --ok:#4cc38a;--ok-bg:#15301f;--off:#f97066;--off-bg:#3a1a18;--exp:#f2c14e;--exp-bg:#3a2e12;--plan:#a8b1bf;--plan-bg:#252c37;--star:#f2c14e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--acc)}
+header{border-bottom:1px solid var(--line);background:var(--card)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:14px 0}
+.brand{font-weight:700;font-size:19px;letter-spacing:.01em;margin:0}
+.ver{color:var(--mut);font-size:12px}
+.quick{margin-left:auto;display:flex;flex-wrap:wrap;gap:6px}
+.quick a{padding:6px 11px;border:1px solid var(--line);border-radius:8px;text-decoration:none;color:var(--fg);font-size:13px;background:var(--bg)}
+.quick a:hover{border-color:var(--acc);color:var(--acc)}
+main{padding:20px 0 40px}.stats{margin-top:4px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;text-align:left;color:var(--fg);font:inherit}
+.stat b{display:block;font-size:22px;line-height:1.2}.stat span{color:var(--mut);font-size:12px}
+.stat[aria-pressed="true"]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.tools input,.tools select{padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);font:inherit}
+.tools input{flex:1 1 260px;min-width:0}.tools select{flex:0 1 auto;max-width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;padding:3px 10px;font:inherit;font-size:12.5px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--acc-bg);border-color:var(--acc);color:var(--acc)}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:22px 0 10px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 14px;display:flex;flex-direction:column;gap:7px;min-width:0}
+.card h3{margin:0;font-size:15px;display:flex;gap:8px;align-items:flex-start}
+.card h3 .n{flex:1;min-width:0;overflow-wrap:anywhere}
+.fav{border:0;background:none;cursor:pointer;font-size:17px;line-height:1;color:var(--mut);padding:0 2px}
+.fav[aria-pressed="true"]{color:var(--star)}
+.desc{color:var(--mut);font-size:13px;margin:0}
+.badges{display:flex;flex-wrap:wrap;gap:5px}
+.b{font-size:11.5px;padding:1px 7px;border-radius:6px;white-space:nowrap}
+.e-actif{background:var(--ok-bg);color:var(--ok)}.e-arrete{background:var(--off-bg);color:var(--off)}
+.e-indisponible,.dep.e-arrete,.dep.e-absent,.dep.e-indisponible{background:var(--off-bg);color:var(--off)}.dep{padding:0 4px;border-radius:4px}
+.homegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-bottom:6px}
+.homecard{display:flex;flex-direction:column;gap:6px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-decoration:none;color:var(--fg)}
+a.homecard:hover{border-color:var(--acc)}.homecard b{font-size:15px}.homecard.off{opacity:.75}
+.e-sans-interface,.e-inconnu{background:var(--plan-bg);color:var(--plan)}.e-prevu{background:var(--plan-bg);color:var(--plan);border:1px dashed var(--plan)}
+.m-production{border:1px solid var(--line);color:var(--mut)}.m-experimental{background:var(--exp-bg);color:var(--exp)}
+.m-developpement{background:var(--exp-bg);color:var(--exp)}.m-prevu{border:1px dashed var(--line);color:var(--mut)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:5px;vertical-align:1px}
+.meta{font-size:12px;color:var(--mut);display:grid;grid-template-columns:auto 1fr;gap:1px 8px}
+.meta dt{font-weight:600}.meta dd{margin:0;overflow-wrap:anywhere}
+.cmd{display:flex;gap:6px;align-items:flex-start}
+.cmd code{flex:1;min-width:0;font-size:12px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:4px 6px;overflow-wrap:anywhere}
+.cmd button{font:inherit;font-size:11.5px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;padding:3px 7px;cursor:pointer}
+.actions{margin-top:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.open{display:inline-block;padding:6px 12px;border-radius:8px;background:var(--acc);color:#fff;text-decoration:none;font-size:13px}
+.open.sec{background:none;border:1px solid var(--line);color:var(--fg)}
+.note{font-size:12px;color:var(--mut)}
+.empty{color:var(--mut);padding:20px 0}
+.warn{background:var(--off-bg);color:var(--off);border-radius:10px;padding:10px 12px;margin-top:22px;font-size:13px}
+footer{color:var(--mut);font-size:12px;border-top:1px solid var(--line);padding:14px 0;margin-top:30px}
+@media (max-width:560px){.quick{margin-left:0}.brand{font-size:17px}}
+</style>
+<header><div class="wrap top">
+ <p class="brand">FYGO OS</p><span class="ver" id="ver">…</span>
+ <nav class="quick" aria-label="Accès rapides">
+  <a href="http://127.0.0.1:8092/">FYGO Chat</a><a href="/missions">Missions</a><a href="/import">Documents</a><a href="/dashboard">Tableau de bord</a><a href="/supervision">Supervision</a><a href="/a-propos">À propos de FYGO</a>
+ </nav>
+</div></header>
+<main class="wrap">
+ <section id="home" aria-label="Actions principales"></section>
+ <div class="stats" id="stats" role="group" aria-label="Filtrer par état"></div>
+ <div class="tools">
+  <input id="q" type="search" list="usages" placeholder="Que voulez-vous faire ? (analyser un fichier, poser une question, générer une image…)" aria-label="Rechercher par capacité ou par usage"><datalist id="usages"></datalist>
+  <select id="mat" aria-label="Maturité"><option value="">Toutes maturités</option></select>
+  <select id="acc" aria-label="Accès"><option value="">Tous accès</option></select>
+ </div>
+ <div class="chips" id="cats" role="group" aria-label="Catégories"></div>
+ <div id="out"></div>
+ <div id="rej"></div>
+ <footer id="foot">Chargement du registre…</footer>
+</main>
+<script>
+"use strict";
+const ETATS={actif:"Actif et accessible",arrete:"Installé, arrêté",indisponible:"Indisponible (dépendance)",
+ "sans-interface":"Sans interface web",prevu:"Prévu",inconnu:"État inconnu"};
+const STATS=[["","Tous les services"],["actif","Actifs"],["arrete","Installés, arrêtés"],["indisponible","Indisponibles"],["experimental","Expérimentaux"],["sans-interface","Ligne de commande"],["prevu","Prévus"]];
+let D=null, F={q:"",etat:"",cat:"",mat:"",acc:""};
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let favs=new Set(store.get("fygo-portail-favoris",[]));
+function el(tag,attrs,...kids){const e=document.createElement(tag);for(const [k,v] of Object.entries(attrs||{})){if(v==null)continue;if(k==="class")e.className=v;else if(k.startsWith("on"))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v)}
+ for(const c of kids.flat(Infinity)){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(String(c)))}return e}
+// défense en profondeur : le serveur a déjà validé les adresses ; la page n'ouvre que la boucle locale ou un chemin de fygo-ui
+function safeHref(u){if(typeof u!=="string")return null;if(/^\/(?!\/)[A-Za-z0-9\/_.\-#?=&%]*$/.test(u))return u;
+ try{const p=new URL(u);return p.protocol==="http:"&&["127.0.0.1","localhost","[::1]"].includes(p.hostname)&&!p.username&&!p.password?p.href:null}catch(e){return null}}
+function matches(s){const q=F.q.trim().toLowerCase();
+ if(q&&![s.nom,s.description,s.usages,s.ressources,s.commande,s.id,D.categories[s.categorie],s.doc,s.prerequis,(s.dependances||[]).map(d=>d.nom).join(" ")].join(" ").toLowerCase().includes(q))return false;
+ if(F.cat&&s.categorie!==F.cat)return false;if(F.mat&&s.maturite!==F.mat)return false;if(F.acc&&s.acces!==F.acc)return false;
+ if(F.etat==="experimental")return s.maturite==="experimental"||s.maturite==="developpement";
+ if(F.etat&&s.etat!==F.etat)return false;return true}
+function card(s){
+ const href=safeHref(s.url), fav=favs.has(s.id);
+ const favBtn=el("button",{class:"fav","aria-pressed":fav?"true":"false",title:fav?"Retirer des favoris":"Ajouter aux favoris","aria-label":"Favori : "+s.nom,
+  onclick:()=>{favs.has(s.id)?favs.delete(s.id):favs.add(s.id);store.set("fygo-portail-favoris",[...favs]);render()}},fav?"★":"☆");
+ const meta=el("dl",{class:"meta"},s.usages?[el("dt",{},"Pour"),el("dd",{},s.usages)]:null,el("dt",{},"Accès"),el("dd",{},D.acces[s.acces]||s.acces),
+  s.ressources?[el("dt",{},"Ressources"),el("dd",{},s.ressources)]:null,
+  s.version?[el("dt",{},"Version"),el("dd",{},s.version)]:null,
+  s.vue==="api"&&s.url?[el("dt",{},"Adresse"),el("dd",{},s.url)]:null,
+  s.detail?[el("dt",{},"État"),el("dd",{},s.detail)]:null,
+  s.dependances&&s.dependances.length?[el("dt",{},"Dépend de"),el("dd",{},s.dependances.map((d,i)=>[i?", ":"",el("span",{class:"dep e-"+d.etat},d.nom+" ("+(ETATS[d.etat]||"absent du registre").toLowerCase()+")")]))]:null,
+  s.prerequis?[el("dt",{},"Prérequis"),el("dd",{},s.prerequis)]:null,
+  s.doc?[el("dt",{},"Doc"),el("dd",{},s.doc)]:null);
+ let cmd=null;if(s.commande){const c=el("code",{},s.commande);cmd=el("div",{class:"cmd"},c,el("button",{type:"button",title:"Copier la commande",onclick:e=>{
+  try{navigator.clipboard.writeText(s.commande).then(()=>{e.target.textContent="Copié"},()=>{e.target.textContent="Sélectionnez"})}catch(x){e.target.textContent="Sélectionnez"}}},"Copier"))}
+ let act;
+ if(s.vue==="api"){act=el("span",{class:"note"},"API pour programmes : pas de page à ouvrir.")}
+ else if(href&&s.etat!=="arrete"){act=el("a",{class:"open",href,rel:"noopener"},s.vue==="supervision"?"Voir":"Ouvrir")}
+ else if(href&&s.etat==="arrete"){act=el("span",{class:"note"},"Service arrêté : lien indisponible.")}
+ else if(href&&s.etat==="indisponible"){act=el("span",{class:"note"},"Indisponible : "+s.detail)}
+ else if(s.etat==="prevu"){act=el("span",{class:"note"},"Pas encore disponible.")}
+ else if(s.commande){act=el("span",{class:"note"},"Pas d'interface web : en ligne de commande.")}
+ else act=el("span",{class:"note"},"Sans interface.");
+ return el("article",{class:"card","data-id":s.id},
+  el("h3",{},el("span",{class:"n"},s.nom),favBtn),
+  el("div",{class:"badges"},el("span",{class:"b e-"+s.etat},el("span",{class:"dot","aria-hidden":"true"}),ETATS[s.etat]||s.etat),
+   el("span",{class:"b m-"+s.maturite},D.maturites[s.maturite]||s.maturite),
+   s.vue?el("span",{class:"b m-production"},D.vues[s.vue]||s.vue):null),
+  el("p",{class:"desc"},s.description),meta,cmd,el("div",{class:"actions"},act))}
+function home(){
+ const box=document.getElementById("home"), on=!F.q&&!F.etat&&!F.cat&&!F.mat&&!F.acc;box.replaceChildren();
+ if(!on||!D.accueil||!D.accueil.length)return;
+ const by=Object.fromEntries(D.services.map(s=>[s.id,s]));
+ box.append(el("h2",{},"Actions principales"),el("div",{class:"homegrid"},D.accueil.map(id=>by[id]).filter(Boolean).map(s=>{
+  const href=safeHref(s.url), ok=href&&s.etat==="actif";
+  return el(ok?"a":"div",{class:"homecard"+(ok?"":" off"),href:ok?href:null},el("b",{},s.nom),
+   el("span",{class:"b e-"+s.etat},ETATS[s.etat]||s.etat),el("span",{class:"desc"},s.description.split(/[.:;]/)[0].trim()+"."))})))}
+function render(){
+ home();
+ const list=D.services.filter(matches), out=document.getElementById("out");out.replaceChildren();
+ const fl=list.filter(s=>favs.has(s.id));
+ if(fl.length){out.append(el("h2",{},"Favoris"),el("div",{class:"grid"},fl.map(card)))}
+ if(!list.length){out.append(el("p",{class:"empty"},"Aucun service ne correspond à ces critères."));}
+ for(const [k,label] of Object.entries(D.categories)){const ss=list.filter(s=>s.categorie===k);if(!ss.length)continue;
+  out.append(el("h2",{id:"c-"+k},label+" · "+ss.length),el("div",{class:"grid"},ss.map(card)))}
+ document.querySelectorAll("#stats .stat").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===F.etat?"true":"false"));
+ document.querySelectorAll("#cats .chip").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===F.cat?"true":"false"));
+}
+function count(k){return k===""?D.services.length:k==="experimental"?D.services.filter(s=>s.maturite==="experimental"||s.maturite==="developpement").length:D.services.filter(s=>s.etat===k).length}
+async function load(){
+ try{const r=await fetch("/api/portal");if(!r.ok)throw new Error("HTTP "+r.status);D=await r.json()}
+ catch(e){document.getElementById("foot").textContent="Registre indisponible ("+e.message+").";return}
+ document.getElementById("ver").textContent=D.version||"";
+ document.getElementById("stats").replaceChildren(...STATS.map(([k,l])=>el("button",{class:"stat",type:"button","data-v":k,onclick:()=>{F.etat=F.etat===k?"":k;render()}},el("b",{},count(k)),el("span",{},l))));
+ const used=new Set(D.services.map(s=>s.categorie));
+ document.getElementById("cats").replaceChildren(el("button",{class:"chip",type:"button","data-v":"",onclick:()=>{F.cat="";render()}},"Toutes les catégories"),
+  ...Object.entries(D.categories).filter(([k])=>used.has(k)).map(([k,l])=>el("button",{class:"chip",type:"button","data-v":k,onclick:()=>{F.cat=F.cat===k?"":k;render()}},l)));
+ const us=new Set();D.services.forEach(s=>(s.usages||"").split(",").map(x=>x.trim()).filter(Boolean).forEach(x=>us.add(x)));
+ document.getElementById("usages").replaceChildren(...[...us].sort().map(u=>el("option",{value:u})));
+ const mat=document.getElementById("mat");for(const [k,l] of Object.entries(D.maturites))mat.append(el("option",{value:k},l));
+ const acc=document.getElementById("acc");for(const [k,l] of Object.entries(D.acces))acc.append(el("option",{value:k},l));
+ if(D.rejets&&D.rejets.length){document.getElementById("rej").replaceChildren(el("div",{class:"warn",role:"status"},
+  el("b",{},D.rejets.length+" déclaration(s) écartée(s) du registre : "),D.rejets.map(r=>(r.fichier+(r.id?" · "+r.id:"")+" — "+r.raison)).join(" ; ")))}
+ document.getElementById("foot").textContent="Registre : fygo/services.toml et fygo/services.d/ · état mesuré à "+D.genere+" (cache "+D.cache_s+" s) · la disponibilité technique ne donne aucun droit : l'accès reste contrôlé par chaque service.";
+ render()}
+document.getElementById("q").addEventListener("input",e=>{F.q=e.target.value;render()});
+document.getElementById("mat").addEventListener("change",e=>{F.mat=e.target.value;render()});
+document.getElementById("acc").addEventListener("change",e=>{F.acc=e.target.value;render()});
+load();setInterval(()=>{if(!document.hidden)fetch("/api/portal").then(r=>r.ok&&r.json()).then(d=>{if(d){D=d;render()}}).catch(()=>{})},60000);
+</script>

@@ -1,0 +1,19 @@
+verify rapport-ubuntu/rapport.json → code 0
+verify rapport-ventes/rapport.json → code 0
+verify sorties/barres-ville.json → code 0
+verify sorties/courbe-compte-par-date.json → code 0
+verify sorties/global.json → code 0
+verify sorties/histogramme-unites.json → code 0
+verify sorties/nuage-unites-prix.json → code 0
+verify sorties/pivot-compte.json → code 0
+verify sorties/profil-ventes-cp1252-csv.json → code 0
+verify sorties/profil-ventes-json.json → code 0
+verify sorties/profil-ventes-jsonl.json → code 0
+verify sorties/profil-ventes-utf16-tsv.json → code 0
+verify sorties/profil-ventes-utf8bom-csv.json → code 0
+verify sorties/profil-ventes-xlsx.json → code 0
+verify sorties/top3-valeur.json → code 0
+verify sorties/ubuntu-sorties.json → code 0
+verify global-falsifie.json → code 2 (2 attendu)
+hors racine → code 1
+« .. » → code 1

@@ -1,0 +1,13 @@
+region,produit,somme(prix)
+Est,A,125.0
+Est,B,125.0
+Est,C,128.75
+Nord,A,76.25
+Nord,B,81.25
+Nord,C,75.0
+Ouest,A,155.0
+Ouest,B,150.0
+Ouest,C,150.0
+Sud,A,100.0
+Sud,B,102.5
+Sud,C,100.0

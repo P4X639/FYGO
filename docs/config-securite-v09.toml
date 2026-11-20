@@ -1,0 +1,33 @@
+# Configuration de sécurité V0.9 — PRÊTE À ACTIVER, NON ACTIVÉE.
+# Fragment à recopier dans fygo.toml par le propriétaire, en sa présence, selon docs/SECURITE-ADVERSARIALE.md (section 4).
+# Vérifié par tests/test_securite_adversariale.py (TestConfigPrete) : ce fichier se lit et WebAuth / chat.identity l'acceptent.
+# Valeurs « exemple.org » : à remplacer par les vrais comptes Open WebUI (courriels en minuscules) avant l'étape B.
+
+# --- Étape A : identité web de fygo-ui (indépendante du chat) ---------------------------------------------------------
+[ui]
+host = "127.0.0.1"                 # inchangé : jamais exposé hors de la boucle locale
+port = 8090                        # inchangé
+auth = "session"                   # "off" = comportement actuel ; "session" = code à usage unique (fygo ui-login) + cookie
+actions = true                     # annuler / reprendre / proposer depuis l'interface (sinon : 403 « actions désactivées »)
+session_ttl_s = 28800              # 8 h ; une session expirée exige un nouveau code
+
+[ui.roles]                         # permissions par rôle (rôles connus : proprietaire, utilisateur, test)
+proprietaire = ["missions.lire", "missions.proposer", "missions.annuler", "missions.reprendre",
+                "import.lire", "import.indexer", "veille.ecrire"]
+utilisateur = ["missions.lire", "missions.proposer", "import.lire"]
+test = ["missions.lire", "import.lire"]
+
+# --- Étape B : identité signée du chat (Open WebUI → adaptateur) — seulement après décision sur les comptes -------------
+[chat]
+identity = "jwt"                   # "off" = un seul utilisateur, rôle « chat » (actuel)
+default_role = ""                  # compte non listé : refusé
+
+[chat.users]                       # courriel Open WebUI → rôle de chat (commence par « chat », risques kb/mcp/media/missions)
+"proprietaire@fygo.local" = "chat"
+"lecteur@exemple.org" = "chat-lecteur"
+
+[guardian.roles]                   # à FUSIONNER avec la section existante (ne pas la remplacer)
+chat-lecteur = ["kb"]              # lecture des documents seulement : aucun outil d'action
+
+[knowledge.access]                 # à FUSIONNER avec la section existante ; obligatoire pour chaque rôle de chat hors « chat »
+chat-lecteur = ["python-docs"]

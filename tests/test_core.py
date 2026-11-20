@@ -470,6 +470,29 @@ class TestAgents(Base):
         retry = [e for e in self.sys.store.events(r["mission_id"]) if e["kind"] == "step_retry"][0]["data"]
         self.assertEqual((retry["failed"], retry["model"]), ("small", "big"))
 
+    def test_step_failed_on_every_model_never_ends_done(self):
+        """V0.10 : une étape dont tous les modèles échouent (HTTP 500) laisse la mission « à relire », même si le relecteur
+        accepte (cas réel n° 1 du chantier missions)."""
+        base = self.script
+
+        def script(p):
+            if "planificateur" in p["messages"][0]["content"]:
+                return {"content": '[{"role": "developer", "task": "lire les documents"}, {"role": "developer", "task": "écrire resultat.txt"}]'}
+            return base(p)
+        self.fake.responder = script
+        orig = self.sys.brain.chat
+
+        def chat(category, messages, **kw):
+            if kw.get("actor") == "developer" and "lire les documents" in str(messages) and "Étape 1" not in str(messages):
+                raise LLMError("HTTP 500: peg-native format")
+            return orig(category, messages, **kw)
+        self.sys.brain.chat = chat
+        r = self.sys.orchestrator.run("Produire resultat.txt")
+        self.assertEqual(r["status"], "needs_review")
+        ev = [e["data"] for e in self.sys.store.events(r["mission_id"]) if e["kind"] == "failed_steps"]
+        self.assertEqual(ev, [{"steps": ["Étape 1 (developer)"]}])
+        self.assertIn("Étape(s) en échec", r["review"]["text"])
+
     def test_agent_calls_get_a_generation_limit_large_enough_for_files(self):
         Agent("developer", self.sys.brain, self.sys.guardian, self.sys.store).run("écris le fichier")
         self.assertEqual(self.fake.requests[-1]["max_tokens"], 4096)     # min(agents.max_tokens, ctx // 2), ctx de test = 8192

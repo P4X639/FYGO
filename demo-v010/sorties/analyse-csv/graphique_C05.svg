@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="400" viewBox="0 0 720 400" role="img" aria-labelledby="gb1a80ebc5b-t gb1a80ebc5b-d" font-family="sans-serif" font-size="12">
+<title id="gb1a80ebc5b-t">ca mensuel [C05]</title>
+<desc id="gb1a80ebc5b-d">Courbe : somme de ca par mois, 12 mois, calcul C05 (point au 1er du mois). Source : ventes.csv (SHA-256 7dfa3e2a5016dfcd…).</desc>
+<rect width="720" height="400" fill="#ffffff"/>
+<text x="10" y="22" font-size="14" font-weight="bold">ca mensuel [C05]</text>
+<line x1="80" y1="326" x2="680" y2="326" stroke="#dddddd"/>
+<text x="74" y="330" text-anchor="end">20000</text>
+<line x1="80" y1="279.33" x2="680" y2="279.33" stroke="#dddddd"/>
+<text x="74" y="283.33" text-anchor="end">40000</text>
+<line x1="80" y1="232.67" x2="680" y2="232.67" stroke="#dddddd"/>
+<text x="74" y="236.67" text-anchor="end">60000</text>
+<line x1="80" y1="186" x2="680" y2="186" stroke="#dddddd"/>
+<text x="74" y="190" text-anchor="end">80000</text>
+<line x1="80" y1="139.33" x2="680" y2="139.33" stroke="#dddddd"/>
+<text x="74" y="143.33" text-anchor="end">100000</text>
+<line x1="80" y1="92.67" x2="680" y2="92.67" stroke="#dddddd"/>
+<text x="74" y="96.67" text-anchor="end">120000</text>
+<line x1="80" y1="46" x2="680" y2="46" stroke="#dddddd"/>
+<text x="74" y="50" text-anchor="end">140000</text>
+<line x1="80" y1="326" x2="80" y2="331" stroke="#444444"/>
+<text x="80" y="344" text-anchor="middle">2025-01-01</text>
+<line x1="185.99" y1="326" x2="185.99" y2="331" stroke="#444444"/>
+<text x="185.99" y="344" text-anchor="middle">2025-03-01</text>
+<line x1="295.49" y1="326" x2="295.49" y2="331" stroke="#444444"/>
+<text x="295.49" y="344" text-anchor="middle">2025-05-01</text>
+<line x1="460.76" y1="326" x2="460.76" y2="331" stroke="#444444"/>
+<text x="460.76" y="344" text-anchor="middle">2025-08-01</text>
+<line x1="570.34" y1="326" x2="570.34" y2="331" stroke="#444444"/>
+<text x="570.34" y="344" text-anchor="middle">2025-10-01</text>
+<line x1="680" y1="326" x2="680" y2="331" stroke="#444444"/>
+<text x="680" y="344" text-anchor="middle">2025-12-01</text>
+<line x1="80" y1="46" x2="80" y2="326" stroke="#444444"/>
+<line x1="80" y1="326" x2="680" y2="326" stroke="#444444"/>
+<text x="380" y="364" text-anchor="middle">mois (date)</text>
+<text x="16" y="186" text-anchor="middle" transform="rotate(-90 16 186)">somme(ca)</text>
+<polyline fill="none" stroke="#3b6ea5" stroke-width="2" points="80,233.45 135.69,278.48 185.99,267.61 241.6,243.23 295.49,262.42 351.18,268.18 405.07,267.58 460.76,262.75 516.45,252.11 570.34,87.63 626.11,298.11 680,268.26"/>
+<circle cx="80" cy="233.45" r="3" fill="#3b6ea5"><title>2025-01-01 : 59665.6</title></circle>
+<circle cx="135.69" cy="278.48" r="3" fill="#3b6ea5"><title>2025-02-01 : 40366.5</title></circle>
+<circle cx="185.99" cy="267.61" r="3" fill="#3b6ea5"><title>2025-03-01 : 45025.7</title></circle>
+<circle cx="241.6" cy="243.23" r="3" fill="#3b6ea5"><title>2025-04-01 : 55472.6</title></circle>
+<circle cx="295.49" cy="262.42" r="3" fill="#3b6ea5"><title>2025-05-01 : 47248</title></circle>
+<circle cx="351.18" cy="268.18" r="3" fill="#3b6ea5"><title>2025-06-01 : 44778.6</title></circle>
+<circle cx="405.07" cy="267.58" r="3" fill="#3b6ea5"><title>2025-07-01 : 45039.2</title></circle>
+<circle cx="460.76" cy="262.75" r="3" fill="#3b6ea5"><title>2025-08-01 : 47106.1</title></circle>
+<circle cx="516.45" cy="252.11" r="3" fill="#3b6ea5"><title>2025-09-01 : 51665.3</title></circle>
+<circle cx="570.34" cy="87.63" r="3" fill="#3b6ea5"><title>2025-10-01 : 122157</title></circle>
+<circle cx="626.11" cy="298.11" r="3" fill="#3b6ea5"><title>2025-11-01 : 31954.6</title></circle>
+<circle cx="680" cy="268.26" r="3" fill="#3b6ea5"><title>2025-12-01 : 44744.6</title></circle>
+</svg>

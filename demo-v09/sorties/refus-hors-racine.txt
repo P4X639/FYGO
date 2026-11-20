@@ -1,0 +1,1 @@
+fygo data : refusé — fichier hors des racines autorisées (/home/compte-dev/experiments/fygo-donnees2/demo-v09/entrees) : /etc/hostname
