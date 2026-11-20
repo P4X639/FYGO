@@ -11,6 +11,10 @@
 5. Réindexation sur base parallèle pour la récupération contextuelle (piste 4).
 
 ## Prochain agent (dans l'ordre)
+000000. **V0.11 prête sur la branche `v011` (étiquette `v011-rc1`), rien fusionné**.
+   - Décisions à obtenir : NIGHT_REPORT_V011.md § A.
+   - Après accord : docs/V011-DEPLOYMENT.md, paliers 0 à 4.
+   - Ne pas activer l'identité web avant la fusion (faille `--resume` corrigée sur la branche seulement).
 00000. **V0.10 fusionnée sur main le 20/11 à 14 h (palier 1)**. Contrôler pendant 24 h l'absence d'erreur `ui_error`
    (`python3 scripts/health-check.py`).
    - Palier 2 sur accord du propriétaire : palier 5 de l'Assistant, variables d'environnement de fygo-chat-adapter.

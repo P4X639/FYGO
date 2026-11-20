@@ -6,6 +6,22 @@ V1.4, plus l'extension secondaire « FYGO Creative »). Commandes : `README.md`.
 Périmètres : `docs/V0.1.md` (livrée) et **`docs/V0.2.md` (préversion, état réel de chaque fonction)**.
 Compte rendu de la nuit du 16/11 : `NIGHT_REPORT.md`.
 
+## Mission V0.11 du 20/11 (15 h 18 → 17 h 30), en une minute — branche `v011`, étiquette `v011-rc1`, **rien fusionné ni activé**
+
+- Rapport : `NIGHT_REPORT_V011.md` ; mesures : docs/V011-BENCHMARKS.md ; déploiement : docs/V011-DEPLOYMENT.md.
+- Clone : `~/experiments/fygo-v011`. Mesures et essais : `~/experiments/fygo-v011-eval`, instance d'intégration
+  `~/experiments/fygo-v011-integ`, journal `~/experiments/MISSION-V011.md`.
+- Assistant, jeu 5 (neuf) : production 7,7/31 → palier 5 24,7/31 (p < 0,001). Le second regard (+1,3) n'est pas
+  significatif et reste désactivé.
+- Fusion des branches données (176/176), missions et sécurité (5 failles serveur corrigées, SIGKILL 80/80) et portail.
+  730 tests.
+- **En attente du propriétaire** :
+  - activer le palier 5 ;
+  - fusionner `v011-rc1`, avant toute activation de l'identité (faille `--resume`) ;
+  - `claims_blocking` ;
+  - FLUX.2 klein ;
+  - mémoire de fygo-llm.
+
 ## Fusion V0.10 du 20/11, 14 h (palier 1 de docs/V010-DEPLOYMENT.md, accord du propriétaire)
 
 - `v010` (avec la V0.9) **est sur main** :
