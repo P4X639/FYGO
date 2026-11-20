@@ -1,10 +1,45 @@
-Dernière mise à jour : 2026-11-19, 16 h (mission autonome V0.8 : branche `v08` développée et mesurée hors production, rien de déployé — NIGHT_REPORT.md ; docs/V08.md). Précédente : # HANDOVER — FYGO OS
+Dernière mise à jour : 2026-11-20, 13 h 45 (mission V0.10 : branche `v010`, release candidate `v010-rc1`, rien de déployé — NIGHT_REPORT_V010.md sur la branche). Avant : 2026-11-19, 16 h (mission autonome V0.8 : branche `v08` développée et mesurée hors production, rien de déployé — NIGHT_REPORT.md ; docs/V08.md). Précédente : # HANDOVER — FYGO OS
 
 Dernière mise à jour : 2026-11-19, journée (renvois non ambigus, ablation P1–P4, reprise après SIGKILL, procédure de mise en service proposée — voir « En attente du propriétaire ») ; précédente : 2026-11-18, nuit, session 6 (Claude Opus 5.5) — **FYGO Intelligence & Optimization en service** (lots A à F : inventaire, veille quotidienne, recommandations explicables, bancs, pages du dashboard, minuteries 6 h 15 / 7 h) ; compte de test et droits orphelins retirés (vérifié) ; V0.7.0 stable, V0.8 non publiée. Rapport : docs/RAPPORT-NUIT.md.
 Ce fichier suffit pour reprendre le projet. Règles : `AGENTS.md` et `CLAUDE.md` (directives V1.1 à
 V1.4, plus l'extension secondaire « FYGO Creative »). Commandes : `README.md`.
 Périmètres : `docs/V0.1.md` (livrée) et **`docs/V0.2.md` (préversion, état réel de chaque fonction)**.
 Compte rendu de la nuit du 16/11 : `NIGHT_REPORT.md`.
+
+## Mission V0.10 du 20/11, en une minute (branche `v010`, étiquette `v010-rc1`, **rien déployé** ; `NIGHT_REPORT_V010.md` sur la branche)
+
+- **État** :
+  - `v010` (clone `~/experiments/fygo-v010`, rapatriée ici sans fusion) contient la V0.9 (`v09-rc1`) et la V0.10.
+    Elle compte 631 tests, tous réussis.
+  - Aperçu : http://127.0.0.1:8099/ (`scripts/essai.py`, copie de la base). L'aperçu V0.9 :8097 est conservé.
+  - Production inchangée : main 95a778a, mêmes PID, aucun redémarrage.
+- **Assistant** (jeu n° 4 neuf, 32 questions, 3 passages) :
+  - palier 5 : 13,7 → **28,0/32** (p < 0,001), confirmé sur un jeu neuf ;
+  - candidats V0.10 (CLARIFY, WIDEN, CITE_REPAIR) : **non retenus**. Ablation à l'appui : aucun gain démontré,
+    variabilité sur les questions instables ;
+  - qwen3.6 : +3, non significatif, pour une latence ×2 → **garder gpt-oss-20b**.
+- **Sécurité** :
+  - exfiltration par image Markdown externe réussie 5 fois sur 9 en attaque réelle ;
+  - correction `chat/outguard.py`, active par défaut, vérifiée de bout en bout ;
+  - une mission sur données locales n'a plus accès au Web ;
+  - contrôles serveur réussis à 100 %.
+- **Nouveau** :
+  - édition d'images réelle (inpainting, variante, outpainting, versions) ;
+  - FYGO Data traçable (oracle indépendant 46/46, CSV et XLSX) ;
+  - missions : reprise sans double exécution, suspension, estimation, livrables ;
+  - portail en 12 catégories d'usage avec recherche « Que voulez-vous faire ? ».
+- **Corrigés** (tests à l'appui) :
+  - étape en échec → jamais « terminée » ;
+  - inventaire CSV « ; » / XLSX ;
+  - « Dépend de » du portail ;
+  - `fygo-snapshot.py --help` qui créait une sauvegarde (sur la branche ; sur main, **ne pas lancer `--help`**).
+- **En attente du propriétaire** :
+  - `NIGHT_REPORT_V010.md` § 7 ;
+  - plan de déploiement par paliers : `docs/V010-DEPLOYMENT.md`.
+- **Restauration** :
+  - sauvegarde `~/backups/fygo-full-20261120-092103` (14/14) ;
+  - étiquette `avant-v010-2026-11-20`.
+  - La sauvegarde en double `fygo-full-20261120-092101` (créée par `--help`) est conservée.
 
 ## Mission de 10 h, nuit du 19 au 20/11, en une minute (branche `v09`, **release candidate**, rien déployé ; `NIGHT_REPORT_V09.md` sur la branche)
 
