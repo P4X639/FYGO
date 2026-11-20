@@ -326,3 +326,20 @@ class XlsxForgedSizeTests(Base):
             i += 4
         with self.assertRaises(D.DataError):
             self.load("bombe.xlsx", bytes(b), limits=D.Limits(max_decompresse=100_000))
+
+
+class ReportDocFromJournalTests(unittest.TestCase):
+    def test_report_doc_builds_from_journal(self):
+        from fygo import docreport as R
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d).resolve()
+            (d / "ventes.csv").write_text(GEN.csv_text(), encoding="utf-8")
+            A.analyse(d / "ventes.csv", d / "src" / "analyse", [d], mesure="ca = quantite * prix_unitaire * (1 - remise)",
+                      dimensions=["region"], periode="date")
+            (d / "src" / "spec.json").write_text(json.dumps({"titre": "Ventes", "sections": [
+                {"titre": "Journal", "source": {"type": "data", "fichier": "analyse/journal.json"}}]}), encoding="utf-8")
+            R.build(d / "src" / "spec.json", d / "doc", date="2026-11-20T10:00:00")
+            md = (d / "doc" / "rapport.md").read_text()
+            for cid in ("[C01]", "[C03]", "[C04]", "[C05]"):
+                self.assertIn(cid, md)
+            self.assertTrue(R.verify(d / "doc", rebuild=True)["conforme"])
