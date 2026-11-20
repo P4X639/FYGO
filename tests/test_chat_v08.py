@@ -21,6 +21,7 @@ HISTORIC = ["fygo_catalogue", "kb_search", "skill_run", "skill_test", "fygo_jour
 NEW = ["missions_list", "mission_history", "mission_cancel", "docspace_inventory"]
 DATA = ["data_profile", "data_query"]                 # V0.9, expérimental, désactivés par défaut
 V010 = ["mission_pause"]                              # V0.10, expérimental, désactivé par défaut
+EDIT = ["media_edit"]                                 # V0.10, expérimental, désactivé par défaut
 
 
 def tool_events(store, name):
@@ -29,9 +30,9 @@ def tool_events(store, name):
 
 class TestRegistry(AssistantCase):
     def test_registry_order_names_and_flags(self):
-        self.assertEqual([t.name for t in T.REGISTRY], HISTORIC + NEW + DATA + V010)           # ordre de présentation historique conservé
+        self.assertEqual([t.name for t in T.REGISTRY], HISTORIC + NEW + DATA + V010 + EDIT)    # ordre de présentation historique conservé
         self.assertEqual(len(T.BY_NAME), len(T.REGISTRY))
-        self.assertEqual(T.PROPOSING, {"mission_propose", "image_propose", "mission_resume", "mission_cancel", "mission_pause"})
+        self.assertEqual(T.PROPOSING, {"mission_propose", "image_propose", "mission_resume", "mission_cancel", "mission_pause", "media_edit"})
         for t in T.REGISTRY:
             self.assertTrue(t.proposes or t.read_only or t.name == "pipeline_run", t.name)   # tout outil à effet passe par « oui »
             self.assertTrue(t.guardian or t.run is not None, t.name)

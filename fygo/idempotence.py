@@ -29,6 +29,7 @@ REGISTRY: dict[str, tuple[str, str]] = {
     "py_run": (NON_IDEMPOTENT, "exécute du code : effets quelconques dans l'espace de travail"),
     "tests_run": (NON_IDEMPOTENT, "exécute la suite de tests du dépôt : peut écrire des fichiers"),
     "media_generate": (NON_IDEMPOTENT, "écrit une image et mobilise le GPU"),
+    "media_edit": (NON_IDEMPOTENT, "crée une nouvelle version d'une image (v1, v2…) et mobilise le GPU"),
     "memory_save": (NON_IDEMPOTENT, "ajoute une connaissance : rejouer crée un doublon"),
     # sorties de la machine
     "web_search": (EXTERNE, "requête envoyée à un moteur de recherche externe"),

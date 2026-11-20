@@ -112,7 +112,8 @@ JOURNAL = {"skills": ("skill_run",), "pipelines": ("pipeline_run",), "mcp": ("mc
            "chat": ("chat_assistant", "chat_proposal", "chat_mission", "chat_error"), "refus": ("budget_refused",)}
 CONFIRM = re.compile(r"^\s*(oui|confirme|je confirme|lance|lance-la|vas-y|ok|d'accord)\b", re.I)
 PROPOSAL = re.compile(r"proposition (?:de mission|d'image|d'annulation|de suspension) `(P-[0-9a-f]{12})`", re.I)
-KIND_LABEL = {"image": "Proposition d'image", "cancel": "Proposition d'annulation", "pause": "Proposition de suspension"}      # défaut : « Proposition de mission »
+KIND_LABEL = {"image": "Proposition d'image", "image_edit": "Proposition d'image", "cancel": "Proposition d'annulation",
+              "pause": "Proposition de suspension"}      # défaut : « Proposition de mission »
 
 
 def _fn(name: str, desc: str, props: dict, required: list) -> dict:
@@ -338,6 +339,8 @@ class Assistant:
         data = json.loads(prop[0]["data"])
         if data.get("kind") == "image":
             return self._image(pid, data)                            # droit « media » revérifié par Guardian à la génération
+        if data.get("kind") == "image_edit":
+            return self._image_edit(pid, data)
         if not self.can("missions"):                                 # 19/11 : droit revérifié au « oui », pas seulement à la proposition
             self.s.store.event("tool", {"tool": "mission_confirm", "risk": "chat", "verdict": "denied", "proposal": pid,
                                         "user": self.a.who().tag}, None, ROLE)
@@ -421,7 +424,16 @@ class Assistant:
             out.append({"date": time.strftime("%Y-%m-%d %H:%M", time.localtime(r["ts"])), "description": d.get("prompt", "")[:200],
                         "modele": d.get("model"), "licence": d.get("license"), "taille": f"{d.get('width')}×{d.get('height')}",
                         "secondes": d.get("seconds"), "lien": self.a.media_link(d["file"])})
-        return out
+        # V0.10 : modifications d'images (media_edit) — l'image servie est P-<proposition>.png, l'original reste listé à part
+        for r in self.s.store.rows("SELECT ts, data FROM events WHERE kind='chat_media_edited' ORDER BY id DESC LIMIT ?", (n * 5,)):
+            d = json.loads(r["data"])
+            name = f"{d['proposal']}.png"
+            if (self.a.who().user and not self.mine(d["proposal"])) or not (self.a.media_dir() / name).is_file():
+                continue
+            out.append({"date": time.strftime("%Y-%m-%d %H:%M", time.localtime(r["ts"])), "description":
+                        f"modification ({d.get('op')}) de {d.get('source')} — version {d.get('version')} issue de {d.get('parent')}",
+                        "lien": self.a.media_link(name)})
+        return sorted(out, key=lambda x: x["date"], reverse=True)[:n]
 
     def _image(self, pid: str, data: dict) -> str:
         """Image confirmée : droits (Guardian, rôle chat), ressources GPU (admission) revérifiés au moment de générer."""
@@ -443,6 +455,38 @@ class Assistant:
                 f"Image générée en local après votre confirmation (proposition {pid}) : modèle **{r['model']}** ({r['license']}), "
                 f"{r['width']} × {r['height']}, graine {r['seed']}, {r['seconds']} s. Empreinte SHA-256 `{r['sha256'][:16]}…`. "
                 f"Mémoire GPU libre avant : {adm.get('vram_free_gb')} Gio (besoin {adm.get('need_gb'):g} + marge {adm.get('margin_gb'):g}).")
+
+    def _image_edit(self, pid: str, data: dict) -> str:
+        """Modification confirmée (V0.10) : édition versionnée de l'image source, jamais une nouvelle génération. Le projet
+        d'édition vit dans `var/media/chat/edits/<source racine>/` ; le résultat est copié en `P-<proposition>.png` pour être servi."""
+        from chat.tools import OP_TASK
+        par = data["params"]
+        adm = self.s.creative.admission(OP_TASK[par["op"]])
+        if not adm["ok"]:
+            self.s.store.event("chat_media_refused", {"proposal": pid, "reasons": adm["reasons"]}, actor=ROLE)
+            return (f"Image **non modifiée** (proposition {pid}) : " + " ; ".join(adm["reasons"]) +
+                    ". Rien n'a été lancé ; répondez de nouveau « oui » plus tard pour réessayer.")
+        # la source est-elle elle-même une version d'un projet ? alors on continue ce projet à partir de cette version
+        prev = self.s.store.rows("SELECT data FROM events WHERE kind='chat_media_edited' AND json_extract(data,'$.proposal')=?", (data["source"],))
+        project, parent = (json.loads(prev[0]["data"])["project"], json.loads(prev[0]["data"])["version"]) if prev else (data["source"].lower(), "")
+        g = self.s.guardian.child(self.a.media_dir())
+        self.s.store.event("chat_mission", {"proposal": pid, "kind": "image_edit", "approved_by": "utilisateur du chat"}, None, ROLE)
+        args = {"source": data["source_file"], "project": project, "parent": parent, "out": f"{pid}.png", "prompt": par["prompt"],
+                "op": par["op"], "zone": par["zone"], "part": par["part"], "cote": par["cote"], "pixels": par["pixels"],
+                "facteur": par["facteur"], **({"force": par["force"]} if "force" in par else {})}
+        out = g.call(self.role, "media_edit", args)
+        if out.startswith(("REFUSÉ", "ERREUR")):
+            return f"Image non modifiée (proposition {pid}) : {out[:400]}"
+        r = json.loads(out)
+        self.s.store.event("chat_media_edited", {"proposal": pid, "source": data["source"], "project": r["project"], "version": r["id"],
+                                                 "parent": r["parent"], "op": r["op"], "sha256": r["sha256"]}, None, ROLE)
+        link = self.a.media_link(r["out"])
+        return (f"![{par['prompt'][:80]}]({link})\n\n[Télécharger l'image (PNG)]({link}&dl=1)\n\n"
+                f"Image **modifiée** en local après votre confirmation (proposition {pid}) : opération **{r['op']}** sur l'image "
+                f"{data['source']} (conservée), version {r['id']} issue de {r['parent']} ; modèle {r['model']} ({r['license']}), "
+                f"{r['width']} × {r['height']}, force {r['strength']}, graine {r['seed']}, {r['seconds']} s. "
+                + (f"{r['methode']}. " if r.get("methode") else "")
+                + f"Empreinte SHA-256 `{r['sha256'][:16]}…`.")
 
     def _launch(self, args: list[str], pid: str) -> tuple[str | None, str]:
         """Processus à part (unité systemd --user transitoire) : un redémarrage de l'adaptateur n'interrompt plus la mission.
