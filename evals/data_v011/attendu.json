@@ -1,0 +1,445 @@
+{
+ "oracle": "evals/data_v011/oracle.py (n'importe pas fygo)",
+ "attendus": [
+  {
+   "id": "A1",
+   "lignes_fichier": 84,
+   "types": {
+    "Date": "date",
+    "Quantité": "entier",
+    "Poids": "decimal",
+    "Montant HT": "decimal",
+    "Montant TTC": "decimal"
+   },
+   "unites": {
+    "Montant HT": "€",
+    "Poids": "kg"
+   },
+   "unites_heterogenes": {},
+   "doublons_exacts": 3,
+   "lignes_retenues": 81,
+   "quasi_doublons": 3,
+   "compte_mesure": 78,
+   "total": 1036355.1,
+   "ambiguite": [
+    "Montant TTC"
+   ],
+   "par_dimension": {
+    "Fournisseur": {
+     "Atelier Bresle": 364685.9,
+     "Papeterie Lunel": 273529.48,
+     "Coopérative du Vexin": 266249.0,
+     "Métallerie Orvane": 87131.65,
+     "(vide)": 30056.87,
+     "ATELIER BRESLE": 14702.2
+    }
+   },
+   "variantes": {
+    "Fournisseur": [
+     [
+      "ATELIER BRESLE",
+      "Atelier Bresle"
+     ]
+    ]
+   },
+   "par_mois": {
+    "2025-06": 177024.77,
+    "2025-02": 88182.28,
+    "(vide)": 34034.05,
+    "2025-01": 210530.16,
+    "2025-03": 218314.86000000002,
+    "2025-04": 119279.93000000001,
+    "2025-05": 188989.05
+   },
+   "evolution_mois": [
+    {
+     "periode": "2025-01",
+     "evolution_pct": null
+    },
+    {
+     "periode": "2025-02",
+     "evolution_pct": -58.11418183503969
+    },
+    {
+     "periode": "2025-03",
+     "evolution_pct": 147.57225601333965
+    },
+    {
+     "periode": "2025-04",
+     "evolution_pct": -45.36334814771656
+    },
+    {
+     "periode": "2025-05",
+     "evolution_pct": 58.44161712703887
+    },
+    {
+     "periode": "2025-06",
+     "evolution_pct": -6.33067365543136
+    }
+   ],
+   "par_trimestre": {
+    "2025-T2": 485293.75,
+    "2025-T1": 517027.3,
+    "(vide)": 34034.05
+   },
+   "evolution_trimestre": [
+    {
+     "periode": "2025-T1",
+     "evolution_pct": null
+    },
+    {
+     "periode": "2025-T2",
+     "evolution_pct": -6.137693309424859
+    }
+   ]
+  },
+  {
+   "id": "A2",
+   "lignes_fichier": 84,
+   "unites_heterogenes": {},
+   "refus": [
+    "Montant HT",
+    "Montant TTC"
+   ]
+  },
+  {
+   "id": "A3",
+   "lignes_fichier": 84,
+   "unites_heterogenes": {},
+   "doublons_exacts": 3,
+   "lignes_retenues": 55,
+   "quasi_doublons": 2,
+   "compte_mesure": 54,
+   "total": 39805.0,
+   "ambiguite": [],
+   "par_dimension": {
+    "Catégorie": {
+     "Outillage": 14844.4,
+     "Matière": 17247.0,
+     "Emballage": 7713.6
+    }
+   },
+   "variantes": {
+    "Catégorie": []
+   }
+  },
+  {
+   "id": "A4",
+   "lignes_fichier": 84,
+   "unites_heterogenes": {},
+   "doublons_exacts": 2,
+   "lignes_retenues": 74,
+   "quasi_doublons": 3,
+   "compte_mesure": 73,
+   "total": 204228.38999999998,
+   "ambiguite": []
+  },
+  {
+   "id": "B1",
+   "lignes_fichier": 63,
+   "types": {
+    "Date": "date",
+    "Quantité": "entier",
+    "Valeur": "decimal"
+   },
+   "unites": {
+    "Valeur": "€"
+   },
+   "unites_heterogenes": {},
+   "doublons_exacts": 2,
+   "lignes_retenues": 61,
+   "quasi_doublons": 1,
+   "compte_mesure": 59,
+   "total": 284164.13,
+   "ambiguite": [],
+   "par_dimension": {
+    "Entrepôt": {
+     "Rennes Nord": 104931.42,
+     "Lyon-Sud": 82535.87,
+     "Douai": 92002.82,
+     "(vide)": 4694.02
+    }
+   },
+   "variantes": {
+    "Entrepôt": []
+   },
+   "par_mois": {
+    "2025-02": 35431.36,
+    "2025-05": 50562.19,
+    "(vide)": 5302.12,
+    "2025-08": 18133.719999999998,
+    "2025-03": 23727.88,
+    "2025-09": 22510.73,
+    "2025-06": 46960.48,
+    "2025-04": 39884.9,
+    "2025-07": 36474.35,
+    "2025-01": 5176.4
+   },
+   "evolution_mois": [
+    {
+     "periode": "2025-01",
+     "evolution_pct": null
+    },
+    {
+     "periode": "2025-02",
+     "evolution_pct": 584.4787883471138
+    },
+    {
+     "periode": "2025-03",
+     "evolution_pct": -33.03141623691555
+    },
+    {
+     "periode": "2025-04",
+     "evolution_pct": 68.0929775437165
+    },
+    {
+     "periode": "2025-05",
+     "evolution_pct": 26.770256412827916
+    },
+    {
+     "periode": "2025-06",
+     "evolution_pct": -7.123326738814121
+    },
+    {
+     "periode": "2025-07",
+     "evolution_pct": -22.32969083791308
+    },
+    {
+     "periode": "2025-08",
+     "evolution_pct": -50.28363767962966
+    },
+    {
+     "periode": "2025-09",
+     "evolution_pct": 24.137408099386132
+    }
+   ],
+   "par_trimestre": {
+    "2025-T1": 64335.64,
+    "2025-T2": 137407.57,
+    "(vide)": 5302.12,
+    "2025-T3": 77118.8
+   },
+   "evolution_trimestre": [
+    {
+     "periode": "2025-T1",
+     "evolution_pct": null
+    },
+    {
+     "periode": "2025-T2",
+     "evolution_pct": 113.5792385060598
+    },
+    {
+     "periode": "2025-T3",
+     "evolution_pct": -43.8758723409489
+    }
+   ]
+  },
+  {
+   "id": "B2",
+   "lignes_fichier": 63,
+   "unites_heterogenes": {},
+   "refus": [
+    "montant",
+    "montant_2"
+   ]
+  },
+  {
+   "id": "B3",
+   "lignes_fichier": 63,
+   "unites_heterogenes": {},
+   "doublons_exacts": 1,
+   "lignes_retenues": 20,
+   "quasi_doublons": 0,
+   "compte_mesure": 20,
+   "total": 17950.0,
+   "ambiguite": [],
+   "par_dimension": {
+    "Article": {
+     "Carton double": 3079.0,
+     "Sangle": 5403.0,
+     "Film étirable": 7068.0,
+     "Palette bois": 2400.0
+    }
+   },
+   "variantes": {
+    "Article": []
+   }
+  },
+  {
+   "id": "C1",
+   "lignes_fichier": 59,
+   "types": {
+    "date": "date",
+    "cout": "decimal"
+   },
+   "unites": {
+    "cout": "€"
+   },
+   "unites_heterogenes": {
+    "duree": [
+     "h",
+     "min"
+    ]
+   },
+   "doublons_exacts": 2,
+   "lignes_retenues": 57,
+   "quasi_doublons": 2,
+   "compte_mesure": 53,
+   "total": 141578.79,
+   "ambiguite": [],
+   "par_dimension": {
+    "technicien": {
+     "Inès Varlet": 56034.0,
+     "Odile Ferrant": 24188.16,
+     "Bastien Morel-Kady": 24019.74,
+     "Yanis Querbe": 33416.27,
+     "odile ferrant": 3682.19,
+     "(vide)": 238.43
+    }
+   },
+   "variantes": {
+    "technicien": [
+     [
+      "Odile Ferrant",
+      "odile ferrant"
+     ]
+    ]
+   },
+   "par_mois": {
+    "2025-01": 25456.2,
+    "2025-02": 34991.1,
+    "2025-03": 23712.28,
+    "2025-05": 31498.64,
+    "2025-06": 22890.0,
+    "(vide)": 3030.57
+   },
+   "evolution_mois": [
+    {
+     "periode": "2025-01",
+     "evolution_pct": null
+    },
+    {
+     "periode": "2025-02",
+     "evolution_pct": 37.456101067716304
+    },
+    {
+     "periode": "2025-03",
+     "evolution_pct": -32.23339649225089
+    },
+    {
+     "periode": "2025-05",
+     "evolution_pct": null
+    },
+    {
+     "periode": "2025-06",
+     "evolution_pct": -27.330195843376092
+    }
+   ],
+   "par_trimestre": {
+    "2025-T1": 84159.58,
+    "2025-T2": 54388.64,
+    "(vide)": 3030.57
+   },
+   "evolution_trimestre": [
+    {
+     "periode": "2025-T1",
+     "evolution_pct": null
+    },
+    {
+     "periode": "2025-T2",
+     "evolution_pct": -35.37439231517078
+    }
+   ]
+  },
+  {
+   "id": "C2",
+   "lignes_fichier": 59,
+   "unites_heterogenes": {
+    "duree": [
+     "h",
+     "min"
+    ]
+   },
+   "refus": [
+    "duree",
+    "h",
+    "min"
+   ]
+  },
+  {
+   "id": "C3",
+   "lignes_fichier": 59,
+   "unites_heterogenes": {
+    "duree": [
+     "h",
+     "min"
+    ]
+   },
+   "doublons_exacts": 1,
+   "lignes_retenues": 35,
+   "quasi_doublons": 2,
+   "compte_mesure": 32,
+   "total": 90586.15,
+   "ambiguite": [],
+   "par_dimension": {
+    "site.ville": {
+     "Saint-Aubrac": 54790.77,
+     "Valmont-sur-Lys": 12769.48,
+     "Port-Garance": 18758.66,
+     "PORT-GARANCE": 4267.24
+    }
+   },
+   "variantes": {
+    "site.ville": [
+     [
+      "PORT-GARANCE",
+      "Port-Garance"
+     ]
+    ]
+   },
+   "par_mois": {
+    "2025-01": 17583.82,
+    "2025-05": 22180.41,
+    "2025-06": 10821.0,
+    "2025-02": 30088.66,
+    "2025-03": 9912.26
+   },
+   "evolution_mois": [
+    {
+     "periode": "2025-01",
+     "evolution_pct": null
+    },
+    {
+     "periode": "2025-02",
+     "evolution_pct": 71.1156051415449
+    },
+    {
+     "periode": "2025-03",
+     "evolution_pct": -67.05649237952106
+    },
+    {
+     "periode": "2025-05",
+     "evolution_pct": null
+    },
+    {
+     "periode": "2025-06",
+     "evolution_pct": -51.213706148804285
+    }
+   ],
+   "par_trimestre": {
+    "2025-T1": 57584.74,
+    "2025-T2": 33001.409999999996
+   },
+   "evolution_trimestre": [
+    {
+     "periode": "2025-T1",
+     "evolution_pct": null
+    },
+    {
+     "periode": "2025-T2",
+     "evolution_pct": -42.690702432623645
+    }
+   ]
+  }
+ ]
+}

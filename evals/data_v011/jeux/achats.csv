@@ -1,0 +1,85 @@
+N° commande;Date;Fournisseur;Catégorie;Quantité;Poids;Montant HT;Montant TTC;Statut
+CMD-2025-0001;15/06/2025;Atelier Bresle;Outillage;427;1 294,5 kg;13 969,17;16 763,00 €;Livrée
+CMD-2025-0002;10/06/2025;Papeterie Lunel;Matière;386;1 271,3 kg;7 188,25;8 625,90 €;Livrée
+CMD-2025-0003;28/02/2025;Coopérative du Vexin;Outillage;437;253,4 kg;5 349,27;6 419,12;En attente
+CMD-2025-0004;;Métallerie Orvane;Matière;378;1 113,6 kg;10 078,40 €;12 094,08;En attente
+CMD-2025-0005;21/01/2025;Métallerie Orvane;Matière;385;1 178 kg;152,64 €;183,17 €;En attente
+CMD-2025-0006;06/03/2025;-;Outillage;136;1 227,3 kg;7 815,19;9 378,23 €;Livrée
+CMD-2025-0007;2025-01-30;Atelier Bresle;Emballage;182;174,3 kg;13 922,50;16 707,00 €;Livrée
+CMD-2025-0008;20/06/2025;Métallerie Orvane;Emballage;267;86 kg;7 084,83 €;8 501,80 €;Livrée
+CMD-2025-0009;15/02/2025;Métallerie Orvane;Outillage;NA;1 016,5 kg;14 490,33;17 388,40 €;Livrée
+CMD-2025-0010;2025-04-04;Atelier Bresle;Outillage;294;92,1 kg;7 077,74 €;8 493,29 €;Livrée
+CMD-2025-0011;2025-03-13;Coopérative du Vexin;Outillage;179;630,9 kg;14 128,04 €;16 953,65 €;Livrée
+CMD-2025-0012;13/06/2025;Métallerie Orvane;Outillage;433;160,7 kg;NA;23 942,86 €;Livrée
+CMD-2025-0013;12/04/2025;Métallerie Orvane;Matière;410;1 279,5 kg;6 222,49 €;7 466,99;Livrée
+CMD-2025-0014;2025-05-22;Papeterie Lunel;Emballage;36;527,8 kg;7 130,20 €;8 556,24 €;En attente
+CMD-2025-0015;30/04/2025;Coopérative du Vexin;Matière;361;738,6 kg;16 643,83 €;19 972,60;Livrée
+CMD-2025-0016;2025-01-02;Papeterie Lunel;Matière;439;947,9 kg;22 740,07 €;27 288,08 €;En attente
+CMD-2025-0017;2025-04-04;Papeterie Lunel;Emballage;275;363,9 kg;1 904,96 €;2 285,95 €;Livrée
+CMD-2025-0018;NA;Atelier Bresle;Matière;155;179,9 kg;23 955,65;28 746,78 €;Livrée
+CMD-2025-0019;16/04/2025;Métallerie Orvane;Emballage;205;709,8 kg;15 400,10 €;18 480,12 €;Livrée
+CMD-2025-0020;05/04/2025;Atelier Bresle;Emballage;489;667,4 kg;40,74 €;48,89 €;Livrée
+CMD-2025-0008;20/06/2025;Métallerie Orvane;Emballage;267;86 kg;7 084,83 €;8 501,80 €;Livrée
+CMD-2025-0021;30/06/2025;Coopérative du Vexin;Matière;421;1 204,4 kg;2 755,15 €;3 306,18 €;Livrée
+CMD-2025-0022;30/05/2025;Atelier Bresle;Matière;378;917,8 kg;7 315,81 €;8 778,97 €;Livrée
+CMD-2025-0023;24/05/2025;Atelier Bresle;Emballage;464;;9 849,89 €;11 819,87 €;Livrée
+CMD-2025-0024;02/06/2025;Atelier Bresle;Emballage;449;323,4 kg;19 380,19;23 256,23 €;Livrée
+CMD-2025-0025;14/05/2025;Papeterie Lunel;Emballage;222;369,5 kg;6 367,84;7 641,41 €;Livrée
+CMD-2025-0026;2025-03-03;Atelier Bresle;Matière;165;331,4 kg;3 093,62;3 712,34 €;Livrée
+CMD-2025-0027;2025-06-10;Papeterie Lunel;Matière;318;1 000,7 kg;19 674,98 €;23 609,98;Livrée
+CMD-2025-0028;2025-01-28;Atelier Bresle;Matière;57;169,3 kg;14 702,20 €;17 642,64 €;En attente
+CMD-2025-0029;13/05/2025;Coopérative du Vexin;Outillage;368;799 kg;18 058,55 €;21 670,26 €;Livrée
+CMD-2025-0030;05/01/2025;;Outillage;256;446,3 kg;22 241,68;26 690,02 €;Livrée
+CMD-2025-0031;18/02/2025;Coopérative du Vexin;Outillage;178;862,7 kg;8 606,56 €;10 327,87 €;Livrée
+CMD-2025-0032;2025-03-05;Papeterie Lunel;Emballage;259;479,7 kg;10 561,94 €;12 674,33 €;Livrée
+CMD-2025-0033;13/01/2025;Papeterie Lunel;Emballage;92;1 312,6 kg;4 733,01 €;5 679,61;En attente
+CMD-2025-0034;11/03/2025;Coopérative du Vexin;Matière;162;464 kg;-;17 177,66;Livrée
+CMD-2025-0015;30/04/2025;Coopérative du Vexin;Matière;361;738,6 kg;16643,83€;19 972,60;Livrée
+CMD-2025-0035;11/02/2025;Papeterie Lunel;Outillage;131;1 332,7 kg;3 667,95 €;4 401,54;En attente
+CMD-2025-0036;2025-04-20;Coopérative du Vexin;Matière;237;985,4 kg;22 448,59;26 938,31 €;Livrée
+CMD-2025-0037;2025-05-08;Papeterie Lunel;Outillage;344;715,3 kg;14 199,46;17 039,35;Livrée
+CMD-2025-0038;13/06/2025;Coopérative du Vexin;Emballage;74;1 383,1 kg;23 230,58 €;27 876,70 €;En attente
+CMD-2025-0039;2025-05-19;Atelier Bresle;Outillage;60;759 kg;443,08 €;531,70 €;En attente
+CMD-2025-0040;2025-01-03;Atelier Bresle;Matière;375;397,3 kg;10 846,21 €;13 015,45 €;En attente
+CMD-2025-0041;06/03/2025;Atelier Bresle;Emballage;439;1 239,1 kg;98 750,00;118 500,00 €;En attente
+CMD-2025-0042;04/05/2025;Atelier Bresle;Outillage;192;228,1 kg;21 782,00 €;26 138,40;En attente
+CMD-2025-0043;2025-05-17;Coopérative du Vexin;Emballage;57;196,5 kg;17 749,32 €;21 299,18 €;Livrée
+CMD-2025-0044;2025-01-14;Atelier Bresle;Outillage;62;1 275,6 kg;3 937,66;4 725,19;Livrée
+CMD-2025-0045;23/01/2025;Papeterie Lunel;Matière;151;591,3 kg;2 780,67 €;3 336,80 €;Livrée
+CMD-2025-0046;15/02/2025;Coopérative du Vexin;Matière;14;301,3 kg;14 753,27 €;17 703,92 €;Livrée
+CMD-2025-0047;2025-06-21;Papeterie Lunel;Emballage;1;736,7 kg;18 369,21 €;22 043,05;En attente
+CMD-2025-0048;06/02/2025;Coopérative du Vexin;Matière;27;1 341,1 kg;;5 969,08 €;Livrée
+CMD-2025-0049;30/01/2025;Atelier Bresle;Outillage;346;1 114,9 kg;17 174,20 €;20 609,04 €;Livrée
+CMD-2025-0020;05/04/2025;Atelier Bresle;Emballage;489;667,4 kg;40,74 €;48,89 €;Livrée
+CMD-2025-0050;2025-05-28;Papeterie Lunel;Emballage;233;1 397,9 kg;12 524,22 €;15 029,06 €;Livrée
+CMD-2025-0051;2025-06-10;Papeterie Lunel;Matière;490;1 228,4 kg;17 772,31 €;21 326,77 €;En attente
+CMD-2025-0052;07/06/2025;Atelier Bresle;Outillage;398;1 232 kg;21 934,37;26 321,24 €;Livrée
+CMD-2025-0053;03/05/2025;Papeterie Lunel;Emballage;224;1 049,7 kg;14 272,89;NA;En attente
+CMD-2025-0054;26/05/2025;Papeterie Lunel;Emballage;63;955,1 kg;9 442,44 €;11 330,93 €;Livrée
+CMD-2025-0055;21/03/2025;Coopérative du Vexin;Emballage;2;881,1 kg;1 208,01 €;1 449,61 €;En attente
+CMD-2025-0056;14/02/2025;Coopérative du Vexin;Emballage;467;938,2 kg;22 080,48 €;26 496,58 €;En attente
+CMD-2025-0057;09/01/2025;Papeterie Lunel;Outillage;203;237,5 kg;1 635,18 €;1 962,22 €;Livrée
+CMD-2025-0058;09/01/2025;Papeterie Lunel;Emballage;262;1 277,3 kg;13 555,47 €;16 266,56;Livrée
+CMD-2025-0059;23/06/2025;Atelier Bresle;Outillage;135;1 255,1 kg;20 223,72 €;24 268,46;En attente
+CMD-2025-0060;2025-03-05;Atelier Bresle;Matière;44;944,4 kg;22 007,33;26 408,80 €;Livrée
+CMD-2025-0061;2025-01-28;Coopérative du Vexin;Outillage;493;1 029,4 kg;22 620,31 €;27 144,37 €;Livrée
+CMD-2025-0028;2025-01-28;  ATELIER BRESLE ;Matière;57;169,3 kg;14 702,20 €;17 642,64 €;En attente
+CMD-2025-0062;20/04/2025;Papeterie Lunel;Emballage;434;1 281,4 kg;10 087,61;12 105,13 €;En attente
+CMD-2025-0063;2025-04-26;Coopérative du Vexin;Matière;114;442,2 kg;20 330,03 €;24 396,04 €;En attente
+CMD-2025-0064;07/01/2025;Papeterie Lunel;Matière;31;1 283,8 kg;22 165,85 €;26 599,02 €;Livrée
+CMD-2025-0065;16/05/2025;Métallerie Orvane;Matière;317;919,7 kg;14 475,07 €;17 370,08 €;Livrée
+CMD-2025-0066;26/05/2025;Papeterie Lunel;Outillage;461;663,2 kg;14 501,44;17 401,73 €;Livrée
+CMD-2025-0067;22/03/2025;Coopérative du Vexin;Emballage;441;56,7 kg;10 469,94 €;12 563,93;En attente
+CMD-2025-0068;12/06/2025;Métallerie Orvane;Matière;176;93,2 kg;5 442,01 €;6 530,41;Livrée
+CMD-2025-0044;2025-01-14;Atelier Bresle;Outillage;62;1 275,6 kg;3 937,66;4 725,19;Livrée
+CMD-2025-0069;2025-05-30;Atelier Bresle;Outillage;248;456,4 kg;17 107,67;20 529,20 €;En attente
+CMD-2025-0070;2025-02-25;Métallerie Orvane;Emballage;364;510,3 kg;13 785,78 €;16 542,94;En attente
+CMD-2025-0071;2025-04-03;Coopérative du Vexin;Matière;266;107 kg;2 480,01 €;2 976,01 €;Livrée
+CMD-2025-0072;2025-03-11;Papeterie Lunel;Matière;446;1 120,9 kg;6 033,95;7 240,74 €;Livrée
+CMD-2025-0073;14/03/2025;Atelier Bresle;Outillage;278;1 017,1 kg;11 723,51 €;14 068,21 €;Livrée
+CMD-2025-0074;01/03/2025;Papeterie Lunel;Emballage;462;641,8 kg;11 783,90 €;14 140,68 €;En attente
+CMD-2025-0075;13/05/2025;Coopérative du Vexin;Emballage;99;670,2 kg;3 769,17 €;4 523,00 €;Livrée
+CMD-2025-0076;2025-03-09;Papeterie Lunel;Emballage;273;42,6 kg;20 435,68 €;24 522,82 €;Livrée
+CMD-2025-0077;10/02/2025;Atelier Bresle;Matière;133;380,9 kg;5 448,64 €;6 538,37;Livrée
+CMD-2025-0078;2025-03-03;Coopérative du Vexin;Matière;319;1 051,8 kg;303,75 €;364,50 €;Livrée
+CMD-2025-0061;28/01/2025;Coopérative du Vexin;Outillage;493;1 029,4 kg;22 620,31 €;27 144,37 €;Livrée
