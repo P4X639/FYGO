@@ -150,7 +150,9 @@ def run_one(q: dict, cond: str) -> dict:
     s = AA.system()
     keys = q["keys"]
     if cond == "assistant" or cond.startswith("assistant_"):
-        r = AA.run(q["q"], url=cond_url(cond))
+        # V0.10 (chantier 6) : FYGO_AUDIT_ASSISTANT_MODEL=qwen3.6-35b-a3b → « fygo-assistant/<modèle> » (modèle local choisi)
+        am = os.environ.get("FYGO_AUDIT_ASSISTANT_MODEL")
+        r = AA.run(q["q"], model=f"fygo-assistant/{am}" if am else "fygo-assistant", url=cond_url(cond))
         last = r.get("outils") or []
         # renvois réellement fournis : sorties de kb_search pendant cette conversation + documentation fournie d'office
         # (listée par l'adaptateur sous la réponse)

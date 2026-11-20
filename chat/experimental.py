@@ -161,7 +161,32 @@ def premise_check(brain, question: str, texts: list[str], labels: list[str] | No
 HYPHENS = str.maketrans({"‑": "-", "‐": "-", "–": "-", "\u00a0": " ", "\u202f": " "})
 
 
-def fix_cites(text: str, doc_kb=None) -> str:
+def cite_repair_enabled() -> bool:
+    """Mission V0.10 — DÉSACTIVÉ par défaut : FYGO_CHAT_CITE_REPAIR=1. Un renvoi sans base ou écrit avec le titre de section
+    (« [server-README.md #17/174] », « [GGUF > General metadata #24/72] ») est remplacé par le renvoi exact SEULEMENT s'il
+    désigne sans ambiguïté un extrait que kb_search a réellement fourni dans cette conversation."""
+    return os.environ.get("FYGO_CHAT_CITE_REPAIR") == "1"
+
+
+RECEIVED = re.compile(r"(\[[\w.-]+ · ([^\]#\n]+?) #(\d+)/(\d+)\])(?: \(([^)\n]{1,300})\))?")
+
+
+def received_cites(tool_output: str) -> dict:
+    """Renvois fournis par une sortie de kb_search, indexés par (nom ou section en minuscules, n, of) → renvoi exact.
+    Une clé qui désigne deux extraits différents est marquée ambiguë (None)."""
+    out = {}
+    for m in RECEIVED.finditer(tool_output or ""):
+        cite, doc, n, of, section = m.group(1), m.group(2).strip(), m.group(3), m.group(4), m.group(5)
+        names = {doc.lower(), doc.rsplit("/", 1)[-1].lower()}
+        if section:
+            names.add(section.strip().lower())
+        for k in names:
+            key = (k.translate(HYPHENS), n, of)
+            out[key] = cite if out.get(key, cite) == cite else None
+    return out
+
+
+def fix_cites(text: str, doc_kb=None, received: dict | None = None) -> str:
     """Renvois nommés mal formés → forme canonique, sans changer ce qu'ils désignent :
     【…】 → […] ; espaces intérieurs ; traits d'union insécables (base ET document) ; base absente (« [LICENSES.md #2/7] »)
     complétée seulement si `doc_kb(nom)` désigne une base unique."""
@@ -170,6 +195,11 @@ def fix_cites(text: str, doc_kb=None) -> str:
     def canon(m):
         inner = m.group(1).translate(HYPHENS).strip()
         inner = re.sub(r"\s*·\s*", " · ", inner)
+        if " · " not in inner and received:
+            mm = re.match(r"(.+?) #(\d+)/(\d+)$", inner)
+            hit = received.get((mm.group(1).strip().lower().translate(HYPHENS), mm.group(2), mm.group(3))) if mm else None
+            if hit:
+                return hit
         if " · " not in inner and doc_kb:
             doc = re.match(r"(.+?) #\d+/\d+$", inner)
             kb = doc_kb(doc.group(1).strip()) if doc else None
@@ -363,6 +393,10 @@ class AssistantExp(Assistant):
             st["queries"].append((str(args.get("query") or ""), kb or "auto"))
             if kb and widen_enabled():
                 out += self._widen(st, str(args.get("query") or ""), kb, allowed)
+            if cite_repair_enabled():
+                for k, v in received_cites(out).items():
+                    rec = st.setdefault("received", {})
+                    rec[k] = v if rec.get(k, v) == v else None
         return out, verdict
 
     def _widen(self, st, query: str, kb: str, allowed: list[str]) -> str:
@@ -418,6 +452,11 @@ class AssistantExp(Assistant):
         model = model or self.s.brain.pick("agent", "speed", "tools").name
         convo = str(body.get("chat_id") or "")[:64]
         question = text_of(msgs[-1]["content"])
+        from chat import clarify
+        if clarify.enabled() and clarify.needs_clarification(question, sum(m["role"] == "user" for m in msgs[:-1])):
+            self.s.store.event("chat_clarify", {"question": question[:200]}, None, "chat")   # demande de précision, sans outil
+            yield clarify.QUESTION
+            return
         fx = self.fixes
         messages = [{"role": "system", "content": system_for(fx) + self.hints()}] + [
             {"role": m["role"], "content": text_of(m["content"]).split("\n\n---\n**Actions")[0].split("\n\n---\n**Sources citées")[0][:3000]} for m in msgs[-8:]]
@@ -490,7 +529,7 @@ class AssistantExp(Assistant):
                          f"source. Recherches effectuées : {searched}.")
             report = None
             if final and "p3" in fx:
-                final = fix_cites(final, self._doc_kb)
+                final = fix_cites(final, self._doc_kb, st.get("received"))
             # P3 seulement sur une réponse documentaire : une recherche kb_search, ou des renvois vers la documentation
             # fournie d'office ; jamais sur le résultat d'un outil non documentaire (journal, pipeline, catalogue, plan…)
             documentary = bool(st["queries"]) or (bool(docs) and bool(claims.CITE_NAMED.search(final or "")))
@@ -504,7 +543,7 @@ class AssistantExp(Assistant):
                             r2 = self.s.brain.chat("agent", messages + [{"role": "assistant", "content": final},
                                                                         {"role": "user", "content": REVISE.format(lines="\n".join(bad[:8]))}],
                                                    tools=None, model=model, actor="chat-assistant", max_tokens=4096)
-                            cand = fix_cites((r2["content"] or "").strip(), self._doc_kb)
+                            cand = fix_cites((r2["content"] or "").strip(), self._doc_kb, st.get("received"))
                             if cand:
                                 rep2 = self._verify(st, cand)
                                 score = lambda x: (x["non_soutenues"] + x["renvois_invalides"] + x["non_citees"], -x["soutenues"])
