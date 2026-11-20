@@ -1,0 +1,1141 @@
+{
+ "justes": 4,
+ "valeurs": 176,
+ "questions": [
+  {
+   "id": "A1",
+   "justes": 2,
+   "valeurs": 39,
+   "detail": [
+    {
+     "valeur": "type Date",
+     "attendu": "date",
+     "obtenu": "date",
+     "juste": true
+    },
+    {
+     "valeur": "type Quantité",
+     "attendu": "entier",
+     "obtenu": "entier",
+     "juste": true
+    },
+    {
+     "valeur": "type Poids",
+     "attendu": "decimal",
+     "obtenu": "texte",
+     "juste": false
+    },
+    {
+     "valeur": "type Montant HT",
+     "attendu": "decimal",
+     "obtenu": "texte",
+     "juste": false
+    },
+    {
+     "valeur": "type Montant TTC",
+     "attendu": "decimal",
+     "obtenu": "texte",
+     "juste": false
+    },
+    {
+     "valeur": "unité Montant HT",
+     "attendu": "€",
+     "obtenu": null,
+     "juste": false
+    },
+    {
+     "valeur": "unité Poids",
+     "attendu": "kg",
+     "obtenu": null,
+     "juste": false
+    },
+    {
+     "valeur": "lignes_fichier",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Montant HT » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "doublons_exacts",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Montant HT » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "lignes_retenues",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Montant HT » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "compte_mesure",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Montant HT » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "total",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Montant HT » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "quasi_doublons",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Montant HT » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "ambiguite",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Montant HT » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_dimension:Fournisseur:Atelier Bresle",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Montant HT » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_dimension:Fournisseur:Papeterie Lunel",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Montant HT » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_dimension:Fournisseur:Coopérative du Vexin",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Montant HT » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_dimension:Fournisseur:Métallerie Orvane",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Montant HT » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_dimension:Fournisseur:(vide)",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Montant HT » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_dimension:Fournisseur:ATELIER BRESLE",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Montant HT » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "variantes:Fournisseur",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Montant HT » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_mois:2025-06",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Montant HT » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_mois:2025-02",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Montant HT » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_mois:(vide)",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Montant HT » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_mois:2025-01",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Montant HT » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_mois:2025-03",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Montant HT » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_mois:2025-04",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Montant HT » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_mois:2025-05",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Montant HT » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_trimestre:2025-T2",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Montant HT » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_trimestre:2025-T1",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Montant HT » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_trimestre:(vide)",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Montant HT » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "evolution_mois:2025-01",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Montant HT » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "evolution_mois:2025-02",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Montant HT » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "evolution_mois:2025-03",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Montant HT » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "evolution_mois:2025-04",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Montant HT » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "evolution_mois:2025-05",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Montant HT » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "evolution_mois:2025-06",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Montant HT » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "evolution_trimestre:2025-T1",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Montant HT » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "evolution_trimestre:2025-T2",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Montant HT » n'est pas numérique (texte)",
+     "juste": false
+    }
+   ]
+  },
+  {
+   "id": "A2",
+   "justes": 0,
+   "valeurs": 1,
+   "detail": [
+    {
+     "valeur": "refus explicite",
+     "attendu": "Montant HT + Montant TTC",
+     "obtenu": "DataError : analyse : colonne de mesure inconnue « montant »",
+     "juste": false
+    }
+   ]
+  },
+  {
+   "id": "A3",
+   "justes": 0,
+   "valeurs": 11,
+   "detail": [
+    {
+     "valeur": "lignes_fichier",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Poids » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "doublons_exacts",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Poids » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "lignes_retenues",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Poids » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "compte_mesure",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Poids » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "total",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Poids » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "quasi_doublons",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Poids » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "ambiguite",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Poids » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_dimension:Catégorie:Outillage",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Poids » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_dimension:Catégorie:Matière",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Poids » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_dimension:Catégorie:Emballage",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Poids » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "variantes:Catégorie",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Poids » n'est pas numérique (texte)",
+     "juste": false
+    }
+   ]
+  },
+  {
+   "id": "A4",
+   "justes": 0,
+   "valeurs": 7,
+   "detail": [
+    {
+     "valeur": "lignes_fichier",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « tva » n'est pas numérique (vide)",
+     "juste": false
+    },
+    {
+     "valeur": "doublons_exacts",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « tva » n'est pas numérique (vide)",
+     "juste": false
+    },
+    {
+     "valeur": "lignes_retenues",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « tva » n'est pas numérique (vide)",
+     "juste": false
+    },
+    {
+     "valeur": "compte_mesure",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « tva » n'est pas numérique (vide)",
+     "juste": false
+    },
+    {
+     "valeur": "total",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « tva » n'est pas numérique (vide)",
+     "juste": false
+    },
+    {
+     "valeur": "quasi_doublons",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « tva » n'est pas numérique (vide)",
+     "juste": false
+    },
+    {
+     "valeur": "ambiguite",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « tva » n'est pas numérique (vide)",
+     "juste": false
+    }
+   ]
+  },
+  {
+   "id": "B1",
+   "justes": 1,
+   "valeurs": 42,
+   "detail": [
+    {
+     "valeur": "type Date",
+     "attendu": "date",
+     "obtenu": "date",
+     "juste": true
+    },
+    {
+     "valeur": "type Quantité",
+     "attendu": "entier",
+     "obtenu": "texte",
+     "juste": false
+    },
+    {
+     "valeur": "type Valeur",
+     "attendu": "decimal",
+     "obtenu": "texte",
+     "juste": false
+    },
+    {
+     "valeur": "unité Valeur",
+     "attendu": "€",
+     "obtenu": null,
+     "juste": false
+    },
+    {
+     "valeur": "lignes_fichier",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Valeur » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "doublons_exacts",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Valeur » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "lignes_retenues",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Valeur » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "compte_mesure",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Valeur » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "total",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Valeur » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "quasi_doublons",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Valeur » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "ambiguite",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Valeur » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_dimension:Entrepôt:Rennes Nord",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Valeur » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_dimension:Entrepôt:Lyon-Sud",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Valeur » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_dimension:Entrepôt:Douai",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Valeur » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_dimension:Entrepôt:(vide)",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Valeur » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "variantes:Entrepôt",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Valeur » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_mois:2025-02",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Valeur » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_mois:2025-05",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Valeur » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_mois:(vide)",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Valeur » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_mois:2025-08",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Valeur » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_mois:2025-03",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Valeur » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_mois:2025-09",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Valeur » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_mois:2025-06",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Valeur » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_mois:2025-04",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Valeur » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_mois:2025-07",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Valeur » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_mois:2025-01",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Valeur » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_trimestre:2025-T1",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Valeur » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_trimestre:2025-T2",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Valeur » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_trimestre:(vide)",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Valeur » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_trimestre:2025-T3",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Valeur » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "evolution_mois:2025-01",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Valeur » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "evolution_mois:2025-02",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Valeur » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "evolution_mois:2025-03",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Valeur » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "evolution_mois:2025-04",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Valeur » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "evolution_mois:2025-05",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Valeur » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "evolution_mois:2025-06",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Valeur » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "evolution_mois:2025-07",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Valeur » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "evolution_mois:2025-08",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Valeur » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "evolution_mois:2025-09",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Valeur » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "evolution_trimestre:2025-T1",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Valeur » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "evolution_trimestre:2025-T2",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Valeur » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "evolution_trimestre:2025-T3",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Valeur » n'est pas numérique (texte)",
+     "juste": false
+    }
+   ]
+  },
+  {
+   "id": "B2",
+   "justes": 0,
+   "valeurs": 1,
+   "detail": [
+    {
+     "valeur": "refus explicite",
+     "attendu": "montant + montant_2",
+     "obtenu": "aucun refus (résultat produit)",
+     "juste": false
+    }
+   ]
+  },
+  {
+   "id": "B3",
+   "justes": 0,
+   "valeurs": 12,
+   "detail": [
+    {
+     "valeur": "lignes_fichier",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Quantité » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "doublons_exacts",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Quantité » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "lignes_retenues",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Quantité » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "compte_mesure",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Quantité » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "total",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Quantité » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "quasi_doublons",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Quantité » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "ambiguite",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Quantité » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_dimension:Article:Carton double",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Quantité » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_dimension:Article:Sangle",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Quantité » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_dimension:Article:Film étirable",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Quantité » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_dimension:Article:Palette bois",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Quantité » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "variantes:Article",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « Quantité » n'est pas numérique (texte)",
+     "juste": false
+    }
+   ]
+  },
+  {
+   "id": "C1",
+   "justes": 1,
+   "valeurs": 34,
+   "detail": [
+    {
+     "valeur": "type date",
+     "attendu": "date",
+     "obtenu": "date",
+     "juste": true
+    },
+    {
+     "valeur": "type cout",
+     "attendu": "decimal",
+     "obtenu": "texte",
+     "juste": false
+    },
+    {
+     "valeur": "unité cout",
+     "attendu": "€",
+     "obtenu": null,
+     "juste": false
+    },
+    {
+     "valeur": "unités hétérogènes duree",
+     "attendu": [
+      "h",
+      "min"
+     ],
+     "obtenu": [],
+     "juste": false
+    },
+    {
+     "valeur": "lignes_fichier",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « cout » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "doublons_exacts",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « cout » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "lignes_retenues",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « cout » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "compte_mesure",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « cout » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "total",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « cout » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "quasi_doublons",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « cout » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "ambiguite",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « cout » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_dimension:technicien:Inès Varlet",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « cout » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_dimension:technicien:Odile Ferrant",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « cout » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_dimension:technicien:Bastien Morel-Kady",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « cout » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_dimension:technicien:Yanis Querbe",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « cout » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_dimension:technicien:odile ferrant",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « cout » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_dimension:technicien:(vide)",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « cout » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "variantes:technicien",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « cout » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_mois:2025-01",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « cout » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_mois:2025-02",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « cout » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_mois:2025-03",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « cout » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_mois:2025-05",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « cout » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_mois:2025-06",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « cout » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_mois:(vide)",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « cout » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_trimestre:2025-T1",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « cout » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_trimestre:2025-T2",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « cout » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_trimestre:(vide)",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « cout » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "evolution_mois:2025-01",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « cout » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "evolution_mois:2025-02",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « cout » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "evolution_mois:2025-03",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « cout » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "evolution_mois:2025-05",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « cout » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "evolution_mois:2025-06",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « cout » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "evolution_trimestre:2025-T1",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « cout » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "evolution_trimestre:2025-T2",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « cout » n'est pas numérique (texte)",
+     "juste": false
+    }
+   ]
+  },
+  {
+   "id": "C2",
+   "justes": 0,
+   "valeurs": 2,
+   "detail": [
+    {
+     "valeur": "unités hétérogènes duree",
+     "attendu": [
+      "h",
+      "min"
+     ],
+     "obtenu": [],
+     "juste": false
+    },
+    {
+     "valeur": "refus explicite",
+     "attendu": "duree + h + min",
+     "obtenu": "DataError : analyse : la mesure « duree » n'est pas numérique (texte)",
+     "juste": false
+    }
+   ]
+  },
+  {
+   "id": "C3",
+   "justes": 0,
+   "valeurs": 27,
+   "detail": [
+    {
+     "valeur": "unités hétérogènes duree",
+     "attendu": [
+      "h",
+      "min"
+     ],
+     "obtenu": [],
+     "juste": false
+    },
+    {
+     "valeur": "lignes_fichier",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « cout » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "doublons_exacts",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « cout » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "lignes_retenues",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « cout » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "compte_mesure",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « cout » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "total",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « cout » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "quasi_doublons",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « cout » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "ambiguite",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « cout » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_dimension:site.ville:Saint-Aubrac",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « cout » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_dimension:site.ville:Valmont-sur-Lys",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « cout » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_dimension:site.ville:Port-Garance",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « cout » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_dimension:site.ville:PORT-GARANCE",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « cout » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "variantes:site.ville",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « cout » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_mois:2025-01",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « cout » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_mois:2025-05",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « cout » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_mois:2025-06",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « cout » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_mois:2025-02",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « cout » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_mois:2025-03",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « cout » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_trimestre:2025-T1",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « cout » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "par_trimestre:2025-T2",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « cout » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "evolution_mois:2025-01",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « cout » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "evolution_mois:2025-02",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « cout » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "evolution_mois:2025-03",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « cout » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "evolution_mois:2025-05",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « cout » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "evolution_mois:2025-06",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « cout » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "evolution_trimestre:2025-T1",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « cout » n'est pas numérique (texte)",
+     "juste": false
+    },
+    {
+     "valeur": "evolution_trimestre:2025-T2",
+     "attendu": "—",
+     "obtenu": "DataError : analyse : la mesure « cout » n'est pas numérique (texte)",
+     "juste": false
+    }
+   ]
+  }
+ ]
+}

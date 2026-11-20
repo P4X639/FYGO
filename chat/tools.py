@@ -527,16 +527,22 @@ def _data_profile(a, args, convo):
     from fygo.dataset import run
     r = run({"type": "profil", "fichier": _data_file(a, args.get("fichier")), "feuille": args.get("feuille") or None,
              "filtres": _strs(args.get("filtres"), "filtres"),
-             "manquants": None if args.get("manquants") is None else str(args["manquants"])[:200]},
+             "manquants": None if args.get("manquants") is None else str(args["manquants"])[:200], "normaliser": True},
             _data_roots(a), _data_limits())
-    keep = ("nom", "type", "compte", "manquants", "manquants_detail", "distincts", "min", "max", "somme", "moyenne", "mediane",
-            "ecart_type", "q1", "q3", "valeurs_frequentes")
+    keep = ("nom", "type", "unite", "compte", "manquants", "manquants_detail", "distincts", "min", "max", "somme", "moyenne",
+            "mediane", "ecart_type", "q1", "q3", "valeurs_frequentes")
     res = r["resultat"]
     an = res["anomalies"]
     payload = dict(_data_head(r), colonnes=[{k: c[k] for k in keep if k in c} for c in res["colonnes"]],
                    anomalies={"doublons_lignes_en_trop": an["doublons"]["lignes_en_trop"], "constantes": an["constantes"],
                               "colonnes_vides": an["vides"],
                               "aberrantes": {c: o["compte"] for c, o in an["aberrantes"].items()}})
+    nz = res.get("normalisation") or {}
+    for k in ("unites_heterogenes", "presque_numeriques"):
+        if nz.get(k):
+            payload["anomalies"][k] = nz[k]
+    if (res.get("quasi_doublons") or {}).get("lignes_en_trop"):
+        payload["anomalies"]["quasi_doublons"] = {k: res["quasi_doublons"][k] for k in ("lignes_en_trop", "exemples")}
     return _bounded(payload, (payload, "colonnes"))
 
 
@@ -551,7 +557,7 @@ def _data_query(a, args, convo):
         raise ValueError("top : entier de 1 à 1000")
     op = {"type": kind, "fichier": _data_file(a, args.get("fichier")), "feuille": args.get("feuille") or None,
           "filtres": _strs(args.get("filtres"), "filtres"),
-          "manquants": None if args.get("manquants") is None else str(args["manquants"])[:200]}
+          "manquants": None if args.get("manquants") is None else str(args["manquants"])[:200], "normaliser": True}
     _data_v010(op, args)
     if kind == "groupby":
         op.update(by=_strs(args.get("by"), "by", 5), agg=_strs(args.get("agg"), "agg"), tri=_strs(args.get("tri"), "tri", 5), top=top)
@@ -617,7 +623,7 @@ def _data_analyse(a, args, convo):
     filtres = _strs(args.get("filtres"), "filtres")
     dedup = args.get("dedoublonner") is not False                       # défaut : doublons exacts retirés (règle déclarée)
     fichier = _data_file(a, args.get("fichier"))
-    key = hashlib.sha256(json.dumps([fichier, mesure, dims, periode, filtres, dedup, args.get("manquants")],
+    key = hashlib.sha256(json.dumps([A.VERSION, fichier, mesure, dims, periode, filtres, dedup, args.get("manquants")],
                                     ensure_ascii=False).encode()).hexdigest()[:16]
     out = _analyse_dir(a) / key
     s = A.analyse(fichier, out, _data_roots(a), _data_limits(), mesure=mesure, dimensions=dims, periode=periode,
@@ -634,22 +640,30 @@ def _data_analyse(a, args, convo):
     for e in j["calculs"]:
         if e["libelle"].endswith("(classement)"):
             payload.setdefault("classements", []).append({"id": e["id"], "libelle": e["libelle"], "lignes": e["valeurs_cles"]})
-        elif e["libelle"].endswith("mensuel"):
-            payload["mensuel"] = {"id": e["id"], "lignes": e["valeurs_cles"]}
+        elif e["libelle"].endswith("mensuel") or e["libelle"].endswith("trimestriel"):
+            kind = "mensuel" if e["libelle"].endswith("mensuel") else "trimestriel"
+            payload[kind] = {"id": e["id"], "lignes": [{k: (round(v, 2) if k == "evolution_pct" and v is not None else v)
+                                                         for k, v in x.items()} for x in e["valeurs_cles"]]}
         elif e["libelle"].startswith("Valeurs aberrantes"):
             d = e["resultat"]["resultat"]["colonnes"][name]
             payload["anomalies"] = {"id": e["id"], "iqr_hors_bornes": d.get("iqr", {}).get("compte"),
                                     "iqr_bornes": [d.get("iqr", {}).get("borne_basse"), d.get("iqr", {}).get("borne_haute")],
                                     "zscore_sup_seuil": [{"enregistrement": v["enregistrement"], "valeur": v["valeur"], "z": round(v["z"], 2)}
                                                          for v in d.get("zscore", {}).get("valeurs", [])[:10]]}
+    if j.get("normalisation", {}).get("colonnes"):                       # V0.11 : unités et formats reconnus, déclarés
+        payload["normalisation"] = {c: {k: d[k] for k in ("type", "unite") if k in d} for c, d in j["normalisation"]["colonnes"].items()}
+    if j.get("quasi_doublons", {}).get("lignes_en_trop"):
+        qd = j["quasi_doublons"]
+        payload["quasi_doublons"] = {"id": qd["calcul"], "lignes_en_trop": qd["lignes_en_trop"], "groupes": qd["exemples"][:5]}
     if j.get("alertes"):
         payload["points_d_attention"] = [{"texte": x["texte"], "calculs": x["calculs"]} for x in j["alertes"]]
     payload["graphiques"] = [{"fichier": str(out / g["fichier"]), "titre": g["titre"], "calcul": g["calcul"]} for g in j["graphiques"]]
     payload["rapport"] = {"html": str(out / "rapport.html"), "markdown": str(out / "rapport.md"), "journal": str(out / "journal.json"),
                           "verification": f"python3 -m fygo data verify {out / 'journal.json'}"}
     payload["consigne"] = ("chaque chiffre cité doit être recopié d'ici, suivi de son identifiant de calcul entre crochets, ex. [C03] ; "
-                           "ne calcule rien toi-même ; annonce la formule de la mesure (regles.mesure) ; signale les points d'attention ; "
-                           "donne le chemin du rapport et des graphiques")
+                           "ne calcule rien toi-même (évolutions comprises : evolution_pct) ; annonce la formule de la mesure "
+                           "(regles.mesure) et l'unité (normalisation) ; signale les points d'attention (colonnes ambiguës, "
+                           "quasi-doublons) ; donne le chemin du rapport et des graphiques")
     return _bounded(payload, None)
 
 
@@ -686,9 +700,12 @@ REGISTRY += [
               dedoublonner={"type": "boolean", "description": "retirer les lignes exactement identiques (première gardée)"}),
          ("fichier", "operation"), _data_on, _data_query, timeout=60),
     Tool("data_analyse", "Analyse COMPLÈTE et traçable d'un fichier de données de l'espace documentaire : qualité (manquants, "
-         "doublons), valeurs aberrantes (IQR, z-score), total, classement par dimension avec parts, évolution mensuelle, tableau "
-         "croisé, graphiques SVG et rapport (HTML, Markdown) avec journal de calcul vérifiable. Chaque chiffre porte un identifiant "
-         "[Cxx]. Le fichier source n'est jamais modifié ; le rapport est écrit dans var/donnees-analyses/.",
+         "doublons exacts retirés, quasi-doublons signalés), valeurs aberrantes (IQR, z-score), total, classement par dimension "
+         "avec parts, évolution mensuelle et trimestrielle (en %), tableau croisé, graphiques SVG et rapport (HTML, Markdown, CSV) "
+         "avec journal de calcul vérifiable. Formats français reconnus (« 1 234,50 € », « 12 kg », dates JJ/MM/AAAA et ISO) ; une "
+         "colonne ambiguë (« montant » HT / TTC, en-tête répété) ou des unités mélangées sont REFUSÉES en nommant les candidates : "
+         "redemander à l'utilisateur. Chaque chiffre porte un identifiant [Cxx]. Le fichier source n'est jamais modifié ; le "
+         "rapport est écrit dans var/donnees-analyses/.",
          {"fichier": _DATA_FILE,
           "mesure": {"type": "string", "description": "colonne numérique, ou colonne calculée « nom = expression », ex. "
                                                       "« marge = (prix - cout) * quantite »"},

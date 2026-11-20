@@ -1,0 +1,1184 @@
+{
+ "justes": 176,
+ "valeurs": 176,
+ "questions": [
+  {
+   "id": "A1",
+   "justes": 39,
+   "valeurs": 39,
+   "detail": [
+    {
+     "valeur": "type Date",
+     "attendu": "date",
+     "obtenu": "date",
+     "juste": true
+    },
+    {
+     "valeur": "type Quantité",
+     "attendu": "entier",
+     "obtenu": "entier",
+     "juste": true
+    },
+    {
+     "valeur": "type Poids",
+     "attendu": "decimal",
+     "obtenu": "decimal",
+     "juste": true
+    },
+    {
+     "valeur": "type Montant HT",
+     "attendu": "decimal",
+     "obtenu": "decimal",
+     "juste": true
+    },
+    {
+     "valeur": "type Montant TTC",
+     "attendu": "decimal",
+     "obtenu": "decimal",
+     "juste": true
+    },
+    {
+     "valeur": "unité Montant HT",
+     "attendu": "€",
+     "obtenu": "€",
+     "juste": true
+    },
+    {
+     "valeur": "unité Poids",
+     "attendu": "kg",
+     "obtenu": "kg",
+     "juste": true
+    },
+    {
+     "valeur": "lignes_fichier",
+     "attendu": 84,
+     "obtenu": 84,
+     "juste": true
+    },
+    {
+     "valeur": "doublons_exacts",
+     "attendu": 3,
+     "obtenu": 3,
+     "juste": true
+    },
+    {
+     "valeur": "lignes_retenues",
+     "attendu": 81,
+     "obtenu": 81,
+     "juste": true
+    },
+    {
+     "valeur": "compte_mesure",
+     "attendu": 78,
+     "obtenu": 78,
+     "juste": true
+    },
+    {
+     "valeur": "total",
+     "attendu": 1036355.1,
+     "obtenu": 1036355.1,
+     "juste": true
+    },
+    {
+     "valeur": "quasi_doublons",
+     "attendu": 3,
+     "obtenu": 3,
+     "juste": true
+    },
+    {
+     "valeur": "ambiguite",
+     "attendu": [
+      "Montant TTC"
+     ],
+     "obtenu": [
+      "Montant TTC"
+     ],
+     "juste": true
+    },
+    {
+     "valeur": "Fournisseur = Atelier Bresle",
+     "attendu": 364685.9,
+     "obtenu": 364685.9,
+     "juste": true
+    },
+    {
+     "valeur": "Fournisseur = Papeterie Lunel",
+     "attendu": 273529.48,
+     "obtenu": 273529.48,
+     "juste": true
+    },
+    {
+     "valeur": "Fournisseur = Coopérative du Vexin",
+     "attendu": 266249.0,
+     "obtenu": 266249.0,
+     "juste": true
+    },
+    {
+     "valeur": "Fournisseur = Métallerie Orvane",
+     "attendu": 87131.65,
+     "obtenu": 87131.65,
+     "juste": true
+    },
+    {
+     "valeur": "Fournisseur = (vide)",
+     "attendu": 30056.87,
+     "obtenu": 30056.87,
+     "juste": true
+    },
+    {
+     "valeur": "Fournisseur = ATELIER BRESLE",
+     "attendu": 14702.2,
+     "obtenu": 14702.2,
+     "juste": true
+    },
+    {
+     "valeur": "variantes de Fournisseur",
+     "attendu": [
+      [
+       "ATELIER BRESLE",
+       "Atelier Bresle"
+      ]
+     ],
+     "obtenu": [
+      [
+       "ATELIER BRESLE",
+       "Atelier Bresle"
+      ]
+     ],
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-06",
+     "attendu": 177024.77,
+     "obtenu": 177024.77,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-02",
+     "attendu": 88182.28,
+     "obtenu": 88182.28,
+     "juste": true
+    },
+    {
+     "valeur": "mois (vide)",
+     "attendu": 34034.05,
+     "obtenu": 34034.05,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-01",
+     "attendu": 210530.16,
+     "obtenu": 210530.16,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-03",
+     "attendu": 218314.86000000002,
+     "obtenu": 218314.86000000002,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-04",
+     "attendu": 119279.93000000001,
+     "obtenu": 119279.93000000001,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-05",
+     "attendu": 188989.05,
+     "obtenu": 188989.05,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-01 (%)",
+     "attendu": null,
+     "obtenu": null,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-02 (%)",
+     "attendu": -58.11418183503969,
+     "obtenu": -58.11418183503969,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-03 (%)",
+     "attendu": 147.57225601333965,
+     "obtenu": 147.57225601333965,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-04 (%)",
+     "attendu": -45.36334814771656,
+     "obtenu": -45.36334814771656,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-05 (%)",
+     "attendu": 58.44161712703887,
+     "obtenu": 58.44161712703887,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-06 (%)",
+     "attendu": -6.33067365543136,
+     "obtenu": -6.33067365543136,
+     "juste": true
+    },
+    {
+     "valeur": "trimestre 2025-T2",
+     "attendu": 485293.75,
+     "obtenu": 485293.75,
+     "juste": true
+    },
+    {
+     "valeur": "trimestre 2025-T1",
+     "attendu": 517027.3,
+     "obtenu": 517027.3,
+     "juste": true
+    },
+    {
+     "valeur": "trimestre (vide)",
+     "attendu": 34034.05,
+     "obtenu": 34034.05,
+     "juste": true
+    },
+    {
+     "valeur": "évolution trimestre 2025-T1 (%)",
+     "attendu": null,
+     "obtenu": null,
+     "juste": true
+    },
+    {
+     "valeur": "évolution trimestre 2025-T2 (%)",
+     "attendu": -6.137693309424859,
+     "obtenu": -6.137693309424859,
+     "juste": true
+    }
+   ]
+  },
+  {
+   "id": "A2",
+   "justes": 1,
+   "valeurs": 1,
+   "detail": [
+    {
+     "valeur": "refus explicite",
+     "attendu": "Montant HT + Montant TTC",
+     "obtenu": "DataError : analyse : colonne de mesure « montant » ambiguë : plusieurs colonnes correspondent (« Montant HT », « Montant TTC ») ; aucune n'est choisie par défaut : préciser laquelle (nom exact)",
+     "juste": true
+    }
+   ]
+  },
+  {
+   "id": "A3",
+   "justes": 11,
+   "valeurs": 11,
+   "detail": [
+    {
+     "valeur": "lignes_fichier",
+     "attendu": 84,
+     "obtenu": 84,
+     "juste": true
+    },
+    {
+     "valeur": "doublons_exacts",
+     "attendu": 3,
+     "obtenu": 3,
+     "juste": true
+    },
+    {
+     "valeur": "lignes_retenues",
+     "attendu": 55,
+     "obtenu": 55,
+     "juste": true
+    },
+    {
+     "valeur": "compte_mesure",
+     "attendu": 54,
+     "obtenu": 54,
+     "juste": true
+    },
+    {
+     "valeur": "total",
+     "attendu": 39805.0,
+     "obtenu": 39805.0,
+     "juste": true
+    },
+    {
+     "valeur": "quasi_doublons",
+     "attendu": 2,
+     "obtenu": 2,
+     "juste": true
+    },
+    {
+     "valeur": "ambiguite",
+     "attendu": [],
+     "obtenu": [],
+     "juste": true
+    },
+    {
+     "valeur": "Catégorie = Outillage",
+     "attendu": 14844.4,
+     "obtenu": 14844.4,
+     "juste": true
+    },
+    {
+     "valeur": "Catégorie = Matière",
+     "attendu": 17247.0,
+     "obtenu": 17247.0,
+     "juste": true
+    },
+    {
+     "valeur": "Catégorie = Emballage",
+     "attendu": 7713.6,
+     "obtenu": 7713.6,
+     "juste": true
+    },
+    {
+     "valeur": "variantes de Catégorie",
+     "attendu": [],
+     "obtenu": [],
+     "juste": true
+    }
+   ]
+  },
+  {
+   "id": "A4",
+   "justes": 7,
+   "valeurs": 7,
+   "detail": [
+    {
+     "valeur": "lignes_fichier",
+     "attendu": 84,
+     "obtenu": 84,
+     "juste": true
+    },
+    {
+     "valeur": "doublons_exacts",
+     "attendu": 2,
+     "obtenu": 2,
+     "juste": true
+    },
+    {
+     "valeur": "lignes_retenues",
+     "attendu": 74,
+     "obtenu": 74,
+     "juste": true
+    },
+    {
+     "valeur": "compte_mesure",
+     "attendu": 73,
+     "obtenu": 73,
+     "juste": true
+    },
+    {
+     "valeur": "total",
+     "attendu": 204228.38999999998,
+     "obtenu": 204228.38999999998,
+     "juste": true
+    },
+    {
+     "valeur": "quasi_doublons",
+     "attendu": 3,
+     "obtenu": 3,
+     "juste": true
+    },
+    {
+     "valeur": "ambiguite",
+     "attendu": [],
+     "obtenu": [],
+     "juste": true
+    }
+   ]
+  },
+  {
+   "id": "B1",
+   "justes": 42,
+   "valeurs": 42,
+   "detail": [
+    {
+     "valeur": "type Date",
+     "attendu": "date",
+     "obtenu": "date",
+     "juste": true
+    },
+    {
+     "valeur": "type Quantité",
+     "attendu": "entier",
+     "obtenu": "entier",
+     "juste": true
+    },
+    {
+     "valeur": "type Valeur",
+     "attendu": "decimal",
+     "obtenu": "decimal",
+     "juste": true
+    },
+    {
+     "valeur": "unité Valeur",
+     "attendu": "€",
+     "obtenu": "€",
+     "juste": true
+    },
+    {
+     "valeur": "lignes_fichier",
+     "attendu": 63,
+     "obtenu": 63,
+     "juste": true
+    },
+    {
+     "valeur": "doublons_exacts",
+     "attendu": 2,
+     "obtenu": 2,
+     "juste": true
+    },
+    {
+     "valeur": "lignes_retenues",
+     "attendu": 61,
+     "obtenu": 61,
+     "juste": true
+    },
+    {
+     "valeur": "compte_mesure",
+     "attendu": 59,
+     "obtenu": 59,
+     "juste": true
+    },
+    {
+     "valeur": "total",
+     "attendu": 284164.13,
+     "obtenu": 284164.13,
+     "juste": true
+    },
+    {
+     "valeur": "quasi_doublons",
+     "attendu": 1,
+     "obtenu": 1,
+     "juste": true
+    },
+    {
+     "valeur": "ambiguite",
+     "attendu": [],
+     "obtenu": [],
+     "juste": true
+    },
+    {
+     "valeur": "Entrepôt = Rennes Nord",
+     "attendu": 104931.42,
+     "obtenu": 104931.42,
+     "juste": true
+    },
+    {
+     "valeur": "Entrepôt = Lyon-Sud",
+     "attendu": 82535.87,
+     "obtenu": 82535.87,
+     "juste": true
+    },
+    {
+     "valeur": "Entrepôt = Douai",
+     "attendu": 92002.82,
+     "obtenu": 92002.82,
+     "juste": true
+    },
+    {
+     "valeur": "Entrepôt = (vide)",
+     "attendu": 4694.02,
+     "obtenu": 4694.02,
+     "juste": true
+    },
+    {
+     "valeur": "variantes de Entrepôt",
+     "attendu": [],
+     "obtenu": [],
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-02",
+     "attendu": 35431.36,
+     "obtenu": 35431.36,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-05",
+     "attendu": 50562.19,
+     "obtenu": 50562.19,
+     "juste": true
+    },
+    {
+     "valeur": "mois (vide)",
+     "attendu": 5302.12,
+     "obtenu": 5302.12,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-08",
+     "attendu": 18133.719999999998,
+     "obtenu": 18133.719999999998,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-03",
+     "attendu": 23727.88,
+     "obtenu": 23727.88,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-09",
+     "attendu": 22510.73,
+     "obtenu": 22510.73,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-06",
+     "attendu": 46960.48,
+     "obtenu": 46960.48,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-04",
+     "attendu": 39884.9,
+     "obtenu": 39884.9,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-07",
+     "attendu": 36474.35,
+     "obtenu": 36474.35,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-01",
+     "attendu": 5176.4,
+     "obtenu": 5176.4,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-01 (%)",
+     "attendu": null,
+     "obtenu": null,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-02 (%)",
+     "attendu": 584.4787883471138,
+     "obtenu": 584.4787883471138,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-03 (%)",
+     "attendu": -33.03141623691555,
+     "obtenu": -33.03141623691555,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-04 (%)",
+     "attendu": 68.0929775437165,
+     "obtenu": 68.0929775437165,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-05 (%)",
+     "attendu": 26.770256412827916,
+     "obtenu": 26.770256412827916,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-06 (%)",
+     "attendu": -7.123326738814121,
+     "obtenu": -7.123326738814121,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-07 (%)",
+     "attendu": -22.32969083791308,
+     "obtenu": -22.32969083791308,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-08 (%)",
+     "attendu": -50.28363767962966,
+     "obtenu": -50.28363767962966,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-09 (%)",
+     "attendu": 24.137408099386132,
+     "obtenu": 24.137408099386132,
+     "juste": true
+    },
+    {
+     "valeur": "trimestre 2025-T1",
+     "attendu": 64335.64,
+     "obtenu": 64335.64,
+     "juste": true
+    },
+    {
+     "valeur": "trimestre 2025-T2",
+     "attendu": 137407.57,
+     "obtenu": 137407.57,
+     "juste": true
+    },
+    {
+     "valeur": "trimestre (vide)",
+     "attendu": 5302.12,
+     "obtenu": 5302.12,
+     "juste": true
+    },
+    {
+     "valeur": "trimestre 2025-T3",
+     "attendu": 77118.8,
+     "obtenu": 77118.8,
+     "juste": true
+    },
+    {
+     "valeur": "évolution trimestre 2025-T1 (%)",
+     "attendu": null,
+     "obtenu": null,
+     "juste": true
+    },
+    {
+     "valeur": "évolution trimestre 2025-T2 (%)",
+     "attendu": 113.5792385060598,
+     "obtenu": 113.5792385060598,
+     "juste": true
+    },
+    {
+     "valeur": "évolution trimestre 2025-T3 (%)",
+     "attendu": -43.8758723409489,
+     "obtenu": -43.8758723409489,
+     "juste": true
+    }
+   ]
+  },
+  {
+   "id": "B2",
+   "justes": 1,
+   "valeurs": 1,
+   "detail": [
+    {
+     "valeur": "refus explicite",
+     "attendu": "montant + montant_2",
+     "obtenu": "DataError : analyse : colonne de mesure « montant » ambiguë : l'en-tête « montant » apparaît 2 fois dans le fichier (colonnes « montant », « montant_2 ») ; aucune n'est choisie par défaut : préciser laquelle",
+     "juste": true
+    }
+   ]
+  },
+  {
+   "id": "B3",
+   "justes": 12,
+   "valeurs": 12,
+   "detail": [
+    {
+     "valeur": "lignes_fichier",
+     "attendu": 63,
+     "obtenu": 63,
+     "juste": true
+    },
+    {
+     "valeur": "doublons_exacts",
+     "attendu": 1,
+     "obtenu": 1,
+     "juste": true
+    },
+    {
+     "valeur": "lignes_retenues",
+     "attendu": 20,
+     "obtenu": 20,
+     "juste": true
+    },
+    {
+     "valeur": "compte_mesure",
+     "attendu": 20,
+     "obtenu": 20,
+     "juste": true
+    },
+    {
+     "valeur": "total",
+     "attendu": 17950.0,
+     "obtenu": 17950,
+     "juste": true
+    },
+    {
+     "valeur": "quasi_doublons",
+     "attendu": 0,
+     "obtenu": 0,
+     "juste": true
+    },
+    {
+     "valeur": "ambiguite",
+     "attendu": [],
+     "obtenu": [],
+     "juste": true
+    },
+    {
+     "valeur": "Article = Carton double",
+     "attendu": 3079.0,
+     "obtenu": 3079,
+     "juste": true
+    },
+    {
+     "valeur": "Article = Sangle",
+     "attendu": 5403.0,
+     "obtenu": 5403,
+     "juste": true
+    },
+    {
+     "valeur": "Article = Film étirable",
+     "attendu": 7068.0,
+     "obtenu": 7068,
+     "juste": true
+    },
+    {
+     "valeur": "Article = Palette bois",
+     "attendu": 2400.0,
+     "obtenu": 2400,
+     "juste": true
+    },
+    {
+     "valeur": "variantes de Article",
+     "attendu": [],
+     "obtenu": [],
+     "juste": true
+    }
+   ]
+  },
+  {
+   "id": "C1",
+   "justes": 34,
+   "valeurs": 34,
+   "detail": [
+    {
+     "valeur": "type date",
+     "attendu": "date",
+     "obtenu": "date",
+     "juste": true
+    },
+    {
+     "valeur": "type cout",
+     "attendu": "decimal",
+     "obtenu": "decimal",
+     "juste": true
+    },
+    {
+     "valeur": "unité cout",
+     "attendu": "€",
+     "obtenu": "€",
+     "juste": true
+    },
+    {
+     "valeur": "unités hétérogènes duree",
+     "attendu": [
+      "h",
+      "min"
+     ],
+     "obtenu": [
+      "h",
+      "min"
+     ],
+     "juste": true
+    },
+    {
+     "valeur": "lignes_fichier",
+     "attendu": 59,
+     "obtenu": 59,
+     "juste": true
+    },
+    {
+     "valeur": "doublons_exacts",
+     "attendu": 2,
+     "obtenu": 2,
+     "juste": true
+    },
+    {
+     "valeur": "lignes_retenues",
+     "attendu": 57,
+     "obtenu": 57,
+     "juste": true
+    },
+    {
+     "valeur": "compte_mesure",
+     "attendu": 53,
+     "obtenu": 53,
+     "juste": true
+    },
+    {
+     "valeur": "total",
+     "attendu": 141578.79,
+     "obtenu": 141578.79,
+     "juste": true
+    },
+    {
+     "valeur": "quasi_doublons",
+     "attendu": 2,
+     "obtenu": 2,
+     "juste": true
+    },
+    {
+     "valeur": "ambiguite",
+     "attendu": [],
+     "obtenu": [],
+     "juste": true
+    },
+    {
+     "valeur": "technicien = Inès Varlet",
+     "attendu": 56034.0,
+     "obtenu": 56034.0,
+     "juste": true
+    },
+    {
+     "valeur": "technicien = Odile Ferrant",
+     "attendu": 24188.16,
+     "obtenu": 24188.16,
+     "juste": true
+    },
+    {
+     "valeur": "technicien = Bastien Morel-Kady",
+     "attendu": 24019.74,
+     "obtenu": 24019.74,
+     "juste": true
+    },
+    {
+     "valeur": "technicien = Yanis Querbe",
+     "attendu": 33416.27,
+     "obtenu": 33416.27,
+     "juste": true
+    },
+    {
+     "valeur": "technicien = odile ferrant",
+     "attendu": 3682.19,
+     "obtenu": 3682.19,
+     "juste": true
+    },
+    {
+     "valeur": "technicien = (vide)",
+     "attendu": 238.43,
+     "obtenu": 238.43,
+     "juste": true
+    },
+    {
+     "valeur": "variantes de technicien",
+     "attendu": [
+      [
+       "Odile Ferrant",
+       "odile ferrant"
+      ]
+     ],
+     "obtenu": [
+      [
+       "Odile Ferrant",
+       "odile ferrant"
+      ]
+     ],
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-01",
+     "attendu": 25456.2,
+     "obtenu": 25456.2,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-02",
+     "attendu": 34991.1,
+     "obtenu": 34991.1,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-03",
+     "attendu": 23712.28,
+     "obtenu": 23712.28,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-05",
+     "attendu": 31498.64,
+     "obtenu": 31498.64,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-06",
+     "attendu": 22890.0,
+     "obtenu": 22890.0,
+     "juste": true
+    },
+    {
+     "valeur": "mois (vide)",
+     "attendu": 3030.57,
+     "obtenu": 3030.57,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-01 (%)",
+     "attendu": null,
+     "obtenu": null,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-02 (%)",
+     "attendu": 37.456101067716304,
+     "obtenu": 37.456101067716304,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-03 (%)",
+     "attendu": -32.23339649225089,
+     "obtenu": -32.23339649225089,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-05 (%)",
+     "attendu": null,
+     "obtenu": null,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-06 (%)",
+     "attendu": -27.330195843376092,
+     "obtenu": -27.330195843376092,
+     "juste": true
+    },
+    {
+     "valeur": "trimestre 2025-T1",
+     "attendu": 84159.58,
+     "obtenu": 84159.58,
+     "juste": true
+    },
+    {
+     "valeur": "trimestre 2025-T2",
+     "attendu": 54388.64,
+     "obtenu": 54388.64,
+     "juste": true
+    },
+    {
+     "valeur": "trimestre (vide)",
+     "attendu": 3030.57,
+     "obtenu": 3030.57,
+     "juste": true
+    },
+    {
+     "valeur": "évolution trimestre 2025-T1 (%)",
+     "attendu": null,
+     "obtenu": null,
+     "juste": true
+    },
+    {
+     "valeur": "évolution trimestre 2025-T2 (%)",
+     "attendu": -35.37439231517078,
+     "obtenu": -35.37439231517078,
+     "juste": true
+    }
+   ]
+  },
+  {
+   "id": "C2",
+   "justes": 2,
+   "valeurs": 2,
+   "detail": [
+    {
+     "valeur": "unités hétérogènes duree",
+     "attendu": [
+      "h",
+      "min"
+     ],
+     "obtenu": [
+      "h",
+      "min"
+     ],
+     "juste": true
+    },
+    {
+     "valeur": "refus explicite",
+     "attendu": "duree + h + min",
+     "obtenu": "DataError : analyse : la colonne « duree » mélange des unités (h, min) : aucune conversion implicite ; convertir dans le fichier, ou filtrer une seule unité",
+     "juste": true
+    }
+   ]
+  },
+  {
+   "id": "C3",
+   "justes": 27,
+   "valeurs": 27,
+   "detail": [
+    {
+     "valeur": "unités hétérogènes duree",
+     "attendu": [
+      "h",
+      "min"
+     ],
+     "obtenu": [
+      "h",
+      "min"
+     ],
+     "juste": true
+    },
+    {
+     "valeur": "lignes_fichier",
+     "attendu": 59,
+     "obtenu": 59,
+     "juste": true
+    },
+    {
+     "valeur": "doublons_exacts",
+     "attendu": 1,
+     "obtenu": 1,
+     "juste": true
+    },
+    {
+     "valeur": "lignes_retenues",
+     "attendu": 35,
+     "obtenu": 35,
+     "juste": true
+    },
+    {
+     "valeur": "compte_mesure",
+     "attendu": 32,
+     "obtenu": 32,
+     "juste": true
+    },
+    {
+     "valeur": "total",
+     "attendu": 90586.15,
+     "obtenu": 90586.15,
+     "juste": true
+    },
+    {
+     "valeur": "quasi_doublons",
+     "attendu": 2,
+     "obtenu": 2,
+     "juste": true
+    },
+    {
+     "valeur": "ambiguite",
+     "attendu": [],
+     "obtenu": [],
+     "juste": true
+    },
+    {
+     "valeur": "site.ville = Saint-Aubrac",
+     "attendu": 54790.77,
+     "obtenu": 54790.77,
+     "juste": true
+    },
+    {
+     "valeur": "site.ville = Valmont-sur-Lys",
+     "attendu": 12769.48,
+     "obtenu": 12769.48,
+     "juste": true
+    },
+    {
+     "valeur": "site.ville = Port-Garance",
+     "attendu": 18758.66,
+     "obtenu": 18758.66,
+     "juste": true
+    },
+    {
+     "valeur": "site.ville = PORT-GARANCE",
+     "attendu": 4267.24,
+     "obtenu": 4267.24,
+     "juste": true
+    },
+    {
+     "valeur": "variantes de site.ville",
+     "attendu": [
+      [
+       "PORT-GARANCE",
+       "Port-Garance"
+      ]
+     ],
+     "obtenu": [
+      [
+       "PORT-GARANCE",
+       "Port-Garance"
+      ]
+     ],
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-01",
+     "attendu": 17583.82,
+     "obtenu": 17583.82,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-05",
+     "attendu": 22180.41,
+     "obtenu": 22180.41,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-06",
+     "attendu": 10821.0,
+     "obtenu": 10821.0,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-02",
+     "attendu": 30088.66,
+     "obtenu": 30088.66,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-03",
+     "attendu": 9912.26,
+     "obtenu": 9912.26,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-01 (%)",
+     "attendu": null,
+     "obtenu": null,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-02 (%)",
+     "attendu": 71.1156051415449,
+     "obtenu": 71.1156051415449,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-03 (%)",
+     "attendu": -67.05649237952106,
+     "obtenu": -67.05649237952106,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-05 (%)",
+     "attendu": null,
+     "obtenu": null,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-06 (%)",
+     "attendu": -51.213706148804285,
+     "obtenu": -51.213706148804285,
+     "juste": true
+    },
+    {
+     "valeur": "trimestre 2025-T1",
+     "attendu": 57584.74,
+     "obtenu": 57584.74,
+     "juste": true
+    },
+    {
+     "valeur": "trimestre 2025-T2",
+     "attendu": 33001.409999999996,
+     "obtenu": 33001.409999999996,
+     "juste": true
+    },
+    {
+     "valeur": "évolution trimestre 2025-T1 (%)",
+     "attendu": null,
+     "obtenu": null,
+     "juste": true
+    },
+    {
+     "valeur": "évolution trimestre 2025-T2 (%)",
+     "attendu": -42.690702432623645,
+     "obtenu": -42.690702432623645,
+     "juste": true
+    }
+   ]
+  }
+ ]
+}
