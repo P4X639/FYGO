@@ -358,7 +358,12 @@ def _local(tag: str) -> str:
 
 
 def _xml(zf: zipfile.ZipFile, name: str):
-    data = zf.read(name)
+    import zlib
+    try:
+        # lecture bornée par la taille DÉCLARÉE (zipfile s'arrête là) ; une taille falsifiée échoue au contrôle CRC
+        data = zf.read(name)
+    except (zipfile.BadZipFile, zlib.error, EOFError, NotImplementedError) as e:
+        raise DataError(f"XLSX mal formé ou falsifié ({name}) : {e}") from None
     if b"<!DOCTYPE" in data or b"<!ENTITY" in data:
         raise DataError(f"XLSX refusé : déclaration DOCTYPE / ENTITY dans {name}")
     return ET.fromstring(data)

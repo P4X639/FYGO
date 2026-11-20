@@ -304,3 +304,25 @@ class ChatDataV010(ChatDataCase):
         self.enable(False)
         self.talk(("user", "Bonjour"))
         self.assertNotIn("data_analyse", self.tools_seen())
+
+
+class XlsxForgedSizeTests(Base):
+    def test_lying_declared_size_is_a_clean_data_error(self):
+        """Bombe ZIP qui MENT sur sa taille décompressée : lecture arrêtée à la taille déclarée, CRC faux → DataError."""
+        import io
+        import struct
+        import zipfile
+        from tests.test_dataset import xlsx_bytes
+        rows = '<row r="1"><c r="A1" t="inlineStr"><is><t>x</t></is></c></row>' + '<row r="2"><c r="A2"><v>1</v></c></row>' * 50000
+        b = bytearray(xlsx_bytes(rows))
+        name = "xl/worksheets/sheet1.xml"
+        info = zipfile.ZipFile(io.BytesIO(bytes(b))).getinfo(name)
+        struct.pack_into("<I", b, info.header_offset + 22, 1000)            # en-tête local
+        i = 0
+        while (i := bytes(b).find(b"PK\x01\x02", i)) >= 0:                  # répertoire central
+            n = struct.unpack_from("<H", b, i + 28)[0]
+            if bytes(b[i + 46:i + 46 + n]) == name.encode():
+                struct.pack_into("<I", b, i + 24, 1000)
+            i += 4
+        with self.assertRaises(D.DataError):
+            self.load("bombe.xlsx", bytes(b), limits=D.Limits(max_decompresse=100_000))
