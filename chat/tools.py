@@ -19,6 +19,7 @@ import json
 import secrets
 import time
 from dataclasses import dataclass, field
+from pathlib import Path as PurePath
 from typing import Callable
 
 
@@ -418,27 +419,38 @@ def _data_profile(a, args, convo):
 
 def _data_query(a, args, convo):
     from fygo.dataset import run
-    kind = {"groupby": "groupby", "agregation": "groupby", "lignes": "lignes", "pivot": "pivot"}.get(str(args.get("operation")))
+    kind = {"groupby": "groupby", "agregation": "groupby", "lignes": "lignes", "pivot": "pivot",
+            "anomalies": "anomalies"}.get(str(args.get("operation")))
     if kind is None:
-        raise ValueError("operation : groupby, lignes ou pivot")
+        raise ValueError("operation : groupby, lignes, pivot ou anomalies")
     top = args.get("top")
     if top is not None and (not isinstance(top, int) or isinstance(top, bool) or not 1 <= top <= 1000):
         raise ValueError("top : entier de 1 à 1000")
     op = {"type": kind, "fichier": str(args.get("fichier") or ""), "feuille": args.get("feuille") or None,
           "filtres": _strs(args.get("filtres"), "filtres"),
           "manquants": None if args.get("manquants") is None else str(args["manquants"])[:200]}
+    _data_v010(op, args)
     if kind == "groupby":
         op.update(by=_strs(args.get("by"), "by", 5), agg=_strs(args.get("agg"), "agg"), tri=_strs(args.get("tri"), "tri", 5), top=top)
         if not op["by"] and not op["agg"]:
             raise ValueError("groupby : by et/ou agg requis")
     elif kind == "lignes":
         op.update(colonnes=_strs(args.get("colonnes"), "colonnes", 20), tri=_strs(args.get("tri"), "tri", 5), top=top)
+    elif kind == "anomalies":
+        op.update(colonnes=_strs(args.get("colonnes"), "colonnes", 20))
     else:
         aggs = _strs(args.get("agg"), "agg", 1)
         op.update(lignes=str(args.get("lignes") or ""), colonnes_pivot=str(args.get("colonnes_pivot") or ""),
                   agg=aggs[0] if aggs else "compte")
     r = run(op, _data_roots(a), _data_limits())
     res = r["resultat"]
+    if kind == "anomalies":
+        cols = {c: {"valeurs": d["valeurs"], "manquants": d["manquants"],
+                    "iqr": {k: d["iqr"][k] for k in ("borne_basse", "borne_haute", "compte")} if d.get("iqr") else None,
+                    "iqr_enregistrements": [v["enregistrement"] for v in d.get("iqr", {}).get("valeurs", [])][:20],
+                    "zscore": {k: d["zscore"][k] for k in ("moyenne", "ecart_type", "seuil", "compte")} if d.get("zscore") else None,
+                    "zscore_valeurs": d.get("zscore", {}).get("valeurs", [])[:10]} for c, d in res["colonnes"].items()}
+        return _bounded(dict(_data_head(r), resultat={"colonnes": cols, "doublons": res["doublons"]}), None)
     table = {"colonnes": res["colonnes"], "lignes": res["lignes"]}
     if kind == "pivot":
         table["total"] = res["total"]
@@ -448,9 +460,71 @@ def _data_query(a, args, convo):
         table["top"] = res["top"]
     if res.get("valeurs_vides_ignorees"):
         table["valeurs_vides_ignorees"] = res["valeurs_vides_ignorees"]
+    for k in ("colonnes_calculees", "dedoublonnage"):
+        if res.get(k):
+            table[k] = res[k] if k == "colonnes_calculees" else {x: res[k][x] for x in ("regle", "retirees_de_la_selection")}
     payload = dict(_data_head(r), resultat=table)
     out = _bounded(payload, (table, "lignes"))
     return out
+
+
+def _data_v010(op: dict, args: dict) -> None:
+    """V0.10 : colonnes calculées déclaratives (analysées par fygo.dataexpr, aucun eval) et dédoublonnage."""
+    calcs = _strs(args.get("calculs"), "calculs", 8)
+    if calcs:
+        op["calculs"] = calcs
+    if args.get("dedoublonner") is True:
+        op["dedoublonner"] = True
+
+
+def _analyse_dir(a):
+    return PurePath(a.s.cfg.path("data", "var")) / "donnees-analyses"
+
+
+def _data_analyse(a, args, convo):
+    """Analyse complète traçable (fygo.dataanalyse) : chiffres clés avec identifiants de calcul, rapport et graphiques écrits
+    SEULEMENT dans var/donnees-analyses/<empreinte>/ (jamais dans l'espace documentaire), journal de calcul vérifiable."""
+    import hashlib
+    from fygo import dataanalyse as A
+    mesure = str(args.get("mesure") or "").strip()[:300]
+    if not mesure:
+        raise ValueError("mesure requise : colonne numérique, ou « nom = expression » (ex. ca = quantite * prix * (1 - remise))")
+    dims = _strs(args.get("dimensions"), "dimensions", 3)
+    periode = str(args.get("periode") or "").strip()[:200] or None
+    filtres = _strs(args.get("filtres"), "filtres")
+    dedup = args.get("dedoublonner") is not False                       # défaut : doublons exacts retirés (règle déclarée)
+    fichier = str(args.get("fichier") or "")
+    key = hashlib.sha256(json.dumps([fichier, mesure, dims, periode, filtres, dedup, args.get("manquants")],
+                                    ensure_ascii=False).encode()).hexdigest()[:16]
+    out = _analyse_dir(a) / key
+    s = A.analyse(fichier, out, _data_roots(a), _data_limits(), mesure=mesure, dimensions=dims, periode=periode,
+                  filtres=filtres, manquants=None if args.get("manquants") is None else str(args["manquants"])[:200],
+                  dedoublonner=dedup)
+    j = s["journal"]
+    name = mesure.partition("=")[0].strip()
+    tot = next(e for e in j["calculs"] if e["libelle"].startswith("Total de"))
+    q = j["calculs"][0]
+    payload = {"fichier": PurePath(j["fichier"]).name, "sha256": j["sha256"], "regles": j["regles"],
+               "qualite": {"id": q["id"], "lignes": q["lignes"],
+                           "manquants_par_colonne": {c["nom"]: c["manquants"] for c in q["resultat"]["resultat"]["colonnes"] if c["manquants"]}},
+               "total": {"id": tot["id"], **tot["valeurs_cles"]}}
+    for e in j["calculs"]:
+        if e["libelle"].endswith("(classement)"):
+            payload.setdefault("classements", []).append({"id": e["id"], "libelle": e["libelle"], "lignes": e["valeurs_cles"]})
+        elif e["libelle"].endswith("mensuel"):
+            payload["mensuel"] = {"id": e["id"], "lignes": e["valeurs_cles"]}
+        elif e["libelle"].startswith("Valeurs aberrantes"):
+            d = e["resultat"]["resultat"]["colonnes"][name]
+            payload["anomalies"] = {"id": e["id"], "iqr_hors_bornes": d.get("iqr", {}).get("compte"),
+                                    "iqr_bornes": [d.get("iqr", {}).get("borne_basse"), d.get("iqr", {}).get("borne_haute")],
+                                    "zscore_sup_seuil": [{"enregistrement": v["enregistrement"], "valeur": v["valeur"], "z": round(v["z"], 2)}
+                                                         for v in d.get("zscore", {}).get("valeurs", [])[:10]]}
+    payload["graphiques"] = [{"fichier": str(out / g["fichier"]), "titre": g["titre"], "calcul": g["calcul"]} for g in j["graphiques"]]
+    payload["rapport"] = {"html": str(out / "rapport.html"), "markdown": str(out / "rapport.md"), "journal": str(out / "journal.json"),
+                          "verification": f"python3 -m fygo data verify {out / 'journal.json'}"}
+    payload["consigne"] = ("chaque chiffre cité doit être recopié d'ici, suivi de son identifiant de calcul entre crochets, ex. [C03] ; "
+                           "ne calcule rien toi-même ; donne le chemin du rapport et des graphiques")
+    return _bounded(payload, None)
 
 
 _DATA_FILE = {"type": "string", "description": "chemin d'un fichier CSV, TSV, JSON, JSON Lines ou XLSX sous une racine de "
@@ -480,8 +554,25 @@ REGISTRY += [
               top={"type": "integer", "description": "N premières lignes après tri (1 à 1000)"},
               colonnes=dict(_DATA_LIST, description="lignes : colonnes à rendre"),
               lignes={"type": "string", "description": "pivot : colonne en lignes"},
-              colonnes_pivot={"type": "string", "description": "pivot : colonne en colonnes"}),
+              colonnes_pivot={"type": "string", "description": "pivot : colonne en colonnes"},
+              calculs=dict(_DATA_LIST, description="colonnes calculées « nom = expression » (+ - * / parenthèses ; fonctions mois(date), "
+                                                   "annee, trimestre, defaut(x, v), arrondi(x, n)), ex. « ca = quantite * prix * (1 - remise) »"),
+              dedoublonner={"type": "boolean", "description": "retirer les lignes exactement identiques (première gardée)"}),
          ("fichier", "operation"), _data_on, _data_query, timeout=60),
+    Tool("data_analyse", "Analyse COMPLÈTE et traçable d'un fichier de données de l'espace documentaire : qualité (manquants, "
+         "doublons), valeurs aberrantes (IQR, z-score), total, classement par dimension avec parts, évolution mensuelle, tableau "
+         "croisé, graphiques SVG et rapport (HTML, Markdown) avec journal de calcul vérifiable. Chaque chiffre porte un identifiant "
+         "[Cxx]. Le fichier source n'est jamais modifié ; le rapport est écrit dans var/donnees-analyses/.",
+         {"fichier": _DATA_FILE,
+          "mesure": {"type": "string", "description": "colonne numérique, ou colonne calculée « nom = expression », ex. "
+                                                      "« ca = quantite * prix_unitaire * (1 - remise) »"},
+          "dimensions": dict(_DATA_LIST, description="colonnes de regroupement pour les classements, ex. [\"region\"]"),
+          "periode": {"type": "string", "description": "colonne de date pour l'évolution mensuelle"},
+          "filtres": _DATA_COMMON["filtres"], "manquants": _DATA_COMMON["manquants"],
+          "dedoublonner": {"type": "boolean", "description": "retirer les doublons exacts (défaut : oui)"}},
+         ("fichier", "mesure"), _data_on, _data_analyse, timeout=90,
+         hint="data_analyse pour une analyse complète avec rapport et graphiques (recopie les chiffres avec leur identifiant [Cxx], "
+              "ne calcule rien toi-même)"),
 ]
 
 BY_NAME = {t.name: t for t in REGISTRY}
