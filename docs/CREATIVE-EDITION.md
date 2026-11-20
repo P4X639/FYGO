@@ -1,6 +1,7 @@
 # FYGO Creative — édition progressive d'une image (V0.10, branche `v010-creative`)
 
-État au 2026-11-20. **Expérimental**, développé dans le clone `~/experiments/fygo-v010-creative`, non déployé en production.
+État au 2026-11-20. **Expérimental** (inpainting, variante, agrandissement, outpainting : **mesurés en réel** ; chat : testé
+unitairement + chemin Guardian réel), développé dans le clone `~/experiments/fygo-v010-creative`, non déployé en production.
 Ce document distingue partout : **mesuré ici** (exécuté sur la machine, fichiers à l'appui), **testé unitairement** (moteur
 factice), **documenté par le projet amont** (non vérifié ici), **proposé** (rien d'installé).
 
@@ -46,18 +47,18 @@ Licences : **du code** et **des poids**, relevées sur les fiches publiques le 2
 | Besoin | Voie | Moteur | Modèle (poids) | Licence code / poids | Taille à télécharger | Mémoire | AMD Vulkan / ROCm | Latence | Qualité attendue | État ici |
 |---|---|---|---|---|---|---|---|---|---|---|
 | texte → image | diffusion | sd.cpp | Z-Image Turbo Q4_K + Qwen3-4B + VAE FLUX | MIT / Apache-2.0 | (installé, 6,7 Go) | ≈ 4 Gio VRAM + 6 Gio GTT (mesuré § 5) | **Vulkan mesuré** | 32–34 s à 832×1216 | bonne | **opérationnel** |
-| image → image (variante) | img2img | sd.cpp | Z-Image Turbo | idem | 0 | idem | **Vulkan mesuré** | § 5 | sujet conservé à force ≤ 0,5 ; recomposé au-delà | **mesuré** |
-| inpainting avec masque | img2img masqué | sd.cpp | Z-Image Turbo | idem | 0 | idem | **Vulkan mesuré** | § 5 | bonne sur une bande (fleurs) ; couture invisible ici | **mesuré** |
+| image → image (variante) | img2img | sd.cpp | Z-Image Turbo | idem | 0 | idem | **Vulkan mesuré** | 18 s (0,3) à 23 s (0,5) | sujet conservé à force ≤ 0,5 ; recomposé au-delà | **mesuré** |
+| inpainting avec masque | img2img masqué | sd.cpp | Z-Image Turbo | idem | 0 | idem | **Vulkan mesuré** | 32–34 s | bonne sur une bande (fleurs) ; couture invisible ici | **mesuré** |
 | inpainting dédié | modèle « inpaint » (canal masque) | sd.cpp, ComfyUI | SDXL Inpainting 0.1 / FLUX.1 Fill dev | MIT / OpenRAIL++-M ; **FLUX.1 Fill dev : non commerciale** | 6,9 Go / 12–24 Go | 8–24 Gio | sd.cpp Vulkan : documenté | 20–60 s (estimé) | meilleure cohérence aux bords d'objets | proposé, **non prioritaire** (le masqué suffit ici) |
-| outpainting | toile agrandie + masque | sd.cpp | Z-Image Turbo | idem | 0 | idem | **Vulkan mesuré** | § 5 | correcte sur fond simple (prairie) ; à juger sur fonds structurés | **mesuré** |
+| outpainting | toile agrandie + masque | sd.cpp | Z-Image Turbo | idem | 0 | idem | **Vulkan mesuré** | 39–44 s | inégale : bonne vers le haut (ciel), médiocre sur le côté (couture, horizon non prolongé) | **mesuré** |
 | édition par instructions | édition à référence | sd.cpp (`-r`) | **FLUX.2 klein 4B** (distillé, 4 pas) | MIT / **Apache-2.0** | GGUF Q4_K_M 2,6 Go (Q8_0 4,3 Go) + VAE FLUX.2 ≈ 0,3 Go + Qwen3-4B (**déjà installé**, à vérifier : la doc amont cite `qwen_3_4b`, base et non Instruct) | ≈ 8–13 Gio (fiche : « ~13 Go » en BF16) | sd.cpp Vulkan : documenté amont, **non vérifié** | quelques s à 30 s (4 pas, estimé) | multi-référence ; qualité d'édition à mesurer | **proposé, premier choix** (§ 8) |
 | édition par instructions | édition à référence | sd.cpp (`-r`, `--model-args qwen_image_zero_cond_t=true`) | **Qwen-Image-Edit-2511** | MIT / **Apache-2.0** | GGUF Q4_K_M 12,8 Go (Q8_0 22,4 Go) + Qwen2.5-VL-7B (≈ 5–8 Go) + VAE Qwen-Image (≈ 0,25 Go) | ≈ 20–30 Gio (estimé) ; possible grâce à la mémoire unifiée | sd.cpp Vulkan : documenté amont ; ComfyUI ROCm : rapporté par des utilisateurs | 1 à 3 min (20B, estimé) | référence open source de l'édition (texte dans l'image, conservation) | proposé, **second choix** (lourd) |
 | édition par instructions | édition à référence | sd.cpp / ComfyUI | FLUX.1 Kontext dev | MIT / **licence non commerciale FLUX.1 [dev]** | ≈ 7–12 Go GGUF + T5-XXL + CLIP-L | ≈ 16 Gio | documenté | ≈ 1 min | bonne | **écarté** (licence) |
 | édition par instructions | — | — | Z-Image-Edit (Tongyi) | Apache-2.0 annoncée | poids **non publiés** d'après la fiche Z-Image-Turbo (« to be released ») | — | — | — | — | à surveiller (veille) |
 | conservation du sujet (identité) | IP-Adapter, PuLID, PhotoMaker | sd.cpp | selon modèle de base (SD/SDXL/FLUX) | variable | 0,1–2 Go | — | documenté | — | utile pour des personnes ; peu utile ici | non prioritaire |
 | conservation de la composition | ControlNet (canny, depth) | sd.cpp | ControlNet SDXL / FLUX | Apache-2.0 (code) ; poids selon base | 1,2–3,6 Go | +2–4 Gio | documenté | +20 % | garde les contours | non prioritaire (inpainting masqué conserve déjà l'extérieur du masque) |
-| variantes | img2img, graines | sd.cpp | Z-Image Turbo | idem | 0 | idem | mesuré | § 5 | bonne | **mesuré** |
-| agrandissement (sans IA) | Lanczos + img2img faible force | sd.cpp | Z-Image Turbo | idem | 0 | idem | **mesuré** | § 5 | net mais **réinvente** des détails ; limité par `max_pixels` (1536²) | **mesuré** |
+| variantes | img2img, graines | sd.cpp | Z-Image Turbo | idem | 0 | idem | mesuré | 18–23 s | bonne | **mesuré** |
+| agrandissement (sans IA) | Lanczos + img2img faible force | sd.cpp | Z-Image Turbo | idem | 0 | idem | **mesuré** | 28 s (×1,25) | net mais **réinvente** des détails ; limité par `max_pixels` (1536²) | **mesuré** |
 | super-résolution IA | ESRGAN | sd.cpp `-M upscale` | Real-ESRGAN x4plus (photo) / x4plus_anime_6B | BSD-3-Clause / BSD-3-Clause | 64 Mo / 18 Mo | < 2 Gio | sd.cpp Vulkan : documenté | quelques s | fidèle (pas de réinvention), ×4 | proposé (§ 8), **petit et sans risque de licence** |
 | moteur alternatif | graphe de nœuds | ComfyUI | tous les ci-dessus | GPL-3.0 / selon poids | + PyTorch ROCm (≈ 5–10 Go) | — | ROCm « TheRock » gfx1151 : rapporté, instable | — | le plus complet (masques à la main, workflows) | **non retenu maintenant** : pile Python lourde, aucun besoin que sd.cpp ne couvre |
 
@@ -149,6 +150,8 @@ page `var/creative/projects/mouton/compare.html` (hors git, `var/` ignoré).
 | variante (v7, graine 22) | 832×1216 | 0,5 | 22,4 | 0,41 | 4,14 | 6,05 | 26,9 dB, écart 19,1 |
 | variante (v3, graine 21) | 832×1216 | 0,3 | 18,4 | 0,38 | 4,15 | 6,05 | 28,4 dB, écart 11,9 |
 | outpainting droite +256 (v4, **défaut**) | 1088×1216 | 1,0 | 42,4 | 0,54 | 4,31 | 6,07 | bande ajoutée restée grise : voir ci-dessous |
+| outpainting droite +256, toile FYGO (v8) | 1088×1216 | 1,0 | 43,5 | 0,54 | 4,31 | 6,07 | original : **39,3 dB**, écart 1,72 |
+| outpainting haut +256, toile FYGO (v9) | 832×1472 | 1,0 | 38,9 | 0,54 | 4,25 | 6,07 | original : 35,7 dB, écart 3,28 |
 | agrandissement ×1,25 (v5) | 1040×1520 | 0,3 | 27,9 | 0,43 | 5,26 | 6,05 | 28,6 dB contre le parent agrandi en Lanczos |
 | chemin Guardian (`media_edit`, rôle chat), inpainting | 832×1216 | 1,0 | 31,9 | — | — | — | source intacte (empreinte), v0 en 0444, copie `P-000000000002.png`, journal Guardian « ok » |
 
@@ -170,8 +173,12 @@ de débruitage sur 8 et dure 18 s. Un serveur résident (`sd-server`, livré ave
   régénérée (un arbre et un second mouton coupé). Masque correct (vérifié pixel par pixel) : sd-cli applique au masque le même
   calage `fit-pad` que l'image d'entrée, la bande ajoutée devenant « à conserver ». Règle explicite
   tentée ensuite (règle propre au masque) : **refusée par sd-cli** (« mask geometry conflicts with init; configure geometry on
-  init and filter on mask »). Correction retenue : toile préparée par FYGO, sans prétraitement (voir § 3) ; nouvel essai
-  ci-dessous.
+  init and filter on mask »). Correction retenue : toile préparée par FYGO, sans prétraitement (voir § 3).
+- **Outpainting avec toile FYGO (v8, v9)** : la bande est régénérée et l'original conservé. **Vers le haut (v9) : bon** —
+  ciel nuageux et collines prolongés de façon cohérente, mouton intact. **Vers la droite (v8) : médiocre** — couture verticale
+  nette, la bande montre une prairie fleurie vue de plus haut qui ne prolonge ni l'horizon ni les collines. Une graine par
+  côté : à confirmer. Pistes non essayées (pas de boucle d'optimisation) : remplir la bande en prolongeant les pixels du bord
+  au lieu du gris, recouvrement plus large (64–96 px) et fondu (`--feather`), force < 1 sur la couture.
 
 ## 6. Commandes pour essayer (dans le clone ; GPU : hors bac à sable Claude Code, sous le verrou des bancs)
 
@@ -217,6 +224,7 @@ régénéré, dans une racine autorisée). Fondu de la couture : `--feather 16`.
 - **Hors masque, l'image n'est pas bit à bit identique** : aller-retour par le VAE (PSNR ≈ 40 dB hors masque, écart moyen
   ≈ 1,8 / 255 — invisible à l'œil, mesuré § 5). Un recollage exact des pixels d'origine hors masque demanderait de décoder les
   pixels (Pillow ou code PNG maison) : non fait.
+- **Outpainting latéral** peu cohérent dans l'essai (couture, horizon non prolongé) ; vers le haut, bon. Parent PNG requis.
 - **Agrandissement** borné par `max_pixels` (1536² ≈ 2,36 Mpx : ×1,25 au plus pour 832×1216) et **réinventant** les détails ;
   une vraie super-résolution fidèle demande ESRGAN (§ 8).
 - **Chat** : outil `media_edit` testé unitairement (faux moteur, faux modèle) et chemin Guardian essayé en réel ; **pas**
@@ -257,3 +265,16 @@ doc = "docs/CREATIVE-EDITION.md"
 
 et, dans l'entrée existante `fygo-chat`, une fois la décision A prise : description complétée par « modification de l'image
 précédente sur confirmation ».
+
+## 10. Preuves et reprise
+
+Fichiers conservés (hors git, `var/` ignoré) dans `~/experiments/fygo-v010-creative/` :
+
+- `var/creative/projects/mouton/` : v0 (original, sha256 `f0df1d09…`), v1 (fleurs), v2–v9, masques, toiles, `history.json`,
+  `compare.html` ;
+- `var/reports/creative-v010/` : `bench.jsonl` (toutes les exécutions, échecs compris), `qualite-mouton.json`,
+  `planche-mouton-v1.png` … `v9.png`, `guardian-trial.json`, journaux des lots `run-batch*.log`, `tests-full.log` ;
+- `var/media-essai/20261120-101414/` : essai du chemin Guardian (source `P-000000000001.png` intacte, copie `P-000000000002.png`).
+
+Reprise : décisions du § 8 (A en premier : essai de l'outil de chat sur une instance d'essai, jeu de formulations « modifier »
+contre « nouvelle image ») ; pistes d'outpainting latéral (§ 5) ; `sd-server` résident pour réduire les durées (non mesuré).
