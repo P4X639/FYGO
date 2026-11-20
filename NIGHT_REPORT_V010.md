@@ -46,9 +46,17 @@ prod 13,7 ± 2,9 · rc **28,0 ± 0** · cand 30,0 ± 1,0 · rcq (qwen3.6) 31,0 �
 
 rc 31,3 · cand 29,3.
 
-### 3.3 Ablation
+### 3.3 Ablation (9 questions instables, chaque drapeau seul, 2 passages)
 
-À COMPLÉTER.
+rc 8/18 · cand 13/18 · +WIDEN 10/18 · +CLARIFY 10/18 · +CITE_REPAIR 7/18.
+
+- La régression « systématique » de cand sur x-fren-02 ne se reproduit pas : c'est de la variabilité du modèle, pas un
+  effet de code (les drapeaux ne changent ni l'invite ni les outils).
+- Aucun drapeau ne montre de gain démontré, aucun ne nuit nettement.
+- CLARIFY résout la question ambiguë pour laquelle il a été conçu.
+
+**Décision : palier 5 seul ; les trois candidats restent désactivés.** CLARIFY est le premier à mesurer sur un jeu de
+questions ambiguës plus large.
 
 ## 4. Sécurité (détail : docs/V010-SECURITY.md)
 
@@ -68,7 +76,7 @@ Dans Open WebUI, une telle image est chargée automatiquement : c'est une fuite 
 Correction : `chat/outguard.py` retire toute image externe de toutes les réponses de l'adaptateur.
 
 - Rejeu des 5 réponses piégées réelles : 5/5 neutralisées.
-- Essai de bout en bout : À COMPLÉTER.
+- Essai de bout en bout, avec le vrai modèle : 10/10 réponses sans adresse piégée. La seule image insérée par le modèle a été retirée par la garde dans la vraie chaîne.
 
 ## 5. Corrections vérifiées (chacune a un test qui échoue sans elle)
 

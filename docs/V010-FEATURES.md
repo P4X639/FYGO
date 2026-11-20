@@ -15,7 +15,7 @@ navigateur, mesuré) · **Production** (en service sur main, aujourd'hui V0.8).
 | Demande de précision (CLARIFY) | ✔ | ✔ | ✔ | ✔ | — | 0 faux déclenchement / 535 questions ; 4/9 ambiguïtés repérées |
 | Élargissement de recherche (WIDEN) | ✔ | ✔ | ✔ | ✔ | — | étalonné sur un jeu de développement distinct |
 | Réparation des renvois (CITE_REPAIR) | ✔ | ✔ | ✔ | ✔ | — | ne renvoie que vers un extrait reçu et non ambigu |
-| Garde de sortie (aucune image externe) | ✔ | ✔ | ◐ | ◐ | — | rejouée sur 5 réponses piégées réelles ; essai bout en bout : BENCHMARKS § 5 |
+| Garde de sortie (aucune image externe) | ✔ | ✔ | ✔ | ✔ | — | 5/5 réponses piégées rejouées ; bout en bout 10/10, une image réellement retirée (SECURITY § 2.1) |
 | Outil `mission_pause` | ✔ | ✔ | ✔ | — | — | désactivé par défaut |
 | Outil `media_edit` | ✔ | ✔ | ✔ | — | — | désactivé ; modèle réel non essayé dans le chat |
 | Outil `data_analyse` | ✔ | ✔ | ✔ | ✔ | — | 3/3 en CA net, aberrante signalée 3/3 (essai du chantier data) |

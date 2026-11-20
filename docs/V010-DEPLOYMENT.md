@@ -23,7 +23,7 @@ Chacun a un test qui échoue sans lui.
 | Option | Où | Pré-requis avant activation |
 |---|---|---|
 | Palier 5 de l'Assistant (`FYGO_CHAT_EXPERIMENTAL`, `FYGO_CHAT_CITE_LABELS`, `FYGO_CHAT_FINAL_RETRY`) | environnement de fygo-chat-adapter | déjà mesuré (V0.9 et V0.10) : voir docs/V010-BENCHMARKS.md |
-| Candidats V0.10 (`FYGO_CHAT_CLARIFY`, `FYGO_CHAT_WIDEN`, `FYGO_CHAT_CITE_REPAIR`) | idem | voir docs/V010-BENCHMARKS.md § 2 pour la décision mesurée |
+| Candidats V0.10 (`FYGO_CHAT_CLARIFY`, `FYGO_CHAT_WIDEN`, `FYGO_CHAT_CITE_REPAIR`) | idem | **non retenus** : aucun gain démontré (§ 2.3–2.4) ; CLARIFY à mesurer sur plus de questions ambiguës |
 | Outil `mission_pause` | `[chat] outil_suspension = true` | essai réel dans le chat |
 | Outil `media_edit` | `[creative.edit] chat = true` | essai réel dans le chat, avec le vrai modèle |
 | Outil `data_analyse` | `[chat] outils_donnees = true` | fait (3/3), mais un seul jeu et un seul modèle |
@@ -37,7 +37,7 @@ Les paliers 1 à 6 de la V0.9 (NIGHT_REPORT_V09.md § 13) restent valables. La V
 |---|---|---|---|---|
 | 0 | Sauvegarde complète vérifiée ; étiquette `prod-avant-v010` sur main | aucun | `python3 -I scripts/fygo-snapshot.py --verify DOSSIER` : 14/14 (sans option, le script crée une sauvegarde ; en production, `--help` en crée une aussi : corrigé sur v010) | — |
 | 1 | Fusion `v010` → `main` (inclut la V0.9), options « off » | fygo-ui, fygo-chat-adapter | santé VERT ; suite de tests ; `release-check` ; 24 h sans `ui_error` ; une question avec image piégée → image retirée | `git checkout prod-avant-v010`, redémarrer les deux services |
-| 2 | Assistant : palier 5 (+ candidats V0.10 si la mesure les retient) | fygo-chat-adapter | 3 passages en production sur le jeu 4 ≥ 26/32, 0 réponse vide | retirer les variables d'environnement |
+| 2 | Assistant : palier 5 seul (les candidats V0.10 ne sont pas retenus : V010-BENCHMARKS.md § 2.3–2.4) | fygo-chat-adapter | 3 passages en production sur le jeu 4 ≥ 26/32, 0 réponse vide | retirer les variables d'environnement |
 | 3 | Paliers V0.9 2, 3, 5, 6 (identité web, actions, architecture A1/A2/A4, identité du chat), **dans leur ordre et en présence du propriétaire** | voir V0.9 | voir V0.9 | voir V0.9 |
 | 4 | Outils du chat un par un (`data_analyse`, puis `mission_pause`, puis `media_edit`) | fygo-chat-adapter | essai réel de chacun dans le chat | option à `false` |
 

@@ -64,7 +64,35 @@ rc → cand : **−2,0** par passage, IC 95 % [−5,3 ; 1], paires 5 / 11, p = 0
 
 ### 2.4 Ablation (9 questions où rc et cand diffèrent, 2 passages par drapeau)
 
-À COMPLÉTER (`reports/ab-*.json`).
+Jeu `evals/ablation_v010.json` : les 9 questions où rc et cand différaient. 2 passages par configuration, entrelacés,
+13 h 09 à 13 h 36 ; note `reports/score-ablation.json`. Chaque drapeau est ajouté **seul** au palier 5.
+
+| Question | rc | cand | +WIDEN | +CLARIFY | +CITE_REPAIR |
+|---|---|---|---|---|---|
+| x-hom-02 | 2/2 | 2/2 | 2/2 | 1/2 | 1/2 |
+| x-fren-01 | 0/2 | 0/2 | 1/2 | 0/2 | 0/2 |
+| x-fren-02 | 1/2 | 1/2 | 1/2 | 2/2 | 1/2 |
+| x-multi-03 | 1/2 | 2/2 | 1/2 | 0/2 | 0/2 |
+| x-abs-03 | 2/2 | 1/2 | 0/2 | 2/2 | 1/2 |
+| y-doc-08 | 1/2 | 2/2 | 2/2 | 1/2 | 2/2 |
+| y-doc-11 | 0/2 | 2/2 | 1/2 | 0/2 | 0/2 |
+| y-prem-03 | 1/2 | 1/2 | 1/2 | 2/2 | 1/2 |
+| y-amb-01 | 0/2 | 2/2 | 1/2 | 2/2 | 1/2 |
+| **total** | 8/18 | 13/18 | 10/18 | 10/18 | 7/18 |
+
+Lecture :
+
+- Ces questions ont été choisies **parce qu'elles variaient**. Les écarts de la série tiennent surtout à la variabilité
+  du modèle sur des questions instables.
+- La « régression systématique » de x-fren-02 (rc 3/3 contre cand 0/3 dans la série) ne se reproduit pas : 1/2 de part
+  et d'autre. Les drapeaux ne changent ni l'invite ni la liste des outils (vérifié dans le code).
+- Aucun drapeau ne nuit de façon nette.
+- Seul effet cohérent avec sa conception : CLARIFY résout la question ambiguë y-amb-01 (2/2). Il a déjà montré
+  0 faux déclenchement sur 535 questions.
+- WIDEN aide en partie la récupération manquée (y-doc-11) mais peut ramener un extrait voisin plutôt que le bon
+  (x-multi-03 dans la série).
+- **Décision** : aucun drapeau ne montre de gain démontré ; tous restent désactivés. CLARIFY est le premier
+  candidat à une mesure dédiée sur davantage de questions ambiguës (le jeu 4 n'en compte que 2).
 
 ## 3. Données (chantier 3) — réel
 
