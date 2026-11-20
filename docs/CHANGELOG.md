@@ -83,7 +83,7 @@ Périmètre et état réel de chaque fonction : docs/V0.2.md. Rien de la V0.1 n'
 - Publication : numéro 0.7.0 (`fygo/__init__.py`), étiquette annotée `v0.7.0` ; sauvegarde complète restaurable
   (`scripts/fygo-snapshot.py`, vérifiée 14 / 14) ; retour à la 0.6.0 documenté et exercé dans un clone (docs/ROLLBACK.md).
 
-## 0.8 — en développement (sur `main`, non publiée ; version stable : 0.7.0)
+## 0.8 — 2026-11-19 (fusionnée sur `main`, non publiée ; version stable : 0.7.0)
 - Plan par lots indépendants : docs/V0.8.md.
 - Page « Découvrir FYGO » (`/dashboard/decouvrir`, 18/11) : fiche d'identité, présentation, objectifs et état réel des
   fonctions, histoire tirée de Git, architecture, guide (docs/GUIDE.md, commandes vérifiées), développement et open source
@@ -109,3 +109,30 @@ Périmètre et état réel de chaque fonction : docs/V0.2.md. Rien de la V0.1 n'
   minuteries 6 h 15 et 7 h avec reprise. docs/INTELLIGENCE.md section 8.
 - Lot G (préparé, désactivé) : identité signée d'Open WebUI vérifiée par l'adaptateur (`chat/identity.py`), rôle Guardian par
   compte, isolation des bases, liens, outils, propositions, images, missions ; `[chat]` dans fygo.toml ; ADR-060.
+
+## 0.9 — 2026-11-20 (release candidate `v09-rc1`, fusionnée sur `main` avec la 0.10 ; non publiée)
+- Détail : NIGHT_REPORT_V09.md, docs/INTEGRATION-V09.md.
+- Sécurité : 12 défauts corrigés, dont l'injection d'option dans le lancement de mission ; identité web préparée et
+  **désactivée** (docs/SECURITE-WEB.md).
+- Interface : console des missions (annulation, reprise), import guidé depuis le navigateur, portail des services, `/labo`.
+- Assistant : palier 5 (P1–P4, libellés de renvoi, `FYGO_CHAT_FINAL_RETRY`), désactivé par défaut.
+- Données : `fygo data`, `report-doc`.
+- Modèles : routage en mode conseil (désactivé), essais isolés (`scripts/essai.py`).
+
+## 0.10 — en développement (fusionnée sur `main` le 2026-11-20, palier 1 de docs/V010-DEPLOYMENT.md ; non publiée)
+- Détail : NIGHT_REPORT_V010.md, docs/V010-FEATURES.md (matrice des capacités), docs/V010-BENCHMARKS.md.
+- Sécurité :
+  - garde de sortie de l'adaptateur de chat (`chat/outguard.py`) : aucune image externe dans une réponse, active par
+    défaut ;
+  - une mission sur données locales n'a plus accès au Web ;
+  - `docspace` refuse `..` avant toute recherche.
+- Missions :
+  - registre d'idempotence, reprise sans double exécution, suspension, estimation, livrables, avis de fin ;
+  - une étape en échec ne laisse plus la mission « terminée ».
+- Création d'images : édition réelle (inpainting, variante, outpainting, agrandissement), versions, page avant/après ;
+  outil de chat `media_edit` désactivé.
+- Données : analyse traçable (journal de calcul vérifiable, oracle 46/46), colonnes calculées sans `eval`, anomalies,
+  exports ; outil `data_analyse` désactivé ; inventaire CSV « ; » et XLSX corrigé.
+- Portail : 12 catégories d'usage, recherche par usage, ressources, liens et sections vérifiés en direct.
+- Assistant : jeu de validation n° 4 ; candidats CLARIFY, WIDEN, CITE_REPAIR mesurés et **non retenus** (désactivés).
+- Outils : `fygo-snapshot.py --help` n'effectue plus de sauvegarde ; `release-check` laisse 900 s à la suite de tests.
