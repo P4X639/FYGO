@@ -116,13 +116,19 @@ class Builder:
 
 
 def _data_section(b: Builder, doc: dict, name: str):
-    results = (doc.get("resultats") or []) + (doc.get("graphiques_resultats") or []) if "resultats" in doc else [doc]
+    ids = {}
+    if "calculs" in doc:                         # journal de calcul de `fygo data analyse` (V0.10) : un bloc par calcul Cxx
+        results = [c.get("resultat") for c in doc["calculs"] if isinstance(c, dict)]
+        ids = {id(c.get("resultat")): f"[{c.get('id')}] {c.get('libelle')}" for c in doc["calculs"] if isinstance(c, dict)}
+    else:
+        results = (doc.get("resultats") or []) + (doc.get("graphiques_resultats") or []) if "resultats" in doc else [doc]
     for r in results:
         if not isinstance(r, dict) or "provenance" not in r or "operation" not in r:
             raise DocError(f"{name} : résultat `fygo data` attendu (provenance, operation, resultat)")
         kind = r["operation"]["type"]
         title = {"profil": "Profil des colonnes", "groupby": "Agrégation", "lignes": "Enregistrements", "pivot": "Tableau croisé",
-                 "graphique": "Série du graphique"}.get(kind, kind)
+                 "graphique": "Série du graphique", "anomalies": "Valeurs aberrantes"}.get(kind, kind)
+        title = ids.get(id(r), title)
         header, rows = D.result_table(r)
         if kind == "graphique":
             b.chart(D.C_title(r), D.render_chart(r))

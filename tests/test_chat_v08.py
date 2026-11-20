@@ -19,7 +19,7 @@ from tests.test_chat_identity import IdentityCase
 HISTORIC = ["fygo_catalogue", "kb_search", "skill_run", "skill_test", "fygo_journal", "pipeline_run", "mission_propose", "fygo_plan",
             "image_propose", "mission_resume", "mission_status"]
 NEW = ["missions_list", "mission_history", "mission_cancel", "docspace_inventory"]
-DATA = ["data_profile", "data_query"]                 # V0.9, expérimental, désactivés par défaut
+DATA = ["data_profile", "data_query", "data_analyse"]   # V0.9 / V0.10, expérimental, désactivés par défaut
 V010 = ["mission_pause"]                              # V0.10, expérimental, désactivé par défaut
 EDIT = ["media_edit"]                                 # V0.10, expérimental, désactivé par défaut
 

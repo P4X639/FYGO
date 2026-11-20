@@ -1,0 +1,664 @@
+{
+ "auteur": "FYGO OS — fygo data analyse + fygo report-doc",
+ "blocs": [
+  {
+   "niveau": 2,
+   "t": "h",
+   "texte": "Résumé"
+  },
+  {
+   "t": "p",
+   "texte": "Rapport produit en ligne de commande, sans modèle de langage : `fygo data analyse` calcule (journal de calcul vérifiable, chaque chiffre identifié par Cxx), `fygo report-doc` met en page (Markdown, HTML autonome, ODT, manifeste SHA-256). Données entièrement synthétiques (demo-v010/generer_ventes.py, graine 20261120)."
+  },
+  {
+   "t": "p",
+   "texte": "Règles : CA = quantite × prix_unitaire × (1 − remise) ; une variable manquante exclut la ligne du CA (comptée) ; doublons exacts retirés ; région ou date manquante → groupe « (vide) »."
+  },
+  {
+   "niveau": 2,
+   "t": "h",
+   "texte": "Calculs (journal complet)"
+  },
+  {
+   "t": "p",
+   "texte": "Chaque tableau reprend un calcul du journal, avec sa source et son empreinte."
+  },
+  {
+   "csv": "tableau_01.csv",
+   "entete": [
+    "colonne",
+    "type",
+    "compte",
+    "manquants",
+    "manquants_detail",
+    "distincts",
+    "min",
+    "max",
+    "etendue",
+    "somme",
+    "moyenne",
+    "mediane",
+    "variance",
+    "ecart_type",
+    "q1",
+    "q3",
+    "valeurs_frequentes"
+   ],
+   "lignes": [
+    [
+     "commande",
+     "texte",
+     600,
+     0,
+     "",
+     600,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     "C00001 (1); C00002 (1); C00003 (1); C00004 (1); C00005 (1)"
+    ],
+    [
+     "date",
+     "date",
+     598,
+     2,
+     "« vides » × 2",
+     289,
+     "2025-01-01",
+     "2025-12-31",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    [
+     "produit",
+     "texte",
+     600,
+     0,
+     "",
+     6,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     "Clavier (112); Souris (108); Écran 27 (103); Station d'accueil (97); Casque (96)"
+    ],
+    [
+     "region",
+     "texte",
+     597,
+     3,
+     "« vides » × 3",
+     5,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     "Sud (141); Ouest (134); Nord (131); Est (110); Centre (81)"
+    ],
+    [
+     "quantite",
+     "entier",
+     595,
+     5,
+     "« vides » × 5",
+     21,
+     1,
+     500,
+     499,
+     6675,
+     11.218487394957982,
+     10,
+     437.5346744758509,
+     20.917329525440167,
+     6.0,
+     15.5,
+     null
+    ],
+    [
+     "prix_unitaire",
+     "decimal",
+     596,
+     4,
+     "« NA » × 4",
+     18,
+     18.52,
+     261.45,
+     242.92999999999998,
+     58951.75,
+     98.9123322147651,
+     62.9,
+     6341.314642450792,
+     79.63237182484767,
+     39.9,
+     149.0,
+     null
+    ],
+    [
+     "remise",
+     "decimal",
+     594,
+     6,
+     "« vides » × 6",
+     4,
+     0.0,
+     0.15,
+     0.15,
+     29.55,
+     0.04974747474747475,
+     0.05,
+     0.0033262430374572027,
+     0.05767359046788402,
+     0.0,
+     0.1,
+     null
+    ],
+    [
+     "paye",
+     "booleen",
+     600,
+     0,
+     "",
+     2,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    [
+     "ca",
+     "decimal",
+     585,
+     15,
+     "« vides » × 15",
+     428,
+     18.52,
+     70775.0,
+     70756.48,
+     638976.819,
+     1092.2680666666668,
+     586.6,
+     9434016.90812832,
+     3071.4844795519184,
+     251.39999999999998,
+     1343.7900000000002,
+     null
+    ],
+    [
+     "mois",
+     "texte",
+     598,
+     2,
+     "« vides » × 2",
+     12,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     "2025-09 (58); 2025-06 (53); 2025-08 (53); 2025-10 (53); 2025-01 (51)"
+    ]
+   ],
+   "t": "table",
+   "titre": "[C01] Qualité des données (profil de toutes les colonnes) — profil ; calculs ca = quantite * prix_unitaire * (1 - remise) ; mois = mois([date]) ; doublons exacts retirés ; manquants : vides + NA, N/A, null, -",
+   "total_lignes": 10
+  },
+  {
+   "t": "p",
+   "texte": "Anomalies : 0 ligne(s) en double ; colonnes constantes : aucune ; valeurs aberrantes (IQR) : quantite (1), ca (36)."
+  },
+  {
+   "t": "source",
+   "texte": "Données : ventes.csv — SHA-256 7dfa3e2a5016dfcdea59a527c64abe9288e80ac4757b21e8168875e90a600c93 — 600 enregistrement(s) utilisé(s) sur 612 — empreinte du résultat 4c16b57bf0cd6c5356a4eca1cc1c4029af2ed2d19523a73e9e08edb4ef98206a — fygo.dataset 0.3, calculé le 2026-11-20T11:02:19 ; recalculable par `fygo data verify`."
+  },
+  {
+   "csv": "tableau_02.csv",
+   "entete": [
+    "colonne",
+    "valeurs",
+    "manquants",
+    "iqr_borne_basse",
+    "iqr_borne_haute",
+    "iqr_compte",
+    "moyenne",
+    "ecart_type",
+    "seuil_z",
+    "z_compte",
+    "enregistrements_z"
+   ],
+   "lignes": [
+    [
+     "ca",
+     585,
+     15,
+     -1387.1850000000004,
+     2982.375000000001,
+     36,
+     1092.2680666666668,
+     3071.4844795519184,
+     3.0,
+     1,
+     "309"
+    ]
+   ],
+   "t": "table",
+   "titre": "[C02] Valeurs aberrantes de ca — anomalies ; calculs ca = quantite * prix_unitaire * (1 - remise) ; mois = mois([date]) ; doublons exacts retirés ; IQR 1,5 et z-score > 3.0 ; manquants : vides + NA, N/A, null, -",
+   "total_lignes": 1
+  },
+  {
+   "t": "source",
+   "texte": "Données : ventes.csv — SHA-256 7dfa3e2a5016dfcdea59a527c64abe9288e80ac4757b21e8168875e90a600c93 — 600 enregistrement(s) utilisé(s) sur 612 — empreinte du résultat ad0b5fba30fd10e92e05d329e2d5b37c8a24d94dd186a8e66d68bb38c38b5202 — fygo.dataset 0.3, calculé le 2026-11-20T11:02:19 ; recalculable par `fygo data verify`."
+  },
+  {
+   "csv": "tableau_03.csv",
+   "entete": [
+    "somme(ca)",
+    "compte(ca)",
+    "moyenne(ca)",
+    "compte(*)"
+   ],
+   "lignes": [
+    [
+     638976.819,
+     585,
+     1092.2680666666668,
+     600
+    ]
+   ],
+   "t": "table",
+   "titre": "[C03] Total de ca — groupby ; par (global) ; somme(ca), compte(ca), moyenne(ca), compte(*) ; calculs ca = quantite * prix_unitaire * (1 - remise) ; mois = mois([date]) ; doublons exacts retirés ; manquants : vides + NA, N/A, null, -",
+   "total_lignes": 1
+  },
+  {
+   "t": "source",
+   "texte": "Données : ventes.csv — SHA-256 7dfa3e2a5016dfcdea59a527c64abe9288e80ac4757b21e8168875e90a600c93 — 600 enregistrement(s) utilisé(s) sur 612 — empreinte du résultat 8907852d1f54fd6fa7ef33bfe304c3b08e2ff102a322901bdb4960c80d089779 — fygo.dataset 0.3, calculé le 2026-11-20T11:02:19 ; recalculable par `fygo data verify`."
+  },
+  {
+   "csv": "tableau_04.csv",
+   "entete": [
+    "region",
+    "somme(ca)",
+    "compte(ca)",
+    "moyenne(ca)"
+   ],
+   "lignes": [
+    [
+     "Nord",
+     142923.786,
+     129,
+     1107.9363255813953
+    ],
+    [
+     "Sud",
+     132750.78149999998,
+     138,
+     961.9621847826086
+    ],
+    [
+     "Centre",
+     129323.863,
+     77,
+     1679.5306883116882
+    ],
+    [
+     "Ouest",
+     119665.4135,
+     131,
+     913.4764389312977
+    ],
+    [
+     "Est",
+     110014.895,
+     107,
+     1028.1765887850468
+    ],
+    [
+     "(vide)",
+     4298.08,
+     3,
+     1432.6933333333334
+    ]
+   ],
+   "t": "table",
+   "titre": "[C04] ca par region (classement) — groupby ; par region ; somme(ca), compte(ca), moyenne(ca) ; tri somme(ca) desc ; calculs ca = quantite * prix_unitaire * (1 - remise) ; mois = mois([date]) ; doublons exacts retirés ; manquants : vides + NA, N/A, null, -",
+   "total_lignes": 6
+  },
+  {
+   "t": "source",
+   "texte": "Données : ventes.csv — SHA-256 7dfa3e2a5016dfcdea59a527c64abe9288e80ac4757b21e8168875e90a600c93 — 600 enregistrement(s) utilisé(s) sur 612 — empreinte du résultat 901326b7e14a96da7e52d91d81ee1a8dcf4dfdac039890e11d65859f5564138f — fygo.dataset 0.3, calculé le 2026-11-20T11:02:19 ; recalculable par `fygo data verify`."
+  },
+  {
+   "csv": "tableau_05.csv",
+   "entete": [
+    "mois",
+    "somme(ca)",
+    "compte(ca)"
+   ],
+   "lignes": [
+    [
+     "2025-01",
+     59665.629,
+     51
+    ],
+    [
+     "2025-02",
+     40366.5015,
+     50
+    ],
+    [
+     "2025-03",
+     45025.672,
+     45
+    ],
+    [
+     "2025-04",
+     55472.565,
+     43
+    ],
+    [
+     "2025-05",
+     47247.960999999996,
+     49
+    ],
+    [
+     "2025-06",
+     44778.570999999996,
+     52
+    ],
+    [
+     "2025-07",
+     45039.186,
+     45
+    ],
+    [
+     "2025-08",
+     47106.14,
+     52
+    ],
+    [
+     "2025-09",
+     51665.2555,
+     55
+    ],
+    [
+     "2025-10",
+     122157.05,
+     52
+    ],
+    [
+     "2025-11",
+     31954.5795,
+     41
+    ],
+    [
+     "2025-12",
+     44744.6185,
+     48
+    ],
+    [
+     "(vide)",
+     3753.09,
+     2
+    ]
+   ],
+   "t": "table",
+   "titre": "[C05] ca mensuel — groupby ; par mois ; somme(ca), compte(ca) ; calculs ca = quantite * prix_unitaire * (1 - remise) ; mois = mois([date]) ; doublons exacts retirés ; manquants : vides + NA, N/A, null, -",
+   "total_lignes": 13
+  },
+  {
+   "t": "source",
+   "texte": "Données : ventes.csv — SHA-256 7dfa3e2a5016dfcdea59a527c64abe9288e80ac4757b21e8168875e90a600c93 — 600 enregistrement(s) utilisé(s) sur 612 — empreinte du résultat a3c415f5a52e706b107ff71b65e14c09a67297589d6e01b3227773cd6768294c — fygo.dataset 0.3, calculé le 2026-11-20T11:02:19 ; recalculable par `fygo data verify`."
+  },
+  {
+   "csv": "tableau_06.csv",
+   "entete": [
+    "region",
+    "2025-01",
+    "2025-02",
+    "2025-03",
+    "2025-04",
+    "2025-05",
+    "2025-06",
+    "2025-07",
+    "2025-08",
+    "2025-09",
+    "2025-10",
+    "2025-11",
+    "2025-12",
+    "(vide)",
+    "(total)"
+   ],
+   "lignes": [
+    [
+     "Centre",
+     5032.695,
+     3385.745,
+     6886.45,
+     4381.605,
+     4055.0099999999998,
+     6803.4855,
+     4869.75,
+     6639.735,
+     8584.59,
+     76918.3175,
+     473.09999999999997,
+     1293.3799999999999,
+     null,
+     129323.863
+    ],
+    [
+     "Est",
+     11579.05,
+     6866.385,
+     8044.42,
+     18684.575,
+     3477.08,
+     4820.0175,
+     11773.539999999999,
+     8092.21,
+     2356.88,
+     14823.1825,
+     9846.08,
+     9651.475,
+     null,
+     110014.895
+    ],
+    [
+     "Nord",
+     15784.3025,
+     13731.17,
+     11954.78,
+     13519.02,
+     16312.095000000001,
+     17495.934999999998,
+     7887.7875,
+     11249.885,
+     5858.0515,
+     9207.682499999999,
+     3398.8849999999998,
+     12975.942000000001,
+     3548.25,
+     142923.786
+    ],
+    [
+     "Ouest",
+     13562.887499999999,
+     8561.2175,
+     7380.499,
+     12611.89,
+     4092.961,
+     10049.035,
+     7872.9625,
+     12562.07,
+     10824.2575,
+     12355.355,
+     5964.3145,
+     13623.124,
+     204.84,
+     119665.4135
+    ],
+    [
+     "Sud",
+     13706.694,
+     7821.9839999999995,
+     10759.523,
+     6275.474999999999,
+     19310.815,
+     5610.098,
+     12635.146,
+     8420.689999999999,
+     23196.6465,
+     8852.5125,
+     8960.5,
+     7200.697499999999,
+     null,
+     132750.78149999998
+    ],
+    [
+     "(vide)",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     141.55,
+     844.8299999999999,
+     null,
+     3311.7,
+     null,
+     null,
+     4298.08
+    ],
+    [
+     "(total)",
+     59665.629,
+     40366.5015,
+     45025.672,
+     55472.565,
+     47247.960999999996,
+     44778.570999999996,
+     45039.186,
+     47106.14,
+     51665.2555,
+     122157.05,
+     31954.5795,
+     44744.6185,
+     3753.09,
+     638976.819
+    ]
+   ],
+   "t": "table",
+   "titre": "[C06] ca par region et par mois — pivot ; somme(ca) ; lignes region × colonnes mois ; calculs ca = quantite * prix_unitaire * (1 - remise) ; mois = mois([date]) ; doublons exacts retirés ; manquants : vides + NA, N/A, null, -",
+   "total_lignes": 7
+  },
+  {
+   "t": "source",
+   "texte": "Données : ventes.csv — SHA-256 7dfa3e2a5016dfcdea59a527c64abe9288e80ac4757b21e8168875e90a600c93 — 600 enregistrement(s) utilisé(s) sur 612 — empreinte du résultat 65142ae49fd85446a7046143cc9ea0cf1e0e909a17ecf0736e762355b74af5bf — fygo.dataset 0.3, calculé le 2026-11-20T11:02:19 ; recalculable par `fygo data verify`."
+  },
+  {
+   "t": "source",
+   "texte": "Entrée : analyse/journal.json — SHA-256 94e59cd5fc38e553908d758bc726a4689db3fc3aee84c8eeac65601fdba71dfe — 58342 octets"
+  },
+  {
+   "niveau": 2,
+   "t": "h",
+   "texte": "CA par région (export CSV du calcul C04)"
+  },
+  {
+   "csv": "tableau_07.csv",
+   "entete": [
+    "region",
+    "somme(ca)",
+    "compte(ca)",
+    "moyenne(ca)"
+   ],
+   "lignes": [
+    [
+     "Nord",
+     142923.786,
+     129,
+     1107.9363255813953
+    ],
+    [
+     "Sud",
+     132750.78149999998,
+     138,
+     961.9621847826086
+    ],
+    [
+     "Centre",
+     129323.863,
+     77,
+     1679.5306883116882
+    ],
+    [
+     "Ouest",
+     119665.4135,
+     131,
+     913.4764389312977
+    ],
+    [
+     "Est",
+     110014.895,
+     107,
+     1028.1765887850468
+    ],
+    [
+     "(vide)",
+     4298.08,
+     3,
+     1432.6933333333334
+    ]
+   ],
+   "t": "table",
+   "titre": "analyse/C04.csv",
+   "total_lignes": 6
+  },
+  {
+   "t": "source",
+   "texte": "Entrée : analyse/C04.csv — SHA-256 a5da8e4fae544f25f7f30d3a70f4fe459d42e010c19db1013098f3b2c9f9b92a — 278 octets"
+  }
+ ],
+ "generateur": "fygo.docreport 0.1",
+ "horodatage": "2026-11-20T10:00:00",
+ "titre": "Ventes 2025 (jeu synthétique) — rapport FYGO Data V0.10"
+}
