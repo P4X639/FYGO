@@ -125,3 +125,88 @@ Choix d'implémentation :
 | injection d'arguments | règles `--image-preprocess` construites par FYGO et filtrées (`[a-z_=,#0-9A-Fa-f-]+`) ; noms de projet `[a-z0-9][a-z0-9_-]{0,47}` | `test_generate_guards`, `test_refusals_and_confinement` |
 | saturation GPU | même verrou et même admission que la génération (mémoire GPU libre, RAM, unités `fygo-eval*`…) | tests d'admission existants |
 | présentation trompeuse | une régénération n'est jamais appelée « modification » ; l'agrandissement est étiqueté « Lanczos + raffinement, pas une super-résolution IA » dans l'historique, la réponse du chat et la page de comparaison | `test_outpaint_and_upscale_geometry` |
+
+## 6. Commandes pour essayer (dans le clone ; GPU : hors bac à sable Claude Code, sous le verrou des bancs)
+
+```sh
+cd ~/experiments/fygo-v010-creative
+L=~/experiments/.gpu-bench.lock
+# 1. image de base (texte → image), placée dans une racine d'entrée autorisée
+flock $L python3 -m fygo creative generate "a white fluffy sheep standing in a green meadow, full body, soft morning light, rolling hills in the background, photorealistic" --out var/creative --file mouton.png --width 832 --height 1216 --seed 7
+# 2. projet d'édition : v0 = copie en lecture seule
+python3 -m fygo creative start --project mouton --source var/creative/mouton.png
+# 3. « ajoute des fleurs » dans le bas (30 % de la hauteur) — consigne = image ENTIÈRE souhaitée
+flock $L python3 -m fygo creative edit "a white fluffy sheep standing in a green meadow full of colorful wildflowers, red poppies, yellow buttercups and white daisies in the foreground grass, photorealistic" --project mouton --op inpaint --region bas --frac 0.3 --seed 11
+# 4. variante globale à partir de v1 (force 0,3 léger … 0,8 fort)
+flock $L python3 -m fygo creative edit "… , golden hour warm light" --project mouton --op variant --parent v1 --strength 0.5 --seed 21
+# 5. outpainting : 256 px de plus à droite
+flock $L python3 -m fygo creative edit "… , wide meadow extending to the right" --project mouton --op outpaint --parent v1 --direction droite --pixels 256 --seed 31
+# 6. agrandissement ×1,25 (Lanczos + raffinement, pas une super-résolution IA)
+flock $L python3 -m fygo creative edit "… , sharp detailed photo" --project mouton --op upscale --parent v1 --scale 1.25 --strength 0.3 --seed 41
+# 7. historique et comparaison
+python3 -m fygo creative history --project mouton
+xdg-open var/creative/projects/mouton/compare.html
+# mesures (latence, RSS de sd-cli, pic VRAM / GTT) et conservation (PSNR hors masque)
+flock $L python3 scripts/creative-edit-bench.py --label essai --log var/reports/creative-v010/bench.jsonl -- python3 -m fygo creative edit "…" --project mouton --op inpaint
+python3 scripts/creative-edit-quality.py var/creative/projects/mouton --out var/reports/creative-v010
+# chemin Guardian (comme le chat après « oui »), dans un espace d'essai
+flock $L python3 scripts/creative-edit-guardian-trial.py var/creative/mouton.png
+```
+
+Masque fourni : `--op inpaint --mask chemin.png` (PNG niveaux de gris ou RVB, mêmes dimensions que la version parente, blanc =
+régénéré, dans une racine autorisée). Fondu de la couture : `--feather 16`.
+
+## 7. Limites connues
+
+- **Pas d'édition par instructions** : avec Z-Image Turbo, une modification passe par une **zone** (masque) ou une **force**
+  globale ; la consigne doit décrire l'image entière souhaitée. « Remplace le mouton par une chèvre » est faisable par
+  inpainting d'une zone centrale, mais sans garantie de conserver la pose ni l'éclairage ; « change la saison » demande une
+  variante globale, qui redessine aussi le sujet.
+- **Zones rectangulaires nommées** (bas, haut, gauche, droite, centre) : pas de segmentation automatique d'objet (« seulement
+  le ciel », « seulement le mouton ») — elle demanderait un modèle de segmentation (non installé). Un masque PNG fourni à la
+  main reste possible en ligne de commande, pas depuis le chat.
+- **Bande inpaintée qui coupe le sujet** : dans l'essai, les pattes du mouton sont dans la zone ; elles sont redessinées
+  (cohérentes ici, mais rien ne le garantit).
+- **Hors masque, l'image n'est pas bit à bit identique** : aller-retour par le VAE (PSNR ≈ 40 dB hors masque, écart moyen
+  ≈ 1,8 / 255 — invisible à l'œil, mesuré § 5). Un recollage exact des pixels d'origine hors masque demanderait de décoder les
+  pixels (Pillow ou code PNG maison) : non fait.
+- **Agrandissement** borné par `max_pixels` (1536² ≈ 2,36 Mpx : ×1,25 au plus pour 832×1216) et **réinventant** les détails ;
+  une vraie super-résolution fidèle demande ESRGAN (§ 8).
+- **Chat** : outil `media_edit` testé unitairement (faux moteur, faux modèle) et chemin Guardian essayé en réel ; **pas**
+  d'essai de bout en bout par Open WebUI avec un vrai modèle de langage (il faudrait une instance d'essai de l'adaptateur ; la
+  production est hors périmètre). Le choix « modifier » plutôt que « générer » repose sur la description des outils et une
+  consigne système ; il n'est **pas** imposé par une règle déterministe : à mesurer avant activation (§ 8).
+- Une seule édition à la fois (verrou commun avec la génération) ; pas d'annulation d'une version (on repart d'un parent).
+
+## 8. Décisions qui demandent l'accord du propriétaire (rien n'a été téléchargé ni activé)
+
+| Décision | Proposition | Coût | Risque / licence |
+|---|---|---|---|
+| A. Activer `media_edit` dans le chat | `[creative.edit] chat = true` puis `systemctl --user restart fygo-chat-adapter` ; **avant** : essai sur une instance d'essai de l'adaptateur (scripts/essai.py) avec gpt-oss : « ajoute des fleurs » après une image → la proposition doit être une modification (jeu de 10 formulations, mesure du taux de bon choix) | 0 | faible : proposition + « oui », Guardian, admission GPU |
+| B. Proposer `media_edit` aux agents | `[creative.edit] agents = true` (rôle `creator`) | 0 | faible |
+| C. **Télécharger FLUX.2 klein 4B** (édition par instructions, multi-référence) | GGUF Q4_K_M 2,6 Go (ou Q8_0 4,3 Go) + VAE FLUX.2 ≈ 0,3 Go ; encodeur Qwen3-4B : vérifier si celui installé (Instruct-2507) convient, sinon ≈ 2,5 Go ; puis moteur `sdcpp` avec `-r` (adaptateur à écrire : tâche `edit`) | ≈ 3 à 7 Go disque ; ≈ 8–13 Gio mémoire | **Apache-2.0** (poids) ; à vérifier : prise en charge `-r` par le binaire installé `532d2c1` |
+| D. Télécharger Qwen-Image-Edit-2511 | GGUF Q4_K_M 12,8 Go + Qwen2.5-VL-7B (≈ 5–8 Go) + VAE ≈ 0,25 Go | ≈ 19–21 Go ; ≈ 20–30 Gio mémoire ; minutes par image | **Apache-2.0** ; lourd : seulement si C est insuffisant |
+| E. Télécharger Real-ESRGAN x4plus | `RealESRGAN_x4plus.pth` ≈ 64 Mo ; `sd-cli -M upscale --upscale-model …` (tâche `upscale` réelle) ; relever `max_pixels` pour cette seule tâche | 64 Mo | **BSD-3-Clause** ; aucun risque notable |
+| F. FLUX.1 Kontext dev / FLUX.1 Fill dev | **écartés** : licence non commerciale | — | — |
+
+Ordre conseillé : A (gratuit, après essai) → E (petit) → C (édition par instructions) → D seulement si nécessaire.
+
+## 9. Entrées de portail proposées (`fygo/services.toml` n'est pas modifié par ce chantier)
+
+```toml
+[[service]]
+id = "creative-edition"
+nom = "FYGO Creative — édition d'images"
+description = "Modifier une image existante sans la régénérer : inpainting masqué, variante, outpainting, agrandissement ; original conservé, versions et historique."
+categorie = "creatif"
+maturite = "experimental"
+acces = "proprietaire"
+depend = "creative"
+prerequis = "Mémoire GPU libre suffisante (même contrôle d'admission que la génération)."
+vue = "interface"
+commande = "python3 -m fygo creative edit \"consigne\" --project NOM --op inpaint|variant|outpaint|upscale"
+doc = "docs/CREATIVE-EDITION.md"
+```
+
+et, dans l'entrée existante `fygo-chat`, une fois la décision A prise : description complétée par « modification de l'image
+précédente sur confirmation ».
