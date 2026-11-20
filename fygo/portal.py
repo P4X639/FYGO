@@ -353,8 +353,8 @@ def probe(services: list[dict], fygo_version: str, base: str | None = None, cfg=
     https = sorted({s["sonde"] for s in services if s.get("sonde", "").startswith("http")} | ext)[:MAX_PROBES]
     vers = sorted({s["version"] for s in services if s.get("version", "").startswith("http")})[:MAX_PROBES]
     # pages de fygo-ui : celles sondées « route », et (V0.11) celles d'un service sondé autrement (minuterie, unité)
-    routes = sorted({s["url"].split("#")[0] or "/" for s in services if s.get("url", "").startswith("/") and s.get("vue") != "api"
-                     and s["maturite"] != "prevu" and s.get("sonde")}) if base else []
+    routes = sorted({s["url"].split("#")[0] or "/" for s in services if s.get("url", "").startswith("/") and s["maturite"] != "prevu"
+                     and (s.get("sonde") == "route" or (s.get("sonde") and s.get("vue") != "api"))}) if base else []
     with ThreadPoolExecutor(8) as ex:
         hres = dict(zip(https, ex.map(_http, https)))
         vres = dict(zip(vers, ex.map(_version, vers)))

@@ -124,7 +124,7 @@ function card(s){
   s.option_etat?[el("dt",{},"Réglage"),el("dd",{},s.option_etat.detail)]:null,
   s.autorisation?[el("dt",{},"Autorisation"),el("dd",{},s.autorisation)]:null,
   s.limites?[el("dt",{},"Limites"),el("dd",{class:"lim"},s.limites)]:null,
-  s.dependances&&s.dependances.length?[el("dt",{},"Dépend de"),el("dd",{},s.dependances.map((d,i)=>[i?", ":"",el("span",{class:"dep e-"+d.etat},d.nom+" ("+(ETATS[d.etat]||"absent du registre").toLowerCase()+")")]))]:null,
+  s.dependances&&s.dependances.length?[el("dt",{},"Dépend de"),el("dd",{},s.dependances.map((d,i)=>[i?", ":"",el("span",{class:"dep e-"+d.etat},d.nom+" : "+(ETATS[d.etat]||"absent du registre").toLowerCase())]))]:null,
   s.prerequis?[el("dt",{},"Prérequis"),el("dd",{},s.prerequis)]:null,
   s.doc?[el("dt",{},"Doc"),el("dd",{},s.doc)]:null);
  let cmd=null;if(s.commande){const c=el("code",{},s.commande);cmd=el("div",{class:"cmd"},c,el("button",{type:"button",title:"Copier la commande",onclick:e=>{

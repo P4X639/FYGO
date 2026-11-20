@@ -265,3 +265,14 @@ class TestRouteV011(Base):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestApiRouteStillProbed(unittest.TestCase):
+    def test_api_page_declared_route_is_requested(self):
+        """Régression vue à l'essai du 20/11 : la passerelle /v1/models (vue « api », sonde « route ») doit être demandée."""
+        s = svc(id="passerelle", url="/v1/models", vue="api", sonde="route")
+        seen = []
+        with mock.patch.object(portal, "_page", lambda u: (seen.append(u), (401, ""))[1]):
+            st = portal.probe([s], "v", base="http://127.0.0.1:1", cfg=Cfg({}))["passerelle"]
+        self.assertEqual(seen, ["http://127.0.0.1:1/v1/models"])
+        self.assertEqual(st["etat"], "actif")
