@@ -30,7 +30,7 @@ def tool_events(store, name):
 
 class TestRegistry(AssistantCase):
     def test_registry_order_names_and_flags(self):
-        self.assertEqual([t.name for t in T.REGISTRY], HISTORIC + NEW + DATA + V010 + EDIT)    # ordre de présentation historique conservé
+        self.assertEqual([t.name for t in T.REGISTRY], HISTORIC + NEW + DATA + V010 + EDIT + ["kb_research"])    # ordre de présentation historique conservé
         self.assertEqual(len(T.BY_NAME), len(T.REGISTRY))
         self.assertEqual(T.PROPOSING, {"mission_propose", "image_propose", "mission_resume", "mission_cancel", "mission_pause", "media_edit"})
         for t in T.REGISTRY:

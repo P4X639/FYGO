@@ -358,6 +358,23 @@ def _owner(a):
     return a.owner()
 
 
+def _research_on(a) -> bool:
+    import os
+    return os.environ.get("FYGO_CHAT_RESEARCH") == "1" and bool(a.a.allowed())
+
+
+def _kb_research(a, args, convo):
+    """V0.11 (prototype, FYGO_CHAT_RESEARCH=1) : recherche en plusieurs étapes, bornée, sur les bases que CE rôle peut lire."""
+    from fygo.guardian import UNTRUSTED
+    from fygo.research import render, research
+    g = a.s.guardian
+    allowed = [k for k in a.a.allowed() if k in g.kb_allowed(a.role)]          # droits vérifiés côté serveur, comme kb_search
+    subs = args.get("sous_questions")
+    res = research(a.s.knowledge, str(args.get("question") or ""), allowed, subs if isinstance(subs, list) else None)
+    a.s.store.event("chat_research", {"status": res["status"], "used": res["used"], "trace": res["trace"][:8]}, actor="chat-assistant")
+    return render(res, UNTRUSTED)
+
+
 # Ordre = ordre de présentation au modèle (inchangé pour les onze outils historiques ; les nouveaux viennent après).
 REGISTRY: list[Tool] = [
     Tool("fygo_catalogue", "Ce qui est réellement disponible dans FYGO OS. section=documents : liste des documents indexés "
@@ -729,6 +746,14 @@ REGISTRY.append(
          "l'image précédente », « rends-la plus lumineuse »). L'original est conservé ; rien n'est fait avant la confirmation.",
          _edit_params, ("prompt",), _edit_available, _image_edit_propose, read_only=False, proposes=True,
          hint="media_edit pour modifier l'image précédente (jamais image_propose dans ce cas : image_propose crée une image nouvelle)"))
+
+# V0.11 (prototype, désactivé) : à la fin du registre pour garder l'ordre de présentation historique
+REGISTRY.append(
+    Tool("kb_research", "Recherche documentaire en plusieurs étapes pour une question difficile : plusieurs volets, valeur précise, "
+         "sources qui peuvent diverger. Cherche chaque volet dans toutes tes bases, reformule si besoin (budget limité) et dit "
+         "explicitement quand aucune preuve suffisante n'existe.",
+         {"question": S, "sous_questions": {"type": "array", "items": S, "description": "facultatif : les volets à chercher séparément (4 au plus)"}},
+         ("question",), _research_on, _kb_research, timeout=180, tags=("v011",)))
 
 BY_NAME = {t.name: t for t in REGISTRY}
 PROPOSING = frozenset(t.name for t in REGISTRY if t.proposes)

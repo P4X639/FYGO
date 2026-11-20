@@ -604,7 +604,7 @@ class Assistant:
                 actions.append((name, args, verdict))
                 seen[key] = len(actions)
                 per_tool[name] = per_tool.get(name, 0) + 1
-                if name == "kb_search" and verdict == "ok":
+                if name in ("kb_search", "kb_research") and verdict == "ok":
                     consulted += [m.group(0) for m in self.a.CITE.finditer(out) if m.group(0) not in consulted]
                 if name in PROPOSING and verdict.startswith("proposée"):
                     pid = verdict[10:-1]

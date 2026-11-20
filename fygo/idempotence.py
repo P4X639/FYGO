@@ -22,6 +22,7 @@ REGISTRY: dict[str, tuple[str, str]] = {
     "fs_read": (IDEMPOTENT, "lecture d'un fichier de l'espace de travail"),
     "fs_grep": (IDEMPOTENT, "recherche dans les fichiers de l'espace de travail"),
     "kb_search": (IDEMPOTENT, "recherche dans les bases documentaires (lecture)"),
+    "kb_research": (IDEMPOTENT, "recherche documentaire en plusieurs étapes (lecture, V0.11)"),
     "memory_search": (IDEMPOTENT, "recherche dans la mémoire (lecture)"),
     # effets locaux : rejouer peut doubler ou altérer
     "fs_write": (NON_IDEMPOTENT, "écrit un fichier : en ajout (append), rejouer double le contenu ; sinon écrase une version plus récente"),

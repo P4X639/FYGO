@@ -368,6 +368,19 @@ class AssistantExp(Assistant):
         st = getattr(self._t, "st", None)
         if st is None:
             return super().execute(name, args, convo)
+        if name == "kb_research":                          # V0.11 : extraits reçus = preuves, comme pour kb_search
+            out, verdict = super().execute(name, args, convo)
+            if verdict == "ok":
+                for m in self.a.CITE.finditer(out):
+                    hit = find_chunk(self.s.store, m.group(1), m.group(2).strip(), int(m.group(3)), int(m.group(4)))
+                    if hit:
+                        st["evidence"][(m.group(1), m.group(2).strip(), int(m.group(3)))] = hit["text"][:1500]
+                st["queries"].append((str(args.get("question") or ""), "recherche"))
+                if cite_repair_enabled():
+                    for k, v in received_cites(out).items():
+                        rec = st.setdefault("received", {})
+                        rec[k] = v if rec.get(k, v) == v else None
+            return out, verdict
         if name != "kb_search":
             out, verdict = super().execute(name, args, convo)
             st["other_tools"].append(name)                 # outil non documentaire : sa réponse n'est pas soumise à P3/P4
