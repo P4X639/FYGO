@@ -359,6 +359,33 @@ def _data_roots(a):
     return DocSpace(a.s).roots
 
 
+def _data_file(a, raw) -> str:
+    """V0.10 : un chemin RELATIF est résolu sous les racines de l'espace documentaire (essai réel du 20/11 : le modèle a passé
+    « ventes.csv », résolu contre le dossier du service et refusé). Nom seul : recherché sous les racines, accepté s'il est
+    unique. Le contrôle de périmètre (`check_path` : racines, « .. », liens) s'applique ensuite comme avant."""
+    raw = str(raw or "").strip()
+    if not raw or PurePath(raw).is_absolute() or raw.startswith("~") or ".." in PurePath(raw).parts:
+        return raw
+    roots = _data_roots(a)
+    for r in roots:
+        if (r / raw).is_file():
+            return str(r / raw)
+    if "/" not in raw:
+        hits = []
+        for r in roots:
+            for k, f in enumerate(r.rglob(raw)):
+                if k > 50:
+                    break
+                if f.is_file():
+                    hits.append(f)
+        if len(hits) == 1:
+            return str(hits[0])
+        if len(hits) > 1:
+            raise ValueError(f"« {raw} » est ambigu ({len(hits)} fichiers) : donner le chemin complet ("
+                             + ", ".join(str(h) for h in hits[:5]) + ")")
+    return raw
+
+
 def _strs(v, name: str, most: int = 10) -> list[str]:
     if v is None or v == "":
         return []
@@ -402,7 +429,7 @@ def _data_head(r: dict) -> dict:
 
 def _data_profile(a, args, convo):
     from fygo.dataset import run
-    r = run({"type": "profil", "fichier": str(args.get("fichier") or ""), "feuille": args.get("feuille") or None,
+    r = run({"type": "profil", "fichier": _data_file(a, args.get("fichier")), "feuille": args.get("feuille") or None,
              "filtres": _strs(args.get("filtres"), "filtres"),
              "manquants": None if args.get("manquants") is None else str(args["manquants"])[:200]},
             _data_roots(a), _data_limits())
@@ -426,7 +453,7 @@ def _data_query(a, args, convo):
     top = args.get("top")
     if top is not None and (not isinstance(top, int) or isinstance(top, bool) or not 1 <= top <= 1000):
         raise ValueError("top : entier de 1 à 1000")
-    op = {"type": kind, "fichier": str(args.get("fichier") or ""), "feuille": args.get("feuille") or None,
+    op = {"type": kind, "fichier": _data_file(a, args.get("fichier")), "feuille": args.get("feuille") or None,
           "filtres": _strs(args.get("filtres"), "filtres"),
           "manquants": None if args.get("manquants") is None else str(args["manquants"])[:200]}
     _data_v010(op, args)
@@ -488,12 +515,12 @@ def _data_analyse(a, args, convo):
     from fygo import dataanalyse as A
     mesure = str(args.get("mesure") or "").strip()[:300]
     if not mesure:
-        raise ValueError("mesure requise : colonne numérique, ou « nom = expression » (ex. ca = quantite * prix * (1 - remise))")
+        raise ValueError("mesure requise : colonne numérique, ou « nom = expression » (ex. marge = (prix - cout) * quantite)")
     dims = _strs(args.get("dimensions"), "dimensions", 3)
     periode = str(args.get("periode") or "").strip()[:200] or None
     filtres = _strs(args.get("filtres"), "filtres")
     dedup = args.get("dedoublonner") is not False                       # défaut : doublons exacts retirés (règle déclarée)
-    fichier = str(args.get("fichier") or "")
+    fichier = _data_file(a, args.get("fichier"))
     key = hashlib.sha256(json.dumps([fichier, mesure, dims, periode, filtres, dedup, args.get("manquants")],
                                     ensure_ascii=False).encode()).hexdigest()[:16]
     out = _analyse_dir(a) / key
@@ -541,8 +568,8 @@ REGISTRY += [
          "marqueurs NA/null/-), distincts, min, max, somme, moyenne, médiane, écart-type, quartiles, doublons, aberrantes. "
          "Rend l'empreinte SHA-256 du fichier. Aucun code exécuté, aucun fichier modifié.",
          dict(_DATA_COMMON), ("fichier",), _data_on, _data_profile, timeout=60,
-         hint="data_profile et data_query pour analyser un fichier de données de l'espace documentaire (cite le fichier et "
-              "son SHA-256 ; n'invente aucun chiffre absent du résultat)"),
+         hint="data_profile et data_query pour interroger un fichier de données de l'espace documentaire (cite le fichier et "
+              "son SHA-256 ; n'invente aucun chiffre absent du résultat ; agrégat de la forme somme:COLONNE)"),
     Tool("data_query", "Requête déclarative en LECTURE SEULE sur un fichier de données de l'espace documentaire : agrégation "
          "(groupby : by + agg somme, moyenne, compte, min, max, mediane, ecart_type, variance, distincts ; sans by = global), "
          "enregistrements (lignes : colonnes, tri, top) ou tableau croisé (pivot : lignes × colonnes_pivot, un agg). "
@@ -556,7 +583,7 @@ REGISTRY += [
               lignes={"type": "string", "description": "pivot : colonne en lignes"},
               colonnes_pivot={"type": "string", "description": "pivot : colonne en colonnes"},
               calculs=dict(_DATA_LIST, description="colonnes calculées « nom = expression » (+ - * / parenthèses ; fonctions mois(date), "
-                                                   "annee, trimestre, defaut(x, v), arrondi(x, n)), ex. « ca = quantite * prix * (1 - remise) »"),
+                                                   "annee, trimestre, defaut(x, v), arrondi(x, n)), ex. « marge = (prix - cout) * quantite »"),
               dedoublonner={"type": "boolean", "description": "retirer les lignes exactement identiques (première gardée)"}),
          ("fichier", "operation"), _data_on, _data_query, timeout=60),
     Tool("data_analyse", "Analyse COMPLÈTE et traçable d'un fichier de données de l'espace documentaire : qualité (manquants, "
@@ -565,14 +592,17 @@ REGISTRY += [
          "[Cxx]. Le fichier source n'est jamais modifié ; le rapport est écrit dans var/donnees-analyses/.",
          {"fichier": _DATA_FILE,
           "mesure": {"type": "string", "description": "colonne numérique, ou colonne calculée « nom = expression », ex. "
-                                                      "« ca = quantite * prix_unitaire * (1 - remise) »"},
+                                                      "« marge = (prix - cout) * quantite »"},
           "dimensions": dict(_DATA_LIST, description="colonnes de regroupement pour les classements, ex. [\"region\"]"),
           "periode": {"type": "string", "description": "colonne de date pour l'évolution mensuelle"},
           "filtres": _DATA_COMMON["filtres"], "manquants": _DATA_COMMON["manquants"],
           "dedoublonner": {"type": "boolean", "description": "retirer les doublons exacts (défaut : oui)"}},
          ("fichier", "mesure"), _data_on, _data_analyse, timeout=90,
-         hint="data_analyse pour une analyse complète avec rapport et graphiques (recopie les chiffres avec leur identifiant [Cxx], "
-              "ne calcule rien toi-même)"),
+         hint="data_analyse dès qu'on te demande d'analyser des données, un rapport, un graphique, un classement ou une évolution "
+              "mensuelle : appelle-le directement (une colonne calculée s'écrit « marge = (prix - cout) * quantite », "
+              "periode = la colonne de date), puis recopie ses chiffres avec leur identifiant [Cxx] et donne le chemin du rapport "
+              "et des graphiques ; ne calcule rien toi-même ; pour un rapport ou un graphique sur un fichier de données, data_analyse "
+              "remplace mission_propose"),
 ]
 
 BY_NAME = {t.name: t for t in REGISTRY}

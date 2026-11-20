@@ -296,7 +296,7 @@ class ChatDataV010(ChatDataCase):
                                                   "dimensions": ["region"], "periode": "date"}), {"content": "Rapport [C03]."}]
         text = self.talk(("user", "Analyse les ventes"))
         self.assertIn("`data_analyse` — ok", text)
-        self.assertIn("data_analyse pour une analyse complète", self.sysmsg())
+        self.assertIn("data_analyse dès qu'on te demande d'analyser des données", self.sysmsg())
 
     def test_analyse_refused_outside_docspace_and_disabled(self):
         self.script = [tool_call("data_analyse", {"fichier": "/etc/hostname", "mesure": "x"}), {"content": "Refusé."}]
@@ -343,3 +343,27 @@ class ReportDocFromJournalTests(unittest.TestCase):
             for cid in ("[C01]", "[C03]", "[C04]", "[C05]"):
                 self.assertIn(cid, md)
             self.assertTrue(R.verify(d / "doc", rebuild=True)["conforme"])
+
+
+class ChatDataV010Fixes(ChatDataV010):
+    """Défauts trouvés par l'essai réel du 20/11 (essai 1) : chemin relatif refusé, agrégat écrit « somme(col) »."""
+
+    def test_relative_path_and_label_form_aggregate(self):
+        a = self.adapter.assistant
+        for f in ("ventes.csv", "ventes/../ventes.csv"):
+            if ".." in f:
+                with self.assertRaises(Exception):
+                    T._data_query(a, {"fichier": f, "operation": "groupby", "agg": ["compte"]}, "")
+                continue
+            out = json.loads(T._data_query(a, {"fichier": f, "operation": "groupby", "by": ["region"], "agg": ["somme(ca)", "compte(*)"],
+                                               "calculs": ["ca = quantite * prix_unitaire * (1 - remise)"], "dedoublonner": True}, ""))
+            self.assertEqual(out["resultat"]["colonnes"], ["region", "somme(ca)", "compte(*)"])
+        for sub in ("autre", "encore"):
+            (self.docs / sub).mkdir()
+            (self.docs / sub / "x.csv").write_text("a\n1\n", encoding="utf-8")
+        with self.assertRaises(ValueError):                      # nom ambigu : jamais de choix au hasard
+            T._data_query(a, {"fichier": "x.csv", "operation": "groupby", "agg": ["compte"]}, "")
+        out = json.loads(T._data_query(a, {"fichier": "autre/x.csv", "operation": "groupby", "agg": ["compte"]}, ""))
+        self.assertEqual(out["resultat"]["lignes"], [[1]])
+        self.assertEqual(D.parse_agg("somme(ca)"), D.parse_agg("somme:ca"))
+        self.assertEqual(D.parse_agg("compte(*)"), D.parse_agg("compte"))

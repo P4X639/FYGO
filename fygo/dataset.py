@@ -810,10 +810,15 @@ def parse_agg(spec) -> dict:
     if isinstance(spec, dict):
         fn, col = str(spec.get("fonction", "")).strip(), spec.get("colonne") or ""
     else:
-        fn, _, col = str(spec).partition(":")
-        fn = fn.strip()
+        txt = str(spec).strip()
+        m = re.fullmatch(r"(\w+)\(\s*([^()]*?)\s*\)", txt)       # V0.10 : « somme(ca) » / « compte(*) » = forme des étiquettes
+        if m and ":" not in txt:
+            fn, col = m[1], ("" if m[2] == "*" else m[2])
+        else:
+            fn, _, col = txt.partition(":")
+        fn, col = fn.strip(), col.strip()
     if fn not in AGGS:
-        raise DataError(f"agrégat inconnu « {fn} » ({', '.join(AGGS)})")
+        raise DataError(f"agrégat inconnu « {fn} » (forme fonction:COLONNE, ex. somme:ca ; fonctions : {', '.join(AGGS)})")
     if not col and fn != "compte":
         raise DataError(f"agrégat « {fn} » : colonne requise (forme {fn}:COLONNE)")
     return {"fonction": fn, "colonne": col or None}
