@@ -588,14 +588,25 @@ doc = "docs/ESSAIS.md"
 
 [[service]]
 id = "analyse-donnees"
-nom = "Analyse de données (fygo data)"
-description = "CSV et XLSX : profil, qualité (manquants, doublons), regroupements, tableaux croisés, graphiques, rapport vérifiable."
+nom = "FYGO Data — analyse de données"
+description = "CSV, JSON, XLSX : qualité, statistiques, colonnes calculées, regroupements, tableau croisé, graphiques, anomalies, rapport traçable (journal de calcul vérifiable)."
 categorie = "donnees"
 maturite = "experimental"
-usages = "analyser un fichier CSV ou XLSX, calculer des totaux, faire un graphique, produire un rapport"
-ressources = "CPU ; exécution isolée sans réseau"
+usages = "analyser un fichier CSV ou XLSX, calculer un chiffre d'affaires, détecter des doublons ou des anomalies, faire un graphique, produire un rapport"
+ressources = "CPU ; < 0,1 s et ~35 Mo pour 600 lignes ; exécution isolée sans réseau"
 acces = "proprietaire"
-commande = "python3 -m fygo data profile|groupby|pivot|chart|report FICHIER"
+commande = "python3 -m fygo data analyse FICHIER --mesure \"ca = quantite * prix * (1 - remise)\" --dimension region --periode date --dedoublonner --out DOSSIER"
+doc = "docs/DATA-V010.md"
+
+[[service]]
+id = "documents-produits"
+nom = "Documents produits (report-doc)"
+description = "Rapport Markdown, HTML autonome et ODT à partir de résultats FYGO ; manifeste SHA-256, reproductible."
+categorie = "donnees"
+maturite = "experimental"
+usages = "produire un rapport, vérifier qu'un rapport n'a pas été modifié"
+acces = "proprietaire"
+commande = "python3 -m fygo report-doc build SPEC.json --out DOSSIER"
 doc = "docs/DONNEES.md"
 
 [[service]]
