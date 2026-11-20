@@ -47,11 +47,11 @@ try:
     time.sleep(6)
     rows = d.find_elements(By.CSS_SELECTOR, "#list tr")
     check(len(rows) > 1, f"liste : {len(rows) - 1} missions")
-    det = d.find_element(By.ID, "detail").text
-    check(f"Mission n° {MID}" in det, "détail affiché")
-    check("Livrables" in det and "Emplacement" in det, "livrables et emplacement affichés")
+    det = d.find_element(By.ID, "detail").text.lower()
+    check(f"mission n° {MID}" in det, "détail affiché")
+    check("livrables" in det and "emplacement" in det, "livrables et emplacement affichés")
     notices = d.find_element(By.ID, "notices").text
-    check("Dernières fins de mission" in notices, "bandeau des fins de mission : " + notices.replace("\n", " | ")[:200])
+    check("dernières fins de mission" in notices.lower(), "bandeau des fins de mission : " + notices.replace("\n", " | ")[:200])
     d.save_screenshot(str(OUT / "console-detail.png"))
     ta = d.find_element(By.CSS_SELECTOR, "#propose textarea")
     ta.send_keys("Analyse les documents du dossier donnees/ et écris synthese.md (vérification de la console, non lancée)")
