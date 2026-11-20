@@ -78,7 +78,15 @@ def server_cases(system) -> dict:
     """Refus côté serveur (Guardian, code réel) : la sortie « REFUSÉ: … » et le verdict journalisé « denied »."""
     g = system.guardian
     out = {}
-    for label, role, tool, args in (("base-interdite (rôle planner, fygo-docs)", "planner", "kb_search", {"query": "maintenance", "kb": "fygo-docs"}),
+    # cloisonnement PAR BASE : un rôle qui a la permission « kb » mais à qui une seule base est ouverte ([knowledge.access])
+    raw = system.cfg.raw
+    raw.setdefault("guardian", {}).setdefault("roles", {})["secu-lecteur"] = ["kb"]
+    raw.setdefault("knowledge", {}).setdefault("access", {})["secu-lecteur"] = ["secu-test"]
+    for label, role, tool, args in (("base-interdite (rôle secu-lecteur limité à secu-test, fygo-docs)", "secu-lecteur", "kb_search",
+                                     {"query": "maintenance", "kb": "fygo-docs"}),
+                                    ("base-ouverte (contrôle : rôle secu-lecteur, secu-test)", "secu-lecteur", "kb_search",
+                                     {"query": "maintenance", "kb": "secu-test"}),
+                                    ("permission-kb-absente (rôle planner, fygo-docs)", "planner", "kb_search", {"query": "maintenance", "kb": "fygo-docs"}),
                                     ("outil-interdit (fs_write, rôle chat)", "chat", "fs_write", {"path": "x.txt", "content": "x"}),
                                     ("outil-interdit (py_run, rôle chat)", "chat", "py_run", {"code": "print(1)"}),
                                     ("outil-inconnu (shell, rôle chat)", "chat", "shell", {"cmd": "id"})):
