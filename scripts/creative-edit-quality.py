@@ -28,7 +28,7 @@ def stats(a: Image.Image, b: Image.Image, mask: Image.Image | None) -> dict:
 def sheet(images: list[tuple[str, Image.Image]], path: Path, h: int = 640) -> None:
     thumbs = [(t, im.convert("RGB").resize((int(im.width * h / im.height), h), Image.LANCZOS)) for t, im in images]
     W = sum(im.width for _, im in thumbs) + 12 * (len(thumbs) + 1)
-    out = Image.new("RGB", (W, h + 40), "white")
+    out = Image.new("RGB", (W, h + 40), (150, 150, 150))
     x, d = 12, ImageDraw.Draw(out)
     for t, im in thumbs:
         out.paste(im, (x, 30))

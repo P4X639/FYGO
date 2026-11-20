@@ -126,6 +126,47 @@ Choix d'implémentation :
 | saturation GPU | même verrou et même admission que la génération (mémoire GPU libre, RAM, unités `fygo-eval*`…) | tests d'admission existants |
 | présentation trompeuse | une régénération n'est jamais appelée « modification » ; l'agrandissement est étiqueté « Lanczos + raffinement, pas une super-résolution IA » dans l'historique, la réponse du chat et la page de comparaison | `test_outpaint_and_upscale_geometry` |
 
+## 5. Mesures réelles (20/11, Radeon 8060S, Vulkan, sous `flock ~/experiments/.gpu-bench.lock`)
+
+Moteur lancé par `fygo/creative.py` sous bwrap sans réseau ; Z-Image Turbo Q4_K, 8 pas, `--offload-to-cpu`. Mesures par
+`scripts/creative-edit-bench.py` : durée totale (chargement des modèles compris, à froid à chaque appel), RSS maximal des
+processus `sd-cli`, pic des compteurs globaux du pilote (`mem_info_vram_used`, `mem_info_gtt_used`) **au-dessus du niveau
+mesuré juste avant** (d'autres modèles étaient chargés : niveau de base 16 puis 76 Gio de VRAM, l'écart reste stable).
+Conservation : `scripts/creative-edit-quality.py` (PSNR et écart absolu moyen sur 0–255, parent → version).
+Journal brut : `var/reports/creative-v010/bench.jsonl` ; qualité : `qualite-mouton.json` ; planches `planche-mouton-vN.png` ;
+page `var/creative/projects/mouton/compare.html` (hors git, `var/` ignoré).
+
+| Opération (version) | Taille | Force | Durée (s) | RSS sd-cli | Δ VRAM | Δ GTT | Conservation mesurée |
+|---|---|---|---|---|---|---|---|
+| texte → image (v0, référence) | 832×1216 | — | 32,0 | — | — | — | — |
+| inpainting bas 30 % (v1, graine 11) | 832×1216 | 1,0 | 33,8 | 0,50 Gio | 4,17 Gio | 6,05 Gio | hors masque : **40,7 dB**, écart 1,79 ; dans le masque : 24,8 dB (régénéré) |
+| inpainting bas 30 % (v6, graine 12) | 832×1216 | 1,0 | 31,9 | 0,51 | 4,14 | 6,05 | hors masque 40,4 dB, écart 1,85 |
+| variante (v2, graine 21) | 832×1216 | 0,5 | 23,1 | 0,41 | 4,15 | 6,05 | image entière : 26,7 dB, écart 19,3 |
+| variante (v7, graine 22) | 832×1216 | 0,5 | 22,4 | 0,41 | 4,14 | 6,05 | 26,9 dB, écart 19,1 |
+| variante (v3, graine 21) | 832×1216 | 0,3 | 18,4 | 0,38 | 4,15 | 6,05 | 28,4 dB, écart 11,9 |
+| outpainting droite +256 (v4, **défaut**) | 1088×1216 | 1,0 | 42,4 | 0,54 | 4,31 | 6,07 | bande ajoutée restée grise : voir ci-dessous |
+| agrandissement ×1,25 (v5) | 1040×1520 | 0,3 | 27,9 | 0,43 | 5,26 | 6,05 | 28,6 dB contre le parent agrandi en Lanczos |
+| chemin Guardian (`media_edit`, rôle chat), inpainting | 832×1216 | 1,0 | 31,9 | — | — | — | source intacte (empreinte), v0 en 0444, copie `P-000000000002.png`, journal Guardian « ok » |
+
+La durée est dominée par le chargement à froid (encodeur Qwen3-4B, modèle, VAE) : la variante à 0,3 ne fait que ≈ 3 pas
+de débruitage sur 8 et dure 18 s. Un serveur résident (`sd-server`, livré avec le binaire) diviserait probablement ces durées :
+**non mesuré**.
+
+### Qualité observée (images regardées)
+
+- **Inpainting « ajoute des fleurs » (v1)** : coquelicots, boutons-d'or, marguerites dans le tiers bas ; mouton, tête, toison,
+  collines et cadrage **identiques** ; aucune couture visible à la limite du masque. Les pattes, coupées par la zone, sont
+  redessinées : naturelles avec la graine 11, un peu moins avec la graine 12 (pattes arrière épaissies). Bon résultat : c'est
+  exactement le cas d'usage du constat.
+- **Variante 0,5 (v2, v7)** : même composition, même pose ; toison et fleurs redessinées, fleurs étendues à toute la prairie.
+  La lumière dorée demandée est **à peine visible** : à cette force, le modèle conserve l'éclairage. **0,3 (v3)** : quasi
+  identique au parent. Pour changer l'ambiance, il faut ≥ 0,6–0,7, au prix du sujet — limite attendue de l'img2img.
+- **Agrandissement ×1,25 (v5)** : fidèle et net, sans artefact ; pas de détail réellement nouveau (et il n'en faut pas).
+- **Outpainting (v4)** : **défaut trouvé** — la bande ajoutée est restée grise, seule une couture de ≈ 36 px a été
+  régénérée (un arbre et un second mouton coupé). Masque correct (vérifié pixel par pixel) : sd-cli applique au masque le même
+  calage `fit-pad` que l'image d'entrée, la bande ajoutée devenant « à conserver ». Correction : règle explicite
+  `target=mask,mode=stretch,…` (test unitaire ajouté) ; nouvel essai ci-dessous.
+
 ## 6. Commandes pour essayer (dans le clone ; GPU : hors bac à sable Claude Code, sous le verrou des bancs)
 
 ```sh

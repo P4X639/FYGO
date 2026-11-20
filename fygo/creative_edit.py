@@ -238,7 +238,10 @@ class Editor:
             px = max(64, int(pixels) // 16 * 16)
             w, h = (w, h + px) if direction in ("bas", "haut") else (w + px, h)
             self.cr.check_size(w, h)
-            pre = [f"target=init,mode=fit-pad,filter=lanczos,width={w},height={h},anchor={DIRECTIONS[direction]},pad_color=#808080"]
+            # le masque est déjà à la taille de la nouvelle toile : règle explicite, sinon sd-cli lui applique le même calage que
+            # l'image d'entrée et la bande ajoutée devient « conservée » (constaté le 20/11 : bande restée grise, v4 du projet mouton)
+            pre = [f"target=init,mode=fit-pad,filter=lanczos,width={w},height={h},anchor={DIRECTIONS[direction]},pad_color=#808080",
+                   f"target=mask,mode=stretch,filter=nearest,width={w},height={h}"]
             ov = 32                                          # recouvrement : la couture est régénérée elle aussi
             rect = {"bas": (0, h - px - ov, w, h), "haut": (0, 0, w, px + ov),
                     "droite": (w - px - ov, 0, w, h), "gauche": (0, 0, px + ov, h)}[direction]

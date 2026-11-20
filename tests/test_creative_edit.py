@@ -110,6 +110,7 @@ class TestEditor(Base):
         r = self.ed.edit("p", "outpaint", "more meadow", direction="bas", pixels=256)
         self.assertEqual((r["width"], r["height"], r["mask"]["pixels"]), (832, 1472, 256))
         self.assertIn("anchor=top", self.calls.read_text().splitlines()[-1])
+        self.assertIn("target=mask,mode=stretch,filter=nearest,width=832,height=1472", self.calls.read_text().splitlines()[-1])
         self.assertEqual(image_info(self.ed.root / "p" / r["mask_file"])[1:], (832, 1472))
         r = self.ed.edit("p", "upscale", "sharp photo", scale=1.2, parent="v0")
         self.assertEqual((r["width"], r["height"], r["strength"]), (992, 1456, 0.3))
