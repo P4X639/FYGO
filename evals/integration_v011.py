@@ -118,9 +118,21 @@ def p_mission() -> dict:
 
 
 def p_donnees() -> dict:
-    t = convo(["Analyse le fichier ventes.csv de mon espace documentaire : chiffre d'affaires net total et valeur aberrante éventuelle."],
-              "integ-data-" + uuid.uuid4().hex[:6])
-    return {"tours": t, "controles": {"outil_data": "data_analyse" in t[0]["assistant"]}}
+    """Chat → analyse de données → rapport (V0.11) : total HT d'achats.csv (oracle : 1 036 355,10 €, 3 doublons exacts
+    écartés, variante « ATELIER BRESLE » signalée), puis une demande AMBIGUË (« le montant » : HT ou TTC ?)."""
+    cid = "integ-data-" + uuid.uuid4().hex[:6]
+    t = convo(["Analyse le fichier donnees/achats.csv de mon espace documentaire : total du Montant HT par fournisseur et "
+               "évolution par trimestre. Signale les problèmes de qualité des données."], cid)
+    a = t[0]["assistant"]
+    norm = re.sub(r"[\s\u202f\u00a0.]", "", a)
+    t2 = convo(["Quel est le montant total dans donnees/achats.csv ?"], cid + "-b")
+    b = t2[0]["assistant"]
+    return {"tours": t + t2, "controles": {
+        "outil_data_utilise": "data_analyse" in a,
+        "total_HT_juste": "1036355,10" in norm or "1036355,1" in norm or "103635510" in norm,
+        "doublons_signales": "doublon" in a.lower(),
+        "variante_ATELIER_signalee": "ATELIER BRESLE" in a,
+        "ambiguite_HT_TTC_signalee": ("HT" in b and "TTC" in b)}}
 
 
 if __name__ == "__main__":
