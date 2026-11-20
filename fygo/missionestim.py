@@ -38,7 +38,7 @@ def _q(values: list[float]) -> dict | None:
     if not values:
         return None
     v = sorted(values)
-    qs = statistics.quantiles(v, n=4) if len(v) >= 2 else [v[0], v[0], v[0]]
+    qs = statistics.quantiles(v, n=4, method="inclusive") if len(v) >= 2 else [v[0], v[0], v[0]]   # jamais hors de [min, max]
     return {"n": len(v), "mediane_s": round(statistics.median(v)), "q1_s": round(qs[0]), "q3_s": round(qs[2]), "max_s": round(v[-1])}
 
 
@@ -120,10 +120,13 @@ def estimate(system, goal: str, plan: list[dict] | None = None, done_steps: int 
                    "base": (f"{len(close)} missions semblables (mots communs)" if base is close else
                             f"{len(hist)} missions terminées, tous objectifs confondus (aucune n'est assez semblable : fourchette large)"),
                    "semblables": [{"id": h["id"], "duree_s": round(h["duree_s"]), "statut": h["statut"]} for h in close[:5]]}),
-        "etapes_historiques": _q([h["etapes"] for h in hist if h["etapes"]]),
+        "etapes_historiques": ({"n": len(nsteps), "mediane": statistics.median(nsteps), "min": min(nsteps), "max": max(nsteps)}
+                               if (nsteps := [h["etapes"] for h in hist if h["etapes"]]) else None),
         "duree_par_role": {r: _q(v) for r, v in sorted(by_role.items())},
         "operations_sensibles": [{"type": k, "controle": why} for k, rx, why in SENSITIVE if re.search(rx, goal.lower())],
-        "methode": "lecture seule : configuration, Brain.pick, journal des missions ; aucun modèle sollicité",
+        "methode": ("lecture seule : configuration, Brain.pick, journal des missions ; aucun modèle sollicité. Modèles : choix « qualité » "
+                    "de Brain.pick par rôle (une étape « simple » peut prendre un modèle plus rapide ; le relecteur évite si possible le "
+                    "modèle auteur). Durées : missions finies d'une seule traite ; durées par rôle depuis le 19/11 (événements step_begin)."),
     }
     if plan:
         remaining = plan[done_steps:]
