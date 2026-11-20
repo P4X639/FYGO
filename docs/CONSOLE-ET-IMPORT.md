@@ -88,6 +88,7 @@ Firefox sans tête (Selenium), base de test `essai-web`, trois fichiers synthét
 Captures : `var/reports/captures-v09-rc/` (import-analyse, import-indexe, pages).
 
 Constats :
-- les boutons d'écriture de la page de veille restent visibles pour un rôle sans `veille.ecrire`. Le serveur refuse
-  l'action (403), mais l'interface devrait les masquer (V0.10) ;
+- (corrigé, 8790bac) les boutons d'écriture de la page de veille restaient actifs pour un rôle sans `veille.ecrire` ;
+  la page affiche maintenant un bandeau « lecture seule » et n'envoie plus aucune écriture (vérifié dans Firefox :
+  clic refusé dans la page, 0 requête parvenue au serveur) ;
 - un essai ne copie pas `var/intel.db` : la page Innovations y affiche 0 fiche (ce n'est pas un défaut).
