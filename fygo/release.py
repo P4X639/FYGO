@@ -37,7 +37,7 @@ def criteria(s) -> list[tuple[str, bool, str]]:
     add = lambda name, ok, detail="": out.append((name, bool(ok), detail))
     store, cfg = s.store, s.cfg
 
-    t = _run([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-t", "."])
+    t = _run([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-t", "."], timeout=900)   # 20/11 : 631 tests ≈ 310 s, au-delà des 300 s par défaut
     m = re.search(r"Ran (\d+) tests", t.stderr)
     add("1. Tests unitaires", t.returncode == 0, f"{m.group(1)} tests" if m else t.stderr[-120:])
 

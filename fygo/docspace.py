@@ -52,6 +52,8 @@ class DocSpace:
     def check_dir(self, folder) -> Path:
         p = Path(os.path.expanduser(str(folder)))
         if not p.is_absolute():                                    # « integ » : relatif aux racines, jamais au dossier courant
+            if ".." in p.parts:                                    # 20/11 : refusé AVANT la recherche dans les racines (sinon
+                raise Denied(f"remontée « .. » refusée : {folder}")  # « ../../etc » pouvait finir en « nom ambigu »)
             hits = [r / p for r in self.roots if (r / p).is_dir() or (r / p).is_symlink()]
             if len(hits) > 1:
                 raise ValueError(f"nom ambigu, présent sous plusieurs racines : {', '.join(map(str, hits))}")
