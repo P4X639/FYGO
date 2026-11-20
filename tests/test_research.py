@@ -80,3 +80,12 @@ class TestToolGate(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestRepeatGuard(unittest.TestCase):
+    def test_degenerate_loop_detected(self):
+        from chat.assistant import degenerate
+        bad = "Pour désactiver le GPU, lancez avec `--use-mlock` ? " + "Non, c’est `--use-mlock` ? " * 6
+        self.assertTrue(degenerate(bad))
+        self.assertFalse(degenerate("Le module decimal convient. Le module decimal est exact. 1, 3, 6, 10, 15 sont des sommes."))
+        self.assertFalse(degenerate("| a | b |\n|---|---|\n| 1 | 2 |\n| 3 | 4 |\n| 5 | 6 |"))

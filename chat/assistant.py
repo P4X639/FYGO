@@ -72,6 +72,19 @@ def flat_conclusion() -> bool:
 RETRY_EXTRA = {"chat_template_kwargs": {"reasoning_effort": "low"}}
 
 
+REPEAT = re.compile(r"(.{12,200}?)(?:\s*\1){3,}", re.S)
+
+
+def repeat_guard() -> bool:
+    """V0.11 (candidat, désactivé) : FYGO_CHAT_REPEAT_GUARD=1 — une réponse qui tourne en boucle (même passage répété au moins
+    quatre fois de suite, cas réel z-doc-03 du jeu 5) est traitée comme une réponse vide : nouvel essai de conclusion."""
+    return os.environ.get("FYGO_CHAT_REPEAT_GUARD") == "1"
+
+
+def degenerate(text: str) -> bool:
+    return bool(text) and bool(REPEAT.search(text[-6000:]))
+
+
 def final_retry() -> bool:
     return os.environ.get("FYGO_CHAT_FINAL_RETRY") == "1"
 
@@ -566,6 +579,9 @@ class Assistant:
                 break
             if not r["tool_calls"]:
                 final = (r["content"] or "").strip()
+                if final and repeat_guard() and degenerate(final):
+                    self.s.store.event("chat_repeat_guard", {"model": model, "step": step, "chars": len(final)}, actor=ROLE)
+                    final = ""
                 if not final and final_retry():
                     try:
                         rr = retry_empty_final(self.s.brain, messages, model)
