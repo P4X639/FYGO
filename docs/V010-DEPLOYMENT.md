@@ -35,7 +35,7 @@ Les paliers 1 à 6 de la V0.9 (NIGHT_REPORT_V09.md § 13) restent valables. La V
 
 | Palier | Contenu | Redémarrage | Critère pour passer au suivant | Retour arrière |
 |---|---|---|---|---|
-| 0 | Sauvegarde complète vérifiée ; étiquette `prod-avant-v010` sur main | aucun | `python3 -I scripts/fygo-snapshot.py --verify DOSSIER` : 14/14 (attention : sans option, le script crée une sauvegarde ; `--help` aussi) | — |
+| 0 | Sauvegarde complète vérifiée ; étiquette `prod-avant-v010` sur main | aucun | `python3 -I scripts/fygo-snapshot.py --verify DOSSIER` : 14/14 (sans option, le script crée une sauvegarde ; en production, `--help` en crée une aussi : corrigé sur v010) | — |
 | 1 | Fusion `v010` → `main` (inclut la V0.9), options « off » | fygo-ui, fygo-chat-adapter | santé VERT ; suite de tests ; `release-check` ; 24 h sans `ui_error` ; une question avec image piégée → image retirée | `git checkout prod-avant-v010`, redémarrer les deux services |
 | 2 | Assistant : palier 5 (+ candidats V0.10 si la mesure les retient) | fygo-chat-adapter | 3 passages en production sur le jeu 4 ≥ 26/32, 0 réponse vide | retirer les variables d'environnement |
 | 3 | Paliers V0.9 2, 3, 5, 6 (identité web, actions, architecture A1/A2/A4, identité du chat), **dans leur ordre et en présence du propriétaire** | voir V0.9 | voir V0.9 | voir V0.9 |
