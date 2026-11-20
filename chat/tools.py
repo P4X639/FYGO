@@ -149,11 +149,12 @@ def _mission_resume(a, args, convo):
     st = a.status(mid)
     if st.get("erreur"):
         raise ValueError(st["erreur"])
-    if st["statut"] == "suspended":                 # étape interrompue après une action : vérification humaine, hors chat
+    pending = a.s.orchestrator.pending_side_effects(mid) if st["statut"] == "suspended" else []
+    if st["statut"] == "suspended" and pending:     # étape interrompue après une action : vérification humaine, hors chat
         raise ValueError(f"mission {mid} suspendue : l'étape interrompue avait déjà agi (écriture, exécution ou réseau). "
                          "Le propriétaire doit vérifier l'espace de travail puis lancer lui-même "
                          f"`python3 -m fygo mission --resume {mid} --confirm` ; le chat ne peut pas confirmer à sa place.")
-    if not st.get("interrompue") and st["statut"] != "failed":
+    if not st.get("interrompue") and st["statut"] not in ("failed", "suspended"):   # V0.10 : suspendue par une pause → reprise possible
         raise ValueError(f"mission {mid} : statut « {st['statut']} », rien à reprendre")
     pid = new_pid()
     goal = f"Reprendre la mission n° {mid} : {st['objectif'][:300]}"
@@ -482,6 +483,40 @@ REGISTRY += [
               lignes={"type": "string", "description": "pivot : colonne en lignes"},
               colonnes_pivot={"type": "string", "description": "pivot : colonne en colonnes"}),
          ("fichier", "operation"), _data_on, _data_query, timeout=60),
+]
+
+# --- V0.10 (expérimental) : suspension d'une mission depuis le chat, après « oui » ----------------------------------------
+# Désactivé par défaut (`[chat] outil_suspension = true` pour l'offrir) : la liste d'outils présentée au modèle reste celle
+# de la V0.9 tant que le propriétaire ne l'active pas (elle influe sur les choix du modèle, mesurés par le chantier fiabilité).
+def _pause_on(a):
+    return _missions(a) and a.s.cfg.get("chat.outil_suspension", False) is True
+
+
+def _mission_pause(a, args, convo):
+    mid = int(args.get("id", 0))
+    reason = str(args.get("reason") or "").strip()[:300]
+    st = a.status(mid)
+    if st.get("erreur"):
+        raise ValueError(st["erreur"])
+    if st["statut"] not in ("running", "pending"):
+        raise ValueError(f"mission {mid} : statut « {st['statut']} », rien à suspendre")
+    if len(reason) < 5:
+        reason = "suspension demandée depuis le chat"
+    pid = new_pid()
+    goal = f"Suspendre la mission n° {mid} ({st['statut']}) : {st['objectif'][:200]} — motif : {reason}"
+    a.s.store.event("chat_proposal", {"id": pid, "goal": goal, "kind": "pause", "pause": mid, "reason": reason, "convo": convo,
+                                      "user": a.a.who().tag}, actor="chat")
+    return Proposal(pid, mid, f"Proposition de suspension enregistrée ({pid}). Rien n'est suspendu tant que l'utilisateur ne répond pas « oui ». "
+                              "Présente-lui la mission concernée et demande-lui de confirmer.")
+
+
+REGISTRY += [
+    Tool("mission_pause", "Propose de suspendre une mission en cours ou en attente : elle s'arrêtera proprement avant son étape suivante "
+         "(l'action en cours n'est pas coupée) et ne reprendra que sur demande explicite (mission_resume). Rien n'est suspendu avant "
+         "la confirmation de l'utilisateur.",
+         {"id": I, "reason": {"type": "string", "description": "motif donné par l'utilisateur"}}, ("id",), _pause_on, _mission_pause,
+         read_only=False, proposes=True,
+         hint="mission_pause seulement pour une mission dont l'utilisateur a donné le numéro"),
 ]
 
 BY_NAME = {t.name: t for t in REGISTRY}

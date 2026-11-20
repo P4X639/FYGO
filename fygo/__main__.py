@@ -69,6 +69,13 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--confirm", action="store_true", help="avec --resume : rejouer une étape interrompue qui avait déjà agi (écriture, exécution, réseau) — après vérification")
     p.add_argument("--cancel", type=int, metavar="ID", help="annule une mission (en cours : avant l'étape suivante) ; motif par --reason")
     p.add_argument("--history", type=int, metavar="ID", help="historique : états, plan, points de reprise, erreurs, décisions")
+    p.add_argument("--interrompues", choices=["a_refaire", "faites"], default="a_refaire",
+                   help="avec --resume --confirm : actions commencées sans résultat (effet inconnu) — « faites » si la vérification "
+                        "constate leur effet (jamais réexécutées), « a_refaire » sinon (défaut)")
+    p.add_argument("--pause", type=int, metavar="ID", help="suspend une mission entre deux étapes (motif par --reason) ; reprise explicite par --resume ID")
+    p.add_argument("--estimate", action="store_true", help="avec un objectif : ressources estimées avant lancement (modèles, outils, durée réelle des missions passées) ; rien n'est lancé")
+    p.add_argument("--deliverables", type=int, metavar="ID", help="livrables d'une mission et leur emplacement")
+    p.add_argument("--idempotence", action="store_true", help="registre des outils idempotents / non idempotents (contrôle de reprise)")
     p.add_argument("--data", metavar="DOSSIER", help="dossier autorisé de l'espace documentaire copié dans l'espace de travail "
                    "(donnees/, manifeste SHA-256 ; aucun code du dossier exécuté)")
     p.add_argument("--active", action="store_true", help="missions non terminées et état réel de leur processus (avant un redémarrage)")
@@ -228,6 +235,22 @@ def main(argv: list[str] | None = None) -> int:
         if a.active:
             out({"missions_actives": s.orchestrator.active()})
             return 0
+        if a.pause is not None:
+            out(s.orchestrator.pause(a.pause, a.reason))
+            return 0
+        if a.deliverables is not None:
+            out(s.orchestrator.deliverables(a.deliverables))
+            return 0
+        if a.idempotence:
+            from .idempotence import table
+            out(table())
+            return 0
+        if a.estimate:
+            if not a.goal:
+                raise SystemExit("fygo mission --estimate : un objectif est requis")
+            from .missionestim import estimate
+            out(estimate(s, a.goal))
+            return 0
         if a.history is not None:
             out(s.orchestrator.history(a.history))
             return 0
@@ -256,7 +279,7 @@ def main(argv: list[str] | None = None) -> int:
             except Exception as e:
                 raise SystemExit(f"fygo mission --data : {e}")
             prepare = lambda ws: ds.stage(a.data, ws)
-        out(s.orchestrator.resume(a.resume, confirm=a.confirm) if a.resume is not None
+        out(s.orchestrator.resume(a.resume, confirm=a.confirm, interrupted=a.interrompues) if a.resume is not None
             else s.orchestrator.run(a.goal, repo=a.repo, test_cmd=a.tests, prepare=prepare))
     elif a.cmd == "kb":
         kb = s.knowledge

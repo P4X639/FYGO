@@ -85,10 +85,42 @@ def detail(system, mid: int) -> dict:
              for e in _ev(system, mid, ("step",))]
     review = _ev(system, mid, ("review",))
     row = system.store.rows("SELECT result FROM missions WHERE id=?", (mid,))[0]
+    from .missionestim import estimate
+    plan = _ev(system, mid, ("plan",))
+    est = None
+    if h["status"] in ("pending", "running", "suspended") and plan:
+        try:                                          # durée restante d'après les durées réelles par rôle (lecture seule)
+            e = estimate(system, h["goal"], plan[-1]["data"].get("steps") or [], len(h["etapes_validees"]))
+            est = {k: e.get(k) for k in ("duree_restante", "plan", "operations_sensibles")}
+        except Exception as ex:                       # une estimation en panne ne masque jamais le détail
+            est = {"erreur": str(ex)[:200]}
+    paused = _ev(system, mid, ("pause_requested",))
     return {**h, "progression": progress(system, mid), "processus": system.orchestrator.liveness(mid),
+            "estimation": est, "livrables": system.orchestrator.deliverables(mid),
+            "suspension": {"demandee": bool(system.orchestrator._pause_requested(mid)),
+                           "derniere": ({"motif": paused[-1]["data"].get("reason"), "par": paused[-1]["data"].get("by"), "ts": paused[-1]["ts"]}
+                                        if paused else None),
+                           "cause": _suspension_cause(system, mid, h["status"])},
             "etapes": steps, "actions": tools[-200:], "erreurs": sorted(errors, key=lambda x: x["ts"])[-100:],
             "relecture": [{"ok": r["data"].get("ok"), "juge": r["data"].get("judge"), "texte": str(r["data"].get("text", ""))[:1500]} for r in review],
             "resultat": (row["result"] or "")[:4000], "fichiers": workspace_files(system, mid)}
+
+
+def _suspension_cause(system, mid: int, status: str) -> str | None:
+    """Pourquoi une mission est suspendue : pause demandée, ou reprise bloquée (actions à confirmer)."""
+    if status != "suspended":
+        return None
+    last = _ev(system, mid, ("mission_paused", "resume_blocked"))
+    if not last:
+        return "inconnue"
+    return "pause demandée" if last[-1]["kind"] == "mission_paused" else "actions non idempotentes à confirmer avant reprise"
+
+
+def notifications(system, limit: int = 20) -> list[dict]:
+    """Notifications locales de fin (événements `mission_notice`), les plus récentes d'abord. Aucune notification externe."""
+    rows = system.store.rows("SELECT id, ts, mission_id, data FROM events WHERE kind='mission_notice' ORDER BY id DESC LIMIT ?",
+                             (max(1, min(int(limit), 100)),))
+    return [{"id": r["id"], "ts": r["ts"], "mission": r["mission_id"], **json.loads(r["data"])} for r in rows]
 
 
 def file_view(system, mid: int, rel: str) -> dict:
@@ -146,14 +178,32 @@ def _launch(system, args: list[str], tag: str, by: str) -> dict:
     return {"unite": unit}
 
 
-def propose(system, goal: str, confirmation: bool, by: str) -> dict:
+def propose(system, goal: str, confirmation: bool, by: str, folder: str | None = None) -> dict:
     goal = (goal or "").strip()
     if not 10 <= len(goal) <= 4000:
         raise ValueError("objectif de 10 à 4 000 caractères")
+    data = []
+    if folder:                                       # V0.10 : dossier de l'espace documentaire copié dans la mission (--data)
+        from .docspace import DocSpace
+        folder = str(folder).strip()
+        if folder.startswith("-") or "\0" in folder or len(folder) > 300:
+            raise ValueError("dossier refusé")
+        try:
+            DocSpace(system).check_dir(folder)        # refus AVANT toute proposition (racines autorisées seulement)
+        except Exception as e:
+            raise ValueError(f"dossier refusé : {str(e)[:200]}") from None
+        data = [f"--data={folder}"]
     if confirmation is not True:
-        return {"etape": "proposition", "objectif": goal, "message": "Confirmez pour lancer cette mission (rien n'est lancé)."}
-    r = _launch(system, ["--", goal], "nouvelle", by)    # « -- » : un objectif « --resume=… » reste un objectif
-    system.store.event("web_mission", {"action": "lancement", "unit": r["unite"], "by": by, "goal": goal[:200]}, actor="web")
+        from .missionestim import estimate
+        try:
+            est = estimate(system, goal)
+        except Exception as e:                        # l'estimation éclaire la décision, elle ne la bloque pas
+            est = {"erreur": str(e)[:200]}
+        return {"etape": "proposition", "objectif": goal, "estimation": est, "dossier": folder or None,
+                "message": "Confirmez pour lancer cette mission (rien n'est lancé)."}
+    r = _launch(system, [*data, "--", goal], "nouvelle", by)    # « -- » : un objectif « --resume=… » reste un objectif
+    system.store.event("web_mission", {"action": "lancement", "unit": r["unite"], "by": by, "goal": goal[:200],
+                                       **({"dossier": folder} if folder else {})}, actor="web")
     return {"etape": "lancee", **r}
 
 
@@ -162,6 +212,15 @@ def cancel(system, mid: int, reason: str, confirmation: str, by: str) -> dict:
         raise ValueError(f"confirmation attendue : « ANNULER {mid} »")
     r = system.orchestrator.cancel(mid, reason, by=by)
     system.store.event("web_mission", {"action": "annulation", "mission": mid, "by": by, "resultat": r.get("status")}, mid, "web")
+    return r
+
+
+def pause(system, mid: int, reason: str, confirmation: str, by: str) -> dict:
+    """Suspension contrôlée (V0.10) : entre deux étapes, jamais au milieu d'une action ; reprise explicite seulement."""
+    if confirmation != f"SUSPENDRE {mid}":
+        raise ValueError(f"confirmation attendue : « SUSPENDRE {mid} »")
+    r = system.orchestrator.pause(mid, reason, by=by)
+    system.store.event("web_mission", {"action": "suspension", "mission": mid, "by": by, "resultat": r.get("status")}, mid, "web")
     return r
 
 
@@ -177,10 +236,13 @@ def resume_preview(system, mid: int) -> dict:
     return {"mission": mid, "statut": row[0]["status"], "processus": live, "reprenable": ok,
             "raison": None if ok else ("processus encore vivant" if live == "vivante" else f"statut « {row[0]['status']} »"),
             "actions_a_rejouer": effects, "fichiers_modifies": o.modified_since_checkpoint(mid),
-            "confirmation_requise": bool(effects), "annulation_demandee": bool(o._cancel_requested(mid))}
+            "confirmation_requise": bool(effects), "annulation_demandee": bool(o._cancel_requested(mid)),
+            "cause_suspension": _suspension_cause(system, mid, row[0]["status"]),
+            # l'étape interrompue : actions réalisées (non réexécutées à l'identique) / commencées sans résultat (effet inconnu)
+            "deja_faites": sum(e["verdict"] == "ok" for e in effects), "interrompues": sum(e["verdict"] == "interrompue" for e in effects)}
 
 
-def resume(system, mid: int, confirm_effects: bool, confirmation: str, by: str) -> dict:
+def resume(system, mid: int, confirm_effects: bool, confirmation: str, by: str, interrupted: str = "a_refaire") -> dict:
     if confirmation != f"REPRENDRE {mid}":
         raise ValueError(f"confirmation attendue : « REPRENDRE {mid} »")
     pre = resume_preview(system, mid)
@@ -188,10 +250,12 @@ def resume(system, mid: int, confirm_effects: bool, confirmation: str, by: str) 
         raise ValueError(f"reprise impossible : {pre['raison']}")
     if pre["confirmation_requise"] and confirm_effects is not True:
         raise ValueError(f"{len(pre['actions_a_rejouer'])} action(s) déjà effectuée(s) seraient rejouées : vérifiez puis confirmez-les")
-    args = ["--resume", str(mid)] + (["--confirm"] if confirm_effects and pre["confirmation_requise"] else [])
+    if interrupted not in ("a_refaire", "faites"):
+        raise ValueError("interrompues : « a_refaire » ou « faites »")
+    args = ["--resume", str(mid)] + (["--confirm", f"--interrompues={interrupted}"] if confirm_effects and pre["confirmation_requise"] else [])
     r = _launch(system, args, f"reprise-{mid}", by)
     system.store.event("web_mission", {"action": "reprise", "mission": mid, "unit": r["unite"], "by": by,
-                                       "avec_confirmation": "--confirm" in args}, mid, "web")
+                                       "avec_confirmation": "--confirm" in args, "interrompues": interrupted}, mid, "web")
     return {"etape": "lancee", **r}
 
 

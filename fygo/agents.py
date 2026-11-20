@@ -73,6 +73,12 @@ PLANNABLE = {
 # Actions non idempotentes ou externes (risque Guardian) : une étape interrompue après l'une d'elles n'est jamais rejouée
 # sans confirmation humaine (écriture, exécution, réseau, image, MCP, enregistrement en mémoire).
 from .guardian import SIDE_EFFECT_RISKS, SIDE_EFFECT_TOOLS  # noqa: E402  (définis avec la journalisation d'intention)
+from .idempotence import classify as _classify, guarded as _guarded  # noqa: E402  (registre explicite V0.10)
+
+
+def _side_effect(d: dict) -> bool:
+    """Action à contrôler avant reprise : registre d'idempotence (V0.10), ou ancienne règle par risque (anciens événements)."""
+    return _guarded(d.get("tool") or "") or d.get("risk") in SIDE_EFFECT_RISKS or d.get("tool") in SIDE_EFFECT_TOOLS
 STATUSES = {"pending": "en attente", "running": "en cours", "suspended": "suspendue", "done": "terminée",
             "needs_review": "à relire", "failed": "échouée", "cancelled": "annulée"}
 
@@ -122,6 +128,11 @@ class MissionLock:
 
 class MissionCancelled(Exception):
     """Annulation demandée : la mission s'arrête entre deux étapes, sans interrompre une action en cours."""
+
+
+class MissionPaused(Exception):
+    """Suspension demandée (V0.10) : la mission s'arrête proprement entre deux étapes, statut « suspendue » ; seule une
+    reprise explicite (`--resume`, console, chat après « oui ») la relance, sans rien rejouer de ce qui est validé."""
 
 
 WRITERS = {"developer", "analyst", "tester"}                 # rôles qui produisent des fichiers : jamais en parallèle, jamais relecteurs d'eux-mêmes
@@ -456,7 +467,82 @@ class Orchestrator:
                     "(si le processus de la mission est arrêté, `--resume` l'appliquera sans rien rejouer)"}
         self.set_status(mid, "cancelled", reason.strip(), by)
         self.store.event("mission_end", {"status": "cancelled"}, mid)
+        self.notify(mid, "cancelled")
         return {"mission_id": mid, "status": "cancelled"}
+
+    def _pause_requested(self, mid: int) -> dict | None:
+        """Suspension demandée et pas encore levée par une reprise (la plus récente des deux l'emporte)."""
+        r = self.store.rows("SELECT id, data FROM events WHERE mission_id=? AND kind='pause_requested' ORDER BY id DESC LIMIT 1", (mid,))
+        if not r:
+            return None
+        lifted = self.store.rows("SELECT MAX(id) AS n FROM events WHERE mission_id=? AND kind='mission_resume'", (mid,))[0]["n"] or 0
+        return json.loads(r[0]["data"]) if r[0]["id"] > lifted else None
+
+    def pause(self, mid: int, reason: str, by: str = "propriétaire") -> dict:
+        """Suspension contrôlée (V0.10). En cours (processus vivant) : demande enregistrée, appliquée avant l'étape suivante ou
+        avant la relecture — l'action en cours n'est jamais coupée. En attente : appliquée dès le début de la première étape.
+        En cours mais processus arrêté (interruption) : suspendue tout de suite. Rien n'est supprimé ; reprise explicite seulement."""
+        rows = self.store.rows("SELECT status FROM missions WHERE id=?", (mid,))
+        if not rows:
+            raise ValueError(f"mission {mid} inconnue")
+        st = rows[0]["status"]
+        if st not in ("running", "pending"):
+            raise ValueError(f"mission {mid} : statut « {STATUSES.get(st, st)} », rien à suspendre")
+        if len(reason.strip()) < 5:
+            raise ValueError("motif obligatoire (5 caractères au moins)")
+        if self._pause_requested(mid):
+            return {"mission_id": mid, "status": st, "pause": "déjà demandée"}
+        self.store.event("pause_requested", {"reason": reason.strip()[:300], "by": by}, mid, "human")
+        if st == "running" and self.liveness(mid) == "arrêtée":
+            self.set_status(mid, "suspended", f"suspension demandée (processus arrêté) : {reason.strip()}"[:300], by)
+            self.store.event("mission_paused", {"reason": reason.strip()[:300], "by": by, "processus": "arrêté"}, mid)
+            return {"mission_id": mid, "status": "suspended"}
+        return {"mission_id": mid, "status": st, "pause": "demandée : appliquée avant l'étape suivante (l'action en cours n'est pas coupée)"}
+
+    def deliverables(self, mid: int, limit: int = 200) -> dict:
+        """Livrables : fichiers de l'espace de travail produits par la mission (entrées copiées par --data, fichiers cachés,
+        liens et fichier d'exécution interne exclus), avec leur emplacement absolu."""
+        import hashlib
+        ws = self._ws(mid)
+        inputs = set()
+        for e in self.store.events(mid, 5000):
+            if e["kind"] == "mission_data":
+                inputs |= {f[0] for f in e["data"].get("fichiers") or [] if isinstance(f, (list, tuple)) and f}
+        files, entrees = [], 0
+        if ws.is_dir():
+            for p in sorted(ws.rglob("*")):
+                rel = p.relative_to(ws)
+                if rel.name == ".run.py" or any(x.startswith(".") for x in rel.parts) or p.is_symlink() or not p.is_file() or p.stat().st_nlink > 1:
+                    continue
+                if rel.parts[0] == "donnees" and len(rel.parts) > 1:      # entrées copiées par --data (et leurs conversions)
+                    inner = str(Path(*rel.parts[1:]))
+                    if inner == "MANIFESTE.json" or inner in inputs or any(inner == i + x for i in inputs for x in (".md", ".csv")):
+                        entrees += 1
+                        continue
+                with open(p, "rb") as f:
+                    h = hashlib.sha256(f.read(32 * 2**20)).hexdigest()[:16]
+                files.append({"chemin": str(rel), "octets": p.stat().st_size, "sha256": h, "modifie": p.stat().st_mtime})
+                if len(files) >= limit:
+                    break
+        return {"emplacement": str(ws), "fichiers": files, "entrees_exclues": entrees}
+
+    def notify(self, mid: int, status: str, ws=None) -> None:
+        """Notification de fin LOCALE (V0.10) : événement `mission_notice` (console, chat, journal) et une ligne sur la sortie
+        d'erreur (journal systemd de l'unité). Aucune notification externe."""
+        import os
+        import sys
+        import time as _t
+        try:
+            span = self.store.rows("SELECT MIN(ts) AS a FROM events WHERE mission_id=?", (mid,))[0]["a"] or _t.time()
+            liv = self.deliverables(mid)
+            msg = f"Mission n° {mid} {STATUSES.get(status, status)} — {len(liv['fichiers'])} livrable(s) dans {liv['emplacement']}"
+            self.store.event("mission_notice", {"status": status, "statut": STATUSES.get(status, status), "message": msg,
+                                                "duree_s": round(_t.time() - span), "emplacement": liv["emplacement"],
+                                                "livrables": [f["chemin"] for f in liv["fichiers"]][:30]}, mid)
+            if os.environ.get("INVOCATION_ID"):          # unité systemd : la ligne va dans son journal (journalctl --user -u …)
+                print(f"[fygo] {msg}", file=sys.stderr, flush=True)
+        except Exception as e:                           # une notification en panne ne change jamais le statut de la mission
+            self.store.event("error", {"stage": "notification", "error": str(e)[:200]}, mid)
 
     def pending_side_effects(self, mid: int) -> list[dict]:
         """Actions non idempotentes ou externes journalisées APRÈS le dernier point de reprise (dernière étape validée, ou plan) :
@@ -488,8 +574,11 @@ class Orchestrator:
                 verdict = d["verdict"]
             else:
                 continue
-            if d.get("risk") in SIDE_EFFECT_RISKS or d.get("tool") in SIDE_EFFECT_TOOLS:
+            if _side_effect(d):
+                c = _classify(d.get("tool") or "")
                 out.append({"event": r["id"], "role": r["actor"], "tool": d.get("tool"), "risk": d.get("risk"), "verdict": verdict,
+                            "classe": c["classe"], "raison": c["raison"], "empreinte": d.get("empreinte"),
+                            "sortie": str(d.get("output", ""))[:400] if r["kind"] == "tool" else "",
                             "args": {k: str(v)[:120] for k, v in (d.get("args") or {}).items()}})
         return out
 
@@ -535,12 +624,13 @@ class Orchestrator:
             raise ValueError(f"mission {mid} inconnue")
         keep = {"mission_status", "mission_start", "plan", "step_begin", "step", "step_retry", "parallel", "review", "repair",
                 "mission_resume", "resume_blocked", "resume_confirmed", "cancel_requested", "mission_reclassified", "mission_end",
+                "pause_requested", "mission_paused", "mission_notice",
                 "tests", "checks", "patch", "error", "mission_data"}
         tl, tools = [], {"total": 0, "effets": 0}
         for e in self.store.events(mid, 5000):
             if e["kind"] == "tool":
                 tools["total"] += 1
-                tools["effets"] += (e["data"].get("risk") in SIDE_EFFECT_RISKS or e["data"].get("tool") in SIDE_EFFECT_TOOLS)
+                tools["effets"] += _side_effect(e["data"])
             if e["kind"] in keep:
                 d = e["data"]
                 brief = {k: d[k] for k in ("from", "to", "reason", "n", "role", "task", "status", "ok", "steps_done", "planned", "actions", "by", "error")
@@ -553,9 +643,16 @@ class Orchestrator:
         return {"mission_id": mid, "goal": rows[0]["goal"], "status": rows[0]["status"], "statut": STATUSES.get(rows[0]["status"], rows[0]["status"]),
                 "etapes_validees": done, "actions_outils": tools, "a_rejouer_avec_effets": self.pending_side_effects(mid), "chronologie": tl}
 
-    def resume(self, mid: int, confirm: bool = False, by: str = "propriétaire") -> dict:
-        """Reprend une mission interrompue (processus tué, redémarrage) ou en échec, là où le journal s'arrête :
-        même plan, étapes déjà terminées conservées, même espace de travail."""
+    def resume(self, mid: int, confirm: bool = False, by: str = "propriétaire", interrupted: str = "a_refaire") -> dict:
+        """Reprend une mission interrompue (processus tué, redémarrage), suspendue ou en échec, là où le journal s'arrête :
+        même plan, étapes déjà terminées conservées, même espace de travail.
+
+        `interrupted` (V0.10) dit ce que la vérification humaine a conclu des actions COMMENCÉES SANS RÉSULTAT (effet inconnu) :
+        « a_refaire » (défaut historique : l'action pourra être exécutée de nouveau) ou « faites » (l'effet est constaté :
+        un appel identique ne sera pas réexécuté). Les actions RÉALISÉES (résultat journalisé) ne sont jamais réexécutées à
+        l'identique."""
+        if interrupted not in ("a_refaire", "faites"):
+            raise ValueError("interrompues : « a_refaire » ou « faites »")
         rows = self.store.rows("SELECT * FROM missions WHERE id=?", (mid,))
         if not rows:
             raise ValueError(f"mission {mid} inconnue")
@@ -566,14 +663,15 @@ class Orchestrator:
             raise ValueError(f"mission {mid} encore en cours dans un autre processus : rien à reprendre (attendre sa fin "
                              "ou l'annuler avec --cancel)")
         try:
-            return self._resume_locked(mid, rows, confirm, by, lock)
+            return self._resume_locked(mid, rows, confirm, by, lock, interrupted)
         finally:
             lock.release()
 
-    def _resume_locked(self, mid, rows, confirm, by, lock) -> dict:
+    def _resume_locked(self, mid, rows, confirm, by, lock, interrupted="a_refaire") -> dict:
         if self._cancel_requested(mid):                  # annulation demandée pendant que le processus était arrêté
             self.set_status(mid, "cancelled", "annulation demandée avant l'interruption, appliquée à la reprise")
             self.store.event("mission_end", {"status": "cancelled"}, mid)
+            self.notify(mid, "cancelled")
             return {"mission_id": mid, "status": "cancelled", "result": rows[0]["result"] or "", "review": None}
         effects = self.pending_side_effects(mid)
         if effects and not confirm:
@@ -585,18 +683,27 @@ class Orchestrator:
                     "message": "Reprise suspendue : l'étape interrompue a déjà effectué des actions. Vérifiez l'espace de travail, "
                                f"puis `fygo mission --resume {mid} --confirm` pour la rejouer."}
         if effects:
-            self.store.event("resume_confirmed", {"actions": len(effects), "by": by}, mid, "human")
+            self.store.event("resume_confirmed", {"actions": len(effects), "by": by,
+                                                  "deja_faites": sum(e["verdict"] == "ok" for e in effects),
+                                                  "interrompues": sum(e["verdict"] == "interrompue" for e in effects),
+                                                  "decision_interrompues": interrupted}, mid, "human")
         ev = list(reversed(self.store.events(mid, 5000)))
         start = next((e["data"] for e in ev if e["kind"] == "mission_start"), {})
         plan = next((e["data"]["steps"] for e in ev if e["kind"] == "plan"), None)
         done = {e["data"]["n"]: e["data"] for e in ev if e["kind"] == "step"}
         ws = Path(start.get("workspace") or self.guardian.cfg.workspace / f"mission-{mid}")
         g = self.guardian.child(ws)
+        # actions déjà réalisées par l'étape interrompue : un appel identique ne sera pas réexécuté (fygo/guardian._already_done)
+        for e in effects:
+            if e.get("empreinte") and (e["verdict"] == "ok" or (e["verdict"] == "interrompue" and interrupted == "faites")):
+                g.done_before.setdefault(e["empreinte"], []).append(
+                    {"event": e["event"], "output": e.get("sortie") or "(action interrompue avant son résultat ; effet constaté par "
+                                                                      f"vérification humaine : {by})"})
         repo = start.get("repo")
         if repo:
             import shlex
             g.test_cmd = shlex.split(start.get("test_cmd") or str(self.brain.cfg.get("missions.test_cmd", "python3 -m unittest discover -s tests -t .")))
-        prior = {"steps": plan, "done": [done[n] for n in sorted(done)],
+        prior = {"steps": plan, "done": [done[n] for n in sorted(done)], "deja_faites": [e for e in effects if e["verdict"] == "ok" or (e["verdict"] == "interrompue" and interrupted == "faites")],
                  "authors": {e["data"]["model"] for e in ev if e["kind"] == "llm" and e["actor"] == "developer" and e["data"].get("model")}}
         self.store.execute("UPDATE missions SET result=NULL WHERE id=?", (mid,))
         self.set_status(mid, "running", "reprise")
@@ -642,6 +749,11 @@ class Orchestrator:
             notes, last_model, authors = ([goal_ctx] if repo else []), None, set(prior["authors"]) if prior else set()
             for d in (prior["done"] if prior else []):       # étapes terminées avant l'interruption
                 notes.append(f"Étape {d['n']} ({d['role']}) : {d['task']}\nRésultat : {d['result']}")
+            if prior and prior.get("deja_faites"):            # reprise confirmée : ce que l'étape interrompue avait déjà fait
+                notes.append("Reprise après interruption : l'étape interrompue avait DÉJÀ réalisé ces actions (ne les refais pas ; "
+                             "vérifie le résultat avec fs_read au besoin) : " + "; ".join(
+                                 f"{e['tool']}({', '.join(f'{k}={v[:60]!r}' for k, v in e['args'].items() if k != 'content')})"
+                                 for e in prior["deja_faites"][:10]))
             def do_step(i: int, s: dict, context: str, forced: str | None = None) -> dict:
                 if s["role"] == "panel":
                     return self.panel(s["task"], context, mid)
@@ -678,6 +790,8 @@ class Orchestrator:
                     continue
                 if self._cancel_requested(mid):
                     raise MissionCancelled()
+                if self._pause_requested(mid):
+                    raise MissionPaused()
                 for j in group:                           # début d'étape : ce qui suit appartient à l'étape jusqu'à son point de reprise
                     self.store.event("step_begin", {"n": j + 1, "role": steps[j]["role"], "task": steps[j]["task"][:300]}, mid, steps[j]["role"])
                 context = digest(notes)
@@ -738,6 +852,8 @@ class Orchestrator:
                 seulement avant une étape (défaut constaté en réel le 19/11, mission 32 : finie « terminée » malgré le « oui »)."""
                 if self._cancel_requested(mid):
                     raise MissionCancelled()
+                if self._pause_requested(mid):
+                    raise MissionPaused()
             checkpoint()
             review = judged()
             self.store.event("review", review, mid, "reviewer")
@@ -771,7 +887,17 @@ class Orchestrator:
         except MissionCancelled:
             req = self._cancel_requested(mid) or {}
             status, result, review = "cancelled", f"annulée : {req.get('reason', '')}", None
+        except MissionPaused:
+            req = self._pause_requested(mid) or {}
+            done_n = len({e["data"].get("n") for e in self.store.events(mid, 5000) if e["kind"] == "step"})
+            self.set_status(mid, "suspended", f"suspension demandée : {req.get('reason', '')}"[:300], req.get("by", "orchestrateur"))
+            self.store.execute("UPDATE missions SET result=? WHERE id=?", (f"suspendue : {req.get('reason', '')}", mid))
+            self.store.event("mission_paused", {"reason": req.get("reason", ""), "by": req.get("by"), "etapes_validees": done_n}, mid)
+            self.notify(mid, "suspended", ws)
+            return {"mission_id": mid, "status": "suspended", "result": f"suspendue : {req.get('reason', '')}", "review": None,
+                    "workspace": str(ws), "message": f"Mission suspendue entre deux étapes. Reprise : `fygo mission --resume {mid}`."}
         self.set_status(mid, status, "fin de mission")
         self.store.mission_finish(mid, status, result)
         self.store.event("mission_end", {"status": status}, mid)
+        self.notify(mid, status, ws)
         return {"mission_id": mid, "status": status, "result": result, "review": review, "workspace": str(ws)}

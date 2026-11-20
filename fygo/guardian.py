@@ -26,8 +26,11 @@ RENVOI = re.compile(r"\[[\w.-]+ · [^\]#\n]+? #\d+/\d+\]")       # renvoi nommé
 
 
 # Actions non idempotentes ou externes : une reprise de mission ne doit jamais les rejouer sans vérification humaine.
+# Depuis la V0.10, la règle fait foi par outil dans fygo/idempotence.py (registre explicite, testé) ; ces deux ensembles
+# restent pour les anciens événements (classement par risque) et le test de cohérence.
 SIDE_EFFECT_RISKS = {"write", "exec", "net", "media", "mcp"}
 SIDE_EFFECT_TOOLS = {"memory_save"}
+from .idempotence import fingerprint, guarded  # noqa: E402
 
 class Denied(Exception):
     pass
@@ -122,6 +125,9 @@ class Guardian:
         self.knowledge = None          # bases de connaissances (fixé par System)
         self.mcp = None                # registre des serveurs MCP externes (fixé par System)
         self.test_cmd: list[str] | None = None   # commande de tests d'une mission sur dépôt (fixée par l'orchestrateur, jamais par l'agent)
+        # reprise confirmée (V0.10) : actions non idempotentes déjà RÉALISÉES par l'étape interrompue, par empreinte ; un appel
+        # identique n'est pas réexécuté (au plus autant de fois qu'il a été réalisé), le résultat journalisé est rendu à l'agent
+        self.done_before: dict[str, list[dict]] = {}
 
     def child(self, workspace) -> "Guardian":
         """Guardian d'une mission : même politique et mêmes services (bases, skills, MCP), espace de travail propre."""
@@ -184,10 +190,26 @@ class Guardian:
     def _intent(self, name, risk, args, mission_id, role):
         """Journal AVANT exécution d'une action à effet, dans une mission (19/11) : un arrêt brutal pendant l'action (effet
         produit, événement « tool » jamais écrit) reste visible à la reprise, qui demande alors une vérification humaine."""
-        if mission_id is None or not (risk in SIDE_EFFECT_RISKS or name in SIDE_EFFECT_TOOLS):
+        if mission_id is None or not (guarded(name) or risk in SIDE_EFFECT_RISKS or name in SIDE_EFFECT_TOOLS):
             return None
-        return self.store.event("tool_intent", {"tool": name, "risk": risk, "args": {k: str(v)[:300] for k, v in args.items()}},
-                                mission_id, role)
+        return self.store.event("tool_intent", {"tool": name, "risk": risk, "args": {k: str(v)[:300] for k, v in args.items()},
+                                                "empreinte": fingerprint(name, args)}, mission_id, role)
+
+    def _already_done(self, name, risk, args, mission_id, role) -> str | None:
+        """Reprise confirmée : un appel non idempotent identique à une action déjà réalisée avant l'interruption n'est pas
+        réexécuté. Journalisé (verdict « deja_fait ») ; l'agent reçoit le résultat d'origine."""
+        if not self.done_before or not guarded(name):
+            return None
+        fp = fingerprint(name, args)
+        prev = self.done_before.get(fp)
+        if not prev:
+            return None
+        first = prev.pop(0)
+        out = (f"DÉJÀ FAIT avant l'interruption de la mission (événement n° {first['event']}) : cette action n'a pas été "
+               f"réexécutée. Résultat enregistré : {first['output'][:400]}")
+        self.store.event("tool", {"tool": name, "risk": risk, "verdict": "deja_fait", "args": {k: str(v)[:300] for k, v in args.items()},
+                                  "output": out[:500], "empreinte": fp, "origine": first["event"]}, mission_id, role)
+        return out
 
     def call(self, role: str, name: str, args: dict, mission_id: int | None = None) -> str:
         risk = "mcp" if name.startswith("mcp__") else TOOLS.get(name, (None,))[0]
@@ -196,6 +218,9 @@ class Guardian:
             if risk == "mcp":
                 if "mcp" not in self.allowed(role) or self.mcp is None:
                     raise Denied(f"le rôle « {role} » n'a pas la permission « mcp » requise par {name}")
+                skipped = self._already_done(name, risk, args, mission_id, role)
+                if skipped is not None:
+                    return skipped
                 intent = self._intent(name, risk, args, mission_id, role)
                 try:
                     out, verdict = self.mcp.call(role, name, args, mission_id), "ok"
@@ -204,7 +229,7 @@ class Guardian:
                 out = str(out)[: int(self.cfg.get("guardian.max_output_bytes", 20000))]
                 self.store.event("tool", {"tool": name, "risk": risk, "verdict": "error" if out.startswith("ERREUR") else verdict,
                                           "args": {k: str(v)[:300] for k, v in args.items()}, "output": out[:500],
-                                          **({"intent": intent} if intent else {})}, mission_id, role)
+                                          "empreinte": fingerprint(name, args), **({"intent": intent} if intent else {})}, mission_id, role)
                 return out
             if risk is None:
                 raise Denied(f"outil inconnu: {name}")
@@ -214,6 +239,9 @@ class Guardian:
                 raise Denied(f"le rôle « {role} » n'a pas la permission « {risk} » requise par {name}")
             self._local.role = role
             self._local.mission = mission_id
+            skipped = self._already_done(name, risk, args, mission_id, role)
+            if skipped is not None:
+                return skipped
             intent = self._intent(name, risk, args, mission_id, role)
             out = getattr(self, "_t_" + name)(**args)
             verdict = "ok"
@@ -229,6 +257,7 @@ class Guardian:
                                   # 19/11 : tous les renvois rendus par kb_search (la sortie journalisée est tronquée à 500
                                   # caractères ; l'audit jugeait « non fourni » tout renvoi au-delà du premier extrait)
                                   **({"renvois": RENVOI.findall(out)[:40]} if name == "kb_search" and verdict == "ok" else {}),
+                                  **({"empreinte": fingerprint(name, args)} if guarded(name) else {}),
                                   **({"intent": intent} if intent else {})},
                          mission_id, role)
         return out

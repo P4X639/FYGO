@@ -111,8 +111,8 @@ DOCS_MIN = float(os.environ.get("FYGO_ASSISTANT_DOCS_MIN", "0.5"))      # pertin
 JOURNAL = {"skills": ("skill_run",), "pipelines": ("pipeline_run",), "mcp": ("mcp_call",), "missions": ("mission_start", "mission_end", "checks", "review"),
            "chat": ("chat_assistant", "chat_proposal", "chat_mission", "chat_error"), "refus": ("budget_refused",)}
 CONFIRM = re.compile(r"^\s*(oui|confirme|je confirme|lance|lance-la|vas-y|ok|d'accord)\b", re.I)
-PROPOSAL = re.compile(r"proposition (?:de mission|d'image|d'annulation) `(P-[0-9a-f]{12})`", re.I)
-KIND_LABEL = {"image": "Proposition d'image", "cancel": "Proposition d'annulation"}      # défaut : « Proposition de mission »
+PROPOSAL = re.compile(r"proposition (?:de mission|d'image|d'annulation|de suspension) `(P-[0-9a-f]{12})`", re.I)
+KIND_LABEL = {"image": "Proposition d'image", "cancel": "Proposition d'annulation", "pause": "Proposition de suspension"}      # défaut : « Proposition de mission »
 
 
 def _fn(name: str, desc: str, props: dict, required: list) -> dict:
@@ -344,6 +344,8 @@ class Assistant:
             return f"La proposition {pid} ne peut pas être lancée : ce compte n'a pas le droit de lancer des missions. Rien n'a été lancé."
         if data.get("kind") == "cancel":
             return self._cancel(pid, data)
+        if data.get("kind") == "pause":
+            return self._pause(pid, data)
         with self._lock:
             busy = [r["id"] for r in self.s.store.rows("SELECT id FROM missions WHERE status='running'") if not self.interrupted(r["id"])]
             if busy:
@@ -388,6 +390,23 @@ class Assistant:
                     "sont conservés ; rien n'a été supprimé.")
         return (f"Annulation de la mission n° {mid} **demandée** après votre confirmation (proposition {pid}) : "
                 f"{r.get('cancel') or r}. Demandez « où en est la mission {mid} ? » pour le vérifier.")
+
+    def _pause(self, pid: str, data: dict) -> str:
+        """Suspension confirmée (V0.10) : visibilité et statut revérifiés au « oui », puis `Orchestrator.pause` (même chemin que
+        `fygo mission --pause`). Appliquée avant l'étape suivante ; reprise explicite seulement ; rien n'est supprimé."""
+        mid = int(data.get("pause") or 0)
+        st = self.status(mid)
+        if st.get("erreur"):
+            return f"La proposition {pid} ne peut pas être appliquée : {st['erreur']}. Rien n'a été suspendu."
+        self.s.store.event("chat_mission", {"proposal": pid, "mission": mid, "kind": "pause", "approved_by": "utilisateur du chat"}, mid, ROLE)
+        try:
+            r = self.s.orchestrator.pause(mid, data.get("reason") or "suspension demandée depuis le chat", by=f"chat ({self.a.who().tag})")
+        except Exception as e:
+            return f"Suspension de la mission n° {mid} refusée (proposition {pid}) : {str(e)[:300]}"
+        if r.get("status") == "suspended":
+            return f"Mission n° {mid} **suspendue** après votre confirmation (proposition {pid}). Reprise : demandez-la explicitement."
+        return (f"Suspension de la mission n° {mid} **demandée** après votre confirmation (proposition {pid}) : {r.get('pause')}. "
+                f"Demandez « où en est la mission {mid} ? » pour le vérifier.")
 
     def history(self, n: int = 20) -> list[dict]:
         """Images générées depuis le chat : description, modèle, licence, taille, durée, date, lien signé — jamais de chemin interne."""
@@ -555,7 +574,7 @@ class Assistant:
                                  if error else "_(Le modèle n'a pas conclu.)_"))
         for pid, goal, kind in proposals:
             what = KIND_LABEL.get(kind, "Proposition de mission")
-            yield (f"\n\n**{what} `{pid}`** — rien n'est {'annulé' if kind == 'cancel' else 'lancé'} tant que vous ne répondez pas **oui** :\n\n> {goal[:1500]}")
+            yield (f"\n\n**{what} `{pid}`** — rien n'est {'annulé' if kind == 'cancel' else 'suspendu' if kind == 'pause' else 'lancé'} tant que vous ne répondez pas **oui** :\n\n> {goal[:1500]}")
         cited = {c for c, _ in cites}
         unused = [c for c in consulted if c not in cited]
         if cites or unused:

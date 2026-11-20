@@ -85,9 +85,11 @@ class TestInterruptionMatrix(MissionCase):
         self.assertEqual(r["status"], "done", f"{name} : {r}")
         ws = Path(self.sys.cfg.workspace / f"mission-{mid}")
         self.assertTrue((ws / "a.txt").exists() and (ws / "b.txt").exists(), name)
-        # une étape validée n'est jamais rejouée ; une étape interrompue n'est rejouée qu'une fois, après confirmation
+        # une étape validée n'est jamais rejouée ; une étape interrompue n'est rejouée qu'après confirmation, et (V0.10)
+        # une écriture déjà réalisée n'est pas réexécutée : chaque fichier est écrit exactement une fois, à chaque point
         for p in ("a.txt", "b.txt"):
-            self.assertLessEqual(self.writes(mid, p), 2 if needs_confirm else 1, f"{name} : {p} écrit trop de fois")
+            self.assertEqual(self.writes(mid, p), 1, f"{name} : {p} écrit {self.writes(mid, p)} fois")
+            self.assertEqual((ws / p).read_text(), "x", f"{name} : {p}")
         return mid
 
     def test_every_interruption_point(self):
@@ -97,6 +99,84 @@ class TestInterruptionMatrix(MissionCase):
                 self.run_point(name, pred, needs)
                 done.append(name)
         self.assertEqual(len(done), len(POINTS))
+
+
+# V0.10 : suspension demandée à chaque moment, puis SIGKILL après la demande ; la mission s'arrête au point d'étape suivant
+# (jamais au milieu d'une action), la reprise explicite ne rejoue rien de validé et n'exige aucune confirmation.
+# (nom, prédicat de déclenchement de la demande, étapes validées attendues à la suspension)
+PAUSE_POINTS = [
+    ("pendant le plan", lambda k, d: k == "plan", 0),
+    ("pendant l'écriture de l'étape 1", lambda k, d: k == "tool" and d.get("args", {}).get("path") == "a.txt", 1),
+    ("après le point de reprise de l'étape 1", lambda k, d: k == "step" and d.get("n") == 1, 1),
+    ("pendant l'écriture de l'étape 2", lambda k, d: k == "tool" and d.get("args", {}).get("path") == "b.txt", 2),
+    ("pendant la relecture", lambda k, d: k == "llm" and d.get("_actor") == "reviewer", 2),
+]
+
+
+class TestPauseMatrix(TestInterruptionMatrix):
+    def pause_when(self, pred, reason="suspension de la matrice"):
+        st, orig = self.sys.store, self.sys.store.event
+        fired = {}
+
+        def event(kind, data=None, mission_id=None, actor="system"):
+            out = orig(kind, data, mission_id, actor)
+            if not fired and mission_id and pred(kind, {**(data or {}), "_actor": actor}):
+                fired["ok"] = True
+                st.event = orig
+                self.sys.orchestrator.pause(mission_id, reason, by="matrice")
+            return out
+        st.event = event
+        return fired
+
+    def test_every_pause_point(self):
+        for name, pred, steps_done in PAUSE_POINTS:
+            with self.subTest(point=name):
+                self.fake.responder = self.plan_script(self.worker)
+                fired = self.pause_when(pred)
+                r = self.sys.orchestrator.run("Produire a.txt puis b.txt")
+                self.assertTrue(fired, name)
+                mid = r["mission_id"]
+                if name == "pendant la relecture":     # demande après la dernière étape : appliquée au point suivant (après relecture)
+                    self.assertIn(r["status"], ("suspended", "done"), name)
+                    if r["status"] == "done":
+                        continue
+                self.assertEqual(r["status"], "suspended", name)
+                self.assertEqual(len(self.sys.orchestrator.history(mid)["etapes_validees"]), steps_done, name)
+                pre = wm.resume_preview(self.sys, mid)
+                self.assertEqual((pre["reprenable"], pre["confirmation_requise"], pre["cause_suspension"]),
+                                 (True, False, "pause demandée"), name)
+                r2 = self.sys.orchestrator.resume(mid)
+                self.assertEqual(r2["status"], "done", name)
+                ws = Path(r2["workspace"])
+                for p in ("a.txt", "b.txt"):
+                    self.assertEqual(self.writes(mid, p), 1, f"{name} : {p}")
+                    self.assertEqual((ws / p).read_text(), "x", f"{name} : {p}")
+
+    def test_pause_requested_then_sigkill(self):
+        """Suspension demandée, puis SIGKILL avant qu'elle soit appliquée : processus arrêté, statut « en cours » ; une
+        nouvelle demande suspend tout de suite ; la reprise explicite exige une confirmation si une écriture est en suspens."""
+        self.fake.responder = self.plan_script(self.worker)
+        st, orig = self.sys.store, self.sys.store.event
+
+        def event(kind, data=None, mission_id=None, actor="system"):
+            out = orig(kind, data, mission_id, actor)
+            if kind == "tool" and (data or {}).get("args", {}).get("path") == "b.txt":
+                self.sys.orchestrator.pause(mission_id, "pause puis arrêt brutal", by="matrice")
+                st.event = orig
+                raise Killed()
+            return out
+        st.event = event
+        with self.assertRaises(Killed):
+            self.sys.orchestrator.run("Produire a.txt puis b.txt")
+        mid = self.sys.store.rows("SELECT MAX(id) AS n FROM missions")[0]["n"]
+        self.assertEqual(self.sys.store.rows("SELECT status FROM missions WHERE id=?", (mid,))[0]["status"], "running")
+        self.assertEqual(self.sys.orchestrator.pause(mid, "pause puis arrêt brutal")["pause"], "déjà demandée")
+        pre = wm.resume_preview(self.sys, mid)
+        self.assertTrue(pre["confirmation_requise"])
+        self.assertEqual(self.sys.orchestrator.resume(mid)["status"], "suspended")
+        self.assertEqual(self.sys.orchestrator.resume(mid, confirm=True)["status"], "done")
+        ws = Path(self.sys.cfg.workspace / f"mission-{mid}")
+        self.assertEqual(((ws / "a.txt").read_text(), (ws / "b.txt").read_text()), ("x", "x"))
 
 
 from tests.fake import tool_call  # noqa: E402  (après la classe pour garder la table lisible en tête)

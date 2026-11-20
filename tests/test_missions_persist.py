@@ -88,7 +88,9 @@ class TestInterruption(MissionCase):
             self.sys.orchestrator.reclassify(mid, "done", "tentative de contourner")  # suspendue ≠ terminée
         r = self.sys.orchestrator.resume(mid, confirm=True)                     # décision humaine tracée
         self.assertEqual(r["status"], "done")
-        self.assertEqual((ws / "b.txt").read_text(), "xx")                       # rejouée une fois, après confirmation
+        # V0.10 : l'étape est rejouée après confirmation, mais l'écriture identique DÉJÀ réalisée n'est pas réexécutée
+        # (registre d'idempotence + empreinte, fygo/guardian._already_done) : avant, « xx »
+        self.assertEqual((ws / "b.txt").read_text(), "x")
         kinds = [x["kind"] for x in self.sys.orchestrator.history(mid)["chronologie"]]
         self.assertIn("resume_blocked", kinds)
         self.assertIn("resume_confirmed", kinds)
