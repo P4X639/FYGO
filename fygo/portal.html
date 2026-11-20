@@ -44,7 +44,14 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)
 .homegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-bottom:6px}
 .homecard{display:flex;flex-direction:column;gap:6px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-decoration:none;color:var(--fg)}
 a.homecard:hover{border-color:var(--acc)}.homecard b{font-size:15px}.homecard.off{opacity:.75}
-.e-sans-interface,.e-inconnu{background:var(--plan-bg);color:var(--plan)}.e-prevu{background:var(--plan-bg);color:var(--plan);border:1px dashed var(--plan)}
+.e-sans-interface,.e-inconnu,.e-non-verifie{background:var(--plan-bg);color:var(--plan)}
+.e-desactive,.s-desactive{background:var(--plan-bg);color:var(--plan);border:1px solid var(--plan)}
+.s-production{border:1px solid var(--line);color:var(--mut)}.s-experimental{background:var(--exp-bg);color:var(--exp)}.s-prevu{border:1px dashed var(--line);color:var(--mut)}
+.meta dd.lim{color:var(--fg)}
+.intent{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px;font-size:13px}
+.intent.none{border-color:var(--off);background:var(--off-bg);color:var(--off)}
+.why{font-size:12px;color:var(--mut)}
+.quick a.off{opacity:.6;text-decoration:line-through;cursor:not-allowed}.e-prevu{background:var(--plan-bg);color:var(--plan);border:1px dashed var(--plan)}
 .m-production{border:1px solid var(--line);color:var(--mut)}.m-experimental{background:var(--exp-bg);color:var(--exp)}
 .m-developpement{background:var(--exp-bg);color:var(--exp)}.m-prevu{border:1px dashed var(--line);color:var(--mut)}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:5px;vertical-align:1px}
@@ -65,7 +72,7 @@ footer{color:var(--mut);font-size:12px;border-top:1px solid var(--line);padding:
 <header><div class="wrap top">
  <p class="brand">FYGO OS</p><span class="ver" id="ver">…</span>
  <nav class="quick" aria-label="Accès rapides">
-  <a href="http://127.0.0.1:8092/">FYGO Chat</a><a href="/missions">Missions</a><a href="/import">Documents</a><a href="/dashboard">Tableau de bord</a><a href="/supervision">Supervision</a><a href="/a-propos">À propos de FYGO</a>
+  <a data-id="fygo-chat" href="http://127.0.0.1:8092/">FYGO Chat</a><a data-id="console-missions" href="/missions">Missions</a><a data-id="documents-web" href="/import">Documents</a><a data-id="tableau-de-bord" href="/dashboard">Tableau de bord</a><a data-id="supervision-missions" href="/supervision">Supervision</a><a data-id="a-propos" href="/a-propos">À propos de FYGO</a>
  </nav>
 </div></header>
 <main class="wrap">
@@ -77,16 +84,17 @@ footer{color:var(--mut);font-size:12px;border-top:1px solid var(--line);padding:
   <select id="acc" aria-label="Accès"><option value="">Tous accès</option></select>
  </div>
  <div class="chips" id="cats" role="group" aria-label="Catégories"></div>
+ <div id="intent" aria-live="polite"></div>
  <div id="out"></div>
  <div id="rej"></div>
  <footer id="foot">Chargement du registre…</footer>
 </main>
 <script>
 "use strict";
-const ETATS={actif:"Actif et accessible",arrete:"Installé, arrêté",indisponible:"Indisponible (dépendance)",
- "sans-interface":"Sans interface web",prevu:"Prévu",inconnu:"État inconnu"};
-const STATS=[["","Tous les services"],["actif","Actifs"],["arrete","Installés, arrêtés"],["indisponible","Indisponibles"],["experimental","Expérimentaux"],["sans-interface","Ligne de commande"],["prevu","Prévus"]];
-let D=null, F={q:"",etat:"",cat:"",mat:"",acc:""};
+const ETATS={actif:"Actif (vérifié)",arrete:"Installé, arrêté",indisponible:"Indisponible",desactive:"Désactivé (code présent)",
+ "sans-interface":"Sans interface web",prevu:"Prévu",inconnu:"État inconnu","non-verifie":"Non vérifié"};
+const STATS=[["","Tous les services"],["actif","Actifs (vérifiés)"],["desactive","Désactivés"],["arrete","Installés, arrêtés"],["indisponible","Indisponibles"],["experimental","Expérimentaux"],["sans-interface","Ligne de commande"],["prevu","Prévus"]];
+let D=null, F={q:"",etat:"",cat:"",mat:"",acc:""}, R=null;   // R : réponse de la recherche par intention (serveur)
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let favs=new Set(store.get("fygo-portail-favoris",[]));
 function el(tag,attrs,...kids){const e=document.createElement(tag);for(const [k,v] of Object.entries(attrs||{})){if(v==null)continue;if(k==="class")e.className=v;else if(k.startsWith("on"))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v)}
@@ -95,7 +103,10 @@ function el(tag,attrs,...kids){const e=document.createElement(tag);for(const [k,
 function safeHref(u){if(typeof u!=="string")return null;if(/^\/(?!\/)[A-Za-z0-9\/_.\-#?=&%]*$/.test(u))return u;
  try{const p=new URL(u);return p.protocol==="http:"&&["127.0.0.1","localhost","[::1]"].includes(p.hostname)&&!p.username&&!p.password?p.href:null}catch(e){return null}}
 function matches(s){const q=F.q.trim().toLowerCase();
+ if(q&&R&&R.q===F.q)return R.resultats.some(r=>r.id===s.id)&&filters(s);
  if(q&&![s.nom,s.description,s.usages,s.ressources,s.commande,s.id,D.categories[s.categorie],s.doc,s.prerequis,(s.dependances||[]).map(d=>d.nom).join(" ")].join(" ").toLowerCase().includes(q))return false;
+ return filters(s)}
+function filters(s){
  if(F.cat&&s.categorie!==F.cat)return false;if(F.mat&&s.maturite!==F.mat)return false;if(F.acc&&s.acces!==F.acc)return false;
  if(F.etat==="experimental")return s.maturite==="experimental"||s.maturite==="developpement";
  if(F.etat&&s.etat!==F.etat)return false;return true}
@@ -103,32 +114,40 @@ function card(s){
  const href=safeHref(s.url), fav=favs.has(s.id);
  const favBtn=el("button",{class:"fav","aria-pressed":fav?"true":"false",title:fav?"Retirer des favoris":"Ajouter aux favoris","aria-label":"Favori : "+s.nom,
   onclick:()=>{favs.has(s.id)?favs.delete(s.id):favs.add(s.id);store.set("fygo-portail-favoris",[...favs]);render()}},fav?"★":"☆");
- const meta=el("dl",{class:"meta"},s.usages?[el("dt",{},"Pour"),el("dd",{},s.usages)]:null,el("dt",{},"Accès"),el("dd",{},D.acces[s.acces]||s.acces),
+ const meta=el("dl",{class:"meta"},s.usages?[el("dt",{},"Pour"),el("dd",{},s.usages)]:null,
   s.ressources?[el("dt",{},"Ressources"),el("dd",{},s.ressources)]:null,
   s.version?[el("dt",{},"Version"),el("dd",{},s.version)]:null,
-  s.vue==="api"&&s.url?[el("dt",{},"Adresse"),el("dd",{},s.url)]:null,
-  s.detail?[el("dt",{},"État"),el("dd",{},s.detail)]:null,
-  s.dependances&&s.dependances.length?[el("dt",{},"Dépend de"),el("dd",{},s.dependances.map((d,i)=>[i?", ":"",el("span",{class:"dep e-"+d.etat},d.nom+" ("+(ETATS[d.etat]||"absent du registre").toLowerCase()+")")]))]:null,
+  s.url?[el("dt",{},s.vue==="api"?"Adresse":"Interface"),el("dd",{},s.url)]:null,
+  s.detail?[el("dt",{},"État vérifié"),el("dd",{},s.detail)]:null,
+  s.disponibilite?[el("dt",{},"Disponibilité"),el("dd",{},(D.disponibilites||{})[s.disponibilite]||s.disponibilite)]:null,
+  s.code?[el("dt",{},"Code"),el("dd",{},(s.code.etat==="present"?"présent":s.code.etat==="absent"?"ABSENT":"non vérifié")+" — "+s.code.detail)]:null,
+  s.option_etat?[el("dt",{},"Réglage"),el("dd",{},s.option_etat.detail)]:null,
+  s.autorisation?[el("dt",{},"Autorisation"),el("dd",{},s.autorisation)]:null,
+  s.limites?[el("dt",{},"Limites"),el("dd",{class:"lim"},s.limites)]:null,
+  s.dependances&&s.dependances.length?[el("dt",{},"Dépend de"),el("dd",{},s.dependances.map((d,i)=>[i?", ":"",el("span",{class:"dep e-"+d.etat},d.nom+" : "+(ETATS[d.etat]||"absent du registre").toLowerCase())]))]:null,
   s.prerequis?[el("dt",{},"Prérequis"),el("dd",{},s.prerequis)]:null,
   s.doc?[el("dt",{},"Doc"),el("dd",{},s.doc)]:null);
  let cmd=null;if(s.commande){const c=el("code",{},s.commande);cmd=el("div",{class:"cmd"},c,el("button",{type:"button",title:"Copier la commande",onclick:e=>{
   try{navigator.clipboard.writeText(s.commande).then(()=>{e.target.textContent="Copié"},()=>{e.target.textContent="Sélectionnez"})}catch(x){e.target.textContent="Sélectionnez"}}},"Copier"))}
- let act;
+ let act;   // V0.11 : un lien n'est proposé que pour un service ACTIF, vérifié par une vraie requête
  if(s.vue==="api"){act=el("span",{class:"note"},"API pour programmes : pas de page à ouvrir.")}
- else if(href&&s.etat!=="arrete"){act=el("a",{class:"open",href,rel:"noopener"},s.vue==="supervision"?"Voir":"Ouvrir")}
+ else if(s.etat==="desactive"){act=el("span",{class:"note"},"Code présent, fonction désactivée : activation par le propriétaire.")}
+ else if(href&&s.etat==="actif"){act=el("a",{class:"open",href,rel:"noopener"},s.vue==="supervision"?"Voir":"Ouvrir")}
  else if(href&&s.etat==="arrete"){act=el("span",{class:"note"},"Service arrêté : lien indisponible.")}
  else if(href&&s.etat==="indisponible"){act=el("span",{class:"note"},"Indisponible : "+s.detail)}
+ else if(href){act=el("span",{class:"note"},"État non vérifié : lien non proposé.")}
  else if(s.etat==="prevu"){act=el("span",{class:"note"},"Pas encore disponible.")}
  else if(s.commande){act=el("span",{class:"note"},"Pas d'interface web : en ligne de commande.")}
  else act=el("span",{class:"note"},"Sans interface.");
  return el("article",{class:"card","data-id":s.id},
   el("h3",{},el("span",{class:"n"},s.nom),favBtn),
   el("div",{class:"badges"},el("span",{class:"b e-"+s.etat},el("span",{class:"dot","aria-hidden":"true"}),ETATS[s.etat]||s.etat),
-   el("span",{class:"b m-"+s.maturite},D.maturites[s.maturite]||s.maturite),
+   el("span",{class:"b s-"+(s.statut||s.maturite),title:"Maturité : "+(D.maturites[s.maturite]||s.maturite)},(D.statuts||{})[s.statut]||D.maturites[s.maturite]||s.maturite),
+   el("span",{class:"b m-production",title:"Niveau d'autorisation"},D.acces[s.acces]||s.acces),
    s.vue?el("span",{class:"b m-production"},D.vues[s.vue]||s.vue):null),
   el("p",{class:"desc"},s.description),meta,cmd,el("div",{class:"actions"},act))}
 function home(){
- const box=document.getElementById("home"), on=!F.q&&!F.etat&&!F.cat&&!F.mat&&!F.acc;box.replaceChildren();
+ const box=document.getElementById("home"), on=!F.q.trim()&&!F.etat&&!F.cat&&!F.mat&&!F.acc;box.replaceChildren();
  if(!on||!D.accueil||!D.accueil.length)return;
  const by=Object.fromEntries(D.services.map(s=>[s.id,s]));
  box.append(el("h2",{},"Actions principales"),el("div",{class:"homegrid"},D.accueil.map(id=>by[id]).filter(Boolean).map(s=>{
@@ -138,6 +157,20 @@ function home(){
 function render(){
  home();
  const list=D.services.filter(matches), out=document.getElementById("out");out.replaceChildren();
+ const ib=document.getElementById("intent");ib.replaceChildren();
+ if(F.q.trim()&&P&&!(R&&R.q===F.q)){ib.append(el("div",{class:"intent"},"Recherche…"));return}
+ if(F.q.trim()&&R&&R.q===F.q){   // recherche par intention : résultats classés, ou réponse honnête « aucun service »
+  if(!R.resultats.length){ib.append(el("div",{class:"intent none",role:"status"},el("b",{},"Aucun service ne correspond. "),R.message||"",
+    " Le portail ne propose pas de service approchant à la place."));return}
+  else{const by=Object.fromEntries(D.services.map(s=>[s.id,s]));const ranked=R.resultats.map(r=>by[r.id]).filter(Boolean).filter(filters);
+   ib.append(el("div",{class:"intent"},el("b",{},"Que voulez-vous faire ? « "+R.q+" » · "+ranked.length+" correspondance(s), la meilleure d'abord"),
+    el("div",{class:"why"},"Termes reconnus : "+R.termes.join(", ")+(R.inconnus.length?" · non reconnus : "+R.inconnus.join(", "):"")+
+     ". Un service n'est proposé que s'il couvre tous les termes reconnus.")));
+   if(ranked.length)out.append(el("div",{class:"grid"},ranked.map(card)));
+   else out.append(el("p",{class:"empty"},"Aucune correspondance avec les filtres choisis."));
+   document.querySelectorAll("#stats .stat").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===F.etat?"true":"false"));
+   document.querySelectorAll("#cats .chip").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===F.cat?"true":"false"));
+   return}}
  const fl=list.filter(s=>favs.has(s.id));
  if(fl.length){out.append(el("h2",{},"Favoris"),el("div",{class:"grid"},fl.map(card)))}
  if(!list.length){out.append(el("p",{class:"empty"},"Aucun service ne correspond à ces critères."));}
@@ -161,10 +194,19 @@ async function load(){
  const acc=document.getElementById("acc");for(const [k,l] of Object.entries(D.acces))acc.append(el("option",{value:k},l));
  if(D.rejets&&D.rejets.length){document.getElementById("rej").replaceChildren(el("div",{class:"warn",role:"status"},
   el("b",{},D.rejets.length+" déclaration(s) écartée(s) du registre : "),D.rejets.map(r=>(r.fichier+(r.id?" · "+r.id:"")+" — "+r.raison)).join(" ; ")))}
+ quick();
  document.getElementById("foot").textContent="Registre : fygo/services.toml et fygo/services.d/ · état mesuré à "+D.genere+" (cache "+D.cache_s+" s) · la disponibilité technique ne donne aucun droit : l'accès reste contrôlé par chaque service.";
  render()}
-document.getElementById("q").addEventListener("input",e=>{F.q=e.target.value;render()});
+let qt=null, P=false;   // P : recherche par intention en cours
+function intent(){const q=F.q;if(!q.trim()){R=null;P=false;render();return}
+ P=true;fetch("/api/portal/recherche?q="+encodeURIComponent(q)).then(r=>r.ok?r.json():null).then(d=>{if(q===F.q){R=d;P=false;render()}})
+  .catch(()=>{if(q===F.q){R=null;P=false;render()}})}   // en cas d'échec : filtre local par sous-chaîne (règle V0.10)
+function quick(){const by=Object.fromEntries(D.services.map(s=>[s.id,s]));   // accès rapides : lien seulement si le service est vérifié actif
+ document.querySelectorAll(".quick a[data-id]").forEach(a=>{const s=by[a.dataset.id];a.dataset.href=a.dataset.href||a.getAttribute("href");
+  if(s&&s.etat==="actif"){a.setAttribute("href",a.dataset.href);a.classList.remove("off");a.removeAttribute("aria-disabled");a.removeAttribute("title")}
+  else{a.removeAttribute("href");a.classList.add("off");a.setAttribute("aria-disabled","true");a.title=(s?ETATS[s.etat]||s.etat:"absent du registre")+(s&&s.detail?" — "+s.detail:"")}})}
+document.getElementById("q").addEventListener("input",e=>{F.q=e.target.value;clearTimeout(qt);P=!!F.q.trim();qt=setTimeout(intent,180);render()});
 document.getElementById("mat").addEventListener("change",e=>{F.mat=e.target.value;render()});
 document.getElementById("acc").addEventListener("change",e=>{F.acc=e.target.value;render()});
-load();setInterval(()=>{if(!document.hidden)fetch("/api/portal").then(r=>r.ok&&r.json()).then(d=>{if(d){D=d;render()}}).catch(()=>{})},60000);
+load();setInterval(()=>{if(!document.hidden)fetch("/api/portal").then(r=>r.ok&&r.json()).then(d=>{if(d){D=d;quick();render()}}).catch(()=>{})},60000);
 </script>
