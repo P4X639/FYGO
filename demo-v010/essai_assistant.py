@@ -66,6 +66,13 @@ def check(text: str, att: dict) -> dict:
             "montants_non_retrouves": unknown[:30]}
 
 
+def body(text: str) -> str:
+    """Corps de la réponse du modèle : sans les lignes d'actions en cours (« _⚙ … _ ») ni les blocs ajoutés par l'adaptateur
+    (Sources, Actions, proposition) qui contiennent des numéros d'extraits, pas des chiffres du modèle."""
+    t = text.split("\n\n---\n")[0].split("\n\n**Proposition")[0]
+    return "\n".join(x for x in t.splitlines() if not x.startswith("_⚙"))
+
+
 def ask(url: str, key: str, q: str) -> tuple[str, float]:
     req = urllib.request.Request(url.rstrip("/") + "/v1/chat/completions",
                                  json.dumps({"model": "fygo-assistant", "messages": [{"role": "user", "content": q}]}).encode(),
@@ -105,7 +112,7 @@ def main() -> int:
         llm = s.store.rows("SELECT COUNT(*) AS n FROM events WHERE id > ? AND kind='llm'", (since,))[0]["n"]
         r = {"essai": k + 1, "secondes": round(sec, 1), "attente_verrou_s": round(wait, 1),
              "outils": [{"outil": e.get("tool"), "verdict": e.get("verdict"), "args": e.get("args")} for e in ev],
-             "appels_llm": llm, "verification": check(text.split("\n\n---\n**Actions")[0], att), "reponse": text}
+             "appels_llm": llm, "verification": check(body(text), att), "reponse": text, "corps": body(text)}
         runs.append(r)
         v = r["verification"]
         print(f"[{k + 1}] {sec:6.1f} s  outils={[o['outil'] + ':' + str(o['verdict']) for o in r['outils']]}  "

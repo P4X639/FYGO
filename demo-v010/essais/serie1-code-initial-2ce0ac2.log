@@ -1,0 +1,3 @@
+[1]   41.2 s  outils=['docspace_inventory:ok', 'docspace_inventory:ok', 'data_query:denied', 'data_query:error', 'kb_search:ok', 'data_query:error']  chiffres 0/19  non retrouvés=[7379.0, 7673.0, 8093.0, 8901.0, 8903.0, 94468.0]
+[2]   14.7 s  outils=['docspace_inventory:ok', 'docspace_inventory:ok', 'mission_propose:ok']  chiffres 0/19  non retrouvés=[]
+[3]   26.8 s  outils=['docspace_inventory:ok', 'docspace_inventory:ok', 'data_query:denied', 'data_query:error', 'kb_search:ok', 'data_profile:denied']  chiffres 0/19  non retrouvés=[7673.0, 8093.0, 8911.0]
