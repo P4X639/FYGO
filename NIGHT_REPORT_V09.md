@@ -128,9 +128,8 @@ réglage), **validé** (exercé sur une vraie instance, avec de vrais modèles),
 - **Assistant** :
   - le correctif des réponses vides supprime toutes les réponses vides, mais seul il n'améliore pas la justesse de
     façon significative : la cause principale des erreurs de production reste le choix de base, corrigé par P1–P4 ;
-  - le signal P2 élargi et la consigne « décomposer » (exp2) n'améliorent pas la justesse, mais rendent les citations plus
-    fidèles (0,90 contre 0,81) : la part de chaque élément reste à isoler ; le choix de base en ligne n'a pas été mesuré
-    seul ;
+  - le signal P2 élargi et la consigne « décomposer » ont été isolés (3 passages chacun) : aucun effet établi sur la
+    justesse ; citations un peu plus fidèles (0,86 et 0,88 contre 0,81), mais dans le bruit ; non retenus ;
   - défaut confirmé par l'intégration (S3, passage 2) : réponse vide en configuration de production.
 - **Navigateur** : non vérifiés, l'envoi du CSRF par la page de veille, le rendu des graphiques SVG dans un lecteur
   d'écran et l'ouverture de l'ODT dans LibreOffice (absent de la machine).

@@ -172,6 +172,26 @@ Lecture :
 - Questions instables : 14 questions changent de verdict d'un passage à l'autre en production, 6 avec exp. Un seul passage
   ne suffit jamais à décider ; trois passages appariés, si.
 
+## D bis. Isolement de P2 élargi et de « décomposer » (mesuré, 20/11, 05 h 19 à 06 h 18)
+
+Mêmes conditions que D, 3 passages par configuration ; `reports/nuit-iso-comparaison.json`, `reports/nuit-C-verif-iso.json`.
+
+| Configuration | Justes /35 | Écart contre exp (IC 95 %) | Abstentions justes /5 | Latence médiane / p95 | Part soutenue des citations | Citations toutes valides /35 |
+|---|---|---|---|---|---|---|
+| exp (palier 5) | 28,3 (27, 28, 30) | — | 4,3 | 11,1 s / 24,7 s | 0,81 | 23,7 |
+| expw (+ P2 élargi) | 29,7 (31, 29, 29) | +1,3 [−1,0 ; 4,0], p = 0,45 | **5** | 11,2 s / 28,0 s | 0,86 | 23,0 |
+| expd (+ « décomposer ») | 28,0 (29, 28, 27) | −0,3 [−3,7 ; 2,7], p = 1 | **5** | 12,1 s / 29,3 s | 0,88 | 23,0 |
+| exp2 (les deux + nouvel essai) | 28,3 (28, 29, 28) | 0,0 [−2,7 ; 2,7], p = 1 | 4,3 | 11,3 s / 32,7 s | 0,90 | 25,3 |
+
+Lecture :
+- **Aucun élément n'a d'effet établi sur la justesse.**
+- Chacun relève un peu la part des citations soutenues (0,81 → 0,86 à 0,90), mais avec une forte dispersion entre
+  passages (expw : 12, 2 puis 4 affirmations non soutenues) et sans gain sur les réponses aux citations toutes valides.
+- Les deux suppriment les réponses à x-abs-03 (0 sur 3 passages chacun) et donnent 5 abstentions justes sur 5.
+- Coût : p95 +3 à +8 s.
+- **Conclusion** : bénéfice plausible mais non démontré à 3 passages. Ils restent expérimentaux, à remesurer sur un jeu plus
+  large si la fidélité des citations devient prioritaire.
+
 ## E. Confusions entre services proches, abstentions injustifiées
 
 - La documentation est cohérente (SECURITY.md n° 14 : adaptateur 8091, interface 8092). Les erreurs viennent de l'extrait
@@ -186,9 +206,8 @@ Lecture :
    Proposition : l'activer en production (redémarrage de fygo-chat-adapter), puis le mesurer à nouveau sur la production.
 2. **Ajouter `FYGO_CHAT_FINAL_RETRY` au palier 5** (déjà actif dans exp2 sans effet négatif sur la justesse) : cause
    établie, suppression totale des réponses vides. Seul, il ne suffit pas.
-3. Signal P2 élargi et consigne « décomposer » : pas de gain de justesse et p95 plus élevé (+8 s), mais citations plus
-   fidèles (part soutenue 0,90 contre 0,81). **À isoler** par une mesure dédiée de 3 passages par élément avant toute
-   décision ; pas d'activation en l'état.
+3. Signal P2 élargi et consigne « décomposer » : isolés (section D bis). Aucun effet établi sur la justesse ; léger gain
+   de fidélité des citations, dans le bruit ; p95 +3 à +8 s. **Pas d'activation** ; à remesurer sur un jeu plus large.
 4. Jeu n° 3 : reclasser x-abs-03 (prémisse fausse) et revoir la clé de x-multi-01 avant la prochaine mesure.
 
 
