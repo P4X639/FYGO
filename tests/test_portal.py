@@ -54,8 +54,10 @@ class TestRegistry(unittest.TestCase):
 
     def test_cli_commands_exist(self):
         """Chaque commande `python3 -m fygo X` du registre correspond à une sous-commande réelle."""
-        src = (ROOT / "fygo" / "__main__.py").read_text()
-        subs = set(re.findall(r'add_parser\("([a-z-]+)"', src))
+        # V0.10 : sous-commandes lues dans l'aide réelle (certaines sont déclarées hors de __main__.py, ex. data, report-doc)
+        import subprocess, sys
+        helptext = subprocess.run([sys.executable, "-m", "fygo", "--help"], cwd=ROOT, capture_output=True, text=True).stdout
+        subs = set(re.search(r"\{([a-z,-]+)\}", helptext).group(1).split(","))
         ok, _ = portal.load()
         for s in ok:
             for m in re.findall(r"python3 -m fygo ([a-z-]+)", s.get("commande", "")):
@@ -175,7 +177,7 @@ class TestStates(unittest.TestCase):
     def test_cache_limits_probes(self):
         portal._cache.update(t=0.0, data=None)
         n = []
-        with mock.patch.object(portal, "probe", lambda ss, v: (n.append(1), {s["id"]: {"etat": "inconnu", "detail": "", "version": None} for s in ss})[1]):
+        with mock.patch.object(portal, "probe", lambda ss, v, base=None: (n.append(1), {s["id"]: {"etat": "inconnu", "detail": "", "version": None} for s in ss})[1]):
             portal.payload(now=1000.0)
             portal.payload(now=1010.0)
             self.assertEqual(len(n), 1)                               # 10 s plus tard : cache
@@ -268,3 +270,17 @@ class TestDependencies(unittest.TestCase):
         homes = [s for s in ok if s.get("accueil")]
         self.assertTrue(all(s.get("url") for s in homes))
         self.assertEqual(len({s["accueil"] for s in homes}), len(homes))
+
+
+class TestRouteProbeV010(unittest.TestCase):
+    """V0.10 : une carte « page de fygo-ui » n'est active que si la page répond ET si la section visée existe."""
+
+    def test_route_state(self):
+        self.assertEqual(portal.route_state("/labo", 200, "<html>")[0], "actif")
+        self.assertEqual(portal.route_state("/labo", 404, "")[0], "indisponible")
+        self.assertEqual(portal.route_state("/labo", None, "")[0], "indisponible")
+        self.assertEqual(portal.route_state("/dashboard#s-mod", 200, '<section id="s-mod">')[0], "actif")
+        st, detail = portal.route_state("/dashboard#s-absente", 200, '<section id="s-mod">')
+        self.assertEqual(st, "indisponible")
+        self.assertIn("s-absente", detail)
+        self.assertEqual(portal.route_state("/v1/models", 401, "")[0], "actif")      # passerelle : clé exigée

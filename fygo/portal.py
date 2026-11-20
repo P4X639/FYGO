@@ -32,24 +32,21 @@ CACHE_S = 30
 MAX_PROBES = 24
 PROBE_TIMEOUT = 1.0
 
-CATEGORIES = {
-    "supervision": "Tableau de bord et supervision", "assistant": "Assistant IA et chat", "modeles": "Modèles, GPU et adaptateurs",
-    "routage": "Routage intelligent des modèles", "connaissances": "Bases documentaires et RAG", "import": "Import et indexation",
-    "missions": "Missions et agents", "pipelines": "Pipelines et workflows", "skills-mcp": "Skills et outils MCP",
-    "creatif": "Images et création", "veille": "Veille IA et innovations", "optimisation": "Optimisation et expériences",
-    "bancs": "Benchmarks et évaluations", "budgets": "Budgets et quotas", "journaux": "Journaux et traçabilité",
-    "sauvegardes": "Sauvegardes et restauration", "administration": "Configuration et administration",
-    "documentation": "Documentation et présentation",
+CATEGORIES = {     # V0.10 : douze catégories d'usage (mission V0.10, chantier 5)
+    "assistant": "Assistant et conversation", "documents": "Documents et RAG", "donnees": "Analyse de données",
+    "images": "Création d'images", "video-audio": "Vidéo et audio", "missions": "Missions et agents",
+    "modeles": "Modèles et inférence", "automatisation": "Automatisation", "surveillance": "Surveillance et performances",
+    "securite": "Sécurité et sauvegardes", "veille": "Veille et innovations", "administration": "Administration et documentation",
 }
 MATURITES = {"production": "Production", "experimental": "Expérimental", "developpement": "En développement", "prevu": "Prévu"}
 ACCES = {"local": "Toute session de cette machine", "compte-openwebui": "Compte Open WebUI",
          "cle-api": "Clé d'API (programmes du propriétaire)", "proprietaire": "Propriétaire (compte système, ligne de commande)"}
 VUES = {"interface": "Interface", "supervision": "Supervision (lecture)", "api": "API"}
 FIELDS = {"id", "nom", "description", "categorie", "maturite", "acces", "url", "vue", "commande", "sonde", "version", "doc",
-          "depend", "prerequis", "accueil"}
+          "depend", "prerequis", "accueil", "usages", "ressources"}
 REQUIRED = ("id", "nom", "description", "categorie", "maturite", "acces")
 LIMITS = {"id": 41, "nom": 80, "description": 300, "commande": 200, "doc": 120, "version": 120, "url": 200, "sonde": 200,
-          "depend": 200, "prerequis": 240, "accueil": 1}
+          "depend": 200, "prerequis": 240, "accueil": 1, "usages": 240, "ressources": 160}
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,40}$")
 PATH_RE = re.compile(r"^/(?!/)[A-Za-z0-9/_.\-#?=&%]*$")
 UNIT_RE = re.compile(r"^fygo-[a-z0-9-]{1,40}\.(service|timer)$")
@@ -195,6 +192,29 @@ def _http(url: str) -> tuple[bool, str]:
         return False, type(ex).__name__
 
 
+def _page(url: str) -> tuple[int | None, str]:
+    """Code HTTP et début du corps (pour vérifier une ancre) d'une page de fygo-ui."""
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, method="GET"), timeout=PROBE_TIMEOUT * 3) as r:
+            return r.status, r.read(600_000).decode("utf-8", "replace")
+    except urllib.error.HTTPError as ex:
+        return ex.code, ""
+    except (OSError, ValueError):
+        return None, ""
+
+
+def route_state(url: str, code: int | None, body: str) -> tuple[str, str]:
+    """État d'une page de fygo-ui d'après sa vraie réponse : la page répond, et l'ancre éventuelle existe dans la page."""
+    path, _, anchor = url.partition("#")
+    if path.startswith("/v1/"):
+        return ("actif", f"API : HTTP {code} (clé exigée)") if code in (200, 401) else ("indisponible", f"API : HTTP {code}")
+    if code != 200:
+        return "indisponible", f"lien vérifié : {path} répond {code if code else 'pas'}"
+    if anchor and f'id="{anchor}"' not in body and f"id='{anchor}'" not in body and f'"{anchor}"' not in body:
+        return "indisponible", f"lien vérifié : section #{anchor} absente de {path}"
+    return "actif", "page de fygo-ui, lien vérifié"
+
+
 def _version(url: str) -> str | None:
     try:
         with urllib.request.urlopen(url, timeout=PROBE_TIMEOUT) as r:
@@ -204,23 +224,27 @@ def _version(url: str) -> str | None:
         return None
 
 
-def probe(services: list[dict], fygo_version: str) -> dict:
+def probe(services: list[dict], fygo_version: str, base: str | None = None) -> dict:
     """État de chaque service : actif, arrete (installé, arrêté ou injoignable), sans-interface (ligne de commande),
     prevu, inconnu (aucune sonde déclarée). Les sondes identiques ne sont faites qu'une fois."""
     units = sorted({s["sonde"][8:] for s in services if s.get("sonde", "").startswith("systemd:")})
     https = sorted({s["sonde"] for s in services if s.get("sonde", "").startswith("http")})[:MAX_PROBES]
     vers = sorted({s["version"] for s in services if s.get("version", "").startswith("http")})[:MAX_PROBES]
+    routes = sorted({s["url"].split("#")[0] or "/" for s in services if s.get("sonde") == "route" and s.get("url")}) if base else []
     with ThreadPoolExecutor(8) as ex:
         hres = dict(zip(https, ex.map(_http, https)))
         vres = dict(zip(vers, ex.map(_version, vers)))
+        pres = dict(zip(routes, ex.map(lambda p: _page(base + p), routes)))
     ures = _units(units)
     out = {}
     for s in services:
         sonde, etat, detail = s.get("sonde"), "inconnu", ""
         if s["maturite"] == "prevu":
             etat, detail = "prevu", "pas encore disponible"
+        elif sonde == "route" and base and s.get("url"):
+            etat, detail = route_state(s["url"], *pres.get(s["url"].split("#")[0] or "/", (None, "")))
         elif sonde == "route":
-            etat, detail = "actif", "page de fygo-ui"
+            etat, detail = "actif", "page de fygo-ui (lien non vérifié)"
         elif sonde and sonde.startswith("systemd:"):
             st = ures.get(sonde[8:], "inconnu")
             etat = "actif" if st == "active" else "arrete" if st in ("inactive", "failed", "deactivating") else "inconnu"
@@ -250,7 +274,7 @@ _cache: dict = {"t": 0.0, "data": None}
 _lock = threading.Lock()
 
 
-def payload(system=None, *, paths: list[Path] | None = None, now: float | None = None) -> dict:
+def payload(system=None, *, paths: list[Path] | None = None, now: float | None = None, base: str | None = None) -> dict:
     """Registre validé + état réel, en cache CACHE_S secondes (une seule série de sondes à la fois)."""
     now = time.time() if now is None else now
     with _lock:
@@ -259,7 +283,7 @@ def payload(system=None, *, paths: list[Path] | None = None, now: float | None =
         from .version import info
         vi = info()
         services, rejected = load(paths)
-        states = probe(services, f"{vi.get('stable')} (dév. {vi.get('development')}) · {vi.get('commit')}")
+        states = probe(services, f"{vi.get('stable')} (dév. {vi.get('development')}) · {vi.get('commit')}", base=base)
         data = {"genere": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(now)), "cache_s": CACHE_S, "version": vi.get("label"),
                 "categories": CATEGORIES, "maturites": MATURITES, "acces": ACCES, "vues": VUES,
                 "services": [s | states[s["id"]] for s in services], "rejets": rejected,

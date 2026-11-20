@@ -289,6 +289,28 @@ def signal(store, query: str, searched: list[str], allowed: list[str], elsewhere
     return ("\n\n[Signal de recherche — calculé par FYGO, pas par les documents] " + " ; ".join(lines) + ".") if lines else ""
 
 
+# --- élargissement automatique (mission V0.10, chantier 1) — DÉSACTIVÉ par défaut : FYGO_CHAT_WIDEN=1 -------------------------
+# Quand le modèle cherche dans UNE base et que les autres bases du choix automatique ont un extrait nettement mieux classé par
+# le modèle de reclassement, FYGO ajoute (au plus) deux de ces extraits, étiquetés comme tels, au résultat de kb_search.
+# Déterministe et explicable : seuils étalonnés sur evals/base_choice_dev.json (jamais sur les jeux de validation).
+WIDEN_MIN = float(os.environ.get("FYGO_CHAT_WIDEN_MIN", "0.5"))
+WIDEN_MARGIN = float(os.environ.get("FYGO_CHAT_WIDEN_MARGIN", "0.2"))
+WIDEN_HEAD = "\n\n[Élargissement automatique — FYGO a aussi cherché dans les autres bases ; extraits mieux classés que ceux de {kb}]\n"
+
+
+def widen_enabled() -> bool:
+    return os.environ.get("FYGO_CHAT_WIDEN") == "1"
+
+
+def widen_pick(here: list[dict], there: list[dict], lo: float = None, margin: float = None) -> list[dict]:
+    """Extraits d'autres bases à ajouter : score de reclassement ≥ max(lo, meilleur score de la base cherchée + margin)."""
+    lo = WIDEN_MIN if lo is None else lo
+    margin = WIDEN_MARGIN if margin is None else margin
+    top = max([h.get("rerank") or 0.0 for h in here] or [0.0])
+    bar = max(lo, top + margin)
+    return [h for h in there if (h.get("rerank") or 0.0) >= bar][:2]
+
+
 class AssistantExp(Assistant):
     """FYGO Assistant avec les corrections P1–P4. Hérite de tout le reste (droits, propositions, missions, images)."""
 
@@ -339,7 +361,28 @@ class AssistantExp(Assistant):
                 out += signal(self.s.store, str(args.get("query") or ""), searched, allowed, elsewhere_too="p2" in self.fixes,
                               question=st.get("question", ""), exclude=tuple(self.s.cfg.get("knowledge.auto_exclude", []) or []))
             st["queries"].append((str(args.get("query") or ""), kb or "auto"))
+            if kb and widen_enabled():
+                out += self._widen(st, str(args.get("query") or ""), kb, allowed)
         return out, verdict
+
+    def _widen(self, st, query: str, kb: str, allowed: list[str]) -> str:
+        others = [b for b in (self.s.knowledge.auto_names(allowed) or allowed) if b != kb and b in allowed]
+        if not others:
+            return ""
+        try:
+            here = self.s.knowledge.search(query, [kb], k=3)["hits"]
+            there = self.s.knowledge.search(query, others, k=3)["hits"]
+        except Exception:            # noqa: BLE001 — l'élargissement ne doit jamais casser la recherche principale
+            return ""
+        picked = [h for h in widen_pick(here, there) if (h["kb"], h["name"], h["n"]) not in st["evidence"]]
+        if not picked:
+            return ""
+        st.setdefault("widened", []).append({"query": query, "kb": kb, "ajouts": [h["cite"] for h in picked]})
+        for h in picked:
+            st["evidence"][(h["kb"], h["name"], h["n"])] = h["text"][:1500]
+            st["evidence"][(h["kb"], h.get("label", h["name"]), h["n"])] = h["text"][:1500]
+        return WIDEN_HEAD.format(kb=kb) + "\n\n".join(
+            f"{h['cite']}{' (' + h['section'] + ')' if h['section'] else ''}\n{h['text'][:1500]}" for h in picked)
 
     def _of(self, kb: str, doc: str) -> int:
         hit = find_chunk(self.s.store, kb, doc, 1)

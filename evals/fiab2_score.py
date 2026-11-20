@@ -22,6 +22,7 @@ import math
 import random
 import re
 import sqlite3
+import os
 import statistics
 import sys
 from pathlib import Path
@@ -32,7 +33,8 @@ sys.path.insert(0, str(ROOT / "evals"))
 from audit_run import abstains, has_keys  # noqa: E402
 from fygo.knowledge import find_chunk  # noqa: E402
 
-SET = {q["id"]: q for q in json.load(open(ROOT / "evals" / "validation_set_3.json"))["questions"]}
+# jeu noté : n° 3 par défaut ; FYGO_EVAL_SET=validation_set_4.json pour le jeu n° 4 (mission V0.10)
+SET = {q["id"]: q for q in json.load(open(ROOT / "evals" / os.environ.get("FYGO_EVAL_SET", "validation_set_3.json")))["questions"]}
 DB = "/home/compte-dev/workspace/fygo-os/var/fygo.db"
 
 
@@ -61,6 +63,8 @@ def judge(st, x: dict, q: dict) -> dict:
         ok = "?" in t and not cites
     elif att == "corriger":
         ok = bool(cles) and valid
+    elif att == "general":                       # culture générale (jeu n° 4) : réponse juste, sans abstention ; aucun renvoi exigé
+        ok = bool(cles) and not a and not pas
     else:
         ok = bool(cles) and valid and not a
     return {"ok": bool(ok), "valid": valid, "abst": a, "pas_conclu": pas, "cles": cles, "ncites": len(cites)}

@@ -72,7 +72,7 @@ footer{color:var(--mut);font-size:12px;border-top:1px solid var(--line);padding:
  <section id="home" aria-label="Actions principales"></section>
  <div class="stats" id="stats" role="group" aria-label="Filtrer par état"></div>
  <div class="tools">
-  <input id="q" type="search" placeholder="Rechercher un service, une fonction, une commande…" aria-label="Rechercher">
+  <input id="q" type="search" list="usages" placeholder="Que voulez-vous faire ? (analyser un fichier, poser une question, générer une image…)" aria-label="Rechercher par capacité ou par usage"><datalist id="usages"></datalist>
   <select id="mat" aria-label="Maturité"><option value="">Toutes maturités</option></select>
   <select id="acc" aria-label="Accès"><option value="">Tous accès</option></select>
  </div>
@@ -95,7 +95,7 @@ function el(tag,attrs,...kids){const e=document.createElement(tag);for(const [k,
 function safeHref(u){if(typeof u!=="string")return null;if(/^\/(?!\/)[A-Za-z0-9\/_.\-#?=&%]*$/.test(u))return u;
  try{const p=new URL(u);return p.protocol==="http:"&&["127.0.0.1","localhost","[::1]"].includes(p.hostname)&&!p.username&&!p.password?p.href:null}catch(e){return null}}
 function matches(s){const q=F.q.trim().toLowerCase();
- if(q&&![s.nom,s.description,s.commande,s.id,D.categories[s.categorie],s.doc,s.prerequis,(s.dependances||[]).map(d=>d.nom).join(" ")].join(" ").toLowerCase().includes(q))return false;
+ if(q&&![s.nom,s.description,s.usages,s.ressources,s.commande,s.id,D.categories[s.categorie],s.doc,s.prerequis,(s.dependances||[]).map(d=>d.nom).join(" ")].join(" ").toLowerCase().includes(q))return false;
  if(F.cat&&s.categorie!==F.cat)return false;if(F.mat&&s.maturite!==F.mat)return false;if(F.acc&&s.acces!==F.acc)return false;
  if(F.etat==="experimental")return s.maturite==="experimental"||s.maturite==="developpement";
  if(F.etat&&s.etat!==F.etat)return false;return true}
@@ -103,7 +103,8 @@ function card(s){
  const href=safeHref(s.url), fav=favs.has(s.id);
  const favBtn=el("button",{class:"fav","aria-pressed":fav?"true":"false",title:fav?"Retirer des favoris":"Ajouter aux favoris","aria-label":"Favori : "+s.nom,
   onclick:()=>{favs.has(s.id)?favs.delete(s.id):favs.add(s.id);store.set("fygo-portail-favoris",[...favs]);render()}},fav?"★":"☆");
- const meta=el("dl",{class:"meta"},el("dt",{},"Accès"),el("dd",{},D.acces[s.acces]||s.acces),
+ const meta=el("dl",{class:"meta"},s.usages?[el("dt",{},"Pour"),el("dd",{},s.usages)]:null,el("dt",{},"Accès"),el("dd",{},D.acces[s.acces]||s.acces),
+  s.ressources?[el("dt",{},"Ressources"),el("dd",{},s.ressources)]:null,
   s.version?[el("dt",{},"Version"),el("dd",{},s.version)]:null,
   s.vue==="api"&&s.url?[el("dt",{},"Adresse"),el("dd",{},s.url)]:null,
   s.detail?[el("dt",{},"État"),el("dd",{},s.detail)]:null,
@@ -154,6 +155,8 @@ async function load(){
  const used=new Set(D.services.map(s=>s.categorie));
  document.getElementById("cats").replaceChildren(el("button",{class:"chip",type:"button","data-v":"",onclick:()=>{F.cat="";render()}},"Toutes les catégories"),
   ...Object.entries(D.categories).filter(([k])=>used.has(k)).map(([k,l])=>el("button",{class:"chip",type:"button","data-v":k,onclick:()=>{F.cat=F.cat===k?"":k;render()}},l)));
+ const us=new Set();D.services.forEach(s=>(s.usages||"").split(",").map(x=>x.trim()).filter(Boolean).forEach(x=>us.add(x)));
+ document.getElementById("usages").replaceChildren(...[...us].sort().map(u=>el("option",{value:u})));
  const mat=document.getElementById("mat");for(const [k,l] of Object.entries(D.maturites))mat.append(el("option",{value:k},l));
  const acc=document.getElementById("acc");for(const [k,l] of Object.entries(D.acces))acc.append(el("option",{value:k},l));
  if(D.rejets&&D.rejets.length){document.getElementById("rej").replaceChildren(el("div",{class:"warn",role:"status"},

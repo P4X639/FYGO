@@ -328,7 +328,8 @@ def make_server(system: System, host: str | None = None, port: int | None = None
                 return self._send(200, (ROOT / "fygo" / "portal.html").read_text(), "text/html")
             if u.path == "/api/portal":
                 from .portal import payload
-                return self._send(200, payload(system))
+                # V0.10 : les pages déclarées sont réellement demandées à cette instance (lien et ancre vérifiés)
+                return self._send(200, payload(system, base=f"http://127.0.0.1:{self.server.server_address[1]}"))
             if u.path == "/supervision":                        # ancienne page d'accueil, inchangée
                 return self._send(200, PAGE, "text/html")
             if u.path == "/dashboard":
