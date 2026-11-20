@@ -211,7 +211,7 @@ researcher = ["read", "net", "memory", "kb", "mcp"]
 developer = ["read", "write", "exec", "memory", "kb"]
 reviewer = ["read", "memory", "kb", "mcp"]
 assistant = ["read", "memory", "kb", "mcp"]
-chat = ["kb", "mcp", "media"]     # FYGO Chat et FYGO Assistant : bases ([knowledge.access]), outils MCP des serveurs qui listent « chat » (ADR-055), images sur confirmation (« media » = media_generate seul ; activé par le propriétaire le 17/11, ADR-059)
+chat = ["kb", "mcp", "media"]     # FYGO Chat et FYGO Assistant : bases ([knowledge.access]), outils MCP des serveurs qui listent « chat » (ADR-055), images sur confirmation (« media » = media_generate, et media_edit seulement si [creative.edit] chat = true ; activé par le propriétaire le 17/11, ADR-059)
 # rôles spécialisés de la V0.2 (instanciés à la demande par l'orchestrateur)
 librarian = ["read", "kb", "memory"]
 analyst = ["read", "write", "exec", "kb", "mcp"]
@@ -228,6 +228,13 @@ creator = ["read", "media"]          # FYGO Creative : génération d'image loca
 enabled = true
 max_pixels = 2359296              # 1536 × 1536
 timeout = 1200
+
+[creative.edit]                   # V0.10 : édition progressive d'une image (docs/CREATIVE-EDITION.md), expérimental
+root = "var/creative/projects"    # projets en ligne de commande : v0 (original, lecture seule), v1, v2…, history.json, compare.html
+input_roots = ["var/creative", "var/media/chat"]   # seules sources acceptées par `fygo creative start` (liens résolus)
+max_bytes = 26214400              # 25 Mio par image d'entrée
+chat = false                      # outil de chat media_edit (proposition + « oui ») : décision du propriétaire
+agents = false                    # outil Guardian media_edit proposé aux agents (rôle creator) : décision du propriétaire
 
 [creative.engines.sdcpp]          # stable-diffusion.cpp (MIT), binaire Vulkan officiel, lancé sous bwrap sans réseau
 bin = "~/upstream/sdcpp-master-532d2c1/bin/sd-cli"

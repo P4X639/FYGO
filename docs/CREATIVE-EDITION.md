@@ -1,0 +1,127 @@
+# FYGO Creative — édition progressive d'une image (V0.10, branche `v010-creative`)
+
+État au 2026-11-20. **Expérimental**, développé dans le clone `~/experiments/fygo-v010-creative`, non déployé en production.
+Ce document distingue partout : **mesuré ici** (exécuté sur la machine, fichiers à l'appui), **testé unitairement** (moteur
+factice), **documenté par le projet amont** (non vérifié ici), **proposé** (rien d'installé).
+
+## 0. Le constat et la réponse
+
+Dans FYGO Chat, « ajoute des fleurs » sur l'image précédente a déclenché une **nouvelle** génération texte → image : le mouton,
+le cadrage et la composition étaient perdus. Cause : FYGO ne savait faire que `txt2img` ; l'outil `image_propose` était le seul
+disponible, et le modèle de langage l'a utilisé.
+
+Réponse V0.10, **avec les seuls composants déjà installés** (stable-diffusion.cpp `master-1106-532d2c1`, Z-Image Turbo Q4_K) :
+
+- un **projet d'édition** par image : `v0` = original copié et mis en lecture seule, puis `v1`, `v2`… chacune avec son parent,
+  son opération, sa consigne, son masque, sa graine, sa force, son modèle, ses empreintes et sa durée (`history.json`) ;
+- quatre opérations réelles : **inpainting masqué**, **variante image → image**, **outpainting**, **agrandissement** (Lanczos +
+  raffinement — pas une super-résolution IA) ;
+- une page **avant / après** statique (`compare.html`) et des planches PNG ;
+- `python3 -m fygo creative start|edit|history` ;
+- un outil Guardian `media_edit` (risque `media`) et un outil de chat `media_edit` **désactivé par défaut** qui, quand la demande
+  porte sur l'image précédente, **propose une modification** de cette image (original conservé), confirmée par « oui ».
+
+Ce qui reste hors de portée sans nouveau modèle : l'**édition guidée par instructions** (« remplace le mouton par une chèvre »,
+« change l'heure du jour » en conservant tout le reste) — voir § 2 et § 8 (décision du propriétaire).
+
+## 1. Ce que sait faire le moteur installé (lu dans `sd-cli --help`, version installée)
+
+| Fonction | Option de `sd-cli` | Utilisable avec Z-Image Turbo ? |
+|---|---|---|
+| image → image | `-i/--init-img`, `--strength` (0 à 1, défaut 0,75) | **oui, mesuré** |
+| inpainting avec masque | `--mask` (PNG ; **blanc = régénéré, noir = conservé** — vérifié ici) | **oui, mesuré** (img2img masqué : le modèle n'est pas un modèle d'inpainting dédié) |
+| outpainting | pas d'option dédiée : `--image-preprocess target=init,mode=fit-pad,anchor=…,pad_color=…` + masque | **oui, mesuré** |
+| agrandissement « hires fix » | `--hires`, `--hires-upscaler Lanczos|Latent…` | prévu pour txt2img (2ᵉ passe) ; pour une image existante FYGO fait l'équivalent : Lanczos (`--image-preprocess …filter=lanczos`) + img2img à faible force |
+| super-résolution ESRGAN | `-M upscale --upscale-model …` | **non : aucun modèle ESRGAN installé** (proposition § 8) |
+| édition par instructions / images de référence | `-r/--ref-image`, `--ref-image-args`, `--llm_vision` | **non** : Z-Image Turbo n'est pas un modèle d'édition ; nécessite Qwen-Image-Edit, FLUX.2 klein ou FLUX.1 Kontext (§ 2) |
+| ControlNet (contours, profondeur, pose) | `--control-net`, `--control-image`, `--control-type` | non : aucun ControlNet compatible installé |
+| ADetailer (retouche automatique des visages) | `-M adetailer`, `--ad-model` | non : modèle de détection absent |
+| formats d'entrée | PNG, JPEG (via stb_image) ; WebP (libwebp livrée) | FYGO accepte PNG, JPEG, WebP **reconnus par leur contenu** ; masques PNG |
+
+## 2. Étude comparative
+
+Licences : **du code** et **des poids**, relevées sur les fiches publiques le 20/11 (à relire avant tout téléchargement). « AMD »
+= Radeon 8060S (gfx1151), Linux, mémoire unifiée.
+
+| Besoin | Voie | Moteur | Modèle (poids) | Licence code / poids | Taille à télécharger | Mémoire | AMD Vulkan / ROCm | Latence | Qualité attendue | État ici |
+|---|---|---|---|---|---|---|---|---|---|---|
+| texte → image | diffusion | sd.cpp | Z-Image Turbo Q4_K + Qwen3-4B + VAE FLUX | MIT / Apache-2.0 | (installé, 6,7 Go) | ≈ 4 Gio VRAM + 6 Gio GTT (mesuré § 5) | **Vulkan mesuré** | 32–34 s à 832×1216 | bonne | **opérationnel** |
+| image → image (variante) | img2img | sd.cpp | Z-Image Turbo | idem | 0 | idem | **Vulkan mesuré** | § 5 | sujet conservé à force ≤ 0,5 ; recomposé au-delà | **mesuré** |
+| inpainting avec masque | img2img masqué | sd.cpp | Z-Image Turbo | idem | 0 | idem | **Vulkan mesuré** | § 5 | bonne sur une bande (fleurs) ; couture invisible ici | **mesuré** |
+| inpainting dédié | modèle « inpaint » (canal masque) | sd.cpp, ComfyUI | SDXL Inpainting 0.1 / FLUX.1 Fill dev | MIT / OpenRAIL++-M ; **FLUX.1 Fill dev : non commerciale** | 6,9 Go / 12–24 Go | 8–24 Gio | sd.cpp Vulkan : documenté | 20–60 s (estimé) | meilleure cohérence aux bords d'objets | proposé, **non prioritaire** (le masqué suffit ici) |
+| outpainting | fit-pad + masque | sd.cpp | Z-Image Turbo | idem | 0 | idem | **Vulkan mesuré** | § 5 | correcte sur fond simple (prairie) ; à juger sur fonds structurés | **mesuré** |
+| édition par instructions | édition à référence | sd.cpp (`-r`) | **FLUX.2 klein 4B** (distillé, 4 pas) | MIT / **Apache-2.0** | GGUF Q4_K_M 2,6 Go (Q8_0 4,3 Go) + VAE FLUX.2 ≈ 0,3 Go + Qwen3-4B (**déjà installé**, à vérifier : la doc amont cite `qwen_3_4b`, base et non Instruct) | ≈ 8–13 Gio (fiche : « ~13 Go » en BF16) | sd.cpp Vulkan : documenté amont, **non vérifié** | quelques s à 30 s (4 pas, estimé) | multi-référence ; qualité d'édition à mesurer | **proposé, premier choix** (§ 8) |
+| édition par instructions | édition à référence | sd.cpp (`-r`, `--model-args qwen_image_zero_cond_t=true`) | **Qwen-Image-Edit-2511** | MIT / **Apache-2.0** | GGUF Q4_K_M 12,8 Go (Q8_0 22,4 Go) + Qwen2.5-VL-7B (≈ 5–8 Go) + VAE Qwen-Image (≈ 0,25 Go) | ≈ 20–30 Gio (estimé) ; possible grâce à la mémoire unifiée | sd.cpp Vulkan : documenté amont ; ComfyUI ROCm : rapporté par des utilisateurs | 1 à 3 min (20B, estimé) | référence open source de l'édition (texte dans l'image, conservation) | proposé, **second choix** (lourd) |
+| édition par instructions | édition à référence | sd.cpp / ComfyUI | FLUX.1 Kontext dev | MIT / **licence non commerciale FLUX.1 [dev]** | ≈ 7–12 Go GGUF + T5-XXL + CLIP-L | ≈ 16 Gio | documenté | ≈ 1 min | bonne | **écarté** (licence) |
+| édition par instructions | — | — | Z-Image-Edit (Tongyi) | Apache-2.0 annoncée | poids **non publiés** d'après la fiche Z-Image-Turbo (« to be released ») | — | — | — | — | à surveiller (veille) |
+| conservation du sujet (identité) | IP-Adapter, PuLID, PhotoMaker | sd.cpp | selon modèle de base (SD/SDXL/FLUX) | variable | 0,1–2 Go | — | documenté | — | utile pour des personnes ; peu utile ici | non prioritaire |
+| conservation de la composition | ControlNet (canny, depth) | sd.cpp | ControlNet SDXL / FLUX | Apache-2.0 (code) ; poids selon base | 1,2–3,6 Go | +2–4 Gio | documenté | +20 % | garde les contours | non prioritaire (inpainting masqué conserve déjà l'extérieur du masque) |
+| variantes | img2img, graines | sd.cpp | Z-Image Turbo | idem | 0 | idem | mesuré | § 5 | bonne | **mesuré** |
+| agrandissement (sans IA) | Lanczos + img2img faible force | sd.cpp | Z-Image Turbo | idem | 0 | idem | **mesuré** | § 5 | net mais **réinvente** des détails ; limité par `max_pixels` (1536²) | **mesuré** |
+| super-résolution IA | ESRGAN | sd.cpp `-M upscale` | Real-ESRGAN x4plus (photo) / x4plus_anime_6B | BSD-3-Clause / BSD-3-Clause | 64 Mo / 18 Mo | < 2 Gio | sd.cpp Vulkan : documenté | quelques s | fidèle (pas de réinvention), ×4 | proposé (§ 8), **petit et sans risque de licence** |
+| moteur alternatif | graphe de nœuds | ComfyUI | tous les ci-dessus | GPL-3.0 / selon poids | + PyTorch ROCm (≈ 5–10 Go) | — | ROCm « TheRock » gfx1151 : rapporté, instable | — | le plus complet (masques à la main, workflows) | **non retenu maintenant** : pile Python lourde, aucun besoin que sd.cpp ne couvre |
+
+Sources : `sd-cli --help` (binaire installé) ; documentation amont stable-diffusion.cpp (`docs/models/qwen_image_edit.md`,
+`flux2.md`, `esrgan.md`, README « Image Edit Models ») ; fiches Hugging Face `black-forest-labs/FLUX.2-klein-4B` (Apache-2.0),
+`unsloth/FLUX.2-klein-4B-GGUF`, `unsloth/Qwen-Image-Edit-2511-GGUF` (Apache-2.0, tailles des fichiers), `Tongyi-MAI/Z-Image-Turbo`.
+
+### Matrice AMD (Strix Halo, Linux) pour l'édition
+
+| Voie | État |
+|---|---|
+| sd.cpp Vulkan — img2img, inpainting masqué, outpainting, Lanczos + raffinement (Z-Image Turbo) | **mesuré ici** (§ 5) |
+| sd.cpp Vulkan — édition à référence (`-r`) : FLUX.2 klein, Qwen-Image-Edit | documenté amont, **non vérifié** (modèles absents) |
+| sd.cpp Vulkan — ESRGAN `-M upscale` | documenté amont, non vérifié (modèle absent) |
+| sd.cpp ROCm | binaire amont existant ; ROCm disponible ici seulement en conteneur ; non essayé |
+| ComfyUI / Diffusers sur PyTorch ROCm | rapporté par des utilisateurs de gfx1151, **ne pas présumer** |
+
+## 3. Architecture du prototype
+
+```
+fygo creative start|edit|history          outil de chat media_edit (désactivé)        outil Guardian media_edit (agents : désactivé)
+            │                                   │ proposition → « oui »                      │
+            │                                   └──────────► Guardian.call(rôle, "media_edit")  (droit « media », journal)
+            ▼                                                               ▼
+   fygo/creative_edit.py  Editor : projet, versions, masques, history.json, compare.html, confinement des entrées
+            │
+            ▼
+   fygo/creative.py  Creative.generate(task ∈ img2img|inpaint|outpaint|upscale, init_img, mask, strength, preprocess, protect)
+            │   admission GPU (chat) · verrou « une charge lourde » · provenance (init_sha256, mask_sha256, sha256)
+            ▼
+   bwrap (sans réseau, /home masqué, dossier du projet seul en écriture, versions existantes remontées en LECTURE SEULE)
+            ▼
+   sd-cli (Vulkan) : -i vN.png [--mask vM-mask.png] --strength … [--image-preprocess …]  →  vM.png (nouveau fichier)
+```
+
+Disposition d'un projet (`var/creative/projects/<nom>/` en ligne de commande, `var/media/chat/edits/<p-…>/` depuis le chat) :
+
+| Fichier | Rôle |
+|---|---|
+| `v0.png` (ou `.jpg`, `.webp`) | original, copié une fois, `chmod 0444`, empreinte vérifiée avant chaque édition |
+| `vN.png` | version N ; `0444` ; jamais réécrite (refus si le nom existe) |
+| `vN-mask.png` | masque utilisé (blanc = régénéré) ; `0444` |
+| `history.json` | `{id, parent, op, task, prompt, seed, strength, steps, model, license, width, height, sha256, parent_sha256, mask_file, mask_sha256, mask{zone, part, rect…}, seconds, date, methode}` |
+| `compare.html` | page statique avant / après / masque, chemins relatifs, aucune ressource externe |
+
+Choix d'implémentation :
+
+- **stdlib seulement dans `fygo/`** (AGENTS.md) : dimensions lues dans les en-têtes PNG / JPEG / WebP, masques écrits en PNG
+  niveaux de gris avec `zlib`. Pillow, présent sur la machine, n'est utilisé que par l'outil de mesure
+  `scripts/creative-edit-quality.py` (hors de FYGO).
+- **Le moteur fait les opérations d'image** : redimensionnement Lanczos et calage de la toile d'outpainting par
+  `--image-preprocess` de sd-cli ; FYGO ne décode jamais les pixels.
+- **Chat** : le résultat d'une modification est copié en `P-<proposition>.png` (nom contrôlé par l'adaptateur, lien signé) ;
+  une modification d'une image déjà modifiée continue le même projet à partir de la bonne version (`chat_media_edited`).
+  La proposition dit en clair « Modifier l'image P-… (original conservé, nouvelle version) : … », jamais « générer ».
+
+## 4. Sécurité
+
+| Risque | Mesure | Vérifié par |
+|---|---|---|
+| lecture d'un fichier arbitraire | `fygo creative start` n'accepte qu'une source dans `[creative.edit] input_roots` (chemin **résolu**, liens suivis) ; Guardian : espace de travail seul (`_path`) ; chat : seulement les images `P-…` **de ce compte** | `test_refusals_and_confinement` (chemin hors racine, lien sortant), `TestImageEditFromChat` |
+| fichier piégé / faux format | format reconnu **par le contenu** (PNG, JPEG, WebP) ; taille ≤ `max_bytes` (25 Mio) ; pixels ≤ `max_pixels` (1536²) ; masque fourni : PNG aux dimensions du parent | `test_mask_and_headers`, `test_refusals_and_confinement` |
+| écrasement de l'original | copie en `v0` (`0444`) ; source jamais ouverte en écriture ; sortie refusée si elle existe ; dans bwrap, toutes les versions existantes sont remontées **en lecture seule** ; empreinte de la version parente revérifiée avant chaque édition | tests + essai réel (§ 5) |
+| image d'entrée hors du dossier du moteur | `Creative.generate` exige `init_img` et `mask` **dans** le dossier de sortie (seul dossier visible dans bwrap) | `test_generate_guards` |
+| injection d'arguments | règles `--image-preprocess` construites par FYGO et filtrées (`[a-z_=,#0-9A-Fa-f-]+`) ; noms de projet `[a-z0-9][a-z0-9_-]{0,47}` | `test_generate_guards`, `test_refusals_and_confinement` |
+| saturation GPU | même verrou et même admission que la génération (mémoire GPU libre, RAM, unités `fygo-eval*`…) | tests d'admission existants |
+| présentation trompeuse | une régénération n'est jamais appelée « modification » ; l'agrandissement est étiqueté « Lanczos + raffinement, pas une super-résolution IA » dans l'historique, la réponse du chat et la page de comparaison | `test_outpaint_and_upscale_geometry` |
