@@ -101,7 +101,7 @@ def resolve(store, cite: str) -> str | None:
 
 
 def check(goal: str, ws: Path, store, *, provided: set[str] | None = None, brain=None, authors: set[str] = frozenset(),
-          mission_id: int | None = None, max_support: int = 8) -> dict:
+          mission_id: int | None = None, max_support: int = 8, claims_blocking: bool = True) -> dict:
     """Contrôle les livrables de `ws` au regard de `goal`. `provided` : renvois réellement fournis par kb_search pendant la
     mission (None si inconnu, a posteriori). `brain` : pour la confrontation phrase / extrait (sautée sans modèle)."""
     req = requirements(goal)
@@ -114,6 +114,9 @@ def check(goal: str, ws: Path, store, *, provided: set[str] | None = None, brain
     texts = {}
     for f in req["files"]:
         p = ws / f
+        if p.is_symlink():                                  # V0.11 : un lien n'est jamais un livrable (il peut viser l'extérieur)
+            add("livrable", False, f"{f} est un lien symbolique : refusé")
+            continue
         if p.is_file() and p.stat().st_size > 0:
             texts[f] = p.read_text(errors="replace") if p.suffix in (".md", ".txt", ".py", ".json", ".csv", ".html", ".toml") else None
             add("livrable", True, f"{f} présent ({p.stat().st_size} octets)")
@@ -125,7 +128,7 @@ def check(goal: str, ws: Path, store, *, provided: set[str] | None = None, brain
     docs = {f: t for f, t in texts.items() if t is not None and Path(f).suffix in (".md", ".txt")}
     if not req["files"] and ws.is_dir() and not (ws / ".git").exists():
         # aucun nom reconnu dans la consigne : les textes produits sont contrôlés quand même (renvois, affirmations)
-        docs = {x.name: x.read_text(errors="replace") for x in sorted(ws.glob("*")) if x.is_file() and x.suffix in (".md", ".txt")}
+        docs = {x.name: x.read_text(errors="replace") for x in sorted(ws.glob("*")) if x.is_file() and not x.is_symlink() and x.suffix in (".md", ".txt")}
         if docs:
             found[-1]["detail"] += f" ; textes produits contrôlés : {', '.join(docs)}"
 
@@ -220,9 +223,16 @@ def check(goal: str, ws: Path, store, *, provided: set[str] | None = None, brain
                 + (f", {len(unknown)} non vérifiée(s)" if unknown else "")
                 + (f" — « {contra[0]['sentence'][:100]} » ({contra[0]['why']})" if contra else ""))
 
+    # V0.11 : chaque nombre affirmé doit se retrouver dans une source indépendante de la rédaction (fygo/preuves.py) ;
+    # sinon l'affirmation est « à vérifier » et la mission ne peut pas être « terminée » (cas réel n° 1 de la V0.10)
+    claims = None
+    if docs:
+        from . import preuves
+        claims = preuves.verify(goal, ws, store, mission_id, texts=docs)
+        found.append(preuves.as_check(claims, blocking=claims_blocking))
     blocking = [x for x in found if x["blocking"]]
     return {"ok": not blocking, "requirements": req, "checks": found, "support": support, "blocking": blocking,
-            "unverifiable": [x for x in found if x["ok"] is None]}
+            "unverifiable": [x for x in found if x["ok"] is None], "claims": claims}
 
 
 def summary(res: dict) -> str:

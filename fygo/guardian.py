@@ -36,6 +36,59 @@ class Denied(Exception):
     pass
 
 
+TMP_PREFIX = ".fygo-tmp-"          # fichier en cours d'écriture : caché, jamais un livrable, supprimé à la reprise
+
+
+def atomic_write(p: Path, content: str | bytes, append: bool = False) -> int:
+    """Écriture atomique (V0.11) : contenu écrit dans un fichier caché du même dossier, synchronisé sur disque, puis
+    renommé sur la cible (os.replace, atomique sur un même système de fichiers). Un arrêt brutal pendant l'écriture laisse
+    l'ancienne version intacte (ou aucun fichier) et un fichier temporaire caché — jamais un fichier partiel sous le nom
+    du livrable. `append` : copie de l'existant puis ajout, même garantie. Retourne la taille finale en octets."""
+    p = Path(p)
+    tmp = p.with_name(f"{TMP_PREFIX}{p.name}.{os.getpid()}.{threading.get_ident()}")
+    data = content.encode() if isinstance(content, str) else content
+    try:
+        with open(tmp, "wb") as f:
+            if append and p.is_file():
+                with open(p, "rb") as old:
+                    shutil.copyfileobj(old, f)
+            f.write(data)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, p)
+    except BaseException:
+        try:
+            tmp.unlink()
+        except OSError:
+            pass
+        raise
+    try:                                   # le renommage lui-même doit survivre à une coupure : synchronisation du dossier
+        fd = os.open(p.parent, os.O_RDONLY)
+        try:
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+    except OSError:
+        pass
+    return p.stat().st_size
+
+
+def clean_partial(ws: Path) -> list[str]:
+    """Fichiers temporaires laissés par un arrêt brutal pendant une écriture : supprimés (ils ne sont jamais un résultat)."""
+    out = []
+    ws = Path(ws)
+    if not ws.is_dir():
+        return out
+    for f in ws.rglob(TMP_PREFIX + "*"):
+        if f.is_file() and not f.is_symlink() and ".git" not in f.relative_to(ws).parts:
+            try:
+                f.unlink()
+                out.append(str(f.relative_to(ws)))
+            except OSError:
+                pass
+    return out
+
+
 def _fn(name: str, desc: str, props: dict, required: list) -> dict:
     return {"type": "function", "function": {"name": name, "description": desc,
             "parameters": {"type": "object", "properties": props, "required": required}}}
@@ -78,6 +131,12 @@ TOOLS = {  # nom -> (risque, schéma)
                                 ["source", "op", "prompt"])),
     "memory_save": ("memory", _fn("memory_save", "Enregistre une connaissance durable.", {"text": S}, ["text"])),
 }
+
+
+def evidence_path(ws: Path) -> Path:
+    """Journal des preuves d'une mission : à côté de l'espace de travail, jamais dedans."""
+    ws = Path(ws)
+    return ws.parent / ".preuves" / f"{ws.name}.jsonl"
 
 
 def public_host(host: str | None) -> bool:
@@ -143,16 +202,30 @@ class Guardian:
         # reprise confirmée (V0.10) : actions non idempotentes déjà RÉALISÉES par l'étape interrompue, par empreinte ; un appel
         # identique n'est pas réexécuté (au plus autant de fois qu'il a été réalisé), le résultat journalisé est rendu à l'agent
         self.done_before: dict[str, list[dict]] = {}
+        # V0.11 : liste blanche d'une mission (« compétences sans droits automatiques ») : {"roles": {rôle: [risques]},
+        # "bases": [...] | ["*"]}. None hors mission. Les droits effectifs sont TOUJOURS l'intersection de cette liste et de la
+        # configuration COURANTE ([guardian.roles], [knowledge.access]) : une reprise après réduction des droits applique la
+        # réduction ; une liste blanche n'ajoute jamais un droit.
+        self.grant: dict | None = None
+        self.evidence: Path | None = None   # journal complet des sorties d'outils d'une mission (hors espace de travail)
 
     def child(self, workspace) -> "Guardian":
         """Guardian d'une mission : même politique et mêmes services (bases, skills, MCP), espace de travail propre."""
         g = Guardian(self.cfg, self.store, self.memory, workspace=workspace)
         g.knowledge, g.skills, g.mcp, g.creative = self.knowledge, self.skills, self.mcp, self.creative
+        g.evidence = evidence_path(g.ws)
         return g
 
     # --- politique -----------------------------------------------------------------
-    def allowed(self, role: str) -> set[str]:
+    def configured(self, role: str) -> set[str]:
+        """Droits du rôle dans la configuration courante (sans liste blanche de mission)."""
         return set(self.cfg.get(f"guardian.roles.{role}", []) or [])
+
+    def allowed(self, role: str) -> set[str]:
+        ok = self.configured(role)
+        if self.grant is not None:
+            ok &= set((self.grant.get("roles") or {}).get(role, []))
+        return ok
 
     def tools_for(self, role: str) -> list[dict]:
         ok = self.allowed(role)
@@ -195,7 +268,11 @@ class Guardian:
             return []
         allow = (self.cfg.get("knowledge.access", {}) or {}).get(role, ["*"])
         names = self.knowledge.names()
-        return names if "*" in allow else [n for n in names if n in allow]
+        out = names if "*" in allow else [n for n in names if n in allow]
+        bases = (self.grant or {}).get("bases")
+        if self.grant is not None and bases is not None and "*" not in bases:
+            out = [n for n in out if n in bases]          # liste blanche de la mission : jamais plus que le rôle
+        return out
 
     def _path(self, rel: str) -> Path:
         p = (self.ws / (rel or ".")).resolve()
@@ -229,6 +306,21 @@ class Guardian:
                                   "output": out[:500], "empreinte": fp, "origine": first["event"]}, mission_id, role)
         return out
 
+    def _record(self, name, args, out, verdict, mission_id, role) -> None:
+        """Sortie COMPLÈTE d'un outil (le journal n'en garde que 500 caractères), pour la vérification des affirmations
+        chiffrées (fygo/preuves.py). Fichier hors de l'espace de travail : les agents ne peuvent ni le lire ni l'écrire.
+        Une ligne JSON par appel ; une ligne coupée par un arrêt brutal est ignorée à la lecture."""
+        if mission_id is None or self.evidence is None:
+            return
+        try:
+            self.evidence.parent.mkdir(parents=True, exist_ok=True)
+            line = json.dumps({"tool": name, "role": role, "verdict": verdict, "args": {k: str(v)[:4000] for k, v in args.items()},
+                               "output": out}, ensure_ascii=False)
+            with open(self.evidence, "a", encoding="utf-8") as f:
+                f.write(line + "\n")
+        except OSError:
+            pass                                  # une preuve manquante rend une affirmation « à vérifier », jamais « vraie »
+
     def call(self, role: str, name: str, args: dict, mission_id: int | None = None) -> str:
         risk = "mcp" if name.startswith("mcp__") else TOOLS.get(name, (None,))[0]
         intent = None
@@ -236,6 +328,10 @@ class Guardian:
             if risk == "mcp":
                 if "mcp" not in self.allowed(role) or self.mcp is None:
                     raise Denied(f"le rôle « {role} » n'a pas la permission « mcp » requise par {name}")
+                try:                                       # V0.11 : droit sur CE serveur et CET outil revérifié, même
+                    self.mcp.check(role, name)             # pour rendre le résultat d'une action déjà faite (reprise)
+                except PermissionError as e:
+                    raise Denied(str(e)) from None
                 skipped = self._already_done(name, risk, args, mission_id, role)
                 if skipped is not None:
                     return skipped
@@ -245,6 +341,7 @@ class Guardian:
                 except PermissionError as e:
                     raise Denied(str(e)) from None
                 out = str(out)[: int(self.cfg.get("guardian.max_output_bytes", 20000))]
+                self._record(name, args, out, "error" if out.startswith("ERREUR") else verdict, mission_id, role)
                 self.store.event("tool", {"tool": name, "risk": risk, "verdict": "error" if out.startswith("ERREUR") else verdict,
                                           "args": {k: str(v)[:300] for k, v in args.items()}, "output": out[:500],
                                           "empreinte": fingerprint(name, args), **({"intent": intent} if intent else {})}, mission_id, role)
@@ -275,6 +372,7 @@ class Guardian:
         except Exception as e:  # l'agent doit voir l'erreur et pouvoir s'adapter
             out, verdict = f"ERREUR: {type(e).__name__}: {e}", "error"
         out = str(out)[: int(self.cfg.get("guardian.max_output_bytes", 20000))]
+        self._record(name, args, out, verdict, mission_id, role)
         self.store.event("tool", {"tool": name, "risk": risk, "verdict": verdict,
                                   "args": {k: str(v)[:300] for k, v in args.items()}, "output": out[:500],
                                   # 19/11 : tous les renvois rendus par kb_search (la sortie journalisée est tronquée à 500
@@ -340,7 +438,7 @@ class Guardian:
         if n != 1:
             return (f"ERREUR: le passage `old` est présent {n} fois dans {path} ; il doit l'être exactement une fois "
                     "(recopie-le à l'identique, indentation comprise, avec assez de contexte pour être unique)")
-        p.write_text(text.replace(old, new, 1))
+        atomic_write(p, text.replace(old, new, 1))
         return f"modifié: {p.relative_to(self.ws)} ({len(old)} caractères remplacés par {len(new)})"
 
     def _t_fs_write(self, path: str, content: str, append: bool = False) -> str:
@@ -349,12 +447,13 @@ class Guardian:
             # observé (suite longue) : le modèle écrit un correctif dans le fichier, croyant disposer d'un outil apply_patch
             return ("ERREUR: ce contenu est un correctif, pas le contenu du fichier ; rien n'a été écrit. "
                     "Donne le contenu complet du fichier, ou modifie un passage avec fs_edit.")
+        if p.name.startswith(TMP_PREFIX):
+            raise Denied("nom de fichier réservé (écriture en cours)")
         p.parent.mkdir(parents=True, exist_ok=True)
         if append and p.exists():
-            with p.open("a") as f:
-                f.write(content)
-            return f"ajouté: {p.relative_to(self.ws)} (+{len(content)} caractères, {p.stat().st_size} octets au total)"
-        p.write_text(content)
+            size = atomic_write(p, content, append=True)
+            return f"ajouté: {p.relative_to(self.ws)} (+{len(content)} caractères, {size} octets au total)"
+        atomic_write(p, content)
         return f"écrit: {p.relative_to(self.ws)} ({len(content)} caractères)"
 
     def bwrap_cmd(self, git_rw: bool = False) -> list[str]:
@@ -439,6 +538,10 @@ class Guardian:
         files = [root] if root.is_file() else sorted(f for f in root.rglob("*") if f.is_file())
         for f in files:
             rel = f.relative_to(self.ws)
+            # V0.11 (défaut trouvé par tests/test_v011_securite.py) : rglob rend aussi les liens symboliques vers un fichier ;
+            # un lien créé par py_run (« /work/k -> /home/…/var/clé ») était suivi et son contenu rendu à l'agent
+            if f.is_symlink() or not f.resolve().is_relative_to(self.ws):
+                continue
             if ".git" in rel.parts or "__pycache__" in rel.parts or f.stat().st_size > 2_000_000:
                 continue
             try:
@@ -490,6 +593,10 @@ class Guardian:
             return h in hosts or (h in found and public_host(h))
         if u.scheme != "https" or not allowed(u.hostname):
             raise Denied(f"hôte non autorisé: {u.hostname} (autorisés: {', '.join(hosts)}, ou une adresse retournée par web_search)")
+        # V0.11 : adresse ambiguë refusée — identifiants (« hôte@autre »), barre oblique inverse, blancs ou caractères de
+        # contrôle, port explicite autre que 443 : deux analyseurs pourraient ne pas y lire le même hôte
+        if "@" in (u.netloc or "") or "\\" in url or re.search(r"[\x00-\x20\x7f]", url) or u.port not in (None, 443):
+            raise Denied("adresse ambiguë refusée (identifiants, « \\ », blancs ou port non standard)")
         if url not in self._found:      # adresse composée par l'agent : chemin et paramètres sortent de la machine
             self._outbound(urllib.parse.unquote(u.path + "?" + u.query))
         req = urllib.request.Request(url, headers={"User-Agent": "fygo-os/0.1"})

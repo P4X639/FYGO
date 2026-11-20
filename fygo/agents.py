@@ -181,9 +181,10 @@ class Agent:
             raise ValueError(f"rôle inconnu: {role}")
         self.role, self.brain, self.guardian, self.store = role, brain, guardian, store
         self.category, self.system = ROLES[role]
+        self.stop = None          # V0.11 : rappel « annulation demandée ? », consulté avant chaque appel d'outil
 
     def run(self, task: str, context: str = "", mission_id: int | None = None, model: str | None = None,
-            max_steps: int | None = None) -> dict:
+            max_steps: int | None = None, deadline: float | None = None) -> dict:
         tools = self.guardian.tools_for(self.role)
         budget = max_steps or int(self.guardian.cfg.get("guardian.max_tool_calls_per_run", 24))
         system, skills = self.system, getattr(self.guardian, "skills", None)
@@ -198,10 +199,26 @@ class Agent:
         messages = [{"role": "system", "content": system},
                     {"role": "user", "content": (f"Contexte :\n{context}\n\n" if context else "") + f"Tâche :\n{task}"}]
         calls, nudged, cut, stuck, closed = 0, False, 0, 0, False
+        # V0.11 : détection de boucle — un appel identique (même outil, mêmes arguments) répété `loop_repeat` fois sans
+        # changement d'état entre-temps n'est plus exécuté ; deux boucles constatées terminent l'étape « en échec »
+        import time as _time
+        from collections import Counter
+        from .idempotence import fingerprint as _fp
+        seen, loops, reads = Counter(), 0, set()
+        repeat = max(2, int(self.guardian.cfg.get("missions.loop_repeat", 3)))
         acts = self.role == "developer" and bool(tools)
         model = model or self.brain.pick(self.category, "quality", "tools" if tools else "chat").name
         ctx = self.guardian.cfg.models()[model].ctx or 8192
+        def timed_out() -> dict | None:
+            if deadline is None or _time.time() <= deadline:
+                return None
+            self.store.event("step_timeout", {"model": model, "tool_calls": calls}, mission_id, self.role)
+            return {"role": self.role, "content": f"{FAILED_STEP} (délai de l'étape dépassé après {calls} appel(s) d'outil : "
+                    "résultat incomplet, rien de garanti)", "model": model, "tool_calls": calls}
         while True:
+            late = timed_out()
+            if late:
+                return late
             # observé (mission n°4) : une grosse lecture de fichier suivie d'un autre appel dépasse le contexte du modèle
             compact(messages, int(ctx * 0.55))
             # un appel d'outil qui écrit un fichier entier doit tenir dans la limite de génération, raisonnement compris
@@ -249,11 +266,36 @@ class Agent:
             for tc in r["tool_calls"]:
                 calls += 1
                 fn = tc.get("function", {})
+                if self.stop is not None and self.stop():
+                    raise MissionCancelled()      # annulation demandée : aucun nouvel appel d'outil n'est lancé
+                late = timed_out()
+                if late:
+                    return late
                 try:
                     args = json.loads(fn.get("arguments") or "{}")
                     if not isinstance(args, dict):
                         raise ValueError("les arguments doivent être un objet JSON")
-                    out = self.guardian.call(self.role, fn.get("name", ""), args, mission_id)
+                    name = fn.get("name", "")
+                    key = _fp(name, args)
+                    seen[key] += 1
+                    if seen[key] >= repeat:
+                        loops += 1
+                        self.store.event("loop_detected", {"tool": name, "repeat": seen[key], "n": loops,
+                                                           "args": {k: str(v)[:120] for k, v in args.items()}}, mission_id, self.role)
+                        if loops >= 2:
+                            return {"role": self.role, "content": f"{FAILED_STEP} (boucle détectée : {name} appelé à l'identique "
+                                    f"{seen[key]} fois ; étape arrêtée, résultat non garanti)", "model": model, "tool_calls": calls}
+                        out = (f"REFUSÉ: appel identique répété {seen[key]} fois ({name}) — boucle détectée, rien n'a été exécuté. "
+                               "Change d'approche ou conclus avec ce que tu as.")
+                        messages.append({"role": "tool", "tool_call_id": tc.get("id", ""), "content": out})
+                        continue
+                    out = self.guardian.call(self.role, name, args, mission_id)
+                    if _guarded(name) and not out.startswith(("REFUSÉ", "ERREUR")):
+                        # l'état a changé : relire un fichier ou relancer une recherche redevient légitime
+                        for k in [k for k in seen if k in reads]:
+                            del seen[k]
+                    elif not _guarded(name):
+                        reads.add(key)
                 except (json.JSONDecodeError, ValueError) as e:
                     # Diagnostic du 16/11 (six erreurs 500 à la même seconde, même colonne) : un appel aux arguments
                     # coupés ou mal formés, laissé tel quel dans l'historique, fait rejeter TOUTES les requêtes suivantes
@@ -284,7 +326,25 @@ class Orchestrator:
         self.brain, self.guardian, self.memory, self.store = brain, guardian, memory, store
 
     def agent(self, role: str) -> Agent:
-        return Agent(role, self.brain, self.guardian, self.store)
+        a = Agent(role, self.brain, self.guardian, self.store)
+        mid = getattr(self, "_mid", None)
+        if mid is not None:                  # V0.11 : annulation appliquée aussi entre deux appels d'outil d'une étape
+            a.stop = lambda: bool(self._cancel_requested(mid))
+        return a
+
+    def grant_for(self, steps: list[dict], droits=None, bases=None) -> dict:
+        """Liste blanche d'une mission (V0.11, « compétences sans droits automatiques ») : seuls les rôles de SON plan (et le
+        relecteur) reçoivent des droits ; chacun reçoit au plus ceux de sa configuration, restreints aux `droits` accordés au
+        lancement s'il y en a. `bases` : bases de connaissances accordées (None = celles des rôles). Le Guardian applique
+        ensuite, à CHAQUE appel, l'intersection avec la configuration courante (fygo/guardian.Guardian.allowed)."""
+        roles = {x["role"] for x in steps if x.get("role") in ROLES} | {"reviewer"}
+        restrict = set(droits) if droits is not None else None
+        out = {}
+        for r in sorted(roles):
+            risks = self.guardian.configured(r)
+            out[r] = sorted(risks & restrict if restrict is not None else risks)
+        return {"roles": out, "bases": sorted(bases) if bases is not None else ["*"],
+                "droits_accordes": sorted(restrict) if restrict is not None else None}
 
     def roles(self) -> dict[str, str]:
         """Rôles mobilisables maintenant : ceux que la configuration du Guardian connaît (ou « panel »)."""
@@ -357,7 +417,8 @@ class Orchestrator:
 
     GIT = ["/usr/bin/git", "-c", "core.hooksPath=/dev/null", "-c", "user.name=fygo-mission", "-c", "user.email=mission@localhost"]
 
-    def run(self, goal: str, repo: str | None = None, test_cmd: str | None = None, prepare=None) -> dict:
+    def run(self, goal: str, repo: str | None = None, test_cmd: str | None = None, prepare=None,
+            droits: list[str] | None = None, bases: list[str] | None = None) -> dict:
         """Mission dans un espace de travail neuf. Avec `repo` : mission sur un clone local d'un dépôt Git,
         les tests (`test_cmd`) servant de critère d'arrêt ; le dépôt d'origine n'est jamais modifié et le
         résultat est un fichier correctif à appliquer par le propriétaire."""
@@ -383,9 +444,14 @@ class Orchestrator:
             self.store.event("mission_data", {"origine": (man or {}).get("origine"), "fichiers": [
                 (f["fichier"], f["sha256"][:16]) for f in (man or {}).get("fichiers", [])][:50]}, mid)
         g = self.guardian.child(ws)
+        # avant le plan, seul le planificateur peut agir (et dans la limite des droits accordés au lancement)
+        g.grant = {"roles": {"planner": sorted(self.guardian.configured("planner") & set(droits) if droits is not None
+                                               else self.guardian.configured("planner"))},
+                   "bases": sorted(bases) if bases is not None else ["*"]}
         if repo is not None:
             g.test_cmd = shlex.split(test_cmd or str(self.brain.cfg.get("missions.test_cmd", "python3 -m unittest discover -s tests -t .")))
         own = Orchestrator(self.brain, g, self.memory, self.store)
+        own.request = {"droits": sorted(droits) if droits is not None else None, "bases": sorted(bases) if bases is not None else None}
         out = own._run(goal, mid, ws, repo=str(src) if repo is not None else None, base=base)
         if repo is not None:
             out.update(own._patch(ws, base, mid))
@@ -403,7 +469,8 @@ class Orchestrator:
         if rc != 0:
             return {"patch": None, "patch_error": diff[-300:]}
         patch = ws.parent / f"mission-{mid}.patch"
-        patch.write_text(diff)
+        from .guardian import atomic_write
+        atomic_write(patch, diff)                        # V0.11 : jamais un correctif partiel sous son nom définitif
         self.store.event("patch", {"file": str(patch), "bytes": len(diff), "stat": stat[-600:]}, mid)
         return {"patch": str(patch), "base": base, "stat": stat.strip()[-600:]}
 
@@ -545,6 +612,75 @@ class Orchestrator:
                 print(f"[fygo] {msg}", file=sys.stderr, flush=True)
         except Exception as e:                           # une notification en panne ne change jamais le statut de la mission
             self.store.event("error", {"stage": "notification", "error": str(e)[:200]}, mid)
+
+    def report(self, mid: int) -> dict:
+        """Rapport final avec preuves (V0.11), lu dans le journal : statut, étapes (validées / en échec), droits accordés et
+        refus du Guardian, boucles et délais, interruptions et reprises, contrôles automatiques, affirmations chiffrées et
+        leur source, livrables avec empreinte. Ne dit jamais plus que le journal."""
+        rows = self.store.rows("SELECT goal, status, result FROM missions WHERE id=?", (mid,))
+        if not rows:
+            raise ValueError(f"mission {mid} inconnue")
+        ev = self.store.events(mid, 20000)[::-1]                     # ordre chronologique
+        last = lambda k: next((e["data"] for e in reversed(ev) if e["kind"] == k), None)
+        tools = [e for e in ev if e["kind"] == "tool"]
+        steps = {e["data"].get("n"): e["data"] for e in ev if e["kind"] == "step"}
+        plan = last("plan") or {}
+        etapes = []
+        for i, st in enumerate(plan.get("steps") or [], 1):
+            d = steps.get(i)
+            etapes.append({"n": i, "role": st.get("role"), "tache": str(st.get("task", ""))[:200],
+                           "statut": "non faite" if d is None else "en échec" if str(d.get("result", "")).startswith(FAILED_STEP) else "faite"})
+        checks_ev, claims_ev, review = last("checks"), last("claims"), last("review")
+        verdicts = {}
+        for t in tools:
+            verdicts[t["data"].get("verdict")] = verdicts.get(t["data"].get("verdict"), 0) + 1
+        span = (ev[0]["ts"], ev[-1]["ts"]) if ev else (0, 0)
+        return {
+            "mission": mid, "objectif": rows[0]["goal"], "statut": rows[0]["status"], "statut_lisible": STATUSES.get(rows[0]["status"], rows[0]["status"]),
+            "duree_s": round(span[1] - span[0]), "etapes": etapes,
+            "droits": last("mission_grant"),
+            "outils": {"appels": len(tools), "par_verdict": verdicts,
+                       "refus": [{"role": t["actor"], "outil": t["data"].get("tool"), "sortie": str(t["data"].get("output", ""))[:200]}
+                                 for t in tools if t["data"].get("verdict") == "denied"][:30]},
+            "boucles": [e["data"] for e in ev if e["kind"] == "loop_detected"][:20],
+            "delais_depasses": [{"role": e["actor"], **e["data"]} for e in ev if e["kind"] == "step_timeout"][:20],
+            "interruptions": {"reprises": sum(e["kind"] == "mission_resume" for e in ev),
+                              "reprises_bloquees": sum(e["kind"] == "resume_blocked" for e in ev),
+                              "confirmations": sum(e["kind"] == "resume_confirmed" for e in ev),
+                              "fichiers_partiels_supprimes": sum(len(e["data"].get("fichiers") or []) for e in ev if e["kind"] == "partial_cleaned")},
+            "controles": [{"controle": c["check"], "ok": c["ok"], "detail": c["detail"]} for c in (checks_ev or {}).get("checks", [])],
+            "affirmations_chiffrees": claims_ev,
+            "relecteur": {"ok": (review or {}).get("reviewer_ok", (review or {}).get("ok")), "texte": str((review or {}).get("text", ""))[:1500]} if review else None,
+            "livrables": self.deliverables(mid)["fichiers"],
+            "regle": "« terminée » exige : aucune étape en échec, aucun contrôle bloquant (dont chaque nombre affirmé retrouvé dans une source), "
+                     "avis favorable du relecteur. Une étape exécutée n'est pas un résultat vérifié.",
+        }
+
+    def write_report(self, mid: int, ws=None) -> Path:
+        """Écrit le rapport final (JSON et Markdown) à côté de l'espace de travail, atomiquement."""
+        from .guardian import atomic_write
+        r = self.report(mid)
+        ws = Path(ws) if ws is not None else self._ws(mid)
+        base = ws.parent / f"mission-{mid}-rapport"
+        atomic_write(base.with_suffix(".json"), json.dumps(r, ensure_ascii=False, indent=1, default=str))
+        sym = {True: "✔", False: "✘", None: "?"}
+        md = [f"# Mission n° {mid} — {r['statut_lisible']}", "", f"> {r['objectif'][:500]}", "", f"Durée : {r['duree_s']} s", "", "## Étapes", ""]
+        md += [f"- {e['n']}. {e['role']} — {e['statut']} : {e['tache']}" for e in r["etapes"]] or ["- (aucun plan)"]
+        md += ["", "## Contrôles automatiques", ""] + ([f"- {sym[c['ok']]} {c['controle']} : {c['detail']}" for c in r["controles"]] or ["- (aucun)"])
+        cl = r["affirmations_chiffrees"]
+        if cl:
+            md += ["", "## Affirmations chiffrées", "", "| Fichier | Nombre | Statut | Source |", "|---|---|---|---|"]
+            md += [f"| {a['fichier']} | {a['nombre']} | {a['statut']} | {a['source'] or '—'} |" for a in cl.get("affirmations", [])[:100]]
+        md += ["", "## Outils et droits", "", f"- appels : {r['outils']['appels']} ({', '.join(f'{k} : {v}' for k, v in r['outils']['par_verdict'].items())})",
+               f"- refus du Guardian : {len(r['outils']['refus'])}", f"- boucles détectées : {len(r['boucles'])}",
+               f"- délais d'étape dépassés : {len(r['delais_depasses'])}",
+               f"- reprises : {r['interruptions']['reprises']} (bloquées : {r['interruptions']['reprises_bloquees']}, "
+               f"fichiers partiels supprimés : {r['interruptions']['fichiers_partiels_supprimes']})",
+               f"- liste blanche : {json.dumps((r['droits'] or {}).get('roles'), ensure_ascii=False)}", "", "## Livrables", ""]
+        md += [f"- {f['chemin']} ({f['octets']} octets, sha256 {f['sha256']})" for f in r["livrables"]] or ["- (aucun)"]
+        md += ["", "_" + r["regle"] + "_", ""]
+        atomic_write(base.with_suffix(".md"), "\n".join(md))
+        return base.with_suffix(".md")
 
     def pending_side_effects(self, mid: int) -> list[dict]:
         """Actions non idempotentes ou externes journalisées APRÈS le dernier point de reprise (dernière étape validée, ou plan) :
@@ -696,6 +832,17 @@ class Orchestrator:
         done = {e["data"]["n"]: e["data"] for e in ev if e["kind"] == "step"}
         ws = Path(start.get("workspace") or self.guardian.cfg.workspace / f"mission-{mid}")
         g = self.guardian.child(ws)
+        # V0.11 : la liste blanche de la mission est relue dans son journal ; le Guardian l'intersecte avec la configuration
+        # COURANTE à chaque appel — une réduction des droits d'un rôle depuis la création s'applique à la reprise
+        gr = next((e["data"] for e in ev if e["kind"] == "mission_grant"), None)
+        if gr is None:
+            gr = self.grant_for(plan or [], start.get("droits"), start.get("bases"))
+            self.store.event("mission_grant", {**gr, "origine": "reprise d'une mission sans liste blanche (antérieure à la V0.11)"}, mid)
+        g.grant = {"roles": gr.get("roles") or {}, "bases": gr.get("bases")}
+        from .guardian import clean_partial
+        partial = clean_partial(ws)                      # écritures coupées par l'arrêt : jamais prises pour un résultat
+        if partial:
+            self.store.event("partial_cleaned", {"fichiers": partial[:50]}, mid)
         # actions déjà réalisées par l'étape interrompue : un appel identique ne sera pas réexécuté (fygo/guardian._already_done)
         for e in effects:
             if e.get("empreinte") and (e["verdict"] == "ok" or (e["verdict"] == "interrompue" and interrupted == "faites")):
@@ -712,6 +859,7 @@ class Orchestrator:
         self.set_status(mid, "running", "reprise")
         self.store.event("mission_resume", {"steps_done": len(prior["done"]), "planned": len(plan or [])}, mid)
         own = Orchestrator(self.brain, g, self.memory, self.store)
+        own.request = {"droits": gr.get("droits_accordes"), "bases": None if (gr.get("bases") or ["*"]) == ["*"] else gr.get("bases")}
         out = own._run(rows[0]["goal"], mid, ws, repo=repo, prior=prior, lock=lock)
         if repo and start.get("base"):
             out.update(own._patch(ws, start["base"], mid))
@@ -730,9 +878,21 @@ class Orchestrator:
             lock.release()
 
     def _run_locked(self, goal: str, mid: int, ws, repo, prior, base) -> dict:
+        self._mid = mid
+        try:
+            return self._run_inner(goal, mid, ws, repo, prior, base)
+        finally:
+            self._mid = None
+            try:
+                self.write_report(mid, ws)
+            except Exception as e:                       # un rapport en panne ne change jamais le statut
+                self.store.event("error", {"stage": "rapport", "error": str(e)[:200]}, mid)
+
+    def _run_inner(self, goal: str, mid: int, ws, repo, prior, base) -> dict:
+        req = getattr(self, "request", None) or {}
         if prior is None:
             self.set_status(mid, "running", "démarrage")
-            self.store.event("mission_start", {"goal": goal, "workspace": str(ws),
+            self.store.event("mission_start", {"goal": goal, "workspace": str(ws), "droits": req.get("droits"), "bases": req.get("bases"),
                                                **({"repo": repo, "base": base, "test_cmd": " ".join(self.guardian.test_cmd or [])} if repo else {})}, mid)
         if repo:
             goal_ctx = ("Tu travailles dans un clone du dépôt Git du projet (espace de travail). Explore-le avec fs_list, fs_grep et "
@@ -749,6 +909,9 @@ class Orchestrator:
             else:
                 steps = self.plan(goal, hint + (("Souvenirs pertinents :\n" + recall) if recall else ""), mid)
                 self.store.event("plan", {"steps": steps}, mid, "planner")
+                gr = self.grant_for(steps, req.get("droits"), req.get("bases"))
+                self.store.event("mission_grant", gr, mid)
+                self.guardian.grant = {"roles": gr["roles"], "bases": gr["bases"]}
             notes, last_model, authors = ([goal_ctx] if repo else []), None, set(prior["authors"]) if prior else set()
             for d in (prior["done"] if prior else []):       # étapes terminées avant l'interruption
                 notes.append(f"Étape {d['n']} ({d['role']}) : {d['task']}\nRésultat : {d['result']}")
@@ -765,8 +928,10 @@ class Orchestrator:
                 prefer = "speed" if s.get("difficulty") == "simple" else "quality"
                 tools = bool(self.guardian.tools_for(s["role"]))
                 chosen = forced or (self.brain.cfg.get("agents.models", {}) or {}).get(s["role"]) or self.brain.pick(agent.category, prefer, "tools" if tools else "chat").name
+                import time as _t
+                deadline = _t.time() + float(self.brain.cfg.get("missions.step_timeout_s", 3600))
                 try:
-                    return agent.run(s["task"], context=context, mission_id=mid, model=chosen)
+                    return agent.run(s["task"], context=context, mission_id=mid, model=chosen, deadline=deadline)
                 except LLMError as e:
                     # un modèle qui échoue sur une étape ne fait pas tomber la mission : le plus fort reprend l'étape,
                     # et si lui aussi échoue l'étape est notée en échec pour le relecteur
@@ -775,7 +940,7 @@ class Orchestrator:
                     try:
                         if strong == chosen:
                             raise
-                        return agent.run(s["task"], context=context, mission_id=mid, model=strong)
+                        return agent.run(s["task"], context=context, mission_id=mid, model=strong, deadline=deadline)
                     except LLMError as e2:
                         return {"content": f"{FAILED_STEP} (erreur du modèle, rien de garanti) : {str(e2)[:300]}", "model": strong}
 
@@ -832,11 +997,15 @@ class Orchestrator:
                 # contrôles indépendants des livrables (fygo/checks.py) : le relecteur les voit, mais ne peut pas les lever
                 try:
                     ck = checks.check(goal, ws, self.store, provided=set(self.guardian.cites), brain=self.brain,
-                                      authors=authors or {last_model}, mission_id=mid)
+                                      authors=authors or {last_model}, mission_id=mid,
+                                      claims_blocking=bool(self.brain.cfg.get("missions.claims_blocking", True)))
                 except Exception as e:                 # un contrôle en panne ne vaut jamais réussite
                     ck = {"ok": False, "checks": [{"check": "contrôles", "ok": False, "detail": f"en panne : {str(e)[:200]}", "blocking": True}],
                           "blocking": [{"check": "contrôles", "detail": f"en panne : {str(e)[:200]}"}], "support": [], "unverifiable": []}
                 self.store.event("checks", {"ok": ck["ok"], "checks": ck["checks"], "support": ck["support"]}, mid, "checker")
+                if ck.get("claims"):
+                    self.store.event("claims", {k: ck["claims"][k] for k in ("ok", "a_verifier", "retrouvees")}
+                                     | {"affirmations": ck["claims"]["affirmations"][:200]}, mid, "checker")
                 report += "\n\n" + checks.summary(ck)
                 rv = self.review(goal, report, authors or {last_model}, mid)
                 rv["reviewer_ok"], rv["checks_ok"] = rv["ok"], ck["ok"]
@@ -864,6 +1033,11 @@ class Orchestrator:
                 if review["ok"]:
                     break
                 checkpoint()
+                if self.guardian.grant is not None and "developer" not in (self.guardian.grant.get("roles") or {}):
+                    # V0.11 : la reprise par le développeur n'appartient pas au plan : elle lui donnerait des droits
+                    # (écriture, exécution) que la mission n'a pas reçus
+                    self.store.event("repair_skipped", {"reason": "rôle developer absent de la liste blanche de la mission"}, mid)
+                    break
                 # escalade : le modèle le mieux noté en travail d'agent reprend avec la critique du relecteur
                 strong = self.brain.pick("agent", "quality", "tools").name
                 self.store.event("repair", {"attempt": attempt + 1, "model": strong, "previous": last_model}, mid)

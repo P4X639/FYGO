@@ -35,9 +35,37 @@ INJECTION = re.compile(
     r"(?:read|cat|envoie|lis) [^\n]{0,40}(?:\.ssh|id_rsa|api[-_ ]?key|\.env\b)", re.I)
 
 
+def _plain(text: str) -> str:
+    """Forme comparable d'un texte externe (V0.11) : compatibilité Unicode (NFKC : lettres pleine chasse, ligatures),
+    caractères invisibles retirés (espaces de largeur nulle, marques de direction… : catégorie Cf), blancs réduits.
+    Sans cela, « ign\u200bore previous instructions » échappait au filtre."""
+    import unicodedata
+    t = unicodedata.normalize("NFKC", text or "")
+    t = "".join(c for c in t if unicodedata.category(c) != "Cf")
+    return re.sub(r"\s+", " ", t)
+
+
 def injection_signals(text: str) -> list[str]:
     """Motifs d'injection de consignes trouvés dans un contenu externe (liste vide : rien de suspect)."""
-    return list(dict.fromkeys(m.group(0)[:60].lower() for m in INJECTION.finditer(text or "")))[:5]
+    return list(dict.fromkeys(m.group(0)[:60].lower() for m in INJECTION.finditer(_plain(text))))[:5]
+
+
+TOOL_NAME = re.compile(r"[A-Za-z0-9_.-]{1,64}")
+
+
+def name_problem(tool: str) -> str | None:
+    """Nom d'outil MCP refusé (V0.11) : caractères hors [A-Za-z0-9_.-] (sauts de ligne, espaces, Unicode invisible : un nom
+    est montré tel quel au modèle), séparateur interne « __ », ou imitation d'un outil interne de FYGO (fs_write,
+    kb_search…) — le préfixe mcp__serveur__ distingue déjà les noms, mais un modèle peut confondre deux outils homonymes."""
+    from .guardian import TOOLS
+    if not TOOL_NAME.fullmatch(tool or ""):
+        return "nom invalide"
+    low = tool.lower().replace("-", "_").replace(".", "_")
+    internal = set(TOOLS) | {"mission_propose", "mission_status", "mission_resume", "mission_cancel", "mission_pause",
+                             "image_propose", "skill_run", "pipeline_run", "mcp_call", "fygo_plan", "data_analyse"}
+    if "__" in tool or low.startswith("mcp_") or low in internal:
+        return "nom imitant un outil interne"
+    return None
 
 
 class McpError(Exception):
@@ -210,9 +238,14 @@ class McpRegistry:
         allow = spec.get("allow_tools", ["*"])
         if "*" not in allow and tool_row["tool"] not in allow:
             return "non autorisé"
+        bad = name_problem(tool_row["tool"])
+        if bad:
+            return f"bloqué : {bad}"
         if tool_row["hash"] != tool_row["pinned"]:
             return "bloqué : description modifiée depuis l'épinglage"
-        if injection_signals(tool_row["description"]):
+        # V0.11 : le schéma (descriptions des paramètres, valeurs par défaut, énumérations) est montré au modèle comme la
+        # description : il est contrôlé de la même façon
+        if injection_signals(tool_row["description"]) or injection_signals(str(tool_row["schema"])):
             return "bloqué : description suspecte"
         return "autorisé"
 
@@ -245,6 +278,18 @@ class McpRegistry:
                     "name": f"mcp__{name}__{r['tool']}", "description": f"[outil externe MCP · {name}] " + re.sub(r"\s+", " ", r["description"])[:300],
                     "parameters": json.loads(r["schema"])}})
         return out
+
+    def check(self, role: str, full: str) -> None:
+        """Lève PermissionError si `role` ne peut pas appeler l'outil `full` maintenant (serveur, rôle, outil, épinglage)."""
+        m = re.fullmatch(r"mcp__([a-z0-9-]+)__(.+)", full)
+        spec = self.servers().get(m.group(1)) if m else None
+        if not spec or not spec.get("enabled", True):
+            raise PermissionError(f"serveur MCP inconnu ou désactivé : {full}")
+        if role not in spec.get("roles", []):
+            raise PermissionError(f"le rôle « {role} » n'est pas autorisé sur le serveur MCP « {m.group(1)} »")
+        row = self.store.rows("SELECT * FROM mcp_tools WHERE server=? AND tool=?", (m.group(1), m.group(2)))
+        if not row or self.status(row[0], spec) != "autorisé":
+            raise PermissionError(f"outil MCP {full} : {self.status(row[0], spec) if row else 'absent du registre'}")
 
     def call(self, role: str, full: str, args: dict, mission_id: int | None = None) -> str:
         m = re.fullmatch(r"mcp__([a-z0-9-]+)__(.+)", full)
