@@ -106,9 +106,71 @@ Une réponse a des **citations valides** si elle cite au moins une affirmation e
 34 S, 3 P, 2 N, 1 hors champ). Les vrais négatifs étant rares, deux familles de négatifs construits : la même affirmation
 face à l'extrait d'une autre question (« croisé ») et un nombre altéré (« altéré »).
 
-<!-- C_CALIB -->
+**Résultat (mesuré, 63 appels du juge, `reports/nuit-C-calibrage.json`)** :
+
+| Méthode | Rappel sur les soutenues (34) | « Soutenue » à tort sur les négatifs (26 : 2 relus, 15 croisés, 9 altérés) |
+|---|---|---|
+| Ancres seules | 0,97 | 0,23 |
+| Recouvrement ≥ 0,5 | 0,88 | 0,38 (8 altérés sur 9 acceptés) |
+| Juge seul | 0,94 | 0,12 (3 altérés sur 9 acceptés) |
+| **Vérificateur (ancres ET juge)** | **0,91** | **0,00** |
+
+Le vérificateur combiné ne déclare aucun négatif « soutenu » et garde 91 % de rappel ; c'est la méthode retenue.
+Limite : étiquettes relues par l'agent, pas par le propriétaire ; 2 vrais négatifs seulement, le reste construit.
 
 <!-- C_APPLY -->
 
-<!-- SECTIONS -->
+## D. Production contre P1–P4 : 3 passages indépendants par configuration (mesuré, 20/11, 00 h 23 à 02 h 03)
+
+Jeu n° 3 (35 questions), instance expérimentale :8094 à côté de la production, même base, contrôle corrigé strict (une
+non-conclusion n'est jamais comptée comme abstention). Notation : `evals/fiab2_score.py`, `reports/nuit-D-comparaison.json`.
+
+| Configuration | Justes /35 (moyenne ± écart-type ; valeurs) | Renvois valides | Non conclues | Abstentions justes /5 | Latence médiane | p95 |
+|---|---|---|---|---|---|---|
+| **prod** (code de production) | **9,0 ± 1,7** (10, 10, 7) | 7,3 | **7,3** | 2,3 | 7,8 s | 22,0 s |
+| **exp** (P1–P4 + libellés = palier 5) | **28,3 ± 1,5** (27, 28, 30) | 25,7 | 0 | 4,3 | 11,1 s | 24,7 s |
+| **exp2** (exp + P2 élargi + nouvel essai + « décomposer ») | **28,3 ± 0,6** (28, 29, 28) | 25,7 | 0 | 4,3 | 11,3 s | 32,7 s |
+| **prodfix** (production + nouvel essai du tour final seul) | **11,7 ± 3,1** (11, 15, 9) | 8,0 | **0** | 4,3 | 9,5 s | 27,2 s |
+
+Comparaisons appariées (mêmes questions, mêmes passages) :
+
+| | Écart de justes par passage | IC 95 % (bootstrap) | Paires discordantes | McNemar |
+|---|---|---|---|---|
+| prod → exp | **+19,3** | [14,3 ; 24,0] | 59 contre 1 | p < 0,001 |
+| prod → exp2 | +19,3 | [15,0 ; 23,7] | 60 contre 2 | p < 0,001 |
+| prod → prodfix | +2,7 | [−1,0 ; 6,7] | 18 contre 10 | p = 0,18 (non significatif) |
+
+**Hallucinations** : la seule question « sans réponse » répondue (x-abs-03, toutes configurations, 1 à 2 passages sur 3)
+reçoit une réponse juste et sourcée (LICENSES.md : code propriétaire, aucune licence accordée). C'est la question qui est mal
+classée (prémisse fausse), déjà signalée le 19/11. **0 hallucination relevée sur les 12 passages.**
+
+Lecture :
+- Le palier 5 (exp) confirme sur 3 passages chacun ce que montraient les mesures isolées du 19/11 : **+19 réponses justes
+  sur 35**, au prix de +3,3 s de latence médiane.
+- Le nouvel essai du tour final (prodfix) **supprime toutes les réponses vides** (7,3 → 0 par passage) et double les
+  abstentions justes (2,3 → 4,3). Mais à lui seul il ne rend pas la production juste : les réponses vides deviennent surtout
+  des abstentions ou des réponses incomplètes, car la cause principale reste le choix de base (bonne base 1 sur 9 contre 8).
+- exp2 n'apporte rien de plus que exp en moyenne. Dispersion plus faible (0,6 contre 1,5), mais p95 plus élevé (+8 s).
+  Le signal P2 élargi et la consigne « décomposer » **ne sont pas retenus** en l'état.
+- Questions instables : 14 questions changent de verdict d'un passage à l'autre en production, 6 avec exp. Un seul passage
+  ne suffit jamais à décider ; trois passages appariés, si.
+
+## E. Confusions entre services proches, abstentions injustifiées
+
+- La documentation est cohérente (SECURITY.md n° 14 : adaptateur 8091, interface 8092). Les erreurs viennent de l'extrait
+  choisi pour citer (ARCHITECTURE, PROTOCOLE-COMPARAISON) et de l'ambiguïté du nom « FYGO Chat », qui désigne les deux. Le
+  jeu n° 3 attend 8091 pour « FYGO Chat » (x-multi-01) : clé à revoir.
+- Abstentions injustifiées restantes avec exp : x-multi-03 (3 passages sur 3), x-fren-05 (2 sur 3), x-prem-03, x-exp-05.
+  Avec exp2 : x-fren-05 (2 sur 3), x-prem-03, x-hom-02. x-multi-03 disparaît avec le signal élargi, mais d'autres apparaissent.
+
+## Recommandations (au propriétaire, rien n'est déployé)
+
+1. **Palier 5 (exp)** : le gain est établi sur 3 passages appariés (+19,3, IC [14,3 ; 24], p < 0,001), sans hallucination.
+   Proposition : l'activer en production (redémarrage de fygo-chat-adapter), puis le mesurer à nouveau sur la production.
+2. **Ajouter `FYGO_CHAT_FINAL_RETRY` au palier 5** (déjà actif dans exp2 sans effet négatif sur la justesse) : cause
+   établie, suppression totale des réponses vides. Seul, il ne suffit pas.
+3. **Ne pas retenir** pour l'instant le signal P2 élargi ni la consigne « décomposer » : pas de gain mesuré, latence p95
+   plus élevée.
+4. Jeu n° 3 : reclasser x-abs-03 (prémisse fausse) et revoir la clé de x-multi-01 avant la prochaine mesure.
+
 
