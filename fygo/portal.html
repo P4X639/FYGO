@@ -161,7 +161,7 @@ function render(){
  if(F.q.trim()&&P&&!(R&&R.q===F.q)){ib.append(el("div",{class:"intent"},"Recherche…"));return}
  if(F.q.trim()&&R&&R.q===F.q){   // recherche par intention : résultats classés, ou réponse honnête « aucun service »
   if(!R.resultats.length){ib.append(el("div",{class:"intent none",role:"status"},el("b",{},"Aucun service ne correspond. "),R.message||"",
-    " Le portail ne propose pas de service approchant à la place."))}
+    " Le portail ne propose pas de service approchant à la place."));return}
   else{const by=Object.fromEntries(D.services.map(s=>[s.id,s]));const ranked=R.resultats.map(r=>by[r.id]).filter(Boolean).filter(filters);
    ib.append(el("div",{class:"intent"},el("b",{},"Que voulez-vous faire ? « "+R.q+" » · "+ranked.length+" correspondance(s), la meilleure d'abord"),
     el("div",{class:"why"},"Termes reconnus : "+R.termes.join(", ")+(R.inconnus.length?" · non reconnus : "+R.inconnus.join(", "):"")+
