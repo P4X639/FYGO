@@ -19,7 +19,10 @@ réglage), **validé** (exercé sur une vraie instance, avec de vrais modèles),
   - **24 mutations sur 24 détectées** ;
   - **89 attaques HTTP réelles sur 89 refusées**, sans fuite de secret ;
   - deux défauts de robustesse trouvés par l'intégration : connexion muette jamais fermée, et page blanche sur 401.
-- **Réponses fausses de l'Assistant : la cause des réponses finales vides est établie.**
+- **Assistant : causes des réponses fausses mieux comprises, gain mesuré solidement.**
+  - Sur 3 passages appariés, la production donne 9,0 réponses justes sur 35, le palier 5 en donne 28,3 (+19,3,
+    p < 0,001), sans hallucination.
+  - La cause des réponses finales vides est établie.
   - Au dernier tour, le modèle veut encore chercher : il émet un appel `kb_search`.
   - Aucun outil n'étant déclaré à ce tour, llama.cpp supprime l'appel et rend un contenu vide (12 cas sur 12 au texte
     brut).
@@ -109,7 +112,11 @@ réglage), **validé** (exercé sur une vraie instance, avec de vrais modèles),
 | Défauts de sécurité connus de la branche v09 | 12 (non connus) | 0 connu | docs/SECURITE-ADVERSARIALE.md |
 | Conclusion vide au dernier tour (rejeu direct, 16 essais) | 15 vides | effort « low » : 11 textes sur 11 ; aplati + « low » : 9 sur 9 | docs/FIABILITE-ASSISTANT-2.md |
 | Signal de base (jeu de développement séparé) | 50/126 redirections justes, 8 fausses pistes | 64/126, 13 fausses pistes | idem |
-| Assistant : production contre P1–P4 (jeu n° 3, 3 passages chacun) | voir section 6 bis | | |
+| Assistant, jeu n° 3, réponses justes sur 35 (3 passages appariés chacun) | production **9,0 ± 1,7** | palier 5 **28,3 ± 1,5** (+19,3, IC 95 % [14,3 ; 24], p < 0,001) ; nouvel essai seul 11,7 ± 3,1 (non significatif) | docs/FIABILITE-ASSISTANT-2.md, section D |
+| Assistant : réponses finales vides par passage | 7,3 | **0** (palier 5 ou nouvel essai) | idem |
+| Assistant : latence médiane, p95 | 7,8 s ; 22,0 s | palier 5 : 11,1 s ; 24,7 s | idem |
+| Hallucinations relues (12 passages) | 0 | 0 | idem |
+| Vérificateur de citations (ancres + juge), étalonnage | — | rappel 0,91 ; 0 négatif accepté sur 26 | idem, section C |
 | Débit des modèles, stabilité (5 répétitions) | — | 20b 75,8 t/s (CV 0,7 %) ; qwen3.6 61,7 t/s (CV 0,1 %) | docs/LABO-MODELES.md |
 | Mode conseil : coût par décision | — | médiane 4,7 ms | docs/ROUTAGE-CONSEIL.md |
 | Mémoire hôte de gpt-oss-20b | 8,0 Gio de RSS (vérifié) dont ≈ 8 Gio de cache d'invites | proposition A1 : ≈ 6 Gio rendus (non appliquée) | docs/ARCHITECTURE-V09.md |
@@ -117,9 +124,10 @@ réglage), **validé** (exercé sur une vraie instance, avec de vrais modèles),
 ## 7. Problèmes non résolus
 
 - **Assistant** :
-  - le correctif des réponses vides n'est pas encore mesuré de bout en bout (voir section 6 bis) ;
-  - l'étalonnage du juge de citations n'est pas fait (voir section 6 bis) ;
-  - le choix de base en ligne n'est pas mesuré.
+  - le correctif des réponses vides supprime toutes les réponses vides, mais seul il n'améliore pas la justesse de
+    façon significative : la cause principale des erreurs de production reste le choix de base, corrigé par P1–P4 ;
+  - le signal P2 élargi n'apporte pas de gain en ligne (exp2 = exp) ; le choix de base en ligne n'a pas été mesuré seul ;
+  - défaut confirmé par l'intégration (S3, passage 2) : réponse vide en configuration de production.
 - **Navigateur** : non vérifiés, l'envoi du CSRF par la page de veille, le rendu des graphiques SVG dans un lecteur
   d'écran et l'ouverture de l'ODT dans LibreOffice (absent de la machine).
 - **Indexation depuis le navigateur** : la tâche vit dans le processus de fygo-ui ; un redémarrage l'interrompt, et il
@@ -182,8 +190,8 @@ réglage), **validé** (exercé sur une vraie instance, avec de vrais modèles),
 2. **Activation de l'identité web**, en votre présence : docs/SECURITE-ADVERSARIALE.md, section 4, étape A
    (`fygo ui-login --role proprietaire`). Ensuite `actions = true`.
 3. **Identité signée du chat** (étape B) : comptes et rôles d'Open WebUI à décider.
-4. **Assistant** : palier 5 et/ou `FYGO_CHAT_FINAL_RETRY` selon les chiffres de la section 6 bis. Redémarrage de
-   fygo-chat-adapter.
+4. **Assistant** : activer le **palier 5 avec `FYGO_CHAT_FINAL_RETRY`** (+19,3 réponses justes sur 35, 0 réponse vide,
+   0 hallucination, +3,3 s de latence médiane). Redémarrage de fygo-chat-adapter. Ne pas activer P2 élargi ni « décomposer ».
 5. **Architecture** :
    - A1 `--cache-ram 2048` : ≈ 6 Gio de RAM hôte ;
    - A2 veille du 20b à 3 600 s ;
@@ -202,7 +210,7 @@ réglage), **validé** (exercé sur une vraie instance, avec de vrais modèles),
 | 1 | Fusion `v09` → `main`, mode « off » | fygo-ui | santé VERT, `verifier-registre.py` 0 écart, `release-check`, 24 h sans erreur `ui_error` | étiquette `prod-avant-v09`, `git checkout`, redémarrer fygo-ui |
 | 2 | Identité web, en votre présence (étape A) | fygo-ui | connexion propriétaire vérifiée, `attaque-web.py` contre la production : 89/89 | `auth = "off"` |
 | 3 | `actions = true` | fygo-ui | une annulation et une reprise réelles depuis la console | `actions = false` |
-| 4 | Assistant (palier 5 ou correctif seul, selon la section 6 bis) | fygo-chat-adapter | 3 passages ≥ la mesure de l'essai | variables d'environnement retirées |
+| 4 | Assistant : palier 5 + nouvel essai du tour final | fygo-chat-adapter | 3 passages en production ≥ 25/35, 0 réponse vide, 0 hallucination | variables d'environnement retirées |
 | 5 | Architecture A1, puis A2 et A4 | fygo-llm | RSS, swap, premier jeton p95 sur une semaine | préréglage précédent |
 | 6 | Identité signée du chat (étape B) | adaptateur | comptes décidés, cloisonnement vérifié | `identity = "off"` |
 

@@ -149,7 +149,7 @@ Lecture :
   sur 35**, au prix de +3,3 s de latence médiane.
 - Le nouvel essai du tour final (prodfix) **supprime toutes les réponses vides** (7,3 → 0 par passage) et double les
   abstentions justes (2,3 → 4,3). Mais à lui seul il ne rend pas la production juste : les réponses vides deviennent surtout
-  des abstentions ou des réponses incomplètes, car la cause principale reste le choix de base (bonne base 1 sur 9 contre 8).
+  des abstentions ou des réponses incomplètes, car la cause principale reste le choix de base (indicateur « bonne base » du score : 1 en production contre 8,3 avec P1–P4).
 - exp2 n'apporte rien de plus que exp en moyenne. Dispersion plus faible (0,6 contre 1,5), mais p95 plus élevé (+8 s).
   Le signal P2 élargi et la consigne « décomposer » **ne sont pas retenus** en l'état.
 - Questions instables : 14 questions changent de verdict d'un passage à l'autre en production, 6 avec exp. Un seul passage
