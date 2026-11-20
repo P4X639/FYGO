@@ -1,4 +1,4 @@
-# NEXT_STEPS — mis à jour le 2026-11-20 à 13 h 45 (mission V0.10, release candidate `v010-rc1` ; NIGHT_REPORT_V010.md sur la branche v010)
+# NEXT_STEPS — mis à jour le 2026-11-20 à 14 h 20 (V0.10 fusionnée, palier 1) ; avant : 13 h 45 (mission V0.10, release candidate `v010-rc1` ; NIGHT_REPORT_V010.md sur la branche v010)
 
 ## Propriétaire (décisions, par ordre d'intérêt)
 1. ~~Fusionner la branche `v08`~~ : fait le 19/11 à 16 h 21 (validation 10/10, docs/MISE-EN-SERVICE.md).
@@ -11,6 +11,10 @@
 5. Réindexation sur base parallèle pour la récupération contextuelle (piste 4).
 
 ## Prochain agent (dans l'ordre)
+00000. **V0.10 fusionnée sur main le 20/11 à 14 h (palier 1)**. Contrôler pendant 24 h l'absence d'erreur `ui_error`
+   (`python3 scripts/health-check.py`).
+   - Palier 2 sur accord du propriétaire : palier 5 de l'Assistant, variables d'environnement de fygo-chat-adapter.
+   - Retour arrière : étiquette `prod-avant-v010`.
 0000. **Mission V0.10 (20/11)** : la release candidate est la branche `v010` (étiquette `v010-rc1`). Elle **inclut la V0.9**.
    - Décisions : `NIGHT_REPORT_V010.md` § 7. Plan par paliers : `docs/V010-DEPLOYMENT.md`. Il remplace l'ordre de fusion de la V0.9.
    - Restent ouverts (`docs/V010-ROADMAP.md`) :

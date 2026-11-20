@@ -1,10 +1,37 @@
-Dernière mise à jour : 2026-11-20, 13 h 45 (mission V0.10 : branche `v010`, release candidate `v010-rc1`, rien de déployé — NIGHT_REPORT_V010.md sur la branche). Avant : 2026-11-19, 16 h (mission autonome V0.8 : branche `v08` développée et mesurée hors production, rien de déployé — NIGHT_REPORT.md ; docs/V08.md). Précédente : # HANDOVER — FYGO OS
+Dernière mise à jour : 2026-11-20, 14 h 20 (V0.10 fusionnée sur main, palier 1 ; voir « Fusion V0.10 du 20/11 »). Avant : 13 h 45 (mission V0.10 : branche `v010`, release candidate `v010-rc1`, rien de déployé — NIGHT_REPORT_V010.md sur la branche). Avant : 2026-11-19, 16 h (mission autonome V0.8 : branche `v08` développée et mesurée hors production, rien de déployé — NIGHT_REPORT.md ; docs/V08.md). Précédente : # HANDOVER — FYGO OS
 
 Dernière mise à jour : 2026-11-19, journée (renvois non ambigus, ablation P1–P4, reprise après SIGKILL, procédure de mise en service proposée — voir « En attente du propriétaire ») ; précédente : 2026-11-18, nuit, session 6 (Claude Opus 5.5) — **FYGO Intelligence & Optimization en service** (lots A à F : inventaire, veille quotidienne, recommandations explicables, bancs, pages du dashboard, minuteries 6 h 15 / 7 h) ; compte de test et droits orphelins retirés (vérifié) ; V0.7.0 stable, V0.8 non publiée. Rapport : docs/RAPPORT-NUIT.md.
 Ce fichier suffit pour reprendre le projet. Règles : `AGENTS.md` et `CLAUDE.md` (directives V1.1 à
 V1.4, plus l'extension secondaire « FYGO Creative »). Commandes : `README.md`.
 Périmètres : `docs/V0.1.md` (livrée) et **`docs/V0.2.md` (préversion, état réel de chaque fonction)**.
 Compte rendu de la nuit du 16/11 : `NIGHT_REPORT.md`.
+
+## Fusion V0.10 du 20/11, 14 h (palier 1 de docs/V010-DEPLOYMENT.md, accord du propriétaire)
+
+- `v010` (avec la V0.9) **est sur main** :
+  - fusion f85f496 ;
+  - correctifs post-fusion 85dc154 (docspace « .. », délai de `release-check`) ;
+  - CHANGELOG d49ba01.
+- Redémarrés : **fygo-ui** et **fygo-chat-adapter** seulement. fygo-llm, fygo-chat et fygo-search n'ont pas été touchés
+  (leur configuration est inchangée).
+- Toutes les options nouvelles sont **désactivées** :
+  - identité web « off » ;
+  - palier 5 de l'Assistant non activé ;
+  - `media_edit`, `data_analyse`, `mission_pause` et le routage conseil à `false`.
+- Active par défaut : la garde de sortie du chat. Vérifiée en production : une image `https://…` est retirée, en flux
+  comme hors flux.
+- Contrôles :
+  - santé VERT ;
+  - 631 tests réussis ;
+  - `release-check` : 10/11 après la section CHANGELOG.
+  - Reste KO : « mémoire libre ≥ 8 Gio ». C'est un état de la machine (qwen3.6 chargé par les évaluations de midi,
+    plus le cache d'invites du 20b) ; il se résorbe à la mise en veille du modèle.
+- **À surveiller 24 h** : aucune erreur `ui_error` (critère de passage au palier 2).
+- **Retour arrière** :
+  - `git checkout prod-avant-v010` (ou `git reset --hard prod-avant-v010` sur main, après accord) ;
+  - puis `systemctl --user restart fygo-ui fygo-chat-adapter` ;
+  - sauvegarde `~/backups/fygo-full-20261120-140232` (14/14).
+- Prochaine étape, **sur accord** : palier 2 (palier 5 de l'Assistant), puis les paliers V0.9 en votre présence.
 
 ## Mission V0.10 du 20/11, en une minute (branche `v010`, étiquette `v010-rc1`, **rien déployé** ; `NIGHT_REPORT_V010.md` sur la branche)
 
