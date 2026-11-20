@@ -1,0 +1,2 @@
+colonne,valeurs,manquants,iqr_borne_basse,iqr_borne_haute,iqr_compte,moyenne,ecart_type,seuil_z,z_compte,enregistrements_z
+ca,585,15,-1387.1850000000004,2982.375000000001,36,1092.2680666666668,3071.4844795519184,3.0,1,309

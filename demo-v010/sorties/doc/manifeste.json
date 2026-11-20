@@ -1,0 +1,88 @@
+{
+ "entrees": [
+  {
+   "fichier": "analyse/journal.json",
+   "octets": 57972,
+   "sha256": "df0b0869b51d778dec6624d56331b16a07e1b9261b3543e277fac726471a2a4d",
+   "type": "data"
+  },
+  {
+   "fichier": "analyse/C04.csv",
+   "octets": 278,
+   "sha256": "a5da8e4fae544f25f7f30d3a70f4fe459d42e010c19db1013098f3b2c9f9b92a",
+   "type": "csv"
+  }
+ ],
+ "formats": [
+  "md",
+  "html",
+  "odt"
+ ],
+ "generateur": "fygo.docreport 0.1",
+ "horodatage": "2026-11-20T10:00:00",
+ "origine_horodatage": "--date",
+ "reproductible": true,
+ "sorties": [
+  {
+   "fichier": "document.json",
+   "octets": 13389,
+   "sha256": "1cf29f853ffb045d1c664d69e018ca0462cccc87050128fe8f676c696f97c3f5"
+  },
+  {
+   "fichier": "rapport.html",
+   "octets": 16435,
+   "sha256": "eb60d0207c67a24b567256dd6a630bbe8f963d4dff3864df4aab47a75dbc2f70"
+  },
+  {
+   "fichier": "rapport.md",
+   "octets": 9264,
+   "sha256": "8b56280661959ed40eb3fb1a7ef6ecfa916e2d5536d34162099dc6ae28031bb5"
+  },
+  {
+   "fichier": "rapport.odt",
+   "octets": 6276,
+   "sha256": "0388409d7c4b3664c41302f849dfff84741f56d18e68f73e2a58ef4bca8f3aa7"
+  },
+  {
+   "fichier": "tableau_01.csv",
+   "octets": 1266,
+   "sha256": "e5442dcef8de853448224cd78bfca81f98c7a85e2f4b9813999e126010b04486"
+  },
+  {
+   "fichier": "tableau_02.csv",
+   "octets": 222,
+   "sha256": "30fad5872e0decfd0d7497751f6156e5535736a03f7a4a24c40d27019912df7c"
+  },
+  {
+   "fichier": "tableau_03.csv",
+   "octets": 81,
+   "sha256": "bb07d698a392de47f48ba72da5ae38bf48d49ac7e889e55c319bd8356e8475cf"
+  },
+  {
+   "fichier": "tableau_04.csv",
+   "octets": 278,
+   "sha256": "a5da8e4fae544f25f7f30d3a70f4fe459d42e010c19db1013098f3b2c9f9b92a"
+  },
+  {
+   "fichier": "tableau_05.csv",
+   "octets": 316,
+   "sha256": "6e253cc50f6b253f96f1655d5d3dfad758b83da9554761836d4312a9faa1da8f"
+  },
+  {
+   "fichier": "tableau_06.csv",
+   "octets": 1144,
+   "sha256": "be8e1dc1c3915bca63d69144bcef5e24b2318ff38012aa776d9d2c9ceb4bc9b9"
+  },
+  {
+   "fichier": "tableau_07.csv",
+   "octets": 278,
+   "sha256": "a5da8e4fae544f25f7f30d3a70f4fe459d42e010c19db1013098f3b2c9f9b92a"
+  }
+ ],
+ "specification": {
+  "dossier": "/home/compte-dev/experiments/fygo-v010-data/demo-v010/sorties/doc-src",
+  "fichier": "rapport-spec.json",
+  "sha256": "328f06df695f666a0c303e2939f09340b280fcfac90c959342cd787333337fd3"
+ },
+ "verification": "python3 -m fygo report-doc verify DOSSIER [--rebuild]"
+}

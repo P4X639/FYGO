@@ -1,0 +1,9 @@
+{
+ "titre": "Ventes 2025 (jeu synthétique) — rapport FYGO Data V0.10",
+ "auteur": "FYGO OS — fygo data analyse + fygo report-doc",
+ "resume": "Rapport produit en ligne de commande, sans modèle de langage : `fygo data analyse` calcule (journal de calcul vérifiable, chaque chiffre identifié par Cxx), `fygo report-doc` met en page (Markdown, HTML autonome, ODT, manifeste SHA-256). Données entièrement synthétiques (demo-v010/generer_ventes.py, graine 20261120).\n\nRègles : CA = quantite × prix_unitaire × (1 − remise) ; une variable manquante exclut la ligne du CA (comptée) ; doublons exacts retirés ; région ou date manquante → groupe « (vide) ».",
+ "sections": [
+  {"titre": "Calculs (journal complet)", "texte": "Chaque tableau reprend un calcul du journal, avec sa source et son empreinte.", "source": {"type": "data", "fichier": "analyse/journal.json"}},
+  {"titre": "CA par région (export CSV du calcul C04)", "source": {"type": "csv", "fichier": "analyse/C04.csv"}}
+ ]
+}
