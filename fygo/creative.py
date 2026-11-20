@@ -10,12 +10,14 @@ from __future__ import annotations
 import fcntl
 import hashlib
 import os
+import re
 import shutil
 import subprocess
 import time
 from pathlib import Path
 
 TASKS = ("txt2img", "img2img", "inpaint", "outpaint", "upscale", "txt2vid", "img2vid")
+EDIT_TASKS = ("img2img", "inpaint", "outpaint", "upscale")       # partent d'une image existante (fygo/creative_edit.py)
 
 
 class CreativeError(Exception):
@@ -103,7 +105,7 @@ class Creative:
                 pass
         if busy:
             reasons.append("mesure en cours sur le GPU : " + ", ".join(busy))
-        lock = self.cfg.base / "var" / "gpu-heavy.lock"
+        lock = self.cfg.data_dir / "gpu-heavy.lock"
         if lock.exists():
             with open(lock) as fh:
                 try:
@@ -121,18 +123,26 @@ class Creative:
                 "runs": runs, "tasks": list(TASKS)}
 
     # --- exécution ----------------------------------------------------------------
-    def _sandbox(self, engine_dir: Path, model_dirs: set[Path], out_dir: Path) -> list[str]:
-        """bwrap : système en lecture seule, comptes utilisateurs masqués, GPU visible, pas de réseau, écriture dans le seul dossier de sortie."""
+    def _sandbox(self, engine_dir: Path, model_dirs: set[Path], out_dir: Path, protect: tuple = ()) -> list[str]:
+        """bwrap : système en lecture seule, comptes utilisateurs masqués, GPU visible, pas de réseau, écriture dans le seul dossier de sortie.
+        `protect` : fichiers du dossier de sortie remontés en lecture seule par-dessus (versions précédentes d'une image éditée)."""
         if not shutil.which("bwrap"):
             raise CreativeError("exécution isolée indisponible (bwrap)")
         cmd = ["bwrap", "--unshare-all", "--die-with-parent", "--new-session", "--ro-bind", "/", "/", "--dev-bind", "/dev", "/dev", "--proc", "/proc",
                "--tmpfs", "/tmp", "--tmpfs", "/home", "--tmpfs", "/mnt", "--tmpfs", "/media", "--ro-bind", str(engine_dir), str(engine_dir)]
         for d in sorted(model_dirs):
             cmd += ["--ro-bind", str(d), str(d)]
-        return cmd + ["--bind", str(out_dir), str(out_dir), "--chdir", str(out_dir)]
+        cmd += ["--bind", str(out_dir), str(out_dir)]
+        for f in protect:
+            cmd += ["--ro-bind", str(f), str(f)]
+        return cmd + ["--chdir", str(out_dir)]
 
     def generate(self, task: str, prompt: str, out_dir: Path, *, name: str = "image.png", width: int = 0, height: int = 0, steps: int = 0,
-                 seed: int = 42, model: str | None = None, negative: str = "", frames: int = 0, mission_id: int | None = None, actor: str = "") -> dict:
+                 seed: int = 42, model: str | None = None, negative: str = "", frames: int = 0, mission_id: int | None = None, actor: str = "",
+                 init_img: Path | None = None, mask: Path | None = None, strength: float | None = None, preprocess: tuple = (),
+                 protect: tuple = ()) -> dict:
+        """`init_img`, `mask`, `strength`, `preprocess` : tâches d'édition (EDIT_TASKS) ; l'image d'entrée et le masque doivent être
+        dans `out_dir` (seul dossier visible du moteur), la sortie ne doit pas exister (jamais d'écrasement)."""
         if not self.enabled():
             raise CreativeError("FYGO Creative est désactivé ([creative] enabled = false)")
         if task not in TASKS:
@@ -149,6 +159,29 @@ class Creative:
         if out.suffix.lower() not in ((".webm", ".webp", ".avi") if video else (".png", ".jpg", ".webp")):
             raise CreativeError("extension de sortie refusée")
         frames = max(5, min(int(frames or m.get("frames", 33)), int(self.cfg.get("creative.max_frames", 81)))) if video else 0
+        edit_args, edit_info = [], {}
+        if task in EDIT_TASKS:
+            if init_img is None:
+                raise CreativeError(f"la tâche « {task} » exige une image d'entrée")
+            if out.exists():
+                raise CreativeError(f"{out.name} existe déjà : une édition n'écrase jamais une version")
+            inputs = {"-i": Path(init_img).resolve(), **({"--mask": Path(mask).resolve()} if mask else {})}
+            for flag, f in inputs.items():
+                if f.parent != out_dir or not f.is_file():
+                    raise CreativeError("image d'entrée ou masque hors du dossier de travail")
+                edit_args += [flag, str(f)]
+            s_ = 0.75 if strength is None else float(strength)
+            if not 0.05 <= s_ <= 1.0:
+                raise CreativeError("force hors de [0,05 ; 1]")
+            edit_args += ["--strength", f"{s_:.2f}"]
+            for rule in preprocess:
+                if not re.fullmatch(r"[a-z_=,#0-9A-Fa-f-]+", rule):
+                    raise CreativeError("règle de prétraitement refusée")
+                edit_args += ["--image-preprocess", rule]
+            edit_info = {"strength": round(s_, 2), "init_sha256": hashlib.sha256(inputs["-i"].read_bytes()).hexdigest(),
+                         **({"mask_sha256": hashlib.sha256(inputs["--mask"].read_bytes()).hexdigest()} if mask else {})}
+        elif init_img or mask:
+            raise CreativeError(f"la tâche « {task} » ne prend pas d'image d'entrée")
         binp = self._x(eng["bin"]).resolve()
         args = [str(binp)]
         for k, v in m["files"].items():
@@ -159,8 +192,9 @@ class Creative:
             args += ["-n", negative or str(m["negative"])]
         if video:
             args += ["-M", "vid_gen", "--video-frames", str(frames), "--fps", str(int(m.get("fps", 16)))]
-        cmd = self._sandbox(binp.parent, {Path(v).parent for v in m["files"].values()}, out_dir) + args
-        lock = self.cfg.base / "var" / "gpu-heavy.lock"      # une seule charge lourde multimédia à la fois
+        args += edit_args
+        cmd = self._sandbox(binp.parent, {Path(v).parent for v in m["files"].values()}, out_dir, tuple(protect)) + args
+        lock = self.cfg.data_dir / "gpu-heavy.lock"      # une seule charge lourde multimédia à la fois
         lock.parent.mkdir(parents=True, exist_ok=True)
         with open(lock, "w") as fh:
             try:
@@ -177,6 +211,6 @@ class Creative:
             raise CreativeError(f"le moteur a échoué (code {p.returncode}) : {tail[-300:]}")
         info = {"task": task, "model": m["name"], "engine": m["engine"], "license": m.get("license", ""), "prompt": prompt[:500], "seed": int(seed),
                 "width": w, "height": h, "steps": int(steps or m.get("steps", 20)), "frames": frames, "seconds": round(dt, 1), "file": out.name,
-                "bytes": out.stat().st_size, "sha256": hashlib.sha256(out.read_bytes()).hexdigest()}
+                "bytes": out.stat().st_size, "sha256": hashlib.sha256(out.read_bytes()).hexdigest(), **edit_info}
         self.store.event("media_generated", info, mission_id, actor)
         return {**info, "path": str(out), "log_tail": (p.stderr or p.stdout or "")[-1500:]}

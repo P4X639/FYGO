@@ -234,9 +234,9 @@ bin = "~/upstream/sdcpp-master-532d2c1/bin/sd-cli"
 version = "master-1106-532d2c1"
 license = "MIT"
 
-[creative.models.z-image-turbo]   # Z-Image Turbo (Apache-2.0) : image depuis un texte, 8 pas
+[creative.models.z-image-turbo]   # Z-Image Turbo (Apache-2.0) : image depuis un texte, 8 pas ; édition par img2img (masqué) — V0.10, docs/CREATIVE-EDITION.md
 engine = "sdcpp"
-tasks = ["txt2img"]
+tasks = ["txt2img", "img2img", "inpaint", "outpaint", "upscale"]
 license = "Apache-2.0"
 memory_gb = 8
 steps = 8

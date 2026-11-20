@@ -101,8 +101,13 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("panel", help="délibération : deux modèles répondent, se critiquent, un arbitre tranche")
     p.add_argument("question")
     p = sub.add_parser("hybrid-demo", help="SIMULATION : parcourt les cinq modes et les budgets avec un faux fournisseur distant local")
-    p = sub.add_parser("creative", help="FYGO Creative (expérimental) : list, ou generate \"consigne\" --out DOSSIER")
-    p.add_argument("action", choices=["list", "generate"]); p.add_argument("prompt", nargs="?", default="")
+    p = sub.add_parser("creative", help="FYGO Creative (expérimental) : list ; generate \"consigne\" --out DOSSIER ; "
+                       "start --project NOM --source IMAGE ; edit \"consigne\" --project NOM --op variant|inpaint|outpaint|upscale ; history --project NOM")
+    p.add_argument("action", choices=["list", "generate", "start", "edit", "history"]); p.add_argument("prompt", nargs="?", default="")
+    p.add_argument("--project", default=""); p.add_argument("--source", default=""); p.add_argument("--op", default="variant")
+    p.add_argument("--parent", default=""); p.add_argument("--strength", type=float, default=None); p.add_argument("--region", default="bas")
+    p.add_argument("--frac", type=float, default=0.3); p.add_argument("--mask", default=""); p.add_argument("--direction", default="bas")
+    p.add_argument("--pixels", type=int, default=256); p.add_argument("--scale", type=float, default=1.5); p.add_argument("--feather", type=int, default=0)
     p.add_argument("--out", default="var/creative"); p.add_argument("--file", default="image.png"); p.add_argument("--model", default="")
     p.add_argument("--width", type=int, default=0); p.add_argument("--height", type=int, default=0); p.add_argument("--steps", type=int, default=0); p.add_argument("--seed", type=int, default=42)
     p.add_argument("--task", default="txt2img"); p.add_argument("--frames", type=int, default=0)
@@ -379,6 +384,19 @@ def main(argv: list[str] | None = None) -> int:
     elif a.cmd == "creative":
         if a.action == "list":
             out(s.creative.catalog())
+        elif a.action in ("start", "edit", "history"):
+            from .creative_edit import Editor
+            ed = Editor(s.creative)
+            if a.action == "start":
+                out(ed.start(a.project, Path(a.source), actor="propriétaire"))
+            elif a.action == "history":
+                out(ed.history(a.project))
+            else:
+                r = ed.edit(a.project, a.op, a.prompt, parent=a.parent, strength=a.strength, seed=a.seed, region=a.region, frac=a.frac,
+                            mask_file=Path(a.mask) if a.mask else None, direction=a.direction, pixels=a.pixels, scale=a.scale,
+                            steps=a.steps, model=a.model or None, feather=a.feather, actor="propriétaire")
+                r.pop("log_tail", None)
+                out({**r, "comparaison": str(ed._dir(a.project) / "compare.html")})
         else:
             d = Path(a.out).resolve(); d.mkdir(parents=True, exist_ok=True)
             out(s.creative.generate(a.task, a.prompt, d, name=a.file, frames=a.frames, width=a.width, height=a.height, steps=a.steps, seed=a.seed, model=a.model or None, actor="propriétaire"))

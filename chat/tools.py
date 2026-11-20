@@ -144,6 +144,64 @@ def _image_propose(a, args, convo):
                                "Présente-lui la description et demande-lui de confirmer.")
 
 
+def chat_images(a, convo: str = "") -> list[dict]:
+    """Images de CE compte produites depuis le chat (génération ou modification), la plus récente d'abord ; celles de la
+    conversation `convo` en tête. Chaque entrée : proposition, fichier servi, et (projet, version) si c'est une modification."""
+    rows = a.s.store.rows("SELECT data FROM events WHERE kind='chat_proposal' AND json_extract(data,'$.kind') IN ('image','image_edit') "
+                          "ORDER BY id DESC LIMIT 200")
+    out = []
+    for r in rows:
+        d = json.loads(r["data"])
+        if d.get("user", "local") != a.a.who().tag:
+            continue
+        f = a.a.media_dir() / f"{d['id']}.{d.get('format', 'png')}"
+        if f.is_file():
+            out.append({"id": d["id"], "file": f.name, "convo": d.get("convo", ""), "kind": d["kind"], "prompt": d.get("prompt", "")})
+    return sorted(out, key=lambda x: x["convo"] != convo or not convo)          # tri stable : conversation courante d'abord
+
+
+def _image_edit_propose(a, args, convo):
+    """V0.10 : modification de l'image PRÉCÉDENTE (édition versionnée, original conservé) — jamais une nouvelle génération."""
+    s, g = a.s, a.s.guardian
+    if "media" not in g.allowed(a.role):
+        raise PermissionError("le rôle « chat » n'a pas le droit « media »")
+    from fygo.creative_edit import DEFAULT_STRENGTH, DIRECTIONS, REGIONS
+    op = str(args.get("operation") or "inpaint")
+    if op not in DEFAULT_STRENGTH:
+        raise ValueError(f"opération inconnue : {op}")
+    prompt = str(args.get("prompt", "")).strip()[:1000]
+    if len(prompt) < 3:
+        raise ValueError("consigne trop courte")
+    imgs = chat_images(a, convo)
+    want = str(args.get("image") or "").strip()
+    src = next((i for i in imgs if i["id"] == want), None) if want else (imgs[0] if imgs else None)
+    if src is None:
+        raise ValueError("aucune image précédente de ce compte à modifier" + (f" (image {want} introuvable)" if want else "")
+                         + " : propose plutôt une nouvelle image avec image_propose, en le disant à l'utilisateur")
+    zone = str(args.get("zone") or "bas")
+    cote = str(args.get("cote") or "bas")
+    if zone not in REGIONS or cote not in DIRECTIONS:
+        raise ValueError("zone ou côté inconnu")
+    force = args.get("force")
+    params = {"op": op, "prompt": prompt, "zone": zone, "part": float(args.get("part") or 0.3), "cote": cote,
+              "pixels": int(args.get("pixels") or 256), "facteur": float(args.get("facteur") or 1.5),
+              **({"force": float(force)} if force not in (None, "") else {})}
+    adm = s.creative.admission(OP_TASK[op])
+    what = {"inpaint": f"régénérer la zone « {zone} » ({int(params['part'] * 100)} %)", "variant": f"variante de toute l'image (force {params.get('force', DEFAULT_STRENGTH['variant'])})",
+            "outpaint": f"agrandir la toile vers le {cote} de {params['pixels']} px", "upscale": f"agrandir × {params['facteur']} (Lanczos + raffinement, pas une super-résolution IA)"}[op]
+    pid = new_pid()
+    goal = f"Modifier l'image {src['id']} (original conservé, nouvelle version) : {what} — {prompt}"
+    s.store.event("chat_proposal", {"id": pid, "goal": goal, "kind": "image_edit", "source": src["id"], "source_file": src["file"],
+                                    "params": params, "prompt": prompt, "format": "png", "convo": convo, "user": a.a.who().tag}, actor="chat")
+    now = "possible maintenant" if adm["ok"] else "impossible maintenant : " + " ; ".join(adm["reasons"])
+    return Proposal(pid, None, f"Proposition de modification enregistrée ({pid}) sur l'image {src['id']}. {now.capitalize()}. Rien n'est "
+                               "modifié tant que l'utilisateur ne répond pas « oui » ; l'image d'origine sera conservée. Présente-lui "
+                               "la modification et demande-lui de confirmer.")
+
+
+OP_TASK = {"inpaint": "inpaint", "variant": "img2img", "outpaint": "outpaint", "upscale": "upscale"}
+
+
 def _mission_resume(a, args, convo):
     mid = int(args.get("id", 0))
     st = a.status(mid)
@@ -268,6 +326,26 @@ def _image_params(a):
             "width": {"type": "integer", "description": "largeur précise (multiple de 16), à la place du cadrage"},
             "height": {"type": "integer", "description": "hauteur précise (multiple de 16)"},
             "model": {"type": "string", "enum": ready}}
+
+
+def _edit_params(a):
+    from fygo.creative_edit import DIRECTIONS, REGIONS
+    return {"prompt": {"type": "string", "description": "description en anglais de l'image ENTIÈRE souhaitée après modification "
+                                                        "(sujet conservé + ajout), pas seulement le changement"},
+            "operation": {"type": "string", "enum": ["inpaint", "variant", "outpaint", "upscale"],
+                          "description": "inpaint : ajouter ou changer quelque chose dans une zone (défaut) ; variant : retoucher toute "
+                                         "l'image ; outpaint : agrandir la toile ; upscale : agrandir la résolution"},
+            "zone": {"type": "string", "enum": list(REGIONS), "description": "inpaint : zone à régénérer (défaut bas)"},
+            "part": {"type": "number", "description": "inpaint : fraction de l'image couverte par la zone, 0,1 à 0,6 (défaut 0,3)"},
+            "force": {"type": "number", "description": "variant : 0,2 (léger) à 0,8 (fort) ; défaut 0,5"},
+            "cote": {"type": "string", "enum": list(DIRECTIONS), "description": "outpaint : côté agrandi"},
+            "pixels": {"type": "integer", "description": "outpaint : pixels ajoutés (défaut 256)"},
+            "facteur": {"type": "number", "description": "upscale : facteur (défaut 1,5)"},
+            "image": {"type": "string", "description": "identifiant P-… de l'image à modifier (défaut : la dernière de la conversation)"}}
+
+
+def _edit_available(a):
+    return ("media" in a.s.guardian.allowed(a.role) and a.s.creative.enabled() and bool(a.s.cfg.get("creative.edit.chat", False)))
 
 
 def _missions(a):
@@ -483,6 +561,14 @@ REGISTRY += [
               colonnes_pivot={"type": "string", "description": "pivot : colonne en colonnes"}),
          ("fichier", "operation"), _data_on, _data_query, timeout=60),
 ]
+
+REGISTRY.append(
+    # V0.10 : désactivé par défaut ([creative.edit] chat = true pour l'activer, décision du propriétaire)
+    Tool("media_edit", "Propose de MODIFIER l'image précédente (ajouter ou changer un élément, retoucher, agrandir) au lieu d'en "
+         "générer une nouvelle : à utiliser dès que la demande porte sur une image déjà produite (« ajoute des fleurs », « sur "
+         "l'image précédente », « rends-la plus lumineuse »). L'original est conservé ; rien n'est fait avant la confirmation.",
+         _edit_params, ("prompt",), _edit_available, _image_edit_propose, read_only=False, proposes=True,
+         hint="media_edit pour modifier l'image précédente (jamais image_propose dans ce cas : image_propose crée une image nouvelle)"))
 
 BY_NAME = {t.name: t for t in REGISTRY}
 PROPOSING = frozenset(t.name for t in REGISTRY if t.proposes)
