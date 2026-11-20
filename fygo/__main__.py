@@ -95,7 +95,10 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--no-rerank", action="store_true"); p.add_argument("--model")
     p.add_argument("--bilingual", choices=["on", "off"], help="requête bilingue expérimentale pour cet appel (défaut : configuration)")
     p.add_argument("--apply", action="store_true", help="import : indexer les fichiers « prêt » de la boîte (sans --apply : analyse seule)")
-    p.add_argument("--accept", nargs="*", default=[], choices=["homonyme", "suspect"], help="import --apply : accepter aussi ces verdicts")
+    p.add_argument("--accept", nargs="*", default=[], choices=["nouvelle version", "quasi-doublon", "suspect", "homonyme"],
+                   help="import --apply : accepter aussi ces verdicts (« homonyme » = « nouvelle version »)")
+    p.add_argument("--deposer", action="store_true", help="import : déposer les fichiers donnés après BASE dans sa boîte (provenance enregistrée)")
+    p.add_argument("--registre", action="store_true", help="import : registre de provenance (dépôts, verdicts, indexation, contrôle qualité)")
     p = sub.add_parser("skills", help="catalogue de skills : list, show, test, enable, disable, select, run")
     p.add_argument("action", choices=["list", "show", "test", "enable", "disable", "select", "run"])
     p.add_argument("name", nargs="?"); p.add_argument("text", nargs="?"); p.add_argument("--role"); p.add_argument("--params", default="{}")
@@ -317,7 +320,20 @@ def main(argv: list[str] | None = None) -> int:
             if not a.name:
                 out({"en_attente": ki.pending(), "usage": "fygo kb import BASE [--apply [--accept homonyme suspect]]"})
             else:
-                out(ki.apply(a.name, accept=tuple(a.accept), license=a.license, url=a.url) if a.apply else ki.scan(a.name))
+                if a.deposer:
+                    import getpass
+                    res = []
+                    for f in a.args:
+                        try:
+                            res.append(ki.deposit(a.name, Path(f).name, Path(f).read_bytes(), f"ligne de commande ({getpass.getuser()})",
+                                                  origine=f"ligne de commande : {Path(f).resolve()}"))
+                        except (OSError, ValueError) as e:
+                            res.append({"fichier": f, "refus": str(e)[:200]})
+                    out(res)
+                elif a.registre:
+                    out(ki.registry(a.name))
+                else:
+                    out(ki.apply(a.name, accept=tuple(a.accept), license=a.license, url=a.url) if a.apply else ki.scan(a.name))
         elif a.action == "list":
             out(kb.list())
         elif a.action == "create":
