@@ -93,19 +93,19 @@ Voir docs/V011-ROUTAGE.md.
 |---|---|---|
 | Chat → RAG → réponse sourcée | ✔ | valeur juste (16), renvoi avec lien signé vers l'extrait |
 | Chat → proposition de mission → confirmation → exécution | ✔ | rien avant « oui » ; mission 34 lancée après « oui », 689 s, statut **à relire** : le relecteur a trouvé et corrigé une attribution fausse (sélection gloutonne d'OBQ attribuée à GPTQ) |
-| Chat → données → rapport | ◐ puis corrigé | voir ci-dessous |
-| Chat → image → édition | ✘ (mémoire) | voir le rapport final |
+| Chat → données → rapport | ◐ (1 essai réussi sur 3) | essai 1 : tableaux incohérents (doublons comptés dans l'un), « montant » pris en TTC sans demander ; essai 2 : erreurs de syntaxe d'arguments, abandon, puis total avec doublons (1 047 418,33 €) ; **essai 3 (après corrections) : total HT juste 1 036 355,10 € (oracle), et « montant total » → le modèle demande HT ou TTC** |
+| Chat → image → édition | ✔ fonctionnel, ◐ qualité | essai 1 : refus correct du contrôle d'admission mémoire (10,2 Gio libres pour 12) ; essai 2 : la configuration de l'instance n'avait que `txt2img` (copie ancienne) ; **essai 3 : génération 33 s après « oui », puis « ajoute un voilier en bas » → `media_edit` (pas une nouvelle image), nouvelle version 35 s après « oui », original inchangé (empreinte)**. Qualité : la zone « bas » couvrait la falaise et la maison, remplacées par de la mer ; le phare semble posé dans l'eau (docs/img/v011/edition-avant.png, edition-apres.png) |
 
-Défauts du parcours données, constatés à l'essai réel :
+Corrections apportées à la suite de ces essais réels (chacune avec un test) :
 
-- **Total TTC choisi seul.** À « montant total », le modèle a choisi Montant TTC sans demander, et a cité un renvoi
-  inventé. Correction : `data_query` refuse la colonne ambiguë en nommant les candidates (0accaa8).
-- **Doublons comptés dans un seul tableau.** Le tableau par fournisseur comptait 3 doublons exacts, alors que le tableau
-  par trimestre les retirait. Correction : le regroupement signale les doublons comptés (0b3d5d2). Le total par trimestre,
-  lui, était juste : 1 036 355,10 €, valeur de l'oracle.
+- **0accaa8** : colonne ambiguë refusée en nommant les candidates.
+- **0b3d5d2** : doublons comptés signalés dans un regroupement.
+- Commit suivant :
+  - listes transmises en texte lues comme littéraux (`ast.literal_eval`, rien n'est exécuté) ;
+  - agrégat « somme(X) » accepté.
 
-Génération d'image refusée par le **contrôle d'admission mémoire** : 10,2 Gio libres pour 12 nécessaires. qwen3.6
-restait chargé depuis des évaluations antérieures. La garde a fonctionné ; le parcours n'a pas pu aller au bout.
+Un essai réussi après deux échecs n'établit pas la fiabilité. Les outils de données dans le chat restent à mesurer sur
+plusieurs fichiers et plusieurs passages avant activation.
 
 ## 6. Missions et sécurité (sous-agent, docs/V011-MISSIONS-SECURITE.md)
 
