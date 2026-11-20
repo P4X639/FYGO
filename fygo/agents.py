@@ -13,6 +13,8 @@ from .brain import Brain
 from . import checks
 from .guardian import Denied, Guardian
 from .llm import LLMError
+
+FAILED_STEP = "ÉTAPE EN ÉCHEC"                       # préfixe du résultat d'une étape dont le modèle a échoué
 from .memory import Memory
 from .store import Store
 
@@ -775,7 +777,7 @@ class Orchestrator:
                             raise
                         return agent.run(s["task"], context=context, mission_id=mid, model=strong)
                     except LLMError as e2:
-                        return {"content": f"ÉTAPE EN ÉCHEC (erreur du modèle, rien de garanti) : {str(e2)[:300]}", "model": strong}
+                        return {"content": f"{FAILED_STEP} (erreur du modèle, rien de garanti) : {str(e2)[:300]}", "model": strong}
 
             i, start = 0, len(prior["done"]) if prior else 0
             while i < len(steps):
@@ -878,6 +880,14 @@ class Orchestrator:
                 self.store.event("review", review, mid, "reviewer")
             checkpoint()
             result = notes[-1].split("Résultat : ", 1)[-1] if notes else ""
+            # V0.10 (cas réel n° 1 du chantier missions) : une étape dont le modèle a échoué deux fois (HTTP 500…) laissait la
+            # mission « terminée » si le relecteur acceptait la synthèse. Règle déterministe : jamais « done » dans ce cas.
+            failed_steps = [n.split(" : ", 1)[0] for n in notes if "\nRésultat : " + FAILED_STEP in n]
+            if failed_steps and review["ok"]:
+                review["ok"], review["failed_steps"] = False, failed_steps
+                review["text"] = ("Étape(s) en échec, le résultat ne peut pas être garanti : " + ", ".join(failed_steps)
+                                  + "\n\n" + review["text"])
+                self.store.event("failed_steps", {"steps": failed_steps}, mid, "orchestrateur")
             status = "done" if review["ok"] else "needs_review"
             self.memory.add("lesson", f"Mission « {goal} » — statut {status}. Plan : "
                             + "; ".join(s["task"] for s in steps) + f". Verdict : {review['text'][:400]}",
