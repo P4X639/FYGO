@@ -1,4 +1,4 @@
-# NEXT_STEPS — mis à jour le 2026-11-19 à 16 h (mission autonome V0.8 ; NIGHT_REPORT.md)
+# NEXT_STEPS — mis à jour le 2026-11-20 à 05 h (mission de 10 h, release candidate V0.9 ; NIGHT_REPORT_V09.md sur la branche v09)
 
 ## Propriétaire (décisions, par ordre d'intérêt)
 1. ~~Fusionner la branche `v08`~~ : fait le 19/11 à 16 h 21 (validation 10/10, docs/MISE-EN-SERVICE.md).
@@ -11,6 +11,17 @@
 5. Réindexation sur base parallèle pour la récupération contextuelle (piste 4).
 
 ## Prochain agent (dans l'ordre)
+000. **Nuit du 19 au 20/11** : la release candidate V0.9 est la branche `v09` (étiquette `v09-rc1`).
+   - Décisions et plan : `NIGHT_REPORT_V09.md` § 12 et 13. Après accord, suivre le plan palier par palier.
+   - Chaque palier a son critère et son retour arrière.
+   - Restent ouverts (§ 7 et 14 du rapport) :
+     - x-abs-03 et x-multi-01 du jeu n° 3 ;
+     - indexation web à placer dans une unité systemd ;
+     - points d'arrêt des missions ;
+     - page web de `fygo data` ;
+     - contrôle de santé actif ;
+     - décodage spéculatif (banc ADR-064) ;
+     - limitation de débit des codes de connexion.
 00. Soirée du 19/11 : reprendre depuis la branche `v09` (docs/RAPPORT-SOIREE-2026-11-19.md, § 8 et 9). Après décision :
     fusion de `v09` (contient `portail` et `fix-annulation`), redémarrage de fygo-ui ; contrôle `python3 scripts/health-check.py`.
 0. Après décision :

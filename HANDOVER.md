@@ -6,6 +6,32 @@ V1.4, plus l'extension secondaire « FYGO Creative »). Commandes : `README.md`.
 Périmètres : `docs/V0.1.md` (livrée) et **`docs/V0.2.md` (préversion, état réel de chaque fonction)**.
 Compte rendu de la nuit du 16/11 : `NIGHT_REPORT.md`.
 
+## Mission de 10 h, nuit du 19 au 20/11, en une minute (branche `v09`, **release candidate**, rien déployé ; `NIGHT_REPORT_V09.md` sur la branche)
+
+- **État** : `v09` (clone `~/experiments/fygo-v09`) est la **release candidate V0.9**, étiquette `v09-rc1`, 532 tests.
+  Elle contient les chantiers `securite`, `fiabilite2`, `donnees2` et `modeles`, plus le travail du coordinateur.
+  - Aperçu : http://127.0.0.1:8097/ (mode « off »).
+  - Production inchangée : mêmes PID depuis le 19/11 16 h 21, santé VERT.
+- **Sécurité** : 12 défauts corrigés, dont l'injection d'option dans le lancement de mission ; 24 mutations détectées ;
+  89 attaques réelles refusées. Configuration prête mais **non activée** : docs/config-securite-v09.toml, procédure dans
+  docs/SECURITE-ADVERSARIALE.md § 4.
+- **Assistant**, 3 passages appariés : production 9,0 / 35, palier 5 28,3 / 35 (+19,3, p < 0,001), 0 hallucination.
+  - Cause des réponses vides établie : appel d'outil supprimé par llama.cpp au dernier tour.
+  - Correctif `FYGO_CHAT_FINAL_RETRY` : 0 réponse vide.
+  - Détails : docs/FIABILITE-ASSISTANT-2.md.
+- **Fonctions** :
+  - console des missions (interruption et reprise réelles validées) ;
+  - import guidé depuis le navigateur ;
+  - `fygo data` V0.9, `report-doc` ;
+  - `/labo` ;
+  - routage en mode conseil ;
+  - fiches d'innovation ;
+  - mesures d'architecture : 8 Gio de RAM hôte pris par le cache d'invites du 20b.
+- **Tests d'intégration** : docs/INTEGRATION-V09.md, 15/16 sur la v09 complète.
+- **En attente du propriétaire** : `NIGHT_REPORT_V09.md` § 12 (décisions) et § 13 (plan de déploiement en 6 paliers).
+- Restauration : `~/backups/fygo-full-20261119-225048` (14/14) ; étiquettes `avant-mission-10h-2026-11-19` (main) et
+  `v09-debut-mission-10h`.
+
 ## Soirée du 19/11 en une minute (branche `v09`, rien déployé ; docs/RAPPORT-SOIREE-2026-11-19.md sur la branche)
 
 - Branche `v09` (clone de travail `~/experiments/fygo-v09`, rapatriée ici sans fusion) = main + `portail` + `fix-annulation`
@@ -147,6 +173,16 @@ vérifier le lancement automatique des services ; charge parallèle ; usage prol
 déchargement d'un modèle sous pression mémoire provoqué à dessein.
 
 ## En attente du propriétaire
+
+- **20/11, 05 h — release candidate V0.9 prête pour revue** (`NIGHT_REPORT_V09.md` § 12, sur la branche `v09`) :
+  1. fusion de `v09` dans `main`, puis redémarrage de fygo-ui (mode « off ») ;
+  2. identité web, en votre présence ;
+  3. `actions = true` ;
+  4. palier 5 + `FYGO_CHAT_FINAL_RETRY` (redémarrage de l'adaptateur) ;
+  5. architecture A1, A2 et A4 (redémarrage de fygo-llm) ;
+  6. mode conseil du routage ;
+  7. téléchargement de la tête MTP de Qwen3.6 ;
+  8. nettoyage des clones et essais.
 
 - **19/11, 18 h 10 — trois décisions en attente** (rien de déployé ; production inchangée depuis 16 h 21) :
   1. **Portail** : branche `portail` (09359dd). `/` devient le portail (41 services, registre `fygo/services.toml`) ;
