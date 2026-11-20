@@ -72,3 +72,22 @@ des PDF au-delà du texte extrait.
 affichée reconnue (`fygo … --help` ou script présent), route de fygo-ui servie (HTTP 200), unité systemd installée,
 dépendances déclarées. Résultat sur l'aperçu :8097 (20/11, 00 h 10) : **45 services, 0 écart**
 (`var/reports/registre-v09.json`).
+
+## Vérification dans un vrai navigateur (20/11, 01 h, essai `rc`, mode session, rôle `test`)
+
+Firefox sans tête (Selenium), base de test `essai-web`, trois fichiers synthétiques (deux contenus identiques, un `.exe`) :
+
+- `/dashboard` sans session → redirection vers `/connexion` (correction des pages anciennes) ;
+- connexion par code → `/missions`, code retiré de l'adresse ;
+- dépôt des trois fichiers en un envoi : `.exe` refusé, les deux `.md` déposés ;
+- analyse préalable : un « prêt », un « doublon » (même contenu, même boîte) avec aperçu du texte ;
+- seule la case du fichier « prêt » est cochée par défaut ; confirmation « INDEXER essai-web » → **1 document indexé**,
+  le doublon reste dans la boîte (« 1 en attente ») ;
+- `/labo`, `/dashboard`, `/dashboard/innovations`, `/missions` s'affichent en session.
+
+Captures : `var/reports/captures-v09-rc/` (import-analyse, import-indexe, pages).
+
+Constats :
+- les boutons d'écriture de la page de veille restent visibles pour un rôle sans `veille.ecrire`. Le serveur refuse
+  l'action (403), mais l'interface devrait les masquer (V0.10) ;
+- un essai ne copie pas `var/intel.db` : la page Innovations y affiche 0 fiche (ce n'est pas un défaut).
