@@ -1,0 +1,103 @@
+# FYGO OS V0.10 — mesures (20/11/2026)
+
+Machine : EVO-X3 (Strix Halo, mémoire unifiée), llama-server b12418 Vulkan. Toutes les mesures ont été faites sur des
+instances d'essai ou des copies, **jamais sur la production**, sous le verrou GPU unique (`~/experiments/.gpu-bench.lock`).
+Les réponses de l'Assistant ont été produites par le **vrai** modèle de production (gpt-oss-20b via le routeur de production,
+en lecture seule), à travers un adaptateur d'essai (port 8094) branché sur une **copie** de la base.
+
+Légende : **réel** = mesuré ici, avec le vrai modèle / le vrai GPU ; **repris** = mesure d'une mission précédente, citée.
+
+## 1. Protocole de l'Assistant
+
+- Jeux : **n° 4** (nouveau, 32 questions, graine 20261120, extraits qu'aucun jeu précédent n'utilise : 16 documentaires,
+  3 multi-documents, 5 fausses prémisses, 3 sans réponse, 2 ambiguës, 3 générales) et **n° 3** (35 questions, V0.9).
+  Le jeu de développement des seuils (élargissement) est distinct des deux.
+- Configurations, mêmes données, même modèle, mêmes paramètres :
+  - `prod` : code de production ;
+  - `rc` : palier 5 (`EXPERIMENTAL` + `CITE_LABELS` + `FINAL_RETRY`) ;
+  - `cand` : rc + `WIDEN` + `CITE_REPAIR` + `CLARIFY` ;
+  - `rcq` : rc avec qwen3.6-35b-a3b.
+- Ordre des passages entrelacé (a : prod, rc, cand ; b : cand, rc, prod ; c : rc, prod, cand) pour ne pas avantager une
+  configuration par l'état du cache.
+- Notation : `evals/fiab2_score.py` (règles fixées avant les passages) ; test de McNemar sur les paires, IC 95 % bootstrap.
+
+## 2. Résultats de l'Assistant
+
+À COMPLÉTER à la fin de la série (`~/experiments/fygo-v010-eval/serie.out`).
+
+## 3. Données (chantier 3) — réel
+
+| Mesure | Valeur |
+|---|---|
+| Concordance avec un oracle Python indépendant (n'importe pas `fygo`), cas des ventes synthétiques (612 lignes, 12 doublons, manquants, 1 aberrante) | **46/46 en CSV, 46/46 en XLSX** (refait par le coordinateur) |
+| Falsification d'un chiffre dans le journal de calcul | détectée (`verify` : code 2) |
+| `fygo data analyse` | 0,07 à 0,09 s ; 32 à 34 Mo de RSS |
+| Assistant réel (gpt-oss-20b), question d'analyse, 4 séries de 3 avec le code corrigé entre les séries | série 1 : 0/3 → série 4 : **3/3** en CA net ; 50 chiffres cités sur 60 (les manques sont des omissions, pas des erreurs) ; aberrante signalée 3/3 ; 0 chiffre faux sur les 12 essais |
+| Latence de l'Assistant sur l'analyse | 20 à 24 s ; 4 à 6 appels du modèle |
+
+## 4. Inférence — décodage spéculatif n-grammes (réel, instance isolée :8086, gpt-oss-20b, 3 répétitions)
+
+| Configuration | Mémoire GPU | Recopie d'un extrait | Synthèse documentaire | Conversation |
+|---|---|---|---|---|
+| sans | 11,64 Gio | 75,5 t/s | 75,5 t/s | 75,8 t/s |
+| `ngram-simple` | 11,69 Gio | **106,4 t/s** (+41 %) ; 87/433 jetons d'ébauche acceptés | 85,6 t/s (+13 %) | 75,4 t/s (0 %) |
+| `ngram-mod` | 11,70 Gio | 87,1 t/s (très variable : 71 à 166) | 162,4 t/s (dépend des répétitions entre requêtes) | 79,6 t/s |
+
+Limites :
+
+- les sorties ne sont pas identiques bit à bit à la référence, mais la référence ne l'est pas non plus d'une répétition à
+  l'autre (non-déterminisme du moteur), donc l'identité n'est pas démontrable ;
+- `ngram-mod` profite des répétitions entre requêtes : son gain sur une invite réelle est imprévisible ;
+- mesure sur des invites courtes : à refaire sur la charge réelle de l'Assistant avant de décider.
+
+## 5. Modèles et routage (repris, docs/LABO-MODELES.md et docs/MODELES-V09.md ; rien de nouveau n'a été téléchargé)
+
+| Modèle | Mémoire | Débit | Premier jeton | Chargement |
+|---|---|---|---|---|
+| gpt-oss-20b | 11,6 Gio | 75,8 t/s (dispersion 0,7 %) | 0,09 s | 4,0 s |
+| qwen3.6-35b-a3b | 20,9 Gio | 61,7 t/s (0,1 %) | 0,05 s | 8,0 s |
+| gpt-oss-120b | 60,0 Gio | 51,1 t/s | — | **21,4 s** ; ne peut pas cohabiter avec les deux autres (≈ 59 Gio libres) |
+
+Concurrence (`parallel = 1`) :
+
+- deux requêtes sur le **même** modèle font la queue (premier jeton 2,3 à 3,3 s au lieu de 0,11 s) ;
+- sur **deux modèles différents**, elles partagent le GPU : premier jeton 0,14 s, chaque génération environ 30 % plus lente,
+  débit total 71 t/s.
+
+Qualité documentaire de qwen3.6 dans l'Assistant : configuration `rcq`, § 2.
+
+Le routage conseillé (V0.8) n'a choisi le meilleur modèle mesuré que dans 30 % des cas : **il ne doit pas devenir automatique**.
+Le choix du modèle de production n'a pas été modifié.
+
+## 6. Missions (réel, essai isolé, repris du chantier missions : docs/MISSIONS-V010.md § 4)
+
+7 cas réels sur 7 conformes (reprise après SIGKILL sans double exécution, suspension, annulation entre deux étapes,
+confirmation des opérations sensibles). Un défaut de qualité (relecteur) et un défaut d'état (étape en échec) ont été
+constatés ; le second est corrigé (commit 55b1eb3).
+
+## 7. Création d'images (réel, chantier creative : docs/CREATIVE-EDITION.md)
+
+| Opération (832 × 1216, Z-Image Turbo, sd-cli Vulkan) | Temps | Fidélité hors zone éditée |
+|---|---|---|
+| Inpainting masqué | 32 à 34 s | ≈ 40,5 dB (PSNR), pixels hors masque préservés |
+| Variante | 18 à 23 s | — |
+| Outpainting | 39 à 44 s | image d'origine conservée au centre |
+| Agrandissement | Lanczos + raffinement | pas une super-résolution IA |
+
+Mémoire : +4 à 5 Gio de VRAM et +6 Gio de GTT pendant l'opération ; contrôle d'admission mémoire existant.
+
+## 8. Portail (réel, navigateur Firefox sans tête, essai :8099)
+
+- 50 services, 0 rejet ; état mesuré en direct (28 actifs, 21 en ligne de commande, 1 arrêté : `fygo-watch.timer`
+  inactif en production, constat réel) ;
+- 12 catégories affichées ; recherche par usage (« analyser un fichier » → FYGO Data, « modifier une image » →
+  édition d'images) ; 0 lien externe ; 5 pages liées répondent ;
+- défauts trouvés au navigateur et corrigés : « Dépend de » affichait `[object HTMLSpanElement]` (défaut hérité de la
+  V0.9) ; la version affichée était « V0.8 » sur la branche V0.10.
+
+## 9. Variabilité et tests instables
+
+- La relance de la suite complète reste stable (579 tests). L'erreur intermittente de la V0.9 n'a pas été reproduite
+  (3 sur 3 propres dans cette mission, 7 sur 8 au total).
+- La référence du moteur n'est pas déterministe d'une répétition à l'autre (§ 4) : toute comparaison de qualité se fait
+  par répétitions, jamais sur un passage.
