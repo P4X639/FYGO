@@ -58,6 +58,23 @@ class TestDocSpace(Base):
         self.assertEqual((csvd["lignes"], csvd["colonnes"][0]), (9, "mois"))
         self.assertFalse((DEMO / "PREUVE_EXECUTION").exists())
 
+    def test_inventory_reads_semicolon_csv_and_xlsx_without_converter(self):
+        """V0.10 (défaut signalé par le chantier data) : CSV « ; » lu comme une seule colonne, XLSX en erreur sans openpyxl."""
+        from tests import data_synth
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            (root / "ventes.csv").write_text("region;ca;mois\nNord;12,5;janvier\nSud;8;février\n")
+            (root / "ventes.xlsx").write_bytes(data_synth.xlsx_bytes())
+            self.sys.cfg.raw["ingest"] = {"converter_python": "/nonexistent/python"}       # aucun convertisseur externe
+            with mock.patch.object(DocSpace, "convert", side_effect=AssertionError("convertisseur appelé")):
+                csvd = self.ds().describe(root / "ventes.csv")
+                xl = self.ds().describe(root / "ventes.xlsx")
+            self.assertEqual((csvd["colonnes"], csvd["lignes"], csvd["separateur"]), (["region", "ca", "mois"], 2, ";"))
+            self.assertNotIn("erreur", xl)
+            self.assertGreater(len(xl["colonnes"]), 3)
+            self.assertGreater(xl["lignes"], 0)
+            self.assertTrue(xl["feuilles"])
+
     def test_stage_manifest_hashes(self):
         with tempfile.TemporaryDirectory() as t:
             man = self.ds().stage(DEMO, Path(t))
