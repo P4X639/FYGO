@@ -79,6 +79,10 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--data", metavar="DOSSIER", help="dossier autorisé de l'espace documentaire copié dans l'espace de travail "
                    "(donnees/, manifeste SHA-256 ; aucun code du dossier exécuté)")
     p.add_argument("--active", action="store_true", help="missions non terminées et état réel de leur processus (avant un redémarrage)")
+    p.add_argument("--droits", metavar="R1,R2", help="liste blanche des droits accordés à la mission (read, write, exec, net, kb, memory, "
+                   "mcp, media) : chaque rôle du plan reçoit au plus l'intersection avec sa configuration (défaut : celle des rôles)")
+    p.add_argument("--bases", metavar="B1,B2", help="bases de connaissances accordées à la mission (défaut : celles des rôles ; « - » : aucune)")
+    p.add_argument("--report", type=int, metavar="ID", help="rapport final avec preuves (étapes, contrôles, affirmations chiffrées, droits, livrables)")
     p = sub.add_parser("ingest", help="ingère des documents (texte, PDF, DOCX, XLSX, PPTX…) dans la mémoire, avec source citée")
     p.add_argument("paths", nargs="+")
     p.add_argument("--quality", action="store_true", help="PDF : conversion par Docling (titres, tableaux ; plus lent)")
@@ -246,6 +250,9 @@ def main(argv: list[str] | None = None) -> int:
         if a.deliverables is not None:
             out(s.orchestrator.deliverables(a.deliverables))
             return 0
+        if a.report is not None:
+            out(s.orchestrator.report(a.report))
+            return 0
         if a.idempotence:
             from .idempotence import table
             out(table())
@@ -285,7 +292,9 @@ def main(argv: list[str] | None = None) -> int:
                 raise SystemExit(f"fygo mission --data : {e}")
             prepare = lambda ws: ds.stage(a.data, ws)
         out(s.orchestrator.resume(a.resume, confirm=a.confirm, interrupted=a.interrompues) if a.resume is not None
-            else s.orchestrator.run(a.goal, repo=a.repo, test_cmd=a.tests, prepare=prepare))
+            else s.orchestrator.run(a.goal, repo=a.repo, test_cmd=a.tests, prepare=prepare,
+                                    droits=None if a.droits is None else [x for x in a.droits.split(",") if x and x != "-"],
+                                    bases=None if a.bases is None else [x for x in a.bases.split(",") if x and x != "-"]))
     elif a.cmd == "kb":
         kb = s.knowledge
         rr = False if a.no_rerank else None

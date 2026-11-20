@@ -369,7 +369,11 @@ class Assistant:
             data = json.loads(prop[0]["data"])
             goal, resume = data["goal"], data.get("resume")
             before = self.s.store.rows("SELECT COALESCE(MAX(id), 0) AS n FROM missions")[0]["n"]
-            unit, how = self._launch(["--resume", str(resume)] if resume else [goal], pid)
+            # V0.11 : « -- » avant l'objectif. Sans lui, un objectif « --resume=000000000007 » proposé depuis le chat était lu
+            # comme une option par `fygo mission` : reprise de la mission d'un autre compte, sans contrôle d'appartenance.
+            # Un compte qui n'est pas le propriétaire transmet ses bases : la mission ne lit jamais plus que lui.
+            bases = [] if self.owner() else [f"--bases={','.join(self.a.allowed()) or '-'}"]
+            unit, how = self._launch(["--resume", str(int(resume))] if resume else [*bases, "--", goal], pid)
             mid = resume
             for _ in range(0 if resume else 100):
                 row = self.s.store.rows("SELECT id FROM missions WHERE id > ? AND goal=? ORDER BY id LIMIT 1", (before, goal))
@@ -520,7 +524,9 @@ class Assistant:
             if args[0] == "--resume":
                 self.s.orchestrator.resume(int(args[1]))
             else:
-                self.s.orchestrator.run(args[0])
+                goal = args[args.index("--") + 1] if "--" in args else args[-1]
+                bases = next((a.split("=", 1)[1] for a in args[:args.index("--")] if a.startswith("--bases=")), None) if "--" in args else None
+                self.s.orchestrator.run(goal, bases=None if bases is None else [b for b in bases.split(",") if b and b != "-"])
         except Exception as e:                                  # la mission elle-même journalise ; ici, seulement l'échec de lancement
             self.s.store.event("chat_mission_error", {"error": str(e)[:300]}, actor=ROLE)
 
