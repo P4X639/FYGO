@@ -65,8 +65,10 @@ function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';cl
 const fmt=ts=>ts?new Date(ts*1000).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'}):'—';
 const fdate=s=>s?new Date(s).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'}):'';
 async function get(u){const r=await fetch(u);if(!r.ok)throw new Error(r.status);return r.json()}
-let CSRF;async function csrf(){if(CSRF===undefined){try{CSRF=(await (await fetch('/api/session')).json()).csrf||null}catch(e){CSRF=null}}return CSRF}
-async function post(u,b){const h={'Content-Type':'application/json'},c=await csrf();if(c)h['X-FYGO-CSRF']=c;const r=await fetch(u,{method:'POST',headers:h,body:JSON.stringify(b)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.status);return j}
+let CSRF,RO=false;async function csrf(){if(CSRF===undefined){try{const s=await (await fetch('/api/session')).json();CSRF=s.csrf||null;RO=s.mode==='session'&&!(s.permissions||[]).includes('veille.ecrire')}catch(e){CSRF=null}}return CSRF}
+// lecture seule (identité active sans « veille.ecrire ») : bandeau, et aucune requête d'écriture envoyée (le serveur refuserait de toute façon)
+csrf().then(()=>{if(RO){const n=document.createElement('div');n.setAttribute('role','note');n.style.cssText='margin:8px 0;padding:8px 12px;border:1px solid #d9b44a;border-radius:8px;background:#fff8e1;color:#5b4500';n.textContent='Lecture seule : les boutons de cette page (lancer la veille, décisions, pondérations, bancs) exigent la permission « veille.ecrire ».';document.body.prepend(n)}});
+async function post(u,b){const h={'Content-Type':'application/json'},c=await csrf();if(RO)throw new Error('lecture seule : permission « veille.ecrire » requise');if(c)h['X-FYGO-CSRF']=c;const r=await fetch(u,{method:'POST',headers:h,body:JSON.stringify(b)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.status);return j}
 function meter(v,max=100){return el('span',{cls:'meter'},el('i',{style:`width:${Math.max(0,Math.min(100,100*v/max))}%`}))}
 function natCls(n){return n==='mesure locale'?'mesure':n==='inconnu'?'inconnu':n==='hypothèse'?'hyp':n==='affirmation des auteurs'?'aut':''}
 function stat(cls,txt){return el('span',{cls:'st '+cls+(String(txt).length>40?' wrap':'')},el('i',{'aria-hidden':'true'},cls==='good'?'●':cls==='crit'?'▲':cls==='warn'?'◆':'○'),txt)}
