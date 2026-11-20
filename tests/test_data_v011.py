@@ -289,3 +289,20 @@ class TestQueryAmbiguity(unittest.TestCase):
         self.assertIn("AMBIGUË", str(cm.exception))
         self.assertIn("Montant HT", str(cm.exception))
         self.assertIn("Montant TTC", str(cm.exception))
+
+
+class TestQueryDuplicatesWarning(unittest.TestCase):
+    def test_groupby_with_duplicates_warns(self):
+        import json
+        import tempfile
+        from pathlib import Path
+        from unittest import mock
+        from chat import tools as T
+        d = Path(tempfile.mkdtemp())
+        (d / "a.csv").write_text("F;M\nX;10\nX;10\nY;5\n", encoding="utf-8")
+        with mock.patch.object(T, "_data_roots", lambda a: [d]), mock.patch.object(T, "_data_file", lambda a, f: str(d / "a.csv")):
+            out = T._data_query(None, {"fichier": "a.csv", "operation": "groupby", "by": ["F"], "agg": ["somme:M"]}, "")
+            self.assertIn("double exact", out)
+            out2 = T._data_query(None, {"fichier": "a.csv", "operation": "groupby", "by": ["F"], "agg": ["somme:M"],
+                                        "dedoublonner": "true"}, "")
+            self.assertNotIn("double exact", out2)

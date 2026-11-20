@@ -593,6 +593,18 @@ def _data_query_raw(a, args, convo):
         if res.get(k):
             table[k] = res[k] if k == "colonnes_calculees" else {x: res[k][x] for x in ("regle", "retirees_de_la_selection")}
     payload = dict(_data_head(r), resultat=table)
+    if kind in ("groupby", "pivot") and not op.get("dedoublonner"):
+        # V0.11 (essai réel) : un regroupement SANS dédoublonnage comptait 3 doublons exacts, alors qu'un autre calcul de la
+        # même réponse les retirait — deux tableaux incohérents. On le signale au modèle (sans changer le calcul demandé).
+        try:
+            prof = run({"type": "profil", "fichier": op["fichier"], "feuille": op.get("feuille"), "filtres": op.get("filtres"),
+                        "normaliser": True}, _data_roots(a), _data_limits())
+            extra = prof["resultat"]["anomalies"]["doublons"]["lignes_en_trop"]
+        except Exception:
+            extra = 0
+        if extra:
+            payload["attention"] = (f"{extra} ligne(s) en double exact sont COMPTÉES dans ce calcul. Relance avec "
+                                    "dedoublonner=true (ou dis-le clairement) pour que tous les chiffres de ta réponse soient cohérents.")
     out = _bounded(payload, (table, "lignes"))
     return out
 
@@ -602,7 +614,7 @@ def _data_v010(op: dict, args: dict) -> None:
     calcs = _strs(args.get("calculs"), "calculs", 8)
     if calcs:
         op["calculs"] = calcs
-    if args.get("dedoublonner") is True:
+    if args.get("dedoublonner") is True or str(args.get("dedoublonner")).lower() in ("true", "1", "oui"):
         op["dedoublonner"] = True
 
 
