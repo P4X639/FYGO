@@ -235,6 +235,11 @@ class Guardian:
                 raise Denied(f"outil inconnu: {name}")
             if risk == "net" and str(self.cfg.get("brain.mode", "")).lower() == "offline":
                 raise Denied("mode OFFLINE : aucun accès réseau")
+            # V0.10 (défaut trouvé au cas réel n° 1 du chantier missions) : une mission qui a reçu des données locales
+            # (--data → dossier « donnees » de son espace) n'a pas accès au Web : le filtre de motifs ne reconnaît pas un
+            # extrait de document recopié dans une requête. Réglage explicite pour l'autoriser : [guardian] net_avec_donnees.
+            if risk == "net" and (self.ws / "donnees").is_dir() and not self.cfg.get("guardian.net_avec_donnees", False):
+                raise Denied("mission sur données locales : accès au Web coupé (aucun extrait ne doit sortir de la machine)")
             if risk not in self.allowed(role):
                 raise Denied(f"le rôle « {role} » n'a pas la permission « {risk} » requise par {name}")
             self._local.role = role
