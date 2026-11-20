@@ -341,6 +341,22 @@ def widen_pick(here: list[dict], there: list[dict], lo: float = None, margin: fl
     return [h for h in there if (h.get("rerank") or 0.0) >= bar][:2]
 
 
+# --- second regard (mission V0.11) — DÉSACTIVÉ par défaut : FYGO_CHAT_SECOND_LOOK=1 ------------------------------------------
+# Cause n° 1 des échecs du palier 5 sur le jeu 5 : le modèle cherche dans UNE base (souvent fygo-docs), ne trouve rien et
+# conclut « je n'ai pas trouvé ». Quand la réponse est un « pas trouvé », FYGO relance une recherche en plusieurs étapes
+# (fygo/research.py) sur TOUTES les bases que le rôle peut lire ; s'il y a une preuve, le modèle reformule à partir de ces
+# seuls extraits, et la nouvelle réponse n'est retenue que si chaque affirmation est soutenue par un extrait reçu.
+SECOND = ("Une recherche complémentaire dans toutes tes bases a trouvé les extraits ci-dessous. Réponds à la question de "
+          "l'utilisateur en t'appuyant UNIQUEMENT sur eux, chaque phrase terminée par le renvoi exact entre crochets. Si la question "
+          "contient une affirmation ou une valeur que les extraits contredisent, corrige-la. Si les extraits donnent des valeurs "
+          "différentes selon la source ou la date, donne-les toutes avec leur renvoi. S'ils ne répondent pas vraiment, redis que "
+          "l'information est absente.\n\n{extraits}")
+
+
+def second_look() -> bool:
+    return os.environ.get("FYGO_CHAT_SECOND_LOOK") == "1"
+
+
 class AssistantExp(Assistant):
     """FYGO Assistant avec les corrections P1–P4. Hérite de tout le reste (droits, propositions, missions, images)."""
 
@@ -348,6 +364,40 @@ class AssistantExp(Assistant):
         super().__init__(adapter)
         self._t = threading.local()
         self.fixes = fixes_from_env()
+
+    def _second_look(self, st, question, messages, final, report, how, model):
+        from fygo.guardian import UNTRUSTED
+        from fygo.research import render, research
+        allowed = [k for k in self.a.allowed() if k in self.s.guardian.kb_allowed(self.role)]
+        try:
+            res = research(self.s.knowledge, question, allowed)
+        except Exception as e:
+            self.s.store.event("chat_error", {"stage": "second_look", "error": str(e)[:200]}, actor=ROLE)
+            return final, report, how
+        self.s.store.event("chat_second_look", {"status": res["status"], "used": res["used"]}, actor=ROLE)
+        if res["status"] not in ("preuve trouvée", "preuve partielle"):
+            return final, report, how
+        for sub in res["subs"]:
+            for h in sub["hits"] if sub["status"] == "preuve trouvée" else []:
+                st["evidence"][(h["kb"], h["name"], h["n"])] = h["text"][:1500]
+        rendered = render(res, UNTRUSTED)
+        rec = st.setdefault("received", {})
+        for k, v in received_cites(rendered).items():
+            rec[k] = v if rec.get(k, v) == v else None
+        try:
+            r = self.s.brain.chat("agent", messages + [{"role": "assistant", "content": final},
+                                                        {"role": "user", "content": SECOND.format(extraits=rendered)}],
+                                  tools=None, model=model, actor="chat-assistant", max_tokens=4096)
+        except Exception as e:
+            self.s.store.event("chat_error", {"stage": "second_look_model", "error": str(e)[:200]}, actor=ROLE)
+            return final, report, how
+        cand = fix_cites((r["content"] or "").strip(), self._doc_kb, st.get("received"))
+        if not cand or NOT_FOUND.search(cand):
+            return final, report, how
+        rep = self._verify(st, cand)
+        ok = rep["n"] and rep["soutenues"] == rep["n"] and not rep["renvois_invalides"]
+        self.s.store.event("chat_second_look_answer", {"accepted": bool(ok), "n": rep["n"], "soutenues": rep["soutenues"]}, actor=ROLE)
+        return (cand, rep, how + "+second regard") if ok else (final, report, how)
 
     def tools(self) -> list[dict]:
         out = super().tools()
@@ -564,6 +614,8 @@ class AssistantExp(Assistant):
                                     final, report, how = cand, rep2, how + "+révision"
                         except Exception as e:
                             self.s.store.event("chat_error", {"stage": "revision", "error": str(e)[:200]}, actor=ROLE)
+            if second_look() and final and not error and NOT_FOUND.search(final) and not st["other_tools"]:
+                final, report, how = self._second_look(st, question, messages, final, report, how, model)
             if "p4" in fx and final and not error and st["evidence"] and NOT_FOUND.search(final) and not st["other_tools"]:
                 keys = list(st["evidence"])[:10]
                 labels = [f"[{k} · {d} #{n}/{self._of(k, d)}]" for k, d, n in keys]

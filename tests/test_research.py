@@ -89,3 +89,13 @@ class TestRepeatGuard(unittest.TestCase):
         self.assertTrue(degenerate(bad))
         self.assertFalse(degenerate("Le module decimal convient. Le module decimal est exact. 1, 3, 6, 10, 15 sont des sommes."))
         self.assertFalse(degenerate("| a | b |\n|---|---|\n| 1 | 2 |\n| 3 | 4 |\n| 5 | 6 |"))
+
+
+class TestSecondLook(unittest.TestCase):
+    def test_off_by_default_and_prompt(self):
+        import os
+        from chat import experimental as X
+        os.environ.pop("FYGO_CHAT_SECOND_LOOK", None)
+        self.assertFalse(X.second_look())
+        self.assertIn("{extraits}", X.SECOND)
+        self.assertTrue(hasattr(X.AssistantExp, "_second_look"))
