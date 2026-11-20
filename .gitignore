@@ -16,3 +16,4 @@ __pycache__/
 var/
 .venv/
 fygo-eval.toml
+fygo-secu.toml
