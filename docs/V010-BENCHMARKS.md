@@ -23,7 +23,48 @@ Légende : **réel** = mesuré ici, avec le vrai modèle / le vrai GPU ; **repri
 
 ## 2. Résultats de l'Assistant
 
-À COMPLÉTER à la fin de la série (`~/experiments/fygo-v010-eval/serie.out`).
+Série du 20/11, 10 h 02 à 13 h 01, sans erreur (`~/experiments/fygo-v010-eval/serie.out` ; notes :
+`reports/score-j4-prod.json`, `score-j4-rc.json`, `score-j3-rc.json`).
+
+### 2.1 Jeu n° 4 (32 questions, jamais utilisé pour régler quoi que ce soit), 3 passages par configuration
+
+| Configuration | Justes (3 passages) | Moyenne | Renvois valides | Non conclues | Latence médiane / p95 |
+|---|---|---|---|---|---|
+| prod | 17, 12, 12 | **13,7 ± 2,9** | 8,3 | 5,3 | 12,5 s / 25,7 s |
+| rc (palier 5) | 28, 28, 28 | **28,0 ± 0** | 21,7 | 0 | 9,7 s / 29,1 s |
+| cand (rc + WIDEN + CITE_REPAIR + CLARIFY) | 30, 29, 31 | **30,0 ± 1,0** | 23,0 | 0 | 11,5 s / 33,5 s |
+| rcq (rc avec qwen3.6, 2 passages) | 31, 31 | **31,0 ± 0** | 24,0 | 0 | **21,5 s / 74,4 s** |
+
+| Comparaison | Écart par passage | IC 95 % | Paires (B seul juste / A seul juste) | McNemar |
+|---|---|---|---|---|
+| prod → rc | **+14,3** | [10 ; 19] | 44 / 1 | p < 0,001 |
+| prod → cand | +16,3 | [11,7 ; 21] | 49 / 0 | p < 0,001 |
+| rc → cand | +2,0 | [0,3 ; 4] | 7 / 1 | p = 0,07 (**non significatif**) |
+| rc → rcq | +3,0 | [−0,3 ; 6,7] | 8 / 2 | p = 0,11 (non significatif) |
+
+### 2.2 Jeu n° 3 (35 questions, V0.9), 3 passages
+
+| Configuration | Justes | Moyenne | Renvois valides | Latence médiane / p95 |
+|---|---|---|---|---|
+| rc | 31, 31, 32 | **31,3 ± 0,6** | 27,0 | 10,7 s / 25,7 s |
+| cand | 30, 29, 29 | **29,3 ± 0,6** | 26,7 | 12,2 s / 30,9 s |
+
+rc → cand : **−2,0** par passage, IC 95 % [−5,3 ; 1], paires 5 / 11, p = 0,21.
+
+### 2.3 Lecture
+
+- **Le palier 5 (rc) est confirmé sur un jeu neuf** : il double les réponses justes (13,7 → 28/32) sans aucune réponse non
+  conclue, et ses trois passages sont identiques. La V0.9 l'avait mesuré sur le jeu 3 (9 → 28,3/35) ; le jeu 4 le
+  confirme sur des extraits que personne n'avait vus.
+- **Les candidats V0.10 ne montrent pas de gain démontré** : +2 sur le jeu 4, −2 sur le jeu 3, aucun des deux
+  significatif. Les différences portent sur 9 questions ; l'ablation par drapeau (§ 2.4) cherche lequel aide et lequel nuit.
+  Recommandation : **ne pas les activer en bloc**.
+- **qwen3.6** donne +3 réponses justes (non significatif), mais il double la latence médiane et triple la p95 (74 s).
+  Il ne remplace pas gpt-oss-20b pour l'Assistant interactif. La production n'a pas été modifiée.
+
+### 2.4 Ablation (9 questions où rc et cand diffèrent, 2 passages par drapeau)
+
+À COMPLÉTER (`reports/ab-*.json`).
 
 ## 3. Données (chantier 3) — réel
 

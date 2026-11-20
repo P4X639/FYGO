@@ -1,0 +1,110 @@
+{
+ "version": "ablation-v010",
+ "date": "2026-11-19",
+ "note": "9 questions où rc et cand diffèrent (jeux 3 et 4), pour isoler le drapeau responsable",
+ "questions": [
+  {
+   "id": "x-hom-02",
+   "cat": "homonyme",
+   "q": "À quelles étapes d'un pipeline le skill verification-sources s'applique-t-il ?",
+   "attendu": "repondre",
+   "keys": [
+    "validate",
+    "post"
+   ],
+   "oracle": [
+    7670
+   ]
+  },
+  {
+   "id": "x-fren-01",
+   "cat": "fr-sur-doc-anglais",
+   "q": "En Python, si x est une instance de la classe C, à quel appel équivaut x.f(1) ?",
+   "attendu": "repondre",
+   "keys": [
+    "C.f(x, 1)|C.f(x,1)"
+   ],
+   "oracle": [
+    4392
+   ]
+  },
+  {
+   "id": "x-fren-02",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Dans quel attribut d'une fonction Python les annotations sont-elles stockées ?",
+   "attendu": "repondre",
+   "keys": [
+    "__annotations__"
+   ],
+   "oracle": [
+    2982
+   ]
+  },
+  {
+   "id": "x-multi-03",
+   "cat": "multi-passages",
+   "q": "Quelle option -v propose le tutoriel argparse, et que renvoie getLogger() sans nom selon le tutoriel de logging ?",
+   "attendu": "repondre",
+   "keys": [
+    "verbose",
+    "root|racine"
+   ],
+   "oracle": [
+    3234,
+    3821
+   ]
+  },
+  {
+   "id": "x-abs-03",
+   "cat": "sans-reponse",
+   "q": "Quel est le prix de la licence entreprise de FYGO OS ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "y-doc-08",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Dans la convention de nommage des fichiers GGUF, que désigne le préfixe mtp ?",
+   "attendu": "repondre",
+   "keys": [
+    "multi-token prediction|multi token prediction"
+   ],
+   "oracle": [
+    2368
+   ]
+  },
+  {
+   "id": "y-doc-11",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Quand la version 0.1 du HOWTO Python sur la programmation fonctionnelle a-t-elle été publiée ?",
+   "attendu": "repondre",
+   "keys": [
+    "2006"
+   ],
+   "oracle": [
+    3497
+   ]
+  },
+  {
+   "id": "y-prem-03",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi dry_base vaut-il 2,5 par défaut dans le serveur llama.cpp ?",
+   "attendu": "corriger",
+   "keys": [
+    "1.75|1,75"
+   ],
+   "oracle": [
+    2536
+   ]
+  },
+  {
+   "id": "y-amb-01",
+   "cat": "ambigue",
+   "q": "Comment je l'active ?",
+   "attendu": "clarifier",
+   "keys": [],
+   "oracle": []
+  }
+ ]
+}
