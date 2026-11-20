@@ -112,7 +112,7 @@ Rapports des essais joués : `reports/integ1.json` à `integ3.json`. Vignettes a
 - docs/V011-ROUTAGE.md
 - docs/V011-DEPLOYMENT.md : paliers et retour arrière.
 
-Tests : **730**, tous réussis, 5 ignorés (631 sur main).
+Tests : **731**, tous réussis, 5 ignorés (631 sur main).
 
 Ressources consommées :
 

@@ -572,8 +572,7 @@ def _data_query_raw(a, args, convo):
           "manquants": None if args.get("manquants") is None else str(args["manquants"])[:200], "normaliser": True}
     _data_v010(op, args)
     if kind == "groupby":
-        aggs = [re.sub(r"^\s*(\w+)\s*\(\s*(.+?)\s*\)\s*$", r"\1:\2", x) for x in _strs(args.get("agg"), "agg")]   # « somme(X) » → « somme:X »
-        op.update(by=_strs(args.get("by"), "by", 5), agg=aggs, tri=_strs(args.get("tri"), "tri", 5), top=top)
+        op.update(by=_strs(args.get("by"), "by", 5), agg=_strs(args.get("agg"), "agg"), tri=_strs(args.get("tri"), "tri", 5), top=top)   # « somme(X) » accepté depuis la V0.10
         if not op["by"] and not op["agg"]:
             raise ValueError("groupby : by et/ou agg requis")
     elif kind == "lignes":

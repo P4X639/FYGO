@@ -100,9 +100,7 @@ Corrections apportées à la suite de ces essais réels (chacune avec un test) :
 
 - **0accaa8** : colonne ambiguë refusée en nommant les candidates.
 - **0b3d5d2** : doublons comptés signalés dans un regroupement.
-- Commit suivant :
-  - listes transmises en texte lues comme littéraux (`ast.literal_eval`, rien n'est exécuté) ;
-  - agrégat « somme(X) » accepté.
+- Commit suivant : listes transmises en texte lues comme littéraux (`ast.literal_eval`, rien n'est exécuté).
 
 Un essai réussi après deux échecs n'établit pas la fiabilité. Les outils de données dans le chat restent à mesurer sur
 plusieurs fichiers et plusieurs passages avant activation.
@@ -116,4 +114,4 @@ plusieurs fichiers et plusieurs passages avant activation.
 
 ## 7. Tests
 
-**730 tests**, tous réussis, 5 ignorés : 4 tests bwrap dans le bac à sable et 1 préexistant. Il y en avait 631 sur main.
+**731 tests**, tous réussis, 5 ignorés : 4 tests bwrap dans le bac à sable et 1 préexistant. Il y en avait 631 sur main.

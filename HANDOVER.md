@@ -14,7 +14,7 @@ Compte rendu de la nuit du 16/11 : `NIGHT_REPORT.md`.
 - Assistant, jeu 5 (neuf) : production 7,7/31 → palier 5 24,7/31 (p < 0,001). Le second regard (+1,3) n'est pas
   significatif et reste désactivé.
 - Fusion des branches données (176/176), missions et sécurité (5 failles serveur corrigées, SIGKILL 80/80) et portail.
-  730 tests.
+  731 tests.
 - **En attente du propriétaire** :
   - activer le palier 5 ;
   - fusionner `v011-rc1`, avant toute activation de l'identité (faille `--resume`) ;
