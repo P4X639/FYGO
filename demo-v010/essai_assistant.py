@@ -51,8 +51,8 @@ def present(value: float, nums: list[float]) -> bool:
 def check(text: str, att: dict) -> dict:
     nums = numbers(text)
     want = {"CA total": att["ca_total"]}
-    want.update({f"CA {r['region']}": r["ca"] for r in att["ca_par_region"]})
-    want.update({f"CA {m['mois']}": m["ca"] for m in att["ca_mensuel"]})
+    want.update({f"CA région {r['region']}": r["ca"] for r in att["ca_par_region"]})
+    want.update({f"CA mois {m['mois']}": m["ca"] for m in att["ca_mensuel"]})
     found = {k: present(v, nums) for k, v in want.items()}
     known = list(want.values()) + [att["ca_moyen_par_ligne"]]
     unknown = sorted({n for n in nums if n >= 1000 and n not in (2025, 2026) and not any(

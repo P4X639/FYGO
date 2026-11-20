@@ -367,3 +367,17 @@ class ChatDataV010Fixes(ChatDataV010):
         self.assertEqual(out["resultat"]["lignes"], [[1]])
         self.assertEqual(D.parse_agg("somme(ca)"), D.parse_agg("somme:ca"))
         self.assertEqual(D.parse_agg("compte(*)"), D.parse_agg("compte"))
+
+
+class OutlierImpactTests(SalesCaseTests):
+    def test_outlier_impact_against_oracle(self):
+        j = self.out["csv"]["journal"]
+        self.assertEqual([x["enregistrement"] for x in j["alertes"]], self.att["zscore"]["aberrantes"])   # [309]
+        rec = j["alertes"][0]
+        # oracle : CA de la ligne aberrante / CA de sa région (Centre) et de son mois (2025-10)
+        centre = next(r["ca"] for r in self.att["ca_par_region"] if r["region"] == "Centre")
+        octobre = next(m["ca"] for m in self.att["ca_mensuel"] if m["mois"] == "2025-10")
+        self.assertIn(A.fr(100 * rec["valeur"] / centre, 1) + " % de ca de region = Centre", rec["texte"])
+        self.assertIn(A.fr(100 * rec["valeur"] / octobre, 1) + " % de ca du mois 2025-10", rec["texte"])
+        self.assertEqual(rec["calculs"], ["C02", "C04", "C05"])
+        self.assertIn("## Points d'attention", (self.root / "rapport-csv" / "rapport.md").read_text())

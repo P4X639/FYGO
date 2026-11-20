@@ -546,11 +546,13 @@ def _data_analyse(a, args, convo):
                                     "iqr_bornes": [d.get("iqr", {}).get("borne_basse"), d.get("iqr", {}).get("borne_haute")],
                                     "zscore_sup_seuil": [{"enregistrement": v["enregistrement"], "valeur": v["valeur"], "z": round(v["z"], 2)}
                                                          for v in d.get("zscore", {}).get("valeurs", [])[:10]]}
+    if j.get("alertes"):
+        payload["points_d_attention"] = [{"texte": x["texte"], "calculs": x["calculs"]} for x in j["alertes"]]
     payload["graphiques"] = [{"fichier": str(out / g["fichier"]), "titre": g["titre"], "calcul": g["calcul"]} for g in j["graphiques"]]
     payload["rapport"] = {"html": str(out / "rapport.html"), "markdown": str(out / "rapport.md"), "journal": str(out / "journal.json"),
                           "verification": f"python3 -m fygo data verify {out / 'journal.json'}"}
     payload["consigne"] = ("chaque chiffre cité doit être recopié d'ici, suivi de son identifiant de calcul entre crochets, ex. [C03] ; "
-                           "ne calcule rien toi-même ; donne le chemin du rapport et des graphiques")
+                           "ne calcule rien toi-même ; signale les points d'attention ; donne le chemin du rapport et des graphiques")
     return _bounded(payload, None)
 
 

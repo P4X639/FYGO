@@ -136,6 +136,7 @@ def analyse(fichier, out_dir, roots: list[Path], limits: D.Limits | None = None,
         if dims:
             pivot = calc(f"{name} par {dims[0]} et par mois", f"somme({name}) : {dims[0]} × mois({periode}) ; {mdef}",
                          {"type": "pivot", "lignes": dims[0], "colonnes_pivot": mois, "agg": f"somme:{name}"})
+    alerts = _outlier_impact(t, an, name, by_dim, month, mois)
     # graphiques : rendus des résultats ci-dessus (rattachés à leur calcul)
     charts = []
     p = q["resultat"]["provenance"]
@@ -161,6 +162,7 @@ def analyse(fichier, out_dir, roots: list[Path], limits: D.Limits | None = None,
                                        else "conservés"),
                           "mois": f"mois({periode}) = AAAA-MM de la date ; date manquante → mois « (vide) »" if periode else None,
                           "arrondis": "valeurs exactes ici ; le rapport arrondit à 2 décimales"},
+               "alertes": alerts,
                "calculs": entries,
                "graphiques": [{"fichier": n, "titre": ttl, "calcul": cid, "sha256": hashlib.sha256(svg.encode()).hexdigest()}
                               for n, ttl, svg, cid in charts],
@@ -180,6 +182,33 @@ def analyse(fichier, out_dir, roots: list[Path], limits: D.Limits | None = None,
         summary["fichiers"] = sorted(files)
         summary["dossier"] = str(out.resolve())
     return summary
+
+
+def _outlier_impact(t, an: dict, name: str, by_dim: list, month: dict | None, mois: str | None) -> list[dict]:
+    """Poids de chaque valeur aberrante (z-score) dans son groupe de chaque dimension et dans son mois : un classement ou un pic
+    mensuel porté par une seule ligne doit être signalé, pas présenté comme une tendance. Tout vient des calculs Cxx."""
+    d = an["resultat"]["resultat"]["colonnes"].get(name, {})
+    out = []
+    for v in d.get("zscore", {}).get("valeurs", [])[:5]:
+        row = t.rows[v["enregistrement"] - 1]
+        parts, ids = [], [an["id"]]
+        for dim, e in by_dim:
+            key = row[t.columns.index(dim)].strip() or "(vide)"
+            g = next((x for x in e["valeurs_cles"] if str(x["valeur"]) == key), None)
+            if g and g["somme"]:
+                parts.append(f"{fr(100 * v['valeur'] / g['somme'], 1)} % de {name} de {dim} = {key} (rang {g['rang']})")
+                ids.append(e["id"])
+        if month and mois:
+            key = row[t.columns.index(mois)].strip() or "(vide)"
+            g = next((x for x in month["valeurs_cles"] if x["mois"] == key), None)
+            if g and g["somme"]:
+                parts.append(f"{fr(100 * v['valeur'] / g['somme'], 1)} % de {name} du mois {key}")
+                ids.append(month["id"])
+        out.append({"enregistrement": v["enregistrement"], "valeur": v["valeur"], "z": v["z"], "calculs": ids,
+                    "texte": f"Valeur aberrante : enregistrement n° {v['enregistrement']}, {name} = {fr(v['valeur'])} (z = {fr(v['z'])}) ; "
+                             + ("elle représente " + " ; ".join(parts) if parts else "aucun groupe concerné")
+                             + ". À vérifier avant toute conclusion."})
+    return out
 
 
 def _pct(x) -> str:
@@ -213,6 +242,8 @@ def render_md(j: dict) -> str:
          "par `python3 -m fygo data verify journal.json`.", "",
          f"Fichier : `{md(j['fichier'])}` — SHA-256 `{j['sha256']}`", "", "## Chiffres clés", ""]
     L += [f"- {md(lab)} : **{md(val)}** [{cid}]" for lab, val, cid in key_figures(j)]
+    if j.get("alertes"):
+        L += ["", "## Points d'attention", ""] + [f"- {md(a['texte'])} [{', '.join(a['calculs'])}]" for a in j["alertes"]]
     L += ["", "## Règles de calcul", ""] + [f"- {k} : {md(v)}" for k, v in j["regles"].items() if v]
     for e in j["calculs"]:
         r = e["resultat"]
@@ -263,6 +294,8 @@ def render_html(j: dict, charts: list) -> str:
     blocks = [f"<p>Fichier : <code>{esc(j['fichier'])}</code> — SHA-256 <code>{esc(j['sha256'])}</code></p>",
               "<h2>Chiffres clés</h2><ul>" + "".join(f"<li>{esc(lab)} : <strong>{esc(val)}</strong> [{cid}]</li>"
                                                     for lab, val, cid in key_figures(j)) + "</ul>",
+              ("<h2>Points d'attention</h2><ul>" + "".join(f"<li>{esc(a['texte'])} [{', '.join(a['calculs'])}]</li>"
+                                                          for a in j.get("alertes", [])) + "</ul>" if j.get("alertes") else ""),
               "<h2>Règles de calcul</h2><ul>" + "".join(f"<li>{esc(k)} : {esc(str(v))}</li>" for k, v in j["regles"].items() if v) + "</ul>"]
     for e in j["calculs"]:
         hd, rows = D.result_table(e["resultat"])
