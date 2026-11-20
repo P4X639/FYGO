@@ -9,12 +9,23 @@ invalide est écartée et signalée (jamais affichée à moitié). Sécurité :
 - résultats en cache CACHE_S secondes : afficher le portail ne multiplie pas les vérifications ;
 - textes bornés ; la page les insère comme texte (jamais comme HTML).
 La disponibilité technique (le service répond) est distincte du droit d'accès (« acces » : qui peut s'en servir).
+
+V0.11 (docs/V011-PORTAIL.md) : « code disponible » est distinct de « fonction utilisable ». Un service peut déclarer
+- « option » : réglage de fygo.toml qui conditionne la fonction (« chat.outils_donnees », « ui.auth=session ») ; lu dans la
+  configuration de l'instance, jamais modifié ; réglage absent ou différent → état « desactive » (code présent, fonction coupée) ;
+- « outil » : outil du chat dont la présence dans chat/tools.py est vérifiée ;
+- « limites » (obligatoire) et « permission » (droit précis requis, en plus du niveau d'accès).
+Le code d'une commande `python3 -m fygo X` est vérifié dans l'aide réelle de fygo ; un script, par son existence.
+La recherche par intention (search) ne propose un service que s'il couvre TOUS les termes reconnus de la demande ; sinon
+elle répond honnêtement qu'aucun service ne correspond, au lieu d'orienter vers un service inadapté.
 """
 from __future__ import annotations
 
 import json
 import re
 import subprocess
+import sys
+import unicodedata
 import threading
 import time
 import tomllib
@@ -43,10 +54,27 @@ ACCES = {"local": "Toute session de cette machine", "compte-openwebui": "Compte 
          "cle-api": "Clé d'API (programmes du propriétaire)", "proprietaire": "Propriétaire (compte système, ligne de commande)"}
 VUES = {"interface": "Interface", "supervision": "Supervision (lecture)", "api": "API"}
 FIELDS = {"id", "nom", "description", "categorie", "maturite", "acces", "url", "vue", "commande", "sonde", "version", "doc",
-          "depend", "prerequis", "accueil", "usages", "ressources"}
-REQUIRED = ("id", "nom", "description", "categorie", "maturite", "acces")
+          "depend", "prerequis", "accueil", "usages", "ressources", "limites", "permission", "option", "outil", "intentions", "module"}
+REQUIRED = ("id", "nom", "description", "categorie", "maturite", "acces", "limites")
 LIMITS = {"id": 41, "nom": 80, "description": 300, "commande": 200, "doc": 120, "version": 120, "url": 200, "sonde": 200,
-          "depend": 200, "prerequis": 240, "accueil": 1, "usages": 240, "ressources": 160}
+          "depend": 200, "prerequis": 240, "accueil": 1, "usages": 240, "ressources": 160, "limites": 300, "permission": 160,
+          "option": 120, "outil": 40, "intentions": 240, "module": 120}
+# V0.11 : statut affiché (la mission demande production / expérimental / désactivé / prévu) et niveau de disponibilité
+STATUTS = {"production": "Production", "experimental": "Expérimental", "desactive": "Désactivé", "prevu": "Prévu"}
+DISPONIBILITES = {
+    "immediate": "Utilisable maintenant (vérifié)",
+    "commande": "Utilisable en ligne de commande (code vérifié ; exécution non testée par le portail)",
+    "chat": "Utilisable dans FYGO Chat (outil présent et activé ; non essayé par le portail)",
+    "reglage": "Réglage actif (code vérifié ; effet non mesuré par le portail)",
+    "sur-activation": "Code disponible, fonction désactivée (activation par le propriétaire)",
+    "arretee": "Installée, arrêtée",
+    "indisponible": "Indisponible",
+    "prevue": "Pas encore disponible",
+    "non-verifiee": "Non vérifiée (aucune sonde)",
+}
+OPTION_RE = re.compile(r"^([a-z][a-z0-9_]*(?:\.[a-z0-9_]+){1,4})(?:=([A-Za-z0-9_-]{1,40}))?$")
+OPTION_DENY = re.compile(r"key|secret|token|password|passwd|credential|cle", re.I)   # jamais de réglage sensible
+TOOL_RE = re.compile(r"^[a-z][a-z0-9_]{1,39}$")
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,40}$")
 PATH_RE = re.compile(r"^/(?!/)[A-Za-z0-9/_.\-#?=&%]*$")
 UNIT_RE = re.compile(r"^fygo-[a-z0-9-]{1,40}\.(service|timer)$")
@@ -121,6 +149,8 @@ def validate(e: dict) -> dict:
             raise Invalid("un service prévu n'a pas d'adresse")
     if "doc" in e and (not DOC_RE.match(e["doc"]) or ".." in e["doc"]):
         raise Invalid("document invalide")
+    if "module" in e and (not DOC_RE.match(e["module"]) or ".." in e["module"] or e["module"].startswith("/")):
+        raise Invalid("module invalide (chemin relatif au dépôt)")
     s = e.get("sonde")
     if s is not None:
         if s.startswith("systemd:"):
@@ -132,6 +162,14 @@ def validate(e: dict) -> dict:
         deps = [d.strip() for d in e["depend"].split(",")]
         if not all(ID_RE.match(d) for d in deps) or e["id"] in deps or len(deps) > 8:
             raise Invalid("dépendances invalides (identifiants séparés par des virgules, 8 au plus, pas soi-même)")
+    if "option" in e:
+        conds = [c.strip() for c in e["option"].split("&")]
+        if len(conds) > 3 or not all(OPTION_RE.match(c) for c in conds) or any(OPTION_DENY.search(c) for c in conds):
+            raise Invalid("option invalide (« section.cle » ou « section.cle=valeur », 3 au plus, aucun réglage sensible)")
+    if "outil" in e and not TOOL_RE.match(e["outil"]):
+        raise Invalid("outil invalide (nom d'outil du chat)")
+    if e["maturite"] == "prevu" and "commande" in e:
+        raise Invalid("un service prévu n'a pas de commande")
     if "accueil" in e and e["accueil"] not in "123456789":
         raise Invalid("accueil : rang de 1 à 9")
     v = e.get("version")
@@ -224,11 +262,95 @@ def _version(url: str) -> str | None:
         return None
 
 
-def probe(services: list[dict], fygo_version: str, base: str | None = None) -> dict:
+_SUBCOMMANDS: set | None = None
+
+
+def subcommands() -> set:
+    """Sous-commandes réellement déclarées par `python3 -m fygo --help` (lue une fois par processus ; vide si illisible)."""
+    global _SUBCOMMANDS
+    if _SUBCOMMANDS is None:
+        try:
+            r = subprocess.run([sys.executable, "-m", "fygo", "--help"], cwd=ROOT, capture_output=True, text=True, timeout=20)
+            m = re.search(r"\{([a-z,-]+)\}", r.stdout)
+            _SUBCOMMANDS = set(m.group(1).split(",")) if m else set()
+        except (OSError, subprocess.SubprocessError):
+            _SUBCOMMANDS = set()
+    return _SUBCOMMANDS
+
+
+def code_state(s: dict) -> dict:
+    """Le code d'une fonction est-il présent ? Vérifié pour les commandes `python3 -m fygo X`, les scripts et les outils du chat."""
+    checks, missing = [], []
+    cmd = s.get("commande", "")
+    subs = re.findall(r"python3 -m fygo ([a-z-]+)", cmd)
+    if subs:
+        known = subcommands()
+        if not known:
+            return {"etat": "non-verifie", "detail": "aide de fygo illisible"}
+        checks += [f"fygo {x}" for x in subs]
+        missing += [f"fygo {x}" for x in subs if x not in known]
+    for sc in re.findall(r"(scripts/[A-Za-z0-9_.-]+)", cmd):
+        checks.append(sc)
+        if not (ROOT / sc).is_file():
+            missing.append(sc)
+    if s.get("outil"):
+        checks.append(f"outil {s['outil']}")
+        try:
+            if f'Tool("{s["outil"]}"' not in (ROOT / "chat" / "tools.py").read_text():
+                missing.append(f"outil {s['outil']}")
+        except OSError:
+            missing.append(f"outil {s['outil']}")
+    if s.get("module"):
+        checks.append(s["module"])
+        if not (ROOT / s["module"]).is_file():
+            missing.append(s["module"])
+    if missing:
+        return {"etat": "absent", "detail": "introuvable : " + ", ".join(missing)}
+    if checks:
+        return {"etat": "present", "detail": "vérifié : " + ", ".join(checks)}
+    if s.get("sonde") or s.get("url"):
+        return {"etat": "present" if s["maturite"] != "prevu" else "absent", "detail": "service ou page (voir l'état)"}
+    return {"etat": "non-verifie", "detail": "rien à vérifier (réglage ou document)"}
+
+
+def option_state(spec: str, cfg) -> tuple[bool | None, str]:
+    """(remplie ?, explication) pour une condition de réglage ; None si la configuration n'est pas lisible.
+    La valeur affichée se limite à un booléen ou à « différent de … » : aucune valeur de réglage n'est recopiée."""
+    if cfg is None:
+        return None, f"réglage {spec} non lu"
+    parts = []
+    ok = True
+    for c in (x.strip() for x in spec.split("&")):
+        key, _, want = c.partition("=")
+        v = cfg.get(key, None)
+        if want:
+            good = isinstance(v, str) and v == want
+            parts.append(f"{key} = « {want} »" if good else f"{key} différent de « {want} »")
+        else:
+            good = v is True
+            parts.append(f"{key} = true" if good else f"{key} = {'false' if v is False else 'absent' if v is None else 'non booléen'}")
+        ok = ok and good
+    return ok, "réglage : " + ", ".join(parts)
+
+
+def availability(s: dict, etat: str, code: str) -> str:
+    fixed = {"actif": "immediate", "desactive": "sur-activation", "arrete": "arretee", "indisponible": "indisponible",
+             "prevu": "prevue"}.get(etat)
+    if fixed or etat != "sans-interface" or code != "present":
+        return fixed or "non-verifiee"
+    return "chat" if s.get("outil") else "commande" if s.get("commande") else "reglage" if s.get("option") else "non-verifiee"
+
+
+def probe(services: list[dict], fygo_version: str, base: str | None = None, cfg=None) -> dict:
     """État de chaque service : actif, arrete (installé, arrêté ou injoignable), sans-interface (ligne de commande),
-    prevu, inconnu (aucune sonde déclarée). Les sondes identiques ne sont faites qu'une fois."""
+    desactive (code présent, réglage coupé), prevu, indisponible (dépendance ou lien), non-verifie / inconnu (aucune
+    vérification possible). Les sondes identiques ne sont faites qu'une fois. Aucun service n'est « actif » sans
+    vérification réelle : une page non demandée reste « non-verifie »."""
     units = sorted({s["sonde"][8:] for s in services if s.get("sonde", "").startswith("systemd:")})
-    https = sorted({s["sonde"] for s in services if s.get("sonde", "").startswith("http")})[:MAX_PROBES]
+    # V0.11 : l'adresse d'interface d'un service externe est demandée elle aussi (l'unité active ne prouve pas la page)
+    ext = {s["url"] for s in services if s.get("url", "").startswith("http") and s.get("vue") != "api" and s.get("sonde") != s["url"]
+           and s["maturite"] != "prevu"}
+    https = sorted({s["sonde"] for s in services if s.get("sonde", "").startswith("http")} | ext)[:MAX_PROBES]
     vers = sorted({s["version"] for s in services if s.get("version", "").startswith("http")})[:MAX_PROBES]
     routes = sorted({s["url"].split("#")[0] or "/" for s in services if s.get("sonde") == "route" and s.get("url")}) if base else []
     with ThreadPoolExecutor(8) as ex:
@@ -244,7 +366,7 @@ def probe(services: list[dict], fygo_version: str, base: str | None = None) -> d
         elif sonde == "route" and base and s.get("url"):
             etat, detail = route_state(s["url"], *pres.get(s["url"].split("#")[0] or "/", (None, "")))
         elif sonde == "route":
-            etat, detail = "actif", "page de fygo-ui (lien non vérifié)"
+            etat, detail = "non-verifie", "page de fygo-ui (lien non vérifié)"
         elif sonde and sonde.startswith("systemd:"):
             st = ures.get(sonde[8:], "inconnu")
             etat = "actif" if st == "active" else "arrete" if st in ("inactive", "failed", "deactivating") else "inconnu"
@@ -254,9 +376,26 @@ def probe(services: list[dict], fygo_version: str, base: str | None = None) -> d
             etat, detail = ("actif" if res[0] else "arrete", res[1]) if res else ("inconnu", "sonde non faite (limite)")
         elif "url" not in s:
             etat, detail = "sans-interface", "ligne de commande" if s.get("commande") else "fichier ou réglage, sans interface"
+        if etat == "actif" and s.get("url") in ext:                   # unité ou sonde active : la page répond-elle ?
+            res = hres.get(s["url"])
+            if not res or not res[0]:
+                etat, detail = "indisponible", f"{detail} ; adresse {s['url']} : {res[1] if res else 'non vérifiée (limite)'}"
+            else:
+                detail = f"{detail} ; adresse vérifiée ({res[1]})"
+        code = code_state(s)
+        if code["etat"] == "absent" and etat in ("actif", "sans-interface", "inconnu", "non-verifie"):
+            etat, detail = "indisponible", "code " + code["detail"]
+        opt = None
+        if s.get("option") and etat != "prevu":
+            ok, why = option_state(s["option"], cfg)
+            opt = {"condition": s["option"], "remplie": ok, "detail": why}
+            if ok is False:
+                etat, detail = "desactive", f"fonction désactivée ({why})"
+            elif ok is None and etat in ("actif", "sans-interface"):
+                etat, detail = "non-verifie", why
         v = s.get("version")
         version = fygo_version if v == "fygo" else vres.get(v) if v and v.startswith("http") else v
-        out[s["id"]] = {"etat": etat, "detail": detail, "version": version}
+        out[s["id"]] = {"etat": etat, "detail": detail, "version": version, "code": code, "option_etat": opt}
     # dépendances : un service dont une dépendance est arrêtée ou absente du registre est « indisponible » (sa propre sonde
     # peut répondre, mais il ne rend pas le service attendu) ; l'état de chaque dépendance est joint à l'entrée
     names = {s["id"]: s.get("nom", s["id"]) for s in services}
@@ -264,9 +403,15 @@ def probe(services: list[dict], fygo_version: str, base: str | None = None) -> d
         deps = [d.strip() for d in s.get("depend", "").split(",") if d.strip()]
         out[s["id"]]["dependances"] = [{"id": d, "nom": names.get(d, d), "etat": out[d]["etat"] if d in out else "absent"} for d in deps]
         down = [x for x in out[s["id"]]["dependances"] if x["etat"] in ("arrete", "absent")]
-        if down and out[s["id"]]["etat"] in ("actif", "sans-interface", "inconnu"):
+        if down and out[s["id"]]["etat"] in ("actif", "sans-interface", "inconnu", "non-verifie"):
             out[s["id"]]["etat"] = "indisponible"
             out[s["id"]]["detail"] = "dépend de : " + ", ".join(f"{x['nom']} ({'arrêté' if x['etat'] == 'arrete' else 'absent du registre'})" for x in down)
+    for s in services:
+        o = out[s["id"]]
+        o["disponibilite"] = availability(s, o["etat"], o["code"]["etat"])
+        o["statut"] = ("desactive" if o["etat"] == "desactive" else "prevu" if s["maturite"] == "prevu"
+                       else "production" if s["maturite"] == "production" else "experimental")
+        o["autorisation"] = ACCES.get(s.get("acces"), s.get("acces") or "non déclaré") + (f" · {s['permission']}" if s.get("permission") else "")
     return out
 
 
@@ -283,11 +428,125 @@ def payload(system=None, *, paths: list[Path] | None = None, now: float | None =
         from .version import info
         vi = info()
         services, rejected = load(paths)
-        states = probe(services, f"{vi.get('stable')} (dév. {vi.get('development')}) · {vi.get('commit')}", base=base)
+        cfg = getattr(system, "cfg", None)
+        if cfg is None:
+            from .config import Config
+            cfg = Config()
+        states = probe(services, f"{vi.get('stable')} (dév. {vi.get('development')}) · {vi.get('commit')}", base=base, cfg=cfg)
         data = {"genere": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(now)), "cache_s": CACHE_S, "version": vi.get("label"),
                 "categories": CATEGORIES, "maturites": MATURITES, "acces": ACCES, "vues": VUES,
+                "statuts": STATUTS, "disponibilites": DISPONIBILITES,
                 "services": [s | states[s["id"]] for s in services], "rejets": rejected,
                 "accueil": [s["id"] for s in sorted((s for s in services if s.get("accueil")), key=lambda s: s["accueil"])]}
         if paths is None:
             _cache.update(t=now, data=data)
         return data
+
+
+# --- recherche par intention (V0.11) ----------------------------------------------------------------------------------
+# Règle : un service n'est proposé que s'il couvre TOUS les termes reconnus de la demande (au plus un terme manquant à
+# partir de quatre), et seulement si les mots inconnus du registre restent minoritaires ; sinon la réponse est
+# « aucun service ne correspond », jamais un service approchant présenté comme la solution. Les termes sont ramenés à
+# une racine (accents, pluriels, suffixes courants) et rapprochés par un petit lexique de synonymes, explicite ci-dessous.
+
+STOP = set("""a au aux avec ce ces cet cette d de des du en et je j l la le les leur leurs ma me mes mon moi ne nos notre
+nous on ou par pas plus pour qu que quel quelle quels quelles qui sa se ses son sur ta te tes ton tu un une vos votre vous y
+est sont etre avoir faire fais fait voir veux voudrais souhaite peux puis pouvoir comment dans depuis partir aide
+aider moyen possible quoi deux trois tout tous toute toutes cours entre chez via ici the of to and fygo os
+connaitre savoir consulter afficher montrer obtenir ont as avez ai suis es""".split())
+PHRASES = {"intelligence artificielle": "ia", "a partir d": "depuis", "en ligne": "web", "feuille de route": "feuilleroute",
+           "ligne de commande": "cli", "multi agents": "multiagents", "multi-agents": "multiagents"}
+SYNONYMES = [   # groupes d'équivalence (mots courants, ramenés à leur racine au chargement)
+    "excel xlsx xls tableur classeur", "photo image illustration dessin visuel", "modifier retoucher editer changer transformer",
+    "generer creer produire fabriquer", "chercher rechercher trouver", "internet web", "sante etat", "suivre surveiller superviser",
+    "rapide rapidite vitesse debit", "utilisation occupation ressources", "nouveaute innovation", "question demander interroger",
+    "document fichier", "reprendre reprise relancer", "annuler annulation arreter", "sauvegarder sauvegarde copie",
+    "restaurer restauration", "comparer comparaison", "droit autorisation autoriser permission role", "graphique courbe diagramme", "erreur incident panne",
+]
+_SUFFIXES = ("issements", "issement", "ements", "ement", "ations", "ation", "aisons", "aison", "ateurs", "ateur", "ances", "ance",
+             "ences", "ence", "iques", "ique", "ables", "able", "euses", "euse", "eurs", "eur", "ites", "ite", "ees", "ee", "er",
+             "ez", "es", "e")
+FIELD_W = {"intentions": 3.0, "usages": 3.0, "nom": 2.5, "id": 1.5, "categorie": 1.0, "description": 1.0}
+
+
+def _fold(text: str) -> str:
+    t = unicodedata.normalize("NFKD", text.lower())
+    t = "".join(c for c in t if not unicodedata.combining(c)).replace("œ", "oe")
+    t = re.sub(r"\b([cdjlmnst]|qu)['’]", " ", t)                 # élisions : l'image, d'un, qu'il
+    for k, v in PHRASES.items():
+        t = t.replace(k, v)
+    return t
+
+
+def stem(w: str) -> str:
+    if len(w) > 3 and w[-1] in "sx":
+        w = w[:-1]
+    for suf in _SUFFIXES:
+        if w.endswith(suf) and len(w) - len(suf) >= 4:
+            return w[:-len(suf)]
+    return w
+
+
+def terms(text: str) -> list[str]:
+    return [stem(w) for w in re.findall(r"[a-z0-9]+", _fold(text)) if w not in STOP and (len(w) > 1 or w.isdigit())]
+
+
+_SYN: dict[str, set] = {}
+for _g in SYNONYMES:
+    _grp = {stem(w) for w in _g.split()}
+    for _w in _grp:
+        _SYN.setdefault(_w, set()).update(_grp)
+
+
+def _fields(s: dict) -> dict[str, set]:
+    return {f: set(terms(s.get(f, "") if f != "categorie" else CATEGORIES.get(s["categorie"], "")))
+            | (set(terms(s["id"].replace("-", " "))) if f == "id" else set()) for f in FIELD_W}
+
+
+def search(q: str, services: list[dict], states: dict | None = None) -> dict:
+    """Services qui répondent à une demande en langage courant, classés ; liste vide et message honnête sinon."""
+    q = (q or "")[:200]
+    qt = list(dict.fromkeys(terms(q)))
+    words = [w for w in re.findall(r"[a-z0-9]+", _fold(q)) if w not in STOP and (len(w) > 1 or w.isdigit())]
+    word = {}
+    for w in words:                                            # racine → mot tel que tapé (sans accents), pour les messages
+        word.setdefault(stem(w), w)
+    fields = {s["id"]: _fields(s) for s in services}
+    vocab = set().union(*(set().union(*f.values()) for f in fields.values())) if fields else set()
+    known = [t for t in qt if ({t} | _SYN.get(t, set())) & vocab]
+    unknown = [t for t in qt if t not in known]
+    out = {"q": q, "termes": [word.get(t, t) for t in known], "inconnus": [word.get(t, t) for t in unknown], "resultats": [],
+           "message": ""}
+    if not qt:
+        return out
+    if not known or (unknown and len(unknown) >= len(known)):      # les mots inconnus doivent rester minoritaires
+        out["message"] = ("Aucun service de FYGO OS ne correspond à cette demande"
+                          + (f" (termes non reconnus : {', '.join(out['inconnus'])})" if unknown else "") + ".")
+        return out
+    # l'action demandée (premier mot porteur, à l'infinitif) doit être connue : « fusionner deux fichiers Excel » ne doit pas
+    # renvoyer vers l'analyse de données au seul motif que « fichier » et « Excel » y figurent
+    if words and words[0].endswith(("er", "ir", "re")) and stem(words[0]) in unknown:
+        out["message"] = f"Aucun service de FYGO OS ne propose l'action « {words[0]} » (termes reconnus : {', '.join(out['termes'])})."
+        return out
+    res = []
+    for s in services:
+        f, score, covered = fields[s["id"]], 0.0, []
+        for t in known:
+            alts = {t} | _SYN.get(t, set())
+            hit = [w for name, w in FIELD_W.items() if alts & f[name]]
+            if hit:
+                covered.append(t)
+                score += sum(hit) + (0.5 if t in set().union(*f.values()) else 0)   # mot exact > synonyme
+        miss = len(known) - len(covered)
+        if miss == 0 or (len(known) >= 4 and miss == 1):
+            st = (states or {}).get(s["id"], {})
+            # à couverture égale, une fonction utilisable passe avant une fonction désactivée, arrêtée ou prévue
+            bonus = {"actif": 0.3, "sans-interface": 0.3, "desactive": -1.0, "prevu": -1.0, "arrete": -0.5}.get(st.get("etat"), 0)
+            res.append({"id": s["id"], "score": round(score + bonus - 2 * miss, 2), "couverts": covered,
+                        "manquants": [t for t in known if t not in covered]})
+    res.sort(key=lambda r: -r["score"])
+    out["resultats"] = res[:8]
+    if not res:
+        out["message"] = ("Aucun service de FYGO OS ne fait cela : les termes « " + " », « ".join(out["termes"])
+                          + " » existent séparément dans le registre, mais aucun service ne les réunit.")
+    return out

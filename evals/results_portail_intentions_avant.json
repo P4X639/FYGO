@@ -1,0 +1,270 @@
+{
+ "avant": {
+  "top1": 3,
+  "top3": 3,
+  "positifs": 19,
+  "honnetes": 3,
+  "negatifs": 3,
+  "faux_positifs": 0,
+  "global": 6,
+  "total": 22,
+  "detail": [
+   {
+    "id": "i01",
+    "q": "analyser un Excel",
+    "attendu": [
+     "analyse-donnees"
+    ],
+    "obtenu": [],
+    "nb": 0,
+    "top1": false,
+    "top3": false
+   },
+   {
+    "id": "i02",
+    "q": "comparer deux PDF",
+    "attendu": [],
+    "obtenu": [],
+    "nb": 0,
+    "top1": true,
+    "top3": true
+   },
+   {
+    "id": "i03",
+    "q": "modifier une image",
+    "attendu": [
+     "creative-edition"
+    ],
+    "obtenu": [
+     "creative-edition"
+    ],
+    "nb": 1,
+    "top1": true,
+    "top3": true
+   },
+   {
+    "id": "i04",
+    "q": "reprendre une mission",
+    "attendu": [
+     "missions-reprise",
+     "missions",
+     "console-missions"
+    ],
+    "obtenu": [
+     "console-missions",
+     "missions-reprise"
+    ],
+    "nb": 2,
+    "top1": true,
+    "top3": true
+   },
+   {
+    "id": "i05",
+    "q": "poser une question sur mes documents",
+    "attendu": [
+     "fygo-chat",
+     "bases-rag"
+    ],
+    "obtenu": [],
+    "nb": 0,
+    "top1": false,
+    "top3": false
+   },
+   {
+    "id": "i06",
+    "q": "générer une image",
+    "attendu": [
+     "creative",
+     "fygo-chat"
+    ],
+    "obtenu": [
+     "fygo-chat",
+     "creative"
+    ],
+    "nb": 2,
+    "top1": true,
+    "top3": true
+   },
+   {
+    "id": "i07",
+    "q": "suivre la santé du système",
+    "attendu": [
+     "tableau-de-bord",
+     "diagnostic"
+    ],
+    "obtenu": [],
+    "nb": 0,
+    "top1": false,
+    "top3": false
+   },
+   {
+    "id": "i08",
+    "q": "faire un graphique à partir d'un fichier CSV",
+    "attendu": [
+     "analyse-donnees"
+    ],
+    "obtenu": [],
+    "nb": 0,
+    "top1": false,
+    "top3": false
+   },
+   {
+    "id": "i09",
+    "q": "ajouter des documents à une base",
+    "attendu": [
+     "documents-web",
+     "import-documentaire",
+     "ingestion"
+    ],
+    "obtenu": [],
+    "nb": 0,
+    "top1": false,
+    "top3": false
+   },
+   {
+    "id": "i10",
+    "q": "chercher sur internet",
+    "attendu": [
+     "recherche-web"
+    ],
+    "obtenu": [],
+    "nb": 0,
+    "top1": false,
+    "top3": false
+   },
+   {
+    "id": "i11",
+    "q": "créer une vidéo à partir d'un texte",
+    "attendu": [
+     "video-courte"
+    ],
+    "obtenu": [],
+    "nb": 0,
+    "top1": false,
+    "top3": false
+   },
+   {
+    "id": "i12",
+    "q": "restaurer une sauvegarde",
+    "attendu": [
+     "sauvegardes"
+    ],
+    "obtenu": [],
+    "nb": 0,
+    "top1": false,
+    "top3": false
+   },
+   {
+    "id": "i13",
+    "q": "quel modèle est le plus rapide",
+    "attendu": [
+     "labo-modeles",
+     "bancs"
+    ],
+    "obtenu": [],
+    "nb": 0,
+    "top1": false,
+    "top3": false
+   },
+   {
+    "id": "i14",
+    "q": "voir l'utilisation du GPU",
+    "attendu": [
+     "modeles-gpu",
+     "tableau-de-bord"
+    ],
+    "obtenu": [],
+    "nb": 0,
+    "top1": false,
+    "top3": false
+   },
+   {
+    "id": "i15",
+    "q": "annuler une mission en cours",
+    "attendu": [
+     "console-missions",
+     "missions"
+    ],
+    "obtenu": [],
+    "nb": 0,
+    "top1": false,
+    "top3": false
+   },
+   {
+    "id": "i16",
+    "q": "les nouveautés de l'intelligence artificielle",
+    "attendu": [
+     "veille",
+     "innovations"
+    ],
+    "obtenu": [],
+    "nb": 0,
+    "top1": false,
+    "top3": false
+   },
+   {
+    "id": "i17",
+    "q": "produire un rapport en ODT",
+    "attendu": [
+     "documents-produits"
+    ],
+    "obtenu": [],
+    "nb": 0,
+    "top1": false,
+    "top3": false
+   },
+   {
+    "id": "i18",
+    "q": "lancer une mission multi-agents",
+    "attendu": [
+     "missions",
+     "supervision-missions"
+    ],
+    "obtenu": [],
+    "nb": 0,
+    "top1": false,
+    "top3": false
+   },
+   {
+    "id": "i19",
+    "q": "réserver un billet de train",
+    "attendu": [],
+    "obtenu": [],
+    "nb": 0,
+    "top1": true,
+    "top3": true
+   },
+   {
+    "id": "i20",
+    "q": "transcrire un enregistrement audio",
+    "attendu": [],
+    "obtenu": [],
+    "nb": 0,
+    "top1": true,
+    "top3": true
+   },
+   {
+    "id": "i21",
+    "q": "agrandir une photo",
+    "attendu": [
+     "creative-edition"
+    ],
+    "obtenu": [],
+    "nb": 0,
+    "top1": false,
+    "top3": false
+   },
+   {
+    "id": "i22",
+    "q": "connaître la feuille de route de FYGO",
+    "attendu": [
+     "a-propos"
+    ],
+    "obtenu": [],
+    "nb": 0,
+    "top1": false,
+    "top3": false
+   }
+  ]
+ }
+}
