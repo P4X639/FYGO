@@ -45,7 +45,7 @@ réglage), **validé** (exercé sur une vraie instance, avec de vrais modèles),
 |---|---|---|
 | Production | `main` 07860e8 ; fygo-ui 696104, adaptateur 696106 ; 0 mission active | **inchangée** (vérifiée à la fin, section 10) |
 | Restauration | `~/backups/fygo-full-20261119-225048` (14/14) ; étiquettes `avant-mission-10h-2026-11-19`, `v09-debut-mission-10h` | idem + étiquette `v09-rc1` |
-| Branche v09 | 423 tests | **532 tests**, 45 services au registre (0 écart), RC |
+| Branche v09 | 423 tests | **532 tests**, 46 services au registre (0 écart), RC |
 | Essais | `portail` :8098, `v09` :8097 | voir section 10 |
 
 ## 3. Développé cette nuit
@@ -56,7 +56,7 @@ réglage), **validé** (exercé sur une vraie instance, avec de vrais modèles),
 | Interruption SIGKILL d'une vraie mission puis reprise confirmée depuis la console | **validé** (essai, vrai modèle) | docs/INTEGRATION-V09.md S7–S8 |
 | Journal brut paginé de la mission, rafraîchissement, lien du chat vers `/missions?id=N` | **testé** | idem |
 | Import guidé : dépôt navigateur, analyse, indexation des fichiers choisis après « INDEXER BASE », progression | **testé**, **validé** sur l'essai (cas P3a) | docs/CONSOLE-ET-IMPORT.md |
-| Vérification du registre du portail (45 services : docs, commandes, routes, unités, dépendances) | **validé** (0 écart) | scripts/verifier-registre.py |
+| Vérification du registre du portail (46 services : docs, commandes, routes, unités, dépendances) | **validé** (0 écart) | scripts/verifier-registre.py |
 | Sécurité adversariale : 37 tests, `attaque-web.py`, `mutations-securite.py`, 12 corrections | **testé**, **validé** (essai :8096) | docs/SECURITE-ADVERSARIALE.md |
 | Configuration de sécurité prête à activer | **prête, non activée** | docs/config-securite-v09.toml |
 | `fygo data` V0.9 : manquants configurables, agrégats, tri, top-N, tableau croisé, graphiques SVG accessibles, export neutralisé, `verify` | **testé** (réponses connues, 6 formats, SQLite) | docs/DONNEES.md |
@@ -167,9 +167,29 @@ réglage), **validé** (exercé sur une vraie instance, avec de vrais modèles),
   - pas de limitation de débit sur l'échange de codes (192 bits, 120 s, usage unique) ;
   - sur 127.0.0.1, `SameSite` ne distingue pas les ports. Protègent : Origin, le jeton CSRF, et l'absence de CORS.
 
-## 10. État des services de production
+## 10. État des services de production (vérifié le 20/11 à 05 h 09)
 
-À compléter en fin de mission (vérification réelle).
+| Service | État | PID | Actif depuis |
+|---|---|---|---|
+| fygo-ui (:8090) | actif | 696104 | 19/11 16 h 21 (**inchangé**) |
+| fygo-chat-adapter (:8091) | actif | 696106 | 19/11 16 h 21 (**inchangé**) |
+| fygo-llm (:8080) | actif | 19030 | 18/11 12 h 02 |
+| fygo-chat (Open WebUI, :8092) | actif | 2310 | 18/11 11 h 49 |
+| fygo-search (SearXNG, :8888) | actif | 2311 | 18/11 11 h 49 |
+
+- `scripts/health-check.py` : **VERT**.
+- `main` : 07860e8, arbre propre.
+- Missions : inchangées (18 terminées, 10 à relire, 3 en échec, 2 annulées, aucune en cours).
+- Aucune table de sessions web : l'identité n'a jamais été activée.
+- Minuteries : 3 actives, comme avant.
+- La série D a utilisé une instance à part (:8094) qui lisait la base de production. Elle n'y a écrit que des
+  événements de journal, selon la procédure du palier 5. :8094 est libre.
+
+**Essais en fin de mission** :
+- `v09` sur :8097 : aperçu de la release candidate, mode « off », copie de la base, laissé en marche pour votre revue ;
+- `portail` sur :8098 : arrêté, dossier conservé (nettoyage à décider) ;
+- `sec`, `integ` et `rc` : nettoyés.
+- Plus aucun processus expérimental sur 8094, 8096, 8098 et 8099.
 
 ## 11. Prototypes disponibles
 
