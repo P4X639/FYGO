@@ -155,6 +155,18 @@ class TestNoFakeCard(unittest.TestCase):
         self.assertEqual((st["etat"], st["disponibilite"]), ("actif", "immediate"))
         self.assertIn("adresse vérifiée", st["detail"])
 
+    def test_timer_active_but_page_missing_is_unavailable(self):
+        s = svc(id="veille", url="/dashboard/veille", vue="interface", sonde="systemd:fygo-intel-collect.timer")
+        with mock.patch.object(portal, "_units", lambda n: {"fygo-intel-collect.timer": "active"}), \
+                mock.patch.object(portal, "_page", lambda u: (404, "")):
+            st = portal.probe([s], "v", base="http://127.0.0.1:1", cfg=Cfg({}))["veille"]
+        self.assertEqual(st["etat"], "indisponible")
+        with mock.patch.object(portal, "_units", lambda n: {"fygo-intel-collect.timer": "active"}), \
+                mock.patch.object(portal, "_page", lambda u: (200, "<html>")):
+            st = portal.probe([s], "v", base="http://127.0.0.1:1", cfg=Cfg({}))["veille"]
+        self.assertEqual(st["etat"], "actif")
+        self.assertIn("page vérifiée", st["detail"])
+
     def test_disabled_beats_active_probe(self):
         s = svc(id="xx", url="/dashboard", sonde="route", option="routing.advisory")
         with mock.patch.object(portal, "_page", lambda u: (200, "<html>")):

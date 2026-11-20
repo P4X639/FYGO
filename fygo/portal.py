@@ -352,7 +352,9 @@ def probe(services: list[dict], fygo_version: str, base: str | None = None, cfg=
            and s["maturite"] != "prevu"}
     https = sorted({s["sonde"] for s in services if s.get("sonde", "").startswith("http")} | ext)[:MAX_PROBES]
     vers = sorted({s["version"] for s in services if s.get("version", "").startswith("http")})[:MAX_PROBES]
-    routes = sorted({s["url"].split("#")[0] or "/" for s in services if s.get("sonde") == "route" and s.get("url")}) if base else []
+    # pages de fygo-ui : celles sondées « route », et (V0.11) celles d'un service sondé autrement (minuterie, unité)
+    routes = sorted({s["url"].split("#")[0] or "/" for s in services if s.get("url", "").startswith("/") and s.get("vue") != "api"
+                     and s["maturite"] != "prevu" and s.get("sonde")}) if base else []
     with ThreadPoolExecutor(8) as ex:
         hres = dict(zip(https, ex.map(_http, https)))
         vres = dict(zip(vers, ex.map(_version, vers)))
@@ -376,6 +378,12 @@ def probe(services: list[dict], fygo_version: str, base: str | None = None, cfg=
             etat, detail = ("actif" if res[0] else "arrete", res[1]) if res else ("inconnu", "sonde non faite (limite)")
         elif "url" not in s:
             etat, detail = "sans-interface", "ligne de commande" if s.get("commande") else "fichier ou réglage, sans interface"
+        if etat == "actif" and sonde != "route" and s.get("url", "").startswith("/") and s.get("vue") != "api" and base:
+            pst, pdet = route_state(s["url"], *pres.get(s["url"].split("#")[0] or "/", (None, "")))
+            if pst != "actif":                                          # minuterie active, mais la page ne répond pas
+                etat, detail = "indisponible", f"{detail} ; {pdet}"
+            else:
+                detail = f"{detail} ; page vérifiée"
         if etat == "actif" and s.get("url") in ext:                   # unité ou sonde active : la page répond-elle ?
             res = hres.get(s["url"])
             if not res or not res[0]:
