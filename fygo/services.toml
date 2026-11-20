@@ -431,7 +431,7 @@ doc = "docs/BENCHMARKS.md"
 [[service]]
 id = "veille-versions"
 nom = "Veille planifiée des versions"
-description = "Versions des briques suivies, nouveaux dépôts et modèles (rapport daté). Minuterie installée, désactivée."
+description = "Versions des briques suivies, nouveaux dépôts et modèles (rapport daté). Minuterie désactivée volontairement le 18/11 : remplacée par la collecte quotidienne de la veille (fygo-intel-collect)."
 categorie = "veille"
 maturite = "production"
 acces = "proprietaire"
