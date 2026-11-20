@@ -249,7 +249,8 @@ def resume(system, mid: int, confirm_effects: bool, confirmation: str, by: str, 
     if not pre["reprenable"]:
         raise ValueError(f"reprise impossible : {pre['raison']}")
     if pre["confirmation_requise"] and confirm_effects is not True:
-        raise ValueError(f"{len(pre['actions_a_rejouer'])} action(s) déjà effectuée(s) seraient rejouées : vérifiez puis confirmez-les")
+        raise ValueError(f"étape interrompue : {pre['deja_faites']} action(s) à effet réalisée(s), {pre['interrompues']} commencée(s) "
+                         "sans résultat (effet inconnu) : vérifiez l'espace de travail puis confirmez la reprise")
     if interrupted not in ("a_refaire", "faites"):
         raise ValueError("interrompues : « a_refaire » ou « faites »")
     args = ["--resume", str(mid)] + (["--confirm", f"--interrompues={interrupted}"] if confirm_effects and pre["confirmation_requise"] else [])

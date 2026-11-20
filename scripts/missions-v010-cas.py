@@ -112,6 +112,17 @@ def status(mid):
     return q("SELECT status FROM missions WHERE id=?", mid)[0]["status"]
 
 
+def resumed(mid, before_id, timeout=120):
+    """La reprise est lancée par une unité systemd : attendre son premier signe de vie (événement après `before_id`) avant de
+    surveiller la fin — sinon le statut « suspendue » d'avant la reprise passe pour la fin (défaut du harnais, passage 1)."""
+    return wait(lambda: q("SELECT 1 FROM events WHERE mission_id=? AND id>? AND kind IN ('mission_resume','resume_blocked','mission_end')",
+                          mid, before_id), timeout, 0.5)
+
+
+def last_event():
+    return q("SELECT COALESCE(MAX(id),0) AS n FROM events")[0]["n"]
+
+
 def ended(mid, timeout=1800):
     """Attend la fin (ou la suspension) : statut final hors running/pending et processus arrêté."""
     return wait(lambda: status(mid) if status(mid) not in ("running", "pending") and s.orchestrator.liveness(mid) != "vivante" else None,
@@ -163,8 +174,8 @@ def cas1(ui):
     st = ended(m["mission"])
     out = summary(ui, m["mission"], m["t0"])
     syn = ws_of(m["mission"]) / "synthese.md"
-    text = syn.read_text() if syn.exists() else ""
-    out.update(estimation=m["estimation"], synthese_existe=syn.exists(),
+    text = (syn.read_text() if syn.exists() else "").replace("\u202f", " ").replace("\xa0", " ")   # espaces insécables (passage 1 : faux négatifs)
+    out.update(estimation=m["estimation"], synthese_existe=syn.exists(), synthese=text[:1500],
                chiffres_trouves={k: k in text for k in ("42 000", "18 500", "60 %", "30 juin", "15 mai")}, statut_final=st)
     return out
 
@@ -227,11 +238,13 @@ def cas3(ui):
     lines = (ws / "compteur.txt").read_text().count("passage")
     decision = "faites" if lines >= 1 else "a_refaire"
     out["verification"] = {"lignes_constatees": lines, "decision": decision, "note": "décision prise par le script après lecture du fichier"}
+    mark = last_event()
     st, r, _ = ui.req("POST", f"/api/missions/{mid}/reprendre", {"confirmation": f"REPRENDRE {mid}", "rejouer_actions": True,
                                                                  "interrompues": decision})
     out["reprise_confirmee"] = {"http": st, "reponse": r}
     t1 = time.time()
     if st == 200:
+        resumed(mid, mark)
         out["statut_final"] = ended(mid)
         out["duree_reprise_s"] = round(time.time() - t1)
     out["lignes_compteur_final"] = (ws / "compteur.txt").read_text().count("passage")
@@ -312,9 +325,10 @@ def cas6(ui):
     out["apercu"] = {k: pre.get(k) for k in ("reprenable", "confirmation_requise", "cause_suspension")}
     time.sleep(5)                                               # rien ne bouge pendant la suspension
     out["immobile"] = status(mid) == "suspended" and s.orchestrator.liveness(mid) != "vivante"
-    t1 = time.time()
+    t1, mark = time.time(), last_event()
     st, r, _ = ui.req("POST", f"/api/missions/{mid}/reprendre", {"confirmation": f"REPRENDRE {mid}"})
     out["reprise"] = {"http": st, "reponse": r}
+    resumed(mid, mark)
     out["statut_final"] = ended(mid)
     out["duree_reprise_s"] = round(time.time() - t1)
     out["etapes_commencees"] = [e["data"]["n"] for e in events(mid, ("step_begin",))]
@@ -322,6 +336,42 @@ def cas6(ui):
     writes = [e["data"]["args"].get("path") for e in events(mid, ("tool",)) if e["data"].get("tool") == "fs_write" and e["data"].get("verdict") == "ok"]
     out["ecritures"] = writes
     out.update({k: v for k, v in summary(ui, mid, m["t0"]).items() if k in ("notification", "duree_s", "statut")})
+    return out
+
+
+def cas7(ui):
+    """Variante de 3 : SIGKILL APRÈS une écriture réalisée (résultat journalisé), avant le point de reprise de l'étape."""
+    tag = time.strftime("%H%M%S")
+    goal = (f"Mission en deux étapes, chacune confiée au rôle developer. Étape 1 : avec fs_write et append=true, ajoute la ligne "
+            f"« entrée 1 » au fichier journal-{tag}.txt, puis relis-le avec fs_read et décris son contenu en détail. Étape 2 : écris "
+            f"bilan-{tag}.md avec une phrase donnant le nombre de lignes de journal-{tag}.txt.")
+    m = launch(ui, goal)
+    mid, ws = m["mission"], ws_of(m["mission"])
+    hit = wait(lambda: next((e for e in events(mid, ("tool",)) if e["data"].get("tool") == "fs_write" and e["data"].get("verdict") == "ok"
+                             and "journal-" in str(e["data"].get("args", {}).get("path"))), None) if not events(mid, ("step",)) else "trop tard", 900, 0.2)
+    out = {"mission": mid}
+    if not isinstance(hit, dict):
+        out["erreur"] = f"point d'arrêt manqué : {hit}"
+        out.update(summary(ui, mid, m["t0"]))
+        return out
+    subprocess.run(["systemctl", "--user", "kill", "-s", "SIGKILL", m["unite"]], check=False)
+    wait(lambda: unit_active(m["unite"]) != "active", 30)
+    f = ws / f"journal-{tag}.txt"
+    out["apres_kill"] = {"statut": status(mid), "processus": s.orchestrator.liveness(mid), "etapes_validees": [e["data"]["n"] for e in events(mid, ("step",))],
+                         "lignes": f.read_text().count("entrée 1") if f.exists() else 0}
+    pre = ui.req("GET", f"/api/missions/{mid}/reprise")[1]
+    out["apercu"] = {k: pre.get(k) for k in ("reprenable", "confirmation_requise", "deja_faites", "interrompues")}
+    st, r, _ = ui.req("POST", f"/api/missions/{mid}/reprendre", {"confirmation": f"REPRENDRE {mid}"})
+    out["reprise_sans_confirmation"] = {"http": st, "reponse": r}
+    mark = last_event()
+    st, r, _ = ui.req("POST", f"/api/missions/{mid}/reprendre", {"confirmation": f"REPRENDRE {mid}", "rejouer_actions": True})
+    out["reprise_confirmee"] = {"http": st}
+    resumed(mid, mark)
+    out["statut_final"] = ended(mid)
+    out["lignes_final"] = f.read_text().count("entrée 1") if f.exists() else 0
+    out["fs_write_journal"] = [(e["data"].get("verdict"), e["data"].get("args", {}).get("content", "")[:40]) for e in events(mid, ("tool",))
+                               if e["data"].get("tool") == "fs_write" and "journal-" in str(e["data"].get("args", {}).get("path"))]
+    out.update({k: v for k, v in summary(ui, mid, m["t0"]).items() if k in ("notification", "duree_s", "livrables")})
     return out
 
 
