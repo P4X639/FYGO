@@ -26,7 +26,8 @@ const FYGO = (() => {
   const LINKS = [["/", "Portail"], ["/missions", "Missions"], ["/import", "Documents"], ["/dashboard", "Tableau de bord"],
                  ["/supervision", "Supervision"], ["/labo", "Labo modèles"], ["http://127.0.0.1:8092/", "Chat"], ["/a-propos", "À propos"]];
   async function nav() {
-    const r = await api("/api/session"); if (r.ok) session = r.data;
+    // V0.12 : le retour au portail s'affiche même si /api/session ne répond pas (réseau coupé, serveur en redémarrage)
+    try { const r = await api("/api/session"); if (r.ok) session = r.data; } catch (e) { /* session inconnue : lecture seule */ }
     const who = session.mode === "off" ? "identité web non activée — lecture seule"
       : session.connecte ? `connecté : ${session.label} (${session.role})` : "non connecté";
     const h = el("header", {class: "nav"}, el("div", {class: "wrap"},

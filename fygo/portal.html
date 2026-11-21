@@ -66,6 +66,23 @@ a.homecard:hover{border-color:var(--acc)}.homecard b{font-size:15px}.homecard.of
 .note{font-size:12px;color:var(--mut)}
 .empty{color:var(--mut);padding:20px 0}
 .warn{background:var(--off-bg);color:var(--off);border-radius:10px;padding:10px 12px;margin-top:22px;font-size:13px}
+.p-operationnel{background:var(--ok-bg);color:var(--ok)}.p-experimental{background:var(--exp-bg);color:var(--exp)}
+.p-desactive{background:var(--plan-bg);color:var(--plan);border:1px solid var(--plan)}.p-indisponible{background:var(--off-bg);color:var(--off)}
+.p-prevu{background:var(--plan-bg);color:var(--plan);border:1px dashed var(--plan)}
+.toc{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.toc a{font-size:12.5px;padding:3px 10px;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--fg);background:var(--card)}
+.toc a:hover{border-color:var(--acc);color:var(--acc)}
+.secgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;margin-bottom:8px}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 14px;display:flex;flex-direction:column;gap:8px;min-width:0;scroll-margin-top:12px}
+.sec h3{margin:0;font-size:15.5px;display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}.sec h3 .n{flex:1;min-width:0}
+.figs{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px}
+.fig{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:5px 8px;min-width:0}
+.fig b{display:block;font-size:17px;line-height:1.25;overflow-wrap:anywhere}.fig span{display:block;color:var(--mut);font-size:11.5px;line-height:1.3}
+.fig.nl b{font-size:12.5px;color:var(--mut);font-weight:600}
+.svcs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+.svcs li{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;font-size:13px}.svcs li .r{flex-basis:100%;color:var(--mut);font-size:11.5px;overflow-wrap:anywhere}
+.svcs a.go{font-size:12px;padding:1px 8px;border-radius:6px;background:var(--acc);color:#fff;text-decoration:none}
+.svcs code{font-size:11.5px;overflow-wrap:anywhere}
+.card{scroll-margin-top:12px}.card:target{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
 footer{color:var(--mut);font-size:12px;border-top:1px solid var(--line);padding:14px 0;margin-top:30px}
 @media (max-width:560px){.quick{margin-left:0}.brand{font-size:17px}}
 </style>
@@ -76,6 +93,7 @@ footer{color:var(--mut);font-size:12px;border-top:1px solid var(--line);padding:
  </nav>
 </div></header>
 <main class="wrap">
+ <section id="sections" aria-label="Sections du portail"></section>
  <section id="home" aria-label="Actions principales"></section>
  <div class="stats" id="stats" role="group" aria-label="Filtrer par état"></div>
  <div class="tools">
@@ -85,6 +103,7 @@ footer{color:var(--mut);font-size:12px;border-top:1px solid var(--line);padding:
  </div>
  <div class="chips" id="cats" role="group" aria-label="Catégories"></div>
  <div id="intent" aria-live="polite"></div>
+ <h2 id="catalogue">Catalogue détaillé des services</h2>
  <div id="out"></div>
  <div id="rej"></div>
  <footer id="foot">Chargement du registre…</footer>
@@ -93,7 +112,10 @@ footer{color:var(--mut);font-size:12px;border-top:1px solid var(--line);padding:
 "use strict";
 const ETATS={actif:"Actif (vérifié)",arrete:"Installé, arrêté",indisponible:"Indisponible",desactive:"Désactivé (code présent)",
  "sans-interface":"Sans interface web",prevu:"Prévu",inconnu:"État inconnu","non-verifie":"Non vérifié"};
-const STATS=[["","Tous les services"],["actif","Actifs (vérifiés)"],["desactive","Désactivés"],["arrete","Installés, arrêtés"],["indisponible","Indisponibles"],["experimental","Expérimentaux"],["sans-interface","Ligne de commande"],["prevu","Prévus"]];
+// V0.12 : cinq états publics (opérationnel, expérimental, désactivé, indisponible, prévu), dérivés de l'état vérifié par le serveur
+const PUB={operationnel:"Opérationnel",experimental:"Expérimental",desactive:"Désactivé",indisponible:"Indisponible",prevu:"Prévu"};
+const PLUR={operationnel:"opérationnels",experimental:"expérimentaux",desactive:"désactivés",indisponible:"indisponibles",prevu:"prévus"};
+const STATS=[["","Tous les services"],["operationnel","Opérationnels"],["experimental","Expérimentaux"],["desactive","Désactivés"],["indisponible","Indisponibles"],["prevu","Prévus"]];
 let D=null, F={q:"",etat:"",cat:"",mat:"",acc:""}, R=null;   // R : réponse de la recherche par intention (serveur)
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let favs=new Set(store.get("fygo-portail-favoris",[]));
@@ -108,8 +130,7 @@ function matches(s){const q=F.q.trim().toLowerCase();
  return filters(s)}
 function filters(s){
  if(F.cat&&s.categorie!==F.cat)return false;if(F.mat&&s.maturite!==F.mat)return false;if(F.acc&&s.acces!==F.acc)return false;
- if(F.etat==="experimental")return s.maturite==="experimental"||s.maturite==="developpement";
- if(F.etat&&s.etat!==F.etat)return false;return true}
+ if(F.etat&&s.etat_public!==F.etat)return false;return true}
 function card(s){
  const href=safeHref(s.url), fav=favs.has(s.id);
  const favBtn=el("button",{class:"fav","aria-pressed":fav?"true":"false",title:fav?"Retirer des favoris":"Ajouter aux favoris","aria-label":"Favori : "+s.nom,
@@ -139,13 +160,34 @@ function card(s){
  else if(s.etat==="prevu"){act=el("span",{class:"note"},"Pas encore disponible.")}
  else if(s.commande){act=el("span",{class:"note"},"Pas d'interface web : en ligne de commande.")}
  else act=el("span",{class:"note"},"Sans interface.");
- return el("article",{class:"card","data-id":s.id},
+ return el("article",{class:"card","data-id":s.id,id:"svc-"+s.id},
   el("h3",{},el("span",{class:"n"},s.nom),favBtn),
-  el("div",{class:"badges"},el("span",{class:"b e-"+s.etat},el("span",{class:"dot","aria-hidden":"true"}),ETATS[s.etat]||s.etat),
+  el("div",{class:"badges"},el("span",{class:"b p-"+s.etat_public,title:s.etat_public_raison||""},el("span",{class:"dot","aria-hidden":"true"}),PUB[s.etat_public]||s.etat_public),
+   el("span",{class:"b e-"+s.etat,title:"État technique vérifié"},ETATS[s.etat]||s.etat),
    el("span",{class:"b s-"+(s.statut||s.maturite),title:"Maturité : "+(D.maturites[s.maturite]||s.maturite)},(D.statuts||{})[s.statut]||D.maturites[s.maturite]||s.maturite),
    el("span",{class:"b m-production",title:"Niveau d'autorisation"},D.acces[s.acces]||s.acces),
    s.vue?el("span",{class:"b m-production"},D.vues[s.vue]||s.vue):null),
   el("p",{class:"desc"},s.description),meta,cmd,el("div",{class:"actions"},act))}
+function figs(list){return el("div",{class:"figs"},list.map(f=>el("div",{class:"fig"+(f.valeur==null?" nl":""),title:"Source : "+f.source+(f.erreur?" — "+f.erreur:"")},
+ el("b",{},f.valeur==null?(f.erreur||"non lu"):String(f.valeur)),el("span",{},f.libelle))))}
+function sections(){   // V0.12 : sections d'usage ; services, états et chiffres viennent tous de /api/portal (rien d'écrit ici)
+ const box=document.getElementById("sections"), on=!F.q.trim()&&!F.etat&&!F.cat&&!F.mat&&!F.acc;box.replaceChildren();
+ if(!on||!D.sections)return;
+ box.append(el("h2",{},"Sections"),el("nav",{class:"toc","aria-label":"Sommaire des sections"},D.sections.map(x=>el("a",{href:"#sec-"+x.id},x.titre))),
+  el("div",{class:"secgrid"},D.sections.map(x=>{
+   const extra=x.id==="vue-generale"&&D.compte_public?Object.entries(D.etats_publics||PUB).map(([k,l])=>({libelle:"services « "+l.toLowerCase()+" »",valeur:D.compte_public[k]??0,source:"état vérifié de chaque service du registre"})):[];
+   const lien=x.lien&&safeHref(x.lien.url);
+   return el("article",{class:"sec",id:"sec-"+x.id,"data-section":x.id},
+    el("h3",{},el("span",{class:"n"},x.titre),el("span",{class:"b p-"+x.etat,title:"État du service principal : "+x.principal},el("span",{class:"dot","aria-hidden":"true"}),PUB[x.etat]||x.etat)),
+    el("p",{class:"desc"},x.resume),
+    figs(extra.concat(x.chiffres||[])),
+    el("ul",{class:"svcs"},x.services.map(i=>{const h=i.url&&safeHref(i.url);
+     return el("li",{"data-id":i.id},el("span",{class:"b p-"+i.etat_public},PUB[i.etat_public]||i.etat_public),
+      i.absent?el("span",{},i.nom):el("a",{href:"#svc-"+i.id,title:"Voir la fiche détaillée"},i.nom),
+      h?el("a",{class:"go",href:h,rel:"noopener"},"Ouvrir"):null,
+      i.commande?el("code",{},i.commande):null,
+      el("span",{class:"r"},i.raison||""))})),
+    el("div",{class:"note"},Object.entries(x.compte||{}).map(([k,n])=>n+" "+(n>1?PLUR[k]:(PUB[k]||k).toLowerCase())).join(" · ")+(lien?"":" · aucun lien : aucune page de cette section n'est vérifiée active")))})))}
 function home(){
  const box=document.getElementById("home"), on=!F.q.trim()&&!F.etat&&!F.cat&&!F.mat&&!F.acc;box.replaceChildren();
  if(!on||!D.accueil||!D.accueil.length)return;
@@ -155,7 +197,7 @@ function home(){
   return el(ok?"a":"div",{class:"homecard"+(ok?"":" off"),href:ok?href:null},el("b",{},s.nom),
    el("span",{class:"b e-"+s.etat},ETATS[s.etat]||s.etat),el("span",{class:"desc"},s.description.split(/[.:;]/)[0].trim()+"."))})))}
 function render(){
- home();
+ sections();home();
  const list=D.services.filter(matches), out=document.getElementById("out");out.replaceChildren();
  const ib=document.getElementById("intent");ib.replaceChildren();
  if(F.q.trim()&&P&&!(R&&R.q===F.q)){ib.append(el("div",{class:"intent"},"Recherche…"));return}
@@ -179,7 +221,7 @@ function render(){
  document.querySelectorAll("#stats .stat").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===F.etat?"true":"false"));
  document.querySelectorAll("#cats .chip").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===F.cat?"true":"false"));
 }
-function count(k){return k===""?D.services.length:k==="experimental"?D.services.filter(s=>s.maturite==="experimental"||s.maturite==="developpement").length:D.services.filter(s=>s.etat===k).length}
+function count(k){return k===""?D.services.length:D.services.filter(s=>s.etat_public===k).length}
 async function load(){
  try{const r=await fetch("/api/portal");if(!r.ok)throw new Error("HTTP "+r.status);D=await r.json()}
  catch(e){document.getElementById("foot").textContent="Registre indisponible ("+e.message+").";return}
