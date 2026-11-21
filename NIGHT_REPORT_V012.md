@@ -185,3 +185,19 @@ Voir docs/V012-ROADMAP.md.
 - Suite complète : **855 tests OK** (5 ignorés).
 - **main** : production intacte, notes de documentation seulement.
 - **Processus expérimentaux** : inventaire de fin de mission au § 9.
+
+## 9. Inventaire des processus en fin de mission (21/11, vers 4 h)
+
+- **Aucun processus expérimental en cours :**
+  - aucun adaptateur sur 8094 ni 8095 ;
+  - aucun llama-server d'essai sur 8086 ;
+  - aucun banc ni sous-agent actif ;
+  - ports d'aperçu 8096 à 8099 libres.
+- **Aperçu restant :** `v010` (8099), arrêté, antérieur à la mission.
+- **Production :**
+  - fygo-ui et fygo-chat-adapter tournent depuis le 20/11 14 h 09, sans variable `FYGO_CHAT_*` ;
+  - fygo-llm, fygo-chat et fygo-search tournent depuis le 18/11 ;
+  - santé **VERTE** ;
+  - main 34f8ef5, propre : notes de reprise seulement.
+- **llama-server :** 4 instances, toutes enfants du routeur de production (fygo-llm). L'une est éveillée depuis plus de
+  9 h : c'est l'effet de la lecture de `/slots` par le portail, corrigé sur la branche.
