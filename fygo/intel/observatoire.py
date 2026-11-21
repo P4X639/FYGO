@@ -53,6 +53,7 @@ HOSTS = {"api.github.com", "huggingface.co", "datasets-server.huggingface.co", "
 MAX_BYTES = 3 * 2**20
 PAUSE = {"api.github.com/search": 6.5, "api.github.com": 1.0}       # recherche GitHub sans jeton : 10 requêtes / minute
 GH_RESERVE = {"core": 5, "search": 1}                                # on s'arrête avant d'épuiser le quota
+GH_WAIT_MAX = 75                                                     # attente maximale d'une réinitialisation proche (s)
 
 CONF_HIGH, CONF_MED = "élevée", "moyenne"
 
@@ -86,7 +87,15 @@ def _urllib(url: str, headers: dict, timeout: float, max_bytes: int):
     req = urllib.request.Request(url, headers=headers)
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
-            return r.status, {k.lower(): v for k, v in r.headers.items()}, r.read(max_bytes + 1)
+            # read(n) peut rendre moins de n octets (lecture partielle) : on lit jusqu'à la fin ou au dépassement.
+            chunks, total = [], 0
+            while total <= max_bytes:
+                c = r.read(min(2**20, max_bytes + 1 - total))
+                if not c:
+                    break
+                chunks.append(c)
+                total += len(c)
+            return r.status, {k.lower(): v for k, v in r.headers.items()}, b"".join(chunks)
     except urllib.error.HTTPError as e:
         return e.code, {k.lower(): v for k, v in (e.headers or {}).items()}, b""
 
@@ -112,7 +121,10 @@ class Http:
         if host == "api.github.com":
             res = "search" if lane.endswith("/search") else "core"
             left, reset = self.quota.get(res, (None, 0))
-            if left is not None and left <= GH_RESERVE[res] and reset > self.clock():
+            if left is not None and left <= GH_RESERVE[res] and 0 < reset - self.clock() <= GH_WAIT_MAX:
+                self.sleep(reset - self.clock() + 1)     # fenêtre de recherche d'une minute : attendre plutôt qu'abandonner
+                self.quota.pop(res, None)
+            elif left is not None and left <= GH_RESERVE[res] and reset > self.clock():
                 raise SourceError(f"quota GitHub « {res} » presque épuisé ({left} restantes) ; reprise après "
                                   f"{time.strftime('%H:%M', time.localtime(reset))}")
         wait = self.pause.get(lane, 0) - (self.clock() - self.last.get(lane, 0))
@@ -139,6 +151,9 @@ class Http:
             raise SourceError(f"HTTP {status} pour {host}{u.path[:80]}")
         if len(body) > max_bytes:
             raise SourceError(f"réponse trop volumineuse (> {max_bytes // 2**20} Mo)")
+        announced = h.get("content-length")
+        if announced and announced.isdigit() and not h.get("content-encoding") and int(announced) != len(body):
+            raise SourceError(f"réponse incomplète ({len(body)} octets sur {announced}) pour {host}{u.path[:80]}")
         self.bytes += len(body)
         if h.get("etag") or h.get("last-modified"):
             self.db.execute("INSERT INTO obs_http(url, etag, last_modified, body, ts) VALUES(?,?,?,?,?) ON CONFLICT(url) DO UPDATE SET "
@@ -148,7 +163,11 @@ class Http:
 
     def json(self, url: str, max_bytes: int = MAX_BYTES):
         body, h = self.get(url, "application/json", max_bytes)
-        return json.loads(body), h
+        try:
+            return json.loads(body), h
+        except ValueError as e:   # corps illisible : ne jamais le resservir via l'ETag (304) aux collectes suivantes
+            self.db.execute("DELETE FROM obs_http WHERE url=?", (url,))
+            raise SourceError(f"JSON illisible pour {urllib.parse.urlsplit(url).netloc} : {str(e)[:80]}") from e
 
 
 def link_count(h: dict, fallback: int) -> int:

@@ -181,7 +181,7 @@ class TestCollecte(Base):
 
     def test_quota_github_respecte(self):
         self.net.routes = {"https://api.github.com/search/": (200, {"x-ratelimit-remaining": "1", "x-ratelimit-resource": "search",
-                                                                    "x-ratelimit-reset": str(T0 + 60)}, {"items": []})}
+                                                                    "x-ratelimit-reset": str(T0 + 3600)}, {"items": []})}
         self.o.http.get("https://api.github.com/search/repositories?q=a")
         with self.assertRaises(SourceError) as e:
             self.o.http.get("https://api.github.com/search/repositories?q=b")
