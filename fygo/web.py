@@ -172,6 +172,11 @@ REDIRECT_401 = ('<script>(()=>{const f=window.fetch;window.fetch=async(...a)=>{c
                 'if(r.status===401&&location.pathname!=="/connexion")location.href="/connexion";return r}})()</script>')
 
 
+# V0.13 : la page de l'Observatoire n'affiche que des données externes non fiables ; aucune ressource tierce, aucun envoi
+OBS_CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
+           "connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+
+
 def make_server(system: System, host: str | None = None, port: int | None = None) -> ThreadingHTTPServer:
     host = host or system.cfg.get("ui.host", "127.0.0.1")
     port = system.cfg.get("ui.port", 8090) if port is None else port
@@ -363,6 +368,12 @@ def make_server(system: System, host: str | None = None, port: int | None = None
             if u.path.startswith("/api/intel/"):
                 from .intel.web import handle_get
                 return self._send(*handle_get(system, u.path, q))
+            if u.path in ("/observatoire", "/dashboard/observatoire"):      # V0.13 : Observatoire IA (page sans donnée)
+                from .intel.web import obs_page
+                return self._send(200, obs_page(), "text/html", {"Content-Security-Policy": OBS_CSP})
+            if u.path.startswith("/api/observatoire/"):
+                from .intel.web import handle_obs_get
+                return self._send(*handle_obs_get(system, u.path, q))
             if u.path in ("/dashboard/decouvrir", "/a-propos"):                 # V0.13 : Découvrir / Comprendre / Explorer (fygo/apropos.html)
                 return self._send(200, (ROOT / "fygo" / "apropos.html").read_text(), "text/html")
             if u.path == "/a-propos/classique":                                  # page « Découvrir FYGO » d'avant la V0.13, conservée intacte
