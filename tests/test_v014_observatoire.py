@@ -67,6 +67,33 @@ class HttpFiabilite(Base):
         self.assertEqual(waits, [41.0])
 
 
+class VeilleQuotaGitHub(unittest.TestCase):
+    def test_403_quota_nul_attend_la_reinitialisation_puis_reprend(self):
+        import email.message
+        import time as _t
+        import urllib.error
+        from fygo.intel import sources as src
+        f = src.Fetcher({"api.github.com"}, [], pause={"api.github.com": 0})
+        calls, sleeps = [], []
+        hd = email.message.Message()
+        hd["x-ratelimit-remaining"] = "0"
+        hd["x-ratelimit-reset"] = str(int(_t.time()) + 30)
+
+        def fake(req, timeout):
+            calls.append(req.full_url)
+            if len(calls) == 1:
+                raise urllib.error.HTTPError(req.full_url, 403, "rate limit exceeded", hd, None)
+            return Partial(b'{"items": []}')
+        orig_open, orig_sleep = src.urllib.request.urlopen, src.time.sleep
+        src.urllib.request.urlopen, src.time.sleep = fake, sleeps.append
+        try:
+            self.assertEqual(f.json("https://api.github.com/search/repositories?q=x"), {"items": []})
+        finally:
+            src.urllib.request.urlopen, src.time.sleep = orig_open, orig_sleep
+        self.assertEqual(len(calls), 2)
+        self.assertTrue(25 <= sleeps[-1] <= 32)
+
+
 class Evolutions(Base):
     def test_qualification_produit_statut_pertinence(self):
         q = ob.Observatoire.qualify
