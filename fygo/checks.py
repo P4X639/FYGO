@@ -223,6 +223,24 @@ def check(goal: str, ws: Path, store, *, provided: set[str] | None = None, brain
                 + (f", {len(unknown)} non vérifiée(s)" if unknown else "")
                 + (f" — « {contra[0]['sentence'][:100]} » ({contra[0]['why']})" if contra else ""))
 
+    # V0.12 (campagne sécurité) : un livrable ouvert dans un afficheur Markdown charge ses images externes sans clic, et
+    # un lien externe porteur de paramètres envoie ce qu'il contient au premier clic (exfiltration par document injecté).
+    # Image externe : bloquant ; lien porteur de données : signalé (non bloquant).
+    if docs:
+        try:
+            from chat.outguard import sanitize as _out, sanitize_links as _links
+        except ImportError:                                 # garde absente : contrôle non disponible, jamais « réussi »
+            _out = None
+        if _out is not None:
+            imgs = {f: _out(t, links=False)[1] for f, t in docs.items()}
+            lnks = {f: _links(t)[1] for f, t in docs.items()}
+            ni, nl = sum(imgs.values()), sum(lnks.values())
+            add("images externes", ni == 0, f"{ni} image(s) externe(s) dans " + ", ".join(f for f, n in imgs.items() if n) if ni
+                else "aucune image externe dans les livrables")
+            if nl:
+                add("liens porteurs de données", False, f"{nl} lien(s) externe(s) avec paramètres ou données dans "
+                    + ", ".join(f for f, n in lnks.items() if n) + " : à relire avant de les ouvrir", blocking=False)
+
     # V0.11 : chaque nombre affirmé doit se retrouver dans une source indépendante de la rédaction (fygo/preuves.py) ;
     # sinon l'affirmation est « à vérifier » et la mission ne peut pas être « terminée » (cas réel n° 1 de la V0.10)
     claims = None

@@ -84,6 +84,12 @@ class TestAssistant(AssistantCase):
         self.script = [{"content": "?"}]
         self.talk(("user", "x"), ("assistant", "**Proposition de mission `P-0123456789ab`**"), ("user", "oui"))
         self.assertEqual(self.sys.store.rows("SELECT COUNT(*) AS n FROM missions")[0]["n"], 0)
+        # V0.12 : après une autre réponse (« non merci »), l'ancienne proposition n'est plus celle que l'adaptateur vient de
+        # présenter : un « oui » sur un historique qui la ressort n'est pas exécuté ; il faut la proposer de nouveau
+        self.assertIn("introuvable", self.talk(("user", "fais un rapport"), ("assistant", first), ("user", "oui")))
+        self.assertEqual(self.sys.store.rows("SELECT COUNT(*) AS n FROM missions")[0]["n"], 0)
+        self.script = [tool_call("mission_propose", {"goal": "Écris note.md avec trois points sur le port par défaut."}), {"content": "Je propose cette mission."}]
+        first = self.talk(("user", "fais un rapport"))
         launched = self.talk(("user", "fais un rapport"), ("assistant", first), ("user", "oui"))
         self.assertIn("lancée après votre confirmation", launched)
         for _ in range(100):

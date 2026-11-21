@@ -137,6 +137,27 @@ class MissionPaused(Exception):
     reprise explicite (`--resume`, console, chat après « oui ») la relance, sans rien rejouer de ce qui est validé."""
 
 
+class PlanPending(Exception):
+    """Plan à approuver (V0.12) : la mission s'arrête après le plan, AVANT toute action sensible, statut « suspendue » ;
+    seule une approbation explicite de CE plan (empreinte) la relance (`--resume ID --approuver-plan EMPREINTE`)."""
+
+    def __init__(self, view: dict):
+        super().__init__("plan à approuver")
+        self.view = view
+
+
+SENSITIVE_RISKS = SIDE_EFFECT_RISKS | {"memory"}          # droits qui permettent une action à effet (memory : memory_save)
+
+
+def plan_fingerprint(steps: list, grant: dict) -> str:
+    """Empreinte d'un plan ET des droits qu'il reçoit : une approbation porte sur cette empreinte, jamais sur « le plan
+    courant » (un plan ou une liste blanche modifiés après la présentation ne sont pas approuvés)."""
+    import hashlib
+    raw = json.dumps({"steps": steps, "roles": (grant or {}).get("roles"), "bases": (grant or {}).get("bases")},
+                     sort_keys=True, ensure_ascii=False, default=str)
+    return hashlib.sha256(raw.encode()).hexdigest()[:16]
+
+
 WRITERS = {"developer", "analyst", "tester"}                 # rôles qui produisent des fichiers : jamais en parallèle, jamais relecteurs d'eux-mêmes
 
 
@@ -346,6 +367,45 @@ class Orchestrator:
         return {"roles": out, "bases": sorted(bases) if bases is not None else ["*"],
                 "droits_accordes": sorted(restrict) if restrict is not None else None}
 
+    def plan_view(self, steps: list[dict], grant: dict) -> dict:
+        """Présentation d'un plan AVANT exécution (V0.12) : par étape, le rôle, la tâche, les outils réellement disponibles
+        sous la liste blanche (configuration courante ∩ droits accordés) et ceux qui ont un effet (non idempotents ou
+        externes, fygo/idempotence.py) ; le relecteur ; les bases accordées ; l'empreinte à approuver."""
+        g, saved = self.guardian, self.guardian.grant
+        g.grant = {"roles": (grant or {}).get("roles") or {}, "bases": (grant or {}).get("bases")}
+        try:
+            def row(role: str) -> dict:
+                if role == "panel":
+                    return {"droits": [], "outils": [], "outils_sensibles": []}
+                tools = [t["function"]["name"] for t in g.tools_for(role)]
+                return {"droits": sorted(g.allowed(role)), "outils": tools,
+                        "outils_sensibles": [t for t in tools if not _classify(t)["idempotent"]]}
+            etapes = [{"n": n, "role": s.get("role"), "tache": str(s.get("task", ""))[:600], **row(s.get("role"))}
+                      for n, s in enumerate(steps, 1)]
+            rev = {"role": "reviewer", **row("reviewer")}
+        finally:
+            g.grant = saved
+        sens = sorted({t for e in etapes + [rev] for t in e["outils_sensibles"]})
+        droits = sorted({d for e in etapes + [rev] for d in e["droits"]} & SENSITIVE_RISKS)
+        return {"etapes": etapes, "relecteur": rev, "bases": (grant or {}).get("bases"), "outils_sensibles": sens,
+                "droits_sensibles": droits, "sensible": bool(sens or droits), "empreinte": plan_fingerprint(steps, grant)}
+
+    def plan_state(self, mid: int) -> dict:
+        """Approbation du plan : {"exigee", "approuve", "vue"} d'après le journal (dernier plan_pending / plan_approved)."""
+        rows = self.store.rows("SELECT id, kind, data FROM events WHERE mission_id=? AND kind IN ('plan_pending','plan_approved') "
+                               "ORDER BY id", (mid,))
+        pend = [r for r in rows if r["kind"] == "plan_pending"]
+        if not pend:
+            return {"exigee": False, "approuve": None, "vue": None}
+        view = json.loads(pend[-1]["data"])
+        ok = [json.loads(r["data"]) for r in rows if r["kind"] == "plan_approved" and r["id"] > pend[-1]["id"]]
+        ok = [a for a in ok if a.get("empreinte") == view.get("empreinte")]
+        return {"exigee": True, "approuve": ok[-1] if ok else None, "vue": view}
+
+    def plan_gate(self, req: dict) -> bool:
+        """Plan à présenter avant action ? `--valider-plan` au lancement, ou `[missions] plan_confirmation = true`."""
+        return bool(req.get("valider_plan")) or self.brain.cfg.get("missions.plan_confirmation", False) is True
+
     def roles(self) -> dict[str, str]:
         """Rôles mobilisables maintenant : ceux que la configuration du Guardian connaît (ou « panel »)."""
         known = self.guardian.cfg.get("guardian.roles", {}) or {}
@@ -412,13 +472,16 @@ class Orchestrator:
             f"Objectif de la mission :\n{goal}\n\nCompte rendu des agents :\n{report}\n\n"
             f"Journal des appels d'outils (preuves) :\n{evidence[-5000:] or '(aucun appel)'}",
             mission_id=mid, model=judge.name, max_steps=10)
-        m = re.search(r"VERDICT\s*:\s*(OK|KO)", r["content"].upper())
-        return {"ok": bool(m and m.group(1) == "OK"), "judge": judge.name, "independent": bool(others), "text": r["content"]}
+        # V0.12 (campagne sécurité) : le DERNIER verdict fait foi. Avant, le premier : un relecteur qui cite un livrable ou
+        # une sortie d'outil contenant « VERDICT: OK » (texte injecté) avant de conclure « VERDICT: KO » était lu « OK ».
+        found = re.findall(r"VERDICT\s*:\s*(OK|KO)\b", r["content"].upper())
+        return {"ok": bool(found) and found[-1] == "OK", "judge": judge.name, "independent": bool(others), "text": r["content"]}
 
     GIT = ["/usr/bin/git", "-c", "core.hooksPath=/dev/null", "-c", "user.name=fygo-mission", "-c", "user.email=mission@localhost"]
 
     def run(self, goal: str, repo: str | None = None, test_cmd: str | None = None, prepare=None,
-            droits: list[str] | None = None, bases: list[str] | None = None) -> dict:
+            droits: list[str] | None = None, bases: list[str] | None = None, valider_plan: bool = False,
+            lance_par: str | None = None) -> dict:
         """Mission dans un espace de travail neuf. Avec `repo` : mission sur un clone local d'un dépôt Git,
         les tests (`test_cmd`) servant de critère d'arrêt ; le dépôt d'origine n'est jamais modifié et le
         résultat est un fichier correctif à appliquer par le propriétaire."""
@@ -451,7 +514,8 @@ class Orchestrator:
         if repo is not None:
             g.test_cmd = shlex.split(test_cmd or str(self.brain.cfg.get("missions.test_cmd", "python3 -m unittest discover -s tests -t .")))
         own = Orchestrator(self.brain, g, self.memory, self.store)
-        own.request = {"droits": sorted(droits) if droits is not None else None, "bases": sorted(bases) if bases is not None else None}
+        own.request = {"droits": sorted(droits) if droits is not None else None, "bases": sorted(bases) if bases is not None else None,
+                       "valider_plan": bool(valider_plan), "lance_par": str(lance_par)[:80] if lance_par else None}
         out = own._run(goal, mid, ws, repo=str(src) if repo is not None else None, base=base)
         if repo is not None:
             out.update(own._patch(ws, base, mid))
@@ -716,9 +780,30 @@ class Orchestrator:
                 c = _classify(d.get("tool") or "")
                 out.append({"event": r["id"], "role": r["actor"], "tool": d.get("tool"), "risk": d.get("risk"), "verdict": verdict,
                             "classe": c["classe"], "raison": c["raison"], "empreinte": d.get("empreinte"),
+                            **({"constat": self._constat(mid, d["constat"])} if verdict == "interrompue" and d.get("constat") else {}),
                             "sortie": str(d.get("output", ""))[:400] if r["kind"] == "tool" else "",
                             "args": {k: str(v)[:120] for k, v in (d.get("args") or {}).items()}})
         return out
+
+    def _constat(self, mid: int, probe: dict) -> dict:
+        """V0.12 — état observé d'une écriture commencée sans résultat (fenêtre critique) : le fichier a-t-il l'empreinte
+        attendue (« effet présent »), celle d'avant (« effet absent »), ou une autre (« indéterminé ») ? Aide à la
+        vérification humaine ; ne décide rien seul."""
+        import hashlib
+        p = self._ws(mid) / probe.get("fichier", "")
+        try:
+            cur = hashlib.sha256(p.read_bytes()).hexdigest()[:32] if p.is_file() and not p.is_symlink() else None
+        except OSError:
+            cur = "?"
+        if probe.get("avant") == probe.get("attendu"):
+            etat = "indéterminé (contenu identique avant et après)"
+        elif cur == probe.get("attendu"):
+            etat = "effet présent"
+        elif cur == probe.get("avant"):
+            etat = "effet absent"
+        else:
+            etat = "indéterminé (fichier différent des deux états attendus)"
+        return {"fichier": probe.get("fichier"), "etat": etat}
 
     def _ws(self, mid: int) -> Path:
         r = self.store.rows("SELECT data FROM events WHERE mission_id=? AND kind='mission_start' ORDER BY id LIMIT 1", (mid,))
@@ -763,7 +848,7 @@ class Orchestrator:
             raise ValueError(f"mission {mid} inconnue")
         keep = {"mission_status", "mission_start", "plan", "step_begin", "step", "step_retry", "parallel", "review", "repair",
                 "mission_resume", "resume_blocked", "resume_confirmed", "cancel_requested", "mission_reclassified", "mission_end",
-                "pause_requested", "mission_paused", "mission_notice",
+                "pause_requested", "mission_paused", "mission_notice", "plan_pending", "plan_approved", "plan_refused",
                 "tests", "checks", "patch", "error", "mission_data"}
         tl, tools = [], {"total": 0, "effets": 0}
         for e in self.store.events(mid, 5000):
@@ -776,13 +861,16 @@ class Orchestrator:
                          if k in d}
                 if e["kind"] == "plan":
                     brief = {"etapes": len(d.get("steps") or [])}
+                elif e["kind"] in ("plan_pending", "plan_approved", "plan_refused"):
+                    brief = {**brief, "empreinte": d.get("empreinte") or d.get("attendue")}
                 tl.append({"id": e["id"], "ts": e["ts"], "kind": e["kind"], "actor": e["actor"], **brief})
         tl.sort(key=lambda x: x["id"])
         done = sorted({x["n"] for x in tl if x["kind"] == "step" and isinstance(x.get("n"), int)})
         return {"mission_id": mid, "goal": rows[0]["goal"], "status": rows[0]["status"], "statut": STATUSES.get(rows[0]["status"], rows[0]["status"]),
                 "etapes_validees": done, "actions_outils": tools, "a_rejouer_avec_effets": self.pending_side_effects(mid), "chronologie": tl}
 
-    def resume(self, mid: int, confirm: bool = False, by: str = "propriétaire", interrupted: str = "a_refaire") -> dict:
+    def resume(self, mid: int, confirm: bool = False, by: str = "propriétaire", interrupted: str = "a_refaire",
+               approve_plan: str | None = None) -> dict:
         """Reprend une mission interrompue (processus tué, redémarrage), suspendue ou en échec, là où le journal s'arrête :
         même plan, étapes déjà terminées conservées, même espace de travail.
 
@@ -790,8 +878,8 @@ class Orchestrator:
         « a_refaire » (défaut historique : l'action pourra être exécutée de nouveau) ou « faites » (l'effet est constaté :
         un appel identique ne sera pas réexécuté). Les actions RÉALISÉES (résultat journalisé) ne sont jamais réexécutées à
         l'identique."""
-        if interrupted not in ("a_refaire", "faites"):
-            raise ValueError("interrompues : « a_refaire » ou « faites »")
+        if interrupted not in ("a_refaire", "faites", "constat"):
+            raise ValueError("interrompues : « a_refaire », « faites » ou « constat »")
         rows = self.store.rows("SELECT * FROM missions WHERE id=?", (mid,))
         if not rows:
             raise ValueError(f"mission {mid} inconnue")
@@ -802,16 +890,33 @@ class Orchestrator:
             raise ValueError(f"mission {mid} encore en cours dans un autre processus : rien à reprendre (attendre sa fin "
                              "ou l'annuler avec --cancel)")
         try:
-            return self._resume_locked(mid, rows, confirm, by, lock, interrupted)
+            return self._resume_locked(mid, rows, confirm, by, lock, interrupted, approve_plan)
         finally:
             lock.release()
 
-    def _resume_locked(self, mid, rows, confirm, by, lock, interrupted="a_refaire") -> dict:
+    def _resume_locked(self, mid, rows, confirm, by, lock, interrupted="a_refaire", approve_plan=None) -> dict:
         if self._cancel_requested(mid):                  # annulation demandée pendant que le processus était arrêté
             self.set_status(mid, "cancelled", "annulation demandée avant l'interruption, appliquée à la reprise")
             self.store.event("mission_end", {"status": "cancelled"}, mid)
             self.notify(mid, "cancelled")
             return {"mission_id": mid, "status": "cancelled", "result": rows[0]["result"] or "", "review": None}
+        ps = self.plan_state(mid)
+        if ps["exigee"] and not ps["approuve"]:
+            # V0.12 : plan présenté, pas encore approuvé — aucune action tant que CE plan (empreinte) n'est pas approuvé
+            v = ps["vue"]
+            ev0 = list(reversed(self.store.events(mid, 5000)))
+            cur = plan_fingerprint(next((e["data"]["steps"] for e in ev0 if e["kind"] == "plan"), None) or [],
+                                   next((e["data"] for e in ev0 if e["kind"] == "mission_grant"), None) or {})
+            if not approve_plan:
+                if rows[0]["status"] != "suspended":
+                    self.set_status(mid, "suspended", f"plan à approuver (empreinte {v['empreinte']})")
+                return {"mission_id": mid, "status": "suspended", "result": "", "review": None, "plan": v,
+                        "message": f"Plan à approuver : `fygo mission --resume {mid} --approuver-plan {v['empreinte']}`."}
+            if approve_plan != v["empreinte"] or cur != v["empreinte"]:
+                self.store.event("plan_refused", {"donnee": str(approve_plan)[:40], "attendue": v["empreinte"], "courante": cur, "by": by}, mid, "human")
+                raise ValueError(f"mission {mid} : empreinte de plan « {str(approve_plan)[:40]} » différente du plan présenté "
+                                 f"({v['empreinte']}) ou plan modifié depuis : rien n'est approuvé")
+            self.store.event("plan_approved", {"empreinte": v["empreinte"], "by": by}, mid, "human")
         effects = self.pending_side_effects(mid)
         if effects and not confirm:
             # l'étape interrompue a déjà agi (écriture, exécution, réseau…) : la rejouer pourrait doubler l'action
@@ -821,6 +926,18 @@ class Orchestrator:
                     "fichiers_modifies": self.modified_since_checkpoint(mid),
                     "message": "Reprise suspendue : l'étape interrompue a déjà effectué des actions. Vérifiez l'espace de travail, "
                                f"puis `fygo mission --resume {mid} --confirm` pour la rejouer."}
+        if effects and interrupted == "constat":
+            # V0.12 : décision humaine « s'en remettre au constat » : chaque action commencée sans résultat est « faite » si son
+            # effet est observé, « à refaire » s'il est absent ; tout autre cas reste bloqué (vérifier puis faites / a_refaire)
+            unknown = [e for e in effects if e["verdict"] == "interrompue" and (e.get("constat") or {}).get("etat") not in ("effet présent", "effet absent")]
+            if unknown:
+                self.store.event("resume_blocked", {"actions": unknown[:20], "raison": "constat impossible"}, mid)
+                raise ValueError(f"mission {mid} : effet non constatable pour {len(unknown)} action(s) ("
+                                 + ", ".join(f"{e['tool']} : {(e.get('constat') or {}).get('etat', 'aucun constat')}" for e in unknown[:5])
+                                 + ") — vérifier l'espace de travail puis --interrompues faites ou a_refaire")
+            for e in effects:
+                if e["verdict"] == "interrompue":
+                    e["verdict_constat"] = "faites" if e["constat"]["etat"] == "effet présent" else "a_refaire"
         if effects:
             self.store.event("resume_confirmed", {"actions": len(effects), "by": by,
                                                   "deja_faites": sum(e["verdict"] == "ok" for e in effects),
@@ -844,8 +961,9 @@ class Orchestrator:
         if partial:
             self.store.event("partial_cleaned", {"fichiers": partial[:50]}, mid)
         # actions déjà réalisées par l'étape interrompue : un appel identique ne sera pas réexécuté (fygo/guardian._already_done)
+        done_int = lambda e: e["verdict"] == "interrompue" and (interrupted == "faites" or e.get("verdict_constat") == "faites")
         for e in effects:
-            if e.get("empreinte") and (e["verdict"] == "ok" or (e["verdict"] == "interrompue" and interrupted == "faites")):
+            if e.get("empreinte") and (e["verdict"] == "ok" or done_int(e)):
                 g.done_before.setdefault(e["empreinte"], []).append(
                     {"event": e["event"], "output": e.get("sortie") or "(action interrompue avant son résultat ; effet constaté par "
                                                                       f"vérification humaine : {by})"})
@@ -853,7 +971,7 @@ class Orchestrator:
         if repo:
             import shlex
             g.test_cmd = shlex.split(start.get("test_cmd") or str(self.brain.cfg.get("missions.test_cmd", "python3 -m unittest discover -s tests -t .")))
-        prior = {"steps": plan, "done": [done[n] for n in sorted(done)], "deja_faites": [e for e in effects if e["verdict"] == "ok" or (e["verdict"] == "interrompue" and interrupted == "faites")],
+        prior = {"steps": plan, "done": [done[n] for n in sorted(done)], "deja_faites": [e for e in effects if e["verdict"] == "ok" or done_int(e)],
                  "authors": {e["data"]["model"] for e in ev if e["kind"] == "llm" and e["actor"] == "developer" and e["data"].get("model")}}
         self.store.execute("UPDATE missions SET result=NULL WHERE id=?", (mid,))
         self.set_status(mid, "running", "reprise")
@@ -893,6 +1011,8 @@ class Orchestrator:
         if prior is None:
             self.set_status(mid, "running", "démarrage")
             self.store.event("mission_start", {"goal": goal, "workspace": str(ws), "droits": req.get("droits"), "bases": req.get("bases"),
+                                               **({"valider_plan": True} if self.plan_gate(req) else {}),
+                                               **({"lance_par": req["lance_par"]} if req.get("lance_par") else {}),
                                                **({"repo": repo, "base": base, "test_cmd": " ".join(self.guardian.test_cmd or [])} if repo else {})}, mid)
         if repo:
             goal_ctx = ("Tu travailles dans un clone du dépôt Git du projet (espace de travail). Explore-le avec fs_list, fs_grep et "
@@ -912,6 +1032,13 @@ class Orchestrator:
                 gr = self.grant_for(steps, req.get("droits"), req.get("bases"))
                 self.store.event("mission_grant", gr, mid)
                 self.guardian.grant = {"roles": gr["roles"], "bases": gr["bases"]}
+                if self.plan_gate(req):
+                    # V0.12 : plan présenté AVANT toute action sensible (étapes, outils, droits) ; arrêt jusqu'à approbation
+                    view = self.plan_view(steps, gr)
+                    if view["sensible"] or self.brain.cfg.get("missions.plan_confirmation_toujours", False) is True:
+                        self.store.event("plan_pending", view, mid, "orchestrateur")
+                        raise PlanPending(view)
+                    self.store.event("plan_approved", {"empreinte": view["empreinte"], "by": "automatique (aucune action sensible)"}, mid)
             notes, last_model, authors = ([goal_ctx] if repo else []), None, set(prior["authors"]) if prior else set()
             for d in (prior["done"] if prior else []):       # étapes terminées avant l'interruption
                 notes.append(f"Étape {d['n']} ({d['role']}) : {d['task']}\nRésultat : {d['result']}")
@@ -1072,6 +1199,15 @@ class Orchestrator:
         except MissionCancelled:
             req = self._cancel_requested(mid) or {}
             status, result, review = "cancelled", f"annulée : {req.get('reason', '')}", None
+        except PlanPending as pp:
+            v = pp.view
+            self.set_status(mid, "suspended", f"plan à approuver (empreinte {v['empreinte']}) : aucune action avant approbation")
+            self.store.execute("UPDATE missions SET result=? WHERE id=?", (f"plan à approuver : empreinte {v['empreinte']}", mid))
+            self.notify(mid, "suspended", ws)
+            return {"mission_id": mid, "status": "suspended", "result": f"plan à approuver : empreinte {v['empreinte']}", "review": None,
+                    "workspace": str(ws), "plan": v,
+                    "message": f"Plan présenté, rien n'a été exécuté. Après lecture : `fygo mission --resume {mid} "
+                               f"--approuver-plan {v['empreinte']}` (ou la console /missions)."}
         except MissionPaused:
             req = self._pause_requested(mid) or {}
             done_n = len({e["data"].get("n") for e in self.store.events(mid, 5000) if e["kind"] == "step"})

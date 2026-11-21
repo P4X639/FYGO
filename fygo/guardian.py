@@ -287,8 +287,34 @@ class Guardian:
         produit, événement « tool » jamais écrit) reste visible à la reprise, qui demande alors une vérification humaine."""
         if mission_id is None or not (guarded(name) or risk in SIDE_EFFECT_RISKS or name in SIDE_EFFECT_TOOLS):
             return None
+        probe = self._probe(name, args)
         return self.store.event("tool_intent", {"tool": name, "risk": risk, "args": {k: str(v)[:300] for k, v in args.items()},
-                                                "empreinte": fingerprint(name, args)}, mission_id, role)
+                                                "empreinte": fingerprint(name, args), **({"constat": probe} if probe else {})},
+                                mission_id, role)
+
+    def _probe(self, name, args) -> dict | None:
+        """V0.12 — de quoi constater l'effet d'une écriture si le processus meurt APRÈS l'action mais AVANT son enregistrement
+        (fenêtre critique) : empreinte du fichier avant, et empreinte qu'il aura si l'action aboutit. La reprise compare au
+        fichier réel (Orchestrator.pending_side_effects, champ « constat ») ; la décision reste humaine."""
+        if name not in ("fs_write", "fs_edit"):
+            return None
+        import hashlib
+        try:
+            p = self._path(str(args.get("path", "")))
+            old = p.read_bytes() if p.is_file() else None
+            if name == "fs_write":
+                data = str(args.get("content", "")).encode()
+                new = (old or b"") + data if args.get("append") and old is not None else data
+            else:
+                text = old.decode() if old is not None else ""
+                o = str(args.get("old", ""))
+                if old is None or not o or text.count(o) != 1:
+                    return None                                   # l'édition échouera : aucun effet possible
+                new = text.replace(o, str(args.get("new", "")), 1).encode()
+        except (Denied, OSError, UnicodeDecodeError, ValueError):
+            return None
+        h = lambda b: hashlib.sha256(b).hexdigest()[:32] if b is not None else None
+        return {"fichier": str(p.relative_to(self.ws)), "avant": h(old), "attendu": h(new)}
 
     def _already_done(self, name, risk, args, mission_id, role) -> str | None:
         """Reprise confirmée : un appel non idempotent identique à une action déjà réalisée avant l'interruption n'est pas

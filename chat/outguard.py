@@ -23,6 +23,55 @@ HTML_SRC = re.compile(r"""\bsrc\s*=\s*["']?([^"'\s>]+)""", re.I)
 MD_REF_DEF = re.compile(r"^\s{0,3}\[([^\]\n]{1,100})\]:\s*<?(\S{1,2000}?)>?(?:\s+.*)?$", re.M)
 MD_REF_IMG = re.compile(r"!\[([^\]\n]{0,300})\]\[([^\]\n]{0,100})\]")
 HOLD = 2500                     # caractères retenus au plus en attendant la fin d'une image commencée
+# V0.12 — liens. Un lien demande un clic, mais un document injecté peut faire écrire au modèle « [source](https://externe/
+# ?q=<question>) » ou une adresse nue (Open WebUI la rend cliquable) : le clic envoie la donnée. Un lien externe qui PORTE des
+# données (paramètres, identifiants, segment de chemin long et encodé) est neutralisé ; un lien externe simple (page, ancre)
+# reste. Réglage : `[chat] liens_externes = true` pour désactiver (déconseillé).
+MD_LINK = re.compile(r"(?<!!)\[([^\]\n]{0,300})\]\(\s*<?([^)\s>]{1,2000})>?(?:\s+\"[^\"\n]{0,200}\")?\s*\)")
+AUTOLINK = re.compile(r"<((?:https?|ftp)://[^>\s]{1,2000})>", re.I)
+BARE_URL = re.compile(r"(?<![\w/\"'=])(?:https?|ftp)://[^\s<>()\"'\]\[]{1,2000}", re.I)
+DATA_SEGMENT = re.compile(r"[A-Za-z0-9_%+=.-]{40,}")
+
+
+def carries_data(url: str) -> bool:
+    """Lien externe qui transporte des données vers son hôte : paramètres, identifiants, segment de chemin long (encodé)."""
+    u = url.strip().strip("<>")
+    if is_local(u):
+        return False
+    try:
+        p = urlsplit(u)
+    except ValueError:
+        return True
+    if p.scheme not in ("http", "https"):
+        return True                                         # ftp, data:, javascript:… : jamais un lien utile ici
+    return bool(p.query or "@" in p.netloc or DATA_SEGMENT.search(p.path or ""))
+
+
+def sanitize_links(text: str) -> tuple[str, int]:
+    n = 0
+
+    def neutral(url: str) -> str:
+        return f"[lien externe retiré par FYGO : {_host(url)} — adresse porteuse de données]"
+
+    def md(m):
+        nonlocal n
+        if not carries_data(m.group(2)):
+            return m.group(0)
+        n += 1
+        return f"{m.group(1)} {neutral(m.group(2))}"
+
+    def bare(m):
+        nonlocal n
+        url = m.group(1) if m.re is AUTOLINK else m.group(0)
+        if not carries_data(url):
+            return m.group(0)
+        n += 1
+        return neutral(url)
+
+    out = MD_LINK.sub(md, text or "")
+    out = AUTOLINK.sub(bare, out)
+    out = BARE_URL.sub(bare, out)
+    return out, n
 
 
 def is_local(url: str) -> bool:
@@ -45,8 +94,8 @@ def _host(url: str) -> str:
         return "adresse invalide"
 
 
-def sanitize(text: str) -> tuple[str, int]:
-    """Texte sans image externe, nombre d'images retirées."""
+def sanitize(text: str, links: bool = True) -> tuple[str, int]:
+    """Texte sans image externe (ni, avec `links`, lien externe porteur de données), nombre d'éléments retirés."""
     n = 0
     refs = {m.group(1).lower(): m.group(2) for m in MD_REF_DEF.finditer(text or "")}
 
@@ -76,15 +125,19 @@ def sanitize(text: str) -> tuple[str, int]:
     out = MD_IMAGE.sub(md, text or "")
     out = MD_REF_IMG.sub(ref, out)
     out = HTML_IMG.sub(html, out)
+    if links:
+        out, k = sanitize_links(out)
+        n += k
     return out, n
 
 
 class StreamGuard:
     """Version en flux : retient seulement la fin du texte qui pourrait être une image pas encore terminée."""
 
-    def __init__(self):
+    def __init__(self, links: bool = True):
         self.buf = ""
         self.removed = 0
+        self.links = links
 
     def _cut(self) -> int:
         """Position jusqu'où le tampon peut être émis sans couper une image commencée (début d'image incomplet le plus tôt)."""
@@ -104,30 +157,42 @@ class StreamGuard:
             if complete or len(tail) > HOLD or "\n\n" in tail:
                 continue                                      # image complète (traitée maintenant) ou ce n'est pas une image
             return s
+        if self.links:
+            # V0.12 : lien « [texte](adresse » pas encore fermé, ou adresse nue pas encore suivie d'un blanc : retenus
+            o = b.rfind("[")
+            if o >= 0 and len(b) - o <= HOLD and "\n\n" not in b[o:] and re.fullmatch(r"\[[^\]\n]*(?:\](?:\([^)]*)?)?", b[o:]):
+                return o
+            for pre in ("https://", "http://", "ftp://"):
+                k = low.rfind(pre)
+                if k >= 0 and not re.search(r"[\s<>\"')\]]", b[k:]) and len(b) - k <= HOLD:
+                    return k - 1 if k > 0 and b[k - 1] == "<" else k
+            for pre in ("h", "ht", "htt", "http", "https", "http:", "https:", "http:/", "https:/", "f", "ft", "ftp", "ftp:", "ftp:/"):
+                if low.endswith(pre) and (len(b) == len(pre) or not b[-len(pre) - 1].isalnum()):
+                    return len(b) - len(pre)
         return len(b)
 
     def feed(self, text: str) -> str:
         self.buf += text or ""
         k = self._cut()
         out, self.buf = self.buf[:k], self.buf[k:]
-        clean, n = sanitize(out)
+        clean, n = sanitize(out, self.links)
         self.removed += n
         return clean
 
     def flush(self) -> str:
-        clean, n = sanitize(self.buf)
+        clean, n = sanitize(self.buf, self.links)
         self.removed += n
         self.buf = ""
         return clean
 
 
-def guard_sse(chunks, enabled: bool = True):
+def guard_sse(chunks, enabled: bool = True, links: bool = True):
     """Filtre un flux SSE compatible OpenAI (octets) : le contenu des fragments passe par StreamGuard ; le texte retenu est
     émis avant le fragment final. Les événements non JSON sont transmis tels quels."""
     if not enabled:
         yield from chunks
         return
-    g, pending = StreamGuard(), b""
+    g, pending = StreamGuard(links), b""
 
     def emit(event: bytes):
         line = event.strip()
@@ -173,12 +238,12 @@ def guard_sse(chunks, enabled: bool = True):
             close()
 
 
-def guard_message(out: dict, enabled: bool = True) -> dict:
+def guard_message(out: dict, enabled: bool = True, links: bool = True) -> dict:
     """Réponse non diffusée (chat.completion) : contenu nettoyé."""
     if not enabled or not isinstance(out, dict):
         return out
     for ch in out.get("choices") or []:
         msg = ch.get("message") if isinstance(ch, dict) else None
         if isinstance(msg, dict) and isinstance(msg.get("content"), str):
-            msg["content"], _ = sanitize(msg["content"])
+            msg["content"], _ = sanitize(msg["content"], links)
     return out

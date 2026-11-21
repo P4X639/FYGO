@@ -181,7 +181,7 @@ def make_server(system: System, host: str | None = None, port: int | None = None
     from .webauth import AuthError, WebAuth, is_json
     PUBLIC_API = ("/api/portal", "/api/version", "/api/session", "/api/discover")
     PAGES = {"/missions": "missions.html", "/import": "import.html", "/connexion": "connexion.html", "/labo": "labo.html"}
-    MID = re.compile(r"^/api/missions/(\d{1,9})(/fichier|/reprise|/journal|/annuler|/reprendre|/suspendre)?$")
+    MID = re.compile(r"^/api/missions/(\d{1,9})(/fichier|/reprise|/journal|/annuler|/reprendre|/suspendre|/approuver)?$")
     ref = {}
     jobs, jobs_lock = {}, threading.Lock()                       # indexations lancées depuis l'interface (une à la fois)
 
@@ -274,14 +274,20 @@ def make_server(system: System, host: str | None = None, port: int | None = None
                                   "text/css" if u.path.endswith(".css") else "text/javascript")
             if u.path in PAGES:                                   # pages statiques : aucune donnée, l'API décide des droits
                 return self._send(200, (ROOT / "fygo" / PAGES[u.path]).read_text(), "text/html")
+            sess = None
             if u.path.startswith("/api/") and not u.path.startswith(PUBLIC_API):
-                auth.read(self.headers, "import.lire" if u.path.startswith("/api/import/") else "missions.lire")
+                sess = auth.read(self.headers, "import.lire" if u.path.startswith("/api/import/") else "missions.lire")
+            # V0.12 : journal et liste globaux (ancienne supervision) réservés à « missions.tout_lire » : ils contiennent les
+            # objectifs, arguments et sorties d'outils de TOUTES les missions
+            if sess is not None and u.path in ("/api/missions", "/api/events", "/api/missions/actives") and not sess.can("missions.tout_lire"):
+                raise AuthError(403, "permission « missions.tout_lire » absente du rôle " + sess.role)
             if u.path == "/api/session":
                 return self._send(200, auth.describe(self.headers))
             m = MID.match(u.path)
             if m:
                 mid, sub = int(m.group(1)), m.group(2)
                 try:
+                    wm.check_visible(system, sess, mid)            # V0.12 : mission d'une autre session → « inconnue »
                     if sub is None:
                         return self._send(200, wm.detail(system, mid))
                     if sub == "/fichier":
@@ -297,11 +303,11 @@ def make_server(system: System, host: str | None = None, port: int | None = None
                 st = q.get("statut", [""])[0]
                 if st and not wm.STATUS_OK.match(st):
                     return self._send(400, {"error": "statut inconnu"})
-                return self._send(200, wm.listing(system, st or None))
+                return self._send(200, wm.listing(system, st or None, session=sess))
             if u.path == "/api/missions/actives":
                 return self._send(200, system.orchestrator.active())
             if u.path == "/api/missions/notifications":           # V0.10 : fins de mission (locales, aucune notification externe)
-                return self._send(200, wm.notifications(system, int(q.get("limite", ["20"])[0] or 20)))
+                return self._send(200, wm.notifications(system, int(q.get("limite", ["20"])[0] or 20), session=sess))
             if u.path == "/api/missions/estimation":              # V0.10 : ressources avant lancement (lecture seule, aucun modèle)
                 from .missionestim import estimate
                 return self._send(200, estimate(system, q.get("objectif", [""])[0][:4000]))
@@ -486,18 +492,22 @@ def make_server(system: System, host: str | None = None, port: int | None = None
                 except (KeyError, ValueError, TypeError):
                     return self._send(400, {"error": "requête invalide"})
             m = MID.match(path)
-            if m and m.group(2) in ("/annuler", "/reprendre", "/suspendre") or path == "/api/missions/proposer":
-                perm = {"/annuler": "missions.annuler", "/reprendre": "missions.reprendre",
+            if m and m.group(2) in ("/annuler", "/reprendre", "/suspendre", "/approuver") or path == "/api/missions/proposer":
+                perm = {"/annuler": "missions.annuler", "/reprendre": "missions.reprendre", "/approuver": "missions.approuver",
                         "/suspendre": "missions.suspendre"}.get(m.group(2) if m else None, "missions.proposer")
                 s = auth.write(self.headers, perm)
                 by = f"web ({s.role}, session {s.id})"
                 try:
                     if path == "/api/missions/proposer":
                         return self._send(200, wm.propose(system, str(body.get("objectif", "")), body.get("confirmation"), by,
-                                                          str(body.get("dossier") or "") or None))
+                                                          str(body.get("dossier") or "") or None, body.get("valider_plan") is True,
+                                                          owner=wm.owner_tag(s)))
                     mid = int(m.group(1))
+                    wm.check_visible(system, s, mid)
                     if m.group(2) == "/annuler":
                         return self._send(200, wm.cancel(system, mid, str(body.get("motif", "")), str(body.get("confirmation", "")), by))
+                    if m.group(2) == "/approuver":
+                        return self._send(200, wm.approve_plan(system, mid, body.get("empreinte"), str(body.get("confirmation", "")), by))
                     if m.group(2) == "/suspendre":
                         return self._send(200, wm.pause(system, mid, str(body.get("motif", "")), str(body.get("confirmation", "")), by))
                     return self._send(200, wm.resume(system, mid, body.get("rejouer_actions") is True, str(body.get("confirmation", "")), by,
@@ -517,7 +527,8 @@ def make_server(system: System, host: str | None = None, port: int | None = None
             if auth.mode == "session":                          # identité activée : même chemin que la console (systemd, confirmé)
                 s = auth.write(self.headers, "missions.proposer")
                 try:
-                    return self._send(202, {"accepted": True, **wm.propose(system, goal, True, f"web ({s.role}, session {s.id})")})
+                    return self._send(202, {"accepted": True, **wm.propose(system, goal, True, f"web ({s.role}, session {s.id})",
+                                                                         owner=wm.owner_tag(s))})
                 except (ValueError, RuntimeError) as e:
                     return self._send(400, {"error": str(e)[:300]})
             # mode « off » : comportement historique inchangé (constat A1/A4 de docs/SECURITE-WEB.md)

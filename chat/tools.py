@@ -209,6 +209,11 @@ def _mission_resume(a, args, convo):
     st = a.status(mid)
     if st.get("erreur"):
         raise ValueError(st["erreur"])
+    ps = a.s.orchestrator.plan_state(mid) if st["statut"] == "suspended" else {}
+    if ps.get("exigee") and not ps.get("approuve"):     # V0.12 : le plan se lit et s'approuve hors du chat (empreinte)
+        raise ValueError(f"mission {mid} : son plan attend l'approbation du propriétaire (console /missions ou "
+                         f"`python3 -m fygo mission --resume {mid} --approuver-plan {ps['vue']['empreinte']}`) ; "
+                         "le chat ne peut pas l'approuver à sa place.")
     pending = a.s.orchestrator.pending_side_effects(mid) if st["statut"] == "suspended" else []
     if st["statut"] == "suspended" and pending:     # étape interrompue après une action : vérification humaine, hors chat
         raise ValueError(f"mission {mid} suspendue : l'étape interrompue avait déjà agi (écriture, exécution ou réseau). "

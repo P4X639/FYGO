@@ -203,8 +203,10 @@ class Knowledge:
         self.info(name)
         path = Path(path).resolve()
         sha, src = hashlib.sha256(path.read_bytes()).hexdigest(), str(path)
-        old = self.store.rows("SELECT id, sha256 FROM kb_docs WHERE kb=? AND source=?", (name, src))
-        if old and old[0]["sha256"] == sha:
+        old = self.store.rows("SELECT id, sha256, (SELECT COUNT(*) FROM kb_chunks c WHERE c.doc_id=kb_docs.id) AS n "
+                              "FROM kb_docs WHERE kb=? AND source=?", (name, src))
+        # V0.12 : un document sans aucun extrait (trace d'un ancien arrêt brutal entre deux écritures) n'est pas « inchangé »
+        if old and old[0]["sha256"] == sha and old[0]["n"] > 0:
             return {"source": src, "status": "inchangé"}
         twin = self.store.rows("SELECT name FROM kb_docs WHERE kb=? AND sha256=? AND source!=?", (name, sha, src))
         if twin:
@@ -213,9 +215,10 @@ class Knowledge:
         parts = _ingest.chunks(text, int(self.cfg.get("knowledge.chunk_chars", 1200)))
         if not parts:
             raise KnowledgeError(f"aucun texte dans {path.name}")
-        if old:
-            self.remove(name, src)
-        known = {r["thash"] for r in self.store.rows("SELECT thash FROM kb_chunks WHERE kb=?", (name,))}
+        old_ids = [r["id"] for r in old]
+        known = {r["thash"] for r in self.store.rows(
+            "SELECT thash FROM kb_chunks WHERE kb=?" + (f" AND doc_id NOT IN ({','.join('?' * len(old_ids))})" if old_ids else ""),
+            (name, *old_ids))}
         fresh, dup = [], 0
         for p in parts:
             h = _thash(p)
@@ -225,13 +228,25 @@ class Knowledge:
             known.add(h)
             fresh.append((p, h))
         vecs = self._embed([f"{path.stem}\n{p}" for p, _ in fresh])
-        doc_id = self.store.execute("INSERT INTO kb_docs(kb, source, name, sha256, ts, chars, license, url, meta) VALUES(?,?,?,?,?,?,?,?,?)",
-                                    (name, src, path.name, sha, time.time(), len(text), license, url, json.dumps(meta or {}, ensure_ascii=False))).lastrowid
+        # V0.12 (défaut trouvé par arrêt brutal réel, docs/V012-MISSIONS.md) : ancienne version retirée, document et extraits
+        # écrits dans UNE transaction, après le calcul des vecteurs. Avant : retrait validé avant le calcul (un arrêt pendant
+        # le calcul faisait disparaître le document) et document validé avant ses extraits (un arrêt entre les deux laissait
+        # un document sans extrait, ensuite déclaré « inchangé » : jamais réindexé).
         with self.store.lock:
-            self.store.db.executemany(
-                "INSERT INTO kb_chunks(doc_id, kb, n, of, section, text, thash, embedding) VALUES(?,?,?,?,?,?,?,?)",
-                [(doc_id, name, i + 1, len(fresh), (re.match(r"^\[([^\]\n]*)\]\n", p) or [None, ""])[1], p, h, v) for i, ((p, h), v) in enumerate(zip(fresh, vecs))])
-            self.store.db.commit()
+            db = self.store.db
+            try:
+                for i in old_ids:
+                    db.execute("DELETE FROM kb_chunks WHERE doc_id=?", (i,))
+                    db.execute("DELETE FROM kb_docs WHERE id=?", (i,))
+                doc_id = db.execute("INSERT INTO kb_docs(kb, source, name, sha256, ts, chars, license, url, meta) VALUES(?,?,?,?,?,?,?,?,?)",
+                                    (name, src, path.name, sha, time.time(), len(text), license, url, json.dumps(meta or {}, ensure_ascii=False))).lastrowid
+                db.executemany(
+                    "INSERT INTO kb_chunks(doc_id, kb, n, of, section, text, thash, embedding) VALUES(?,?,?,?,?,?,?,?)",
+                    [(doc_id, name, i + 1, len(fresh), (re.match(r"^\[([^\]\n]*)\]\n", p) or [None, ""])[1], p, h, v) for i, ((p, h), v) in enumerate(zip(fresh, vecs))])
+                db.commit()
+            except BaseException:
+                db.rollback()
+                raise
         models = self.brain.available("embedding")
         self.store.execute("UPDATE kb SET embed_model=? WHERE name=?", (models[0].name if models else None, name))
         self._cache.pop(name, None)
