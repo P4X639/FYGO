@@ -162,6 +162,28 @@ class AuditSources(Base):
         self.assertEqual(a["en_echec"], 2)
 
 
+class Classements(Base):
+    def test_lmarena_un_tableau_par_categorie_derniere_publication(self):
+        def lma(url, headers):
+            cat = "overall" if "overall" in url else "autre"
+            date = "2026-11-19"
+            rows = [{"row": {"model_name": f"M{i}-{cat}", "organization": "o", "license": "Proprietary" if i else "MIT", "rating": 1500 - i,
+                             "rating_lower": 1490 - i, "rating_upper": 1510 - i, "vote_count": 1000, "rank": i + 1, "category": cat,
+                             "leaderboard_publish_date": date}} for i in range(3)]
+            return 200, {}, {"rows": rows}
+        self.net.routes = {"https://datasets-server.huggingface.co/filter?dataset=lmarena": lma,
+                           "https://datasets-server.huggingface.co/": (200, {}, {"rows": []}),
+                           "https://raw.githubusercontent.com/": (200, {}, {"leaderboards": []})}
+        self.o.collect(["benchmarks"])
+        r = self.o.ranking("préférence humaine")
+        self.assertEqual((r["benchmark"], r["tableau"], r["dimension"], r["publication"]), ("LMArena", "text/overall", "qualité", "2026-11-19"))
+        self.assertEqual([x["systeme"] for x in r["resultats"]], ["M0-overall", "M1-overall", "M2-overall"])   # aucun mélange de catégories
+        self.assertEqual(r["resultats"][0]["intervalle"], [1490, 1510])
+        self.assertTrue(r["resultats"][0]["poids_ouverts"])
+        self.assertEqual(self.o.ranking("vision")["dimension"], "multimodalité")
+        self.assertTrue(all(u in ob.DIMENSIONS for u in ob.USAGES))
+
+
 class APropos(Base):
     def test_etat_reel_de_l_observatoire(self):
         from types import SimpleNamespace

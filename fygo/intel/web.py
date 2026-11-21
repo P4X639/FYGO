@@ -253,7 +253,7 @@ def handle_obs_get(system, path: str, q: dict):
     if path == "/api/observatoire/modeles":
         return 200, o.models(arg("fournisseur"), arg("type"), arg("produit"), arg("statut"), arg("q"), arg("hors_sujet") == "1")
     if path == "/api/observatoire/benchmarks":
-        return 200, {"registre": ob.BENCHMARKS, "usages": ob.USAGES, "classement": o.ranking(arg("usage", "code"))}
+        return 200, {"registre": ob.BENCHMARKS, "usages": ob.USAGES, "dimensions": ob.DIMENSIONS, "classement": o.ranking(arg("usage", "code"))}
     if path == "/api/observatoire/tarifs":
         return 200, {"api": o.prices(arg("fournisseur"), arg("q")), "abonnements": o.subscriptions(),
                      "local": o.local_measures(), "reference": {**ob.REFERENCE_SCENARIO, "modeles": ob.REFERENCE_MODELES},

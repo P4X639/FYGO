@@ -273,8 +273,13 @@ BENCHMARKS = [
      "methodologie": "https://arxiv.org/abs/2403.07974", "acces": "fichier JSON du site (performances_generation.json), format non documenté",
      "collecte": False, "raison": "analyseur non écrit en V0.13 (format non documenté) ; lien direct seulement", "usages": ["code"]},
     {"id": "lmarena", "nom": "LMArena", "organisme": "LMArena", "url": "https://lmarena.ai/leaderboard",
-     "methodologie": "https://lmarena.ai/how-it-works", "acces": "page dynamique, pas d'export stable vérifié",
-     "collecte": False, "raison": "pas de source lisible par programme vérifiée", "usages": ["préférence humaine"]},
+     "methodologie": "https://lmarena.ai/how-it-works", "donnees": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+     "acces": "jeu de données public Hugging Face lmarena-ai/leaderboard-dataset (API datasets-server), publié par LMArena",
+     "collecte": True, "usages": ["préférence humaine", "code (préférence humaine)", "maths (préférence humaine)",
+                                  "requêtes difficiles (préférence humaine)", "vision", "développement web"],
+     "unite": "score Elo (Bradley-Terry) de préférence humaine",
+     "reserves": "classement par votes de préférence d'utilisateurs, pas une mesure d'exactitude ; deux modèles dont les "
+                 "intervalles de confiance se chevauchent ne sont pas départagés ; un tableau par catégorie, jamais mélangés"},
     {"id": "artificial-analysis", "nom": "Artificial Analysis", "organisme": "Artificial Analysis", "url": "https://artificialanalysis.ai/leaderboards/models",
      "methodologie": "https://artificialanalysis.ai/methodology", "acces": "API avec clé gratuite",
      "collecte": False, "raison": "clé d'API requise : décision du propriétaire (aucun jeton sans accord)", "usages": ["rapidité", "performance/coût"]},
@@ -294,8 +299,19 @@ BENCHMARKS = [
      "methodologie": "https://arxiv.org/abs/2412.15204", "acces": "tableau HTML statique", "collecte": False,
      "raison": "analyseur HTML non écrit en V0.13", "usages": ["contexte long"]},
 ]
-USAGES = ["code", "agents", "connaissances", "raisonnement", "maths", "suivi des consignes", "open weights", "performance/coût",
-          "inférence locale", "vision", "contexte long", "rapidité", "préférence humaine"]
+LMA_DS = "lmarena-ai/leaderboard-dataset"
+LMA_BOARDS = {"préférence humaine": ("text", "overall"), "code (préférence humaine)": ("text", "coding"),
+              "maths (préférence humaine)": ("text", "math"), "requêtes difficiles (préférence humaine)": ("text", "hard_prompts"),
+              "vision": ("vision", "overall"), "développement web": ("webdev", "overall")}
+# dimension évaluée par chaque usage : qualité, raisonnement, code, multimodalité, vitesse, coût — jamais additionnées
+DIMENSIONS = {"code": "code", "agents": "code", "code (préférence humaine)": "code", "développement web": "code",
+              "raisonnement": "raisonnement", "maths": "raisonnement", "maths (préférence humaine)": "raisonnement",
+              "requêtes difficiles (préférence humaine)": "raisonnement", "connaissances": "qualité", "suivi des consignes": "qualité",
+              "préférence humaine": "qualité", "open weights": "qualité", "contexte long": "qualité", "vision": "multimodalité",
+              "rapidité": "vitesse", "inférence locale": "vitesse", "performance/coût": "coût"}
+USAGES = ["code", "agents", "code (préférence humaine)", "développement web", "connaissances", "raisonnement", "maths",
+          "maths (préférence humaine)", "requêtes difficiles (préférence humaine)", "suivi des consignes", "préférence humaine",
+          "open weights", "performance/coût", "inférence locale", "vision", "contexte long", "rapidité"]
 
 OPENROUTER = "https://openrouter.ai/api/v1/models"
 SUBSCRIPTIONS = [   # aucune grille lisible par programme : prix « non vérifié » tant qu'une saisie manuelle datée n'existe pas
@@ -866,6 +882,33 @@ class Observatoire:
             except Exception as e:
                 errors.append(f"{name}: {e}")
                 self._source(name, False, err=str(e))
+        for usage, (config, cat) in LMA_BOARDS.items():
+            name = f"obs:benchmarks:lmarena:{config}/{cat}"
+            url = ("https://datasets-server.huggingface.co/filter?dataset=" + urllib.parse.quote(LMA_DS, safe="") +
+                   f"&config={config}&split=latest&where=" + urllib.parse.quote(f"\"category\"='{cat}'") +
+                   "&orderby=" + urllib.parse.quote('"rank" ASC') + "&offset=0&length=25")
+            try:
+                data, _ = self.http.json(url)
+                rows = [x.get("row") or {} for x in data.get("rows") or []]
+                for r in rows:
+                    model = clean(str(r.get("model_name") or ""), 160)
+                    if not model or _num(r.get("rating")) is None:
+                        continue
+                    lic = clean(str(r.get("license") or ""), 60)
+                    d = {"benchmark": "lmarena", "tableau": f"{config}/{cat}", "systeme": model, "modele": model,
+                         "organisation": clean(str(r.get("organization") or ""), 60), "licence": lic,
+                         "score": round(float(r["rating"]), 1), "intervalle": [_num(r.get("rating_lower")), _num(r.get("rating_upper"))],
+                         "votes": _num(r.get("vote_count")), "rang": _num(r.get("rank")), "unite": "score Elo (Bradley-Terry) de préférence humaine",
+                         "date": clean(str(r.get("leaderboard_publish_date") or ""), 12), "verifie_par_source": True,
+                         "poids_ouverts": bool(lic) and lic.lower() != "proprietary", "site": "https://lmarena.ai/leaderboard"}
+                    res = self.put("benchmarks", f"lma:{config}/{cat}:{model}", d, source="LMArena — jeu de données public",
+                                   url=f"https://huggingface.co/datasets/{LMA_DS}", confidence=CONF_HIGH, published=d["date"],
+                                   version=d["date"], tracked={k: d[k] for k in ("score", "rang", "date")})
+                    self._tally(st, res)
+                self._source(name, True, len(rows))
+            except Exception as e:
+                errors.append(f"{name}: {e}")
+                self._source(name, False, err=str(e))
         for usage in USAGES:                                        # changement de tête de classement → événement
             top = (self.ranking(usage).get("resultats") or [None])[0]
             if top:
@@ -880,12 +923,14 @@ class Observatoire:
         """Classement d'UN tableau d'UN benchmark par usage ; jamais de mélange entre benchmarks ni de score global."""
         spec = {"code": ("swe-bench", "Verified", None), "agents": ("swe-bench", "Verified", None),
                 "performance/coût": ("swe-bench", "Verified", "cout"), "open weights": ("swe-bench", "Verified", "ouverts"),
-                **{u: ("open-llm-leaderboard", m, None) for m, u in OLL_METRICS.items()}}.get(usage)
+                **{u: ("open-llm-leaderboard", m, None) for m, u in OLL_METRICS.items()},
+                **{u: ("lmarena", f"{c}/{k}", "derniere") for u, (c, k) in LMA_BOARDS.items()}}.get(usage)
         if usage == "inférence locale":
-            return {"usage": usage, "benchmark": "mesures locales FYGO (bancs fygo intel bench)", "resultats": self.local_measures(),
-                    "unite": "jetons générés / s (médiane)", "nature": "mesure locale"}
+            return {"usage": usage, "dimension": DIMENSIONS.get(usage), "benchmark": "mesures locales FYGO (bancs fygo intel bench)",
+                    "resultats": self.local_measures(), "unite": "jetons générés / s (médiane)", "nature": "mesure locale"}
         if not spec:
-            return {"usage": usage, "resultats": [], "note": "aucune source collectée pour cet usage ; voir le registre des benchmarks"}
+            return {"usage": usage, "dimension": DIMENSIONS.get(usage), "resultats": [],
+                    "note": "aucune source collectée pour cet usage ; voir le registre des benchmarks"}
         bench, board, flt = spec
         rows = [dict(r["data"], collecte=r["first_seen"], verifie=r["verified"], validite=r["validity"])
                 for r in self.latest("benchmarks") if r["data"].get("benchmark") == bench and r["data"].get("tableau") == board]
@@ -893,11 +938,15 @@ class Observatoire:
             rows = [r for r in rows if r.get("poids_ouverts")]
         if flt == "cout":
             rows = [r for r in rows if r.get("cout_par_tache_usd") is not None]
+        if flt == "derniere":                                     # seulement la dernière publication du tableau
+            last = max((r.get("date") or "" for r in rows), default="")
+            rows = [r for r in rows if (r.get("date") or "") == last]
         rows = [r for r in rows if r.get("score") is not None and r.get("validite") == "valide"]
         rows.sort(key=lambda r: -r["score"])
         meta = next(b for b in BENCHMARKS if b["id"] == bench)
         meth = self.history("benchmarks", f"methodo:{bench}:{board}")
-        return {"usage": usage, "benchmark": meta["nom"], "tableau": board, "unite": rows[0]["unite"] if rows else meta.get("unite"),
+        return {"usage": usage, "dimension": DIMENSIONS.get(usage), "benchmark": meta["nom"], "tableau": board,
+                "publication": max((r.get("date") or "" for r in rows), default="") or None, "unite": rows[0]["unite"] if rows else meta.get("unite"),
                 "methodologie": meta["methodologie"], "lien": meta["url"], "reserves": meta.get("reserves", ""),
                 "changements_methodologie": max(0, len(meth) - 1), "resultats": rows[:limit]}
 
