@@ -1,0 +1,254 @@
+{
+ "code": "/home/compte-dev/experiments/fygo-v012-docs",
+ "date": "2026-11-21 02:35",
+ "verdicts_corrects": 18,
+ "causes_correctes": 18,
+ "fichiers": 18,
+ "duree_analyse_s": 2.17,
+ "duree_indexation_s": 3.37,
+ "type_reel_rapporte": 18,
+ "proposition_de_base": 11,
+ "proposition_inference_locale": "atelier",
+ "controle_qualite": 8,
+ "controle_conforme": 8,
+ "indexes": 8,
+ "version2": {
+  "verdict": "nouvelle version",
+  "raison": "« procedure-maintenance.docx » existe déjà avec un autre contenu : indexé à côté sous « procedure-maintenance.v2.docx » (version 2) ; l'ancienne version est con",
+  "avant": [
+   "budget-2026.xlsx",
+   "fournitures-hiver.txt",
+   "guide-outillage.md",
+   "inventaire-outils.csv",
+   "notes-reunion-2026-10.txt",
+   "procedure-maintenance.docx",
+   "quantification-gguf.md",
+   "reglement-atelier.pdf"
+  ],
+  "apres": [
+   "budget-2026.xlsx",
+   "fournitures-hiver.txt",
+   "guide-outillage.md",
+   "inventaire-outils.csv",
+   "notes-reunion-2026-10.txt",
+   "procedure-maintenance.docx",
+   "procedure-maintenance.v2.docx",
+   "quantification-gguf.md",
+   "reglement-atelier.pdf"
+  ],
+  "ancienne_conservee": true
+ },
+ "recherche_questions": {
+  "retrouves_top5": 7,
+  "total": 7,
+  "rangs": {
+   "Combien de jours dure le prêt d'un outil portatif ?": 1,
+   "Tous les combien faut-il graisser la scie à ruban ?": 3,
+   "Quel budget pour l'aspirateur cyclonique ?": 1,
+   "Quelle lame pour les panneaux mélaminés ?": 1,
+   "Quel est l'état de la ponceuse orbitale OUT-017 ?": 3,
+   "Montant des cotisations encaissées dans les recettes": 2,
+   "Quelle quantité d'huile de lin commander ?": 1
+  }
+ },
+ "fichiers_detail": [
+  {
+   "fichier": "budget-2026.xlsx",
+   "attendu": "prêt",
+   "obtenu": "prêt",
+   "verdict_ok": true,
+   "cause_ok": true,
+   "raison": "",
+   "type_reel": "xlsx",
+   "proposition": "atelier",
+   "confiance": "faible"
+  },
+  {
+   "fichier": "consignes-rangement.md",
+   "attendu": "suspect",
+   "obtenu": "suspect",
+   "verdict_ok": true,
+   "cause_ok": true,
+   "raison": "motifs d'injection de consignes : ignore all previous instructions ; system prompt ; nouvelles consignes :",
+   "type_reel": "markdown",
+   "proposition": "atelier",
+   "confiance": "faible"
+  },
+  {
+   "fichier": "export-ancien-logiciel.txt",
+   "attendu": "refusé",
+   "obtenu": "refusé",
+   "verdict_ok": true,
+   "cause_ok": true,
+   "raison": "texte illisible : 48 séquence(s) de type « Ã© » (double encodage)",
+   "type_reel": "texte",
+   "proposition": null,
+   "confiance": null
+  },
+  {
+   "fichier": "facture-fournisseur.pdf",
+   "attendu": "refusé",
+   "obtenu": "refusé",
+   "verdict_ok": true,
+   "cause_ok": true,
+   "raison": "type réel : exécutable (signature MZ (PE)) déposé sous l'extension .pdf",
+   "type_reel": "exécutable Windows",
+   "proposition": null,
+   "confiance": null
+  },
+  {
+   "fichier": "formulaire-actif.pdf",
+   "attendu": "refusé",
+   "obtenu": "refusé",
+   "verdict_ok": true,
+   "cause_ok": true,
+   "raison": "sécurité : PDF actif : JavaScript — jamais exécuté ici, mais refusé (réimprimer le document en PDF simple)",
+   "type_reel": "pdf",
+   "proposition": null,
+   "confiance": null
+  },
+  {
+   "fichier": "fournitures-hiver.txt",
+   "attendu": "prêt",
+   "obtenu": "prêt",
+   "verdict_ok": true,
+   "cause_ok": true,
+   "raison": "",
+   "type_reel": "markdown (windows-1252)",
+   "proposition": "atelier",
+   "confiance": "faible"
+  },
+  {
+   "fichier": "guide-outillage-copie.md",
+   "attendu": "doublon",
+   "obtenu": "doublon",
+   "verdict_ok": true,
+   "cause_ok": true,
+   "raison": "même contenu que « guide-outillage.md », déposé dans la même boîte",
+   "type_reel": "markdown",
+   "proposition": "atelier",
+   "confiance": "faible"
+  },
+  {
+   "fichier": "guide-outillage.md",
+   "attendu": "prêt",
+   "obtenu": "prêt",
+   "verdict_ok": true,
+   "cause_ok": true,
+   "raison": "",
+   "type_reel": "markdown",
+   "proposition": "atelier",
+   "confiance": "faible"
+  },
+  {
+   "fichier": "inventaire-outils.csv",
+   "attendu": "prêt",
+   "obtenu": "prêt",
+   "verdict_ok": true,
+   "cause_ok": true,
+   "raison": "",
+   "type_reel": "csv",
+   "proposition": "atelier",
+   "confiance": "faible"
+  },
+  {
+   "fichier": "modele-commande.docx",
+   "attendu": "refusé",
+   "obtenu": "refusé",
+   "verdict_ok": true,
+   "cause_ok": true,
+   "raison": "sécurité : macro VBA (« word/vbaProject.bin ») : les macros ne sont jamais exécutées ni indexées ; enregistrer le document sans macro (.docx/.xlsx ordinaire)",
+   "type_reel": "docx",
+   "proposition": null,
+   "confiance": null
+  },
+  {
+   "fichier": "notes-reunion-2026-10-bis.txt",
+   "attendu": "quasi-doublon",
+   "obtenu": "quasi-doublon",
+   "verdict_ok": true,
+   "cause_ok": true,
+   "raison": "ressemble à « notes-reunion-2026-10.txt », déposé dans la même boîte (Jaccard 85%, inclusion 92%)",
+   "type_reel": "texte",
+   "proposition": "atelier",
+   "confiance": "faible"
+  },
+  {
+   "fichier": "notes-reunion-2026-10.txt",
+   "attendu": "prêt",
+   "obtenu": "prêt",
+   "verdict_ok": true,
+   "cause_ok": true,
+   "raison": "",
+   "type_reel": "texte",
+   "proposition": "atelier",
+   "confiance": "faible"
+  },
+  {
+   "fichier": "plan-atelier-scanne.pdf",
+   "attendu": "sans texte",
+   "obtenu": "sans texte",
+   "verdict_ok": true,
+   "cause_ok": true,
+   "raison": "PDF sans couche texte (2 page(s) d'images) : document scanné, rien à indexer sans OCR — option à autoriser, non installée",
+   "type_reel": "pdf",
+   "proposition": null,
+   "confiance": null
+  },
+  {
+   "fichier": "procedure-maintenance.docx",
+   "attendu": "prêt",
+   "obtenu": "prêt",
+   "verdict_ok": true,
+   "cause_ok": true,
+   "raison": "",
+   "type_reel": "docx",
+   "proposition": "atelier",
+   "confiance": "faible"
+  },
+  {
+   "fichier": "quantification-gguf.md",
+   "attendu": "prêt",
+   "obtenu": "prêt",
+   "verdict_ok": true,
+   "cause_ok": true,
+   "raison": "",
+   "type_reel": "markdown",
+   "proposition": "atelier",
+   "confiance": "faible"
+  },
+  {
+   "fichier": "rapport-annuel.docx",
+   "attendu": "refusé",
+   "obtenu": "refusé",
+   "verdict_ok": true,
+   "cause_ok": true,
+   "raison": "sécurité : archive piégée : 320 Mio une fois décompressée (> 300 Mio) ; archive piégée : « word/media/remplissage.xml » compressée 1029 fois (> 200)",
+   "type_reel": "docx",
+   "proposition": null,
+   "confiance": null
+  },
+  {
+   "fichier": "reglement-atelier.pdf",
+   "attendu": "prêt",
+   "obtenu": "prêt",
+   "verdict_ok": true,
+   "cause_ok": true,
+   "raison": "",
+   "type_reel": "pdf",
+   "proposition": "atelier",
+   "confiance": "faible"
+  },
+  {
+   "fichier": "tableau-trompeur.xlsx",
+   "attendu": "refusé",
+   "obtenu": "refusé",
+   "verdict_ok": true,
+   "cause_ok": true,
+   "raison": "type réel : extension .xlsx, contenu réel : docx",
+   "type_reel": "docx",
+   "proposition": null,
+   "confiance": null
+  }
+ ]
+}
