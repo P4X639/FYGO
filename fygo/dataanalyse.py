@@ -124,10 +124,16 @@ def _lines(r: dict, mesure: str | None = None) -> dict:
 
 
 # --- valeurs dérivées d'un résultat (parts, évolutions) : fonctions PURES, recalculées par `verify` ----------------------
-def _prev_period(key: str, kind: str) -> str | None:
+def _prev_period(key: str, kind: str, n1: bool = False) -> str | None:
+    """Période calendaire immédiatement précédente ; avec `n1` (V0.12), même période de l'année précédente."""
     try:
+        if kind == "annee":
+            return str(int(key) - 1)
         y, n = key.split("-")
         y = int(y)
+        if n1:
+            return f"{y - 1}-{n}" if (kind == "mois" and 1 <= int(n) <= 12) or (kind == "trimestre" and n in
+                                                                                     ("T1", "T2", "T3", "T4")) else None
         if kind == "mois":
             m = int(n)
             return f"{y - 1}-12" if m == 1 else f"{y}-{m - 1:02d}"
@@ -149,22 +155,31 @@ def derive(spec: dict, res: dict):
         return [{"rang": k + 1, "valeur": row[0], "somme": row[1], "lignes": row[2],
                  "part": (row[1] / total if total and row[1] is not None else None)} for k, row in enumerate(rows)]
     kind = spec["periode"]
-    sums = {row[0]: row[1] for row in rows}
+    n1 = spec.get("n1") is True                 # V0.12 : comparaison à la même période de l'année précédente (N / N−1)
+    keyed = [(str(row[0]) if kind == "annee" and row[0] != "(vide)" else row[0], row) for row in rows]
+    sums = {k: row[1] for k, row in keyed}
+
+    def evo(cur, ref):
+        return (cur - ref) / ref * 100 if ref and cur is not None else None
     out = []
-    for row in rows:
-        p = _prev_period(row[0], kind) if row[0] != "(vide)" else None
-        prev = sums.get(p) if p else None
-        d = {kind: row[0], "somme": row[1], "lignes": row[2]}
-        if row[0] != "(vide)":
-            d["precedent"] = p if p in sums else None
-            d["evolution_pct"] = ((row[1] - prev) / prev * 100 if prev and row[1] is not None else None)
+    for k, row in keyed:
+        d = {kind: k, "somme": row[1], "lignes": row[2]}
+        if k != "(vide)":
+            if kind != "annee":
+                p = _prev_period(k, kind)
+                d["precedent"] = p if p in sums else None
+                d["evolution_pct"] = evo(row[1], sums.get(p) if p else None)
+            if n1:
+                p = _prev_period(k, kind, True)
+                d["precedent_n1"] = p if p in sums else None
+                d["evolution_n1_pct"] = evo(row[1], sums.get(p) if p else None)
         out.append(d)
     return out
 
 
 def analyse(fichier, out_dir, roots: list[Path], limits: D.Limits | None = None, *, mesure: str, dimensions=None,
             periode: str | None = None, feuille: str | None = None, filtres=None, manquants=None, dedoublonner: bool = True,
-            seuil_z: float = 3.0, calculs=None, ecrire: bool = True, normaliser: bool = True) -> dict:
+            seuil_z: float = 3.0, calculs=None, ecrire: bool = True, normaliser: bool = True, livrables: bool = True) -> dict:
     from . import datachart as C
     limits = limits or D.Limits()
     out = Path(os.path.expanduser(str(out_dir))) if ecrire else None
@@ -179,7 +194,7 @@ def analyse(fichier, out_dir, roots: list[Path], limits: D.Limits | None = None,
     if periode:
         periode = resolve_column(periode, head.columns, rep, "colonne de période")
     calcs = list(calculs or []) + mcalc
-    mois = trim = None
+    mois = trim = an_col = None
     if periode:
         taken = set(head.columns) | {c.partition("=")[0].strip() for c in calcs}
         mois = next(n for n in ("mois", "mois_calc", "mois_periode") if n not in taken)
@@ -187,13 +202,15 @@ def analyse(fichier, out_dir, roots: list[Path], limits: D.Limits | None = None,
         if normaliser:
             trim = next(n for n in ("trimestre", "trimestre_calc", "trimestre_periode") if n not in taken)
             calcs.append(f"{trim} = trimestre([{periode}])")
+            an_col = next(n for n in ("annee", "annee_calc", "annee_periode") if n not in taken)   # V0.12 : N / N−1
+            calcs.append(f"{an_col} = annee([{periode}])")
     base = {"fichier": fichier, "feuille": feuille, "filtres": list(filtres or []), "manquants": D.parse_missing(manquants),
             "calculs": calcs}
     if dedoublonner:
         base["dedoublonner"] = True
     if normaliser:
         base["normaliser"] = True
-    prep = D.prepare(base, roots, limits, D.Clock(limits.delai_s))
+    prep = D.prepare(base, roots, limits, D.Clock(limits.delai_s), table=head)    # V0.12 : le fichier n'est lu qu'une fois
     t, types = prep[0], prep[1]
     norm = t.meta.get("normalisation") or {}
     used_cols = next((c["variables"] for c in t.meta.get("calculs", []) if c["nom"] == name), [name])
@@ -226,8 +243,11 @@ def analyse(fichier, out_dir, roots: list[Path], limits: D.Limits | None = None,
     mdef = f"{name} = {expr}" if expr else name
     q = calc("Qualité des données (profil de toutes les colonnes)", "profil : compte, manquants, distincts, statistiques",
              {"type": "profil"})
-    an = calc(f"Valeurs aberrantes de {name}", f"IQR 1,5 et |z| > {seuil_z:g} sur {mdef}",
-              {"type": "anomalies", "colonnes": [name], "seuil_z": seuil_z})
+    aop = {"type": "anomalies", "colonnes": [name], "seuil_z": seuil_z}
+    if normaliser:                              # V0.12 : valeurs du z-score listées de la plus forte à la plus faible
+        aop["ordre"] = "ecart"
+    an = calc(f"Valeurs aberrantes de {name}", f"IQR 1,5 et |z| > {seuil_z:g} sur {mdef}"
+              + (" ; z-score listé par |z| décroissant" if normaliser else ""), aop)
     tot = calc(f"Total de {name}", f"somme({name}) sur toutes les lignes retenues ; {mdef}",
                {"type": "groupby", "by": [], "agg": [f"somme:{name}", f"compte:{name}", f"moyenne:{name}", "compte"]},
                {"fonction": "total"})
@@ -238,16 +258,24 @@ def analyse(fichier, out_dir, roots: list[Path], limits: D.Limits | None = None,
                  {"type": "groupby", "by": [d], "agg": [f"somme:{name}", f"compte:{name}", f"moyenne:{name}"],
                   "tri": [f"somme({name}):desc"]}, {"fonction": "classement", "total": total})
         by_dim.append((d, e))
-    month = quarter = pivot = None
+    month = quarter = year = pivot = None
+    n1 = {"n1": True} if an_col else {}         # V0.12 : évolution sur un an (N / N−1) en plus de la période précédente
+    n1txt = " et à la même période de l'année précédente (N−1)" if an_col else ""
     if mois:
-        month = calc(f"{name} mensuel", f"somme({name}) par mois({periode}) ; évolution en % par rapport au mois précédent ; {mdef}",
+        month = calc(f"{name} mensuel", f"somme({name}) par mois({periode}) ; évolution en % par rapport au mois précédent"
+                                        f"{n1txt} ; {mdef}",
                      {"type": "groupby", "by": [mois], "agg": [f"somme:{name}", f"compte:{name}"]},
-                     {"fonction": "serie", "periode": "mois"})
+                     dict({"fonction": "serie", "periode": "mois"}, **n1))
         if trim:
             quarter = calc(f"{name} trimestriel", f"somme({name}) par trimestre({periode}) ; évolution en % par rapport au "
-                                                  f"trimestre précédent ; {mdef}",
+                                                  f"trimestre précédent{n1txt} ; {mdef}",
                            {"type": "groupby", "by": [trim], "agg": [f"somme:{name}", f"compte:{name}"]},
-                           {"fonction": "serie", "periode": "trimestre"})
+                           dict({"fonction": "serie", "periode": "trimestre"}, **n1))
+        if an_col:
+            year = calc(f"{name} annuel", f"somme({name}) par annee({periode}) ; évolution en % par rapport à l'année "
+                                          f"précédente (N / N−1) ; {mdef}",
+                        {"type": "groupby", "by": [an_col], "agg": [f"somme:{name}", f"compte:{name}"]},
+                        {"fonction": "serie", "periode": "annee", "n1": True})
         if dims:
             pivot = calc(f"{name} par {dims[0]} et par mois", f"somme({name}) : {dims[0]} × mois({periode}) ; {mdef}",
                          {"type": "pivot", "lignes": dims[0], "colonnes_pivot": mois, "agg": f"somme:{name}"})
@@ -273,8 +301,8 @@ def analyse(fichier, out_dir, roots: list[Path], limits: D.Limits | None = None,
         svg = C.bar(title, [x["valeur"] for x in rows], [x["somme"] for x in rows], value_label=f"somme({name})",
                     category_label=d, desc=f"Barres : somme de {name} pour {len(rows)} valeurs de {d}{more}, calcul {e['id']}. {src}.")
         charts.append((f"graphique_{e['id']}.svg", title, svg, e["id"]))
-    for e, kind, lab in ((month, "mois", "mensuel"), (quarter, "trimestre", "trimestriel")):
-        if not e:
+    for e, kind, lab in ((month, "mois", "mensuel"), (quarter, "trimestre", "trimestriel"), (year, "annee", "annuel")):
+        if not e or (kind == "annee" and len([x for x in e["valeurs_cles"] if x["annee"] != "(vide)"]) < 2):
             continue
         pts = [x for x in e["valeurs_cles"] if x[kind] != "(vide)" and x["somme"] is not None]
         title = f"{name} {lab} [{e['id']}]"
@@ -286,6 +314,9 @@ def analyse(fichier, out_dir, roots: list[Path], limits: D.Limits | None = None,
                         category_label=f"{kind} ({periode})",
                         desc=f"Barres : somme de {name} par {kind}, {len(pts)} période(s), ordre chronologique, calcul {e['id']}. {src}.")
         charts.append((f"graphique_{e['id']}.svg", title, svg, e["id"]))
+    cmp_chart = _n1_chart(C, month, name, periode, src)
+    if cmp_chart:
+        charts.append(cmp_chart)
     regles = {"mesure": mdef,
               "manquants": "cellules vides + marqueurs " + ", ".join(base["manquants"]) + " ; une variable manquante "
                            "rend la mesure manquante pour la ligne (exclue des sommes, comptée par cause)",
@@ -298,6 +329,8 @@ def analyse(fichier, out_dir, roots: list[Path], limits: D.Limits | None = None,
         if periode:
             regles["evolution"] = ("(période − période calendaire précédente) / période précédente × 100 ; non calculée pour la "
                                    "première période, si la précédente est absente du fichier ou nulle")
+            regles["evolution_n1"] = ("(période − même période de l'année précédente) / celle-ci × 100 (mois M de N−1, "
+                                      "trimestre Tn de N−1, année N−1) ; non calculée si elle est absente du fichier ou nulle")
     regles["arrondis"] = "valeurs exactes ici ; le rapport arrondit à 2 décimales"
     journal = {"module": VERSION, "fichier": p["chemin"], "sha256": p["sha256"], "mesure": mdef, "dimensions": dims,
                "periode": periode, "regles": regles, "alertes": alerts, "calculs": entries,
@@ -310,19 +343,46 @@ def analyse(fichier, out_dir, roots: list[Path], limits: D.Limits | None = None,
     summary = {"journal": journal, "rapport_md": render_md(journal), "fichiers": []}
     if out is not None:
         out.mkdir(parents=True, exist_ok=True)
-        files = {"journal.json": json.dumps(journal, ensure_ascii=False, indent=1, default=str) + "\n",
-                 "rapport.md": summary["rapport_md"], "rapport.html": render_html(journal, charts)}
+        jtext = json.dumps(journal, ensure_ascii=False, indent=1, default=str) + "\n"
+        files = {"journal.json": jtext, "rapport.md": summary["rapport_md"], "rapport.html": render_html(journal, charts)}
         for n, _, svg, _ in charts:
             files[n] = svg
         for e in entries:
             if e["resultat"]["operation"]["type"] in ("groupby", "pivot", "anomalies"):
                 files[f"{e['id']}.csv"] = D.export(e["resultat"], "csv")
                 files[f"{e['id']}.fr.csv"] = D.export(e["resultat"], "csv-fr")
-        for n, txt in files.items():
-            D._safe_write(out / n, txt)
-        summary["fichiers"] = sorted(files)
+        blobs = {n: txt.encode("utf-8") for n, txt in files.items()}
+        if livrables:                           # V0.12 : classeur XLSX, rapport PDF, traçabilité CSV, manifeste
+            from . import datalivrable as L
+            extra, _ = L.build(journal, jtext)
+            blobs.update(extra)
+            man = L.manifest(journal, jtext, {n: b for n, b in blobs.items() if n != "journal.json"})
+            blobs[L.MANIFESTE] = (json.dumps(man, ensure_ascii=False, indent=1) + "\n").encode("utf-8")
+        for n, b in blobs.items():
+            D._safe_write_bytes(out / n, b)
+        summary["fichiers"] = sorted(blobs)
         summary["dossier"] = str(out.resolve())
     return summary
+
+
+def _n1_chart(C, month: dict | None, name: str, periode, src: str):
+    """V0.12 : barres groupées N−1 / N par mois de l'année, pour la dernière année qui a une année précédente dans le
+    fichier. Rendu du calcul mensuel (aucune valeur nouvelle)."""
+    if not month:
+        return None
+    vals = {x["mois"]: x["somme"] for x in month["valeurs_cles"] if x["mois"] != "(vide)"}
+    years = sorted({k[:4] for k in vals})
+    pairs = [y for y in years if str(int(y) - 1) in years]
+    if not pairs:
+        return None
+    n = pairs[-1]
+    p = str(int(n) - 1)
+    months = [f"{m:02d}" for m in range(1, 13) if f"{n}-{m:02d}" in vals or f"{p}-{m:02d}" in vals]
+    title = f"{name} par mois : {n} comparé à {p} [{month['id']}]"
+    svg = C.compare_bars(title, months, [(p, [vals.get(f"{p}-{m}") for m in months]), (n, [vals.get(f"{n}-{m}") for m in months])],
+                         value_label=f"somme({name})", category_label=f"mois ({periode})",
+                         desc=f"Barres groupées : somme de {name} par mois, {p} et {n}, calcul {month['id']}. {src}.")
+    return (f"graphique_{month['id']}_n1.svg", title, svg, month["id"])
 
 
 def _v011_alerts(t, types: dict, q: dict, by_dim: list, used: set, file_cols: list, periode, mdef: str) -> list[dict]:
@@ -404,17 +464,23 @@ def _outlier_impact(t, an: dict, name: str, by_dim: list, month: dict | None, mo
     return out
 
 
-def _evo(x: dict) -> str:
-    if "evolution_pct" not in x:
+def _evo(x: dict, n1: bool = False) -> str:
+    k, pk = ("evolution_n1_pct", "precedent_n1") if n1 else ("evolution_pct", "precedent")
+    if k not in x:
         return "—"
-    if x["evolution_pct"] is None:
-        return "— (" + ("période précédente absente" if x.get("precedent") is None else "précédente nulle") + ")"
-    v = x["evolution_pct"]                      # flèche en tête : un « - » / « + » initial serait neutralisé (anti-formule)
+    if x[k] is None:
+        return "— (" + (("N−1 absente" if n1 else "période précédente absente") if x.get(pk) is None else
+                        ("N−1 nulle" if n1 else "précédente nulle")) + ")"
+    v = x[k]                      # flèche en tête : un « - » / « + » initial serait neutralisé (anti-formule)
     return ("↗ +" if v > 0 else "↘ −" if v < 0 else "= ") + fr(abs(v), 1) + " %"
 
 
 def _pct(x) -> str:
     return "—" if x is None else fr(100 * x, 1) + " %"
+
+
+def _series_kind(vc: list) -> str | None:
+    return next((k for k in ("trimestre", "mois", "annee") if vc and isinstance(vc[0], dict) and k in vc[0]), None)
 
 
 def key_figures(j: dict) -> list[tuple[str, str, str]]:
@@ -433,12 +499,15 @@ def key_figures(j: dict) -> list[tuple[str, str, str]]:
                         f"({_pct(best['part'])})", e["id"]))
     for e in j["calculs"]:
         vc = e.get("valeurs_cles")
-        if isinstance(vc, list) and vc and ("trimestre" in vc[0] or "mois" in vc[0]):
-            kind = "trimestre" if "trimestre" in vc[0] else "mois"
+        if isinstance(vc, list) and vc and _series_kind(vc):
+            kind = _series_kind(vc)
             last = [x for x in vc if x[kind] != "(vide)"]
-            if len(last) >= 2:
+            if len(last) >= 2 and kind != "annee":
                 out.append((f"dernier {kind} ({last[-1][kind]}) vs {last[-1].get('precedent') or 'précédent absent'}",
                             f"{fr(last[-1]['somme'])} ({_evo(last[-1])})", e["id"]))
+            if last and last[-1].get("precedent_n1"):
+                out.append((f"{'année' if kind == 'annee' else 'dernier ' + kind} ({last[-1][kind]}) vs N−1 "
+                            f"({last[-1]['precedent_n1']})", f"{fr(last[-1]['somme'])} ({_evo(last[-1], True)})", e["id"]))
     del c
     return out
 
@@ -487,9 +556,13 @@ def render_md(j: dict) -> str:
             L.append(D.md_table(["Rang", "Valeur", f"Somme de {name}", "Lignes", "Part"],
                                 [[x["rang"], x["valeur"], fr(x["somme"]), x["lignes"], _pct(x["part"])] for x in e["valeurs_cles"]]))
         elif e.get("valeurs_cles") and isinstance(e["valeurs_cles"], list):
-            kind = "trimestre" if "trimestre" in e["valeurs_cles"][0] else "mois"
-            L.append(D.md_table([kind.capitalize(), f"Somme de {name}", "Lignes", "Évolution"],
-                                [[x[kind], fr(x["somme"]), x["lignes"], _evo(x)] for x in e["valeurs_cles"]]))
+            vc = e["valeurs_cles"]
+            kind = _series_kind(vc)
+            has_n1 = any("evolution_n1_pct" in x for x in vc)
+            hd = [{"annee": "Année"}.get(kind, kind.capitalize()), f"Somme de {name}", "Lignes"] + \
+                (["Évolution"] if kind != "annee" else []) + (["Évolution N−1"] if has_n1 else [])
+            L.append(D.md_table(hd, [[x[kind], fr(x["somme"]), x["lignes"]] + ([_evo(x)] if kind != "annee" else [])
+                                     + ([_evo(x, True)] if has_n1 else []) for x in vc]))
         else:
             hd, rows = D.result_table(r)
             L.append(D.md_table(hd, [[fr(v) if isinstance(v, float) else v for v in row] for row in rows]))

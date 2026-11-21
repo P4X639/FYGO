@@ -695,10 +695,13 @@ def _data_analyse(a, args, convo):
     for e in j["calculs"]:
         if e["libelle"].endswith("(classement)"):
             payload.setdefault("classements", []).append({"id": e["id"], "libelle": e["libelle"], "lignes": e["valeurs_cles"]})
-        elif e["libelle"].endswith("mensuel") or e["libelle"].endswith("trimestriel"):
-            kind = "mensuel" if e["libelle"].endswith("mensuel") else "trimestriel"
-            payload[kind] = {"id": e["id"], "lignes": [{k: (round(v, 2) if k == "evolution_pct" and v is not None else v)
-                                                         for k, v in x.items()} for x in e["valeurs_cles"]]}
+        elif e["libelle"].endswith(("mensuel", "trimestriel", "annuel")):
+            kind = next(k for k in ("mensuel", "trimestriel", "annuel") if e["libelle"].endswith(k))
+            # V0.12 : clés « precedent » omises (une évolution nulle dit déjà que la référence manque) pour tenir dans le
+            # budget du chat avec 24 mois + N−1 ; elles restent dans le journal et le rapport.
+            payload[kind] = {"id": e["id"], "lignes": [{k: (round(v, 2) if isinstance(v, float) else v)
+                                                         for k, v in x.items() if k not in ("precedent", "precedent_n1")}
+                                                        for x in e["valeurs_cles"]]}
         elif e["libelle"].startswith("Valeurs aberrantes"):
             d = e["resultat"]["resultat"]["colonnes"][name]
             payload["anomalies"] = {"id": e["id"], "iqr_hors_bornes": d.get("iqr", {}).get("compte"),
@@ -715,11 +718,48 @@ def _data_analyse(a, args, convo):
     payload["graphiques"] = [{"fichier": str(out / g["fichier"]), "titre": g["titre"], "calcul": g["calcul"]} for g in j["graphiques"]]
     payload["rapport"] = {"html": str(out / "rapport.html"), "markdown": str(out / "rapport.md"), "journal": str(out / "journal.json"),
                           "verification": f"python3 -m fygo data verify {out / 'journal.json'}"}
+    if "rapport.xlsx" in s.get("fichiers", []):                          # V0.12 : livrables traçables
+        payload["rapport"].update(xlsx=str(out / "rapport.xlsx"), pdf=str(out / "rapport.pdf"), manifeste=str(out / "livrables.json"))
     payload["consigne"] = ("chaque chiffre cité doit être recopié d'ici, suivi de son identifiant de calcul entre crochets, ex. [C03] ; "
-                           "ne calcule rien toi-même (évolutions comprises : evolution_pct) ; annonce la formule de la mesure "
+                           "ne calcule rien toi-même (évolutions comprises : evolution_pct, et evolution_n1_pct pour N / N−1) ; annonce la formule de la mesure "
                            "(regles.mesure) et l'unité (normalisation) ; signale les points d'attention (colonnes ambiguës, "
                            "quasi-doublons) ; donne le chemin du rapport et des graphiques")
-    return _bounded(payload, None)
+    return _bounded(_fit_analyse(payload, out), None)
+
+
+def _fit_analyse(payload: dict, out) -> dict:
+    """V0.12 (2 ans de données + N−1 : ≈ 11 000 caractères) : réductions successives, toutes DÉCLARÉES, jusqu'à tenir dans
+    DATA_OUT_CHARS — graphiques en noms de fichiers, puis 13 derniers mois, puis points d'attention abrégés. Le rapport,
+    le classeur et le journal gardent tout."""
+    def size():
+        return len(json.dumps(payload, ensure_ascii=False, default=str))
+    notes = []
+    budget = DATA_OUT_CHARS - 600                 # place de la déclaration « troncature » elle-même
+    if size() > budget and payload.get("graphiques"):
+        payload["graphiques"] = {"dossier": str(out), "fichiers": [g["fichier"].rsplit("/", 1)[-1] for g in payload["graphiques"]]}
+        notes.append("graphiques : noms de fichiers seulement (dossier commun)")
+    m = payload.get("mensuel")
+    if size() > budget and m and len(m["lignes"]) > 13:
+        n = len(m["lignes"])
+        m["lignes"] = m["lignes"][-13:]
+        notes.append(f"mensuel : 13 derniers mois sur {n} (tous dans le rapport et le classeur)")
+    if size() > budget and payload.get("points_d_attention"):
+        pts = payload["points_d_attention"]
+        for x in pts:
+            x["texte"] = x["texte"][:120] + ("…" if len(x["texte"]) > 120 else "")
+        notes.append("points d'attention abrégés à 120 caractères")
+        if size() > budget and len(pts) > 5:
+            # les valeurs aberrantes viennent en tête (les plus fortes d'abord) : on garde les 3 premières et les autres types
+            ab = [x for x in pts if x["texte"].startswith("Valeur aberrante")]
+            payload["points_d_attention"] = ab[:3] + [x for x in pts if x not in ab]
+            notes.append(f"valeurs aberrantes : 3 plus fortes sur {len(ab)} (liste complète : anomalies)")
+    if size() > budget and payload.get("regles"):
+        keep = ("mesure", "manquants", "doublons", "evolution", "evolution_n1")
+        payload["regles"] = {k: v for k, v in payload["regles"].items() if k in keep}
+        notes.append("règles : " + ", ".join(keep) + " seulement (toutes dans le journal)")
+    if notes:
+        payload["troncature"] = {"reductions": notes, "note": "résultat partiel pour le chat : ne pas extrapoler ; le rapport est complet"}
+    return payload
 
 
 _DATA_FILE = {"type": "string", "description": "chemin d'un fichier CSV, TSV, JSON, JSON Lines ou XLSX sous une racine de "
@@ -756,7 +796,8 @@ REGISTRY += [
          ("fichier", "operation"), _data_on, _data_query, timeout=60),
     Tool("data_analyse", "Analyse COMPLÈTE et traçable d'un fichier de données de l'espace documentaire : qualité (manquants, "
          "doublons exacts retirés, quasi-doublons signalés), valeurs aberrantes (IQR, z-score), total, classement par dimension "
-         "avec parts, évolution mensuelle et trimestrielle (en %), tableau croisé, graphiques SVG et rapport (HTML, Markdown, CSV) "
+         "avec parts, évolution mensuelle, trimestrielle et annuelle (en %, aussi N / N−1), tableau croisé, graphiques SVG et "
+         "rapport (HTML, Markdown, CSV, classeur XLSX, PDF) "
          "avec journal de calcul vérifiable. Formats français reconnus (« 1 234,50 € », « 12 kg », dates JJ/MM/AAAA et ISO) ; une "
          "colonne ambiguë (« montant » HT / TTC, en-tête répété) ou des unités mélangées sont REFUSÉES en nommant les candidates : "
          "redemander à l'utilisateur. Chaque chiffre porte un identifiant [Cxx]. Le fichier source n'est jamais modifié ; le "
@@ -765,7 +806,7 @@ REGISTRY += [
           "mesure": {"type": "string", "description": "colonne numérique, ou colonne calculée « nom = expression », ex. "
                                                       "« marge = (prix - cout) * quantite »"},
           "dimensions": dict(_DATA_LIST, description="colonnes de regroupement pour les classements, ex. [\"region\"]"),
-          "periode": {"type": "string", "description": "colonne de date pour l'évolution mensuelle"},
+          "periode": {"type": "string", "description": "colonne de date : évolutions mensuelle, trimestrielle, annuelle et N / N−1"},
           "filtres": _DATA_COMMON["filtres"], "manquants": _DATA_COMMON["manquants"],
           "dedoublonner": {"type": "boolean", "description": "retirer les doublons exacts (défaut : oui)"}},
          ("fichier", "mesure"), _data_on, _data_analyse, timeout=90,
