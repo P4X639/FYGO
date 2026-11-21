@@ -26,3 +26,13 @@ class TestFoldSystem(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestDocsBlockPalier5(unittest.TestCase):
+    def test_docs_block_gated_in_palier5(self):
+        import inspect
+        from chat import experimental
+        src = inspect.getsource(experimental)
+        i = src.index('FYGO_CHAT_DOCS_BLOCK')
+        self.assertLess(i, src.index('Documentation FYGO pertinente', i - 2000 if i > 2000 else 0) + 2000)
+        self.assertIn('if os.environ.get("FYGO_CHAT_DOCS_BLOCK") == "1":', src)
