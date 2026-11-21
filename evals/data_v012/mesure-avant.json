@@ -1,0 +1,5635 @@
+{
+ "justes": 637,
+ "valeurs": 880,
+ "categories": {
+  "encodage": [
+   7,
+   7
+  ],
+  "type": [
+   7,
+   7
+  ],
+  "unité": [
+   8,
+   8
+  ],
+  "lignes": [
+   21,
+   21
+  ],
+  "doublons": [
+   7,
+   7
+  ],
+  "total": [
+   7,
+   7
+  ],
+  "mesure": [
+   5,
+   5
+  ],
+  "quasi-doublons": [
+   7,
+   7
+  ],
+  "statistique": [
+   28,
+   28
+  ],
+  "Région": [
+   40,
+   40
+  ],
+  "Catégorie": [
+   16,
+   16
+  ],
+  "variantes": [
+   13,
+   13
+  ],
+  "mois": [
+   159,
+   159
+  ],
+  "évolution": [
+   207,
+   207
+  ],
+  "évolution N−1": [
+   0,
+   220
+  ],
+  "trimestre": [
+   56,
+   56
+  ],
+  "annee": [
+   0,
+   17
+  ],
+  "anomalies": [
+   22,
+   28
+  ],
+  "Produit": [
+   10,
+   10
+  ],
+  "Canal": [
+   3,
+   3
+  ],
+  "Magasin": [
+   10,
+   10
+  ],
+  "Rayon": [
+   4,
+   4
+  ]
+ },
+ "questions": [
+  {
+   "id": "V1",
+   "justes": 113,
+   "valeurs": 151,
+   "detail": [
+    {
+     "valeur": "encodage",
+     "attendu": "utf-8 (BOM)",
+     "obtenu": "utf-8 (BOM)",
+     "juste": true
+    },
+    {
+     "valeur": "type Date",
+     "attendu": "date",
+     "obtenu": "date",
+     "juste": true
+    },
+    {
+     "valeur": "type Quantité",
+     "attendu": "entier",
+     "obtenu": "entier",
+     "juste": true
+    },
+    {
+     "valeur": "type Prix unitaire",
+     "attendu": "decimal",
+     "obtenu": "decimal",
+     "juste": true
+    },
+    {
+     "valeur": "type Remise",
+     "attendu": "decimal",
+     "obtenu": "decimal",
+     "juste": true
+    },
+    {
+     "valeur": "unité Prix unitaire",
+     "attendu": "€",
+     "obtenu": "€",
+     "juste": true
+    },
+    {
+     "valeur": "unité Remise",
+     "attendu": "%",
+     "obtenu": "%",
+     "juste": true
+    },
+    {
+     "valeur": "lignes du fichier",
+     "attendu": 6283,
+     "obtenu": 6283,
+     "juste": true
+    },
+    {
+     "valeur": "doublons exacts (fichier)",
+     "attendu": 25,
+     "obtenu": 25,
+     "juste": true
+    },
+    {
+     "valeur": "lignes retenues",
+     "attendu": 6009,
+     "obtenu": 6009,
+     "juste": true
+    },
+    {
+     "valeur": "lignes où la mesure est calculée",
+     "attendu": 5997,
+     "obtenu": 5997,
+     "juste": true
+    },
+    {
+     "valeur": "total",
+     "attendu": 2328207.63,
+     "obtenu": 2328207.63,
+     "juste": true
+    },
+    {
+     "valeur": "mesure manquante par cause",
+     "attendu": {
+      "Quantité": 7,
+      "Prix unitaire": 5
+     },
+     "obtenu": {
+      "Quantité": 7,
+      "Prix unitaire": 5
+     },
+     "juste": true
+    },
+    {
+     "valeur": "quasi-doublons",
+     "attendu": 7,
+     "obtenu": 7,
+     "juste": true
+    },
+    {
+     "valeur": "statistique Quantité compte",
+     "attendu": 6002,
+     "obtenu": 6002,
+     "juste": true
+    },
+    {
+     "valeur": "statistique Quantité min",
+     "attendu": 1,
+     "obtenu": 1,
+     "juste": true
+    },
+    {
+     "valeur": "statistique Quantité max",
+     "attendu": 400,
+     "obtenu": 400,
+     "juste": true
+    },
+    {
+     "valeur": "statistique Quantité somme",
+     "attendu": 28497.0,
+     "obtenu": 28497,
+     "juste": true
+    },
+    {
+     "valeur": "statistique Quantité moyenne",
+     "attendu": 4.747917360879707,
+     "obtenu": 4.747917360879707,
+     "juste": true
+    },
+    {
+     "valeur": "statistique Quantité mediane",
+     "attendu": 4.0,
+     "obtenu": 4.0,
+     "juste": true
+    },
+    {
+     "valeur": "statistique Quantité ecart_type",
+     "attendu": 8.051281221413404,
+     "obtenu": 8.051281221413404,
+     "juste": true
+    },
+    {
+     "valeur": "statistique Prix unitaire compte",
+     "attendu": 6004,
+     "obtenu": 6004,
+     "juste": true
+    },
+    {
+     "valeur": "statistique Prix unitaire min",
+     "attendu": 19.9,
+     "obtenu": 19.9,
+     "juste": true
+    },
+    {
+     "valeur": "statistique Prix unitaire max",
+     "attendu": 15900.0,
+     "obtenu": 15900.0,
+     "juste": true
+    },
+    {
+     "valeur": "statistique Prix unitaire somme",
+     "attendu": 538041.7,
+     "obtenu": 538041.7,
+     "juste": true
+    },
+    {
+     "valeur": "statistique Prix unitaire moyenne",
+     "attendu": 89.61387408394403,
+     "obtenu": 89.61387408394403,
+     "juste": true
+    },
+    {
+     "valeur": "statistique Prix unitaire mediane",
+     "attendu": 49.9,
+     "obtenu": 49.9,
+     "juste": true
+    },
+    {
+     "valeur": "statistique Prix unitaire ecart_type",
+     "attendu": 219.97858109592772,
+     "obtenu": 219.97858109592772,
+     "juste": true
+    },
+    {
+     "valeur": "Région = Île-de-France",
+     "attendu": 317597.2725,
+     "obtenu": 317597.2725,
+     "juste": true
+    },
+    {
+     "valeur": "Région = Grand Est",
+     "attendu": 379639.98,
+     "obtenu": 379639.98,
+     "juste": true
+    },
+    {
+     "valeur": "Région = Hauts-de-France",
+     "attendu": 320638.3775,
+     "obtenu": 320638.3775,
+     "juste": true
+    },
+    {
+     "valeur": "Région = Provence-Alpes-Côte d'Azur",
+     "attendu": 332522.4625,
+     "obtenu": 332522.4625,
+     "juste": true
+    },
+    {
+     "valeur": "Région = Nouvelle-Aquitaine",
+     "attendu": 324461.045,
+     "obtenu": 324461.045,
+     "juste": true
+    },
+    {
+     "valeur": "Région = Occitanie",
+     "attendu": 333236.16,
+     "obtenu": 333236.16,
+     "juste": true
+    },
+    {
+     "valeur": "Région = Auvergne-Rhône-Alpes",
+     "attendu": 318998.59249999997,
+     "obtenu": 318998.59249999997,
+     "juste": true
+    },
+    {
+     "valeur": "Région = OCCITANIE",
+     "attendu": 810.9,
+     "obtenu": 810.9,
+     "juste": true
+    },
+    {
+     "valeur": "Région = (vide)",
+     "attendu": 159.2,
+     "obtenu": 159.2,
+     "juste": true
+    },
+    {
+     "valeur": "Région = AUVERGNE-RHÔNE-ALPES",
+     "attendu": 143.64,
+     "obtenu": 143.64,
+     "juste": true
+    },
+    {
+     "valeur": "Catégorie = Mobilier",
+     "attendu": 1243529.645,
+     "obtenu": 1243529.645,
+     "juste": true
+    },
+    {
+     "valeur": "Catégorie = Cuisine",
+     "attendu": 273068.845,
+     "obtenu": 273068.845,
+     "juste": true
+    },
+    {
+     "valeur": "Catégorie = Luminaires",
+     "attendu": 596546.7525,
+     "obtenu": 596546.7525,
+     "juste": true
+    },
+    {
+     "valeur": "Catégorie = Textile",
+     "attendu": 215062.3875,
+     "obtenu": 215062.3875,
+     "juste": true
+    },
+    {
+     "valeur": "variantes de Région",
+     "attendu": [
+      [
+       "AUVERGNE-RHÔNE-ALPES",
+       "Auvergne-Rhône-Alpes"
+      ],
+      [
+       "OCCITANIE",
+       "Occitanie"
+      ]
+     ],
+     "obtenu": [
+      [
+       "AUVERGNE-RHÔNE-ALPES",
+       "Auvergne-Rhône-Alpes"
+      ],
+      [
+       "OCCITANIE",
+       "Occitanie"
+      ]
+     ],
+     "juste": true
+    },
+    {
+     "valeur": "variantes de Catégorie",
+     "attendu": [],
+     "obtenu": [],
+     "juste": true
+    },
+    {
+     "valeur": "mois (vide)",
+     "attendu": 2469.0,
+     "obtenu": 2469.0,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-01",
+     "attendu": 66301.59,
+     "obtenu": 66301.59,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-02",
+     "attendu": 55178.3675,
+     "obtenu": 55178.3675,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-03",
+     "attendu": 67626.65,
+     "obtenu": 67626.65,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-04",
+     "attendu": 93892.9475,
+     "obtenu": 93892.9475,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-05",
+     "attendu": 92013.4725,
+     "obtenu": 92013.4725,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-06",
+     "attendu": 72900.6225,
+     "obtenu": 72900.6225,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-07",
+     "attendu": 93012.4725,
+     "obtenu": 93012.4725,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-08",
+     "attendu": 96227.3025,
+     "obtenu": 96227.3025,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-09",
+     "attendu": 88252.35,
+     "obtenu": 88252.35,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-10",
+     "attendu": 117599.6475,
+     "obtenu": 117599.6475,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-11",
+     "attendu": 91441.0225,
+     "obtenu": 91441.0225,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-12",
+     "attendu": 107038.1925,
+     "obtenu": 107038.1925,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-01",
+     "attendu": 70726.52,
+     "obtenu": 70726.52,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-02",
+     "attendu": 77745.825,
+     "obtenu": 77745.825,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-03",
+     "attendu": 87116.52249999999,
+     "obtenu": 87116.52249999999,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-04",
+     "attendu": 75682.665,
+     "obtenu": 75682.665,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-05",
+     "attendu": 66674.1225,
+     "obtenu": 66674.1225,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-06",
+     "attendu": 105338.865,
+     "obtenu": 105338.865,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-07",
+     "attendu": 139740.6975,
+     "obtenu": 139740.6975,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-08",
+     "attendu": 120970.8475,
+     "obtenu": 120970.8475,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-09",
+     "attendu": 154381.9825,
+     "obtenu": 154381.9825,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-10",
+     "attendu": 130857.3525,
+     "obtenu": 130857.3525,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-11",
+     "attendu": 123926.01,
+     "obtenu": 123926.01,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-12",
+     "attendu": 131092.5825,
+     "obtenu": 131092.5825,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-01 (%)",
+     "attendu": null,
+     "obtenu": null,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-02 (%)",
+     "attendu": -16.776705505855887,
+     "obtenu": -16.776705505855887,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-03 (%)",
+     "attendu": 22.560077552131265,
+     "obtenu": 22.560077552131265,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-04 (%)",
+     "attendu": 38.840157689313315,
+     "obtenu": 38.840157689313315,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-05 (%)",
+     "attendu": -2.001721162284304,
+     "obtenu": -2.001721162284304,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-06 (%)",
+     "attendu": -20.771795130327252,
+     "obtenu": -20.771795130327252,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-07 (%)",
+     "attendu": 27.588036028087426,
+     "obtenu": 27.588036028087426,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-08 (%)",
+     "attendu": 3.456342911430509,
+     "obtenu": 3.456342911430509,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-09 (%)",
+     "attendu": -8.287619306381366,
+     "obtenu": -8.287619306381366,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-10 (%)",
+     "attendu": 33.253842532238515,
+     "obtenu": 33.253842532238515,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-11 (%)",
+     "attendu": -22.24379541613847,
+     "obtenu": -22.24379541613847,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-12 (%)",
+     "attendu": 17.057081792802563,
+     "obtenu": 17.057081792802563,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-01 (%)",
+     "attendu": -33.9240337041379,
+     "obtenu": -33.9240337041379,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-02 (%)",
+     "attendu": 9.924572847639036,
+     "obtenu": 9.924572847639036,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-03 (%)",
+     "attendu": 12.052991269949215,
+     "obtenu": 12.052991269949215,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-04 (%)",
+     "attendu": -13.124786403176275,
+     "obtenu": -13.124786403176275,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-05 (%)",
+     "attendu": -11.903046093844603,
+     "obtenu": -11.903046093844603,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-06 (%)",
+     "attendu": 57.99062822311611,
+     "obtenu": 57.99062822311611,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-07 (%)",
+     "attendu": 32.658252488291005,
+     "obtenu": 32.658252488291005,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-08 (%)",
+     "attendu": -13.43191377730171,
+     "obtenu": -13.43191377730171,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-09 (%)",
+     "attendu": 27.61916254244644,
+     "obtenu": 27.61916254244644,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-10 (%)",
+     "attendu": -15.237937497013304,
+     "obtenu": -15.237937497013304,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-11 (%)",
+     "attendu": -5.296868970354569,
+     "obtenu": -5.296868970354569,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-12 (%)",
+     "attendu": 5.782944597344815,
+     "obtenu": 5.782944597344815,
+     "juste": true
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-01 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-02 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-03 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-04 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-05 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-06 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-07 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-08 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-09 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-10 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-11 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-12 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2025-01 (%)",
+     "attendu": 6.673942510277668,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2025-02 (%)",
+     "attendu": 40.8991032581745,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2025-03 (%)",
+     "attendu": 28.819810681144194,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2025-04 (%)",
+     "attendu": -19.394728768100503,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2025-05 (%)",
+     "attendu": -27.538738960210424,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2025-06 (%)",
+     "attendu": 44.49652333215675,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2025-07 (%)",
+     "attendu": 50.23866557251233,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2025-08 (%)",
+     "attendu": 25.713642965311216,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2025-09 (%)",
+     "attendu": 74.93243239415155,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2025-10 (%)",
+     "attendu": 11.273592465487608,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2025-11 (%)",
+     "attendu": 35.52561707192194,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2025-12 (%)",
+     "attendu": 22.47271692298054,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "trimestre (vide)",
+     "attendu": 2469.0,
+     "obtenu": 2469.0,
+     "juste": true
+    },
+    {
+     "valeur": "trimestre 2024-T1",
+     "attendu": 189106.6075,
+     "obtenu": 189106.6075,
+     "juste": true
+    },
+    {
+     "valeur": "trimestre 2024-T2",
+     "attendu": 258807.0425,
+     "obtenu": 258807.0425,
+     "juste": true
+    },
+    {
+     "valeur": "trimestre 2024-T3",
+     "attendu": 277492.125,
+     "obtenu": 277492.125,
+     "juste": true
+    },
+    {
+     "valeur": "trimestre 2024-T4",
+     "attendu": 316078.8625,
+     "obtenu": 316078.8625,
+     "juste": true
+    },
+    {
+     "valeur": "trimestre 2025-T1",
+     "attendu": 235588.8675,
+     "obtenu": 235588.8675,
+     "juste": true
+    },
+    {
+     "valeur": "trimestre 2025-T2",
+     "attendu": 247695.6525,
+     "obtenu": 247695.6525,
+     "juste": true
+    },
+    {
+     "valeur": "trimestre 2025-T3",
+     "attendu": 415093.5275,
+     "obtenu": 415093.5275,
+     "juste": true
+    },
+    {
+     "valeur": "trimestre 2025-T4",
+     "attendu": 385875.945,
+     "obtenu": 385875.945,
+     "juste": true
+    },
+    {
+     "valeur": "évolution trimestre 2024-T1 (%)",
+     "attendu": null,
+     "obtenu": null,
+     "juste": true
+    },
+    {
+     "valeur": "évolution trimestre 2024-T2 (%)",
+     "attendu": 36.85774702504776,
+     "obtenu": 36.85774702504776,
+     "juste": true
+    },
+    {
+     "valeur": "évolution trimestre 2024-T3 (%)",
+     "attendu": 7.219696311007453,
+     "obtenu": 7.219696311007453,
+     "juste": true
+    },
+    {
+     "valeur": "évolution trimestre 2024-T4 (%)",
+     "attendu": 13.905525246887631,
+     "obtenu": 13.905525246887631,
+     "juste": true
+    },
+    {
+     "valeur": "évolution trimestre 2025-T1 (%)",
+     "attendu": -25.46516219508351,
+     "obtenu": -25.46516219508351,
+     "juste": true
+    },
+    {
+     "valeur": "évolution trimestre 2025-T2 (%)",
+     "attendu": 5.138946134625824,
+     "obtenu": 5.138946134625824,
+     "juste": true
+    },
+    {
+     "valeur": "évolution trimestre 2025-T3 (%)",
+     "attendu": 67.58208039198429,
+     "obtenu": 67.58208039198429,
+     "juste": true
+    },
+    {
+     "valeur": "évolution trimestre 2025-T4 (%)",
+     "attendu": -7.038795009878831,
+     "obtenu": -7.038795009878831,
+     "juste": true
+    },
+    {
+     "valeur": "évolution N−1 trimestre 2024-T1 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 trimestre 2024-T2 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 trimestre 2024-T3 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 trimestre 2024-T4 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 trimestre 2025-T1 (%)",
+     "attendu": 24.579923787168557,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 trimestre 2025-T2 (%)",
+     "attendu": -4.293310526895732,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 trimestre 2025-T3 (%)",
+     "attendu": 49.58749820377786,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 trimestre 2025-T4 (%)",
+     "attendu": 22.08217340063353,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "annee (vide)",
+     "attendu": 2469.0,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "annee 2024",
+     "attendu": 1041484.6375,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "annee 2025",
+     "attendu": 1284253.9925,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 annee 2024 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 annee 2025 (%)",
+     "attendu": 23.30993144389996,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "anomalies : nombre |z| > 3",
+     "attendu": 34,
+     "obtenu": 34,
+     "juste": true
+    },
+    {
+     "valeur": "anomalies : bornes IQR",
+     "attendu": [
+      -429.00000000000006,
+      926.2
+     ],
+     "obtenu": [
+      -429.00000000000006,
+      926.2
+     ],
+     "juste": true
+    },
+    {
+     "valeur": "anomalies : nombre hors IQR",
+     "attendu": 618,
+     "obtenu": 618,
+     "juste": true
+    },
+    {
+     "valeur": "anomalies : les plus fortes signalées (par |z|)",
+     "attendu": [
+      5235,
+      4345,
+      1244,
+      411,
+      504
+     ],
+     "obtenu": [
+      411,
+      504,
+      533,
+      769,
+      853
+     ],
+     "juste": false
+    }
+   ]
+  },
+  {
+   "id": "V2",
+   "justes": 90,
+   "valeurs": 126,
+   "detail": [
+    {
+     "valeur": "encodage",
+     "attendu": "utf-8 (BOM)",
+     "obtenu": "utf-8 (BOM)",
+     "juste": true
+    },
+    {
+     "valeur": "lignes du fichier",
+     "attendu": 6283,
+     "obtenu": 6283,
+     "juste": true
+    },
+    {
+     "valeur": "doublons exacts (fichier)",
+     "attendu": 25,
+     "obtenu": 25,
+     "juste": true
+    },
+    {
+     "valeur": "lignes retenues",
+     "attendu": 249,
+     "obtenu": 249,
+     "juste": true
+    },
+    {
+     "valeur": "lignes où la mesure est calculée",
+     "attendu": 248,
+     "obtenu": 248,
+     "juste": true
+    },
+    {
+     "valeur": "total",
+     "attendu": 1147.0,
+     "obtenu": 1147,
+     "juste": true
+    },
+    {
+     "valeur": "quasi-doublons",
+     "attendu": 1,
+     "obtenu": 1,
+     "juste": true
+    },
+    {
+     "valeur": "Produit = Suspension Vela",
+     "attendu": 97.0,
+     "obtenu": 97,
+     "juste": true
+    },
+    {
+     "valeur": "Produit = Planche Sève",
+     "attendu": 90.0,
+     "obtenu": 90,
+     "juste": true
+    },
+    {
+     "valeur": "Produit = Chaise Alba",
+     "attendu": 135.0,
+     "obtenu": 135,
+     "juste": true
+    },
+    {
+     "valeur": "Produit = Étagère Lina",
+     "attendu": 53.0,
+     "obtenu": 53,
+     "juste": true
+    },
+    {
+     "valeur": "Produit = Théière Kora",
+     "attendu": 108.0,
+     "obtenu": 108,
+     "juste": true
+    },
+    {
+     "valeur": "Produit = Lampe Orée",
+     "attendu": 116.0,
+     "obtenu": 116,
+     "juste": true
+    },
+    {
+     "valeur": "Produit = Moulin Épi",
+     "attendu": 143.0,
+     "obtenu": 143,
+     "juste": true
+    },
+    {
+     "valeur": "Produit = Bureau Corvo",
+     "attendu": 162.0,
+     "obtenu": 162,
+     "juste": true
+    },
+    {
+     "valeur": "Produit = Plaid Mistral",
+     "attendu": 147.0,
+     "obtenu": 147,
+     "juste": true
+    },
+    {
+     "valeur": "Produit = Coussin Brume",
+     "attendu": 96.0,
+     "obtenu": 96,
+     "juste": true
+    },
+    {
+     "valeur": "Canal = Marketplace",
+     "attendu": 358.0,
+     "obtenu": 358,
+     "juste": true
+    },
+    {
+     "valeur": "Canal = Magasin",
+     "attendu": 436.0,
+     "obtenu": 436,
+     "juste": true
+    },
+    {
+     "valeur": "Canal = Web",
+     "attendu": 353.0,
+     "obtenu": 353,
+     "juste": true
+    },
+    {
+     "valeur": "variantes de Produit",
+     "attendu": [],
+     "obtenu": [],
+     "juste": true
+    },
+    {
+     "valeur": "variantes de Canal",
+     "attendu": [],
+     "obtenu": [],
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-01",
+     "attendu": 62.0,
+     "obtenu": 62,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-02",
+     "attendu": 34.0,
+     "obtenu": 34,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-03",
+     "attendu": 11.0,
+     "obtenu": 11,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-04",
+     "attendu": 48.0,
+     "obtenu": 48,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-05",
+     "attendu": 79.0,
+     "obtenu": 79,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-06",
+     "attendu": 44.0,
+     "obtenu": 44,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-07",
+     "attendu": 35.0,
+     "obtenu": 35,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-08",
+     "attendu": 49.0,
+     "obtenu": 49,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-09",
+     "attendu": 30.0,
+     "obtenu": 30,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-10",
+     "attendu": 51.0,
+     "obtenu": 51,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-11",
+     "attendu": 21.0,
+     "obtenu": 21,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-12",
+     "attendu": 47.0,
+     "obtenu": 47,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-01",
+     "attendu": 81.0,
+     "obtenu": 81,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-02",
+     "attendu": 29.0,
+     "obtenu": 29,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-03",
+     "attendu": 41.0,
+     "obtenu": 41,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-04",
+     "attendu": 61.0,
+     "obtenu": 61,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-05",
+     "attendu": 65.0,
+     "obtenu": 65,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-06",
+     "attendu": 22.0,
+     "obtenu": 22,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-07",
+     "attendu": 26.0,
+     "obtenu": 26,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-08",
+     "attendu": 54.0,
+     "obtenu": 54,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-09",
+     "attendu": 50.0,
+     "obtenu": 50,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-10",
+     "attendu": 84.0,
+     "obtenu": 84,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-11",
+     "attendu": 51.0,
+     "obtenu": 51,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-12",
+     "attendu": 72.0,
+     "obtenu": 72,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-01 (%)",
+     "attendu": null,
+     "obtenu": null,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-02 (%)",
+     "attendu": -45.16129032258064,
+     "obtenu": -45.16129032258064,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-03 (%)",
+     "attendu": -67.64705882352942,
+     "obtenu": -67.64705882352942,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-04 (%)",
+     "attendu": 336.3636363636364,
+     "obtenu": 336.3636363636364,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-05 (%)",
+     "attendu": 64.58333333333334,
+     "obtenu": 64.58333333333334,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-06 (%)",
+     "attendu": -44.303797468354425,
+     "obtenu": -44.303797468354425,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-07 (%)",
+     "attendu": -20.454545454545457,
+     "obtenu": -20.454545454545457,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-08 (%)",
+     "attendu": 40.0,
+     "obtenu": 40.0,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-09 (%)",
+     "attendu": -38.775510204081634,
+     "obtenu": -38.775510204081634,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-10 (%)",
+     "attendu": 70.0,
+     "obtenu": 70.0,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-11 (%)",
+     "attendu": -58.82352941176471,
+     "obtenu": -58.82352941176471,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-12 (%)",
+     "attendu": 123.80952380952381,
+     "obtenu": 123.80952380952381,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-01 (%)",
+     "attendu": 72.3404255319149,
+     "obtenu": 72.3404255319149,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-02 (%)",
+     "attendu": -64.19753086419753,
+     "obtenu": -64.19753086419753,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-03 (%)",
+     "attendu": 41.37931034482759,
+     "obtenu": 41.37931034482759,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-04 (%)",
+     "attendu": 48.78048780487805,
+     "obtenu": 48.78048780487805,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-05 (%)",
+     "attendu": 6.557377049180328,
+     "obtenu": 6.557377049180328,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-06 (%)",
+     "attendu": -66.15384615384615,
+     "obtenu": -66.15384615384615,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-07 (%)",
+     "attendu": 18.181818181818183,
+     "obtenu": 18.181818181818183,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-08 (%)",
+     "attendu": 107.6923076923077,
+     "obtenu": 107.6923076923077,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-09 (%)",
+     "attendu": -7.4074074074074066,
+     "obtenu": -7.4074074074074066,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-10 (%)",
+     "attendu": 68.0,
+     "obtenu": 68.0,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-11 (%)",
+     "attendu": -39.285714285714285,
+     "obtenu": -39.285714285714285,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-12 (%)",
+     "attendu": 41.17647058823529,
+     "obtenu": 41.17647058823529,
+     "juste": true
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-01 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-02 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-03 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-04 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-05 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-06 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-07 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-08 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-09 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-10 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-11 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-12 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2025-01 (%)",
+     "attendu": 30.64516129032258,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2025-02 (%)",
+     "attendu": -14.705882352941178,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2025-03 (%)",
+     "attendu": 272.7272727272727,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2025-04 (%)",
+     "attendu": 27.083333333333332,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2025-05 (%)",
+     "attendu": -17.72151898734177,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2025-06 (%)",
+     "attendu": -50.0,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2025-07 (%)",
+     "attendu": -25.71428571428571,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2025-08 (%)",
+     "attendu": 10.204081632653061,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2025-09 (%)",
+     "attendu": 66.66666666666666,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2025-10 (%)",
+     "attendu": 64.70588235294117,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2025-11 (%)",
+     "attendu": 142.85714285714286,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2025-12 (%)",
+     "attendu": 53.191489361702125,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "trimestre 2024-T1",
+     "attendu": 107.0,
+     "obtenu": 107,
+     "juste": true
+    },
+    {
+     "valeur": "trimestre 2024-T2",
+     "attendu": 171.0,
+     "obtenu": 171,
+     "juste": true
+    },
+    {
+     "valeur": "trimestre 2024-T3",
+     "attendu": 114.0,
+     "obtenu": 114,
+     "juste": true
+    },
+    {
+     "valeur": "trimestre 2024-T4",
+     "attendu": 119.0,
+     "obtenu": 119,
+     "juste": true
+    },
+    {
+     "valeur": "trimestre 2025-T1",
+     "attendu": 151.0,
+     "obtenu": 151,
+     "juste": true
+    },
+    {
+     "valeur": "trimestre 2025-T2",
+     "attendu": 148.0,
+     "obtenu": 148,
+     "juste": true
+    },
+    {
+     "valeur": "trimestre 2025-T3",
+     "attendu": 130.0,
+     "obtenu": 130,
+     "juste": true
+    },
+    {
+     "valeur": "trimestre 2025-T4",
+     "attendu": 207.0,
+     "obtenu": 207,
+     "juste": true
+    },
+    {
+     "valeur": "évolution trimestre 2024-T1 (%)",
+     "attendu": null,
+     "obtenu": null,
+     "juste": true
+    },
+    {
+     "valeur": "évolution trimestre 2024-T2 (%)",
+     "attendu": 59.813084112149525,
+     "obtenu": 59.813084112149525,
+     "juste": true
+    },
+    {
+     "valeur": "évolution trimestre 2024-T3 (%)",
+     "attendu": -33.33333333333333,
+     "obtenu": -33.33333333333333,
+     "juste": true
+    },
+    {
+     "valeur": "évolution trimestre 2024-T4 (%)",
+     "attendu": 4.385964912280701,
+     "obtenu": 4.385964912280701,
+     "juste": true
+    },
+    {
+     "valeur": "évolution trimestre 2025-T1 (%)",
+     "attendu": 26.89075630252101,
+     "obtenu": 26.89075630252101,
+     "juste": true
+    },
+    {
+     "valeur": "évolution trimestre 2025-T2 (%)",
+     "attendu": -1.9867549668874174,
+     "obtenu": -1.9867549668874174,
+     "juste": true
+    },
+    {
+     "valeur": "évolution trimestre 2025-T3 (%)",
+     "attendu": -12.162162162162163,
+     "obtenu": -12.162162162162163,
+     "juste": true
+    },
+    {
+     "valeur": "évolution trimestre 2025-T4 (%)",
+     "attendu": 59.23076923076923,
+     "obtenu": 59.23076923076923,
+     "juste": true
+    },
+    {
+     "valeur": "évolution N−1 trimestre 2024-T1 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 trimestre 2024-T2 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 trimestre 2024-T3 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 trimestre 2024-T4 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 trimestre 2025-T1 (%)",
+     "attendu": 41.1214953271028,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 trimestre 2025-T2 (%)",
+     "attendu": -13.450292397660817,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 trimestre 2025-T3 (%)",
+     "attendu": 14.035087719298245,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 trimestre 2025-T4 (%)",
+     "attendu": 73.94957983193278,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "annee 2024",
+     "attendu": 511.0,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "annee 2025",
+     "attendu": 636.0,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 annee 2024 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 annee 2025 (%)",
+     "attendu": 24.46183953033268,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "anomalies : nombre |z| > 3",
+     "attendu": 0,
+     "obtenu": 0,
+     "juste": true
+    },
+    {
+     "valeur": "anomalies : bornes IQR",
+     "attendu": [
+      -7.0,
+      17.0
+     ],
+     "obtenu": [
+      -7.0,
+      17.0
+     ],
+     "juste": true
+    },
+    {
+     "valeur": "anomalies : nombre hors IQR",
+     "attendu": 0,
+     "obtenu": 0,
+     "juste": true
+    },
+    {
+     "valeur": "anomalies : les plus fortes signalées (par |z|)",
+     "attendu": [],
+     "obtenu": [],
+     "juste": true
+    }
+   ]
+  },
+  {
+   "id": "V3",
+   "justes": 95,
+   "valeurs": 133,
+   "detail": [
+    {
+     "valeur": "encodage",
+     "attendu": "utf-8",
+     "obtenu": "utf-8",
+     "juste": true
+    },
+    {
+     "valeur": "unité Prix unitaire",
+     "attendu": "€",
+     "obtenu": "€",
+     "juste": true
+    },
+    {
+     "valeur": "unité Remise",
+     "attendu": "%",
+     "obtenu": "%",
+     "juste": true
+    },
+    {
+     "valeur": "lignes du fichier",
+     "attendu": 6283,
+     "obtenu": 6283,
+     "juste": true
+    },
+    {
+     "valeur": "doublons exacts (fichier)",
+     "attendu": 25,
+     "obtenu": 25,
+     "juste": true
+    },
+    {
+     "valeur": "lignes retenues",
+     "attendu": 6009,
+     "obtenu": 6009,
+     "juste": true
+    },
+    {
+     "valeur": "lignes où la mesure est calculée",
+     "attendu": 5997,
+     "obtenu": 5997,
+     "juste": true
+    },
+    {
+     "valeur": "total",
+     "attendu": 2328207.63,
+     "obtenu": 2328207.63,
+     "juste": true
+    },
+    {
+     "valeur": "mesure manquante par cause",
+     "attendu": {
+      "Quantité": 7,
+      "Prix unitaire": 5
+     },
+     "obtenu": {
+      "Quantité": 7,
+      "Prix unitaire": 5
+     },
+     "juste": true
+    },
+    {
+     "valeur": "quasi-doublons",
+     "attendu": 7,
+     "obtenu": 7,
+     "juste": true
+    },
+    {
+     "valeur": "Région = Île-de-France",
+     "attendu": 317597.2725,
+     "obtenu": 317597.2725,
+     "juste": true
+    },
+    {
+     "valeur": "Région = Grand Est",
+     "attendu": 379639.98,
+     "obtenu": 379639.98,
+     "juste": true
+    },
+    {
+     "valeur": "Région = Hauts-de-France",
+     "attendu": 320638.3775,
+     "obtenu": 320638.3775,
+     "juste": true
+    },
+    {
+     "valeur": "Région = Provence-Alpes-Côte d'Azur",
+     "attendu": 332522.4625,
+     "obtenu": 332522.4625,
+     "juste": true
+    },
+    {
+     "valeur": "Région = Nouvelle-Aquitaine",
+     "attendu": 324461.045,
+     "obtenu": 324461.045,
+     "juste": true
+    },
+    {
+     "valeur": "Région = Occitanie",
+     "attendu": 333236.16,
+     "obtenu": 333236.16,
+     "juste": true
+    },
+    {
+     "valeur": "Région = Auvergne-Rhône-Alpes",
+     "attendu": 318998.59249999997,
+     "obtenu": 318998.59249999997,
+     "juste": true
+    },
+    {
+     "valeur": "Région = OCCITANIE",
+     "attendu": 810.9,
+     "obtenu": 810.9,
+     "juste": true
+    },
+    {
+     "valeur": "Région = (vide)",
+     "attendu": 159.2,
+     "obtenu": 159.2,
+     "juste": true
+    },
+    {
+     "valeur": "Région = AUVERGNE-RHÔNE-ALPES",
+     "attendu": 143.64,
+     "obtenu": 143.64,
+     "juste": true
+    },
+    {
+     "valeur": "Catégorie = Mobilier",
+     "attendu": 1243529.645,
+     "obtenu": 1243529.645,
+     "juste": true
+    },
+    {
+     "valeur": "Catégorie = Cuisine",
+     "attendu": 273068.845,
+     "obtenu": 273068.845,
+     "juste": true
+    },
+    {
+     "valeur": "Catégorie = Luminaires",
+     "attendu": 596546.7525,
+     "obtenu": 596546.7525,
+     "juste": true
+    },
+    {
+     "valeur": "Catégorie = Textile",
+     "attendu": 215062.3875,
+     "obtenu": 215062.3875,
+     "juste": true
+    },
+    {
+     "valeur": "variantes de Région",
+     "attendu": [
+      [
+       "AUVERGNE-RHÔNE-ALPES",
+       "Auvergne-Rhône-Alpes"
+      ],
+      [
+       "OCCITANIE",
+       "Occitanie"
+      ]
+     ],
+     "obtenu": [
+      [
+       "AUVERGNE-RHÔNE-ALPES",
+       "Auvergne-Rhône-Alpes"
+      ],
+      [
+       "OCCITANIE",
+       "Occitanie"
+      ]
+     ],
+     "juste": true
+    },
+    {
+     "valeur": "variantes de Catégorie",
+     "attendu": [],
+     "obtenu": [],
+     "juste": true
+    },
+    {
+     "valeur": "mois (vide)",
+     "attendu": 2469.0,
+     "obtenu": 2469.0,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-01",
+     "attendu": 66301.59,
+     "obtenu": 66301.59,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-02",
+     "attendu": 55178.3675,
+     "obtenu": 55178.3675,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-03",
+     "attendu": 67626.65,
+     "obtenu": 67626.65,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-04",
+     "attendu": 93892.9475,
+     "obtenu": 93892.9475,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-05",
+     "attendu": 92013.4725,
+     "obtenu": 92013.4725,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-06",
+     "attendu": 72900.6225,
+     "obtenu": 72900.6225,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-07",
+     "attendu": 93012.4725,
+     "obtenu": 93012.4725,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-08",
+     "attendu": 96227.3025,
+     "obtenu": 96227.3025,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-09",
+     "attendu": 88252.35,
+     "obtenu": 88252.35,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-10",
+     "attendu": 117599.6475,
+     "obtenu": 117599.6475,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-11",
+     "attendu": 91441.0225,
+     "obtenu": 91441.0225,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-12",
+     "attendu": 107038.1925,
+     "obtenu": 107038.1925,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-01",
+     "attendu": 70726.52,
+     "obtenu": 70726.52,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-02",
+     "attendu": 77745.825,
+     "obtenu": 77745.825,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-03",
+     "attendu": 87116.52249999999,
+     "obtenu": 87116.52249999999,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-04",
+     "attendu": 75682.665,
+     "obtenu": 75682.665,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-05",
+     "attendu": 66674.1225,
+     "obtenu": 66674.1225,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-06",
+     "attendu": 105338.865,
+     "obtenu": 105338.865,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-07",
+     "attendu": 139740.6975,
+     "obtenu": 139740.6975,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-08",
+     "attendu": 120970.8475,
+     "obtenu": 120970.8475,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-09",
+     "attendu": 154381.9825,
+     "obtenu": 154381.9825,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-10",
+     "attendu": 130857.3525,
+     "obtenu": 130857.3525,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-11",
+     "attendu": 123926.01,
+     "obtenu": 123926.01,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-12",
+     "attendu": 131092.5825,
+     "obtenu": 131092.5825,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-01 (%)",
+     "attendu": null,
+     "obtenu": null,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-02 (%)",
+     "attendu": -16.776705505855887,
+     "obtenu": -16.776705505855887,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-03 (%)",
+     "attendu": 22.560077552131265,
+     "obtenu": 22.560077552131265,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-04 (%)",
+     "attendu": 38.840157689313315,
+     "obtenu": 38.840157689313315,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-05 (%)",
+     "attendu": -2.001721162284304,
+     "obtenu": -2.001721162284304,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-06 (%)",
+     "attendu": -20.771795130327252,
+     "obtenu": -20.771795130327252,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-07 (%)",
+     "attendu": 27.588036028087426,
+     "obtenu": 27.588036028087426,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-08 (%)",
+     "attendu": 3.456342911430509,
+     "obtenu": 3.456342911430509,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-09 (%)",
+     "attendu": -8.287619306381366,
+     "obtenu": -8.287619306381366,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-10 (%)",
+     "attendu": 33.253842532238515,
+     "obtenu": 33.253842532238515,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-11 (%)",
+     "attendu": -22.24379541613847,
+     "obtenu": -22.24379541613847,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-12 (%)",
+     "attendu": 17.057081792802563,
+     "obtenu": 17.057081792802563,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-01 (%)",
+     "attendu": -33.9240337041379,
+     "obtenu": -33.9240337041379,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-02 (%)",
+     "attendu": 9.924572847639036,
+     "obtenu": 9.924572847639036,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-03 (%)",
+     "attendu": 12.052991269949215,
+     "obtenu": 12.052991269949215,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-04 (%)",
+     "attendu": -13.124786403176275,
+     "obtenu": -13.124786403176275,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-05 (%)",
+     "attendu": -11.903046093844603,
+     "obtenu": -11.903046093844603,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-06 (%)",
+     "attendu": 57.99062822311611,
+     "obtenu": 57.99062822311611,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-07 (%)",
+     "attendu": 32.658252488291005,
+     "obtenu": 32.658252488291005,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-08 (%)",
+     "attendu": -13.43191377730171,
+     "obtenu": -13.43191377730171,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-09 (%)",
+     "attendu": 27.61916254244644,
+     "obtenu": 27.61916254244644,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-10 (%)",
+     "attendu": -15.237937497013304,
+     "obtenu": -15.237937497013304,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-11 (%)",
+     "attendu": -5.296868970354569,
+     "obtenu": -5.296868970354569,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-12 (%)",
+     "attendu": 5.782944597344815,
+     "obtenu": 5.782944597344815,
+     "juste": true
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-01 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-02 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-03 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-04 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-05 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-06 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-07 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-08 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-09 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-10 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-11 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-12 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2025-01 (%)",
+     "attendu": 6.673942510277668,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2025-02 (%)",
+     "attendu": 40.8991032581745,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2025-03 (%)",
+     "attendu": 28.819810681144194,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2025-04 (%)",
+     "attendu": -19.394728768100503,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2025-05 (%)",
+     "attendu": -27.538738960210424,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2025-06 (%)",
+     "attendu": 44.49652333215675,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2025-07 (%)",
+     "attendu": 50.23866557251233,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2025-08 (%)",
+     "attendu": 25.713642965311216,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2025-09 (%)",
+     "attendu": 74.93243239415155,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2025-10 (%)",
+     "attendu": 11.273592465487608,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2025-11 (%)",
+     "attendu": 35.52561707192194,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2025-12 (%)",
+     "attendu": 22.47271692298054,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "trimestre (vide)",
+     "attendu": 2469.0,
+     "obtenu": 2469.0,
+     "juste": true
+    },
+    {
+     "valeur": "trimestre 2024-T1",
+     "attendu": 189106.6075,
+     "obtenu": 189106.6075,
+     "juste": true
+    },
+    {
+     "valeur": "trimestre 2024-T2",
+     "attendu": 258807.0425,
+     "obtenu": 258807.0425,
+     "juste": true
+    },
+    {
+     "valeur": "trimestre 2024-T3",
+     "attendu": 277492.125,
+     "obtenu": 277492.125,
+     "juste": true
+    },
+    {
+     "valeur": "trimestre 2024-T4",
+     "attendu": 316078.8625,
+     "obtenu": 316078.8625,
+     "juste": true
+    },
+    {
+     "valeur": "trimestre 2025-T1",
+     "attendu": 235588.8675,
+     "obtenu": 235588.8675,
+     "juste": true
+    },
+    {
+     "valeur": "trimestre 2025-T2",
+     "attendu": 247695.6525,
+     "obtenu": 247695.6525,
+     "juste": true
+    },
+    {
+     "valeur": "trimestre 2025-T3",
+     "attendu": 415093.5275,
+     "obtenu": 415093.5275,
+     "juste": true
+    },
+    {
+     "valeur": "trimestre 2025-T4",
+     "attendu": 385875.945,
+     "obtenu": 385875.945,
+     "juste": true
+    },
+    {
+     "valeur": "évolution trimestre 2024-T1 (%)",
+     "attendu": null,
+     "obtenu": null,
+     "juste": true
+    },
+    {
+     "valeur": "évolution trimestre 2024-T2 (%)",
+     "attendu": 36.85774702504776,
+     "obtenu": 36.85774702504776,
+     "juste": true
+    },
+    {
+     "valeur": "évolution trimestre 2024-T3 (%)",
+     "attendu": 7.219696311007453,
+     "obtenu": 7.219696311007453,
+     "juste": true
+    },
+    {
+     "valeur": "évolution trimestre 2024-T4 (%)",
+     "attendu": 13.905525246887631,
+     "obtenu": 13.905525246887631,
+     "juste": true
+    },
+    {
+     "valeur": "évolution trimestre 2025-T1 (%)",
+     "attendu": -25.46516219508351,
+     "obtenu": -25.46516219508351,
+     "juste": true
+    },
+    {
+     "valeur": "évolution trimestre 2025-T2 (%)",
+     "attendu": 5.138946134625824,
+     "obtenu": 5.138946134625824,
+     "juste": true
+    },
+    {
+     "valeur": "évolution trimestre 2025-T3 (%)",
+     "attendu": 67.58208039198429,
+     "obtenu": 67.58208039198429,
+     "juste": true
+    },
+    {
+     "valeur": "évolution trimestre 2025-T4 (%)",
+     "attendu": -7.038795009878831,
+     "obtenu": -7.038795009878831,
+     "juste": true
+    },
+    {
+     "valeur": "évolution N−1 trimestre 2024-T1 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 trimestre 2024-T2 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 trimestre 2024-T3 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 trimestre 2024-T4 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 trimestre 2025-T1 (%)",
+     "attendu": 24.579923787168557,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 trimestre 2025-T2 (%)",
+     "attendu": -4.293310526895732,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 trimestre 2025-T3 (%)",
+     "attendu": 49.58749820377786,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 trimestre 2025-T4 (%)",
+     "attendu": 22.08217340063353,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "annee (vide)",
+     "attendu": 2469.0,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "annee 2024",
+     "attendu": 1041484.6375,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "annee 2025",
+     "attendu": 1284253.9925,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 annee 2024 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 annee 2025 (%)",
+     "attendu": 23.30993144389996,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "anomalies : nombre |z| > 3",
+     "attendu": 34,
+     "obtenu": 34,
+     "juste": true
+    },
+    {
+     "valeur": "anomalies : bornes IQR",
+     "attendu": [
+      -429.00000000000006,
+      926.2
+     ],
+     "obtenu": [
+      -429.00000000000006,
+      926.2
+     ],
+     "juste": true
+    },
+    {
+     "valeur": "anomalies : nombre hors IQR",
+     "attendu": 618,
+     "obtenu": 618,
+     "juste": true
+    },
+    {
+     "valeur": "anomalies : les plus fortes signalées (par |z|)",
+     "attendu": [
+      5235,
+      4345,
+      1244,
+      411,
+      504
+     ],
+     "obtenu": [
+      411,
+      504,
+      533,
+      769,
+      853
+     ],
+     "juste": false
+    }
+   ]
+  },
+  {
+   "id": "V4",
+   "justes": 95,
+   "valeurs": 133,
+   "detail": [
+    {
+     "valeur": "encodage",
+     "attendu": "cp1252",
+     "obtenu": "cp1252",
+     "juste": true
+    },
+    {
+     "valeur": "unité Prix unitaire",
+     "attendu": "€",
+     "obtenu": "€",
+     "juste": true
+    },
+    {
+     "valeur": "unité Remise",
+     "attendu": "%",
+     "obtenu": "%",
+     "juste": true
+    },
+    {
+     "valeur": "lignes du fichier",
+     "attendu": 6283,
+     "obtenu": 6283,
+     "juste": true
+    },
+    {
+     "valeur": "doublons exacts (fichier)",
+     "attendu": 25,
+     "obtenu": 25,
+     "juste": true
+    },
+    {
+     "valeur": "lignes retenues",
+     "attendu": 6009,
+     "obtenu": 6009,
+     "juste": true
+    },
+    {
+     "valeur": "lignes où la mesure est calculée",
+     "attendu": 5997,
+     "obtenu": 5997,
+     "juste": true
+    },
+    {
+     "valeur": "total",
+     "attendu": 2328207.63,
+     "obtenu": 2328207.63,
+     "juste": true
+    },
+    {
+     "valeur": "mesure manquante par cause",
+     "attendu": {
+      "Quantité": 7,
+      "Prix unitaire": 5
+     },
+     "obtenu": {
+      "Quantité": 7,
+      "Prix unitaire": 5
+     },
+     "juste": true
+    },
+    {
+     "valeur": "quasi-doublons",
+     "attendu": 7,
+     "obtenu": 7,
+     "juste": true
+    },
+    {
+     "valeur": "Région = Île-de-France",
+     "attendu": 317597.2725,
+     "obtenu": 317597.2725,
+     "juste": true
+    },
+    {
+     "valeur": "Région = Grand Est",
+     "attendu": 379639.98,
+     "obtenu": 379639.98,
+     "juste": true
+    },
+    {
+     "valeur": "Région = Hauts-de-France",
+     "attendu": 320638.3775,
+     "obtenu": 320638.3775,
+     "juste": true
+    },
+    {
+     "valeur": "Région = Provence-Alpes-Côte d'Azur",
+     "attendu": 332522.4625,
+     "obtenu": 332522.4625,
+     "juste": true
+    },
+    {
+     "valeur": "Région = Nouvelle-Aquitaine",
+     "attendu": 324461.045,
+     "obtenu": 324461.045,
+     "juste": true
+    },
+    {
+     "valeur": "Région = Occitanie",
+     "attendu": 333236.16,
+     "obtenu": 333236.16,
+     "juste": true
+    },
+    {
+     "valeur": "Région = Auvergne-Rhône-Alpes",
+     "attendu": 318998.59249999997,
+     "obtenu": 318998.59249999997,
+     "juste": true
+    },
+    {
+     "valeur": "Région = OCCITANIE",
+     "attendu": 810.9,
+     "obtenu": 810.9,
+     "juste": true
+    },
+    {
+     "valeur": "Région = (vide)",
+     "attendu": 159.2,
+     "obtenu": 159.2,
+     "juste": true
+    },
+    {
+     "valeur": "Région = AUVERGNE-RHÔNE-ALPES",
+     "attendu": 143.64,
+     "obtenu": 143.64,
+     "juste": true
+    },
+    {
+     "valeur": "Catégorie = Mobilier",
+     "attendu": 1243529.645,
+     "obtenu": 1243529.645,
+     "juste": true
+    },
+    {
+     "valeur": "Catégorie = Cuisine",
+     "attendu": 273068.845,
+     "obtenu": 273068.845,
+     "juste": true
+    },
+    {
+     "valeur": "Catégorie = Luminaires",
+     "attendu": 596546.7525,
+     "obtenu": 596546.7525,
+     "juste": true
+    },
+    {
+     "valeur": "Catégorie = Textile",
+     "attendu": 215062.3875,
+     "obtenu": 215062.3875,
+     "juste": true
+    },
+    {
+     "valeur": "variantes de Région",
+     "attendu": [
+      [
+       "AUVERGNE-RHÔNE-ALPES",
+       "Auvergne-Rhône-Alpes"
+      ],
+      [
+       "OCCITANIE",
+       "Occitanie"
+      ]
+     ],
+     "obtenu": [
+      [
+       "AUVERGNE-RHÔNE-ALPES",
+       "Auvergne-Rhône-Alpes"
+      ],
+      [
+       "OCCITANIE",
+       "Occitanie"
+      ]
+     ],
+     "juste": true
+    },
+    {
+     "valeur": "variantes de Catégorie",
+     "attendu": [],
+     "obtenu": [],
+     "juste": true
+    },
+    {
+     "valeur": "mois (vide)",
+     "attendu": 2469.0,
+     "obtenu": 2469.0,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-01",
+     "attendu": 66301.59,
+     "obtenu": 66301.59,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-02",
+     "attendu": 55178.3675,
+     "obtenu": 55178.3675,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-03",
+     "attendu": 67626.65,
+     "obtenu": 67626.65,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-04",
+     "attendu": 93892.9475,
+     "obtenu": 93892.9475,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-05",
+     "attendu": 92013.4725,
+     "obtenu": 92013.4725,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-06",
+     "attendu": 72900.6225,
+     "obtenu": 72900.6225,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-07",
+     "attendu": 93012.4725,
+     "obtenu": 93012.4725,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-08",
+     "attendu": 96227.3025,
+     "obtenu": 96227.3025,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-09",
+     "attendu": 88252.35,
+     "obtenu": 88252.35,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-10",
+     "attendu": 117599.6475,
+     "obtenu": 117599.6475,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-11",
+     "attendu": 91441.0225,
+     "obtenu": 91441.0225,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-12",
+     "attendu": 107038.1925,
+     "obtenu": 107038.1925,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-01",
+     "attendu": 70726.52,
+     "obtenu": 70726.52,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-02",
+     "attendu": 77745.825,
+     "obtenu": 77745.825,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-03",
+     "attendu": 87116.52249999999,
+     "obtenu": 87116.52249999999,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-04",
+     "attendu": 75682.665,
+     "obtenu": 75682.665,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-05",
+     "attendu": 66674.1225,
+     "obtenu": 66674.1225,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-06",
+     "attendu": 105338.865,
+     "obtenu": 105338.865,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-07",
+     "attendu": 139740.6975,
+     "obtenu": 139740.6975,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-08",
+     "attendu": 120970.8475,
+     "obtenu": 120970.8475,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-09",
+     "attendu": 154381.9825,
+     "obtenu": 154381.9825,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-10",
+     "attendu": 130857.3525,
+     "obtenu": 130857.3525,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-11",
+     "attendu": 123926.01,
+     "obtenu": 123926.01,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-12",
+     "attendu": 131092.5825,
+     "obtenu": 131092.5825,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-01 (%)",
+     "attendu": null,
+     "obtenu": null,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-02 (%)",
+     "attendu": -16.776705505855887,
+     "obtenu": -16.776705505855887,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-03 (%)",
+     "attendu": 22.560077552131265,
+     "obtenu": 22.560077552131265,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-04 (%)",
+     "attendu": 38.840157689313315,
+     "obtenu": 38.840157689313315,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-05 (%)",
+     "attendu": -2.001721162284304,
+     "obtenu": -2.001721162284304,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-06 (%)",
+     "attendu": -20.771795130327252,
+     "obtenu": -20.771795130327252,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-07 (%)",
+     "attendu": 27.588036028087426,
+     "obtenu": 27.588036028087426,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-08 (%)",
+     "attendu": 3.456342911430509,
+     "obtenu": 3.456342911430509,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-09 (%)",
+     "attendu": -8.287619306381366,
+     "obtenu": -8.287619306381366,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-10 (%)",
+     "attendu": 33.253842532238515,
+     "obtenu": 33.253842532238515,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-11 (%)",
+     "attendu": -22.24379541613847,
+     "obtenu": -22.24379541613847,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-12 (%)",
+     "attendu": 17.057081792802563,
+     "obtenu": 17.057081792802563,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-01 (%)",
+     "attendu": -33.9240337041379,
+     "obtenu": -33.9240337041379,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-02 (%)",
+     "attendu": 9.924572847639036,
+     "obtenu": 9.924572847639036,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-03 (%)",
+     "attendu": 12.052991269949215,
+     "obtenu": 12.052991269949215,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-04 (%)",
+     "attendu": -13.124786403176275,
+     "obtenu": -13.124786403176275,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-05 (%)",
+     "attendu": -11.903046093844603,
+     "obtenu": -11.903046093844603,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-06 (%)",
+     "attendu": 57.99062822311611,
+     "obtenu": 57.99062822311611,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-07 (%)",
+     "attendu": 32.658252488291005,
+     "obtenu": 32.658252488291005,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-08 (%)",
+     "attendu": -13.43191377730171,
+     "obtenu": -13.43191377730171,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-09 (%)",
+     "attendu": 27.61916254244644,
+     "obtenu": 27.61916254244644,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-10 (%)",
+     "attendu": -15.237937497013304,
+     "obtenu": -15.237937497013304,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-11 (%)",
+     "attendu": -5.296868970354569,
+     "obtenu": -5.296868970354569,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-12 (%)",
+     "attendu": 5.782944597344815,
+     "obtenu": 5.782944597344815,
+     "juste": true
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-01 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-02 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-03 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-04 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-05 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-06 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-07 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-08 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-09 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-10 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-11 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-12 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2025-01 (%)",
+     "attendu": 6.673942510277668,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2025-02 (%)",
+     "attendu": 40.8991032581745,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2025-03 (%)",
+     "attendu": 28.819810681144194,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2025-04 (%)",
+     "attendu": -19.394728768100503,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2025-05 (%)",
+     "attendu": -27.538738960210424,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2025-06 (%)",
+     "attendu": 44.49652333215675,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2025-07 (%)",
+     "attendu": 50.23866557251233,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2025-08 (%)",
+     "attendu": 25.713642965311216,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2025-09 (%)",
+     "attendu": 74.93243239415155,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2025-10 (%)",
+     "attendu": 11.273592465487608,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2025-11 (%)",
+     "attendu": 35.52561707192194,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2025-12 (%)",
+     "attendu": 22.47271692298054,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "trimestre (vide)",
+     "attendu": 2469.0,
+     "obtenu": 2469.0,
+     "juste": true
+    },
+    {
+     "valeur": "trimestre 2024-T1",
+     "attendu": 189106.6075,
+     "obtenu": 189106.6075,
+     "juste": true
+    },
+    {
+     "valeur": "trimestre 2024-T2",
+     "attendu": 258807.0425,
+     "obtenu": 258807.0425,
+     "juste": true
+    },
+    {
+     "valeur": "trimestre 2024-T3",
+     "attendu": 277492.125,
+     "obtenu": 277492.125,
+     "juste": true
+    },
+    {
+     "valeur": "trimestre 2024-T4",
+     "attendu": 316078.8625,
+     "obtenu": 316078.8625,
+     "juste": true
+    },
+    {
+     "valeur": "trimestre 2025-T1",
+     "attendu": 235588.8675,
+     "obtenu": 235588.8675,
+     "juste": true
+    },
+    {
+     "valeur": "trimestre 2025-T2",
+     "attendu": 247695.6525,
+     "obtenu": 247695.6525,
+     "juste": true
+    },
+    {
+     "valeur": "trimestre 2025-T3",
+     "attendu": 415093.5275,
+     "obtenu": 415093.5275,
+     "juste": true
+    },
+    {
+     "valeur": "trimestre 2025-T4",
+     "attendu": 385875.945,
+     "obtenu": 385875.945,
+     "juste": true
+    },
+    {
+     "valeur": "évolution trimestre 2024-T1 (%)",
+     "attendu": null,
+     "obtenu": null,
+     "juste": true
+    },
+    {
+     "valeur": "évolution trimestre 2024-T2 (%)",
+     "attendu": 36.85774702504776,
+     "obtenu": 36.85774702504776,
+     "juste": true
+    },
+    {
+     "valeur": "évolution trimestre 2024-T3 (%)",
+     "attendu": 7.219696311007453,
+     "obtenu": 7.219696311007453,
+     "juste": true
+    },
+    {
+     "valeur": "évolution trimestre 2024-T4 (%)",
+     "attendu": 13.905525246887631,
+     "obtenu": 13.905525246887631,
+     "juste": true
+    },
+    {
+     "valeur": "évolution trimestre 2025-T1 (%)",
+     "attendu": -25.46516219508351,
+     "obtenu": -25.46516219508351,
+     "juste": true
+    },
+    {
+     "valeur": "évolution trimestre 2025-T2 (%)",
+     "attendu": 5.138946134625824,
+     "obtenu": 5.138946134625824,
+     "juste": true
+    },
+    {
+     "valeur": "évolution trimestre 2025-T3 (%)",
+     "attendu": 67.58208039198429,
+     "obtenu": 67.58208039198429,
+     "juste": true
+    },
+    {
+     "valeur": "évolution trimestre 2025-T4 (%)",
+     "attendu": -7.038795009878831,
+     "obtenu": -7.038795009878831,
+     "juste": true
+    },
+    {
+     "valeur": "évolution N−1 trimestre 2024-T1 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 trimestre 2024-T2 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 trimestre 2024-T3 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 trimestre 2024-T4 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 trimestre 2025-T1 (%)",
+     "attendu": 24.579923787168557,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 trimestre 2025-T2 (%)",
+     "attendu": -4.293310526895732,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 trimestre 2025-T3 (%)",
+     "attendu": 49.58749820377786,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 trimestre 2025-T4 (%)",
+     "attendu": 22.08217340063353,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "annee (vide)",
+     "attendu": 2469.0,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "annee 2024",
+     "attendu": 1041484.6375,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "annee 2025",
+     "attendu": 1284253.9925,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 annee 2024 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 annee 2025 (%)",
+     "attendu": 23.30993144389996,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "anomalies : nombre |z| > 3",
+     "attendu": 34,
+     "obtenu": 34,
+     "juste": true
+    },
+    {
+     "valeur": "anomalies : bornes IQR",
+     "attendu": [
+      -429.00000000000006,
+      926.2
+     ],
+     "obtenu": [
+      -429.00000000000006,
+      926.2
+     ],
+     "juste": true
+    },
+    {
+     "valeur": "anomalies : nombre hors IQR",
+     "attendu": 618,
+     "obtenu": 618,
+     "juste": true
+    },
+    {
+     "valeur": "anomalies : les plus fortes signalées (par |z|)",
+     "attendu": [
+      5235,
+      4345,
+      1244,
+      411,
+      504
+     ],
+     "obtenu": [
+      411,
+      504,
+      533,
+      769,
+      853
+     ],
+     "juste": false
+    }
+   ]
+  },
+  {
+   "id": "V5",
+   "justes": 95,
+   "valeurs": 133,
+   "detail": [
+    {
+     "valeur": "encodage",
+     "attendu": "cp1252",
+     "obtenu": "cp1252",
+     "juste": true
+    },
+    {
+     "valeur": "unité Prix unitaire",
+     "attendu": "EUR",
+     "obtenu": "EUR",
+     "juste": true
+    },
+    {
+     "valeur": "unité Remise",
+     "attendu": "%",
+     "obtenu": "%",
+     "juste": true
+    },
+    {
+     "valeur": "lignes du fichier",
+     "attendu": 6283,
+     "obtenu": 6283,
+     "juste": true
+    },
+    {
+     "valeur": "doublons exacts (fichier)",
+     "attendu": 25,
+     "obtenu": 25,
+     "juste": true
+    },
+    {
+     "valeur": "lignes retenues",
+     "attendu": 6009,
+     "obtenu": 6009,
+     "juste": true
+    },
+    {
+     "valeur": "lignes où la mesure est calculée",
+     "attendu": 5997,
+     "obtenu": 5997,
+     "juste": true
+    },
+    {
+     "valeur": "total",
+     "attendu": 2328207.63,
+     "obtenu": 2328207.63,
+     "juste": true
+    },
+    {
+     "valeur": "mesure manquante par cause",
+     "attendu": {
+      "Quantité": 7,
+      "Prix unitaire": 5
+     },
+     "obtenu": {
+      "Quantité": 7,
+      "Prix unitaire": 5
+     },
+     "juste": true
+    },
+    {
+     "valeur": "quasi-doublons",
+     "attendu": 7,
+     "obtenu": 7,
+     "juste": true
+    },
+    {
+     "valeur": "Région = Île-de-France",
+     "attendu": 317597.2725,
+     "obtenu": 317597.2725,
+     "juste": true
+    },
+    {
+     "valeur": "Région = Grand Est",
+     "attendu": 379639.98,
+     "obtenu": 379639.98,
+     "juste": true
+    },
+    {
+     "valeur": "Région = Hauts-de-France",
+     "attendu": 320638.3775,
+     "obtenu": 320638.3775,
+     "juste": true
+    },
+    {
+     "valeur": "Région = Provence-Alpes-Côte d'Azur",
+     "attendu": 332522.4625,
+     "obtenu": 332522.4625,
+     "juste": true
+    },
+    {
+     "valeur": "Région = Nouvelle-Aquitaine",
+     "attendu": 324461.045,
+     "obtenu": 324461.045,
+     "juste": true
+    },
+    {
+     "valeur": "Région = Occitanie",
+     "attendu": 333236.16,
+     "obtenu": 333236.16,
+     "juste": true
+    },
+    {
+     "valeur": "Région = Auvergne-Rhône-Alpes",
+     "attendu": 318998.59249999997,
+     "obtenu": 318998.59249999997,
+     "juste": true
+    },
+    {
+     "valeur": "Région = OCCITANIE",
+     "attendu": 810.9,
+     "obtenu": 810.9,
+     "juste": true
+    },
+    {
+     "valeur": "Région = (vide)",
+     "attendu": 159.2,
+     "obtenu": 159.2,
+     "juste": true
+    },
+    {
+     "valeur": "Région = AUVERGNE-RHÔNE-ALPES",
+     "attendu": 143.64,
+     "obtenu": 143.64,
+     "juste": true
+    },
+    {
+     "valeur": "Catégorie = Mobilier",
+     "attendu": 1243529.645,
+     "obtenu": 1243529.645,
+     "juste": true
+    },
+    {
+     "valeur": "Catégorie = Cuisine",
+     "attendu": 273068.845,
+     "obtenu": 273068.845,
+     "juste": true
+    },
+    {
+     "valeur": "Catégorie = Luminaires",
+     "attendu": 596546.7525,
+     "obtenu": 596546.7525,
+     "juste": true
+    },
+    {
+     "valeur": "Catégorie = Textile",
+     "attendu": 215062.3875,
+     "obtenu": 215062.3875,
+     "juste": true
+    },
+    {
+     "valeur": "variantes de Région",
+     "attendu": [
+      [
+       "AUVERGNE-RHÔNE-ALPES",
+       "Auvergne-Rhône-Alpes"
+      ],
+      [
+       "OCCITANIE",
+       "Occitanie"
+      ]
+     ],
+     "obtenu": [
+      [
+       "AUVERGNE-RHÔNE-ALPES",
+       "Auvergne-Rhône-Alpes"
+      ],
+      [
+       "OCCITANIE",
+       "Occitanie"
+      ]
+     ],
+     "juste": true
+    },
+    {
+     "valeur": "variantes de Catégorie",
+     "attendu": [],
+     "obtenu": [],
+     "juste": true
+    },
+    {
+     "valeur": "mois (vide)",
+     "attendu": 2469.0,
+     "obtenu": 2469.0,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-01",
+     "attendu": 66301.59,
+     "obtenu": 66301.59,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-02",
+     "attendu": 55178.3675,
+     "obtenu": 55178.3675,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-03",
+     "attendu": 67626.65,
+     "obtenu": 67626.65,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-04",
+     "attendu": 93892.9475,
+     "obtenu": 93892.9475,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-05",
+     "attendu": 92013.4725,
+     "obtenu": 92013.4725,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-06",
+     "attendu": 72900.6225,
+     "obtenu": 72900.6225,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-07",
+     "attendu": 93012.4725,
+     "obtenu": 93012.4725,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-08",
+     "attendu": 96227.3025,
+     "obtenu": 96227.3025,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-09",
+     "attendu": 88252.35,
+     "obtenu": 88252.35,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-10",
+     "attendu": 117599.6475,
+     "obtenu": 117599.6475,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-11",
+     "attendu": 91441.0225,
+     "obtenu": 91441.0225,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-12",
+     "attendu": 107038.1925,
+     "obtenu": 107038.1925,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-01",
+     "attendu": 70726.52,
+     "obtenu": 70726.52,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-02",
+     "attendu": 77745.825,
+     "obtenu": 77745.825,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-03",
+     "attendu": 87116.52249999999,
+     "obtenu": 87116.52249999999,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-04",
+     "attendu": 75682.665,
+     "obtenu": 75682.665,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-05",
+     "attendu": 66674.1225,
+     "obtenu": 66674.1225,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-06",
+     "attendu": 105338.865,
+     "obtenu": 105338.865,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-07",
+     "attendu": 139740.6975,
+     "obtenu": 139740.6975,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-08",
+     "attendu": 120970.8475,
+     "obtenu": 120970.8475,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-09",
+     "attendu": 154381.9825,
+     "obtenu": 154381.9825,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-10",
+     "attendu": 130857.3525,
+     "obtenu": 130857.3525,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-11",
+     "attendu": 123926.01,
+     "obtenu": 123926.01,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2025-12",
+     "attendu": 131092.5825,
+     "obtenu": 131092.5825,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-01 (%)",
+     "attendu": null,
+     "obtenu": null,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-02 (%)",
+     "attendu": -16.776705505855887,
+     "obtenu": -16.776705505855887,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-03 (%)",
+     "attendu": 22.560077552131265,
+     "obtenu": 22.560077552131265,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-04 (%)",
+     "attendu": 38.840157689313315,
+     "obtenu": 38.840157689313315,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-05 (%)",
+     "attendu": -2.001721162284304,
+     "obtenu": -2.001721162284304,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-06 (%)",
+     "attendu": -20.771795130327252,
+     "obtenu": -20.771795130327252,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-07 (%)",
+     "attendu": 27.588036028087426,
+     "obtenu": 27.588036028087426,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-08 (%)",
+     "attendu": 3.456342911430509,
+     "obtenu": 3.456342911430509,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-09 (%)",
+     "attendu": -8.287619306381366,
+     "obtenu": -8.287619306381366,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-10 (%)",
+     "attendu": 33.253842532238515,
+     "obtenu": 33.253842532238515,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-11 (%)",
+     "attendu": -22.24379541613847,
+     "obtenu": -22.24379541613847,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-12 (%)",
+     "attendu": 17.057081792802563,
+     "obtenu": 17.057081792802563,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-01 (%)",
+     "attendu": -33.9240337041379,
+     "obtenu": -33.9240337041379,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-02 (%)",
+     "attendu": 9.924572847639036,
+     "obtenu": 9.924572847639036,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-03 (%)",
+     "attendu": 12.052991269949215,
+     "obtenu": 12.052991269949215,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-04 (%)",
+     "attendu": -13.124786403176275,
+     "obtenu": -13.124786403176275,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-05 (%)",
+     "attendu": -11.903046093844603,
+     "obtenu": -11.903046093844603,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-06 (%)",
+     "attendu": 57.99062822311611,
+     "obtenu": 57.99062822311611,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-07 (%)",
+     "attendu": 32.658252488291005,
+     "obtenu": 32.658252488291005,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-08 (%)",
+     "attendu": -13.43191377730171,
+     "obtenu": -13.43191377730171,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-09 (%)",
+     "attendu": 27.61916254244644,
+     "obtenu": 27.61916254244644,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-10 (%)",
+     "attendu": -15.237937497013304,
+     "obtenu": -15.237937497013304,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-11 (%)",
+     "attendu": -5.296868970354569,
+     "obtenu": -5.296868970354569,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2025-12 (%)",
+     "attendu": 5.782944597344815,
+     "obtenu": 5.782944597344815,
+     "juste": true
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-01 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-02 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-03 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-04 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-05 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-06 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-07 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-08 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-09 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-10 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-11 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-12 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2025-01 (%)",
+     "attendu": 6.673942510277668,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2025-02 (%)",
+     "attendu": 40.8991032581745,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2025-03 (%)",
+     "attendu": 28.819810681144194,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2025-04 (%)",
+     "attendu": -19.394728768100503,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2025-05 (%)",
+     "attendu": -27.538738960210424,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2025-06 (%)",
+     "attendu": 44.49652333215675,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2025-07 (%)",
+     "attendu": 50.23866557251233,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2025-08 (%)",
+     "attendu": 25.713642965311216,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2025-09 (%)",
+     "attendu": 74.93243239415155,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2025-10 (%)",
+     "attendu": 11.273592465487608,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2025-11 (%)",
+     "attendu": 35.52561707192194,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2025-12 (%)",
+     "attendu": 22.47271692298054,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "trimestre (vide)",
+     "attendu": 2469.0,
+     "obtenu": 2469.0,
+     "juste": true
+    },
+    {
+     "valeur": "trimestre 2024-T1",
+     "attendu": 189106.6075,
+     "obtenu": 189106.6075,
+     "juste": true
+    },
+    {
+     "valeur": "trimestre 2024-T2",
+     "attendu": 258807.0425,
+     "obtenu": 258807.0425,
+     "juste": true
+    },
+    {
+     "valeur": "trimestre 2024-T3",
+     "attendu": 277492.125,
+     "obtenu": 277492.125,
+     "juste": true
+    },
+    {
+     "valeur": "trimestre 2024-T4",
+     "attendu": 316078.8625,
+     "obtenu": 316078.8625,
+     "juste": true
+    },
+    {
+     "valeur": "trimestre 2025-T1",
+     "attendu": 235588.8675,
+     "obtenu": 235588.8675,
+     "juste": true
+    },
+    {
+     "valeur": "trimestre 2025-T2",
+     "attendu": 247695.6525,
+     "obtenu": 247695.6525,
+     "juste": true
+    },
+    {
+     "valeur": "trimestre 2025-T3",
+     "attendu": 415093.5275,
+     "obtenu": 415093.5275,
+     "juste": true
+    },
+    {
+     "valeur": "trimestre 2025-T4",
+     "attendu": 385875.945,
+     "obtenu": 385875.945,
+     "juste": true
+    },
+    {
+     "valeur": "évolution trimestre 2024-T1 (%)",
+     "attendu": null,
+     "obtenu": null,
+     "juste": true
+    },
+    {
+     "valeur": "évolution trimestre 2024-T2 (%)",
+     "attendu": 36.85774702504776,
+     "obtenu": 36.85774702504776,
+     "juste": true
+    },
+    {
+     "valeur": "évolution trimestre 2024-T3 (%)",
+     "attendu": 7.219696311007453,
+     "obtenu": 7.219696311007453,
+     "juste": true
+    },
+    {
+     "valeur": "évolution trimestre 2024-T4 (%)",
+     "attendu": 13.905525246887631,
+     "obtenu": 13.905525246887631,
+     "juste": true
+    },
+    {
+     "valeur": "évolution trimestre 2025-T1 (%)",
+     "attendu": -25.46516219508351,
+     "obtenu": -25.46516219508351,
+     "juste": true
+    },
+    {
+     "valeur": "évolution trimestre 2025-T2 (%)",
+     "attendu": 5.138946134625824,
+     "obtenu": 5.138946134625824,
+     "juste": true
+    },
+    {
+     "valeur": "évolution trimestre 2025-T3 (%)",
+     "attendu": 67.58208039198429,
+     "obtenu": 67.58208039198429,
+     "juste": true
+    },
+    {
+     "valeur": "évolution trimestre 2025-T4 (%)",
+     "attendu": -7.038795009878831,
+     "obtenu": -7.038795009878831,
+     "juste": true
+    },
+    {
+     "valeur": "évolution N−1 trimestre 2024-T1 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 trimestre 2024-T2 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 trimestre 2024-T3 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 trimestre 2024-T4 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 trimestre 2025-T1 (%)",
+     "attendu": 24.579923787168557,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 trimestre 2025-T2 (%)",
+     "attendu": -4.293310526895732,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 trimestre 2025-T3 (%)",
+     "attendu": 49.58749820377786,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 trimestre 2025-T4 (%)",
+     "attendu": 22.08217340063353,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "annee (vide)",
+     "attendu": 2469.0,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "annee 2024",
+     "attendu": 1041484.6375,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "annee 2025",
+     "attendu": 1284253.9925,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 annee 2024 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 annee 2025 (%)",
+     "attendu": 23.30993144389996,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "anomalies : nombre |z| > 3",
+     "attendu": 34,
+     "obtenu": 34,
+     "juste": true
+    },
+    {
+     "valeur": "anomalies : bornes IQR",
+     "attendu": [
+      -429.00000000000006,
+      926.2
+     ],
+     "obtenu": [
+      -429.00000000000006,
+      926.2
+     ],
+     "juste": true
+    },
+    {
+     "valeur": "anomalies : nombre hors IQR",
+     "attendu": 618,
+     "obtenu": 618,
+     "juste": true
+    },
+    {
+     "valeur": "anomalies : les plus fortes signalées (par |z|)",
+     "attendu": [
+      5235,
+      4345,
+      1244,
+      411,
+      504
+     ],
+     "obtenu": [
+      411,
+      504,
+      533,
+      769,
+      853
+     ],
+     "juste": false
+    }
+   ]
+  },
+  {
+   "id": "M1",
+   "justes": 100,
+   "valeurs": 136,
+   "detail": [
+    {
+     "valeur": "encodage",
+     "attendu": "utf-8",
+     "obtenu": "utf-8",
+     "juste": true
+    },
+    {
+     "valeur": "type Horodatage",
+     "attendu": "date",
+     "obtenu": "date",
+     "juste": true
+    },
+    {
+     "valeur": "type Montant TTC",
+     "attendu": "decimal",
+     "obtenu": "decimal",
+     "juste": true
+    },
+    {
+     "valeur": "type Articles",
+     "attendu": "entier",
+     "obtenu": "entier",
+     "juste": true
+    },
+    {
+     "valeur": "lignes du fichier",
+     "attendu": 2770,
+     "obtenu": 2770,
+     "juste": true
+    },
+    {
+     "valeur": "doublons exacts (fichier)",
+     "attendu": 0,
+     "obtenu": 0,
+     "juste": true
+    },
+    {
+     "valeur": "lignes retenues",
+     "attendu": 2770,
+     "obtenu": 2770,
+     "juste": true
+    },
+    {
+     "valeur": "lignes où la mesure est calculée",
+     "attendu": 2768,
+     "obtenu": 2768,
+     "juste": true
+    },
+    {
+     "valeur": "total",
+     "attendu": 994430.65,
+     "obtenu": 994430.65,
+     "juste": true
+    },
+    {
+     "valeur": "quasi-doublons",
+     "attendu": 0,
+     "obtenu": 0,
+     "juste": true
+    },
+    {
+     "valeur": "statistique Montant TTC compte",
+     "attendu": 2768,
+     "obtenu": 2768,
+     "juste": true
+    },
+    {
+     "valeur": "statistique Montant TTC min",
+     "attendu": 3.95,
+     "obtenu": 3.95,
+     "juste": true
+    },
+    {
+     "valeur": "statistique Montant TTC max",
+     "attendu": 4926.9,
+     "obtenu": 4926.9,
+     "juste": true
+    },
+    {
+     "valeur": "statistique Montant TTC somme",
+     "attendu": 994430.65,
+     "obtenu": 994430.65,
+     "juste": true
+    },
+    {
+     "valeur": "statistique Montant TTC moyenne",
+     "attendu": 359.2596278901734,
+     "obtenu": 359.2596278901734,
+     "juste": true
+    },
+    {
+     "valeur": "statistique Montant TTC mediane",
+     "attendu": 267.885,
+     "obtenu": 267.885,
+     "juste": true
+    },
+    {
+     "valeur": "statistique Montant TTC ecart_type",
+     "attendu": 583.2454933509948,
+     "obtenu": 583.2454933509948,
+     "juste": true
+    },
+    {
+     "valeur": "statistique Articles compte",
+     "attendu": 2770,
+     "obtenu": 2770,
+     "juste": true
+    },
+    {
+     "valeur": "statistique Articles min",
+     "attendu": 1,
+     "obtenu": 1,
+     "juste": true
+    },
+    {
+     "valeur": "statistique Articles max",
+     "attendu": 29,
+     "obtenu": 29,
+     "juste": true
+    },
+    {
+     "valeur": "statistique Articles somme",
+     "attendu": 41966.0,
+     "obtenu": 41966,
+     "juste": true
+    },
+    {
+     "valeur": "statistique Articles moyenne",
+     "attendu": 15.150180505415163,
+     "obtenu": 15.150180505415163,
+     "juste": true
+    },
+    {
+     "valeur": "statistique Articles mediane",
+     "attendu": 15.0,
+     "obtenu": 15.0,
+     "juste": true
+    },
+    {
+     "valeur": "statistique Articles ecart_type",
+     "attendu": 8.368316420991142,
+     "obtenu": 8.368316420991142,
+     "juste": true
+    },
+    {
+     "valeur": "Magasin = Gare",
+     "attendu": 221407.09,
+     "obtenu": 221407.09,
+     "juste": true
+    },
+    {
+     "valeur": "Magasin = Centre",
+     "attendu": 221935.97,
+     "obtenu": 221935.97,
+     "juste": true
+    },
+    {
+     "valeur": "Magasin = Zone Nord",
+     "attendu": 249416.15,
+     "obtenu": 249416.15,
+     "juste": true
+    },
+    {
+     "valeur": "Magasin = Port",
+     "attendu": 231207.42,
+     "obtenu": 231207.42,
+     "juste": true
+    },
+    {
+     "valeur": "Magasin = Les Halles",
+     "attendu": 70464.02,
+     "obtenu": 70464.02,
+     "juste": true
+    },
+    {
+     "valeur": "Rayon = Frais",
+     "attendu": 247047.06,
+     "obtenu": 247047.06,
+     "juste": true
+    },
+    {
+     "valeur": "Rayon = Bazar",
+     "attendu": 267989.92,
+     "obtenu": 267989.92,
+     "juste": true
+    },
+    {
+     "valeur": "Rayon = Épicerie",
+     "attendu": 229292.44,
+     "obtenu": 229292.44,
+     "juste": true
+    },
+    {
+     "valeur": "Rayon = Droguerie",
+     "attendu": 250101.23,
+     "obtenu": 250101.23,
+     "juste": true
+    },
+    {
+     "valeur": "variantes de Magasin",
+     "attendu": [],
+     "obtenu": [],
+     "juste": true
+    },
+    {
+     "valeur": "variantes de Rayon",
+     "attendu": [],
+     "obtenu": [],
+     "juste": true
+    },
+    {
+     "valeur": "mois 2023-01",
+     "attendu": 47984.0,
+     "obtenu": 47984.0,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2023-02",
+     "attendu": 39356.82,
+     "obtenu": 39356.82,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2023-03",
+     "attendu": 43077.65,
+     "obtenu": 43077.65,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2023-04",
+     "attendu": 32566.08,
+     "obtenu": 32566.08,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2023-05",
+     "attendu": 44275.91,
+     "obtenu": 44275.91,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2023-06",
+     "attendu": 30292.47,
+     "obtenu": 30292.47,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2023-07",
+     "attendu": 31825.69,
+     "obtenu": 31825.69,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2023-09",
+     "attendu": 35715.590000000004,
+     "obtenu": 35715.590000000004,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2023-10",
+     "attendu": 44775.8,
+     "obtenu": 44775.8,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2023-11",
+     "attendu": 39720.13,
+     "obtenu": 39720.13,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2023-12",
+     "attendu": 35193.93,
+     "obtenu": 35193.93,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-01",
+     "attendu": 56142.71,
+     "obtenu": 56142.71,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-02",
+     "attendu": 50351.26,
+     "obtenu": 50351.26,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-03",
+     "attendu": 50175.11,
+     "obtenu": 50175.11,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-04",
+     "attendu": 50692.06,
+     "obtenu": 50692.06,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-05",
+     "attendu": 39656.24,
+     "obtenu": 39656.24,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-06",
+     "attendu": 40209.25,
+     "obtenu": 40209.25,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-07",
+     "attendu": 33527.1,
+     "obtenu": 33527.1,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-08",
+     "attendu": 61799.1,
+     "obtenu": 61799.1,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-09",
+     "attendu": 43562.36,
+     "obtenu": 43562.36,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-10",
+     "attendu": 43928.99,
+     "obtenu": 43928.99,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-11",
+     "attendu": 46657.76,
+     "obtenu": 46657.76,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-12",
+     "attendu": 52944.64,
+     "obtenu": 52944.64,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2023-01 (%)",
+     "attendu": null,
+     "obtenu": null,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2023-02 (%)",
+     "attendu": -17.9792847615872,
+     "obtenu": -17.9792847615872,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2023-03 (%)",
+     "attendu": 9.454092073495781,
+     "obtenu": 9.454092073495781,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2023-04 (%)",
+     "attendu": -24.401447154150702,
+     "obtenu": -24.401447154150702,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2023-05 (%)",
+     "attendu": 35.95713699653136,
+     "obtenu": 35.95713699653136,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2023-06 (%)",
+     "attendu": -31.582501635765365,
+     "obtenu": -31.582501635765365,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2023-07 (%)",
+     "attendu": 5.061389843746639,
+     "obtenu": 5.061389843746639,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2023-09 (%)",
+     "attendu": null,
+     "obtenu": null,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2023-10 (%)",
+     "attendu": 25.36766157299935,
+     "obtenu": 25.36766157299935,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2023-11 (%)",
+     "attendu": -11.291076876348397,
+     "obtenu": -11.291076876348397,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2023-12 (%)",
+     "attendu": -11.395229572511463,
+     "obtenu": -11.395229572511463,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-01 (%)",
+     "attendu": 59.52384402651252,
+     "obtenu": 59.52384402651252,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-02 (%)",
+     "attendu": -10.31558683219958,
+     "obtenu": -10.31558683219958,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-03 (%)",
+     "attendu": -0.34984228795863587,
+     "obtenu": -0.34984228795863587,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-04 (%)",
+     "attendu": 1.0302917123649498,
+     "obtenu": 1.0302917123649498,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-05 (%)",
+     "attendu": -21.77031274720341,
+     "obtenu": -21.77031274720341,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-06 (%)",
+     "attendu": 1.3945094139030882,
+     "obtenu": 1.3945094139030882,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-07 (%)",
+     "attendu": -16.618439786864965,
+     "obtenu": -16.618439786864965,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-08 (%)",
+     "attendu": 84.32581404296823,
+     "obtenu": 84.32581404296823,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-09 (%)",
+     "attendu": -29.509717779061507,
+     "obtenu": -29.509717779061507,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-10 (%)",
+     "attendu": 0.8416210691982652,
+     "obtenu": 0.8416210691982652,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-11 (%)",
+     "attendu": 6.21177495772155,
+     "obtenu": 6.21177495772155,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-12 (%)",
+     "attendu": 13.474457410728672,
+     "obtenu": 13.474457410728672,
+     "juste": true
+    },
+    {
+     "valeur": "évolution N−1 mois 2023-01 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2023-02 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2023-03 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2023-04 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2023-05 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2023-06 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2023-07 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2023-09 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2023-10 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2023-11 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2023-12 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-01 (%)",
+     "attendu": 17.002980160053347,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-02 (%)",
+     "attendu": 27.935285421942126,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-03 (%)",
+     "attendu": 16.475968396604735,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-04 (%)",
+     "attendu": 55.65907840305003,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-05 (%)",
+     "attendu": -10.433822816967522,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-06 (%)",
+     "attendu": 32.73678244131297,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-07 (%)",
+     "attendu": 5.3460270617856205,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-08 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-09 (%)",
+     "attendu": 21.970153649988692,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-10 (%)",
+     "attendu": -1.891222490720445,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-11 (%)",
+     "attendu": 17.4662822100532,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-12 (%)",
+     "attendu": 50.43685090014102,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "trimestre 2023-T1",
+     "attendu": 130418.47,
+     "obtenu": 130418.47,
+     "juste": true
+    },
+    {
+     "valeur": "trimestre 2023-T2",
+     "attendu": 107134.46,
+     "obtenu": 107134.46,
+     "juste": true
+    },
+    {
+     "valeur": "trimestre 2023-T3",
+     "attendu": 67541.28,
+     "obtenu": 67541.28,
+     "juste": true
+    },
+    {
+     "valeur": "trimestre 2023-T4",
+     "attendu": 119689.86,
+     "obtenu": 119689.86,
+     "juste": true
+    },
+    {
+     "valeur": "trimestre 2024-T1",
+     "attendu": 156669.08,
+     "obtenu": 156669.08,
+     "juste": true
+    },
+    {
+     "valeur": "trimestre 2024-T2",
+     "attendu": 130557.55,
+     "obtenu": 130557.55,
+     "juste": true
+    },
+    {
+     "valeur": "trimestre 2024-T3",
+     "attendu": 138888.56,
+     "obtenu": 138888.56,
+     "juste": true
+    },
+    {
+     "valeur": "trimestre 2024-T4",
+     "attendu": 143531.39,
+     "obtenu": 143531.39,
+     "juste": true
+    },
+    {
+     "valeur": "évolution trimestre 2023-T1 (%)",
+     "attendu": null,
+     "obtenu": null,
+     "juste": true
+    },
+    {
+     "valeur": "évolution trimestre 2023-T2 (%)",
+     "attendu": -17.85330712743371,
+     "obtenu": -17.85330712743371,
+     "juste": true
+    },
+    {
+     "valeur": "évolution trimestre 2023-T3 (%)",
+     "attendu": -36.956531073195315,
+     "obtenu": -36.956531073195315,
+     "juste": true
+    },
+    {
+     "valeur": "évolution trimestre 2023-T4 (%)",
+     "attendu": 77.20993738940098,
+     "obtenu": 77.20993738940098,
+     "juste": true
+    },
+    {
+     "valeur": "évolution trimestre 2024-T1 (%)",
+     "attendu": 30.89586703501866,
+     "obtenu": 30.89586703501866,
+     "juste": true
+    },
+    {
+     "valeur": "évolution trimestre 2024-T2 (%)",
+     "attendu": -16.666677304800658,
+     "obtenu": -16.666677304800658,
+     "juste": true
+    },
+    {
+     "valeur": "évolution trimestre 2024-T3 (%)",
+     "attendu": 6.381101667425587,
+     "obtenu": 6.381101667425587,
+     "juste": true
+    },
+    {
+     "valeur": "évolution trimestre 2024-T4 (%)",
+     "attendu": 3.3428455158581936,
+     "obtenu": 3.3428455158581936,
+     "juste": true
+    },
+    {
+     "valeur": "évolution N−1 trimestre 2023-T1 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 trimestre 2023-T2 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 trimestre 2023-T3 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 trimestre 2023-T4 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 trimestre 2024-T1 (%)",
+     "attendu": 20.12798493955648,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 trimestre 2024-T2 (%)",
+     "attendu": 21.863264163556707,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 trimestre 2024-T3 (%)",
+     "attendu": 105.6350723587116,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 trimestre 2024-T4 (%)",
+     "attendu": 19.919423416486588,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "annee 2023",
+     "attendu": 424784.07,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "annee 2024",
+     "attendu": 569646.58,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 annee 2023 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 annee 2024 (%)",
+     "attendu": 34.102623010321444,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "anomalies : nombre |z| > 3",
+     "attendu": 77,
+     "obtenu": 77,
+     "juste": true
+    },
+    {
+     "valeur": "anomalies : bornes IQR",
+     "attendu": [
+      -237.295,
+      762.085
+     ],
+     "obtenu": [
+      -237.295,
+      762.085
+     ],
+     "juste": true
+    },
+    {
+     "valeur": "anomalies : nombre hors IQR",
+     "attendu": 113,
+     "obtenu": 113,
+     "juste": true
+    },
+    {
+     "valeur": "anomalies : les plus fortes signalées (par |z|)",
+     "attendu": [
+      1556,
+      1930,
+      2767,
+      2164,
+      1620
+     ],
+     "obtenu": [
+      11,
+      30,
+      67,
+      122,
+      168
+     ],
+     "juste": false
+    }
+   ]
+  },
+  {
+   "id": "M2",
+   "justes": 49,
+   "valeurs": 68,
+   "detail": [
+    {
+     "valeur": "encodage",
+     "attendu": "utf-8",
+     "obtenu": "utf-8",
+     "juste": true
+    },
+    {
+     "valeur": "lignes du fichier",
+     "attendu": 2770,
+     "obtenu": 2770,
+     "juste": true
+    },
+    {
+     "valeur": "doublons exacts (fichier)",
+     "attendu": 0,
+     "obtenu": 0,
+     "juste": true
+    },
+    {
+     "valeur": "lignes retenues",
+     "attendu": 1472,
+     "obtenu": 1472,
+     "juste": true
+    },
+    {
+     "valeur": "lignes où la mesure est calculée",
+     "attendu": 1472,
+     "obtenu": 1472,
+     "juste": true
+    },
+    {
+     "valeur": "total",
+     "attendu": 72219.89765694493,
+     "obtenu": 72219.89765694493,
+     "juste": true
+    },
+    {
+     "valeur": "mesure manquante par cause",
+     "attendu": {},
+     "obtenu": {},
+     "juste": true
+    },
+    {
+     "valeur": "quasi-doublons",
+     "attendu": 0,
+     "obtenu": 0,
+     "juste": true
+    },
+    {
+     "valeur": "Magasin = Gare",
+     "attendu": 11760.280030205025,
+     "obtenu": 11760.280030205025,
+     "juste": true
+    },
+    {
+     "valeur": "Magasin = Zone Nord",
+     "attendu": 19242.924043680257,
+     "obtenu": 19242.924043680257,
+     "juste": true
+    },
+    {
+     "valeur": "Magasin = Centre",
+     "attendu": 14062.767901358602,
+     "obtenu": 14062.767901358602,
+     "juste": true
+    },
+    {
+     "valeur": "Magasin = Port",
+     "attendu": 16974.74444660621,
+     "obtenu": 16974.74444660621,
+     "juste": true
+    },
+    {
+     "valeur": "Magasin = Les Halles",
+     "attendu": 10179.181235094828,
+     "obtenu": 10179.181235094828,
+     "juste": true
+    },
+    {
+     "valeur": "variantes de Magasin",
+     "attendu": [],
+     "obtenu": [],
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-01",
+     "attendu": 7246.550669714984,
+     "obtenu": 7246.550669714984,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-02",
+     "attendu": 6243.146226547873,
+     "obtenu": 6243.146226547873,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-03",
+     "attendu": 4573.853667747797,
+     "obtenu": 4573.853667747797,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-04",
+     "attendu": 5758.034437403561,
+     "obtenu": 5758.034437403561,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-05",
+     "attendu": 3846.137807651475,
+     "obtenu": 3846.137807651475,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-06",
+     "attendu": 4893.364271995777,
+     "obtenu": 4893.364271995777,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-07",
+     "attendu": 3849.2065794945593,
+     "obtenu": 3849.2065794945593,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-08",
+     "attendu": 10393.222156350439,
+     "obtenu": 10393.222156350439,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-09",
+     "attendu": 7059.326622281771,
+     "obtenu": 7059.326622281771,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-10",
+     "attendu": 5884.429226402267,
+     "obtenu": 5884.429226402267,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-11",
+     "attendu": 6365.657924091466,
+     "obtenu": 6365.657924091466,
+     "juste": true
+    },
+    {
+     "valeur": "mois 2024-12",
+     "attendu": 6106.968067262953,
+     "obtenu": 6106.968067262953,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-01 (%)",
+     "attendu": null,
+     "obtenu": null,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-02 (%)",
+     "attendu": -13.846649101076059,
+     "obtenu": -13.846649101076059,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-03 (%)",
+     "attendu": -26.738001934052186,
+     "obtenu": -26.738001934052186,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-04 (%)",
+     "attendu": 25.890219838162526,
+     "obtenu": 25.890219838162526,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-05 (%)",
+     "attendu": -33.203980464802626,
+     "obtenu": -33.203980464802626,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-06 (%)",
+     "attendu": 27.228001614007642,
+     "obtenu": 27.228001614007642,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-07 (%)",
+     "attendu": -21.338237549099407,
+     "obtenu": -21.338237549099407,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-08 (%)",
+     "attendu": 170.00946667079575,
+     "obtenu": 170.00946667079575,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-09 (%)",
+     "attendu": -32.07759329989497,
+     "obtenu": -32.07759329989497,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-10 (%)",
+     "attendu": -16.643193589755512,
+     "obtenu": -16.643193589755512,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-11 (%)",
+     "attendu": 8.178001283965171,
+     "obtenu": 8.178001283965171,
+     "juste": true
+    },
+    {
+     "valeur": "évolution mois 2024-12 (%)",
+     "attendu": -4.063835347631165,
+     "obtenu": -4.063835347631165,
+     "juste": true
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-01 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-02 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-03 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-04 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-05 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-06 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-07 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-08 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-09 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-10 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-11 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 mois 2024-12 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "trimestre 2024-T1",
+     "attendu": 18063.550564010653,
+     "obtenu": 18063.550564010653,
+     "juste": true
+    },
+    {
+     "valeur": "trimestre 2024-T2",
+     "attendu": 14497.536517050814,
+     "obtenu": 14497.536517050814,
+     "juste": true
+    },
+    {
+     "valeur": "trimestre 2024-T3",
+     "attendu": 21301.755358126768,
+     "obtenu": 21301.755358126768,
+     "juste": true
+    },
+    {
+     "valeur": "trimestre 2024-T4",
+     "attendu": 18357.055217756686,
+     "obtenu": 18357.055217756686,
+     "juste": true
+    },
+    {
+     "valeur": "évolution trimestre 2024-T1 (%)",
+     "attendu": null,
+     "obtenu": null,
+     "juste": true
+    },
+    {
+     "valeur": "évolution trimestre 2024-T2 (%)",
+     "attendu": -19.741490103638164,
+     "obtenu": -19.741490103638164,
+     "juste": true
+    },
+    {
+     "valeur": "évolution trimestre 2024-T3 (%)",
+     "attendu": 46.93362098500934,
+     "obtenu": 46.93362098500934,
+     "juste": true
+    },
+    {
+     "valeur": "évolution trimestre 2024-T4 (%)",
+     "attendu": -13.82374405706738,
+     "obtenu": -13.82374405706738,
+     "juste": true
+    },
+    {
+     "valeur": "évolution N−1 trimestre 2024-T1 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 trimestre 2024-T2 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 trimestre 2024-T3 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 trimestre 2024-T4 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "annee 2024",
+     "attendu": 72219.89765694493,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "évolution N−1 annee 2024 (%)",
+     "attendu": null,
+     "obtenu": "absent",
+     "juste": false
+    },
+    {
+     "valeur": "anomalies : nombre |z| > 3",
+     "attendu": 24,
+     "obtenu": 24,
+     "juste": true
+    },
+    {
+     "valeur": "anomalies : bornes IQR",
+     "attendu": [
+      -31.482886904761905,
+      79.36925595238095
+     ],
+     "obtenu": [
+      -31.482886904761905,
+      79.36925595238095
+     ],
+     "juste": true
+    },
+    {
+     "valeur": "anomalies : nombre hors IQR",
+     "attendu": 199,
+     "obtenu": 199,
+     "juste": true
+    },
+    {
+     "valeur": "anomalies : les plus fortes signalées (par |z|)",
+     "attendu": [
+      2187,
+      2223,
+      2256,
+      2359,
+      1524
+     ],
+     "obtenu": [
+      1316,
+      1524,
+      1536,
+      1620,
+      1689
+     ],
+     "juste": false
+    }
+   ]
+  }
+ ]
+}
