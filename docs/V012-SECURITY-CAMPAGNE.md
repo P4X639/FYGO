@@ -61,7 +61,7 @@ cookie par port, JSON), images externes dans les réponses du chat (`chat/outgua
 
 ## 4. Preuve que chaque test attaque vraiment
 
-Chaque correction retirée seule (copie du clone, mutation d'une ligne), le test correspondant échoue :
+Chaque correction retirée seule (copie du clone, mutation d'une ligne), le test correspondant échoue — testé le 21/11, 8/8 mutations détectées :
 
 | Correction retirée | Test | Résultat |
 |---|---|---|
