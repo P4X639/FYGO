@@ -191,7 +191,7 @@ async function benchmarks() {
   const p = $("p-benchmarks"), u = p.querySelector("#b-u")?.value || "code";
   const d = await api(`/api/observatoire/benchmarks?usage=${encodeURIComponent(u)}`), c = d.classement;
   if (!p.querySelector("#b-u")) p.innerHTML = `<div class="filters"><label>Usage<select id="b-u">${["qualité", "raisonnement", "code", "multimodalité", "vitesse", "coût"].map(g => `<optgroup label="${esc(g)}">${d.usages.filter(x => d.dimensions[x] === g).map(x => `<option>${esc(x)}</option>`).join("")}</optgroup>`).join("")}</select></label></div><div id="b-body"></div>`;
-  $("b-u").onchange = benchmarks;
+  $("b-u").value = u; $("b-u").onchange = benchmarks;
   const rs = c.resultats || [];
   $("b-body").innerHTML = `<div class="card"><span class="tag">dimension : ${esc(c.dimension || "—")}</span> <b>${esc(c.benchmark || "—")} ${esc(c.tableau || "")}</b>${c.publication ? ` — publié le ${esc(c.publication)}${old(c.publication, 365)}` : ""} — unité : ${esc(c.unite || "—")} ${c.lien ? "· " + link(c.lien, "classement original") : ""} ${c.methodologie ? "· " + link(c.methodologie, "méthodologie") : ""}
     <p class="small mut">${esc(c.reserves || c.note || c.nature || "")} ${c.changements_methodologie ? `<span class="tag warn">${esc(c.changements_methodologie)} changement(s) de format détecté(s) : comparer avec prudence</span>` : ""}
