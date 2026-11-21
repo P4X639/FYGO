@@ -219,3 +219,68 @@ corrigé dans le banc. Le tableau est renoté à la main sur les réponses.
 **Décision.** Prototype prometteur ; il reste **désactivé**. Avant de proposer l'activation : conversations réelles (avec
 l'accord du propriétaire), et décider si « ce que l'utilisateur a dit » doit primer sur la recherche documentaire.
 
+
+## 7. Analyse de données (sous-agent, docs/V012-DATA.md ; essai réel dans le chat : § 7 bis)
+
+Cas réalistes fictifs (`evals/data_v012/`) :
+
+- ventes sur 2024–2025 (6 283 lignes) ;
+- trois encodages ;
+- relevés de magasins ;
+- 520 000 lignes.
+
+La référence `oracle.py` n'importe pas fygo.
+
+| | Avant (V0.11) | Après (V0.12) |
+|---|---|---|
+| Valeurs justes / 880 | 637 (72,4 %) | **880** |
+| Comparaison N / N−1 (mois, trimestre, année) | absente (0 / 237) | juste ; référence absente = évolution nulle, jamais inventée |
+| Valeur aberrante la plus forte (z = 58) | absente des points d'attention (ordre du fichier) | en tête (tri par \|z\|) |
+| 520 000 lignes | 40–45 s, 1,7 Go | **26–30 s, 720 Mo** |
+| Livrables | — | XLSX, PDF et CSV de traçabilité ; `fygo data verify` recalcule depuis la source puis relit chaque livrable |
+
+Relecture des livrables :
+
+- Le XLSX est relu par deux lecteurs.
+- Le PDF est relu par pdftotext, pdfinfo et Ghostscript, déjà présents sur la machine.
+- 4 falsifications ont été détectées.
+- Les fichiers n'ont pas été ouverts dans Excel ni dans LibreOffice, absents de la machine.
+
+## 8. Import documentaire guidé (sous-agent, docs/V012-DOCUMENTS.md ; vérification navigateur faite par le coordinateur)
+
+Corpus fictif de 18 fichiers : un fichier par format, plus les pièges suivants :
+
+- doublon, quasi-doublon ;
+- nouvelle version ;
+- PDF scanné ;
+- archive piégée, macro ;
+- exécutable déguisé en PDF ;
+- `.docx` nommé `.xlsx` ;
+- PDF actif ;
+- texte illisible.
+
+| | Avant | Après |
+|---|---|---|
+| Verdicts justes | 9/18 (5 pièges indexés) | **18/18** |
+| PDF scanné | indexé vide | « sans texte », OCR proposé (non installé) |
+| Nouvelle version d'un document | — | indexée à côté (`nom.v2.ext`) ; l'ancienne est conservée |
+
+Import réel sur une copie de la base :
+
+- analyse en 13,7 s, indexation en 6,7 s ;
+- contrôle qualité 8/8 : chaque document est retrouvé au rang 1 par deux recherches de contrôle.
+
+Chat sur les documents importés : **6/6 justes, 6/6 renvois vers le bon document**, dont la version 2, et une abstention
+juste sur le PDF scanné.
+
+Défaut trouvé par l'essai réel, puis corrigé : la base proposée était fausse avec une confiance « forte ». Le seuil
+sémantique a été remonté à 0,65 et la base est remesurée juste.
+
+**Navigateur (Firefox sans tête, essai `docs12` sur :8098, nettoyé ensuite)** : parcours complet **10 étapes sur 10**.
+
+- Connexion, dépôt de 18 fichiers (l'exécutable est refusé dès le dépôt), analyse avec les 18 verdicts attendus, fiches.
+- Orientation vers `inference-locale`.
+- Indexation confirmée de 7 fichiers, contrôle qualité conforme.
+- Lot 2 reconnu comme « nouvelle version », puis indexé à côté.
+- Registre de provenance.
+- Capture : `docs/img/v012/import-controle-qualite.jpg`.
