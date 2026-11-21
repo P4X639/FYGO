@@ -77,7 +77,7 @@ if __name__ == "__main__":
     for name, msgs, ok, what in SCEN:
         try:
             a, s = ask(msgs, f"mem-{name}-{uuid.uuid4().hex[:6]}")
-            body = a.split("\n\n---\n")[0]
+            body = re.sub(r"_⚙[^\n]*?…_", "", a.split("\n\n---\n")[0]).strip()   # lignes d'appel d'outil exclues (faux positif du 21/11)
             rep["cas"].append({"cas": name, "ok": bool(ok(body)), "controle": what, "s": s, "reponse": body[:600]})
         except Exception as e:
             rep["cas"].append({"cas": name, "ok": False, "erreur": f"{type(e).__name__}: {e}"[:300]})
