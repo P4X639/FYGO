@@ -215,7 +215,9 @@ PROVIDERS = [
      "lisible": "aucune source lisible par programme vérifiée (pas de flux officiel, pas de compte Hugging Face de modèles)"},
     {"id": "mistral", "nom": "Mistral AI", "hf": ["mistralai"], "flux": ["https://mistral.ai/rss.xml"],
      "pages": {"journal": "https://docs.mistral.ai/getting-started/changelog/", "tarifs": "https://mistral.ai/pricing"}},
-    {"id": "microsoft", "nom": "Microsoft", "hf": ["microsoft"], "flux": [], "pages": {"blog IA": "https://blogs.microsoft.com/ai/"}},
+    {"id": "microsoft", "nom": "Microsoft", "hf": ["microsoft"], "flux": [], "pages": {"blog Copilot": "https://www.microsoft.com/en-us/microsoft-copilot/blog/", "blog IA": "https://blogs.microsoft.com/ai/"},
+     "lisible": "compte Hugging Face officiel (modèles Phi…, sans rapport avec Copilot) ; aucun flux Copilot lisible (vérifié le 21/11/2026 : "
+                "flux du blog IA supprimé, HTTP 410 ; blog Copilot sans flux XML valide)"},
     {"id": "xai", "nom": "xAI", "hf": ["xai-org"], "flux": [], "pages": {"actualités": "https://x.ai/news", "API": "https://docs.x.ai/docs/models"},
      "lisible": "pas de flux officiel vérifié ; seul le compte Hugging Face (rares publications de poids) est lu"},
     {"id": "deepseek", "nom": "DeepSeek", "hf": ["deepseek-ai"], "flux": [], "pages": {"notes API": "https://api-docs.deepseek.com/news/news"}},
