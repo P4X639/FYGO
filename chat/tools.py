@@ -634,7 +634,81 @@ def _analyse_dir(a):
     return PurePath(a.s.cfg.path("data", "var")) / "donnees-analyses"
 
 
+
+def _expr_brackets(expr: str, names: list[str]) -> str:
+    """V0.12 (essai réel du chat, 21/11) : gpt-oss écrit les colonnes à espaces SANS crochets (« Prix unitaire »), entre
+    accents graves ou entre guillemets doubles. Réécriture vers la seule forme du langage, [Nom de colonne] : accents
+    graves et guillemets doubles → crochets ; nom exact d'une colonne à espaces hors crochets → entre crochets (le plus long
+    d'abord). Rien n'est deviné : seuls des noms de colonnes EXISTANTS sont encadrés."""
+    import re as _re
+    s = _re.sub(r"`([^`\[\]]{1,200})`", r"[\1]", str(expr))
+    s = _re.sub(r'"([^"\[\]]{1,200})"', r"[\1]", s)
+    for n in sorted((n for n in names if not _re.fullmatch(r"[A-Za-z_À-ÖØ-öø-ÿ][\wÀ-ÖØ-öø-ÿ]*", n)), key=len, reverse=True):
+        parts = _re.split(r"(\[[^\[\]]*\])", s)
+        s = "".join(x if x.startswith("[") else _re.sub(r"(?<![\wÀ-ÿ])" + _re.escape(n) + r"(?![\wÀ-ÿ])", "[" + n + "]", x)
+                    for x in parts)
+    return s
+
+
+def _sort_spec(v: str) -> str:
+    """« X desc » / « X DESC » / « -X » → « X:desc » (forme attendue)."""
+    import re as _re
+    v = str(v).strip()
+    m = _re.fullmatch(r"(.+?)\s+(asc|desc)", v, _re.I)
+    if m:
+        return f"{m.group(1)}:{m.group(2).lower()}"
+    return v[1:] + ":desc" if v.startswith("-") and len(v) > 1 else v
+
+
+def _data_columns(a, args) -> list[str]:
+    from fygo.dataset import run
+    prof = run({"type": "profil", "fichier": _data_file(a, args.get("fichier")), "feuille": args.get("feuille") or None,
+                "normaliser": True}, _data_roots(a), _data_limits())
+    return [str(c["nom"]) for c in prof["resultat"]["colonnes"]]
+
+
+def _tolerant(a, args: dict, fn, convo):
+    """Un seul nouvel essai, après une erreur d'expression : colonnes encadrées, tri normalisé. La réécriture est
+    DÉCLARÉE dans le résultat (« expressions_reecrites »), jamais silencieuse."""
+    from fygo.dataset import DataError
+    args = dict(args)
+    if args.get("tri") is not None:
+        args["tri"] = [_sort_spec(x) for x in _strs(args.get("tri"), "tri", 5)]
+    try:
+        return fn(a, args, convo)
+    except (DataError, ValueError) as e:
+        msg = str(e)
+        if "caractère non autorisé" not in msg and "colonne inconnue" not in msg:
+            raise
+        try:
+            names = _data_columns(a, args)
+        except Exception:
+            raise e
+        new, changed = dict(args), {}
+        for k in ("calculs", "filtres", "mesure"):
+            if args.get(k) is None:
+                continue
+            vals = [args[k]] if k == "mesure" else _strs(args.get(k), k)
+            out = [_expr_brackets(v, names) for v in vals]
+            if out != vals:
+                changed[k] = out
+                new[k] = out[0] if k == "mesure" else out
+        if not changed:
+            raise
+        r = fn(a, new, convo)
+        try:
+            d = json.loads(r)
+            d["expressions_reecrites"] = changed
+            return json.dumps(d, ensure_ascii=False)
+        except Exception:
+            return r
+
+
 def _data_query(a, args, convo):
+    return _tolerant(a, args, _data_query_amb, convo)
+
+
+def _data_query_amb(a, args, convo):
     """V0.11 (essai réel du chat) : sur une colonne inconnue qui désigne PLUSIEURS colonnes (« montant » → Montant HT et
     Montant TTC), le modèle choisissait seul l'une d'elles. Le refus nomme maintenant les candidates et exige la question à
     l'utilisateur ; une seule candidate est seulement suggérée (jamais substituée)."""
@@ -666,6 +740,10 @@ def _data_query(a, args, convo):
 
 
 def _data_analyse(a, args, convo):
+    return _tolerant(a, args, _data_analyse_raw, convo)
+
+
+def _data_analyse_raw(a, args, convo):
     """Analyse complète traçable (fygo.dataanalyse) : chiffres clés avec identifiants de calcul, rapport et graphiques écrits
     SEULEMENT dans var/donnees-analyses/<empreinte>/ (jamais dans l'espace documentaire), journal de calcul vérifiable."""
     import hashlib
