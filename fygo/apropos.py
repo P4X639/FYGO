@@ -185,7 +185,7 @@ def experimental(cfg) -> list[dict]:
         st = f["state"]
         if "simul" in st or "expériment" in st:
             out.append({"nom": f["feature"], "nature": "simulé" if "simul" in st else "expérimental", "detail": st,
-                        "source": "docs/V0.2.md (registre historique, voir sa date)"})
+                        "source": "docs/V0.2.md (registre historique, voir sa date)", "historique": True})
     return out
 
 

@@ -24,7 +24,7 @@ section,.box{background:var(--card);border:1px solid var(--line);border-radius:1
 .st{white-space:nowrap;font-size:13px;font-weight:600}.st::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:var(--plan)}
 .st.ok::before{background:var(--good)}.st.code::before{background:var(--s1)}.st.off::before{background:var(--plan);border:2px solid var(--fg);width:7px;height:7px}.st.stop::before{background:var(--crit)}.st.unk::before{background:transparent;border:2px dashed var(--mut);width:7px;height:7px}.st.exp::before{background:var(--warn)}.st.sim::before{background:var(--rag);border-radius:2px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:6px 0 10px}
-.arch{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:14px}
+.arch{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:14px;align-items:start}
 .svgwrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--bg)}svg{display:block;width:100%;min-width:620px;height:auto}
 svg .n rect{fill:var(--node);stroke:var(--line);stroke-width:1.5}svg .n{cursor:pointer}svg .n text{fill:var(--fg);font-size:12.5px}svg .n text.s{fill:var(--mut);font-size:11px}
 svg .n:hover rect,svg .n:focus rect{stroke:var(--s1)}svg .n.sel rect{stroke:var(--s1);stroke-width:3}svg .n:focus{outline:none}svg .n:focus-visible rect{stroke-width:4}
@@ -150,6 +150,7 @@ function card(cls,title,val,...small){return el('div',{cls:'card '+(cls||'')},el
 function fillDiscover(){
  const N=A.niveaux,p=N.publiee,m=N.main,d=N.deploye,f=N.fonctions,x=N.experimental,ui=d.interface;
  const actives=f.reglages.filter(r=>r.active===true).length,off=f.reglages.filter(r=>r.active===false).length;
+ const xc=x.filter(i=>!i.historique),pexp=P?P.services.filter(s=>s.statut==='experimental').length:0;
  const svcs=d.services.filter(s=>!s.unite.endsWith('.timer')),up=svcs.filter(s=>s.etat==='active').length;
  $('#niveaux').replaceChildren(
   card('lvl l1','1. Version publiée',p.version,p.etiquette?`étiquette ${p.etiquette} du ${p.date} (commit ${p.commit})`:'aucune étiquette de publication',
@@ -159,7 +160,7 @@ function fillDiscover(){
    ui.commits_non_charges?`${ui.commits_non_charges} commit(s) du dépôt pas encore chargé(s) : redémarrage nécessaire`:'interface à jour du dépôt',
    d.systemd_lisible?`${up} / ${svcs.length} services actifs (systemd)`:'services : systemd illisible depuis ce processus (état non vérifié)'),
   card('lvl l4','4. Fonctions activées',`${actives} activées · ${off} désactivées`,`${f.reglages.length} réglages lus dans la configuration de cette instance`,'détail : onglet Explorer'),
-  card('lvl l5','5. Expérimental ou simulé',x.length,`${x.filter(i=>i.nature==='simulé').length} simulé(s), ${x.filter(i=>i.nature==='expérimental').length} expérimental(aux)`,'jamais présentés comme des mesures réelles'));
+  card('lvl l5','5. Expérimental ou simulé',`${xc.filter(i=>i.nature==='simulé').length} simulé · ${pexp} expérimental`,`simulé : ${xc.filter(i=>i.nature==='simulé').map(i=>i.nom).join(', ')||'aucun'} (configuration)`,P?`expérimental : ${pexp} fonction(s) au statut expérimental dans le registre du portail`:'portail injoignable : statuts expérimentaux non lus',`${x.length-xc.length} entrée(s) du registre historique V0.2 : onglet Explorer`));
  $('#constats').replaceChildren(...(A.constats.length?A.constats.map(c=>el('div',{cls:'alert '+(c.niveau==='incohérence'?'incoherence':c.niveau==='info'?'info':'')},el('b',{},c.niveau+' : '),c.texte,' ',el('span',{cls:'mut'},`(${c.source})`))):[el('p',{cls:'mut'},'Aucune incohérence détectée.')]));
  const cp=P?P.compte_public:null,ep=P?P.etats_publics:{};
  $('#indics').replaceChildren(
@@ -179,10 +180,10 @@ function fillDiscover(){
 const W=160,H=58;
 function nodeState(n){const ps=P&&n.service?P.services.find(s=>s.id===n.service):null;
  let cls=CLS[n.etat]||'unk',label=n.etat,why=n.etat_detail;
- if(ps&&(n.etat==='inconnu')){cls=PCLS[ps.etat_public]||'unk';label=(P.etats_publics[ps.etat_public]||ps.etat_public).toLowerCase()+' (portail)';why=ps.etat_public_raison}
+ if(ps&&(n.etat==='inconnu'||n.etat==='matériel')){cls=PCLS[ps.etat_public]||'unk';label=(P.etats_publics[ps.etat_public]||ps.etat_public).toLowerCase()+' (portail)';why=ps.etat_public_raison}
  return{cls,label,why,ps}}
 function drawSvg(){const svg=$('#svg'),nodes=A.architecture.noeuds,by=Object.fromEntries(nodes.map(n=>[n.id,n]));svg.replaceChildren();
- svg.append(sv('defs',{},sv('marker',{id:'ar',viewBox:'0 0 10 10',refX:'9',refY:'5',markerWidth:'7',markerHeight:'7',orient:'auto-start-reverse'},sv('path',{d:'M0,0L10,5L0,10z',fill:'currentColor'}))));
+ svg.append(sv('defs',{},sv('marker',{id:'ar',viewBox:'0 0 10 10',refX:'9',refY:'5',markerWidth:'9',markerHeight:'9',markerUnits:'userSpaceOnUse',orient:'auto-start-reverse'},sv('path',{d:'M0,0L10,5L0,10z',fill:'currentColor'}))));
  const c=n=>[n.x+W/2,n.y+H/2];
  const line=(a,b,cls,id)=>{const[x1,y1]=c(a),[x2,y2]=c(b);const dx=x2-x1,dy=y2-y1;const k=Math.min(Math.abs((W/2+4)/(dx||1e-9)),Math.abs((H/2+4)/(dy||1e-9)));
   return sv('line',{class:cls,id,x1:x1+dx*k,y1:y1+dy*k,x2:x2-dx*k,y2:y2-dy*k,'marker-end':'url(#ar)',style:'color:var(--mut)'})};
@@ -236,7 +237,7 @@ function fillExplorerStatic(){const N=A.niveaux;
  $('#depsrc').textContent='Source : '+N.deploye.source;
  $('#flagtab').replaceChildren(head('Réglage','Valeur','Signification','Source'),...N.fonctions.reglages.map(r=>row(el('code',{},r.cle),el('span',{cls:'st '+(r.active===true?'ok':r.active===false?'off':'unk')},r.valeur),r.sens,r.source)));
  $('#envtab').replaceChildren(head('Variable','Valeur','Source'),...N.fonctions.environnement.map(r=>row(el('code',{},r.nom),r.valeur,r.source)));
- $('#exptab').replaceChildren(head('Fonction','Nature','Détail','Source'),...N.experimental.map(r=>row(r.nom,el('span',{cls:'st '+(r.nature==='simulé'?'sim':'exp')},r.nature),r.detail,r.source)));
+ $('#exptab').replaceChildren(head('Fonction','Nature','Détail','Source'),...N.experimental.map(r=>row(r.nom,el('span',{cls:'st '+(r.nature==='simulé'?'sim':'exp')},r.nature+(r.historique?' (historique)':'')),r.detail,r.source)));
 }
 let explorerLoaded=false;
 async function loadExplorer(){if(explorerLoaded||!A)return;explorerLoaded=true;

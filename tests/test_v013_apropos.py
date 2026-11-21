@@ -58,6 +58,7 @@ class TestNiveaux(Base):
         for x in n["experimental"]:
             self.assertIn(x["nature"], ("simulé", "expérimental"))
             self.assertTrue(x["source"])
+            self.assertEqual(bool(x.get("historique")), x["source"].startswith("docs/V0.2.md"))   # l'historique reste marqué
 
     def test_deploye_systemd_illisible_ne_devine_rien(self):
         with mock.patch.object(apropos, "_systemd", lambda u: None):
