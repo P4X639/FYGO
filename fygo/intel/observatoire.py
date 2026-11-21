@@ -414,7 +414,7 @@ def maintenance(m: dict, now: float) -> float | None:
     if m.get("archive"):
         return 0.0
     push = m.get("jours_depuis_push")
-    if push is None:
+    if push is None or m.get("commits_30j") is None:      # commits non collectés : non disponible, jamais compté comme 0
         return None
     s = 40 * max(0.0, 1 - max(push - 7, 0) / 173)
     s += 40 * min(1, (m.get("commits_30j") or 0) / 30) if m.get("commits_30j") is not None else 0
@@ -602,9 +602,12 @@ class Observatoire:
                           "cree": created, "dernier_push": pushed, "archive": bool(r.get("archived")), "fork": bool(r.get("fork")),
                           "age_jours": round((now - ts(created)) / DAY, 1) if created else None,
                           "jours_depuis_push": round((now - ts(pushed)) / DAY, 1) if pushed else None, "domaines": doms})
-        # enrichissement des plus étoilés : contributeurs, commits 30 j, releases (API « core », 60 requêtes / heure sans jeton)
-        metas.sort(key=lambda m: -(m["etoiles"] or 0))
+        # enrichissement par rotation (V0.14) : contributeurs, commits 30 j, releases (API « core », 60 requêtes / heure sans
+        # jeton). D'abord les dépôts jamais enrichis ou enrichis depuis plus de 7 jours, puis les plus pertinents pour FYGO,
+        # puis les plus étoilés : la couverture des mesures progresse à chaque collecte.
         prev = {r["key"]: r["data"] for r in self.latest("github")}
+        stale = lambda m: not (prev.get(m["nom"]) or {}).get("enrichi") or now - prev[m["nom"]]["enrichi"] > 7 * DAY
+        metas.sort(key=lambda m: (not stale(m), -(relevance(m).get("score") or 0), -(m["etoiles"] or 0)))
         since30 = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now - 30 * DAY))
         for i, m in enumerate(metas):
             old = prev.get(m["nom"]) or {}
@@ -949,6 +952,33 @@ class Observatoire:
                 "publication": max((r.get("date") or "" for r in rows), default="") or None, "unite": rows[0]["unite"] if rows else meta.get("unite"),
                 "methodologie": meta["methodologie"], "lien": meta["url"], "reserves": meta.get("reserves", ""),
                 "changements_methodologie": max(0, len(meth) - 1), "resultats": rows[:limit]}
+
+    def pistes(self, n: int = 10) -> dict:
+        """Pistes pour la feuille de route FYGO : propositions justifiées et sourcées, jamais adoptées automatiquement."""
+        gh = [v for v in self.github() if (v["pertinence"]["score"] or 0) >= 70 and str(v.get("licence") or "").lower() in PERMISSIVE
+              and (v["maintenance"] or 0) >= 50 and not v["anomalies"] and v["popularite"]["couverture_pct"] >= 60 and not v.get("archive")]
+        gh.sort(key=lambda v: (-(v["pertinence"]["score"] or 0), -(v["popularite"]["score"] or 0)))
+        projets = [{"type": "projet open source", "titre": v["nom"], "url": v["url"], "licence": v["licence"],
+                    "domaines": v.get("domaines", []), "categorie": v["categorie"],
+                    "justification": f"pertinence FYGO {v['pertinence']['score']:.0f}/100 ({'; '.join(v['pertinence']['raisons'][:3])}) ; "
+                                     f"maintenance {v['maintenance']:.0f}/100 ; popularité {v['popularite']['score'] or 0:.0f}/100 "
+                                     f"(la popularité ne mesure pas la qualité)",
+                    "prochaine_etape": "évaluation isolée : python3 -m fygo intel candidate (clone, licence, tests)"} for v in gh[:n]]
+        seen, modeles = set(), []
+        for usage in LMA_BOARDS:
+            r = self.ranking(usage, limit=25)
+            for x in r.get("resultats", []):
+                if not x.get("poids_ouverts") or x["systeme"] in seen:
+                    continue
+                seen.add(x["systeme"])
+                modeles.append({"type": "modèle à poids ouverts", "titre": x["systeme"], "url": x.get("site"), "licence": x.get("licence"),
+                                "justification": f"classé dans LMArena « {usage} » ({r['tableau']}, publié le {r.get('publication')}) : "
+                                                 f"{x['score']:.0f} Elo, IC 95 % {x['intervalle'][0]:.0f}–{x['intervalle'][1]:.0f}, {x.get('votes') or 0:.0f} votes",
+                                "reserve": "taille, quantification GGUF et débit sur le matériel FYGO non vérifiés",
+                                "prochaine_etape": "vérifier la disponibilité GGUF puis mesurer avec fygo intel bench (un passage, sous verrou GPU)"})
+        return {"projets": projets, "modeles": modeles[:n], "statut": "propositions non validées : aucune adoption automatique",
+                "criteres": {"projets": "pertinence ≥ 70, licence permissive, maintenance ≥ 50, couverture des mesures ≥ 60 %, aucun signal à vérifier",
+                             "modeles": "poids ouverts déclarés par LMArena, présents dans au moins un tableau de la dernière publication"}}
 
     def local_measures(self) -> list[dict]:
         out = {}

@@ -93,9 +93,17 @@ async function resume() {
     <p class="small mut">Dernière réussite : ${esc(date(f.derniere_reussite))} · fréquence proposée : ${esc(f.frequence_jours)} j · ${esc(d.compte[k])} entrées suivies</p>
     ${f.sources_en_echec.length ? `<details><summary class="small">${f.sources_en_echec.length} source(s) en échec — dernier résultat valide conservé</summary><ul class="small">${f.sources_en_echec.map(s => `<li>${esc(s.nom)} : ${esc(s.erreur)} (${esc(date(s.depuis))})</li>`).join("")}</ul></details>` : ""}</div>`).join("") + `</div>
     <div class="card" id="r-fiab"><span class="na">Fiabilité des sources : chargement…</span></div>
+    <div class="card" id="r-pistes"></div>
     <div class="card"><h2>Dernières 24 heures</h2>${digest(d.jour)}</div><div class="card"><h2>Bilan des 7 derniers jours</h2>${digest(d.semaine)}</div>
     <p class="small mut">Dernière collecte : ${lc ? `${esc(date(lc.started))} — ${esc(lc.status)}, ${esc(lc.requests)} requêtes (${esc(lc.cached)} servies par le cache), ${esc(((lc.bytes || 0) / 1048576).toFixed(1))} Mo, ${esc(((lc.ended || lc.started) - lc.started).toFixed(0))} s` : "aucune"}.
     Collecte manuelle : <code>python3 -m fygo intel observatoire</code> (sections à échéance seulement : <code>--dues</code>). Collecte automatique : non activée.</p>`;
+  api("/api/observatoire/pistes").then(pi => {
+    const li = x => `<li>${link(x.url, x.titre)} ${x.licence ? `<span class="tag">${esc(x.licence)}</span>` : ""}<br><span class="small mut">${esc(x.justification)}${x.reserve ? " — " + esc(x.reserve) : ""}. Étape suivante : ${esc(x.prochaine_etape)}</span></li>`;
+    $("r-pistes").innerHTML = `<details><summary><h2 style="display:inline">Pistes pour la feuille de route FYGO</h2> <span class="tag warn">${esc(pi.statut)}</span></summary>
+      <h3>Projets open source à évaluer (${esc(pi.projets.length)})</h3>${pi.projets.length ? `<ul>${pi.projets.map(li).join("")}</ul>` : `<p class="na">Aucun projet ne remplit les critères.</p>`}
+      <h3>Modèles à poids ouverts à suivre (${esc(pi.modeles.length)})</h3>${pi.modeles.length ? `<ul>${pi.modeles.map(li).join("")}</ul>` : `<p class="na">Aucun.</p>`}
+      <p class="small mut">Critères — projets : ${esc(pi.criteres.projets)} ; modèles : ${esc(pi.criteres.modeles)}.</p></details>`;
+  }).catch(e => { $("r-pistes").innerHTML = `<span class="na">Pistes non disponibles : ${esc(e.message)}</span>`; });
   Promise.all([api("/api/observatoire/sources"), api("/api/observatoire/controle")]).then(([a, c]) => {
     $("r-fiab").innerHTML = `<h2>Fiabilité</h2><p>${a.en_echec ? `<span class="tag bad">${esc(a.en_echec)} source(s) en échec</span>` : `<span class="tag ok">aucune source en échec</span>`} sur ${esc(a.sources)} (veille et Observatoire)
       ${Object.entries(a.par_categorie).map(([k, v]) => `<span class="tag">${esc(k)} : ${esc(v)}</span>`).join(" ")}</p>

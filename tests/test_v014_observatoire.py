@@ -211,6 +211,21 @@ class Classements(Base):
         self.assertTrue(all(u in ob.DIMENSIONS for u in ob.USAGES))
 
 
+class Pistes(Base):
+    def test_maintenance_non_disponible_sans_commits_puis_pistes_justifiees(self):
+        errs = []
+        self.o.collect_github(errs, enrich=0)
+        v = self.o.github()[0]
+        self.assertIsNone(v["maintenance"])                                   # commits non collectés : jamais 0
+        self.assertEqual(self.o.pistes()["projets"], [])
+        self.clock.t += 3600
+        self.o.collect_github(errs, enrich=12)
+        p = self.o.pistes()
+        self.assertEqual([x["titre"] for x in p["projets"]], ["a/fast"])
+        self.assertIn("la popularité ne mesure pas la qualité", p["projets"][0]["justification"])
+        self.assertIn("non validées", p["statut"])
+
+
 class APropos(Base):
     def test_etat_reel_de_l_observatoire(self):
         from types import SimpleNamespace

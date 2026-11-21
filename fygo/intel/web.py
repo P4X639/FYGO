@@ -261,6 +261,8 @@ def handle_obs_get(system, path: str, q: dict):
     if path == "/api/observatoire/sources":
         from .audit import audit
         return 200, audit(o.db)
+    if path == "/api/observatoire/pistes":
+        return 200, o.pistes()
     if path == "/api/observatoire/controle":
         return 200, o.controle()
     if path == "/api/observatoire/historique":

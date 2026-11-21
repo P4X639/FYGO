@@ -163,6 +163,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--resume", action="store_true", help="observatoire : afficher l'état et le résumé sans collecter")
     p.add_argument("--dues", action="store_true", help="observatoire : collecte incrémentale, seulement les sections arrivées à échéance")
     p.add_argument("--controle", action="store_true", help="observatoire : contrôles de cohérence et de provenance, sans collecte")
+    p.add_argument("--pistes", action="store_true", help="observatoire : pistes pour la feuille de route FYGO (propositions, sans collecte)")
     p.add_argument("--only", nargs="*", help="collect : préfixes de sources (flux:, releases:, arxiv:, hf:, github:, searxng:)")
     p.add_argument("--phases", nargs="*", help="run : phases à exécuter (inventaire collecte analyse resumes base synthese)")
     p.add_argument("--trigger", default="manuel", help="run : minuterie | manuel | reprise")
@@ -541,6 +542,8 @@ def main(argv: list[str] | None = None) -> int:
         o = Observatoire(IntelDB.for_config(s.cfg))
         if a.controle:
             out(o.controle())
+        elif a.pistes:
+            out(o.pistes())
         elif a.resume:
             out(o.summary())
         else:
