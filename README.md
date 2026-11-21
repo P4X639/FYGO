@@ -97,6 +97,7 @@ les services locaux ; dedans, seuls l'état et la mémoire plein texte réponden
 | Sauvegarde et restauration | opérationnel (restauration répétée une fois) | docs/ROLLBACK.md |
 | Podman rootless | validé (conteneurs sans réseau) ; aucun composant FYGO n'en dépend encore | exécution réelle |
 | Veille open source | expérimental (classement heuristique grossier) | 2 requêtes réelles |
+| Observatoire IA (V0.13 : GitHub émergents, évolutions des IA, classements, tarifs) | expérimental, branche `v013-observatoire`, non planifié | 2 collectes réelles (21/11), 22 tests ciblés |
 | Gestionnaire de ressources GPU (`fygo resources`, `/api/ressources`) | expérimental (branche `v012-gpu`), lecture seule, propositions jamais exécutées | inventaire réel testé ; stratégies comparées par simulation, docs/V012-RESSOURCES.md |
 | Recherche web (SearXNG), RAG documentaire, modèles distants, MCP, cluster | envisagé | docs/ROADMAP.md |
 

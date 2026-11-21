@@ -225,3 +225,53 @@ def handle_post(system, path: str, body: dict, origin: str | None, host_port: tu
                                                    label=str(body.get("label") or "dashboard")[:60], reco_id=reco,
                                                    profile=profile))
     return 404, {"error": "introuvable"}
+
+
+# ---------- V0.13 — Observatoire IA (lecture seule ; la collecte se lance par `python3 -m fygo intel observatoire`)
+def observatoire(system):
+    from .observatoire import Observatoire
+    db = intel(system).db                       # avant de prendre le verrou : intel() le prend aussi (verrou non réentrant)
+    with _lock:
+        if "o" not in _intel:
+            _intel["o"] = Observatoire(db)
+        return _intel["o"]
+
+
+def obs_page() -> str:
+    return (ROOT / "fygo" / "intel" / "observatoire.html").read_text()
+
+
+def handle_obs_get(system, path: str, q: dict):
+    from . import observatoire as ob
+    o = observatoire(system)
+    arg = lambda k, d="": (q.get(k, [d])[0] or d)[:200]
+    if path == "/api/observatoire/resume":
+        return 200, o.summary()
+    if path == "/api/observatoire/github":
+        return 200, {"depots": o.github(arg("domaine"), arg("categorie")), "domaines": list(ob.GH_DOMAINS),
+                     "interets_fygo": ob.FYGO_INTERESTS}
+    if path == "/api/observatoire/modeles":
+        return 200, o.models(arg("fournisseur"), arg("type"))
+    if path == "/api/observatoire/benchmarks":
+        return 200, {"registre": ob.BENCHMARKS, "usages": ob.USAGES, "classement": o.ranking(arg("usage", "code"))}
+    if path == "/api/observatoire/tarifs":
+        return 200, {"api": o.prices(arg("fournisseur"), arg("q")), "abonnements": o.subscriptions(),
+                     "local": o.local_measures(), "reference": {**ob.REFERENCE_SCENARIO, "modeles": ob.REFERENCE_MODELES},
+                     "officiels": {p["nom"]: v for p in ob.PROVIDERS for k, v in p["pages"].items() if k.startswith("tarif")}}
+    if path == "/api/observatoire/historique":
+        sec, key = arg("section"), arg("cle")
+        if sec not in ob.SECTIONS or not key:
+            return 400, {"error": "section ou clé invalide"}
+        return 200, {"section": sec, "cle": key, "versions": o.history(sec, key)}
+    if path == "/api/observatoire/simulateur":
+        try:
+            num = lambda k, d: float(arg(k, str(d)))
+            rows = o.latest("tarifs", arg("modele"))
+            if not rows:
+                return 404, {"error": "modèle inconnu"}
+            return 200, {"modele": rows[0]["key"], "prix": {k: rows[0]["data"].get(k) for k in ("entree", "sortie", "cache_lecture", "devise")},
+                         **ob.simulate(rows[0]["data"], num("requetes", 1000), num("jetons_entree", 2000), num("jetons_sortie", 500),
+                                       num("part_cache", 0))}
+        except ValueError:
+            return 400, {"error": "paramètres numériques invalides"}
+    return 404, {"error": "introuvable"}

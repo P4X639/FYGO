@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Observatoire IA — FYGO OS</title>
+<link rel="stylesheet" href="/static/ui.css">
+<style>
+main{max-width:1180px;margin:0 auto;padding:12px 16px 40px}
+h1{font-size:22px;margin:10px 0 2px}.mut{color:var(--mut)}.small{font-size:12px}
+[role=tablist]{display:flex;flex-wrap:wrap;gap:4px;margin:14px 0;border-bottom:1px solid var(--line)}
+[role=tab]{border:0;background:none;color:var(--fg);padding:8px 12px;border-radius:8px 8px 0 0;cursor:pointer;font:inherit}
+[role=tab][aria-selected=true]{background:var(--acc-bg);color:var(--acc);font-weight:600}
+[role=tab]:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:8px 0}
+.filters label{display:flex;flex-direction:column;font-size:12px;color:var(--mut);gap:2px}
+select,input{font:inherit;padding:5px 7px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg)}
+.tbl{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:600;white-space:nowrap}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{display:inline-block;padding:1px 7px;border-radius:10px;font-size:11px;margin:1px;background:var(--plan-bg);color:var(--plan)}
+.ok{background:var(--ok-bg);color:var(--ok)}.warn{background:var(--exp-bg);color:var(--exp)}.bad{background:var(--off-bg);color:var(--off)}
+.na{color:var(--mut);font-style:italic}
+svg text{fill:var(--mut);font-size:11px}svg .bar{fill:var(--acc)}svg .line{stroke:var(--acc);fill:none;stroke-width:2}
+details summary{cursor:pointer}
+@media (max-width:640px){th,td{padding:5px 4px}h1{font-size:19px}}
+</style></head><body>
+<header class="nav"><div class="wrap"><a class="brand" href="/">FYGO OS</a><nav aria-label="Pages">
+<a href="/dashboard">Tableau de bord</a><a href="/dashboard/veille">Veille IA</a><a href="/dashboard/innovations">Innovations</a>
+<a href="/observatoire" aria-current="page">Observatoire IA</a><a href="/a-propos">À propos</a></nav></div></header>
+<main>
+<h1>Observatoire IA</h1>
+<p class="mut">Projets GitHub émergents, évolutions des IA, classements et tarifs — données publiques collectées sans LLM, datées, avec leur source.
+Une valeur absente est affichée « non disponible », jamais remplacée par zéro.</p>
+<div role="tablist" aria-label="Sections">
+<button role="tab" id="t-resume" aria-controls="p-resume" aria-selected="true">Résumé</button>
+<button role="tab" id="t-github" aria-controls="p-github" aria-selected="false" tabindex="-1">GitHub émergents</button>
+<button role="tab" id="t-modeles" aria-controls="p-modeles" aria-selected="false" tabindex="-1">Évolutions des IA</button>
+<button role="tab" id="t-benchmarks" aria-controls="p-benchmarks" aria-selected="false" tabindex="-1">Classements</button>
+<button role="tab" id="t-tarifs" aria-controls="p-tarifs" aria-selected="false" tabindex="-1">Tarifs</button>
+</div>
+<section role="tabpanel" id="p-resume" aria-labelledby="t-resume"></section>
+<section role="tabpanel" id="p-github" aria-labelledby="t-github" hidden></section>
+<section role="tabpanel" id="p-modeles" aria-labelledby="t-modeles" hidden></section>
+<section role="tabpanel" id="p-benchmarks" aria-labelledby="t-benchmarks" hidden></section>
+<section role="tabpanel" id="p-tarifs" aria-labelledby="t-tarifs" hidden></section>
+</main>
+<script>
+"use strict";
+// Toutes les données affichées viennent de sources externes : échappement systématique, liens http/https seulement.
+const esc = v => String(v ?? "").replace(/[&<>"'`]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;","`":"&#96;"})[c]);
+const safe = u => { try { const x = new URL(String(u)); return (x.protocol === "https:" || x.protocol === "http:") ? x.href : ""; } catch (e) { return ""; } };
+const link = (u, t) => { const s = safe(u); return s ? `<a href="${esc(s)}" rel="noopener noreferrer nofollow" target="_blank">${esc(t || s)}</a>` : esc(t || ""); };
+const na = (v, note) => v === null || v === undefined || v === "" ? `<span class="na">${esc(note || "non disponible")}</span>` : null;
+const num = (v, d = 0) => na(v) ?? esc(Number(v).toLocaleString("fr-FR", {maximumFractionDigits: d}));
+const pct = v => na(v) ?? `<span class="tag ${v > 0 ? "bad" : v < 0 ? "ok" : ""}">${v > 0 ? "+" : ""}${esc(v.toLocaleString("fr-FR"))} %</span>`;
+const date = ts => ts ? new Date(ts * 1000).toLocaleString("fr-FR", {dateStyle: "short", timeStyle: "short"}) : "—";
+const api = async (p) => { const r = await fetch(p, {headers: {Accept: "application/json"}}); if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); };
+const $ = id => document.getElementById(id);
+
+function bars(rows, label, value, unit) {           // graphique en barres horizontal, SVG inline
+  const r = rows.filter(x => typeof value(x) === "number").slice(0, 12); if (!r.length) return "";
+  const max = Math.max(...r.map(value)) || 1, h = 20 * r.length + 6;
+  return `<svg viewBox="0 0 640 ${h}" width="100%" role="img" aria-label="${esc(unit)}">` + r.map((x, i) =>
+    `<text x="0" y="${20 * i + 15}">${esc(String(label(x)).slice(0, 34))}</text><rect class="bar" x="230" y="${20 * i + 4}" height="13" width="${(360 * value(x) / max).toFixed(1)}" rx="2"></rect>` +
+    `<text x="${(236 + 360 * value(x) / max).toFixed(1)}" y="${20 * i + 15}">${esc(value(x).toLocaleString("fr-FR", {maximumFractionDigits: 2}))}</text>`).join("") + `</svg>`;
+}
+function spark(points, unit) {                      // historique daté (au moins deux points), SVG inline
+  if (points.length < 2) return `<p class="na small">Historique : un seul instantané (${esc(unit)}), tendance non disponible.</p>`;
+  const xs = points.map(p => p[0]), ys = points.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs) || x0 + 1, y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const px = x => 10 + 300 * (x - x0) / ((x1 - x0) || 1), py = y => 70 - 60 * (y - y0) / ((y1 - y0) || 1);
+  return `<svg viewBox="0 0 320 80" width="320" role="img" aria-label="Évolution ${esc(unit)}"><polyline class="line" points="${points.map(p => px(p[0]).toFixed(1) + "," + py(p[1]).toFixed(1)).join(" ")}"></polyline>` +
+    `<text x="10" y="79">${esc(new Date(x0 * 1000).toLocaleDateString("fr-FR"))}</text><text x="230" y="79">${esc(new Date(x1 * 1000).toLocaleDateString("fr-FR"))}</text></svg>`;
+}
+const fresh = f => `<span class="tag ${f.etat === "à jour" ? "ok" : f.etat.startsWith("ancien") ? "warn" : "bad"}">${esc(f.etat)}</span>`;
+
+async function resume() {
+  const d = await api("/api/observatoire/resume"), p = $("p-resume");
+  const lc = d.derniere_collecte;
+  p.innerHTML = `<div class="grid">` + Object.entries(d.fraicheur).map(([k, f]) => `<div class="card"><b>${esc(f.titre)}</b><br>${fresh(f)}
+    <p class="small mut">Dernière réussite : ${esc(date(f.derniere_reussite))} · fréquence proposée : ${esc(f.frequence_jours)} j · ${esc(d.compte[k])} entrées suivies</p>
+    ${f.sources_en_echec.length ? `<details><summary class="small">${f.sources_en_echec.length} source(s) en échec — dernier résultat valide conservé</summary><ul class="small">${f.sources_en_echec.map(s => `<li>${esc(s.nom)} : ${esc(s.erreur)} (${esc(date(s.depuis))})</li>`).join("")}</ul></details>` : ""}</div>`).join("") + `</div>
+    <div class="card"><h2>Dernières 24 heures</h2>${digest(d.jour)}</div><div class="card"><h2>Bilan des 7 derniers jours</h2>${digest(d.semaine)}</div>
+    <p class="small mut">Dernière collecte : ${lc ? `${esc(date(lc.started))} — ${esc(lc.status)}, ${esc(lc.requests)} requêtes (${esc(lc.cached)} servies par le cache), ${esc(((lc.bytes || 0) / 1048576).toFixed(1))} Mo, ${esc(((lc.ended || lc.started) - lc.started).toFixed(0))} s` : "aucune"}.
+    Collecte manuelle : <code>python3 -m fygo intel observatoire</code>.</p>`;
+}
+function digest(g) {
+  const cnt = Object.entries(g.nouveaux).map(([k, v]) => `${esc(k)} : ${esc(v)} nouveaux, ${esc(g.modifies[k])} modifiés`).join(" · ");
+  return `<p class="small">${cnt}</p>` + (g.evenements.length ? `<ul>${g.evenements.map(e => `<li><span class="tag ${e.level === "important" ? "warn" : ""}">${esc(e.level)}</span> ${link(e.url, e.title)} <span class="small mut">${esc(date(e.ts))}</span></li>`).join("")}</ul>` : `<p class="na">Aucun événement.</p>`) +
+    `<p class="small mut">${esc(g.note)} — ${esc(g.a_notifier.length)} à notifier.</p>`;
+}
+
+let gh = null;
+async function github() {
+  const p = $("p-github");
+  if (!gh) { gh = await api("/api/observatoire/github"); }
+  const dom = p.querySelector("#f-dom")?.value || "", cat = p.querySelector("#f-cat")?.value || "", tri = p.querySelector("#f-tri")?.value || "popularite";
+  let rows = gh.depots.filter(r => (!dom || (r.domaines || []).includes(dom)) && (!cat || r.categorie === cat));
+  const key = {popularite: r => r.popularite.score ?? -1, pertinence: r => r.pertinence.score, maturite: r => r.maturite, maintenance: r => r.maintenance ?? -1,
+    etoiles: r => r.etoiles ?? -1, croissance: r => r.croissance_30j?.absolue ?? -1}[tri];
+  rows = rows.slice().sort((a, b) => key(b) - key(a));
+  if (!p.querySelector("#f-dom")) p.innerHTML = `<div class="filters"><label>Domaine<select id="f-dom"><option value="">tous</option>${gh.domaines.map(d => `<option>${esc(d)}</option>`).join("")}</select></label>
+    <label>Catégorie<select id="f-cat"><option value="">toutes</option><option>émergent</option><option>en croissance</option><option>confirmé</option></select></label>
+    <label>Trier par<select id="f-tri"><option value="popularite">popularité</option><option value="croissance">croissance 30 j</option><option value="pertinence">pertinence FYGO</option><option value="maturite">maturité</option><option value="maintenance">maintenance</option><option value="etoiles">étoiles</option></select></label></div><div id="gh-body"></div>`;
+  ["f-dom", "f-cat", "f-tri"].forEach(i => $(i).onchange = github);
+  $("gh-body").innerHTML = `<div class="card"><b>Popularité (top 12 du filtre)</b>${bars(rows, r => r.nom, r => r.popularite.score, "score de popularité")}
+    <p class="small mut">Popularité, maturité, maintenance et pertinence FYGO sont quatre indicateurs distincts (formules : docs/V013-OBSERVATOIRE.md). ${rows[0] ? esc(rows[0].croissance_30j_note || "") : ""}</p></div>
+    <div class="tbl"><table><thead><tr><th scope="col">Dépôt</th><th scope="col">Catégorie</th><th scope="col">Étoiles</th><th scope="col">+7 j</th><th scope="col">+30 j</th><th scope="col">Popularité</th><th scope="col">Maturité</th><th scope="col">Maintenance</th><th scope="col">Pertinence FYGO</th><th scope="col">Licence</th></tr></thead><tbody>` +
+    rows.map(r => `<tr><td>${link(r.url, r.nom)}<br><span class="small mut">${esc(r.description)}</span><br>${(r.domaines || []).map(d => `<span class="tag">${esc(d)}</span>`).join("")}
+      ${r.anomalies.length ? `<details><summary class="small"><span class="tag warn">${r.anomalies.length} signal(s) à vérifier</span></summary><ul class="small">${r.anomalies.map(a => `<li>${esc(a)}</li>`).join("")}</ul></details>` : ""}
+      <details><summary class="small">Détail du score</summary><ul class="small">${r.popularite.parties.map(x => `<li>${esc(x.critere)} (poids ${esc(x.poids)}) : ${x.valeur === null ? `<span class="na">non disponible</span>` : esc(x.valeur)} — ${esc(x.formule)}</li>`).join("")}</ul>
+      <p class="small">Couverture : ${esc(r.popularite.couverture_pct)} % · contributeurs ${num(r.contributeurs)} · commits 30 j ${num(r.commits_30j)} · releases (5 dernières max.) ${num(r.releases)} · issues + PR ouvertes ${num(r.issues_et_pr_ouvertes)} · âge ${num(r.age_jours)} j · ${esc(r.pertinence.raisons.join(" ; "))}<br>
+      Source : ${esc(r.source)} · confiance ${esc(r.confiance)} · collecté ${esc(date(r.collecte))} · vérifié ${esc(date(r.verifie))}</p><div data-hist="${esc(r.nom)}"></div></details></td>
+      <td>${esc(r.categorie)}</td><td class="n">${num(r.etoiles)}</td><td class="n">${r.croissance_7j ? num(r.croissance_7j.absolue) : na(null, "n. d.")}</td><td class="n">${r.croissance_30j ? num(r.croissance_30j.absolue) : na(null, "n. d.")}</td>
+      <td class="n">${num(r.popularite.score, 1)}</td><td class="n">${num(r.maturite, 1)}</td><td class="n">${num(r.maintenance, 1)}</td><td class="n">${num(r.pertinence.score, 1)}</td><td>${esc(r.licence)}</td></tr>`).join("") + `</tbody></table></div>`;
+  $("gh-body").querySelectorAll("details").forEach(d => d.addEventListener("toggle", async () => {
+    const box = d.querySelector("[data-hist]"); if (!d.open || !box || box.dataset.done) return; box.dataset.done = 1;
+    const h = await api(`/api/observatoire/historique?section=github&cle=${encodeURIComponent(box.dataset.hist)}`);
+    box.innerHTML = spark(h.versions.filter(v => typeof v.data.etoiles === "number").map(v => [v.first_seen, v.data.etoiles]), "étoiles");
+  }));
+}
+
+async function modeles() {
+  const p = $("p-modeles"), f = p.querySelector("#m-f")?.value || "", t = p.querySelector("#m-t")?.value || "";
+  const d = await api(`/api/observatoire/modeles?fournisseur=${encodeURIComponent(f)}&type=${encodeURIComponent(t)}`);
+  if (!p.querySelector("#m-f")) p.innerHTML = `<div class="filters"><label>Fournisseur<select id="m-f"><option value="">tous</option>${d.fournisseurs.map(x => `<option value="${esc(x.id)}">${esc(x.nom)}</option>`).join("")}</select></label>
+    <label>Type<select id="m-t"><option value="">tous</option><option>modèle</option><option>API</option><option>application</option><option>annonce</option></select></label></div><div id="m-body"></div>`;
+  ["m-f", "m-t"].forEach(i => $(i).onchange = modeles);
+  $("m-body").innerHTML = `<details class="card"><summary><b>Fournisseurs suivis et sources</b></summary><div class="tbl"><table><thead><tr><th>Fournisseur</th><th>Source lisible par programme</th><th>Pages officielles</th><th>Entrées</th></tr></thead><tbody>` +
+    d.fournisseurs.map(x => `<tr><td>${esc(x.nom)}</td><td class="small">${esc(x.lisible)}${x.sources.filter(s => s.last_error_ts > (s.last_ok || 0)).map(s => `<br><span class="tag bad">échec ${esc(s.name)}</span>`).join("")}</td><td class="small">${Object.entries(x.pages).map(([k, u]) => link(u, k)).join(" · ")}</td><td class="n">${esc(x.entrees)}</td></tr>`).join("") + `</tbody></table></div></details>
+    <h2>Chronologie</h2><div class="tbl"><table><thead><tr><th>Date</th><th>Fournisseur</th><th>Type</th><th>Élément</th><th>Détails</th><th>Source</th></tr></thead><tbody>` +
+    d.entrees.map(e => `<tr><td class="small">${esc((e.publie || "").slice(0, 10)) || na(null)}</td><td>${esc(e.fournisseur)}</td><td><span class="tag">${esc(e.type)}</span></td><td>${link(e.url, e.titre)}${e.resume ? `<br><span class="small mut">${esc(e.resume.slice(0, 240))}</span>` : ""}</td>
+      <td class="small">${e.type === "modèle" ? `tâche ${esc(e.tache || "—")} · licence ${esc(e.licence || "non indiquée")} · ${esc(e.disponibilite)} · contexte : ${esc(e.contexte_note)}` : esc(e.nature || "")}${(e.reprises || []).length ? `<br>reprises : ${e.reprises.map(u => link(u, "lien")).join(", ")}` : ""}</td>
+      <td class="small">${esc(e.source)} · ${esc(e.confiance)} · vu ${esc(date(e.collecte))}</td></tr>`).join("") + `</tbody></table></div>` +
+    (d.entrees.length ? "" : `<p class="na">Aucune entrée collectée.</p>`);
+}
+
+async function benchmarks() {
+  const p = $("p-benchmarks"), u = p.querySelector("#b-u")?.value || "code";
+  const d = await api(`/api/observatoire/benchmarks?usage=${encodeURIComponent(u)}`), c = d.classement;
+  if (!p.querySelector("#b-u")) p.innerHTML = `<div class="filters"><label>Usage<select id="b-u">${d.usages.map(x => `<option>${esc(x)}</option>`).join("")}</select></label></div><div id="b-body"></div>`;
+  $("b-u").onchange = benchmarks;
+  const rs = c.resultats || [];
+  $("b-body").innerHTML = `<div class="card"><b>${esc(c.benchmark || "—")} ${esc(c.tableau || "")}</b> — unité : ${esc(c.unite || "—")} ${c.lien ? "· " + link(c.lien, "classement original") : ""} ${c.methodologie ? "· " + link(c.methodologie, "méthodologie") : ""}
+    <p class="small mut">${esc(c.reserves || c.note || c.nature || "")} ${c.changements_methodologie ? `<span class="tag warn">${esc(c.changements_methodologie)} changement(s) de format détecté(s) : comparer avec prudence</span>` : ""}
+    Un classement = un tableau d'un seul benchmark ; aucune comparaison entre benchmarks différents, aucun score global.</p>${bars(rs, r => r.systeme, r => r.score, c.unite || "")}</div>
+    <div class="tbl"><table><thead><tr><th>#</th><th>Système / modèle</th><th>Score</th><th>Date</th><th>Conditions</th></tr></thead><tbody>` +
+    rs.map((r, i) => `<tr><td class="n">${i + 1}</td><td>${link(r.site, r.systeme)}${r.modele && r.modele !== r.systeme ? `<br><span class="small mut">modèle : ${esc(r.modele)}</span>` : ""}</td><td class="n">${num(r.score, 2)}</td><td class="small">${esc(r.date)}</td>
+      <td class="small">${r.verifie_par_source ? `<span class="tag ok">vérifié par la source</span>` : `<span class="tag">non vérifié par la source</span>`} ${r.poids_ouverts ? `<span class="tag">poids ouverts</span>` : ""} ${r.cout_par_tache_usd != null ? `coût/tâche ${num(r.cout_par_tache_usd, 3)} USD` : ""} ${r.precision ? esc(r.precision) : ""} ${r.nature ? esc(r.nature) : ""}</td></tr>`).join("") + `</tbody></table></div>` +
+    (rs.length ? "" : `<p class="na">Aucun résultat collecté pour cet usage.</p>`) +
+    `<details class="card"><summary><b>Registre des benchmarks</b> (accessibilité, méthodologie)</summary><div class="tbl"><table><thead><tr><th>Benchmark</th><th>Organisme</th><th>Accès aux résultats</th><th>Collecté</th><th>Usages</th></tr></thead><tbody>` +
+    d.registre.map(b => `<tr><td>${link(b.url, b.nom)}<br>${link(b.methodologie, "méthodologie")}</td><td class="small">${esc(b.organisme)}</td><td class="small">${esc(b.acces)}</td><td class="small">${b.collecte ? `<span class="tag ok">oui</span>` : `<span class="tag">non</span> ${esc(b.raison || "")}`}</td><td class="small">${esc((b.usages || []).join(", "))}</td></tr>`).join("") + `</tbody></table></div></details>`;
+}
+
+let tf = null;
+async function tarifs() {
+  const p = $("p-tarifs");
+  if (!tf) tf = await api("/api/observatoire/tarifs");
+  const q = (p.querySelector("#t-q")?.value || "").toLowerCase(), fo = p.querySelector("#t-f")?.value || "";
+  const provs = [...new Set(tf.api.map(r => r.fournisseur))].sort();
+  if (!p.querySelector("#t-q")) p.innerHTML = `<div class="card" id="sim"></div><h2>API (à l'usage)</h2><div class="filters"><label>Fournisseur<select id="t-f"><option value="">tous</option>${provs.map(x => `<option>${esc(x)}</option>`).join("")}</select></label><label>Modèle<input id="t-q" type="search" placeholder="filtrer"></label></div><div id="t-body"></div><div id="t-sub"></div>`;
+  $("t-f").onchange = tarifs; $("t-q").oninput = tarifs;
+  const rows = tf.api.filter(r => (!fo || r.fournisseur === fo) && (!q || r.modele.toLowerCase().includes(q))).slice(0, 300);
+  $("t-body").innerHTML = `<p class="small mut">Source : prix publics de l'intermédiaire OpenRouter (USD par million de jetons), confiance moyenne : ce ne sont pas les grilles officielles des fournisseurs — liens officiels : ${Object.entries(tf.officiels).map(([k, u]) => link(u, k)).join(" · ")}. Variation = (actuel − précédent) / précédent × 100.</p>
+    <div class="tbl"><table><thead><tr><th>Modèle</th><th>Entrée /1M</th><th>Sortie /1M</th><th>Cache (lecture)</th><th>Var. 30 j entrée / sortie</th><th>Var. dernier changement</th><th>Contexte</th><th>Mise à jour</th></tr></thead><tbody>` +
+    rows.map(r => `<tr><td>${link(r.url, r.modele)}${r.validite !== "valide" ? ` <span class="tag bad">${esc(r.validite)}</span>` : ""}${r.renomme_depuis ? `<br><span class="small">renommé depuis ${esc(r.renomme_depuis)}</span>` : ""}${r.batch && typeof r.batch === "object" ? `<br><span class="small mut">batch : ${num(r.batch.entree, 4)} / ${num(r.batch.sortie, 4)}</span>` : ""}</td>
+      <td class="n">${num(r.entree, 4)}</td><td class="n">${num(r.sortie, 4)}</td><td class="n">${num(r.cache_lecture, 4)}</td>
+      <td class="n">${r.variation_30j_note ? `<span class="na small">${esc(r.variation_30j_note)}</span>` : pct(r.variation_30j.entree) + " / " + pct(r.variation_30j.sortie)}</td>
+      <td class="n">${r.versions > 1 ? pct(r.variation_precedent.entree) + " / " + pct(r.variation_precedent.sortie) : `<span class="na small">aucun changement observé</span>`}</td>
+      <td class="n">${num(r.contexte)}</td><td class="small">${esc(date(r.verifie))}</td></tr>`).join("") + `</tbody></table></div>`;
+  $("t-sub").innerHTML = `<h2>Abonnements</h2><div class="tbl"><table><thead><tr><th>Fournisseur</th><th>Offre</th><th>Prix</th><th>État</th></tr></thead><tbody>` +
+    tf.abonnements.map(s => `<tr><td>${esc(s.fournisseur)}</td><td>${link(s.url, s.offre)}</td><td>${na(s.prix, "non vérifié") ?? esc(s.prix)}</td><td class="small">${esc(s.etat)}</td></tr>`).join("") + `</tbody></table></div>
+    <h2>Inférence locale (matériel possédé)</h2>` + (tf.local.length ? `<div class="tbl"><table><thead><tr><th>Modèle</th><th>Génération (jetons/s, médiane)</th><th>Banc</th><th>Date</th></tr></thead><tbody>${tf.local.map(l => `<tr><td>${esc(l.modele)}</td><td class="n">${num(l.score, 1)}</td><td>${esc(l.banc)}</td><td>${esc(l.date)}</td></tr>`).join("")}</tbody></table></div>` : `<p class="na">Non mesuré : aucun banc local enregistré.</p>`) +
+    `<p class="small mut">Coût local : durée = jetons ÷ débit mesuré ; l'énergie n'est pas mesurée par FYGO — elle n'est calculée qu'à partir d'une puissance et d'un prix du kWh saisis comme hypothèses dans le simulateur.</p>`;
+  if (!$("sim").dataset.done) simInit();
+}
+function simInit() {
+  const s = $("sim"), ref = tf.reference; s.dataset.done = 1;
+  s.innerHTML = `<h2>Simulateur de coût</h2><div class="filters"><label>Modèle API<input id="s-m" list="s-ml" value="${esc(((ref.modeles || []).map(n => tf.api.find(r => r.modele === n && r.entree != null)).find(Boolean) || tf.api.find(r => r.entree != null))?.modele || "")}"><datalist id="s-ml">${tf.api.slice(0, 500).map(r => `<option value="${esc(r.modele)}">`).join("")}</datalist></label>
+    <label>Requêtes<input id="s-r" type="number" min="0" value="${esc(ref.requetes)}"></label><label>Jetons d'entrée moyens<input id="s-i" type="number" min="0" value="${esc(ref.jetons_entree)}"></label>
+    <label>Jetons de sortie moyens<input id="s-o" type="number" min="0" value="${esc(ref.jetons_sortie)}"></label><label>Part en cache (%)<input id="s-c" type="number" min="0" max="100" value="${esc(ref.part_cache * 100)}"></label>
+    <label>Modèle local<select id="s-l"><option value="">—</option>${tf.local.map(l => `<option value="${esc(l.score)}">${esc(l.modele)}</option>`).join("")}</select></label>
+    <label>Puissance (W, hypothèse)<input id="s-w" type="number" min="0" placeholder="non mesurée"></label><label>Prix du kWh (€, hypothèse)<input id="s-k" type="number" min="0" step="0.01" placeholder="à saisir"></label>
+    <button type="button" id="s-ref">Scénario de référence</button></div><output id="s-out" aria-live="polite"></output>`;
+  const run = () => {
+    const m = tf.api.find(r => r.modele === $("s-m").value), R = +$("s-r").value, I = +$("s-i").value, O = +$("s-o").value, C = +$("s-c").value / 100;
+    let out = `<p class="small">Hypothèses : ${esc(R)} requêtes × ${esc(I)} jetons d'entrée et ${esc(O)} de sortie, ${esc(C * 100)} % de l'entrée en cache.</p>`;
+    if (!m) out += `<p class="na">Modèle inconnu.</p>`;
+    else if (m.entree == null || m.sortie == null) out += `<p class="na">Prix non publié par la source : coût non calculable (jamais compté comme gratuit).</p>`;
+    else { const pc = m.cache_lecture ?? m.entree, cost = R * (I * (1 - C) * m.entree + I * C * pc + O * m.sortie) / 1e6;
+      out += `<p><b>${esc(cost.toLocaleString("fr-FR", {maximumFractionDigits: 4}))} USD</b> avec ${esc(m.modele)} (prix OpenRouter du ${esc(date(m.verifie))})${C > 0 && m.cache_lecture == null ? ` — <span class="tag warn">prix du cache non publié : facturé au prix d'entrée (borne haute)</span>` : ""}</p>`; }
+    const tps = +$("s-l").value, W = $("s-w").value, K = $("s-k").value;
+    if (tps > 0) { const sec = R * O / tps; out += `<p>Local : ${esc((sec / 3600).toLocaleString("fr-FR", {maximumFractionDigits: 2}))} h de génération au débit mesuré (${esc(tps)} jetons/s)` +
+      (W !== "" && K !== "" ? ` ≈ <b>${esc((W * sec / 3600 / 1000 * K).toLocaleString("fr-FR", {maximumFractionDigits: 3}))} €</b> d'électricité (hypothèses : ${esc(W)} W, ${esc(K)} €/kWh)` : ` — coût énergétique non calculé : puissance non mesurée`) + `.</p>`; }
+    $("s-out").innerHTML = out;
+  };
+  s.querySelectorAll("input,select").forEach(e => e.addEventListener("input", run));
+  $("s-ref").onclick = () => { $("s-r").value = ref.requetes; $("s-i").value = ref.jetons_entree; $("s-o").value = ref.jetons_sortie; $("s-c").value = ref.part_cache * 100; run(); };
+  run();
+}
+
+const loaders = {resume, github, modeles, benchmarks, tarifs};
+const tabs = [...document.querySelectorAll("[role=tab]")];
+function show(t) {
+  tabs.forEach(x => { const on = x === t; x.setAttribute("aria-selected", on); x.tabIndex = on ? 0 : -1; $(x.getAttribute("aria-controls")).hidden = !on; });
+  const k = t.id.slice(2); try { history.replaceState(null, "", "#" + k); } catch (e) {}
+  loaders[k]().catch(e => { $("p-" + k).innerHTML = `<p class="card bad">Chargement impossible : ${esc(e.message)}</p>`; });
+}
+tabs.forEach((t, i) => { t.onclick = () => show(t); t.onkeydown = e => { const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (d) { const n = tabs[(i + d + tabs.length) % tabs.length]; n.focus(); show(n); } }; });
+show(tabs.find(t => "#" + t.id.slice(2) === location.hash) || tabs[0]);
+</script>
+</body></html>

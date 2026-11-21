@@ -157,8 +157,10 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("watch", help="veille planifiée : versions des briques suivies, nouveaux dépôts et modèles ; rapport daté")
     sub.add_parser("backup", help="sauvegarde cohérente de la base dans le dossier de sauvegardes")
     p = sub.add_parser("intel", help="Intelligence & Optimization : inventaire, veille, analyse, résumés, exécution quotidienne (var/intel.db)")
-    p.add_argument("action", choices=["inventory", "collect", "analyze", "summarize", "base", "run", "status", "bench", "compare", "candidate", "fiches"])
+    p.add_argument("action", choices=["inventory", "collect", "analyze", "summarize", "base", "run", "status", "bench", "compare", "candidate", "fiches", "observatoire"])
     p.add_argument("--json", action="store_true", help="fiches : sortie JSON (défaut : texte lisible)")
+    p.add_argument("--sections", nargs="*", help="observatoire : github modeles benchmarks tarifs (défaut : toutes)")
+    p.add_argument("--resume", action="store_true", help="observatoire : afficher l'état et le résumé sans collecter")
     p.add_argument("--only", nargs="*", help="collect : préfixes de sources (flux:, releases:, arxiv:, hf:, github:, searxng:)")
     p.add_argument("--phases", nargs="*", help="run : phases à exécuter (inventaire collecte analyse resumes base synthese)")
     p.add_argument("--trigger", default="manuel", help="run : minuterie | manuel | reprise")
@@ -531,6 +533,11 @@ def main(argv: list[str] | None = None) -> int:
         from .intel.fiches import fiches, texte
         res = fiches(s.cfg.data_dir / "intel.db")
         out(res) if a.json else print(texte(res))
+    elif a.cmd == "intel" and a.action == "observatoire":      # V0.13 : collecte déterministe, sans LLM ni GPU
+        from .intel.db import IntelDB
+        from .intel.observatoire import Observatoire
+        o = Observatoire(IntelDB.for_config(s.cfg))
+        out(o.summary() if a.resume else o.collect(a.sections))
     elif a.cmd == "intel":
         from .intel.core import PHASES, Intel
         it = Intel(s)
