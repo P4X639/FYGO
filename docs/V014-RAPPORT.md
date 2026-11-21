@@ -61,7 +61,7 @@ Liens officiels vérifiés (44) :
 
 ## 3. Fonctionnalités améliorées et réellement testées
 
-Les tests ciblés sont dans `tests/test_v014_observatoire.py` (19 tests). Chaque point a aussi été vérifié sur les
+Les tests ciblés sont dans `tests/test_v014_observatoire.py` (17 tests). Chaque point a aussi été vérifié sur les
 données réelles du clone.
 
 | Domaine | Amélioration | Vérification réelle |
