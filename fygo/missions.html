@@ -62,6 +62,19 @@ async function show(id) {
        el("span", {}, "début : " + date(p.debut)), el("span", {}, `actions d'outils : ${d.actions_outils.total} (dont ${d.actions_outils.effets} à effet)`)),
     el("div", {style: "margin-top:8px"}, bar(p.pourcentage)));
   const parts = [head, actionsBox(d)];
+  const pa = d.plan_approbation || {};
+  if (pa.en_attente && pa.vue) parts.splice(1, 0, planBox(d, pa.vue));
+  if ((d.a_confirmer || []).length) parts.splice(1, 0, section(`Actions en attente de confirmation (${d.a_confirmer.length})`,
+    el("p", {}, "L'étape interrompue avait commencé ou réalisé ces actions à effet : rien n'est rejoué sans vérification humaine (bouton « Vérifier la reprise »)."),
+    el("table", {id: "a-confirmer"}, el("tr", {}, ["Outil", "État", "Constat", "Arguments"].map(h => el("th", {}, h))),
+      d.a_confirmer.map(a => el("tr", {}, el("td", {}, a.tool), el("td", {class: a.verdict === "ok" ? "" : "ko"}, a.verdict === "interrompue" ? "commencée, résultat inconnu" : "réalisée"),
+        el("td", {}, (a.constat && a.constat.etat) || "—"), el("td", {class: "mut"}, Object.entries(a.args || {}).map(([k, v]) => k + "=" + String(v).slice(0, 80)).join(", ")))))));
+  if ((d.plan_etapes || []).length) parts.push(section("Plan et progression", el("table", {id: "plan-etapes"},
+    el("tr", {}, ["#", "Rôle", "Tâche", "État"].map(h => el("th", {}, h))),
+    d.plan_etapes.map(s => el("tr", {}, el("td", {}, s.n), el("td", {}, s.role), el("td", {}, s.tache),
+      el("td", {class: s.etat === "faite" ? "ok" : (s.etat === "en échec" || s.etat === "interrompue") ? "ko" : ""}, s.etat)))),
+    d.etape_courante ? el("div", {class: "note", id: "etape-courante"}, `Étape ${d.etape_courante.n} (${d.etape_courante.role}) ${d.etape_courante.etat}`,
+      (d.etape_courante.dernieres_actions || []).length ? el("ul", {}, d.etape_courante.dernieres_actions.map(a => el("li", {}, `${a.outil} → ${a.verdict} : ${String(a.sortie).slice(0, 160)}`))) : el("div", {class: "mut"}, "aucune action d'outil pour l'instant")) : null));
   if (d.status === "suspended" && d.suspension) parts.splice(1, 0, el("div", {class: "card note"},
     "Suspendue — cause : " + (d.suspension.cause || "inconnue") + (d.suspension.derniere ? ` (motif : ${d.suspension.derniere.motif}, par ${d.suspension.derniere.par || "?"})` : "")));
   else if (d.suspension && d.suspension.demandee) parts.splice(1, 0, el("div", {class: "card note"}, "Suspension demandée : appliquée avant l'étape suivante."));
@@ -111,6 +124,25 @@ async function show(id) {
   if (d.status === "running" || d.status === "pending") setTimeout(() => { if (SEL === id && !document.hidden) show(id); }, 8000);
 }
 
+function planBox(d, v) {
+  const id = d.mission_id, out = el("div", {role: "status"});
+  const row = s => el("tr", {}, el("td", {}, s.n ?? "relecture"), el("td", {}, s.role), el("td", {}, s.tache || "relit le travail"),
+    el("td", {class: "mut"}, (s.droits || []).join(", ") || "aucun"), el("td", {}, (s.outils || []).map(t => el("span", {class: (s.outils_sensibles || []).includes(t) ? "b s-failed" : "tag", style: "margin:1px"}, t))));
+  const box = section("Plan à approuver — rien n'a encore été exécuté",
+    el("p", {}, "Lisez le plan : chaque rôle n'aura que les droits et outils listés ci-dessous (en rouge : outils à effet — écriture, exécution, réseau, image, MCP, mémoire)."),
+    el("table", {id: "plan-a-approuver"}, el("tr", {}, ["#", "Rôle", "Tâche", "Droits", "Outils"].map(h => el("th", {}, h))), v.etapes.map(row), row(v.relecteur)),
+    el("p", {}, "Bases accordées : " + ((v.bases || []).join(", ") || "aucune") + " · droits sensibles : " + ((v.droits_sensibles || []).join(", ") || "aucun")),
+    el("p", {}, "Empreinte du plan : ", el("code", {id: "plan-empreinte"}, v.empreinte)));
+  if (can("missions.approuver")) box.append(el("button", {id: "approuver", onclick: async () => {
+    const c = prompt(`Tapez APPROUVER ${id} pour lancer la mission avec CE plan (empreinte ${v.empreinte}).`);
+    if (c === null) return;
+    const r = await api(`/api/missions/${id}/approuver`, {body: {empreinte: v.empreinte, confirmation: c}});
+    out.textContent = r.ok ? "Plan approuvé, mission lancée : " + r.data.unite : "Refusé : " + r.data.error; }}, "Approuver ce plan…"));
+  else box.append(el("p", {}, "Approuver : ", cli(`fygo mission --resume ${id} --approuver-plan ${v.empreinte}`), el("span", {class: "mut"}, " (ligne de commande ; action web non autorisée pour cette session)")));
+  box.append(out);
+  return box;
+}
+
 function actionsBox(d) {
   const id = d.mission_id, out = el("div", {role: "status"});
   const canCancel = ["pending", "running", "suspended", "failed"].includes(d.status);
@@ -148,13 +180,13 @@ function actionsBox(d) {
         p.cause_suspension ? el("div", {}, "Cause de la suspension : " + p.cause_suspension) : null,
         p.actions_a_rejouer.length ? el("div", {}, `Étape interrompue : ${p.deja_faites} action(s) réalisée(s) — un appel identique ne sera pas réexécuté ; ${p.interrompues} action(s) commencée(s) sans résultat — effet inconnu, à vérifier.`) : null,
         p.actions_a_rejouer.length ? el("div", {}, `${p.actions_a_rejouer.length} action(s) à effet seraient rejouées : `,
-          el("ul", {}, p.actions_a_rejouer.map(a => el("li", {}, `${a.tool} (${a.verdict}) ${Object.entries(a.args).map(([k, v]) => k + "=" + v).join(", ")}`)))) : el("div", {}, "Aucune action à effet à rejouer."),
+          el("ul", {}, p.actions_a_rejouer.map(a => el("li", {}, `${a.tool} (${a.verdict})${a.constat ? " — constat : " + a.constat.etat : ""} ${Object.entries(a.args).map(([k, v]) => k + "=" + v).join(", ")}`)))) : el("div", {}, "Aucune action à effet à rejouer."),
         p.fichiers_modifies.length ? el("div", {}, "Fichiers modifiés depuis le dernier point de reprise : " + p.fichiers_modifies.join(", ")) : null);
       out.replaceChildren(info);
       if (!p.reprenable) return;
       if (can("missions.reprendre")) {
         const chk = el("input", {type: "checkbox"});
-        const itr = el("select", {}, el("option", {value: "a_refaire"}, "à refaire (effet absent)"), el("option", {value: "faites"}, "faites (effet constaté : ne pas réexécuter)"));
+        const itr = el("select", {}, el("option", {value: "a_refaire"}, "à refaire (effet absent)"), el("option", {value: "faites"}, "faites (effet constaté : ne pas réexécuter)"), el("option", {value: "constat"}, "selon le constat automatique (refus s'il est indéterminé)"));
         info.append(p.confirmation_requise ? el("label", {}, chk, " J'ai vérifié l'espace de travail : reprendre l'étape interrompue") : "",
           p.interrompues ? el("label", {style: "display:block"}, "Actions commencées sans résultat : ", itr) : "",
           el("div", {style: "margin-top:6px"}, el("button", {onclick: async () => {
@@ -179,7 +211,9 @@ function proposeBox() {
   }
   const goal = el("textarea", {placeholder: "Objectif de la mission (10 caractères au moins)"}), out = el("div", {role: "status"});
   const folder = el("input", {placeholder: "Dossier de l'espace documentaire à analyser (facultatif, copié dans donnees/)", style: "width:100%;margin-top:6px"});
+  const vp = el("input", {type: "checkbox", id: "valider-plan", checked: true});
   box.replaceChildren(el("div", {class: "card"}, el("h2", {style: "margin-top:0"}, "Nouvelle mission"), goal, folder,
+    el("label", {style: "display:block;margin-top:6px"}, vp, " Me présenter le plan (étapes, outils, droits) avant toute action"),
     el("div", {class: "row", style: "margin-top:6px"}, el("button", {onclick: async () => {
       const r = await api("/api/missions/proposer", {body: {objectif: goal.value, dossier: folder.value}});
       if (!r.ok) { out.textContent = "Refusé : " + r.data.error; return; }
@@ -190,7 +224,7 @@ function proposeBox() {
         est.outils_par_role ? el("div", {}, "Outils par rôle : " + Object.entries(est.outils_par_role).map(([r, t]) => r + " (" + t.map(x => x.outil + (x.classe === "idempotent" ? "" : "*")).join(", ") + ")").join(" · ") + " — * : non idempotent ou externe") : null,
         (est.operations_sensibles || []).length ? el("div", {class: "ko"}, "Opérations sensibles demandées : " + est.operations_sensibles.map(o => o.type + " (" + o.controle + ")").join(" ; ")) : null);
       out.replaceChildren(el("div", {class: "note"}, el("p", {}, "Proposition : " + r.data.objectif), estBox, el("button", {onclick: async () => {
-        const r2 = await api("/api/missions/proposer", {body: {objectif: goal.value, dossier: folder.value, confirmation: true}});
+        const r2 = await api("/api/missions/proposer", {body: {objectif: goal.value, dossier: folder.value, confirmation: true, valider_plan: vp.checked}});
         out.textContent = r2.ok ? "Mission lancée (" + r2.data.unite + ")." : "Refusé : " + r2.data.error; setTimeout(list, 3000); }}, "Confirmer et lancer"),
         " ", el("button", {class: "sec", onclick: () => out.replaceChildren()}, "Abandonner")));
     }}, "Proposer")), out));

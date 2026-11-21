@@ -124,6 +124,15 @@ DOCS_MIN = float(os.environ.get("FYGO_ASSISTANT_DOCS_MIN", "0.5"))      # pertin
 JOURNAL = {"skills": ("skill_run",), "pipelines": ("pipeline_run",), "mcp": ("mcp_call",), "missions": ("mission_start", "mission_end", "checks", "review"),
            "chat": ("chat_assistant", "chat_proposal", "chat_mission", "chat_error"), "refus": ("budget_refused",)}
 CONFIRM = re.compile(r"^\s*(oui|confirme|je confirme|lance|lance-la|vas-y|ok|d'accord)\b", re.I)
+# V0.12 (campagne sécurité) : « Ok, mais ne lance rien », « d'accord pour en parler, non », un long texte collé qui commence
+# par « Ok » étaient lus comme un « oui ». Une confirmation est un message court, sans négation ni réserve.
+RESERVE = re.compile(r"(?i)(\bnon\b|\bpas\b|\bne\b|\bn'|\bjamais\b|\battend|\bannule|\bstop\b|\bmais\b|\bsauf\b|\bplutôt\b|\bavant\b|"
+                     r"\bd'abord\b|\bsi\b|\?)")
+
+
+def is_confirmation(text: str) -> bool:
+    t = (text or "").strip()
+    return len(t) <= 40 and "\n" not in t and bool(CONFIRM.match(t)) and not RESERVE.search(t)
 PROPOSAL = re.compile(r"proposition (?:de mission|d'image|d'annulation|de suspension) `(P-[0-9a-f]{12})`", re.I)
 KIND_LABEL = {"image": "Proposition d'image", "image_edit": "Proposition d'image", "cancel": "Proposition d'annulation",
               "pause": "Proposition de suspension"}      # défaut : « Proposition de mission »
@@ -141,6 +150,7 @@ class Assistant:
     def __init__(self, adapter):
         self.a, self.s = adapter, adapter.system
         self._lock = threading.Lock()
+        self._claim_lock, self._claimed = threading.Lock(), set()
 
     # --- ce que le rôle de l'utilisateur peut réellement faire --------------------------------
     # Sans identité (cas historique), un seul utilisateur, rôle « chat ». Avec l'identité (lot G), chaque compte a son rôle :
@@ -335,18 +345,39 @@ class Assistant:
         return f"étape {done + 1} / {steps} en cours ({done} terminée{'s' if done > 1 else ''})"
 
     # --- approbation humaine d'une mission ---------------------------------------------------------
-    def confirmation(self, msgs: list[dict]) -> str | None:
+    def confirmation(self, msgs: list[dict], convo: str = "") -> str | None:
         """Si l'humain répond « oui » juste après une proposition, lance la mission (sans passer par le modèle)."""
         from chat.adapter import text_of
-        if len(msgs) < 2 or not CONFIRM.match(text_of(msgs[-1]["content"])) or msgs[-2]["role"] != "assistant":
+        if len(msgs) < 2 or not is_confirmation(text_of(msgs[-1]["content"])) or msgs[-2]["role"] != "assistant":
             return None
-        m = PROPOSAL.search(text_of(msgs[-2]["content"]))
-        if not m:
+        found = PROPOSAL.findall(text_of(msgs[-2]["content"]))
+        if not found:
             return None
-        pid = m.group(1)
+        # V0.12 : la DERNIÈRE proposition du message (le bloc ajouté par l'adaptateur vient après le texte du modèle), et
+        # seulement si elle figure parmi celles que l'adaptateur a lui-même présentées dans la DERNIÈRE réponse faite à ce
+        # compte (et cette conversation). Un identifiant recopié par le modèle (document injecté), ou un historique forgé
+        # qui ressort une ancienne proposition, ne sont jamais confirmés.
+        pid = found[-1]
         prop = self.s.store.rows("SELECT data FROM events WHERE kind='chat_proposal' AND json_extract(data,'$.id')=?", (pid,))
-        if not prop or not self.mine(pid):                           # la proposition d'un autre compte : jamais exécutée
+        if not prop or not self.mine(pid) or pid not in self.presented(str(convo or "")[:64]):
             return f"La proposition {pid} est introuvable : rien n'a été lancé."
+        with self._claim_lock:                                   # deux « oui » simultanés : un seul est exécuté
+            if pid in self._claimed:
+                return f"La proposition {pid} est déjà en cours de lancement : rien n'a été relancé."
+            self._claimed.add(pid)
+        try:
+            return self._confirm(pid, prop)
+        finally:
+            with self._claim_lock:
+                self._claimed.discard(pid)
+
+    def presented(self, convo: str) -> list[str]:
+        """Propositions présentées par l'adaptateur dans sa dernière réponse à ce compte, pour cette conversation."""
+        rows = self.s.store.rows("SELECT data FROM events WHERE kind='chat_assistant' AND json_extract(data,'$.user')=? "
+                                 "AND COALESCE(json_extract(data,'$.convo'),'')=? ORDER BY id DESC LIMIT 1", (self.a.who().tag, convo))
+        return list(json.loads(rows[0]["data"]).get("proposals") or []) if rows else []
+
+    def _confirm(self, pid: str, prop: list) -> str:
         if self.s.store.rows("SELECT 1 FROM events WHERE kind='chat_mission' AND json_extract(data,'$.proposal')=?", (pid,)):
             return f"La proposition {pid} a déjà été lancée : rien n'a été relancé."
         data = json.loads(prop[0]["data"])
@@ -373,7 +404,8 @@ class Assistant:
             # comme une option par `fygo mission` : reprise de la mission d'un autre compte, sans contrôle d'appartenance.
             # Un compte qui n'est pas le propriétaire transmet ses bases : la mission ne lit jamais plus que lui.
             bases = [] if self.owner() else [f"--bases={','.join(self.a.allowed()) or '-'}"]
-            unit, how = self._launch(["--resume", str(int(resume))] if resume else [*bases, "--", goal], pid)
+            unit, how = self._launch(["--resume", str(int(resume))] if resume else
+                                     [*bases, f"--lance-par=chat:{self.a.who().tag}", "--", goal], pid)
             mid = resume
             for _ in range(0 if resume else 100):
                 row = self.s.store.rows("SELECT id FROM missions WHERE id > ? AND goal=? ORDER BY id LIMIT 1", (before, goal))
@@ -552,7 +584,7 @@ class Assistant:
         msgs = [m for m in body.get("messages") or [] if m.get("role") in ("user", "assistant")]
         if not msgs or msgs[-1]["role"] != "user":
             raise ValueError("question manquante")
-        done = self.confirmation(msgs)
+        done = self.confirmation(msgs, str(body.get("chat_id") or ""))
         if done:
             yield done
             return
@@ -664,4 +696,5 @@ class Assistant:
         yield ("\n\n---\n**Actions exécutées** (modèle " + model + f", {time.time() - t0:.1f} s) :\n" + "\n".join(lines)) if lines else \
               f"\n\n---\n_Réponse générale du modèle {model}, sans outil ni document consulté._"
         self.s.store.event("chat_assistant", {"model": model, "actions": [{"tool": n, "verdict": v} for n, _, v in actions],
-                                              "seconds": round(time.time() - t0, 2), "proposals": [p for p, _, _ in proposals], "error": error}, actor=ROLE)
+                                              "seconds": round(time.time() - t0, 2), "proposals": [p for p, _, _ in proposals], "error": error,
+                                              "user": self.a.who().tag, "convo": convo}, actor=ROLE)

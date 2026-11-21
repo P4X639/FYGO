@@ -317,7 +317,8 @@ class TestMissions(Adv):
             st, runs = self.launch(u, goal)
             if st == 200:
                 argv = runs[-1][runs[-1].index("mission") + 1:]
-                self.assertEqual(argv, ["--", goal], argv)
+                self.assertEqual(argv[-2:], ["--", goal], argv)
+                self.assertTrue(all(a.startswith("--lance-par=web:") for a in argv[:-2]), argv)   # V0.12 : origine du lancement
             else:
                 self.assertEqual(st, 400)
 

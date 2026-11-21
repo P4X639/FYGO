@@ -374,4 +374,5 @@ class TestWebProposeFolder(WebBase):
             st, out, _ = self.req("POST", "/api/missions/proposer", {"objectif": "Analyser le dossier", "dossier": "cas", "confirmation": True}, headers=o)
         self.assertEqual(st, 200, out)
         i = runs[0].index("--")
-        self.assertEqual(runs[0][i - 1:i + 2], ["--data=cas", "--", "Analyser le dossier"])
+        self.assertEqual(runs[0][i:i + 2], ["--", "Analyser le dossier"])
+        self.assertIn("--data=cas", runs[0][:i])                          # V0.12 : suivi de l'origine (--lance-par=web:…)

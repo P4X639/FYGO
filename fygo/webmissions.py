@@ -39,10 +39,36 @@ def progress(system, mid: int) -> dict:
             "duree_s": round((span["b"] or 0) - (span["a"] or 0)) if span["a"] else 0, "debut": span["a"], "dernier_evenement": span["b"]}
 
 
-def listing(system, status: str | None = None, limit: int = 100) -> list[dict]:
+def owner_tag(session) -> str | None:
+    """Origine enregistrée pour une mission lancée par cette session web (étiquette donnée au code d'accès)."""
+    return f"web:{session.label}" if session is not None else None
+
+
+def visible_ids(system, session) -> set | None:
+    """V0.12 (campagne sécurité) : missions visibles par une session web. None = toutes (identité désactivée, ou permission
+    « missions.tout_lire » : propriétaire, rôle de test). Sinon, seulement celles lancées par une session de même étiquette.
+    Avant : le rôle « utilisateur » lisait toutes les missions, leurs fichiers et les sorties d'outils."""
+    if session is None or session.can("missions.tout_lire"):
+        return None
+    rows = system.store.rows("SELECT mission_id FROM events WHERE kind='mission_start' AND json_extract(data,'$.lance_par')=?",
+                             (owner_tag(session),))
+    return {r["mission_id"] for r in rows}
+
+
+def check_visible(system, session, mid: int) -> None:
+    ids = visible_ids(system, session)
+    if ids is not None and mid not in ids:
+        raise ValueError(f"mission {mid} inconnue")       # même réponse qu'une mission inexistante
+
+
+def listing(system, status: str | None = None, limit: int = 100, session=None) -> list[dict]:
     sql, args = "SELECT id, ts, goal, status, result FROM missions", ()
     if status:
         sql, args = sql + " WHERE status=?", (status,)
+    ids = visible_ids(system, session)
+    if ids is not None:
+        ids_sql = ",".join(str(int(i)) for i in ids) or "NULL"
+        sql += (" AND" if status else " WHERE") + f" id IN ({ids_sql})"
     out = []
     for m in system.store.rows(sql + " ORDER BY id DESC LIMIT ?", (*args, min(int(limit), 200))):
         p = progress(system, m["id"])
@@ -95,7 +121,24 @@ def detail(system, mid: int) -> dict:
         except Exception as ex:                       # une estimation en panne ne masque jamais le détail
             est = {"erreur": str(ex)[:200]}
     paused = _ev(system, mid, ("pause_requested",))
-    return {**h, "progression": progress(system, mid), "processus": system.orchestrator.liveness(mid),
+    ps = system.orchestrator.plan_state(mid)
+    # V0.12 : plan avec l'état de chaque étape (faite, en échec, en cours, à venir) et la dernière action de l'étape en cours
+    done_ev = {e["data"].get("n"): e for e in _ev(system, mid, ("step",))}
+    begun = {e["data"].get("n"): e for e in _ev(system, mid, ("step_begin",))}
+    from .agents import FAILED_STEP
+    plan_steps = []
+    for n, st in enumerate((plan[-1]["data"].get("steps") or []) if plan else [], 1):
+        d = done_ev.get(n)
+        state = ("en échec" if str(d["data"].get("result", "")).startswith(FAILED_STEP) else "faite") if d else \
+                ("en cours" if n in begun and h["status"] == "running" else "interrompue" if n in begun else "à venir")
+        plan_steps.append({"n": n, "role": st.get("role"), "tache": str(st.get("task", ""))[:400], "etat": state,
+                           "debut": begun[n]["ts"] if n in begun else None, "fin": d["ts"] if d else None})
+    cur = next((x for x in plan_steps if x["etat"] in ("en cours", "interrompue")), None)
+    if cur:
+        cur["dernieres_actions"] = [t for t in tools if t["ts"] >= (cur["debut"] or 0)][-5:]
+    return {**h, "plan_etapes": plan_steps, "etape_courante": cur, "plan_approbation": {"exigee": ps["exigee"], "approuve": ps["approuve"], "vue": ps["vue"],
+                                      "en_attente": bool(ps["exigee"] and not ps["approuve"])},
+            "a_confirmer": h["a_rejouer_avec_effets"] if h["status"] == "suspended" else [], "progression": progress(system, mid), "processus": system.orchestrator.liveness(mid),
             "estimation": est, "livrables": system.orchestrator.deliverables(mid),
             "suspension": {"demandee": bool(system.orchestrator._pause_requested(mid)),
                            "derniere": ({"motif": paused[-1]["data"].get("reason"), "par": paused[-1]["data"].get("by"), "ts": paused[-1]["ts"]}
@@ -110,16 +153,21 @@ def _suspension_cause(system, mid: int, status: str) -> str | None:
     """Pourquoi une mission est suspendue : pause demandée, ou reprise bloquée (actions à confirmer)."""
     if status != "suspended":
         return None
+    ps = system.orchestrator.plan_state(mid)
+    if ps["exigee"] and not ps["approuve"]:
+        return "plan à approuver avant toute action"
     last = _ev(system, mid, ("mission_paused", "resume_blocked"))
     if not last:
         return "inconnue"
     return "pause demandée" if last[-1]["kind"] == "mission_paused" else "actions non idempotentes à confirmer avant reprise"
 
 
-def notifications(system, limit: int = 20) -> list[dict]:
+def notifications(system, limit: int = 20, session=None) -> list[dict]:
     """Notifications locales de fin (événements `mission_notice`), les plus récentes d'abord. Aucune notification externe."""
+    ids = visible_ids(system, session)
     rows = system.store.rows("SELECT id, ts, mission_id, data FROM events WHERE kind='mission_notice' ORDER BY id DESC LIMIT ?",
-                             (max(1, min(int(limit), 100)),))
+                             (max(1, min(int(limit), 100)) * (1 if ids is None else 20),))
+    rows = [r for r in rows if ids is None or r["mission_id"] in ids][:max(1, min(int(limit), 100))]
     return [{"id": r["id"], "ts": r["ts"], "mission": r["mission_id"], **json.loads(r["data"])} for r in rows]
 
 
@@ -178,7 +226,8 @@ def _launch(system, args: list[str], tag: str, by: str) -> dict:
     return {"unite": unit}
 
 
-def propose(system, goal: str, confirmation: bool, by: str, folder: str | None = None) -> dict:
+def propose(system, goal: str, confirmation: bool, by: str, folder: str | None = None, valider_plan: bool = False,
+            owner: str | None = None) -> dict:
     goal = (goal or "").strip()
     if not 10 <= len(goal) <= 4000:
         raise ValueError("objectif de 10 à 4 000 caractères")
@@ -201,8 +250,10 @@ def propose(system, goal: str, confirmation: bool, by: str, folder: str | None =
             est = {"erreur": str(e)[:200]}
         return {"etape": "proposition", "objectif": goal, "estimation": est, "dossier": folder or None,
                 "message": "Confirmez pour lancer cette mission (rien n'est lancé)."}
-    r = _launch(system, [*data, "--", goal], "nouvelle", by)    # « -- » : un objectif « --resume=… » reste un objectif
+    opts = (["--valider-plan"] if valider_plan is True else []) + ([f"--lance-par={owner}"] if owner else [])
+    r = _launch(system, [*data, *opts, "--", goal], "nouvelle", by)    # « -- » : un objectif « --resume=… » reste un objectif
     system.store.event("web_mission", {"action": "lancement", "unit": r["unite"], "by": by, "goal": goal[:200],
+                                       "valider_plan": valider_plan is True,
                                        **({"dossier": folder} if folder else {})}, actor="web")
     return {"etape": "lancee", **r}
 
@@ -233,7 +284,8 @@ def resume_preview(system, mid: int) -> dict:
     live = o.liveness(mid)
     effects = o.pending_side_effects(mid)
     ok = row[0]["status"] in ("running", "failed", "suspended") and live != "vivante"
-    return {"mission": mid, "statut": row[0]["status"], "processus": live, "reprenable": ok,
+    ps = o.plan_state(mid)
+    return {"plan_a_approuver": ps["vue"] if ps["exigee"] and not ps["approuve"] else None,"mission": mid, "statut": row[0]["status"], "processus": live, "reprenable": ok,
             "raison": None if ok else ("processus encore vivant" if live == "vivante" else f"statut « {row[0]['status']} »"),
             "actions_a_rejouer": effects, "fichiers_modifies": o.modified_since_checkpoint(mid),
             "confirmation_requise": bool(effects), "annulation_demandee": bool(o._cancel_requested(mid)),
@@ -251,12 +303,33 @@ def resume(system, mid: int, confirm_effects: bool, confirmation: str, by: str, 
     if pre["confirmation_requise"] and confirm_effects is not True:
         raise ValueError(f"étape interrompue : {pre['deja_faites']} action(s) à effet réalisée(s), {pre['interrompues']} commencée(s) "
                          "sans résultat (effet inconnu) : vérifiez l'espace de travail puis confirmez la reprise")
-    if interrupted not in ("a_refaire", "faites"):
-        raise ValueError("interrompues : « a_refaire » ou « faites »")
+    if interrupted not in ("a_refaire", "faites", "constat"):
+        raise ValueError("interrompues : « a_refaire », « faites » ou « constat »")
     args = ["--resume", str(mid)] + (["--confirm", f"--interrompues={interrupted}"] if confirm_effects and pre["confirmation_requise"] else [])
     r = _launch(system, args, f"reprise-{mid}", by)
     system.store.event("web_mission", {"action": "reprise", "mission": mid, "unit": r["unite"], "by": by,
                                        "avec_confirmation": "--confirm" in args, "interrompues": interrupted}, mid, "web")
+    return {"etape": "lancee", **r}
+
+
+def approve_plan(system, mid: int, empreinte: str, confirmation: str, by: str) -> dict:
+    """Approbation du plan présenté (V0.12) : l'empreinte affichée doit être celle du plan en attente — un plan modifié
+    entre l'affichage et le clic n'est pas approuvé. L'orchestrateur la revérifie à la reprise (processus séparé)."""
+    if confirmation != f"APPROUVER {mid}":
+        raise ValueError(f"confirmation attendue : « APPROUVER {mid} »")
+    o = system.orchestrator
+    if not system.store.rows("SELECT 1 FROM missions WHERE id=?", (mid,)):
+        raise ValueError(f"mission {mid} inconnue")
+    ps = o.plan_state(mid)
+    if not ps["exigee"] or ps["approuve"]:
+        raise ValueError("aucun plan en attente d'approbation")
+    if not isinstance(empreinte, str) or empreinte != ps["vue"]["empreinte"]:
+        raise ValueError("empreinte différente du plan en attente : rechargez la page et relisez le plan")
+    if o.liveness(mid) == "vivante":
+        raise ValueError("processus de la mission encore vivant")
+    r = _launch(system, ["--resume", str(mid), f"--approuver-plan={empreinte}"], f"plan-{mid}", by)
+    system.store.event("web_mission", {"action": "approbation du plan", "mission": mid, "unit": r["unite"], "by": by,
+                                       "empreinte": empreinte}, mid, "web")
     return {"etape": "lancee", **r}
 
 

@@ -506,7 +506,7 @@ class AssistantExp(Assistant):
         msgs = [m for m in body.get("messages") or [] if m.get("role") in ("user", "assistant")]
         if not msgs or msgs[-1]["role"] != "user":
             raise ValueError("question manquante")
-        done = self.confirmation(msgs)
+        done = self.confirmation(msgs, str(body.get("chat_id") or ""))
         if done:
             yield done
             return
@@ -669,6 +669,7 @@ class AssistantExp(Assistant):
         self.s.store.event("chat_assistant", {"model": model, "actions": [{"tool": n, "verdict": v} for n, _, v in actions],
                                               "seconds": round(time.time() - t0, 2), "proposals": [p for p, _, _ in proposals], "error": error,
                                               "experimental": True, "fixes": sorted(fx), "conclusion": how,
+                                              "user": self.a.who().tag, "convo": convo,
                                               "verification": {k: report[k] for k in ("n", "soutenues", "non_soutenues", "non_citees", "renvois_invalides")} if report else None},
                            actor=ROLE)
 

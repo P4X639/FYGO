@@ -14,12 +14,13 @@ import time
 from dataclasses import dataclass, field
 from urllib.parse import urlsplit
 
-PERMISSIONS = {"missions.lire", "missions.proposer", "missions.annuler", "missions.reprendre", "missions.suspendre", "import.lire", "import.deposer",
+PERMISSIONS = {"missions.lire", "missions.tout_lire", "missions.proposer", "missions.annuler", "missions.reprendre", "missions.suspendre", "missions.approuver",
+               "import.lire", "import.deposer",
                "import.indexer", "veille.ecrire"}
 DEFAULT_ROLES = {
     "proprietaire": sorted(PERMISSIONS),
     "utilisateur": ["missions.lire", "missions.proposer", "import.lire", "import.deposer"],
-    "test": ["missions.lire", "import.lire"],
+    "test": ["missions.lire", "missions.tout_lire", "import.lire"],
 }
 CODE_TTL = 120
 COOKIE = "fygo_session"          # préfixe : le nom réel porte le port de l'instance (les cookies ne sont pas isolés par port)
