@@ -70,6 +70,31 @@ palier 5.
 - Le p95 prend +6 s, à cause du tour de conclusion supplémentaire quand le modèle n'a pas conclu.
 - gpt-oss-20b reste le modèle de l'Assistant : qualité égale à qwen3.6, 2,6 fois plus rapide.
 
+## 1 bis. Remesure après la correction des messages système (`fold_system`, 21/11)
+
+Le bloc « Documentation FYGO pertinente » était ignoré par gpt-oss pendant **toutes** les mesures du § 1 (§ 6). Une fois
+le bloc rendu visible, le palier 5 a été remesuré sur les jeux 5 et 6, avec le même modèle, la même base et le même
+correcteur.
+
+| Configuration | Jeu 6 : justes / 32 | Jeu 5 : justes / 31 | Vides | Renvois justificatifs (jeu 6) | Médiane / p95 (jeu 6) |
+|---|---|---|---|---|---|
+| prod (bloc ignoré) | 12 | — | 4 | 5 | 6,9 s / 27,9 s |
+| prod + bloc visible | 15 | — | 4 | 8 | 9,5 s / 25,6 s |
+| rc (bloc ignoré, configuration validée) | 29 ; 30 | 22 ; 27 | 0 | 20 | 8,9 s / 34,1 s |
+| rc + bloc visible | 28 ; 28 | 24 ; 23 | 0 | 20 | 9,6 s / 36,4 s |
+
+- **Palier 4 (production), avec le bloc visible :** +3 questions sur 32. Le gain va dans le bon sens mais n'est pas
+  significatif (IC 95 % [0 ; 7], p = 0,25), et aucune question n'est perdue. La correction est conservée pour le palier 4.
+- **Palier 5, avec le bloc visible :** −2,5 questions sur 63 (IC 95 % [−7 ; 2], p = 0,38), donc pas significatif.
+  - Questions perdues : surtout des fausses prémisses et des questions de documents généraux sur lesquelles le bloc FYGO
+    est ajouté sans rapport.
+  - Exemple : 19 questions sur 32 reçoivent le bloc au jeu 6, dont s-doc-09 sur LightRAG.
+- **Décision :** au palier 5, le bloc n'est donné au modèle que si `FYGO_CHAT_DOCS_BLOCK=1`, réglage désactivé par défaut.
+  - La configuration recommandée reste donc exactement celle qui a été mesurée et validée au § 1.
+  - `fold_system` reste actif pour tous les appelants, y compris la mémoire de conversation (§ 6).
+- **Vérification :** deux passages du jeu 6 sur la branche finale, avec le bloc retiré et la fusion des missions. Résultats
+  au § 1 ter.
+
 ## 2. Candidats d'amélioration documentaire (jeu 6, puis jeux 5 + 6 cumulés)
 
 | Comparaison | Écart | IC 95 % | McNemar | Décision |

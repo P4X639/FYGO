@@ -432,3 +432,19 @@ class ChatDataV012Tolerance(unittest.TestCase):
         a = self.adapter.assistant
         with self.assertRaises(Exception):
             T._data_query(a, {"fichier": "v12.csv", "operation": "groupby", "agg": ["somme(x)"], "calculs": ["x = Prix total * 2"]}, "")
+
+    def test_expressions_named(self):
+        a = self.adapter.assistant
+        (self.docs / "v12d.csv").write_text("Date;Quantité;Prix unitaire\n15/03/2024;2;10,0\n02/05/2024;1;20,0\n10/01/2025;3;10,0\n",
+                                            encoding="utf-8")
+        out = json.loads(T._data_query(a, {"fichier": "v12d.csv", "operation": "groupby", "by": ["annee(Date)"],
+                                           "agg": ["somme:Quantité * Prix unitaire"]}, ""))
+        self.assertIn("by", out["expressions_reecrites"])
+        vals = {str(r[0]): float(str(r[1]).replace(",", ".")) for r in out["resultat"]["lignes"]}
+        self.assertEqual(vals, {"2024": 40.0, "2025": 30.0})
+        args, changed = {"mesure": "Quantité * Prix unitaire"}, {}
+        T._name_expressions(args, ["Quantité", "Prix unitaire"], analyse=True, changed=changed)
+        self.assertEqual(changed["mesure"], ["mesure = Quantité * Prix unitaire"])
+        changed = {}
+        T._name_expressions({"by": ["Date"], "agg": ["somme(Quantité)"]}, ["Date", "Quantité"], analyse=False, changed=changed)
+        self.assertEqual(changed, {})                                      # formes valides : rien n'est réécrit

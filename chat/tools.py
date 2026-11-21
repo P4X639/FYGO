@@ -672,6 +672,50 @@ def _data_columns(a, args) -> list[str]:
     return [str(c["nom"]) for c in prof["resultat"]["colonnes"]]
 
 
+
+def _name_expressions(args: dict, names: list[str], analyse: bool, changed: dict) -> tuple[dict, dict]:
+    """Mesure anonyme (« Quantité * [Prix unitaire] ») → « mesure = … » ; regroupement sur « annee(Date) » ou agrégat
+    « somme:Quantité * Prix » → colonne calculée nommée ajoutée aux calculs. Jamais pour un nom de colonne existant."""
+    import re as _re
+    ops = _re.compile(r"[*/+]|\s-\s|\(")
+    args = dict(args)
+    m = args.get("mesure")
+    if isinstance(m, str) and "=" not in m and m.strip() not in names and ops.search(m):
+        args["mesure"] = "mesure = " + m.strip()
+        changed["mesure"] = [args["mesure"]]
+    if not analyse:
+        calcs = _strs(args.get("calculs"), "calculs") if args.get("calculs") is not None else []
+        n0 = len(calcs)
+        for key in ("by", "agg"):
+            if args.get(key) is None:
+                continue
+            vals = _strs(args.get(key), key)
+            out = []
+            for n, v in enumerate(vals):
+                if key == "by":
+                    d = _re.fullmatch(r"(mois|annee|année|trimestre|jour)\((.+)\)", v.strip())
+                    if d and v.strip() not in names:
+                        name = d.group(1).replace("é", "e")
+                        calcs.append(f"{name} = {name}({d.group(2)})")
+                        v = name
+                    elif v.strip() not in names and _re.search(r"[*/+]", v):
+                        calcs.append(f"calc_by_{n + 1} = {v.strip()}")
+                        v = f"calc_by_{n + 1}"
+                else:
+                    f, sep, e = v.partition(":")
+                    if sep and e.strip() not in names and _re.search(r"[*/+]", e):
+                        calcs.append(f"calc_agg_{n + 1} = {e.strip()}")
+                        v = f"{f}:calc_agg_{n + 1}"
+                out.append(v)
+            if out != vals:
+                args[key] = out
+                changed[key] = out
+        if len(calcs) != n0:
+            args["calculs"] = calcs
+            changed["calculs"] = calcs
+    return dict(args), args
+
+
 def _tolerant(a, args: dict, fn, convo):
     """Un seul nouvel essai, après une erreur d'expression : colonnes encadrées, tri normalisé. La réécriture est
     DÉCLARÉE dans le résultat (« expressions_reecrites »), jamais silencieuse."""
@@ -690,6 +734,7 @@ def _tolerant(a, args: dict, fn, convo):
         except Exception:
             raise e
         new, changed = dict(args), {}
+        new, args = _name_expressions(args, names, analyse=fn is _data_analyse_raw, changed=changed)
         for k in ("calculs", "filtres", "mesure"):
             if args.get(k) is None:
                 continue
