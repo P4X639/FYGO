@@ -11,6 +11,13 @@
 5. Réindexation sur base parallèle pour la récupération contextuelle (piste 4).
 
 ## Prochain agent (dans l'ordre)
+00000000. **Avant toute mission : règles d'économie du quota Claude**
+   - Source : `git show v012:docs/V012-AUDIT-EFFICACITE.md`, § 4 et § 5.
+   - Démarrer une session neuve.
+   - Au plus 2 sous-agents.
+   - Aucune surveillance répétée de la progression.
+   - Diagnostic local avant tout passage GPU.
+   - Budget par chantier ; plafond d'environ 300 appels par mission.
 0000000. **V0.12 prête sur la branche `v012` (étiquette `v012-rc1`, inclut la V0.11), rien de fusionné.**
    - Décisions à obtenir : NIGHT_REPORT_V012.md § 5.
    - Après accord : docs/V012-DEPLOYMENT.md, paliers 0 à 5.
