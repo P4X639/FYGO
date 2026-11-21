@@ -34,6 +34,42 @@ collecte manuelle. La collecte automatique n'est pas activée.
 - **Rafraîchissement sans nouvelle version** : `put(refresh=True)` met à jour les champs descriptifs (date d'ajout, nom)
   sans ajouter de version à l'historique.
 
+## 2 bis. Classements : LMArena et dimensions
+
+- **Source** : jeu de données public `lmarena-ai/leaderboard-dataset`, publié par LMArena sur Hugging Face et lu par
+  l'API datasets-server, un hôte déjà approuvé.
+- **Six tableaux séparés**, de 25 premiers chacun :
+  - texte global ;
+  - code ;
+  - maths ;
+  - requêtes difficiles ;
+  - vision ;
+  - développement web.
+- **Données de chaque ligne** : score Elo, intervalle de confiance à 95 %, nombre de votes, rang, licence et date de
+  publication. Seule la dernière publication du tableau est affichée.
+- **Réserve affichée** : c'est un classement par préférence de votants, pas une mesure d'exactitude. Deux modèles dont
+  les intervalles se chevauchent ne sont pas départagés.
+- **Dimension de chaque usage** (`DIMENSIONS`) : qualité, raisonnement, code, multimodalité, vitesse ou coût.
+  - Le sélecteur regroupe les usages par dimension.
+  - Les scores ne sont jamais additionnés, et il n'existe aucun classement global.
+- **Lacunes restantes** : rapidité, contexte long, et raisonnement mesuré par un benchmark à jour (en dehors de la
+  préférence humaine). Le raisonnement et les maths n'ont qu'un benchmark mesuré : l'Open LLM Leaderboard archivé, dont
+  les données datent de 2024 et sont signalées comme anciennes.
+
+## 2 ter. Pistes pour la feuille de route — `--pistes`, `/api/observatoire/pistes`
+
+- Ce sont des propositions justifiées et sourcées, **jamais adoptées automatiquement**. Elles sont affichées dans le
+  Résumé.
+- **Projets open source** : pertinence FYGO d'au moins 70, licence permissive, maintenance d'au moins 50, couverture des
+  mesures d'au moins 60 %, et aucun signal à vérifier. Étape suivante proposée : `fygo intel candidate`.
+- **Modèles à poids ouverts** : ceux présents dans la dernière publication d'un tableau LMArena. Réserve : la taille, le
+  GGUF et le débit local ne sont pas vérifiés. Étape suivante proposée : un seul passage de `fygo intel bench`.
+- **Maintenance** : elle vaut « non disponible » tant que les commits du dépôt n'ont pas été collectés. Elle n'est plus
+  plafonnée à 40 en les comptant comme zéro.
+- **Enrichissement GitHub (contributeurs, commits, releases) par rotation** : on traite d'abord les dépôts jamais
+  enrichis ou enrichis depuis plus de 7 jours, puis les plus pertinents pour FYGO. Avec 12 dépôts par collecte, la
+  couverture progresse chaque jour au lieu de rester bloquée sur les 12 dépôts les plus étoilés.
+
 ## 3. Dates : rien n'est « récent » parce qu'il vient d'être collecté
 
 - Le récapitulatif du jour et de la semaine distingue deux comptes :
@@ -86,6 +122,10 @@ La dernière version de chaque enregistrement est contrôlée sur six points :
   flux. Elles ne sont donc ni collectées ni stockées deux fois.
 - La veille et l'Observatoire partagent le même quota de recherche GitHub sans jeton (10 requêtes par minute).
   - L'audit montre 5 recherches de la veille en échec (HTTP 403).
+  - Ces 5 échecs se répètent chaque matin entre 6 h 18 et 6 h 19. La veille (`fygo-intel-collect`) et `fygo-watch`
+    démarrent toutes deux à 6 h 15.
+  - Correctif dans la veille (`Fetcher`) : sur un 403 GitHub à quota nul, si la réinitialisation est proche (75 s au
+    plus), la veille l'attend puis reprend une seule fois.
   - Recommandation : ne pas lancer les deux collectes dans la même minute, en décalant le minuteur de l'Observatoire
     d'au moins 15 minutes.
 
