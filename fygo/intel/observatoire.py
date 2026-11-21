@@ -807,8 +807,11 @@ class Observatoire:
             produits.append({"produit": nom, "fournisseur": pid, "entrees": len(mine),
                              "par_statut": {k: sum(1 for x in mine if x["statut"] == k) for k in ("disponible", "expérimental", "annonce")},
                              "derniere_date": max((x.get("publie") or "" for x in mine), default="") or None,
-                             "sources_officielles_lues": bool(prov.get("flux") or prov.get("comptes_hf")),
-                             "couverture": prov.get("lisible", ""), "pages": prov.get("pages", {})})
+                             "entrees_officielles": sum(1 for x in mine if x.get("type") != "version API"),
+                             "sources_officielles_lues": any(x.get("type") != "version API" for x in mine),
+                             "couverture": prov.get("lisible", "") + ("" if nom != "Copilot" else
+                                           " — les modèles Microsoft publiés sur Hugging Face (Phi…) ne concernent pas Copilot ; "
+                                           "aucune source Copilot lisible par programme"), "pages": prov.get("pages", {})})
         return {"entrees": rows[:400], "total": len(rows), "hors_sujet_masques": 0 if hors_sujet else total_hors,
                 "fournisseurs": provs, "produits": produits, "statuts": ["disponible", "expérimental", "annonce"],
                 "manuel": self.manual().get("modeles", []),

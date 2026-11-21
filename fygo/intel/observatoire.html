@@ -163,7 +163,7 @@ async function modeles() {
       d.produits.map(x => `<tr><td><a href="#" data-prod="${esc(x.produit)}">${esc(x.produit)}</a></td><td class="n">${esc(x.entrees)}</td>
         <td class="small"><span class="tag ok">${esc(x.par_statut.disponible)}</span> <span class="tag warn">${esc(x.par_statut["expérimental"])}</span> <span class="tag">${esc(x.par_statut.annonce)}</span></td>
         <td class="small">${x.derniere_date ? esc(x.derniere_date.slice(0, 10)) + old(x.derniere_date, 90) : na(null)}</td>
-        <td class="small">${x.sources_officielles_lues ? `<span class="tag ok">source officielle lue</span>` : `<span class="tag warn">aucune source officielle lisible</span>`} ${esc(x.couverture)}</td>
+        <td class="small">${x.sources_officielles_lues ? `<span class="tag ok">${esc(x.entrees_officielles)} entrée(s) de source officielle</span>` : x.entrees ? `<span class="tag warn">intermédiaire seulement</span>` : `<span class="tag bad">aucune donnée</span>`} ${esc(x.couverture)}</td>
         <td class="small">${Object.entries(x.pages).map(([k, u]) => link(u, k)).join(" · ")}</td></tr>`).join("") +
       `</tbody></table></div><p class="small mut">« Version API » : modèle ajouté au catalogue de l'intermédiaire OpenRouter (disponibilité effective par API, datée par l'intermédiaire). Statut déduit du texte de la source : « annonce » tant qu'aucune disponibilité n'est affirmée, « expérimental » pour préversion, bêta, labs.</p></div>`;
     $("m-prod").querySelectorAll("[data-prod]").forEach(a => a.onclick = e => { e.preventDefault(); $("m-p").value = a.dataset.prod; modeles(); });
@@ -172,9 +172,9 @@ async function modeles() {
     <div class="tbl"><table><thead><tr><th>Date</th><th>Assistant</th><th>Statut</th><th>Élément</th><th>Détails</th><th>Source</th></tr></thead><tbody>` +
     d.entrees.map(e => `<tr><td class="small">${esc((e.publie || "").slice(0, 10)) || na(null, "date inconnue")}<br><span class="mut">${esc(e.date_nature || "")}</span>${old(e.publie, 180)}</td>
       <td>${esc(e.produit || e.fournisseur)}${e.mentions && e.mentions.length ? `<br><span class="small mut">cite ${esc(e.mentions.join(", "))}</span>` : ""}</td>
-      <td><span class="tag ${STATUT[e.statut] ?? ""}">${esc(e.statut)}</span><br><span class="tag">${esc(e.type)}</span>${e.hors_sujet ? ` <span class="tag bad">hors sujet</span>` : ""}</td>
+      <td><span class="tag ${STATUT[e.statut] ?? ""}">${esc(e.statut)}</span>${e.type !== e.statut ? `<br><span class="tag">${esc(e.type)}</span>` : ""}${e.hors_sujet ? ` <span class="tag bad">hors sujet</span>` : ""}</td>
       <td>${link(e.url, e.titre)}${e.resume ? `<br><span class="small mut">${esc(e.resume.slice(0, 240))}</span>` : ""}</td>
-      <td class="small">${e.type === "modèle" ? `tâche ${esc(e.tache || "—")} · licence ${esc(e.licence || "non indiquée")} · ${esc(e.disponibilite || "")}` : esc(e.nature || "")}${(e.reprises || []).length ? `<br>reprises : ${e.reprises.map(u => link(u, "lien")).join(", ")}` : ""}</td>
+      <td class="small">${String(e.cle || "").startsWith("modeles:hf:") ? `tâche ${esc(e.tache || "—")} · licence ${esc(e.licence || "non indiquée")} · ${esc(e.disponibilite || "")}` : esc(e.nature || "")}${(e.reprises || []).length ? `<br>reprises : ${e.reprises.map(u => link(u, "lien")).join(", ")}` : ""}</td>
       <td class="small">${esc(e.source)} · confiance ${esc(e.confiance)}<br>vérifié ${esc(date(e.verifie))}</td></tr>`).join("") + `</tbody></table></div>` +
     (d.entrees.length ? "" : `<p class="na">Aucune entrée pour ces filtres.</p>`);
 }
