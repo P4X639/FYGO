@@ -618,3 +618,19 @@ se développe dans un clone isolé et ne touche pas la production.
   4. Jeton GitHub.
   5. Copilot.
 - **Bilan de la surveillance V0.12** : `python3 scripts/surveillance-v012.py --bilan`, après le 22/11 à 8 h 20.
+
+## Fusion V0.14 du 21/11 (15 h 54) — palier 1
+
+- **Sauvegarde :** `~/backups/fygo-full-20261121-154040`, vérifiée 14/14.
+- **Retour arrière :** `git reset --hard prod-avant-v014` (af83f3f), puis `systemctl --user restart fygo-ui`.
+- **Fusion :** 2abfd71. 908 tests OK, `release-check` OK. **Seul fygo-ui a été redémarré**, à 15 h 54. Santé VERTE,
+  0 erreur dans les journaux.
+- **Collecte manuelle de vérification**, de 15 h 55 à 15 h 58 : état « partiel », 197 s, 77 requêtes.
+  - 473 nouveaux résultats de classement (SWE-bench, LMArena).
+  - Seule erreur : un HTTP 500 temporaire de Hugging Face sur l'Open LLM Leaderboard (MMLU-PRO).
+  - Contrôles : 1 377 enregistrements. 2 anomalies : Lyria 3 Clip et Pro Preview, prix 0/0 chez OpenRouter. Aucune
+    contradiction.
+- **Collecte automatique : non activée.** Aucun minuteur Observatoire n'est installé.
+- **Défaut mineur restant (interface) :** deux changements rapides de filtre dans « Évolutions » peuvent afficher la
+  réponse la plus ancienne (requêtes concurrentes). L'API filtre correctement.
+- **En attente du propriétaire :** paliers suivants de `docs/V014-RAPPORT.md` § 6 (2 à 5).
