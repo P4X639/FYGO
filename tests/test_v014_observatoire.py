@@ -5,7 +5,7 @@ import unittest
 
 from fygo.intel import observatoire as ob
 from fygo.intel.sources import SourceError
-from tests.test_v013_observatoire import T0, Base
+from tests.test_v013_observatoire import DAY, T0, Base
 
 
 class Partial:
@@ -65,6 +65,101 @@ class HttpFiabilite(Base):
         self.o.http.get("https://api.github.com/search/repositories?q=b")
         self.assertEqual(len(self.net.calls), 2)
         self.assertEqual(waits, [41.0])
+
+
+class Evolutions(Base):
+    def test_qualification_produit_statut_pertinence(self):
+        q = ob.Observatoire.qualify
+        self.assertEqual(q({"fournisseur": "openai", "titre": "GPT-6 is now available in ChatGPT"})["statut"], "disponible")
+        self.assertEqual(q({"fournisseur": "google", "titre": "Gemini 4 Ultra research preview"})["statut"], "expérimental")
+        r = q({"fournisseur": "mistral", "titre": "Introducing Magistral 2"})
+        self.assertEqual((r["produit"], r["statut"], r["hors_sujet"]), ("Mistral", "annonce", False))
+        self.assertTrue(q({"fournisseur": "google", "titre": "Southeast Asia’s digital economy to hit $368 billion"})["hors_sujet"])
+        self.assertIsNone(q({"fournisseur": "microsoft", "nom": "Phi-5"}, "hf:microsoft/Phi-5")["produit"])   # Phi ≠ Copilot
+        self.assertEqual(q({"fournisseur": "microsoft", "titre": "Copilot gets memory"})["produit"], "Copilot")
+
+    def test_versions_api_datees_par_le_catalogue_et_jamais_par_la_collecte(self):
+        recent, ancien = T0 - 5 * DAY, T0 - 400 * DAY
+        models = [{"id": "anthropic/claude-x", "name": "Anthropic: Claude X", "created": recent, "pricing": {"prompt": "0.000003", "completion": "0.000015"}},
+                  {"id": "anthropic/claude-old", "name": "Anthropic: Claude Old", "created": ancien, "pricing": {"prompt": "0.000003", "completion": "0.000015"}},
+                  {"id": "acme/m9", "name": "Acme", "created": recent, "pricing": {"prompt": "0", "completion": "0"}}]
+        self.net.routes = {"https://openrouter.ai/": (200, {}, {"data": models})}
+        self.o.collect(["tarifs"])
+        m = self.o.models(produit="Claude")
+        self.assertEqual([x["modele"] for x in m["entrees"]], ["anthropic/claude-x"])
+        x = m["entrees"][0]
+        self.assertEqual((x["statut"], x["type"], x["publie"]), ("disponible", "version API", ob.time.strftime("%Y-%m-%d", ob.time.gmtime(recent))))
+        self.assertIn("pas date d'annonce officielle", x["nature"])
+        self.assertEqual(next(p for p in m["produits"] if p["produit"] == "Claude")["entrees"], 1)
+
+    def test_rafraichissement_sans_nouvelle_version(self):
+        models = [{"id": "acme/m1", "name": "A", "pricing": {"prompt": "0.000001", "completion": "0.000002"}}]
+        self.net.routes = {"https://openrouter.ai/": (200, {}, {"data": models})}
+        self.o.collect(["tarifs"])
+        models[0]["created"] = T0
+        self.o.collect(["tarifs"])
+        self.assertEqual(len(self.o.history("tarifs", "acme/m1")), 1)
+        self.assertTrue(self.o.latest("tarifs", "acme/m1")[0]["data"]["ajout_catalogue"])
+
+    def test_recapitulatif_ne_confond_pas_collecte_et_nouveaute(self):
+        self.o.collect(["tarifs"])
+        d = self.o.digest(7)
+        self.assertTrue(d["etat_initial"])
+        self.assertEqual(d["publies"]["tarifs"], 0)                     # aucune date de publication → rien de « récent »
+        self.assertIn("état initial", d["note_dates"])
+
+
+class Controles(Base):
+    def test_controle_conforme_puis_anomalies(self):
+        self.o.collect(["tarifs"])
+        self.assertTrue(self.o.controle()["conforme"])
+        self.o.put("tarifs", "x/neg", {"entree": -1, "sortie": 2, "devise": "USD", "unite": "M"}, source="s", url="https://e.x/a", confidence="c")
+        self.o.put("benchmarks", "b:1", {"score": "n/a"}, source="s", url="http://e.x/b", confidence="c", published="2099-01-01")
+        c = self.o.controle()
+        self.assertFalse(c["conforme"])
+        self.assertEqual(c["par_type"], {"dates": 1, "provenance": 1, "valeur": 2})
+
+    def test_contradiction_saisie_officielle_et_intermediaire(self):
+        self.o.collect(["tarifs"])
+        self.o.manual_path.write_text(json.dumps({"tarifs": [{"modele": "acme/m1", "entree": 2.0, "sortie": 2.0, "date": "2026-11-20",
+                                                              "url": "https://acme.example/pricing"}]}))
+        c = self.o.controle()
+        self.assertEqual([(x["champ"], x["openrouter"]) for x in c["contradictions"]], [("entree", 1.0)])
+
+    def test_collecte_incrementale(self):
+        self.assertEqual(self.o.due_sections(), list(ob.SECTIONS))
+        self.o.collect(["tarifs", "benchmarks"])
+        self.clock.t += 2 * DAY
+        self.assertEqual(set(self.o.due_sections()), {"github", "modeles", "tarifs"})     # benchmarks : hebdomadaire
+
+
+class AuditSources(Base):
+    def test_classement_des_erreurs(self):
+        from fygo.intel.audit import classify
+        cas = {"HTTPError: HTTP Error 429: Unknown Error": "limitation de débit",
+               "HTTP 403 pour api.github.com/search/repositories": "limitation de débit",
+               "TimeoutError: The read operation timed out": "panne temporaire",
+               "ParseError: not well-formed (invalid token): line 1, column 0": "changement de format",
+               "HTTP 404 pour example.org/feed": "source supprimée ou déplacée",
+               "URLError: <urlopen error [Errno -2] Name or service not known>": "problème réseau",
+               "bizarre": "indéterminée"}
+        for msg, cat in cas.items():
+            self.assertEqual(classify(msg)["categorie"], cat, msg)
+
+    def test_audit_panne_retablie_et_donnees_conservees(self):
+        from fygo.intel.audit import audit
+        self.o._source("flux:A", True, 3)
+        self.clock.t += 3600
+        self.o._source("flux:A", False, err="TimeoutError: timed out")
+        self.o._source("flux:B", False, err="HTTP Error 404")
+        self.o._source("flux:C", True, 1)
+        a = audit(self.db, now=self.clock.t + 60)
+        det = {r["nom"]: r for r in a["detail"]}
+        self.assertEqual((det["flux:A"]["gravite"], det["flux:A"]["categorie"]), ("récente", "panne temporaire"))
+        self.assertIn("dernières données valides conservées", det["flux:A"]["donnees"])
+        self.assertEqual(det["flux:B"]["gravite"], "jamais réussie")
+        self.assertEqual(det["flux:C"]["gravite"], "fiable")
+        self.assertEqual(a["en_echec"], 2)
 
 
 if __name__ == "__main__":

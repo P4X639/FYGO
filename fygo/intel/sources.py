@@ -129,6 +129,19 @@ def iso(value: str) -> str:
     return ""
 
 
+
+def read_all(r, max_bytes: int) -> bytes:
+    """Lit une réponse jusqu'à la fin, ou jusqu'à max_bytes + 1 octets. read(n) seul peut rendre moins de n octets
+    (lecture partielle), ce qui tronquait des JSON et des flux XML (V0.14)."""
+    chunks, total = [], 0
+    while total <= max_bytes:
+        c = r.read(min(2**20, max_bytes + 1 - total))
+        if not c:
+            break
+        chunks.append(c)
+        total += len(c)
+    return b"".join(chunks)
+
 class Fetcher:
     """HTTP en lecture seule vers les seuls hôtes approuvés ; rythme minimal par hôte."""
 
@@ -155,7 +168,7 @@ class Fetcher:
         for attempt in (1, 2):
             try:
                 with urllib.request.urlopen(req, timeout=self.timeout) as r:
-                    data = r.read(MAX_BYTES + 1)
+                    data = read_all(r, MAX_BYTES)
                 break
             except urllib.error.HTTPError as e:
                 # limitation de débit du serveur (arXiv en particulier) : une seule nouvelle tentative, après le délai
