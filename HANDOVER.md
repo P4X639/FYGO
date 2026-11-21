@@ -556,3 +556,15 @@ se développe dans un clone isolé et ne touche pas la production.
   - contrôle d'indépendance du jeu : evals/jeu_independance.py ;
   - commande unique : evals/palier5_validation.sh ;
   - le jeu n° 7 reste à construire. **Palier 2 : pas sans accord explicite.**
+
+### V0.13 livrée en candidate (21/11, après-midi)
+
+- **Branche `v013` et étiquette `v013-rc1`**, rapatriées dans ce dépôt **sans fusion** ; clone d'intégration
+  `~/experiments/fygo-v013`.
+- **Contenu :** rubrique « À propos » en trois niveaux (`/a-propos`) et Observatoire IA (`/observatoire`).
+- **Tests :** 891 OK, 5 ignorés ; vérification Firefox à 1 280 et 390 px.
+- **Rapport, décisions et paliers de déploiement :** docs/V013-RAPPORT.md, sur la branche.
+- **Aperçu encore actif :** essai `v013` sur :8098 (commit 336e077, avec une copie de la base et les données de
+  l'Observatoire). Pour l'arrêter : `python3 scripts/essai.py nettoyer v013`.
+- **Rien n'est fusionné, installé ni activé.** Le minuteur de l'Observatoire et les notifications attendent l'accord du
+  propriétaire.
