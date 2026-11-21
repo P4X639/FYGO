@@ -106,7 +106,13 @@ chaque base : documents sans rapport **0,27 à 0,56** ; `quantification-gguf.md`
 `defi-inference` **0,86**. Correction : mots pondérés par leur rareté (IDF) et **garde sémantique** (seuil 0,65,
 `[knowledge] import_seuil_semantique`) : sous le seuil, aucune autre base n'est proposée, la base de dépôt est gardée
 et la raison est affichée ; deux bases presque à égalité sont signalées « à trancher ». Nouvelle mesure, base de dépôt
-vide (`essai-tri`) : PROPOSITIONS
+vide (`essai-tri`, supprimée après la mesure ; `~/experiments/fygo-v012-docs-eval/propositions-v012.json`) :
+les **7 documents de l'atelier** ne sont plus orientés vers `fygo-docs` ni `defi-inference` (similarité maximale 0,41 à
+0,56 < 0,65 : base de dépôt gardée, raison affichée) ; `quantification-gguf.md` a pour meilleure base `inference-locale`
+(0,86), à égalité presque parfaite avec `defi-inference` : confiance alors « faible ». Correctif suivant (deux bases
+voisines au-dessus du seuil → « moyenne » et mention « à trancher ») **testé en unitaire mais non remesuré sur les bases
+réelles** : la nouvelle mesure attendait le verrou GPU, occupé plus de 20 min par un autre travail, et a été abandonnée
+plutôt que de le monopoliser. Durée de la proposition : 0,6 à 1,2 s par fichier.
 
 ### 4.3 Chat (étape 10)
 
