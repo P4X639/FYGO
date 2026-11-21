@@ -65,7 +65,7 @@ Gains : une seule lecture du fichier (`prepare(table=…)`), une chaîne partag�
 détection de dates à la première cellule non datée. Limites inchangées (décision) : avec les limites par défaut
 (200 000 lignes, 50 Mo) le fichier est **refusé explicitement** (`LimitError`, 0,5 s), de même dans le chat (100 000 lignes,
 20 Mo, 20 s). Pour l'analyser : `[data] max_lignes` / `max_octets` en ligne de commande (≈ 30 s, ≈ 720 Mo).
-Mesure : `python3 evals/data_v012/perf.py DOSSIER [N] [--ecrire]`.
+Avec écriture de tous les livrables (29 fichiers dont XLSX 23 Ko et PDF 42 Ko) : 29,2 s, 719 Mo, résultats justes. Mesure : `python3 evals/data_v012/perf.py DOSSIER [N] [--ecrire]`.
 
 ## 4. Corrections et ajouts
 
