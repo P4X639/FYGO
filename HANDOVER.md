@@ -539,3 +539,20 @@ Ubuntu 26.04.1, noyau 7.0.0-43, Ryzen AI MAX+ 395 (16c/32t), Radeon 8060S (RADV,
 Énoncé et cadrage d'exécution : docs/V013-MISSION.md. À lancer dans une **session neuve** (règles d'économie du quota,
 docs/V012-AUDIT-EFFICACITE.md § 5). Elle peut commencer pendant la surveillance de la V0.12 : elle
 se développe dans un clone isolé et ne touche pas la production.
+
+### Complément V0.13 — suivi de production V0.12 et protocole du palier 5 (21/11)
+
+- **Surveillance active, indépendante de Claude Code :**
+  - minuteur systemd utilisateur **transitoire** `fygo-surv-v012.timer`, toutes les 15 min ;
+  - il lance `scripts/surveillance-v012.py` et écrit dans `~/logs/surveillance-v012/mesures.jsonl` ;
+  - il s'arrête seul après le 22/11 8 h 20 ;
+  - il ne survit pas à un redémarrage de la machine : une coupure apparaîtra comme une lacune dans le bilan.
+  - Mesures : santé, journaux des 5 services (les clients déconnectés sont comptés à part, c'est bénin), `ui_error`,
+    VRAM et GTT, RAM, modèles chargés, codes HTTP du portail et de l'adaptateur.
+- **À la reprise :** `python3 scripts/surveillance-v012.py --bilan` produit le bilan horodaté. Il distingue les périodes
+  observées des lacunes. Le reporter dans le rapport de la V0.13.
+- **Palier 5 :**
+  - protocole et critères d'acceptation : docs/V013-PALIER5-PROTOCOLE.md ;
+  - contrôle d'indépendance du jeu : evals/jeu_independance.py ;
+  - commande unique : evals/palier5_validation.sh ;
+  - le jeu n° 7 reste à construire. **Palier 2 : pas sans accord explicite.**
