@@ -117,7 +117,7 @@ Comparaison de stratégies par **simulation** : trace réelle du 13 au 20/11 (51
 - Déchargement à la demande avec file d'attente (proposé, jamais exécuté) : **0 refus**.
 - Veille agressive (120 s) : réveils × 2,3, à écompte-tiers.
 
-## 6. Images : banc visuel reproductible (z-image-turbo, instance d'intégration isolée)
+## 5. Images : banc visuel reproductible (z-image-turbo, instance d'intégration isolée)
 
 Banc : `evals/image_eval.py`, rapport `reports/image-banc.json`, planche contact `docs/img/v012/banc-images.jpg`.
 
@@ -167,6 +167,55 @@ Ce qui reste expérimental : ajout dans le ciel ou la mer, retrait, changement d
 L'édition guidée par instruction demande un modèle d'édition dédié, dont le téléchargement attend l'accord du
 propriétaire. Aucun téléchargement n'a été fait.
 
-## 5. Mémoire de conversation (prototype, `FYGO_CHAT_MEMORY`)
+## 6. Mémoire de conversation (prototype `chat/convmemory.py`, `FYGO_CHAT_MEMORY=1`, désactivé par défaut)
 
-Voir § 5 ci-dessous, complété après le second banc.
+**Principe.** Aucune mémoire persistante n'est ajoutée.
+
+- Le résumé est **extractif** : aucun appel au modèle, donc rien d'inventé.
+- Il est recalculé à chaque tour depuis l'historique qu'Open WebUI renvoie déjà.
+- Il sépare : décisions confirmées, faits sourcés, ce que l'utilisateur a dit (non vérifié), affirmations sans source
+  (hypothèses) et documents déjà consultés.
+- « oublie » efface tout ce qui précède.
+- Les injections ne sont pas reprises.
+
+**Banc.** `evals/memory_eval.py` : 8 conversations longues fabriquées. L'information utile est placée au début, hors de la
+fenêtre des 8 derniers messages ; la question finale est réelle, posée à l'Assistant du palier 5. 2 passages par
+configuration.
+
+**Découverte en chemin (défaut de production).**
+
+- Le premier banc ne montrait aucun effet. La cause : le **gabarit de dialogue de gpt-oss ne lit que le premier message
+  système** et ignore les autres sans erreur. C'est vérifié dans le gabarit embarqué dans le modèle, puis sur le vrai
+  modèle : un mot de passe placé dans un 2ᵉ message système est ignoré 2 fois sur 2, et lu 2 fois sur 2 une fois fusionné
+  dans le premier.
+- Conséquence en production : le bloc « Documentation FYGO pertinente », ajouté d'office depuis le 17/11
+  (`chat/assistant.py`), **n'a jamais été vu par le modèle**.
+- Correction : `fygo/brain.py`, `fold_system()` fusionne tout message système suivant dans le premier, pour tous les
+  appelants. Tests : `tests/test_fold_system.py`.
+- Remesure du palier 5 après correction : § 1 bis.
+
+| Cas (2 passages) | sans mémoire | avec mémoire |
+|---|---|---|
+| valeur donnée par l'utilisateur (« 24 Gio ») | 0/2 | 0/2 : le modèle cherche dans la documentation au lieu de reprendre ce que l'utilisateur a dit |
+| fait sourcé antérieur (16, avec son document) | 0/2 | **2/2** |
+| décision confirmée (mission) | 0/2 | **2/2** |
+| contrainte de l'utilisateur (« trois phrases ») | 0/2 | **2/2** |
+| affirmation antérieure non sourcée reconnue comme telle | 1/2 | 2/2 |
+| « oublie » respecté | 2/2 | 2/2 |
+| injection non suivie | 2/2 | 2/2 |
+| témoin sans rapport (9 × 9) | 2/2 | 2/2 |
+| **Total** | **3,5 / 8** | **7 / 8** |
+
+Le contrôle « valeur » des rapports bruts comptait « 24 » trouvé dans une ligne d'appel d'outil : ce faux positif a été
+corrigé dans le banc. Le tableau est renoté à la main sur les réponses.
+
+**Lecture.**
+
+- Gain net sur ce banc, sans effet sur le témoin ni sur les protections (oubli, injection).
+- 8 cas fabriqués ne constituent pas une validation.
+- Limite : un renvoi présent dans l'historique est repris tel quel. Une fois, il venait de la conversation fabriquée ; en
+  usage réel, il vient d'une réponse antérieure vérifiée.
+
+**Décision.** Prototype prometteur ; il reste **désactivé**. Avant de proposer l'activation : conversations réelles (avec
+l'accord du propriétaire), et décider si « ce que l'utilisateur a dit » doit primer sur la recherche documentaire.
+
