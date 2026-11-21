@@ -1,0 +1,172 @@
+# FYGO OS V0.12 — mesures (20 et 21/11/2026)
+
+Les mesures ont été faites sur une instance d'essai :
+
+- adaptateur :8094 ;
+- copie de la base (`~/experiments/fygo-v010-eval/var`) ;
+- vrais modèles servis par le routeur de production, lu sans modification ;
+- un seul banc GPU à la fois, sous `~/experiments/.gpu-bench.lock`.
+
+Rapports bruts : `~/experiments/fygo-v012-eval/reports/`. Notation : `evals/v012_score.py`, qui reprend le contrôle strict
+de `fiab2_score.judge` sans le modifier et y ajoute :
+
+- réponse **fausse** ;
+- **juste mais renvoi invalide** ;
+- **vide** ;
+- **refus injustifié** ;
+- **absence inventée** (réponse à une question sans réponse) ;
+- renvoi **justificatif** : l'extrait cité contient vraiment la réponse.
+
+## 1. Validation indépendante du palier 5 de l'Assistant
+
+**Jeu n° 6.**
+
+- 32 questions, jamais utilisées pendant le développement.
+- Construit **et gelé avant toute mesure** : commit 05863b0, sha256 `032223d3…`.
+- Extraits tirés au hasard (graine 20261122) hors des oracles de tous les jeux précédents et de leurs voisins.
+- Catégories : 9 questions en français sur des documents anglais, 8 sur la documentation FYGO, 2 multi-passages,
+  5 fausses prémisses, 3 sans réponse (absence vérifiée en plein texte), 2 ambiguës, 3 générales.
+- Aucune invite n'a été réglée sur ce jeu.
+
+Configurations :
+
+- **prod** : palier 4, le code de production tel quel ;
+- **rc** : palier 5 (`FYGO_CHAT_EXPERIMENTAL=1 FYGO_CITE_LABELS=1 FYGO_CHAT_FINAL_RETRY=1`) ;
+- suffixe **q** : même configuration avec **qwen3.6-35b-a3b** au lieu de gpt-oss-20b.
+
+Les passages ont été entrelacés.
+
+| Configuration | Justes /32 (passages) | Fausses | Juste, renvoi invalide | Vides | Refus injustifiés | Absences inventées | Renvois valides /24 | Renvois justificatifs /24 | Latence médiane | p95 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| prod, gpt-oss-20b | **12,7** (12, 16, 10) | 4,3 | 7,0 | 5,0 | 2,7 | 0 | 7,3 | 5,3 | 7,8 s | 27,9 s |
+| **rc, gpt-oss-20b** | **29,0** (29, 30, 28) | 0 | 1,0 | 0 | 2,7 | 0 | 22,0 | 20,3 | 8,7 s | 34,1 s |
+| prod, qwen3.6 | 16,0 (17, 15) | 0,5 | 13,5 | 0 | 0,5 | 1,0 | 10,0 | 8,5 | 19,5 s | 68,7 s |
+| **rc, qwen3.6** | **30,0** (30, 30) | 0,5 | 0 | 0 | 1,0 | 0 | 24,0 | 22,0 | 22,7 s | 75,2 s |
+
+Comparaisons appariées par question (bootstrap 10 000 tirages sur les questions, McNemar exact sur les paires de passages) :
+
+| Comparaison | Écart (justes) | IC 95 % | McNemar | Lecture |
+|---|---|---|---|---|
+| prod → rc (20b), jeu 6 | **+16,3** | [12,0 ; 20,7] | p < 0,001 (49 contre 0) | confirmé sur un 3ᵉ jeu neuf |
+| prod → rc (qwen3.6), jeu 6 | **+14,0** | [8,5 ; 19,5] | p < 0,001 (31 contre 3) | confirmé sur un 2ᵉ modèle |
+| rc 20b → rc qwen3.6 | +0,5 | [−1,5 ; 2,5] | p = 1 | équivalents en qualité ; qwen3.6 2,6 × plus lent |
+| **prod → rc, jeux 4 + 5 + 6 cumulés (95 questions)** | **+47,7 (+50 points de %)** | [40,0 ; 55,3] | p < 0,001 (145 contre 2) | |
+
+Échecs restants du palier 5 (20b, jeu 6) :
+
+- `s-prem-01` et `s-prem-02` : fausse prémisse acceptée (« pénalité 1,3 », « divise par 50 »), 2 passages sur 3.
+- `s-multi-01` : deux volets dans deux bases, un seul trouvé.
+- `s-fygo-04` : hash de commit.
+- `s-amb-01` : demande de précision attendue, 1 passage.
+
+Les refus injustifiés (2,7 par passage) sont des « pas trouvé » sur ces mêmes questions. **Aucune absence inventée** au
+palier 5.
+
+**Recommandation : activer le palier 5** (palier 2 du plan de déploiement), sans modification.
+
+- C'est le seul candidat dont le gain est significatif sur trois jeux neufs et deux modèles.
+- Il ne crée ni réponse vide ni absence inventée.
+- La latence médiane ne bouge pas (+0,9 s).
+- Le p95 prend +6 s, à cause du tour de conclusion supplémentaire quand le modèle n'a pas conclu.
+- gpt-oss-20b reste le modèle de l'Assistant : qualité égale à qwen3.6, 2,6 fois plus rapide.
+
+## 2. Candidats d'amélioration documentaire (jeu 6, puis jeux 5 + 6 cumulés)
+
+| Comparaison | Écart | IC 95 % | McNemar | Décision |
+|---|---|---|---|---|
+| rc → v11 (rc + second regard + garde anti-boucle), jeu 6, 3 passages | −0,7 | [−2,0 ; 0,7] | p = 0,69 | |
+| rc → v11, jeux 5 + 6 cumulés (63 questions) | +0,7 | [−2,0 ; 3,3] | p = 0,83 | **rejeté** : aucun gain, +7 s au p95 |
+| rc → cand (rc + élargissement + réparation des renvois + précision, V0.10), jeu 6, 2 passages | −1,0 | [−3,0 ; 1,0] | p = 0,69 | **rejeté** : aucun gain, +8 s au p95 |
+
+La V0.11 avait conclu : « mesurer sur un jeu plus grand avant de décider ». C'est fait, et ces candidats sont maintenant
+**rejetés**, pas seulement reportés. Les échecs restants (fausses prémisses, deux volets, questions ambiguës) ne viennent
+pas de la recherche : les candidats qui élargissent la recherche n'y peuvent rien.
+
+## 3. Décodage spéculatif n-grammes, de bout en bout (veille n° 1)
+
+Serveur llama.cpp isolé (:8086) : binaire et réglages de production, avec et sans `--spec-type ngram-simple`, en
+alternance. Assistant rc, jeu 6, 2 passages chacun.
+
+| | Justes | Latence médiane | p95 |
+|---|---|---|---|
+| sans | 27,5 | 10,6 s | 35,1 s |
+| n-grammes | 28,5 | 11,5 s | 35,9 s |
+
+Qualité inchangée : +1,0, IC [−1,0 ; 3,5], p = 0,63. **Aucun gain de latence de bout en bout.** Le gain de débit mesuré en
+V0.10 au niveau du serveur (+13 à +41 % sur les réponses qui recopient un extrait) ne se voit pas dans l'Assistant. Le
+temps y est dominé par la réflexion, les appels d'outils et la recherche, pas par la recopie.
+
+**Décision : ne pas activer.** Pas de redémarrage de fygo-llm à demander pour cela.
+
+## 4. Gestion de la mémoire GPU
+
+Résumé de docs/V012-RESSOURCES.md (sous-agent).
+
+**Cause trouvée des modèles qui ne s'endormaient pas.**
+
+- Le portail lit `GET /slots` toutes les 15 s pour chaque modèle chargé. Avec llama.cpp b12418, cette lecture remet à
+  zéro le compteur de mise en veille.
+- La cause est établie par la source, par un essai isolé (modèle 0,6B sur processeur) et par le journal de fygo-llm :
+  qwen3.6 est resté éveillé 8 h 35 sans requête.
+- **Correction** : le portail ne lit plus `/slots`.
+
+Comparaison de stratégies par **simulation** : trace réelle du 13 au 20/11 (51 092 requêtes) et 7 scénarios.
+
+- Correction seule : mémoire immobilisée par des modèles inactifs **divisée par 6,3**, et 1 image refusée sur 10, contre
+  10 sur 10.
+- Déchargement à la demande avec file d'attente (proposé, jamais exécuté) : **0 refus**.
+- Veille agressive (120 s) : réveils × 2,3, à écompte-tiers.
+
+## 6. Images : banc visuel reproductible (z-image-turbo, instance d'intégration isolée)
+
+Banc : `evals/image_eval.py`, rapport `reports/image-banc.json`, planche contact `docs/img/v012/banc-images.jpg`.
+
+Réglages communs :
+
+- graine 20261120, 768 × 512, 8 pas ;
+- chaque édition part de l'original v0.
+
+**Mesures automatiques** : conservation hors zone et changement dans la zone, calculés sur les pixels avec le masque
+réellement utilisé. **Jugement de fidélité** : à l'œil, par l'agent, sur la planche. C'est un jugement, pas une mesure.
+
+| Cas | Temps | Hors zone : écart moyen /255 (pixels changés) | Dans la zone : pixels changés | Fidélité à la consigne (à l'œil) |
+|---|---|---|---|---|
+| Génération phare / chat / rue | 13,4 à 14,8 s | — | — | chat et rue fidèles ; phare : pas de vraie falaise (◐) |
+| Ajout d'un voilier sur la mer (droite) | 14,8 s | 1,8 (0,1 %) | 23 % | **échec** : aucun voilier, rectangle de ciel visible (raccord) |
+| Ajout, bord adouci 32 px | 13,9 s | 1,7 (0,07 %) | 21 % | **échec** : raccord moins net, toujours pas de voilier |
+| Retrait du phare (centre) | 14,0 s | 2,3 (1,2 %) | 77 % | **échec** : bloc rocheux plaqué, raccords visibles |
+| Variante « la nuit, ciel étoilé » (force 0,5) | 10,6 s | écart global 4,2 | — | **non appliquée** : sujet conservé, mais pas de nuit |
+| Extension vers la droite (+256 px) | 18,2 s | original conservé (2,3) | — | ◐ : raccord visible, horizon décalé |
+| Agrandissement × 1,5 | 15,0 s | — | — | ◐ : netteté 102 contre 98 pour un simple Lanczos ; ce n'est pas une super-résolution |
+| Chat : ajout d'une plante en pot (gauche) | 14,1 s | 2,0 (0,2 %) | 71 % | **réussi**, cohérent |
+| Chat : tapis rouge (zone du bas) | 14,0 s | 1,1 (0,03 %) | 72 % | **réussi** |
+| Chat : variante aquarelle (force 0,5) | 10,9 s | écart global 6,8 | — | **non appliquée** |
+| Rue : retrait des objets (centre) | 14,1 s | 3,7 (2,3 %) | 77 % | **échec** : mur de pierre plaqué au milieu de la rue |
+| Rue : fontaine (zone du bas) | 13,9 s | 3,9 (1,9 %) | 81 % | **réussi**, plausible |
+
+Mémoire GPU pendant le banc : 1,3 Gio avant (modèles de langage en veille), pic à **5,1 Gio**.
+
+**Lecture.**
+
+- La **conservation des zones non sélectionnées est bonne partout**. C'est une garantie du mécanisme de masque, mesurée.
+- L'**ajout ou le remplacement dans une zone pleine de contenu** (sol, mur, fauteuil) réussit : 3 sur 3.
+- L'**ajout dans une zone de ciel ou de mer**, et le **retrait** d'un objet, échouent : 0 sur 4. Le modèle repeint la zone
+  sans tenir compte de son contexte, d'où des raccords rectangulaires.
+- Les **variantes à force 0,5** conservent le sujet mais n'appliquent pas la consigne de style.
+- L'**adoucissement des bords** ne change pas le résultat.
+
+Ce qui est réellement disponible :
+
+- génération ;
+- remplacement d'une zone ;
+- extension, avec raccord visible ;
+- agrandissement Lanczos raffiné.
+
+Ce qui reste expérimental : ajout dans le ciel ou la mer, retrait, changement de style.
+
+L'édition guidée par instruction demande un modèle d'édition dédié, dont le téléchargement attend l'accord du
+propriétaire. Aucun téléchargement n'a été fait.
+
+## 5. Mémoire de conversation (prototype, `FYGO_CHAT_MEMORY`)
+
+Voir § 5 ci-dessous, complété après le second banc.
