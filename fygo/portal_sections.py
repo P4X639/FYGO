@@ -59,7 +59,7 @@ SECTIONS = [
      "services": ["pipelines", "evolution"], "chiffres": ["pipelines", "pipelines_executions", "experiences"]},
     {"id": "veille", "titre": "Veille technologique",
      "resume": "Collecte quotidienne, innovations, recommandations d'optimisation.",
-     "services": ["veille", "innovations", "optimisation", "veille-versions"],
+     "services": ["veille", "observatoire", "innovations", "optimisation", "veille-versions"],
      "chiffres": ["veille_elements", "veille_collectes", "veille_recos"]},
     {"id": "benchmarks", "titre": "Benchmarks",
      "resume": "Bancs reproductibles et évaluations enregistrées.",

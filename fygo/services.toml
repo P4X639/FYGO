@@ -460,6 +460,21 @@ vue = "interface"
 sonde = "systemd:fygo-intel-collect.timer"
 
 [[service]]
+id = "observatoire"
+nom = "Observatoire IA"
+description = "Projets GitHub émergents, évolutions des IA, classements de benchmarks et tarifs des modèles : données publiques collectées sans LLM, datées, avec leur source."
+categorie = "veille"
+maturite = "experimental"
+usages = "comparer les modèles, suivre les tarifs et les classements, repérer les projets open source qui montent"
+ressources = "réseau public (API GitHub, Hugging Face, OpenRouter, flux officiels) lors d'une collecte ; aucune installation"
+acces = "local"
+limites = "Collecte quotidienne NON activée (décision du propriétaire) : sans collecte, la page reste vide ; croissance et variations de prix seulement après plusieurs collectes ; tarifs d'un intermédiaire (OpenRouter), pas des grilles officielles."
+intentions = "prix des modèles, classement des IA, benchmarks, projets GitHub populaires, nouveautés des fournisseurs"
+url = "/observatoire"
+vue = "interface"
+sonde = "route"
+
+[[service]]
 id = "innovations"
 nom = "Innovations technologiques"
 description = "Innovations évaluées : intérêt, compatibilité matérielle, risques."
