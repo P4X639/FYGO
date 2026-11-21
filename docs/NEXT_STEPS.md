@@ -18,7 +18,7 @@
    - Aucune surveillance répétée de la progression.
    - Diagnostic local avant tout passage GPU.
    - Budget par chantier ; plafond d'environ 300 appels par mission.
-0000000. **V0.12 prête sur la branche `v012` (étiquette `v012-rc1`, inclut la V0.11), rien de fusionné.**
+0000000. **V0.12 FUSIONNÉE sur main le 21/11 à 8 h 21 (palier 1)**. Surveillance pendant 24 h ; palier 2 seulement sur accord. Avant : V0.12 prête sur la branche `v012` (étiquette `v012-rc1`, inclut la V0.11), rien de fusionné.**
    - Décisions à obtenir : NIGHT_REPORT_V012.md § 5.
    - Après accord : docs/V012-DEPLOYMENT.md, paliers 0 à 5.
    - Priorités suivantes : docs/V012-ROADMAP.md.
