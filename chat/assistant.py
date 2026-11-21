@@ -560,7 +560,10 @@ class Assistant:
             raise KeyError(model)
         model = model or self.s.brain.pick("agent", "speed", "tools").name
         convo = str(body.get("chat_id") or "")[:64]
-        messages = [{"role": "system", "content": SYSTEM + self.hints()}] + [
+        from chat import convmemory
+        msgs, memory = convmemory.prepare(msgs, self.s.store, text_of)   # V0.12, désactivée par défaut
+        messages = [{"role": "system", "content": SYSTEM + self.hints()}] + (
+            [{"role": "system", "content": memory}] if memory else []) + [
             {"role": m["role"], "content": text_of(m["content"]).split("\n\n---\n**Actions")[0].split("\n\n---\n**Sources citées")[0][:3000]} for m in msgs[-8:]]
         tools, actions, proposals, consulted = self.tools(), [], [], []
         docs = self.fygo_docs(text_of(msgs[-1]["content"]))

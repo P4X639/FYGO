@@ -521,7 +521,10 @@ class AssistantExp(Assistant):
             yield clarify.QUESTION
             return
         fx = self.fixes
-        messages = [{"role": "system", "content": system_for(fx) + self.hints()}] + [
+        from chat import convmemory
+        msgs, memory = convmemory.prepare(msgs, self.s.store, text_of)   # V0.12, désactivée par défaut
+        messages = [{"role": "system", "content": system_for(fx) + self.hints()}] + (
+            [{"role": "system", "content": memory}] if memory else []) + [
             {"role": m["role"], "content": text_of(m["content"]).split("\n\n---\n**Actions")[0].split("\n\n---\n**Sources citées")[0][:3000]} for m in msgs[-8:]]
         tools, actions, proposals, consulted = self.tools(), [], [], []
         st = {"searched": set(), "evidence": {}, "queries": [], "question": question, "other_tools": []}
