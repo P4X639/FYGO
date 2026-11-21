@@ -1,14 +1,14 @@
 {
  "code": "/home/compte-dev/experiments/fygo-v012-docs",
- "date": "2026-11-20 21:47",
+ "date": "2026-11-21 02:35",
  "verdicts_corrects": 18,
  "causes_correctes": 18,
  "fichiers": 18,
- "duree_analyse_s": 1.5,
- "duree_indexation_s": 2.6,
+ "duree_analyse_s": 2.17,
+ "duree_indexation_s": 3.37,
  "type_reel_rapporte": 18,
  "proposition_de_base": 11,
- "proposition_inference_locale": "inference-locale",
+ "proposition_inference_locale": "atelier",
  "controle_qualite": 8,
  "controle_conforme": 8,
  "indexes": 8,
@@ -214,8 +214,8 @@
    "cause_ok": true,
    "raison": "",
    "type_reel": "markdown",
-   "proposition": "inference-locale",
-   "confiance": "moyenne"
+   "proposition": "atelier",
+   "confiance": "faible"
   },
   {
    "fichier": "rapport-annuel.docx",

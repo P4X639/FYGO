@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import re
 import unicodedata
 import zipfile
@@ -462,6 +463,15 @@ def propose(knowledge, text: str, name: str, deposited: str, semantic: bool = Tr
     bases = list(dict.fromkeys(knowledge.auto_names() + [deposited]))
     st = knowledge.store
     rows = {}
+    # rareté de chaque mot dans l'ensemble des bases candidates (IDF) : un mot courant, présent partout, ne désigne aucune base
+    ph = ",".join("?" * len(bases))
+    total = st.rows(f"SELECT COUNT(*) AS n FROM kb_chunks WHERE kb IN ({ph})", tuple(bases))[0]["n"]
+    idf = {}
+    for w in kw:
+        df = st.rows(f"SELECT COUNT(*) AS n FROM kb_fts f JOIN kb_chunks c ON c.id=f.rowid WHERE kb_fts MATCH ? AND c.kb IN ({ph})",
+                     (f'"{w}"', *bases))[0]["n"]
+        idf[w] = math.log((total + 1) / (df + 1))
+    idf_max = math.log(total + 1) or 1.0
     for b in bases:
         info = knowledge.info(b)
         found, near = [], []
@@ -474,16 +484,15 @@ def propose(knowledge, text: str, name: str, deposited: str, semantic: bool = Tr
             near = list(dict.fromkeys(r["name"] for r in hits))[:3]
         dw = set(_words(info.get("description") or ""))
         desc = [w for w in kw if set(_words(w)) & dw or any(len(w) >= 6 and x.startswith(_words(w)[0][:6]) for x in dw if _words(w))]
-        rows[b] = {"base": b, "couverture": round(len(found) / max(1, len(kw)), 2), "mots_trouves": found, "documents": near,
+        rows[b] = {"base": b, "couverture": round(sum(idf[w] for w in found) / (idf_max * max(1, len(kw))), 2), "mots_trouves": found, "documents": near,
                    "description": desc, "semantique": None, "documents_base": info["docs"]}
     if semantic and kw:
-        top = sorted(bases, key=lambda b: -rows[b]["couverture"])[:3]
+        top = list(dict.fromkeys(sorted(bases, key=lambda b: -rows[b]["couverture"])[:3] + [deposited]))
         try:
             got = knowledge.brain.embed([text[:2000]])
         except Exception:                                     # noqa: BLE001 — sans embedding : critères lexicaux seuls
             got = None
         if got:
-            import math
             n = math.sqrt(math.sumprod(got[0], got[0])) or 1.0
             q = [x / n for x in got[0]]
             for b in top:
@@ -504,6 +513,17 @@ def propose(knowledge, text: str, name: str, deposited: str, semantic: bool = Tr
         conf = "moyenne"
     else:
         conf = "faible"
+    # garde sémantique (mesurée le 21/11 sur les bases réelles, Qwen3-Embedding) : documents sans rapport ≤ 0,56 de
+    # similarité maximale avec une base ; document du sujet de la base 0,86. Sous le seuil, aucune base n'est proposée.
+    tau = float(getattr(knowledge, "cfg", None).get("knowledge.import_seuil_semantique", 0.65) if getattr(knowledge, "cfg", None) else 0.65)
+    gate = None
+    if best["semantique"] is not None and best["semantique"] < tau and best["base"] != deposited:
+        conf, gate = "faible", f"similarité sémantique maximale avec « {best['base']} » : {best['semantique']:.2f} (< {tau:.2f}) — sujet différent"
+    elif best["semantique"] is None and conf == "forte":
+        conf = "moyenne"                                      # sans embedding : jamais « forte »
+    elif best["semantique"] is not None and best["semantique"] >= tau and conf == "faible" and best["score"] >= 0.2:
+        conf = "moyenne"                                      # sujet commun avéré, mais deux bases voisines se le disputent
+    runner = ranking[1] if len(ranking) > 1 and margin < 0.08 and conf != "faible" else None
     b = best["base"]
     reasons = []
     if best["mots_trouves"]:
@@ -517,6 +537,12 @@ def propose(knowledge, text: str, name: str, deposited: str, semantic: bool = Tr
         reasons.append(f"meilleure similarité sémantique ({best['semantique']:.2f})")
     if not reasons:
         reasons.append("aucun mot distinctif du document ne figure dans les bases existantes")
+    if gate:
+        reasons.append(gate)
+    if runner:
+        reasons.append(f"« {runner['base']} » presque aussi proche (score {runner['score']} contre {best['score']}) : à trancher")
+    if rows[deposited]["documents_base"] == 0:
+        reasons.append(f"la base de dépôt « {deposited} » est encore vide : rien à comparer de ce côté")
     chosen = b if conf != "faible" else deposited
     if conf == "faible":
         reasons.append(f"aucune base nettement plus proche : la base de dépôt « {deposited} » est gardée")
