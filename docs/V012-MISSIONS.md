@@ -41,7 +41,7 @@ modèle (:8080, sous `flock ~/experiments/.gpu-bench.lock`) · **non validé** =
 Réel (vrai modèle, 21/11, essai `missions12`) : « Écris synthese.md : trois points clés sur l'écriture atomique… » →
 plan de 3 étapes (librarian, developer, verifier) + relecteur présenté en 2 min 41 (attente du verrou GPU comprise), aucun
 outil appelé ; outils à effet listés : memory_save, fs_write, fs_edit, py_run, web_search, web_fetch, mcp git ;
-empreinte 5477895189d93450. Exécution après approbation : voir § 5.
+empreinte 5477895189d93450. Approbation par `fygo mission --resume 34 --approuver-plan 5477895189d93450` (sous le verrou GPU) : `plan_approved` (acteur human), puis 3 étapes et la relecture en 93 s ; 9 appels d'outils, tous autorisés par le plan (kb_search ×6, fs_write ×1, fs_read ×2) ; statut « terminée », relecteur indépendant favorable (la base fygo-docs ne traite pas du sujet : le livrable le signale). Aucun outil avant l'approbation.
 
 ## 3. Campagne d'arrêts brutaux (SIGKILL réel)
 
@@ -85,7 +85,7 @@ puis « utilisateur ») ; captures dans `~/experiments/fygo-v012-missions-var/ca
 - `v012-actions-a-confirmer.png` : mission tuée après une écriture : tableau « actions en attente de confirmation »
   (constat « effet présent »), étape « interrompue », aperçu de reprise avec constat et case « J'ai vérifié… » ;
 - `v012-mission-finie.png` : plan et progression (étape faite), étapes validées, résultat ;
-- `v012-mission-reelle.png` : mission du vrai modèle ;
+- `v012-mission-reelle.png` : mission n° 34 du vrai modèle, terminée après approbation ;
 - `v012-utilisateur-cloisonne.png` : un compte « utilisateur » ne voit aucune mission des autres ; détail → « inconnue ».
 
 Les missions de démonstration de l'essai ont des données fictives ; deux sont produites par le modèle simulé (indiqué
@@ -97,7 +97,8 @@ dans leur objectif « Données fictives »), une par le vrai modèle.
   `tests/test_v012_securite.py` (19, voir docs/V012-SECURITY-CAMPAGNE.md).
 - Modifiés : `test_chat_assistant` (un « oui » sur une proposition qui n'est plus la dernière présentée est refusé),
   `test_chat_security` (proposition présentée), `test_securite_adversariale` (origine `--lance-par` avant « -- »).
-- Suite complète : voir le rapport de fin (§ 7).
+- Vérification au navigateur : 19/19 contrôles OK (`scripts/verify-missions-v012.py`, essai `missions12`, port 8097).
+- Suite complète : voir ci-dessous (§ 5 bis).
 
 ## 6. Limites
 
@@ -110,6 +111,11 @@ dans leur objectif « Données fictives »), une par le vrai modèle.
 - Option désactivée par défaut côté moteur (`[missions] plan_confirmation`), activée par défaut dans la case de la
   console web ; les missions du chat ne la demandent pas (décision du propriétaire).
 - Coupure de courant, disque plein : non simulés.
+
+## 5 bis. Suite complète
+
+Testé le 20/11 : `python3 -m unittest discover -s tests -t .` → **769 tests en 370 s, OK (5 ignorés)**, dont 38 tests
+V0.12 (plan 11, SIGKILL 8, sécurité 19).
 
 ## 7. Décisions pour le propriétaire
 
