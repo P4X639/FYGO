@@ -175,7 +175,7 @@ async function tarifs() {
 }
 function simInit() {
   const s = $("sim"), ref = tf.reference; s.dataset.done = 1;
-  s.innerHTML = `<h2>Simulateur de coût</h2><div class="filters"><label>Modèle API<input id="s-m" list="s-ml" value="${esc(tf.api.find(r => r.entree != null)?.modele || "")}"><datalist id="s-ml">${tf.api.slice(0, 500).map(r => `<option value="${esc(r.modele)}">`).join("")}</datalist></label>
+  s.innerHTML = `<h2>Simulateur de coût</h2><div class="filters"><label>Modèle API<input id="s-m" list="s-ml" value="${esc(((ref.modeles || []).map(n => tf.api.find(r => r.modele === n && r.entree != null)).find(Boolean) || tf.api.find(r => r.entree != null))?.modele || "")}"><datalist id="s-ml">${tf.api.slice(0, 500).map(r => `<option value="${esc(r.modele)}">`).join("")}</datalist></label>
     <label>Requêtes<input id="s-r" type="number" min="0" value="${esc(ref.requetes)}"></label><label>Jetons d'entrée moyens<input id="s-i" type="number" min="0" value="${esc(ref.jetons_entree)}"></label>
     <label>Jetons de sortie moyens<input id="s-o" type="number" min="0" value="${esc(ref.jetons_sortie)}"></label><label>Part en cache (%)<input id="s-c" type="number" min="0" max="100" value="${esc(ref.part_cache * 100)}"></label>
     <label>Modèle local<select id="s-l"><option value="">—</option>${tf.local.map(l => `<option value="${esc(l.score)}">${esc(l.modele)}</option>`).join("")}</select></label>

@@ -264,6 +264,8 @@ SUBSCRIPTIONS = [   # aucune grille lisible par programme : prix « non vérifi�
     {"fournisseur": "xAI", "offre": "SuperGrok", "url": "https://grok.com/plans"},
 ]
 REFERENCE_SCENARIO = {"requetes": 1000, "jetons_entree": 2000, "jetons_sortie": 500, "part_cache": 0.0}
+# Modèle API par défaut du simulateur : les modèles servis localement par FYGO, pour comparer API et local.
+REFERENCE_MODELES = ["openai/gpt-oss-20b", "openai/gpt-oss-120b", "qwen/qwen3.6-35b-a3b"]
 
 
 # ---------------------------------------------------------------- calculs (purs, testés)

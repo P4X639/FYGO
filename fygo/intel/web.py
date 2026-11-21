@@ -256,7 +256,7 @@ def handle_obs_get(system, path: str, q: dict):
         return 200, {"registre": ob.BENCHMARKS, "usages": ob.USAGES, "classement": o.ranking(arg("usage", "code"))}
     if path == "/api/observatoire/tarifs":
         return 200, {"api": o.prices(arg("fournisseur"), arg("q")), "abonnements": o.subscriptions(),
-                     "local": o.local_measures(), "reference": ob.REFERENCE_SCENARIO,
+                     "local": o.local_measures(), "reference": {**ob.REFERENCE_SCENARIO, "modeles": ob.REFERENCE_MODELES},
                      "officiels": {p["nom"]: v for p in ob.PROVIDERS for k, v in p["pages"].items() if k.startswith("tarif")}}
     if path == "/api/observatoire/historique":
         sec, key = arg("section"), arg("cle")
