@@ -1,10 +1,34 @@
-Dernière mise à jour : 2026-11-20, 14 h 20 (V0.10 fusionnée sur main, palier 1 ; voir « Fusion V0.10 du 20/11 »). Avant : 13 h 45 (mission V0.10 : branche `v010`, release candidate `v010-rc1`, rien de déployé — NIGHT_REPORT_V010.md sur la branche). Avant : 2026-11-19, 16 h (mission autonome V0.8 : branche `v08` développée et mesurée hors production, rien de déployé — NIGHT_REPORT.md ; docs/V08.md). Précédente : # HANDOVER — FYGO OS
+Dernière mise à jour : 2026-11-21, 4 h (mission V0.12 : branche `v012`, étiquette `v012-rc1`, rien de fusionné). Avant : 2026-11-20, 14 h 20 (V0.10 fusionnée sur main, palier 1 ; voir « Fusion V0.10 du 20/11 »). Avant : 13 h 45 (mission V0.10 : branche `v010`, release candidate `v010-rc1`, rien de déployé — NIGHT_REPORT_V010.md sur la branche). Avant : 2026-11-19, 16 h (mission autonome V0.8 : branche `v08` développée et mesurée hors production, rien de déployé — NIGHT_REPORT.md ; docs/V08.md). Précédente : # HANDOVER — FYGO OS
 
 Dernière mise à jour : 2026-11-19, journée (renvois non ambigus, ablation P1–P4, reprise après SIGKILL, procédure de mise en service proposée — voir « En attente du propriétaire ») ; précédente : 2026-11-18, nuit, session 6 (Claude Opus 5.5) — **FYGO Intelligence & Optimization en service** (lots A à F : inventaire, veille quotidienne, recommandations explicables, bancs, pages du dashboard, minuteries 6 h 15 / 7 h) ; compte de test et droits orphelins retirés (vérifié) ; V0.7.0 stable, V0.8 non publiée. Rapport : docs/RAPPORT-NUIT.md.
 Ce fichier suffit pour reprendre le projet. Règles : `AGENTS.md` et `CLAUDE.md` (directives V1.1 à
 V1.4, plus l'extension secondaire « FYGO Creative »). Commandes : `README.md`.
 Périmètres : `docs/V0.1.md` (livrée) et **`docs/V0.2.md` (préversion, état réel de chaque fonction)**.
 Compte rendu de la nuit du 16/11 : `NIGHT_REPORT.md`.
+
+## Mission V0.12 du 20/11 21 h 28 → 21/11 4 h — branche `v012` (rapatriée ici sans fusion), étiquette `v012-rc1`
+
+- **Rien n'est fusionné ni activé.** La production reste main + ces notes ; aucun service n'a été redémarré.
+- La branche **inclut la V0.11** (`v011-rc1`). Suite complète : 855 tests OK.
+- Rapport : `git show v012-rc1:NIGHT_REPORT_V012.md`. Plan de déploiement : `git show v012-rc1:docs/V012-DEPLOYMENT.md`.
+- Point de restauration : `~/backups/fygo-full-20261120-212818`, vérifié 14/14 ; étiquette `avant-v012-2026-11-20`.
+- **En attente du propriétaire**, par ordre d'intérêt :
+  1. fusionner `v012-rc1` (palier 1 : redémarre fygo-ui et fygo-chat-adapter). La fusion apporte :
+     - les correctifs de sécurité ;
+     - la mise en veille des modèles rétablie, car le portail ne lit plus `/slots` ;
+     - la correction des messages système ignorés par gpt-oss ;
+  2. activer le palier 5 de l'Assistant : 29/32 contre 12,7/32 sur un jeu neuf, +47,7 sur 95 questions, p < 0,001 ;
+  3. `[missions] plan_confirmation` ;
+  4. réglage `[chat] liens_externes` ;
+  5. téléchargements : FLUX.2 klein, Real-ESRGAN, llama.cpp récent ;
+  6. un moteur OCR ;
+  7. une étiquette distincte par code d'accès web ;
+  8. bannière de retour au portail dans Open WebUI.
+- **Non recommandés en l'état :**
+  - outils de données dans le chat : chiffres faux sans avertissement, BENCHMARKS § 7 bis ;
+  - mémoire de conversation.
+- **Constat en production :** un modèle reste éveillé depuis plus de 9 h (fygo-llm). C'est la cause corrigée sur la
+  branche, la lecture de `/slots` par le portail ; elle disparaît avec la fusion.
 
 ## Mission V0.11 du 20/11 (15 h 18 → 17 h 30) — branche `v011` (rapatriée ici sans fusion), étiquette `v011-rc1`
 

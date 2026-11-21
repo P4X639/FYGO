@@ -1,4 +1,4 @@
-# NEXT_STEPS — mis à jour le 2026-11-20 à 14 h 20 (V0.10 fusionnée, palier 1) ; avant : 13 h 45 (mission V0.10, release candidate `v010-rc1` ; NIGHT_REPORT_V010.md sur la branche v010)
+# NEXT_STEPS — mis à jour le 2026-11-21 à 4 h (mission V0.12, `v012-rc1`) ; avant : 2026-11-20 à 14 h 20 (V0.10 fusionnée, palier 1) ; avant : 13 h 45 (mission V0.10, release candidate `v010-rc1` ; NIGHT_REPORT_V010.md sur la branche v010)
 
 ## Propriétaire (décisions, par ordre d'intérêt)
 1. ~~Fusionner la branche `v08`~~ : fait le 19/11 à 16 h 21 (validation 10/10, docs/MISE-EN-SERVICE.md).
@@ -11,6 +11,13 @@
 5. Réindexation sur base parallèle pour la récupération contextuelle (piste 4).
 
 ## Prochain agent (dans l'ordre)
+0000000. **V0.12 prête sur la branche `v012` (étiquette `v012-rc1`, inclut la V0.11), rien de fusionné.**
+   - Décisions à obtenir : NIGHT_REPORT_V012.md § 5.
+   - Après accord : docs/V012-DEPLOYMENT.md, paliers 0 à 5.
+   - Priorités suivantes : docs/V012-ROADMAP.md.
+     1. Mention serveur des lignes exclues par les outils de données.
+     2. Fausses prémisses : contrôle serveur des chiffres de la question.
+     3. File d'attente GPU des images.
 000000. **V0.11 candidate : branche `v011`, étiquette `v011-rc1`, non fusionnée.**
    - Décisions : `git show v011-rc1:NIGHT_REPORT_V011.md` § A.
    - Procédure : `git show v011-rc1:docs/V011-DEPLOYMENT.md`.
