@@ -28,7 +28,7 @@ Point du 20/11 à 21 h 28 : `~/backups/fygo-full-20261120-212818`, vérifié 14/
 cd ~/workspace/fygo-os
 git fetch ~/experiments/fygo-v012 v012
 git merge --no-ff FETCH_HEAD
-python3 -m unittest discover -s tests -t .      # 783 tests attendus, OK
+python3 -m unittest discover -s tests -t .      # 855 tests attendus (5 ignorés), OK
 python3 -m fygo release-check
 systemctl --user restart fygo-ui fygo-chat-adapter
 ```

@@ -39,7 +39,8 @@ Testé avec les vrais modèles et le vrai GPU, sur des copies.
 2. **Défaut de production trouvé et corrigé.** gpt-oss ignore tout message système qui n'est pas le premier.
    - Le bloc « Documentation FYGO pertinente », ajouté d'office depuis le 17/11, n'a **jamais été vu par le modèle**.
    - C'est prouvé sur le gabarit embarqué et sur le vrai modèle.
-   - Corrigé pour tous les appelants (`fold_system`) ; palier 5 remesuré après correction (§ 4).
+   - Corrigé pour tous les appelants (`fold_system`). Au palier 5, le bloc rendu visible coûtait 2,5 questions sur 63
+     (n.s.) : il y est mis derrière `FYGO_CHAT_DOCS_BLOCK=1`, pour garder la configuration validée (§ 4 bis).
 3. **Modèles qui ne s'endormaient pas : cause trouvée et corrigée.**
    - Le portail interrogeait `/slots` toutes les 15 s, ce qui remet à zéro le délai de veille de llama.cpp. Exemple :
      qwen3.6 est resté éveillé 8 h 35 sans requête.
@@ -59,7 +60,8 @@ Testé avec les vrais modèles et le vrai GPU, sur des copies.
    - Valeurs aberrantes triées.
    - 520 000 lignes en 27 s et 720 Mo (contre 43 s et 1,7 Go).
    - Livrables XLSX / PDF traçables et revérifiables.
-   - Dans le chat : § 4.
+   - Dans le chat : les outils aboutissent maintenant (3/3), mais les chiffres sont faux sans le dire (lignes sans remise
+     exclues, non signalées) → palier 3 **non recommandé** (§ 4 bis).
 6. **Missions.**
    - Plan présenté et approuvé avant exécution.
    - **SIGKILL 180/180** aux 9 moments demandés : avant action, pendant écriture, entre l'action et son enregistrement,
@@ -115,8 +117,33 @@ Testé avec les vrais modèles et le vrai GPU, sur des copies.
 
 ## 4. Gains chiffrés et essais complémentaires
 
-Voir docs/V012-BENCHMARKS.md. Les résultats des remesures après correction et de l'essai des données dans le chat sont
-ajoutés en fin de mission, § 4 bis ci-dessous.
+Le détail est dans docs/V012-BENCHMARKS.md.
+
+| Mesure | Avant | Après |
+|---|---|---|
+| Assistant, jeu 6 neuf (gpt-oss) | 12,7/32 | 29,0/32 (palier 5) |
+| Assistant, jeu 6 neuf (qwen3.6) | 16,0/32 | 30,0/32 |
+| Assistant, 95 questions neuves | — | +47,7 justes, IC [40 ; 55] |
+| Renvois justificatifs | 5,3/24 | 20,3/24 |
+| Réponses vides | 5 par passage | 0 |
+| Mémoire GPU immobilisée (simulation, trace réelle) | 1 | ÷ 6,3 |
+| Import : verdicts justes (corpus piégé) | 9/18 | 18/18 |
+| Données : valeurs justes | 637/880 | 880/880 |
+| Données : 520 000 lignes | 43 s, 1,7 Go | 27 s, 720 Mo |
+| Arrêt brutal pendant `kb add` | 0/20 intègre | 20/20 |
+| Défauts de sécurité serveur | — | 7 corrigés |
+
+### 4 bis. Remesures de fin de mission
+
+- **Correction des messages système** (BENCHMARKS § 1 bis) :
+  - palier 4 : +3 sur 32, non significatif, sans perte → conservée ;
+  - palier 5 : −2,5 sur 63, non significatif → bloc désactivé au palier 5 ;
+  - vérification sur la branche finale (BENCHMARKS § 1 ter) : 29 et 27 sur 32 contre 29 et 30 (−1,5, p = 0,45, n.s.) ;
+    toujours +17 sur la production (p < 0,001).
+- **Données dans le chat** (§ 7 bis) :
+  - outils appelés sans erreur : 0/3 → 3/3, grâce à des réécritures d'expressions déclarées ;
+  - chiffres : 0/3 justes. Les lignes sans remise sont exclues selon la règle déclarée, sans que la réponse le dise.
+  - Correction suivante : mention serveur des lignes exclues.
 
 ## 5. Décisions qui demandent l'accord du propriétaire
 
@@ -126,7 +153,7 @@ ajoutés en fin de mission, § 4 bis ci-dessous.
 3. `[missions] plan_confirmation = true` : toutes les missions passent par une approbation du plan.
 4. Réglage `[chat] liens_externes`. La neutralisation des liens porteurs de données est active par défaut et retire aussi
    des liens légitimes à paramètres.
-5. Outils de données dans le chat (palier 3), après un essai sur un fichier du propriétaire.
+5. Outils de données dans le chat (palier 3) : **non recommandé en l'état** (§ 4 bis).
 6. Téléchargements :
    - FLUX.2 klein (édition guidée, ≈ 2,9 Go) ;
    - Real-ESRGAN (64 Mo) ;
@@ -151,3 +178,10 @@ Voir docs/V012-ROADMAP.md.
 1. Mettre en service ce qui est prouvé : fusion, puis palier 5.
 2. Fausses prémisses et questions à deux volets : contrôle serveur des chiffres de la question, un renvoi par volet.
 3. Mémoire GPU pilotée : file d'attente des images, puis déchargements réels après accord.
+
+## 8. État Git et processus
+
+- **Branche `v012`**, étiquette `v012-rc1`, rapatriée dans le dépôt de production **sans fusion**.
+- Suite complète : **855 tests OK** (5 ignorés).
+- **main** : production intacte, notes de documentation seulement.
+- **Processus expérimentaux** : inventaire de fin de mission au § 9.

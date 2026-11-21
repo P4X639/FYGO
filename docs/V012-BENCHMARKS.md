@@ -95,6 +95,22 @@ correcteur.
 - **Vérification :** deux passages du jeu 6 sur la branche finale, avec le bloc retiré et la fusion des missions. Résultats
   au § 1 ter.
 
+## 1 ter. Vérification sur la branche finale (jeu 6, deux passages, 21/11 3 h 30 – 3 h 50)
+
+Code mesuré : bloc FYGO désactivé au palier 5. Le premier passage précède la fusion des missions, le second inclut la
+fusion des missions et les réécritures de données.
+
+| Configuration | Justes / 32 | Vides | Renvois justificatifs | Médiane / p95 |
+|---|---|---|---|---|
+| rc (mesures du § 1) | 29 ; 30 | 0 | 20 | 8,9 s / 34,1 s |
+| rc, branche finale | 29 ; 27 | 0 | 19,5 | 7,0 s / 36,5 s |
+| prod | 12 | 4 | 5 | 6,9 s / 27,9 s |
+
+- **Branche finale contre mesures du § 1 :** −1,5 question, IC 95 % [−3,5 ; 0,5], p = 0,45, donc pas significatif. C'est
+  dans la variation d'un passage à l'autre, déjà observée de 28 à 30 au § 1.
+- **Branche finale contre production :** +17, IC [11 ; 23], p < 0,001.
+- **La recommandation d'activer le palier 5 tient sur le code livré.**
+
 ## 2. Candidats d'amélioration documentaire (jeu 6, puis jeux 5 + 6 cumulés)
 
 | Comparaison | Écart | IC 95 % | McNemar | Décision |
@@ -270,6 +286,47 @@ Relecture des livrables :
 - Le PDF est relu par pdftotext, pdfinfo et Ghostscript, déjà présents sur la machine.
 - 4 falsifications ont été détectées.
 - Les fichiers n'ont pas été ouverts dans Excel ni dans LibreOffice, absents de la machine.
+
+## 7 bis. Outils de données dans le chat : essai réel (instance d'intégration, gpt-oss-20b, palier 5, 21/11)
+
+Question réelle sur `donnees/ventes.csv` (6 283 lignes, fichier fictif) : chiffre d'affaires net hors retours par année,
+évolution 2025 / 2024, rapport PDF. Oracle Python indépendant : 1 041 484,64 € en 2024, 1 284 253,99 € en 2025, +23,3 %.
+Trois essais par série.
+
+| Série (code) | Outils appelés sans erreur | Chiffres donnés | PDF cité | Durée |
+|---|---|---|---|---|
+| d12 (code de départ) | 0/3 : colonnes à espaces écrites sans crochets, entre accents graves ou guillemets ; tri « X desc » | aucun : « je n'ai pas trouvé » | 0/3 | 33-38 s |
+| d12b (+ réécriture des colonnes et du tri) | 2/3, mais regroupement par jour, pas par année | aucun | 0/3 | 11-40 s |
+| d12c (+ mesure anonyme nommée, `annee(Date)` et agrégat sur expression convertis) | **3/3** | **3/3, mais faux** : 596 766 € et 777 142 € | **3/3** | 22-122 s |
+
+**Cause des chiffres faux (vérifiée sur le fichier).**
+
+- 2 364 lignes n'ont pas de remise.
+- La règle déclarée par FYGO est qu'une variable manquante rend la mesure manquante. L'oracle, lui, compte une remise
+  absente comme 0.
+- La question ne tranche pas.
+- Le calcul est donc conforme à sa règle, qui figure dans le résultat de l'outil. Mais **aucune des trois réponses ne
+  signale les lignes exclues**.
+
+Second essai, `achats.csv` (fournisseurs et trimestres) :
+
+- ce qui est signalé :
+  - totaux justes par fournisseur ;
+  - doublons ;
+  - valeur aberrante ;
+  - variantes d'écriture « ATELIER BRESLE / Atelier Bresle » ;
+- ce qui manque : le total général n'est pas donné, et l'ambiguïté HT / TTC n'est pas soulevée.
+
+**Décision.**
+
+- `[chat] outils_donnees` reste désactivé : le palier 3 n'est **pas** recommandé en l'état.
+- Correction suivante, côté serveur et pas dans le prompt : quand un outil de données exclut des lignes (valeurs manquantes
+  de la mesure), la réponse doit ajouter le nombre de lignes exclues et la règle appliquée.
+- Les réécritures d'expressions sont conservées :
+  - elles sont déclarées dans le résultat (`expressions_reecrites`) ;
+  - elles ne s'appliquent jamais à un nom de colonne existant ;
+  - elles se limitent à un seul nouvel essai ;
+  - 4 tests.
 
 ## 8. Import documentaire guidé (sous-agent, docs/V012-DOCUMENTS.md ; vérification navigateur faite par le coordinateur)
 

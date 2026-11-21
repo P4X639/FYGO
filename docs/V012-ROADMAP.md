@@ -24,7 +24,7 @@
 |---|---|---|---|
 | Mémoire de conversation | prototype : 7/8 contre 3,5/8 sur un banc fabriqué | conversations réelles ; décider si ce que l'utilisateur a dit prime sur la documentation | accord avant tout essai sur de vraies conversations |
 | Édition d'images | remplacer une zone pleine : réussi ; ajouter dans le ciel ou la mer, retirer, changer de style : échec | modèle d'édition guidée (FLUX.2 klein) et agrandissement réel (Real-ESRGAN) | téléchargements à autoriser |
-| Outils de données dans le chat | 880/880 en ligne de commande ; essais dans le chat : V012-BENCHMARKS § 7 bis | essai sur un fichier du propriétaire, puis palier 3 | accord |
+| Outils de données dans le chat | 880/880 en ligne de commande ; dans le chat, outils 3/3 mais chiffres faux sans avertissement (§ 7 bis) | mention serveur des lignes exclues et de la règle appliquée, puis remesure, puis essai sur un fichier du propriétaire | développement, puis accord |
 | Import documentaire | 18/18, navigateur 10/10 | OCR des PDF scannés (proposé, non installé) ; formats anciens .doc / .xls | accord pour un moteur OCR |
 | Missions | plan avant exécution, SIGKILL 180/180, cloisonnement web | `[missions] plan_confirmation = true` ; constat d'effet au-delà de `fs_write` et `fs_edit` | décision du propriétaire |
 | Identité web multi-comptes | correctifs prêts (V0.11 + V0.12) | activer seulement après la fusion | fusion préalable |
