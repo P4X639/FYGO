@@ -20,29 +20,36 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tag{display:inline-block;padding:1px 7px;border-radius:10px;font-size:11px;margin:1px;background:var(--plan-bg);color:var(--plan)}
 .ok{background:var(--ok-bg);color:var(--ok)}.warn{background:var(--exp-bg);color:var(--exp)}.bad{background:var(--off-bg);color:var(--off)}
 .na{color:var(--mut);font-style:italic}
+.old{background:var(--exp-bg);color:var(--exp);outline:1px dashed var(--exp)}
+.chk{flex-direction:row!important;align-items:center;gap:6px!important;font-size:13px!important;color:var(--fg)!important}
 svg text{fill:var(--mut);font-size:11px}svg .bar{fill:var(--acc)}svg .line{stroke:var(--acc);fill:none;stroke-width:2}
 details summary{cursor:pointer}
 @media (max-width:640px){th,td{padding:5px 4px}h1{font-size:19px}}
 </style></head><body>
-<header class="nav"><div class="wrap"><a class="brand" href="/">FYGO OS</a><nav aria-label="Pages">
+<header class="nav"><div class="wrap"><a class="brand" href="/">FYGO OS</a><nav aria-label="Pages"><a href="/"><b>← Portail</b></a>
 <a href="/dashboard">Tableau de bord</a><a href="/dashboard/veille">Veille IA</a><a href="/dashboard/innovations">Innovations</a>
 <a href="/observatoire" aria-current="page">Observatoire IA</a><a href="/a-propos">À propos</a></nav></div></header>
 <main>
 <h1>Observatoire IA</h1>
 <p class="mut">Projets GitHub émergents, évolutions des IA, classements et tarifs — données publiques collectées sans LLM, datées, avec leur source.
 Une valeur absente est affichée « non disponible », jamais remplacée par zéro.</p>
+<p class="small" id="legende">États : <span class="tag ok">disponible · à jour · fiable</span> <span class="tag warn">expérimental · rétabli</span>
+<span class="tag">annonce</span> <span class="tag old">données anciennes</span> <span class="tag bad">indisponible · en échec</span>
+— une information est « récente » parce que sa source la date récemment, jamais parce qu'elle vient d'être collectée.</p>
 <div role="tablist" aria-label="Sections">
 <button role="tab" id="t-resume" aria-controls="p-resume" aria-selected="true">Résumé</button>
 <button role="tab" id="t-github" aria-controls="p-github" aria-selected="false" tabindex="-1">GitHub émergents</button>
 <button role="tab" id="t-modeles" aria-controls="p-modeles" aria-selected="false" tabindex="-1">Évolutions des IA</button>
 <button role="tab" id="t-benchmarks" aria-controls="p-benchmarks" aria-selected="false" tabindex="-1">Classements</button>
 <button role="tab" id="t-tarifs" aria-controls="p-tarifs" aria-selected="false" tabindex="-1">Tarifs</button>
+<button role="tab" id="t-sources" aria-controls="p-sources" aria-selected="false" tabindex="-1">Sources et fiabilité</button>
 </div>
 <section role="tabpanel" id="p-resume" aria-labelledby="t-resume"></section>
 <section role="tabpanel" id="p-github" aria-labelledby="t-github" hidden></section>
 <section role="tabpanel" id="p-modeles" aria-labelledby="t-modeles" hidden></section>
 <section role="tabpanel" id="p-benchmarks" aria-labelledby="t-benchmarks" hidden></section>
 <section role="tabpanel" id="p-tarifs" aria-labelledby="t-tarifs" hidden></section>
+<section role="tabpanel" id="p-sources" aria-labelledby="t-sources" hidden></section>
 </main>
 <script>
 "use strict";
@@ -71,6 +78,12 @@ function spark(points, unit) {                      // historique daté (au moin
   return `<svg viewBox="0 0 320 80" width="320" role="img" aria-label="Évolution ${esc(unit)}"><polyline class="line" points="${points.map(p => px(p[0]).toFixed(1) + "," + py(p[1]).toFixed(1)).join(" ")}"></polyline>` +
     `<text x="10" y="79">${esc(new Date(x0 * 1000).toLocaleDateString("fr-FR"))}</text><text x="230" y="79">${esc(new Date(x1 * 1000).toLocaleDateString("fr-FR"))}</text></svg>`;
 }
+const ageJ = d => { const t = Date.parse(String(d || "").slice(0, 10)); return isNaN(t) ? null : Math.floor((Date.now() - t) / 864e5); };
+const old = (d, lim) => { const a = ageJ(d); return a !== null && a > lim ? ` <span class="tag old">données anciennes (${esc(a)} j)</span>` : ""; };
+const STATUT = {disponible: "ok", "expérimental": "warn", annonce: ""};
+const GRAV = {fiable: "ok", "rétablie": "warn", "récente": "bad", durable: "bad", "jamais réussie": "bad"};
+const LIC = new Set(["mit", "apache-2.0", "gpl-3.0", "gpl-2.0", "agpl-3.0", "lgpl-3.0", "lgpl-2.1", "bsd-3-clause", "bsd-2-clause", "mpl-2.0", "isc", "unlicense", "bsl-1.0", "epl-2.0"]);
+const lic = l => LIC.has(String(l || "").toLowerCase()) ? link(`https://choosealicense.com/licenses/${String(l).toLowerCase()}/`, l) : esc(l || "non déclarée");
 const fresh = f => `<span class="tag ${f.etat === "à jour" ? "ok" : f.etat.startsWith("ancien") ? "warn" : "bad"}">${esc(f.etat)}</span>`;
 
 async function resume() {
@@ -79,13 +92,30 @@ async function resume() {
   p.innerHTML = `<div class="grid">` + Object.entries(d.fraicheur).map(([k, f]) => `<div class="card"><b>${esc(f.titre)}</b><br>${fresh(f)}
     <p class="small mut">Dernière réussite : ${esc(date(f.derniere_reussite))} · fréquence proposée : ${esc(f.frequence_jours)} j · ${esc(d.compte[k])} entrées suivies</p>
     ${f.sources_en_echec.length ? `<details><summary class="small">${f.sources_en_echec.length} source(s) en échec — dernier résultat valide conservé</summary><ul class="small">${f.sources_en_echec.map(s => `<li>${esc(s.nom)} : ${esc(s.erreur)} (${esc(date(s.depuis))})</li>`).join("")}</ul></details>` : ""}</div>`).join("") + `</div>
+    <div class="card" id="r-fiab"><span class="na">Fiabilité des sources : chargement…</span></div>
+    <div class="card" id="r-pistes"></div>
     <div class="card"><h2>Dernières 24 heures</h2>${digest(d.jour)}</div><div class="card"><h2>Bilan des 7 derniers jours</h2>${digest(d.semaine)}</div>
     <p class="small mut">Dernière collecte : ${lc ? `${esc(date(lc.started))} — ${esc(lc.status)}, ${esc(lc.requests)} requêtes (${esc(lc.cached)} servies par le cache), ${esc(((lc.bytes || 0) / 1048576).toFixed(1))} Mo, ${esc(((lc.ended || lc.started) - lc.started).toFixed(0))} s` : "aucune"}.
-    Collecte manuelle : <code>python3 -m fygo intel observatoire</code>.</p>`;
+    Collecte manuelle : <code>python3 -m fygo intel observatoire</code> (sections à échéance seulement : <code>--dues</code>). Collecte automatique : non activée.</p>`;
+  api("/api/observatoire/pistes").then(pi => {
+    const li = x => `<li>${link(x.url, x.titre)} ${x.licence ? `<span class="tag">${esc(x.licence)}</span>` : ""}<br><span class="small mut">${esc(x.justification)}${x.reserve ? " — " + esc(x.reserve) : ""}. Étape suivante : ${esc(x.prochaine_etape)}</span></li>`;
+    $("r-pistes").innerHTML = `<details><summary><h2 style="display:inline">Pistes pour la feuille de route FYGO</h2> <span class="tag warn">${esc(pi.statut)}</span></summary>
+      <h3>Projets open source à évaluer (${esc(pi.projets.length)})</h3>${pi.projets.length ? `<ul>${pi.projets.map(li).join("")}</ul>` : `<p class="na">Aucun projet ne remplit les critères.</p>`}
+      <h3>Modèles à poids ouverts à suivre (${esc(pi.modeles.length)})</h3>${pi.modeles.length ? `<ul>${pi.modeles.map(li).join("")}</ul>` : `<p class="na">Aucun.</p>`}
+      <p class="small mut">Critères — projets : ${esc(pi.criteres.projets)} ; modèles : ${esc(pi.criteres.modeles)}.</p></details>`;
+  }).catch(e => { $("r-pistes").innerHTML = `<span class="na">Pistes non disponibles : ${esc(e.message)}</span>`; });
+  Promise.all([api("/api/observatoire/sources"), api("/api/observatoire/controle")]).then(([a, c]) => {
+    $("r-fiab").innerHTML = `<h2>Fiabilité</h2><p>${a.en_echec ? `<span class="tag bad">${esc(a.en_echec)} source(s) en échec</span>` : `<span class="tag ok">aucune source en échec</span>`} sur ${esc(a.sources)} (veille et Observatoire)
+      ${Object.entries(a.par_categorie).map(([k, v]) => `<span class="tag">${esc(k)} : ${esc(v)}</span>`).join(" ")}</p>
+      <p>${c.conforme ? `<span class="tag ok">contrôles de cohérence conformes</span>` : `<span class="tag warn">${esc(c.nombre_anomalies)} anomalie(s), ${esc(c.contradictions.length)} contradiction(s)</span>`} sur ${esc(c.enregistrements)} enregistrements.
+      <a href="#sources" id="r-go">Détail dans « Sources et fiabilité »</a></p>`;
+    $("r-go").onclick = e => { e.preventDefault(); show($("t-sources")); };
+  }).catch(e => { $("r-fiab").innerHTML = `<span class="na">Fiabilité non disponible : ${esc(e.message)}</span>`; });
 }
 function digest(g) {
-  const cnt = Object.entries(g.nouveaux).map(([k, v]) => `${esc(k)} : ${esc(v)} nouveaux, ${esc(g.modifies[k])} modifiés`).join(" · ");
-  return `<p class="small">${cnt}</p>` + (g.evenements.length ? `<ul>${g.evenements.map(e => `<li><span class="tag ${e.level === "important" ? "warn" : ""}">${esc(e.level)}</span> ${link(e.url, e.title)} <span class="small mut">${esc(date(e.ts))}</span></li>`).join("")}</ul>` : `<p class="na">Aucun événement.</p>`) +
+  const cnt = Object.keys(g.publies || g.nouveaux).map(k => `${esc(k)} : ${esc((g.publies || {})[k] ?? "n. d.")} publiés` +
+    (g.etat_initial ? "" : `, ${esc(g.nouveaux[k])} vus pour la première fois, ${esc(g.modifies[k])} modifiés`)).join(" · ");
+  return `<p class="small">${cnt}</p><p class="small mut">${esc(g.note_dates || "")}${g.etat_initial ? ` <span class="tag">état initial</span>` : ""}</p>` + (g.evenements.length ? `<ul>${g.evenements.map(e => `<li><span class="tag ${e.level === "important" ? "warn" : ""}">${esc(e.level)}</span> ${link(e.url, e.title)} <span class="small mut">${esc(date(e.ts))}</span></li>`).join("")}</ul>` : `<p class="na">Aucun événement.</p>`) +
     `<p class="small mut">${esc(g.note)} — ${esc(g.a_notifier.length)} à notifier.</p>`;
 }
 
@@ -94,16 +124,19 @@ async function github() {
   const p = $("p-github");
   if (!gh) { gh = await api("/api/observatoire/github"); }
   const dom = p.querySelector("#f-dom")?.value || "", cat = p.querySelector("#f-cat")?.value || "", tri = p.querySelector("#f-tri")?.value || "popularite";
-  let rows = gh.depots.filter(r => (!dom || (r.domaines || []).includes(dom)) && (!cat || r.categorie === cat));
+  const gq = (p.querySelector("#f-q")?.value || "").toLowerCase(), fy = p.querySelector("#f-fy")?.checked;
+  let rows = gh.depots.filter(r => (!dom || (r.domaines || []).includes(dom)) && (!cat || r.categorie === cat) && (!fy || (r.pertinence.score ?? 0) >= 70)
+    && (!gq || `${r.nom} ${r.description || ""} ${(r.topics || []).join(" ")}`.toLowerCase().includes(gq)));
   const key = {popularite: r => r.popularite.score ?? -1, pertinence: r => r.pertinence.score, maturite: r => r.maturite, maintenance: r => r.maintenance ?? -1,
     etoiles: r => r.etoiles ?? -1, croissance: r => r.croissance_30j?.absolue ?? -1}[tri];
   rows = rows.slice().sort((a, b) => key(b) - key(a));
   if (!p.querySelector("#f-dom")) p.innerHTML = `<div class="filters"><label>Domaine<select id="f-dom"><option value="">tous</option>${gh.domaines.map(d => `<option>${esc(d)}</option>`).join("")}</select></label>
     <label>Catégorie<select id="f-cat"><option value="">toutes</option><option>émergent</option><option>en croissance</option><option>confirmé</option></select></label>
-    <label>Trier par<select id="f-tri"><option value="popularite">popularité</option><option value="croissance">croissance 30 j</option><option value="pertinence">pertinence FYGO</option><option value="maturite">maturité</option><option value="maintenance">maintenance</option><option value="etoiles">étoiles</option></select></label></div><div id="gh-body"></div>`;
-  ["f-dom", "f-cat", "f-tri"].forEach(i => $(i).onchange = github);
+    <label>Trier par<select id="f-tri"><option value="popularite">popularité</option><option value="croissance">croissance 30 j</option><option value="pertinence">pertinence FYGO</option><option value="maturite">maturité</option><option value="maintenance">maintenance</option><option value="etoiles">étoiles</option></select></label>
+    <label>Recherche<input id="f-q" type="search" placeholder="nom, description, sujet"></label><label class="chk"><span><input id="f-fy" type="checkbox"> pertinents pour FYGO (≥ 70)</span></label></div><div id="gh-body"></div>`;
+  ["f-dom", "f-cat", "f-tri", "f-fy"].forEach(i => $(i).onchange = github); $("f-q").oninput = github;
   $("gh-body").innerHTML = `<div class="card"><b>Popularité (top 12 du filtre)</b>${bars(rows, r => r.nom, r => r.popularite.score, "score de popularité")}
-    <p class="small mut">Popularité, maturité, maintenance et pertinence FYGO sont quatre indicateurs distincts (formules : docs/V013-OBSERVATOIRE.md). ${rows[0] ? esc(rows[0].croissance_30j_note || "") : ""}</p></div>
+    <p class="small mut">${esc(rows.length)} dépôt(s). La popularité (étoiles, croissance) ne mesure pas la qualité. Popularité, maturité, maintenance et pertinence FYGO sont quatre indicateurs distincts (formules : docs/V013-OBSERVATOIRE.md). ${rows[0] ? esc(rows[0].croissance_30j_note || "") : ""}</p></div>
     <div class="tbl"><table><thead><tr><th scope="col">Dépôt</th><th scope="col">Catégorie</th><th scope="col">Étoiles</th><th scope="col">+7 j</th><th scope="col">+30 j</th><th scope="col">Popularité</th><th scope="col">Maturité</th><th scope="col">Maintenance</th><th scope="col">Pertinence FYGO</th><th scope="col">Licence</th></tr></thead><tbody>` +
     rows.map(r => `<tr><td>${link(r.url, r.nom)}<br><span class="small mut">${esc(r.description)}</span><br>${(r.domaines || []).map(d => `<span class="tag">${esc(d)}</span>`).join("")}
       ${r.anomalies.length ? `<details><summary class="small"><span class="tag warn">${r.anomalies.length} signal(s) à vérifier</span></summary><ul class="small">${r.anomalies.map(a => `<li>${esc(a)}</li>`).join("")}</ul></details>` : ""}
@@ -111,7 +144,7 @@ async function github() {
       <p class="small">Couverture : ${esc(r.popularite.couverture_pct)} % · contributeurs ${num(r.contributeurs)} · commits 30 j ${num(r.commits_30j)} · releases (5 dernières max.) ${num(r.releases)} · issues + PR ouvertes ${num(r.issues_et_pr_ouvertes)} · âge ${num(r.age_jours)} j · ${esc(r.pertinence.raisons.join(" ; "))}<br>
       Source : ${esc(r.source)} · confiance ${esc(r.confiance)} · collecté ${esc(date(r.collecte))} · vérifié ${esc(date(r.verifie))}</p><div data-hist="${esc(r.nom)}"></div></details></td>
       <td>${esc(r.categorie)}</td><td class="n">${num(r.etoiles)}</td><td class="n">${r.croissance_7j ? num(r.croissance_7j.absolue) : na(null, "n. d.")}</td><td class="n">${r.croissance_30j ? num(r.croissance_30j.absolue) : na(null, "n. d.")}</td>
-      <td class="n">${num(r.popularite.score, 1)}</td><td class="n">${num(r.maturite, 1)}</td><td class="n">${num(r.maintenance, 1)}</td><td class="n">${num(r.pertinence.score, 1)}</td><td>${esc(r.licence)}</td></tr>`).join("") + `</tbody></table></div>`;
+      <td class="n">${num(r.popularite.score, 1)}</td><td class="n">${num(r.maturite, 1)}</td><td class="n">${num(r.maintenance, 1)}</td><td class="n">${num(r.pertinence.score, 1)}</td><td>${lic(r.licence)}</td></tr>`).join("") + `</tbody></table></div>`;
   $("gh-body").querySelectorAll("details").forEach(d => d.addEventListener("toggle", async () => {
     const box = d.querySelector("[data-hist]"); if (!d.open || !box || box.dataset.done) return; box.dataset.done = 1;
     const h = await api(`/api/observatoire/historique?section=github&cle=${encodeURIComponent(box.dataset.hist)}`);
@@ -119,33 +152,53 @@ async function github() {
   }));
 }
 
+let mt = null;
 async function modeles() {
-  const p = $("p-modeles"), f = p.querySelector("#m-f")?.value || "", t = p.querySelector("#m-t")?.value || "";
-  const d = await api(`/api/observatoire/modeles?fournisseur=${encodeURIComponent(f)}&type=${encodeURIComponent(t)}`);
-  if (!p.querySelector("#m-f")) p.innerHTML = `<div class="filters"><label>Fournisseur<select id="m-f"><option value="">tous</option>${d.fournisseurs.map(x => `<option value="${esc(x.id)}">${esc(x.nom)}</option>`).join("")}</select></label>
-    <label>Type<select id="m-t"><option value="">tous</option><option>modèle</option><option>API</option><option>application</option><option>annonce</option></select></label></div><div id="m-body"></div>`;
-  ["m-f", "m-t"].forEach(i => $(i).onchange = modeles);
-  $("m-body").innerHTML = `<details class="card"><summary><b>Fournisseurs suivis et sources</b></summary><div class="tbl"><table><thead><tr><th>Fournisseur</th><th>Source lisible par programme</th><th>Pages officielles</th><th>Entrées</th></tr></thead><tbody>` +
-    d.fournisseurs.map(x => `<tr><td>${esc(x.nom)}</td><td class="small">${esc(x.lisible)}${x.sources.filter(s => s.last_error_ts > (s.last_ok || 0)).map(s => `<br><span class="tag bad">échec ${esc(s.name)}</span>`).join("")}</td><td class="small">${Object.entries(x.pages).map(([k, u]) => link(u, k)).join(" · ")}</td><td class="n">${esc(x.entrees)}</td></tr>`).join("") + `</tbody></table></div></details>
-    <h2>Chronologie</h2><div class="tbl"><table><thead><tr><th>Date</th><th>Fournisseur</th><th>Type</th><th>Élément</th><th>Détails</th><th>Source</th></tr></thead><tbody>` +
-    d.entrees.map(e => `<tr><td class="small">${esc((e.publie || "").slice(0, 10)) || na(null)}</td><td>${esc(e.fournisseur)}</td><td><span class="tag">${esc(e.type)}</span></td><td>${link(e.url, e.titre)}${e.resume ? `<br><span class="small mut">${esc(e.resume.slice(0, 240))}</span>` : ""}</td>
-      <td class="small">${e.type === "modèle" ? `tâche ${esc(e.tache || "—")} · licence ${esc(e.licence || "non indiquée")} · ${esc(e.disponibilite)} · contexte : ${esc(e.contexte_note)}` : esc(e.nature || "")}${(e.reprises || []).length ? `<br>reprises : ${e.reprises.map(u => link(u, "lien")).join(", ")}` : ""}</td>
-      <td class="small">${esc(e.source)} · ${esc(e.confiance)} · vu ${esc(date(e.collecte))}</td></tr>`).join("") + `</tbody></table></div>` +
-    (d.entrees.length ? "" : `<p class="na">Aucune entrée collectée.</p>`);
+  const p = $("p-modeles"), v = id => p.querySelector("#" + id)?.value || "";
+  const qs = new URLSearchParams({fournisseur: v("m-f"), type: v("m-t"), produit: v("m-p"), statut: v("m-s"), q: v("m-q"), hors_sujet: p.querySelector("#m-h")?.checked ? "1" : ""});
+  const d = await api(`/api/observatoire/modeles?${qs}`);
+  if (!p.querySelector("#m-f")) {
+    p.innerHTML = `<div id="m-prod"></div><h2>Chronologie</h2><div class="filters">
+      <label>Assistant<select id="m-p"><option value="">tous</option>${d.produits.map(x => `<option>${esc(x.produit)}</option>`).join("")}</select></label>
+      <label>Statut<select id="m-s"><option value="">tous</option>${d.statuts.map(x => `<option>${esc(x)}</option>`).join("")}</select></label>
+      <label>Fournisseur<select id="m-f"><option value="">tous</option>${d.fournisseurs.map(x => `<option value="${esc(x.id)}">${esc(x.nom)}</option>`).join("")}</select></label>
+      <label>Type<select id="m-t"><option value="">tous</option><option>version API</option><option>modèle</option><option>API</option><option>application</option><option>annonce</option></select></label>
+      <label>Recherche<input id="m-q" type="search" placeholder="titre, modèle…"></label>
+      <label class="chk"><span><input id="m-h" type="checkbox"> afficher le hors-sujet</span></label></div><div id="m-body"></div>`;
+    ["m-p", "m-s", "m-f", "m-t", "m-h"].forEach(i => $(i).onchange = modeles);
+    $("m-q").oninput = () => { clearTimeout(mt); mt = setTimeout(modeles, 250); };
+    $("m-prod").innerHTML = `<div class="card"><h2>Les dix assistants suivis</h2><div class="tbl"><table><thead><tr><th>Assistant</th><th>Entrées</th><th>Disponible / expérimental / annonce</th><th>Dernière date (source)</th><th>Couverture</th><th>Pages officielles</th></tr></thead><tbody>` +
+      d.produits.map(x => `<tr><td><a href="#" data-prod="${esc(x.produit)}">${esc(x.produit)}</a></td><td class="n">${esc(x.entrees)}</td>
+        <td class="small"><span class="tag ok">${esc(x.par_statut.disponible)}</span> <span class="tag warn">${esc(x.par_statut["expérimental"])}</span> <span class="tag">${esc(x.par_statut.annonce)}</span></td>
+        <td class="small">${x.derniere_date ? esc(x.derniere_date.slice(0, 10)) + old(x.derniere_date, 90) : na(null)}</td>
+        <td class="small">${x.sources_officielles_lues ? `<span class="tag ok">${esc(x.entrees_officielles)} entrée(s) de source officielle</span>` : x.entrees ? `<span class="tag warn">intermédiaire seulement</span>` : `<span class="tag bad">aucune donnée</span>`} ${esc(x.couverture)}</td>
+        <td class="small">${Object.entries(x.pages).map(([k, u]) => link(u, k)).join(" · ")}</td></tr>`).join("") +
+      `</tbody></table></div><p class="small mut">« Version API » : modèle ajouté au catalogue de l'intermédiaire OpenRouter (disponibilité effective par API, datée par l'intermédiaire). Statut déduit du texte de la source : « annonce » tant qu'aucune disponibilité n'est affirmée, « expérimental » pour préversion, bêta, labs.</p></div>`;
+    $("m-prod").querySelectorAll("[data-prod]").forEach(a => a.onclick = e => { e.preventDefault(); $("m-p").value = a.dataset.prod; modeles(); });
+  }
+  $("m-body").innerHTML = `<p class="small mut">${esc(d.total)} entrée(s)${d.hors_sujet_masques ? ` · ${esc(d.hors_sujet_masques)} hors sujet masquée(s)` : ""} · ${esc(d.regle_dates)}</p>
+    <div class="tbl"><table><thead><tr><th>Date</th><th>Assistant</th><th>Statut</th><th>Élément</th><th>Détails</th><th>Source</th></tr></thead><tbody>` +
+    d.entrees.map(e => `<tr><td class="small">${esc((e.publie || "").slice(0, 10)) || na(null, "date inconnue")}<br><span class="mut">${esc(e.date_nature || "")}</span>${old(e.publie, 180)}</td>
+      <td>${esc(e.produit || e.fournisseur)}${e.mentions && e.mentions.length ? `<br><span class="small mut">cite ${esc(e.mentions.join(", "))}</span>` : ""}</td>
+      <td><span class="tag ${STATUT[e.statut] ?? ""}">${esc(e.statut)}</span>${e.type !== e.statut ? `<br><span class="tag">${esc(e.type)}</span>` : ""}${e.hors_sujet ? ` <span class="tag bad">hors sujet</span>` : ""}</td>
+      <td>${link(e.url, e.titre)}${e.resume ? `<br><span class="small mut">${esc(e.resume.slice(0, 240))}</span>` : ""}</td>
+      <td class="small">${String(e.cle || "").startsWith("modeles:hf:") ? `tâche ${esc(e.tache || "—")} · licence ${esc(e.licence || "non indiquée")} · ${esc(e.disponibilite || "")}` : esc(e.nature || "")}${(e.reprises || []).length ? `<br>reprises : ${e.reprises.map(u => link(u, "lien")).join(", ")}` : ""}</td>
+      <td class="small">${esc(e.source)} · confiance ${esc(e.confiance)}<br>vérifié ${esc(date(e.verifie))}</td></tr>`).join("") + `</tbody></table></div>` +
+    (d.entrees.length ? "" : `<p class="na">Aucune entrée pour ces filtres.</p>`);
 }
 
 async function benchmarks() {
   const p = $("p-benchmarks"), u = p.querySelector("#b-u")?.value || "code";
   const d = await api(`/api/observatoire/benchmarks?usage=${encodeURIComponent(u)}`), c = d.classement;
-  if (!p.querySelector("#b-u")) p.innerHTML = `<div class="filters"><label>Usage<select id="b-u">${d.usages.map(x => `<option>${esc(x)}</option>`).join("")}</select></label></div><div id="b-body"></div>`;
-  $("b-u").onchange = benchmarks;
+  if (!p.querySelector("#b-u")) p.innerHTML = `<div class="filters"><label>Usage<select id="b-u">${["qualité", "raisonnement", "code", "multimodalité", "vitesse", "coût"].map(g => `<optgroup label="${esc(g)}">${d.usages.filter(x => d.dimensions[x] === g).map(x => `<option>${esc(x)}</option>`).join("")}</optgroup>`).join("")}</select></label></div><div id="b-body"></div>`;
+  $("b-u").value = u; $("b-u").onchange = benchmarks;
   const rs = c.resultats || [];
-  $("b-body").innerHTML = `<div class="card"><b>${esc(c.benchmark || "—")} ${esc(c.tableau || "")}</b> — unité : ${esc(c.unite || "—")} ${c.lien ? "· " + link(c.lien, "classement original") : ""} ${c.methodologie ? "· " + link(c.methodologie, "méthodologie") : ""}
+  $("b-body").innerHTML = `<div class="card"><span class="tag">dimension : ${esc(c.dimension || "—")}</span> <b>${esc(c.benchmark || "—")} ${esc(c.tableau || "")}</b>${c.publication ? ` — publié le ${esc(c.publication)}${old(c.publication, 365)}` : ""} — unité : ${esc(c.unite || "—")} ${c.lien ? "· " + link(c.lien, "classement original") : ""} ${c.methodologie ? "· " + link(c.methodologie, "méthodologie") : ""}
     <p class="small mut">${esc(c.reserves || c.note || c.nature || "")} ${c.changements_methodologie ? `<span class="tag warn">${esc(c.changements_methodologie)} changement(s) de format détecté(s) : comparer avec prudence</span>` : ""}
     Un classement = un tableau d'un seul benchmark ; aucune comparaison entre benchmarks différents, aucun score global.</p>${bars(rs, r => r.systeme, r => r.score, c.unite || "")}</div>
     <div class="tbl"><table><thead><tr><th>#</th><th>Système / modèle</th><th>Score</th><th>Date</th><th>Conditions</th></tr></thead><tbody>` +
-    rs.map((r, i) => `<tr><td class="n">${i + 1}</td><td>${link(r.site, r.systeme)}${r.modele && r.modele !== r.systeme ? `<br><span class="small mut">modèle : ${esc(r.modele)}</span>` : ""}</td><td class="n">${num(r.score, 2)}</td><td class="small">${esc(r.date)}</td>
-      <td class="small">${r.verifie_par_source ? `<span class="tag ok">vérifié par la source</span>` : `<span class="tag">non vérifié par la source</span>`} ${r.poids_ouverts ? `<span class="tag">poids ouverts</span>` : ""} ${r.cout_par_tache_usd != null ? `coût/tâche ${num(r.cout_par_tache_usd, 3)} USD` : ""} ${r.precision ? esc(r.precision) : ""} ${r.nature ? esc(r.nature) : ""}</td></tr>`).join("") + `</tbody></table></div>` +
+    rs.map((r, i) => `<tr><td class="n">${i + 1}</td><td>${link(r.site, r.systeme)}${r.modele && r.modele !== r.systeme ? `<br><span class="small mut">modèle : ${esc(r.modele)}</span>` : ""}</td><td class="n">${num(r.score, 2)}</td><td class="small">${esc(r.date)}${old(r.date, 365)}</td>
+      <td class="small">${r.verifie_par_source ? `<span class="tag ok">vérifié par la source</span>` : `<span class="tag">non vérifié par la source</span>`} ${r.poids_ouverts ? `<span class="tag">poids ouverts</span>` : ""} ${r.intervalle && r.intervalle[0] != null ? `IC 95 % ${num(r.intervalle[0], 0)}–${num(r.intervalle[1], 0)} · ${num(r.votes)} votes · ` : ""}${r.licence ? esc(r.licence) + " " : ""}${r.cout_par_tache_usd != null ? `coût/tâche ${num(r.cout_par_tache_usd, 3)} USD` : ""} ${r.precision ? esc(r.precision) : ""} ${r.nature ? esc(r.nature) : ""}</td></tr>`).join("") + `</tbody></table></div>` +
     (rs.length ? "" : `<p class="na">Aucun résultat collecté pour cet usage.</p>`) +
     `<details class="card"><summary><b>Registre des benchmarks</b> (accessibilité, méthodologie)</summary><div class="tbl"><table><thead><tr><th>Benchmark</th><th>Organisme</th><th>Accès aux résultats</th><th>Collecté</th><th>Usages</th></tr></thead><tbody>` +
     d.registre.map(b => `<tr><td>${link(b.url, b.nom)}<br>${link(b.methodologie, "méthodologie")}</td><td class="small">${esc(b.organisme)}</td><td class="small">${esc(b.acces)}</td><td class="small">${b.collecte ? `<span class="tag ok">oui</span>` : `<span class="tag">non</span> ${esc(b.raison || "")}`}</td><td class="small">${esc((b.usages || []).join(", "))}</td></tr>`).join("") + `</tbody></table></div></details>`;
@@ -157,16 +210,19 @@ async function tarifs() {
   if (!tf) tf = await api("/api/observatoire/tarifs");
   const q = (p.querySelector("#t-q")?.value || "").toLowerCase(), fo = p.querySelector("#t-f")?.value || "";
   const provs = [...new Set(tf.api.map(r => r.fournisseur))].sort();
-  if (!p.querySelector("#t-q")) p.innerHTML = `<div class="card" id="sim"></div><h2>API (à l'usage)</h2><div class="filters"><label>Fournisseur<select id="t-f"><option value="">tous</option>${provs.map(x => `<option>${esc(x)}</option>`).join("")}</select></label><label>Modèle<input id="t-q" type="search" placeholder="filtrer"></label></div><div id="t-body"></div><div id="t-sub"></div>`;
-  $("t-f").onchange = tarifs; $("t-q").oninput = tarifs;
-  const rows = tf.api.filter(r => (!fo || r.fournisseur === fo) && (!q || r.modele.toLowerCase().includes(q))).slice(0, 300);
+  if (!p.querySelector("#t-q")) p.innerHTML = `<div class="card" id="sim"></div><h2>API (à l'usage)</h2><div class="filters"><label>Fournisseur<select id="t-f"><option value="">tous</option>${provs.map(x => `<option>${esc(x)}</option>`).join("")}</select></label><label>Modèle<input id="t-q" type="search" placeholder="filtrer"></label>
+    <label>Trier par<select id="t-s"><option value="modele">modèle</option><option value="entree">entrée (moins cher)</option><option value="sortie">sortie (moins cher)</option><option value="ajout">ajout au catalogue (récent)</option></select></label></div><div id="t-body"></div><div id="t-sub"></div>`;
+  $("t-f").onchange = tarifs; $("t-q").oninput = tarifs; $("t-s").onchange = tarifs;
+  const ts = $("t-s").value, big = 1e12, cmp = {modele: (a, b) => a.modele.localeCompare(b.modele), entree: (a, b) => (a.entree ?? big) - (b.entree ?? big),
+    sortie: (a, b) => (a.sortie ?? big) - (b.sortie ?? big), ajout: (a, b) => String(b.ajout_catalogue || "").localeCompare(String(a.ajout_catalogue || ""))}[ts];
+  const rows = tf.api.filter(r => (!fo || r.fournisseur === fo) && (!q || r.modele.toLowerCase().includes(q))).sort(cmp).slice(0, 300);
   $("t-body").innerHTML = `<p class="small mut">Source : prix publics de l'intermédiaire OpenRouter (USD par million de jetons), confiance moyenne : ce ne sont pas les grilles officielles des fournisseurs — liens officiels : ${Object.entries(tf.officiels).map(([k, u]) => link(u, k)).join(" · ")}. Variation = (actuel − précédent) / précédent × 100.</p>
-    <div class="tbl"><table><thead><tr><th>Modèle</th><th>Entrée /1M</th><th>Sortie /1M</th><th>Cache (lecture)</th><th>Var. 30 j entrée / sortie</th><th>Var. dernier changement</th><th>Contexte</th><th>Mise à jour</th></tr></thead><tbody>` +
+    <div class="tbl"><table><thead><tr><th>Modèle</th><th>Entrée /1M</th><th>Sortie /1M</th><th>Cache (lecture)</th><th>Raisonnement /1M</th><th>Var. 30 j entrée / sortie</th><th>Var. dernier changement</th><th>Contexte</th><th>Mise à jour</th></tr></thead><tbody>` +
     rows.map(r => `<tr><td>${link(r.url, r.modele)}${r.validite !== "valide" ? ` <span class="tag bad">${esc(r.validite)}</span>` : ""}${r.renomme_depuis ? `<br><span class="small">renommé depuis ${esc(r.renomme_depuis)}</span>` : ""}${r.batch && typeof r.batch === "object" ? `<br><span class="small mut">batch : ${num(r.batch.entree, 4)} / ${num(r.batch.sortie, 4)}</span>` : ""}</td>
-      <td class="n">${num(r.entree, 4)}</td><td class="n">${num(r.sortie, 4)}</td><td class="n">${num(r.cache_lecture, 4)}</td>
+      <td class="n">${num(r.entree, 4)}</td><td class="n">${num(r.sortie, 4)}</td><td class="n">${num(r.cache_lecture, 4)}</td><td class="n">${num(r.raisonnement, 4)}</td>
       <td class="n">${r.variation_30j_note ? `<span class="na small">${esc(r.variation_30j_note)}</span>` : pct(r.variation_30j.entree) + " / " + pct(r.variation_30j.sortie)}</td>
       <td class="n">${r.versions > 1 ? pct(r.variation_precedent.entree) + " / " + pct(r.variation_precedent.sortie) : `<span class="na small">aucun changement observé</span>`}</td>
-      <td class="n">${num(r.contexte)}</td><td class="small">${esc(date(r.verifie))}</td></tr>`).join("") + `</tbody></table></div>`;
+      <td class="n">${num(r.contexte)}</td><td class="small">vérifié ${esc(date(r.verifie))}${r.ajout_catalogue ? `<br><span class="mut">ajouté le ${esc(r.ajout_catalogue)}</span>` : ""}<br><span class="mut">${esc(r.devise || "")} · ${esc(r.source || "")}</span></td></tr>`).join("") + `</tbody></table></div>`;
   $("t-sub").innerHTML = `<h2>Abonnements</h2><div class="tbl"><table><thead><tr><th>Fournisseur</th><th>Offre</th><th>Prix</th><th>État</th></tr></thead><tbody>` +
     tf.abonnements.map(s => `<tr><td>${esc(s.fournisseur)}</td><td>${link(s.url, s.offre)}</td><td>${na(s.prix, "non vérifié") ?? esc(s.prix)}</td><td class="small">${esc(s.etat)}</td></tr>`).join("") + `</tbody></table></div>
     <h2>Inférence locale (matériel possédé)</h2>` + (tf.local.length ? `<div class="tbl"><table><thead><tr><th>Modèle</th><th>Génération (jetons/s, médiane)</th><th>Banc</th><th>Date</th></tr></thead><tbody>${tf.local.map(l => `<tr><td>${esc(l.modele)}</td><td class="n">${num(l.score, 1)}</td><td>${esc(l.banc)}</td><td>${esc(l.date)}</td></tr>`).join("")}</tbody></table></div>` : `<p class="na">Non mesuré : aucun banc local enregistré.</p>`) +
@@ -198,7 +254,35 @@ function simInit() {
   run();
 }
 
-const loaders = {resume, github, modeles, benchmarks, tarifs};
+let au = null;
+async function sources() {
+  const p = $("p-sources");
+  if (!au) au = await Promise.all([api("/api/observatoire/sources"), api("/api/observatoire/controle")]);
+  const [a, c] = au, fa = p.querySelector("#so-fa")?.value || "", et = p.querySelector("#so-et")?.value || "";
+  if (!p.querySelector("#so-fa")) {
+    p.innerHTML = `<div class="card"><h2>Bilan des sources</h2><p>${esc(a.sources)} sources (veille et Observatoire) · ${a.en_echec ? `<span class="tag bad">${esc(a.en_echec)} en échec</span>` : `<span class="tag ok">aucune en échec</span>`}
+      ${Object.entries(a.par_categorie).map(([k, v]) => `<span class="tag">${esc(k)} : ${esc(v)}</span>`).join(" ")}</p>
+      <div class="tbl"><table><thead><tr><th>Famille</th><th>Sources</th><th>En échec</th><th>Rétablies (7 j)</th></tr></thead><tbody>${Object.entries(a.par_famille).map(([k, f]) => `<tr><td>${esc(k)}</td><td class="n">${esc(f.sources)}</td><td class="n">${f.en_echec ? `<span class="tag bad">${esc(f.en_echec)}</span>` : "0"}</td><td class="n">${esc(f.retablies)}</td></tr>`).join("")}</tbody></table></div>
+      <p class="small mut">${esc(a.note)} Les dernières données valides restent affichées, avec leur ancienneté.</p></div>
+      <div class="filters"><label>Famille<select id="so-fa"><option value="">toutes</option>${Object.keys(a.par_famille).map(k => `<option>${esc(k)}</option>`).join("")}</select></label>
+      <label>État<select id="so-et"><option value="">tous</option><option value="echec">en échec</option><option value="rétablie">rétablie</option><option value="fiable">fiable</option></select></label></div><div id="so-body"></div>
+      <div class="card" id="so-ctl"></div>`;
+    ["so-fa", "so-et"].forEach(i => $(i).onchange = sources);
+    $("so-ctl").innerHTML = `<h2>Contrôles de cohérence et de provenance</h2><p>${esc(c.enregistrements)} enregistrements contrôlés · ${c.conforme ? `<span class="tag ok">conformes</span>` : `<span class="tag warn">${esc(c.nombre_anomalies)} anomalie(s)</span>`} · ${esc(c.contradictions.length)} contradiction(s) entre sources · ${esc(c.evolutions_sans_date_de_publication)} évolution(s) sans date de publication</p>` +
+      (c.anomalies.length ? `<ul class="small">${c.anomalies.slice(0, 30).map(x => `<li><span class="tag">${esc(x.type)}</span> ${esc(x.section)} · ${esc(x.cle)} : ${esc(x.detail)}</li>`).join("")}</ul>` : "") +
+      (c.contradictions.length ? `<ul class="small">${c.contradictions.map(x => `<li><span class="tag warn">contradiction</span> ${esc(x.cle)} (${esc(x.champ)}) : saisie officielle ${esc(x.saisie_manuelle)} du ${esc(x.date_saisie)} ≠ OpenRouter ${esc(x.openrouter)} — ${esc(x.lecture)}</li>`).join("")}</ul>` : "") +
+      `<p class="small mut">${esc(c.regle)} Commande : <code>python3 -m fygo intel observatoire --controle</code> · audit : <code>python3 -m fygo intel sources</code>.</p>`;
+  }
+  const rows = a.detail.filter(r => (!fa || r.famille === fa) && (!et || (et === "echec" ? r.en_echec : r.gravite === et)))
+    .sort((x, y) => (y.en_echec - x.en_echec) || x.nom.localeCompare(y.nom));
+  $("so-body").innerHTML = `<div class="tbl"><table><thead><tr><th>Source</th><th>État</th><th>Diagnostic</th><th>Dernier succès</th><th>Échecs (7 j)</th><th>Action</th></tr></thead><tbody>` +
+    rows.map(r => `<tr><td>${esc(r.nom)}<br><span class="small mut">${esc(r.famille)}</span></td><td><span class="tag ${GRAV[r.gravite] || ""}">${esc(r.gravite)}</span></td>
+      <td class="small">${r.categorie ? `<b>${esc(r.categorie)}</b> — ${esc(r.explication)}${r.derniere_erreur ? `<br><span class="mut">${esc(r.derniere_erreur)}</span>` : ""}` : "—"}</td>
+      <td class="small">${esc(date(r.dernier_succes))}${r.anciennete_donnees_j != null && r.anciennete_donnees_j > 2 ? ` <span class="tag old">données de ${esc(r.anciennete_donnees_j)} j</span>` : ""}${r.donnees ? `<br><span class="mut">${esc(r.donnees)}</span>` : ""}</td>
+      <td class="n">${esc(r.echecs_periode)}</td><td class="small">${esc(r.action || "")}</td></tr>`).join("") + `</tbody></table></div>`;
+}
+
+const loaders = {resume, github, modeles, benchmarks, tarifs, sources};
 const tabs = [...document.querySelectorAll("[role=tab]")];
 function show(t) {
   tabs.forEach(x => { const on = x === t; x.setAttribute("aria-selected", on); x.tabIndex = on ? 0 : -1; $(x.getAttribute("aria-controls")).hidden = !on; });

@@ -251,13 +251,20 @@ def handle_obs_get(system, path: str, q: dict):
         return 200, {"depots": o.github(arg("domaine"), arg("categorie")), "domaines": list(ob.GH_DOMAINS),
                      "interets_fygo": ob.FYGO_INTERESTS}
     if path == "/api/observatoire/modeles":
-        return 200, o.models(arg("fournisseur"), arg("type"))
+        return 200, o.models(arg("fournisseur"), arg("type"), arg("produit"), arg("statut"), arg("q"), arg("hors_sujet") == "1")
     if path == "/api/observatoire/benchmarks":
-        return 200, {"registre": ob.BENCHMARKS, "usages": ob.USAGES, "classement": o.ranking(arg("usage", "code"))}
+        return 200, {"registre": ob.BENCHMARKS, "usages": ob.USAGES, "dimensions": ob.DIMENSIONS, "classement": o.ranking(arg("usage", "code"))}
     if path == "/api/observatoire/tarifs":
         return 200, {"api": o.prices(arg("fournisseur"), arg("q")), "abonnements": o.subscriptions(),
                      "local": o.local_measures(), "reference": {**ob.REFERENCE_SCENARIO, "modeles": ob.REFERENCE_MODELES},
                      "officiels": {p["nom"]: v for p in ob.PROVIDERS for k, v in p["pages"].items() if k.startswith("tarif")}}
+    if path == "/api/observatoire/sources":
+        from .audit import audit
+        return 200, audit(o.db)
+    if path == "/api/observatoire/pistes":
+        return 200, o.pistes()
+    if path == "/api/observatoire/controle":
+        return 200, o.controle()
     if path == "/api/observatoire/historique":
         sec, key = arg("section"), arg("cle")
         if sec not in ob.SECTIONS or not key:

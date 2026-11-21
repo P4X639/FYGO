@@ -257,7 +257,7 @@ class TestFetcherRetry(unittest.TestCase):
         f.retry_wait, f.pause = 0, {}
         err = lambda: urllib.error.HTTPError("https://export.arxiv.org/x", 429, "Too Many Requests", {}, io.BytesIO(b""))
         ok = mock.MagicMock()
-        ok.__enter__.return_value.read.return_value = b"<feed/>"
+        ok.__enter__.return_value.read.side_effect = [b"<feed/>", b""]   # une vraie réponse finit par b"" (lecture complète, V0.14)
         with mock.patch("urllib.request.urlopen", side_effect=[err(), ok]) as u:
             self.assertEqual(f.get("https://export.arxiv.org/api/query?q=1"), b"<feed/>")
             self.assertEqual(u.call_count, 2)

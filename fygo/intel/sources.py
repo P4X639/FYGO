@@ -129,6 +129,19 @@ def iso(value: str) -> str:
     return ""
 
 
+
+def read_all(r, max_bytes: int) -> bytes:
+    """Lit une réponse jusqu'à la fin, ou jusqu'à max_bytes + 1 octets. read(n) seul peut rendre moins de n octets
+    (lecture partielle), ce qui tronquait des JSON et des flux XML (V0.14)."""
+    chunks, total = [], 0
+    while total <= max_bytes:
+        c = r.read(min(2**20, max_bytes + 1 - total))
+        if not c:
+            break
+        chunks.append(c)
+        total += len(c)
+    return b"".join(chunks)
+
 class Fetcher:
     """HTTP en lecture seule vers les seuls hôtes approuvés ; rythme minimal par hôte."""
 
@@ -155,15 +168,23 @@ class Fetcher:
         for attempt in (1, 2):
             try:
                 with urllib.request.urlopen(req, timeout=self.timeout) as r:
-                    data = r.read(MAX_BYTES + 1)
+                    data = read_all(r, MAX_BYTES)
                 break
             except urllib.error.HTTPError as e:
                 # limitation de débit du serveur (arXiv en particulier) : une seule nouvelle tentative, après le délai
                 # demandé (Retry-After), borné à 60 s ; jamais de boucle
-                if e.code not in (429, 503) or attempt == 2:
+                hd = e.headers or {}
+                # quota GitHub épuisé (403, x-ratelimit-remaining = 0) : attendre la réinitialisation si elle est proche (V0.14)
+                gh_wait = None
+                if e.code == 403 and host == "api.github.com" and hd.get("x-ratelimit-remaining") == "0":
+                    try:
+                        gh_wait = float(hd.get("x-ratelimit-reset", "")) - time.time() + 1
+                    except ValueError:
+                        gh_wait = None
+                if attempt == 2 or (e.code not in (429, 503) and not (gh_wait is not None and 0 <= gh_wait <= 75)):
                     raise
-                ra = (e.headers or {}).get("Retry-After", "")
-                time.sleep(min(60.0, float(ra)) if ra.strip().isdigit() else self.retry_wait)
+                ra = hd.get("Retry-After", "")
+                time.sleep(gh_wait if gh_wait is not None else min(60.0, float(ra)) if ra.strip().isdigit() else self.retry_wait)
             finally:
                 self.last[host] = time.time()
                 self.requests += 1

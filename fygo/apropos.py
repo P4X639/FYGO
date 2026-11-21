@@ -169,6 +169,31 @@ def functions(cfg) -> dict:
             "source": "configuration chargée par cette instance (FYGO_CONFIG ou fygo.toml) ; environnement du seul processus fygo-ui"}
 
 
+def observatoire_state(cfg) -> dict | None:
+    """État réel de l'Observatoire IA (V0.14) : dernière collecte lue dans intel.db (lecture seule), minuteur installé ou non."""
+    import sqlite3
+    try:
+        db = Path(cfg.data_dir) / "intel.db" if cfg else None
+    except Exception:  # noqa: BLE001
+        db = None
+    last = None
+    if db and db.exists():
+        try:
+            con = sqlite3.connect(f"file:{db}?mode=ro", uri=True, timeout=2)
+            try:
+                last = con.execute("SELECT started, status FROM obs_collects ORDER BY id DESC LIMIT 1").fetchone()
+            finally:
+                con.close()
+        except sqlite3.Error:
+            last = None
+    timer = (Path.home() / ".config/systemd/user/fygo-observatoire.timer").exists()
+    when = time.strftime("%d/%m/%Y %H:%M", time.localtime(last[0])) if last else None
+    return {"nom": "Observatoire IA", "nature": "expérimental",
+            "detail": (f"dernière collecte le {when} ({last[1]})" if last else "jamais collecté") + " ; collecte automatique "
+                      + ("installée (minuteur fygo-observatoire.timer)" if timer else "non activée : collecte manuelle seulement"),
+            "source": "var/intel.db (table obs_collects) et ~/.config/systemd/user"}
+
+
 # --- 5 : expérimental et simulé ----------------------------------------------------------------------------------------
 def experimental(cfg) -> list[dict]:
     out = []
@@ -180,6 +205,9 @@ def experimental(cfg) -> list[dict]:
     if cfg and cfg.get("knowledge.bilingual.enabled") is not None:
         out.append({"nom": "RAG bilingue", "nature": "expérimental", "detail": "désactivé" if not cfg.get("knowledge.bilingual.enabled") else "activé",
                     "source": "fygo.toml [knowledge.bilingual]"})
+    obs = observatoire_state(cfg)
+    if obs:
+        out.append(obs)
     from .dashboard import features
     for f in features():
         st = f["state"]
