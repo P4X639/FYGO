@@ -363,6 +363,9 @@ def make_server(system: System, host: str | None = None, port: int | None = None
             if u.path == "/api/labo":                           # laboratoire de modèles : mesures enregistrées, lecture seule
                 from .labo import payload as labo_payload
                 return self._send(200, labo_payload(system))
+            if u.path == "/api/ressources":                      # V0.12 : mémoire GPU réelle, inactivité, proposition (lecture seule)
+                from .resources import cached_snapshot
+                return self._send(200, cached_snapshot(system.cfg))
             if u.path == "/api/dashboard":
                 from .dashboard import snapshot
                 return self._send(200, snapshot(system))

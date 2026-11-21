@@ -457,8 +457,11 @@ class Assistant:
         adm = self.s.creative.admission("txt2img", data.get("model"))
         if not adm["ok"]:
             self.s.store.event("chat_media_refused", {"proposal": pid, "reasons": adm["reasons"]}, actor=ROLE)
+            from fygo.resources import describe
+            hint = describe(adm.get("proposition"))
             return (f"Image **non générée** (proposition {pid}) : " + " ; ".join(adm["reasons"]) +
-                    ". Rien n'a été lancé ; cette proposition reste valable : répondez de nouveau « oui » plus tard pour réessayer.")
+                    ". Rien n'a été lancé ; cette proposition reste valable : répondez de nouveau « oui » plus tard pour réessayer."
+                    + (f" {hint}" if hint else ""))
         g = self.s.guardian.child(self.a.media_dir())
         self.a.media_dir().mkdir(parents=True, exist_ok=True)
         self.s.store.event("chat_mission", {"proposal": pid, "kind": "image", "approved_by": "utilisateur du chat"}, None, ROLE)

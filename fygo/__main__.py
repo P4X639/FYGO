@@ -164,7 +164,12 @@ def main(argv: list[str] | None = None) -> int:
     data_parser(sub)                                     # assistant d'analyse de données (fygo/dataset.py, EXPÉRIMENTAL)
     from .docreport import add_parser as doc_parser
     doc_parser(sub)                                      # documents produits reproductibles (fygo/docreport.py, EXPÉRIMENTAL)
+    from .resources import add_parser as res_parser
+    res_parser(sub)                                      # ressources GPU (fygo/resources.py, EXPÉRIMENTAL, lecture seule)
     a = ap.parse_args(argv)
+    if a.cmd == "resources":                             # ni base ni modèles : lectures de la machine, propositions, simulation
+        from .resources import cli as res_cli
+        return res_cli(a)
     if a.cmd == "data":                                  # n'ouvre ni la base, ni les modèles : configuration seule
         from .dataset import cli as data_cli
         return data_cli(a)
