@@ -594,3 +594,27 @@ se développe dans un clone isolé et ne touche pas la production.
   git reset --hard prod-avant-v013
   systemctl --user restart fygo-ui
   ```
+
+## Mission V0.14 du 21/11 (14 h 20 → 15 h 40) — Observatoire exploitable, candidate non déployée
+
+- **Palier 2 de la V0.13 fait** : première collecte manuelle en production à 14 h 22, état « partiel », 854 entrées.
+  Sauvegarde préalable : `~/backups/v014/intel-avant-collecte.db`.
+- **Candidate `v014-rc1`** : branche `v014`, clone `~/experiments/fygo-v014`, rapatriée ici **sans fusion**.
+  - 908 tests OK.
+  - Rapport : `docs/V014-RAPPORT.md` (sur la branche) ; journal : `~/experiments/MISSION-V014.md`.
+- **Contenu :**
+  - correctifs de collecte : lecture partielle, aussi dans la veille ; cache ; quotas GitHub ;
+  - SWE-bench et LMArena en 6 tableaux ;
+  - évolutions des 10 assistants (statut, hors-sujet) ;
+  - audit des sources (`fygo intel sources`) ;
+  - `--controle`, `--dues`, `--pistes` ;
+  - interfaces.
+- **Production inchangée** (`main` a855a75, santé VERTE). Aucun minuteur Observatoire n'est installé, aucune
+  notification.
+- **En attente du propriétaire** : `docs/V014-RAPPORT.md` § 6.
+  1. Fusion de la V0.14 (palier 1).
+  2. Collecte quotidienne avec `--dues`, à 7 h 40.
+  3. Réduction des requêtes arXiv.
+  4. Jeton GitHub.
+  5. Copilot.
+- **Bilan de la surveillance V0.12** : `python3 scripts/surveillance-v012.py --bilan`, après le 22/11 à 8 h 20.
