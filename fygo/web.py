@@ -324,6 +324,14 @@ def make_server(system: System, host: str | None = None, port: int | None = None
                 pend = KbImport(system).pending()
                 return self._send(200, [{**{k: b[k] for k in ("name", "description", "docs", "chunks", "embedded", "updated")},
                                          "en_attente": pend.get(b["name"], 0)} for b in system.knowledge.list()])
+            if u.path == "/api/import/registre":                    # V0.12 : provenance, verdicts, indexation, contrôle qualité
+                from .kbimport import KbImport
+                base = q.get("base", [""])[0]
+                try:
+                    system.knowledge.info(base)
+                except Exception as e:                              # base inconnue
+                    return self._send(404, {"error": str(e)[:200]})
+                return self._send(200, KbImport(system).registry(base, int(q.get("limite", ["100"])[0] or 100)))
             if u.path in ("/api/import/analyse", "/api/import/documents"):
                 base = q.get("base", [""])[0]
                 try:
@@ -369,6 +377,9 @@ def make_server(system: System, host: str | None = None, port: int | None = None
             if u.path == "/api/labo":                           # laboratoire de modèles : mesures enregistrées, lecture seule
                 from .labo import payload as labo_payload
                 return self._send(200, labo_payload(system))
+            if u.path == "/api/ressources":                      # V0.12 : mémoire GPU réelle, inactivité, proposition (lecture seule)
+                from .resources import cached_snapshot
+                return self._send(200, cached_snapshot(system.cfg))
             if u.path == "/api/dashboard":
                 from .dashboard import snapshot
                 return self._send(200, snapshot(system))
@@ -454,7 +465,8 @@ def make_server(system: System, host: str | None = None, port: int | None = None
                 files = body.get("fichiers")
                 if not isinstance(files, list) or not files or not all(isinstance(f, str) for f in files):
                     return self._send(400, {"error": "liste « fichiers » requise"})
-                accept = tuple(a for a in (body.get("accepter") or []) if a in ("homonyme", "suspect"))
+                from .kbimport import accepted_set
+                accept = tuple(sorted(accepted_set([a for a in (body.get("accepter") or []) if isinstance(a, str)])))
                 with jobs_lock:
                     if any(j["etat"] == "en cours" for j in jobs.values()):
                         return self._send(409, {"error": "une indexation est déjà en cours"})
@@ -471,6 +483,14 @@ def make_server(system: System, host: str | None = None, port: int | None = None
                         jobs[jid].update(etat="échec", erreur=str(e)[:200])
                 threading.Thread(target=work, daemon=True, name=f"indexation-{jid}").start()
                 return self._send(202, {"tache": jid})
+            if path == "/api/import/orienter":                     # V0.12 : proposition de base acceptée → boîte de l'autre base
+                s = auth.write(self.headers, "import.deposer")
+                from .kbimport import KbImport
+                try:
+                    return self._send(200, KbImport(system).redirect(str(body.get("base", "")), str(body.get("fichier", "")),
+                                                                     str(body.get("vers", "")), f"web ({s.role}, session {s.id})"))
+                except Exception as e:                             # base inconnue, fichier absent, nom refusé
+                    return self._send(400, {"error": str(e)[:200]})
             if path == "/api/session":                               # échange d'un code à usage unique contre une session
                 if auth.mode != "session":
                     raise AuthError(403, "identité par session non activée")

@@ -113,7 +113,17 @@ class Creative:
                     fcntl.flock(fh, fcntl.LOCK_UN)
                 except OSError:
                     reasons.append("une génération multimédia est déjà en cours")
-        return {"ok": not reasons, "reasons": reasons, "margin_gb": margin, **info}
+        out = {"ok": not reasons, "reasons": reasons, "margin_gb": margin, **info}
+        if any(r.startswith("mémoire GPU libre insuffisante") for r in reasons) and self.cfg.get("resources.propose_on_refusal", True):
+            # V0.12 : au lieu d'un refus sec, ce que le gestionnaire de ressources PROPOSERAIT (décharger un modèle inactif,
+            # ou attendre). Lecture seule : rien n'est déchargé, la décision reste humaine (docs/V012-RESSOURCES.md).
+            try:
+                from .resources import propose
+                p = propose(self.cfg, "video" if task in ("txt2vid", "img2vid") else "image")
+                out["proposition"] = {k: p.get(k) for k in ("decision", "raisons", "actions", "mode", "execute")}
+            except Exception as e:                       # noqa: BLE001 — la proposition ne doit jamais casser l'admission
+                out["proposition"] = {"erreur": f"{type(e).__name__}: {str(e)[:120]}"}
+        return out
 
     def catalog(self) -> dict:
         runs = self.store.rows("SELECT json_extract(data,'$.model') AS model, COUNT(*) AS n, ROUND(AVG(json_extract(data,'$.seconds')),1) AS seconds "

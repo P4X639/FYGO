@@ -71,6 +71,7 @@ DISPONIBILITES = {
     "indisponible": "Indisponible",
     "prevue": "Pas encore disponible",
     "non-verifiee": "Non vérifiée (aucune sonde)",
+    "fichier": "Fichier présent (consultation et modification par le propriétaire)",
 }
 OPTION_RE = re.compile(r"^([a-z][a-z0-9_]*(?:\.[a-z0-9_]+){1,4})(?:=([A-Za-z0-9_-]{1,40}))?$")
 OPTION_DENY = re.compile(r"key|secret|token|password|passwd|credential|cle", re.I)   # jamais de réglage sensible
@@ -220,6 +221,19 @@ def _units(names: list[str]) -> dict:
         return {}
 
 
+def _enabled(names: list[str]) -> dict:
+    """V0.12 : unité arrêtée volontairement (« disabled ») ou arrêtée alors qu'elle devrait tourner (« enabled ») ?
+    Lecture seule (`systemctl --user is-enabled`) ; vide si illisible."""
+    if not names:
+        return {}
+    try:
+        r = subprocess.run(["systemctl", "--user", "is-enabled", *names], capture_output=True, text=True, timeout=5)
+        states = r.stdout.split()
+        return dict(zip(names, states)) if len(states) == len(names) else {}
+    except (OSError, subprocess.SubprocessError):
+        return {}
+
+
 def _http(url: str) -> tuple[bool, str]:
     try:
         with urllib.request.urlopen(urllib.request.Request(url, method="GET"), timeout=PROBE_TIMEOUT) as r:
@@ -310,6 +324,9 @@ def code_state(s: dict) -> dict:
         return {"etat": "present", "detail": "vérifié : " + ", ".join(checks)}
     if s.get("sonde") or s.get("url"):
         return {"etat": "present" if s["maturite"] != "prevu" else "absent", "detail": "service ou page (voir l'état)"}
+    if s.get("doc") and not s.get("option"):                     # V0.12 : fonction portée par un fichier (fygo.toml…)
+        return ({"etat": "present", "detail": f"vérifié : {s['doc']} présent"} if (ROOT / s["doc"]).is_file()
+                else {"etat": "absent", "detail": f"introuvable : {s['doc']}"})
     return {"etat": "non-verifie", "detail": "rien à vérifier (réglage ou document)"}
 
 
@@ -338,7 +355,8 @@ def availability(s: dict, etat: str, code: str) -> str:
              "prevu": "prevue"}.get(etat)
     if fixed or etat != "sans-interface" or code != "present":
         return fixed or "non-verifiee"
-    return "chat" if s.get("outil") else "commande" if s.get("commande") else "reglage" if s.get("option") else "non-verifiee"
+    return "chat" if s.get("outil") else "commande" if s.get("commande") else "reglage" if s.get("option") else \
+        "fichier" if s.get("doc") else "non-verifiee"
 
 
 def probe(services: list[dict], fygo_version: str, base: str | None = None, cfg=None) -> dict:
@@ -404,6 +422,8 @@ def probe(services: list[dict], fygo_version: str, base: str | None = None, cfg=
         v = s.get("version")
         version = fygo_version if v == "fygo" else vres.get(v) if v and v.startswith("http") else v
         out[s["id"]] = {"etat": etat, "detail": detail, "version": version, "code": code, "option_etat": opt}
+        if etat == "arrete" and sonde and sonde.startswith("systemd:"):
+            out[s["id"]]["unite"] = sonde[8:]
     # dépendances : un service dont une dépendance est arrêtée ou absente du registre est « indisponible » (sa propre sonde
     # peut répondre, mais il ne rend pas le service attendu) ; l'état de chaque dépendance est joint à l'entrée
     names = {s["id"]: s.get("nom", s["id"]) for s in services}
@@ -414,6 +434,11 @@ def probe(services: list[dict], fygo_version: str, base: str | None = None, cfg=
         if down and out[s["id"]]["etat"] in ("actif", "sans-interface", "inconnu", "non-verifie"):
             out[s["id"]]["etat"] = "indisponible"
             out[s["id"]]["detail"] = "dépend de : " + ", ".join(f"{x['nom']} ({'arrêté' if x['etat'] == 'arrete' else 'absent du registre'})" for x in down)
+    stopped = sorted({o["unite"] for o in out.values() if o.get("unite")})
+    enabled = _enabled(stopped)
+    for o in out.values():
+        if o.get("unite"):
+            o["unite_activee"] = enabled.get(o.pop("unite"), "inconnu")
     for s in services:
         o = out[s["id"]]
         o["disponibilite"] = availability(s, o["etat"], o["code"]["etat"])
@@ -441,10 +466,18 @@ def payload(system=None, *, paths: list[Path] | None = None, now: float | None =
             from .config import Config
             cfg = Config()
         states = probe(services, f"{vi.get('stable')} (dév. {vi.get('development')}) · {vi.get('commit')}", base=base, cfg=cfg)
+        from .portal_sections import ETATS_PUBLICS, build, public_state
+        merged = []
+        for s in services:
+            m = s | states[s["id"]]
+            m["etat_public"], m["etat_public_raison"] = public_state(m)   # V0.12 : cinq états, dérivés de l'état vérifié
+            merged.append(m)
         data = {"genere": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(now)), "cache_s": CACHE_S, "version": vi.get("label"),
                 "categories": CATEGORIES, "maturites": MATURITES, "acces": ACCES, "vues": VUES,
-                "statuts": STATUTS, "disponibilites": DISPONIBILITES,
-                "services": [s | states[s["id"]] for s in services], "rejets": rejected,
+                "statuts": STATUTS, "disponibilites": DISPONIBILITES, "etats_publics": ETATS_PUBLICS,
+                "compte_public": {k: sum(1 for m in merged if m["etat_public"] == k) for k in ETATS_PUBLICS},
+                "sections": build(merged, system),
+                "services": merged, "rejets": rejected,
                 "accueil": [s["id"] for s in sorted((s for s in services if s.get("accueil")), key=lambda s: s["accueil"])]}
         if paths is None:
             _cache.update(t=now, data=data)

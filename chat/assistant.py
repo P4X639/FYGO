@@ -489,8 +489,11 @@ class Assistant:
         adm = self.s.creative.admission("txt2img", data.get("model"))
         if not adm["ok"]:
             self.s.store.event("chat_media_refused", {"proposal": pid, "reasons": adm["reasons"]}, actor=ROLE)
+            from fygo.resources import describe
+            hint = describe(adm.get("proposition"))
             return (f"Image **non générée** (proposition {pid}) : " + " ; ".join(adm["reasons"]) +
-                    ". Rien n'a été lancé ; cette proposition reste valable : répondez de nouveau « oui » plus tard pour réessayer.")
+                    ". Rien n'a été lancé ; cette proposition reste valable : répondez de nouveau « oui » plus tard pour réessayer."
+                    + (f" {hint}" if hint else ""))
         g = self.s.guardian.child(self.a.media_dir())
         self.a.media_dir().mkdir(parents=True, exist_ok=True)
         self.s.store.event("chat_mission", {"proposal": pid, "kind": "image", "approved_by": "utilisateur du chat"}, None, ROLE)
@@ -589,7 +592,10 @@ class Assistant:
             raise KeyError(model)
         model = model or self.s.brain.pick("agent", "speed", "tools").name
         convo = str(body.get("chat_id") or "")[:64]
-        messages = [{"role": "system", "content": SYSTEM + self.hints()}] + [
+        from chat import convmemory
+        msgs, memory = convmemory.prepare(msgs, self.s.store, text_of)   # V0.12, désactivée par défaut
+        messages = [{"role": "system", "content": SYSTEM + self.hints()}] + (
+            [{"role": "system", "content": memory}] if memory else []) + [
             {"role": m["role"], "content": text_of(m["content"]).split("\n\n---\n**Actions")[0].split("\n\n---\n**Sources citées")[0][:3000]} for m in msgs[-8:]]
         tools, actions, proposals, consulted = self.tools(), [], [], []
         docs = self.fygo_docs(text_of(msgs[-1]["content"]))

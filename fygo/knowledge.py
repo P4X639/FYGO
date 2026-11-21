@@ -198,8 +198,11 @@ class Knowledge:
             out += [_norm(v) for v in got] if got and len(got) == len(texts[i:i + 16]) else [None] * len(texts[i:i + 16])
         return out
 
-    def add(self, name: str, path, *, license: str = "", url: str = "", quality: bool = False, meta: dict | None = None) -> dict:
-        """Ajoute ou met à jour un document. Inchangé = rien à faire ; modifié = remplacé ; même contenu sous un autre nom = doublon ignoré."""
+    def add(self, name: str, path, *, license: str = "", url: str = "", quality: bool = False, meta: dict | None = None,
+            keep_shared_chunks: bool = False) -> dict:
+        """Ajoute ou met à jour un document. Inchangé = rien à faire ; modifié = remplacé ; même contenu sous un autre nom = doublon ignoré.
+        `keep_shared_chunks` (V0.12, nouvelle version d'un document) : garder les passages identiques à ceux d'un autre document
+        de la base — sinon une version 2 perdrait tout ce qu'elle partage avec la version 1."""
         self.info(name)
         path = Path(path).resolve()
         sha, src = hashlib.sha256(path.read_bytes()).hexdigest(), str(path)
@@ -222,7 +225,7 @@ class Knowledge:
         fresh, dup = [], 0
         for p in parts:
             h = _thash(p)
-            if h in known or len(p) < 40:
+            if (h in known and not keep_shared_chunks) or len(p) < 40:
                 dup += h in known
                 continue
             known.add(h)

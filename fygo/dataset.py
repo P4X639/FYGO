@@ -183,9 +183,15 @@ def _header(names: list[str], limits: Limits) -> tuple[list[str], list[str]]:
     return out, notes
 
 
+_SHARE_MAX = 50_000                     # V0.12 : valeurs distinctes partagées par colonne (au-delà : colonne d'identifiants)
+
+
 def _square(columns, raw_rows, meta, clock):
     width, short, long_ = len(columns), [], []
     rows = []
+    # V0.12 (fichier de 500 000 lignes : 1,7 Go) : une seule chaîne par valeur répétée d'une colonne (« non », « Web »,
+    # « 289,00 € »…) au lieu d'une par cellule. Même contenu, moins de mémoire ; rien n'est modifié.
+    shared = [{} for _ in range(width)]
     for i, r in enumerate(raw_rows, 1):
         if len(r) < width:
             short.append(i)
@@ -194,6 +200,13 @@ def _square(columns, raw_rows, meta, clock):
             if any(c.strip() for c in r[width:]):
                 long_.append(i)
             r = r[:width]
+        for j, x in enumerate(r):
+            d = shared[j]
+            y = d.get(x)
+            if y is not None:
+                r[j] = y
+            elif len(d) < _SHARE_MAX:
+                d[x] = x
         rows.append(r)
         if i % 1000 == 0:
             clock.check()
@@ -658,9 +671,30 @@ def types_of(t: Table) -> dict:
     out = {}
     for j, c in enumerate(t.columns):
         obs = {k: 0 for k in TYPES}
+        memo: dict = {}
         for r in t.rows:
-            obs[classify(r[j], t.decimal_comma)] += 1
+            x = r[j]
+            k = memo.get(x)
+            if k is None:
+                k = classify(x, t.decimal_comma)
+                if len(memo) < _SHARE_MAX:
+                    memo[x] = k
+            obs[k] += 1
         out[c] = (column_type(obs), {k: n for k, n in obs.items() if n})
+    return out
+
+
+def _values(cells, ctype: str, decimal_comma: bool) -> list:
+    """V0.12 : `value` de chaque cellule, calculée une fois par texte distinct (même résultat, moins de temps)."""
+    memo: dict = {}
+    out = []
+    for x in cells:
+        v = memo.get(x, memo)
+        if v is memo:
+            v = value(x, ctype, decimal_comma)
+            if len(memo) < _SHARE_MAX:
+                memo[x] = v
+        out.append(v)
     return out
 
 
@@ -774,7 +808,7 @@ def profile_rows(t: Table, idx: list[int], types: dict, clock: Clock, marks: dic
         if nc and nc.get("unite"):
             d["unite"] = nc["unite"]
         if ctype in ("entier", "decimal", "date", "booleen"):
-            vals = [(i, value(x, ctype, t.decimal_comma)) for i, x in present]
+            vals = list(zip([i for i, _ in present], _values([x for _, x in present], ctype, t.decimal_comma)))
         else:
             vals = present
         d["distincts"] = len({v for _, v in vals})
@@ -853,7 +887,7 @@ def _agg(a: dict, members: list[int], t: Table, types: dict):
     if ct == "texte":
         vals = [x.strip() for x in cells]
     else:
-        vals = [value(x, ct, t.decimal_comma) for x in cells]
+        vals = _values(cells, ct, t.decimal_comma)
     if fn == "distincts":
         return len(set(vals)), ignored
     if not vals:
@@ -1289,7 +1323,15 @@ def normalize_fr(t: Table, clock: Clock) -> dict:
         cells = [(i, r[j]) for i, r in enumerate(t.rows) if r[j].strip()]
         if not cells:
             continue
-        nums = [(i, parse_number_fr(x)) for i, x in cells]
+        memo: dict = {}                           # V0.12 : une analyse par texte distinct (fichiers volumineux)
+        nums = []
+        for i, x in cells:
+            p = memo.get(x, memo)
+            if p is memo:
+                p = parse_number_fr(x)
+                if len(memo) < _SHARE_MAX:
+                    memo[x] = p
+            nums.append((i, p))
         ok = [(i, p) for i, p in nums if p]
         if len(ok) == len(cells):
             units = sorted({p[1] for _, p in ok if p[1]})
@@ -1297,8 +1339,11 @@ def normalize_fr(t: Table, clock: Clock) -> dict:
                 out["unites_heterogenes"][c] = units
                 continue
             changed = 0
+            texts: dict = {}
             for i, p in ok:
-                txt = _num_text(p[0])
+                txt = texts.get(p[0])
+                if txt is None:
+                    txt = texts.setdefault(p[0], _num_text(p[0])) if len(texts) < _SHARE_MAX else _num_text(p[0])
                 if t.rows[i][j].strip() != txt:
                     t.rows[i][j] = txt
                     changed += 1
@@ -1308,8 +1353,18 @@ def normalize_fr(t: Table, clock: Clock) -> dict:
                     d.update(unite=units[0], sans_unite=sum(1 for _, p in ok if not p[1]))
                 out["colonnes"][c] = d
             continue
-        dates = [(i, x, parse_date_fr(x)) for i, x in cells]
-        if all(p for _, _, p in dates):
+        dmemo: dict = {}
+        dates = []
+        for i, x in cells:                        # V0.12 : arrêt à la première cellule qui n'est pas une date
+            p = dmemo.get(x, dmemo)
+            if p is dmemo:
+                p = parse_date_fr(x)
+                if len(dmemo) < _SHARE_MAX:
+                    dmemo[x] = p
+            if not p:
+                break
+            dates.append((i, x, p))
+        if len(dates) == len(cells):
             changed, fr, proof = 0, 0, False
             for i, x, p in dates:
                 m = _FR_DATE_LOOSE.fullmatch(x.strip())
@@ -1362,13 +1417,21 @@ def _quasi_key(cell: str):
 def quasi_duplicates(t: Table, idx: list[int], ncols: int) -> dict:
     """Quasi-doublons parmi les enregistrements retenus : identiques une fois chaque cellule normalisée (nombre → valeur
     et unité, date → ISO, texte → minuscules et espaces réduits) mais PAS exactement identiques. Signalés, jamais retirés."""
-    exact, groups = set(), {}
+    exact, groups, memo = set(), {}, {}
     for i in idx:
         raw = tuple(x.strip() for x in _raw(t, i)[:ncols])
         if raw in exact:
             continue
         exact.add(raw)
-        groups.setdefault(tuple(_quasi_key(x) for x in raw), []).append(i + 1)
+        key = []
+        for x in raw:                             # V0.12 : clé calculée une fois par texte distinct
+            k = memo.get(x)
+            if k is None:
+                k = _quasi_key(x)
+                if len(memo) < _SHARE_MAX:
+                    memo[x] = k
+            key.append(k)
+        groups.setdefault(tuple(key), []).append(i + 1)
     g = [v for v in groups.values() if len(v) > 1]
     return {"regle": "identiques après normalisation (nombre et unité, date ISO, casse, espaces), pas exactement identiques ; "
                      "signalés, non retirés", "groupes": len(g), "lignes_en_trop": sum(len(v) - 1 for v in g), "exemples": g[:10]}
@@ -1387,10 +1450,11 @@ def duplicate_rows(t: Table, ncols: int) -> list[int]:
     return dup
 
 
-def prepare(operation: dict, roots: list[Path], limits: Limits, clock: Clock):
+def prepare(operation: dict, roots: list[Path], limits: Limits, clock: Clock, table: "Table | None" = None):
     """Lecture + marqueurs de manquants + typage + colonnes calculées + filtres + dédoublonnage :
-    (table, types, filtres, indices, marqueurs, détections)."""
-    t = load(operation["fichier"], roots, limits, operation.get("feuille"), clock)
+    (table, types, filtres, indices, marqueurs, détections). `table` (V0.12) : table que l'appelant vient de lire avec
+    `load` pour la même source (une seule lecture du fichier) ; elle est modifiée en place."""
+    t = table if table is not None else load(operation["fichier"], roots, limits, operation.get("feuille"), clock)
     tokens = parse_missing(operation.get("manquants"))
     marks = apply_missing(t, tokens)
     if operation.get("normaliser"):              # V0.11 : nombres et dates « à la française », unités (règles : normalize_fr)
@@ -1415,9 +1479,12 @@ def prepare(operation: dict, roots: list[Path], limits: Limits, clock: Clock):
     return t, types, filters, idx, tokens, marks
 
 
-def anomalies_rows(t: Table, idx: list[int], types: dict, cols: list[str] | None, seuil_z: float, clock: Clock) -> dict:
+def anomalies_rows(t: Table, idx: list[int], types: dict, cols: list[str] | None, seuil_z: float, clock: Clock,
+                   by_gap: bool = False) -> dict:
     """Valeurs aberrantes par colonne numérique : règle IQR (hors de [Q1 − 1,5 IQR ; Q3 + 1,5 IQR]) et z-score
-    (|x − moyenne| / écart-type échantillon > seuil), avec les enregistrements concernés ; doublons exacts et manquants."""
+    (|x − moyenne| / écart-type échantillon > seuil), avec les enregistrements concernés ; doublons exacts et manquants.
+    `by_gap` (V0.12) : valeurs du z-score listées par |z| décroissant (à égalité, par numéro) AVANT la troncature à 50 —
+    sinon, sur un vrai fichier, les plus fortes peuvent ne jamais être montrées. La liste IQR reste dans l'ordre du fichier."""
     if not 0 < seuil_z <= 10:
         raise DataError("seuil_z : entre 0 et 10")
     names = cols or [c for c in t.columns if types[c][0] in ("entier", "decimal")]
@@ -1438,6 +1505,8 @@ def anomalies_rows(t: Table, idx: list[int], types: dict, cols: list[str] | None
             xs = [v for _, v in vals]
             m, sd = math.fsum(xs) / len(xs), statistics.stdev(xs)
             z = [{"enregistrement": i + 1, "valeur": v, "z": (v - m) / sd} for i, v in vals if sd and abs(v - m) / sd > seuil_z]
+            if by_gap:
+                z.sort(key=lambda x: (-abs(x["z"]), x["enregistrement"]))
             d["zscore"] = {"moyenne": m, "ecart_type": sd, "seuil": seuil_z, "compte": len(z), "valeurs": z[:50]}
         out[c] = d
         clock.check()
@@ -1500,7 +1569,11 @@ def run(operation: dict, roots: list[Path], limits: Limits | None = None, prepar
         cols = list(operation.get("colonnes") or []) or None
         seuil = float(3.0 if operation.get("seuil_z") is None else operation["seuil_z"])
         op.update(colonnes=cols, seuil_z=seuil)
-        res = anomalies_rows(t, idx, types, cols, seuil, clock)
+        if operation.get("ordre") is not None:   # V0.12 : présent seulement s'il est demandé (résultats antérieurs inchangés)
+            if operation["ordre"] != "ecart":
+                raise DataError("anomalies : ordre « ecart » seulement (défaut : ordre du fichier)")
+            op["ordre"] = "ecart"
+        res = anomalies_rows(t, idx, types, cols, seuil, clock, op.get("ordre") == "ecart")
     else:
         spec = {k: operation.get(k) for k in ("genre", "x", "y", "agg", "classes", "top")}
         if spec["agg"] is not None:
@@ -1577,6 +1650,19 @@ def verify(result: dict, roots: list[Path]) -> dict:
             checks.append({"calcul": c["id"], "operation": "valeurs dérivées (" + c["derivation"]["fonction"] + ")",
                            "conforme": ok, **({} if ok else {"raison": "valeurs dérivées (parts, évolutions) modifiées"})})
     return {"conforme": all(c["conforme"] for c in checks), "verifications": checks}
+
+
+def verify_file(path: Path, roots: list[Path]) -> dict:
+    """`verify` d'un fichier de résultat ou de journal ; pour un journal d'analyse (V0.12), les livrables du même dossier
+    listés dans `livrables.json` (XLSX, PDF, CSV) sont relus et comparés au journal, lui-même recalculé depuis la source."""
+    raw = path.read_bytes()
+    j = json.loads(raw.decode("utf-8"))
+    v = verify(j, roots)
+    if "calculs" in j:
+        from .datalivrable import verify_folder
+        v["verifications"] += verify_folder(path.parent, j, raw)
+        v["conforme"] = all(c["conforme"] for c in v["verifications"])
+    return v
 
 
 # --- sorties : neutralisation, Markdown, CSV, SVG -------------------------------------------------------------------
@@ -1792,6 +1878,12 @@ def html_page(title: str, blocks: list[str], source: str = "") -> str:
             + "".join(blocks) + (f'<p class="src">{html.escape(source)}</p>' if source else "") + "</body></html>\n")
 
 
+def _safe_write_bytes(path: Path, data: bytes) -> None:
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, "O_NOFOLLOW", 0), 0o644)
+    with os.fdopen(fd, "wb") as f:
+        f.write(data)
+
+
 def _safe_write(path: Path, text: str) -> None:
     fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, "O_NOFOLLOW", 0), 0o644)
     with os.fdopen(fd, "w", encoding="utf-8") as f:
@@ -1983,7 +2075,7 @@ def cli(a, cfg=None) -> int:
             p = Path(a.fichier)
             if p.is_symlink() or not p.is_file():
                 raise Denied(f"résultat illisible : {p}")
-            v = verify(json.loads(p.read_text(encoding="utf-8")), roots)
+            v = verify_file(p, roots)
             print(json.dumps(v, ensure_ascii=False, indent=2))
             return 0 if v["conforme"] else 2
         base = {"fichier": a.fichier, "feuille": a.feuille, "filtres": a.filtre, "manquants": parse_missing(missing)}

@@ -43,6 +43,9 @@ de docs/INTEGRATION-V09.md.
 
 ## Import guidé `/import`
 
+> V0.12 (branche `v012-docs`) : type réel, contrôles de sécurité, PDF scanné, quasi-doublons, nouvelles versions,
+> base proposée, contrôle qualité et registre de provenance — voir [V012-DOCUMENTS.md](V012-DOCUMENTS.md).
+
 Trois temps, chacun explicite :
 
 1. **Déposer** (`POST /api/import/depot?base=B&nom=F`, corps brut `application/octet-stream`, permission

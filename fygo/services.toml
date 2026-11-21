@@ -88,6 +88,38 @@ sonde = "route"
 version = "fygo"
 doc = "docs/GUIDE.md"
 
+[[service]]
+id = "documentation"
+nom = "Documentation"
+description = "Guide d'utilisation, documents du projet consultables et recherche dans la documentation (section de « À propos de FYGO »)."
+categorie = "administration"
+maturite = "production"
+usages = "lire le guide, consulter un document du projet"
+ressources = "aucune"
+acces = "local"
+limites = "Seuls les documents de la base fygo-docs sont consultables depuis la page (contrôlés à l'indexation) ; à jour au dernier import."
+intentions = "guide d'utilisation, mode d'emploi, lire la documentation"
+url = "/a-propos#guide"
+vue = "interface"
+sonde = "route"
+doc = "docs/GUIDE.md"
+
+[[service]]
+id = "feuille-de-route"
+nom = "Feuille de route"
+description = "Jalons faits, en cours et à faire, lus dans docs/ROADMAP.md (section de « À propos de FYGO »)."
+categorie = "administration"
+maturite = "production"
+usages = "savoir ce qui est prévu, ce qui reste à faire"
+ressources = "aucune"
+acces = "local"
+limites = "Reflète docs/ROADMAP.md à la dernière révision ; une ligne de feuille de route n'est pas une fonction disponible."
+intentions = "jalons, travaux prévus, prochaines versions"
+url = "/a-propos#roadmap"
+vue = "interface"
+sonde = "route"
+doc = "docs/ROADMAP.md"
+
 # --- Assistant, chat, recherche ------------------------------------------------------------------------------------
 
 [[service]]

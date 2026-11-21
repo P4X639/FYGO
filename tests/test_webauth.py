@@ -328,6 +328,44 @@ class TestGuidedImport(WebBase):
         dep = self.sys.store.rows("SELECT data FROM events WHERE kind='kb_import_deposit'")
         self.assertTrue(all("web (utilisateur" in json.loads(r["data"])["by"] for r in dep))
 
+    def wait(self, tache, h):
+        for _ in range(100):
+            p = self.req("GET", f"/api/import/progression?tache={tache}", headers=h)[1]
+            if p["etat"] != "en cours":
+                return p
+            time.sleep(0.1)
+        return p
+
+    def test_v012_version_registry_and_redirect(self):
+        """V0.12 : nouvelle version indexée à côté sur acceptation explicite ; registre de provenance ; orientation ; exécutable refusé."""
+        self.sys.knowledge.create("essai-import", "base de test")
+        self.sys.knowledge.create("autre", "autre base")
+        u, o = self.login("utilisateur"), self.login("proprietaire")
+        v1 = ("Procédure fictive de rangement de l'atelier : chaque outil retourne sur son panneau après usage. " * 4).encode()
+        v2 = v1 + "Ajout de la version 2 : les batteries se rechargent dans l'armoire ventilée.".encode()
+        self.assertEqual(self.deposit(u, "rangement.md", v1)[0], 200)
+        self.assertEqual(self.deposit(u, "facture.pdf", b"MZ\x90\x00" + b"\x00" * 60)[0], 400)            # exécutable déguisé
+        body = {"base": "essai-import", "fichiers": ["rangement.md"], "confirmation": "INDEXER essai-import"}
+        self.assertEqual(self.wait(self.req("POST", "/api/import/indexer", body, headers=o)[1]["tache"], o)["etat"], "terminée")
+        self.assertEqual(self.deposit(u, "rangement.md", v2)[0], 200)
+        an = self.req("GET", "/api/import/analyse?base=essai-import", headers=u)[1]
+        self.assertEqual([i["verdict"] for i in an["elements"]], ["nouvelle version"])
+        p = self.wait(self.req("POST", "/api/import/indexer", body, headers=o)[1]["tache"], o)                 # sans « accepter » : rien
+        self.assertEqual(p["resultat"]["resultats"][0]["resultat"], "laissé dans la boîte")
+        p = self.wait(self.req("POST", "/api/import/indexer", {**body, "accepter": ["nouvelle version"]}, headers=o)[1]["tache"], o)
+        self.assertEqual(p["resultat"]["resultats"][0]["nom_indexe"], "rangement.v2.md")
+        self.assertEqual(sorted(d["name"] for d in self.sys.knowledge.documents("essai-import")), ["rangement.md", "rangement.v2.md"])
+        reg = self.req("GET", "/api/import/registre?base=essai-import", headers=u)[1]
+        self.assertEqual([x["statut"] for x in reg], ["indexé", "indexé"])
+        self.assertTrue(all(x["depose_par"].startswith("web (utilisateur") and len(x["sha256"]) == 64 for x in reg))
+        self.assertEqual(self.req("GET", "/api/import/registre?base=inconnue", headers=u)[0], 404)
+        self.assertEqual(self.deposit(u, "ailleurs.md", v1 + b" autre")[0], 200)
+        mv = {"base": "essai-import", "fichier": "ailleurs.md", "vers": "autre"}
+        self.assertEqual(self.req("POST", "/api/import/orienter", mv, headers={"Cookie": u["Cookie"]})[0], 403)  # sans CSRF
+        self.assertEqual(self.req("POST", "/api/import/orienter", mv, headers=u)[0], 200)
+        self.assertEqual(self.req("POST", "/api/import/orienter", mv, headers=u)[0], 400)                      # déjà parti
+        self.assertEqual([i["fichier"] for i in self.req("GET", "/api/import/analyse?base=autre", headers=u)[1]["elements"]], ["ailleurs.md"])
+
 
 class TestMissionJournal(WebBase):
     def test_journal_paginated(self):

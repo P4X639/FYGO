@@ -119,6 +119,53 @@ def bar(title: str, labels: list, values: list, *, desc: str = "", value_label: 
     return "\n".join(p)
 
 
+ORANGE = "#c8732a"
+
+
+def compare_bars(title: str, labels: list, series: list, *, desc: str = "", value_label: str = "valeur",
+                 category_label: str = "") -> str:
+    """V0.12 : barres horizontales GROUPÉES (deux séries au plus, ex. N−1 et N) par étiquette, légende en haut. Une valeur
+    absente (None) est dessinée comme une barre vide étiquetée « — »."""
+    colors = [ORANGE, BLUE]
+    n, ns = len(labels), len(series)
+    w, left, top, bh = 720, 120, 66, 16
+    group = bh * ns + 8
+    plot_w = w - left - 110
+    h = top + n * group + 60
+    nums = [v for _, vs in series for v in vs if isinstance(v, (int, float)) and not isinstance(v, bool)]
+    ticks = nice_ticks(0, max([abs(v) for v in nums] or [1]) or 1, 5)
+    scale = plot_w / (ticks[-1] or 1)
+    uid = _uid("cmp", title, labels, series)
+    p = _open(w, h, title, desc or f"Barres groupées : {value_label} pour {n} {category_label or 'catégories'}.", uid)
+    for k, (sname, _) in enumerate(series):
+        x = left + k * 140
+        p.append(f'<rect x="{x}" y="34" width="12" height="12" fill="{colors[k % 2]}"/>')
+        p.append(f'<text x="{x + 16}" y="45">{text(sname, 20)}</text>')
+    if category_label:
+        p.append(f'<text x="{left - 6}" y="{top - 6}" text-anchor="end" font-style="italic">{text(category_label, 20)}</text>')
+    base = top + n * group
+    for t in ticks:
+        x = left + t * scale
+        p.append(f'<line x1="{_n(x)}" y1="{top}" x2="{_n(x)}" y2="{base}" stroke="{GRID}"/>')
+        p.append(f'<text x="{_n(x)}" y="{base + 14}" text-anchor="middle">{text(fmt(t))}</text>')
+    p.append(f'<line x1="{left}" y1="{top}" x2="{left}" y2="{base}" stroke="{AXIS}"/>')
+    p.append(f'<line x1="{left}" y1="{base}" x2="{left + plot_w}" y2="{base}" stroke="{AXIS}"/>')
+    p.append(f'<text x="{left + plot_w / 2:.0f}" y="{base + 32}" text-anchor="middle">{text(value_label, 80)}</text>')
+    for i, lab in enumerate(labels):
+        y0 = top + i * group
+        p.append(f'<text x="{left - 6}" y="{y0 + group / 2 + 4:.0f}" text-anchor="end">{text(lab)}</text>')
+        for k, (sname, vs) in enumerate(series):
+            v = vs[i]
+            num = isinstance(v, (int, float)) and not isinstance(v, bool)
+            bw = abs(v) * scale if num else 0
+            y = y0 + 4 + k * bh
+            p.append(f'<rect x="{left}" y="{y}" width="{_n(bw)}" height="{bh - 3}" fill="{colors[k % 2]}">'
+                     f'<title>{text(lab, 40)} {text(sname, 20)} : {text(fmt(v))}</title></rect>')
+            p.append(f'<text x="{_n(left + bw + 4)}" y="{y + 11}" font-size="10">{text(fmt(v))}</text>')
+    p.append("</svg>")
+    return "\n".join(p)
+
+
 def histogram(title: str, bins: list, *, column: str, desc: str = "") -> str:
     """`bins` : [[borne_basse, borne_haute, effectif], …] (dernière classe fermée à droite)."""
     labels = [f"[{fmt(a)} ; {fmt(b)}{']' if k == len(bins) - 1 else '['}" for k, (a, b, _) in enumerate(bins)]

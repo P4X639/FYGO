@@ -252,6 +252,17 @@ class TestImagesFromChat(AssistantCase):
         self.assertIn("mémoire GPU libre insuffisante", done)
         self.assertEqual(self.generated, [])
 
+    def test_refusal_shows_resource_proposal_not_executed(self):
+        self.sys.cfg.raw["guardian"]["roles"]["chat"] = ["kb", "mcp", "media"]
+        first = self.propose()
+        self.admit = {"ok": False, "reasons": ["mémoire GPU libre insuffisante : 10.2 Gio pour 12 nécessaires (8 + marge 4)"],
+                      "proposition": {"decision": "liberer_puis_lancer", "mode": "proposition", "execute": False, "actions": [
+                          {"modele": "gpt-oss-120b", "inactif_depuis_s": 4680, "cout_rechargement_s": 21.1, "execute": False}]}}
+        done = self.talk(("user", "Dessine un phare à l'aube"), ("assistant", first), ("user", "oui"))
+        self.assertIn("non générée", done)
+        self.assertIn("sans l'exécuter, de décharger gpt-oss-120b (inactif depuis 78 min", done)
+        self.assertEqual(self.generated, [])
+
 
 class TestAdmission(AssistantCase):
     def test_admission_reads_gpu_ram_and_busy_units(self):
@@ -265,6 +276,8 @@ class TestAdmission(AssistantCase):
             r = cr.admission()
             self.assertFalse(r["ok"])
             self.assertIn("mémoire GPU libre insuffisante : 6.0 Gio pour 12 nécessaires", r["reasons"][0])
+            self.assertIn("proposition", r)                                       # V0.12 : refus accompagné d'une proposition…
+            self.assertFalse(r["proposition"].get("execute"))                     # … jamais exécutée
             compute.system_status = lambda: {"vram_total_gb": 96.0, "vram_used_gb": 40.0, "ram_available_gb": 30.0}
             self.sys.cfg.raw.setdefault("creative", {})["busy_units"] = []
             self.assertTrue(cr.admission()["ok"])

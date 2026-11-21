@@ -12,6 +12,21 @@ from .store import Store
 MODES = ("offline", "local-only", "local-first", "hybrid", "cloud-first")
 
 
+def fold_system(messages: list) -> list:
+    """Messages système placés APRÈS le premier → ajoutés au premier (dans l'ordre), retirés de la liste.
+    Le gabarit de dialogue de gpt-oss ne lit que messages[0] comme consigne et ignore sans erreur tout autre message
+    système (vérifié sur le gabarit embarqué et sur le vrai modèle, 21/11) : le bloc « Documentation FYGO pertinente »
+    de l'Assistant n'était donc jamais vu. Sans message système en tête : liste inchangée."""
+    if not messages or not isinstance(messages, list) or messages[0].get("role") != "system":
+        return messages
+    extra = [m for m in messages[1:] if m.get("role") == "system"]
+    if not extra:
+        return messages
+    head = dict(messages[0])
+    head["content"] = "\n\n".join([str(head.get("content") or "")] + [str(m.get("content") or "") for m in extra])
+    return [head] + [m for m in messages[1:] if m.get("role") != "system"]
+
+
 class Brain:
     def __init__(self, cfg: Config, store: Store):
         from .budget import Budget
@@ -96,6 +111,7 @@ class Brain:
     # --- appels --------------------------------------------------------------------
     def chat(self, category: str, messages: list, *, tools: list | None = None, model: str | None = None,
              prefer: str = "quality", mission_id: int | None = None, actor: str = "", retry: bool = True, **kw) -> dict:
+        messages = fold_system(messages)                 # V0.12 : un 2ᵉ message système est IGNORÉ par le gabarit de gpt-oss
         role, escalate, confidential = kw.pop("role", actor), kw.pop("escalate", False), kw.pop("confidential", False)
         advised = kw.pop("_advised", False)             # second essai interne : déjà conseillé
         m = self.cfg.models()[model] if model else None
