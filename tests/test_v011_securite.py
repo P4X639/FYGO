@@ -205,6 +205,7 @@ class TestChatMissionLaunch(Base):
         a = Assistant.__new__(Assistant)
         import threading
         a.s, a._lock = self.sys, threading.Lock()
+        a._claim_lock, a._claimed = threading.Lock(), set()          # V0.12 : réservation du « oui »
         who = type("W", (), {"tag": tag, "user": tag})()
         a.a = type("A", (), {"who": lambda self: who, "role": lambda self: role, "allowed": lambda self: ["publique"]})()
         a.launched = []
@@ -222,6 +223,7 @@ class TestChatMissionLaunch(Base):
         n = self.sys.store.rows("SELECT COUNT(*) AS n FROM events WHERE kind='chat_proposal'")[0]["n"]
         pid = f"P-{n:012x}"
         self.sys.store.event("chat_proposal", {"id": pid, "goal": goal, "user": a.a.who().tag}, actor="chat")
+        self.sys.store.event("chat_assistant", {"proposals": [pid], "user": a.a.who().tag, "convo": ""}, actor="chat")   # présentée (V0.12)
         a.confirmation([{"role": "assistant", "content": f"Voici la proposition de mission `{pid}`."}, {"role": "user", "content": "oui"}])
         return a.launched[-1]
 
