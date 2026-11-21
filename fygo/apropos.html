@@ -1,0 +1,278 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>À propos de FYGO</title><style>
+:root{--bg:#f9f9f7;--card:#fcfcfb;--fg:#0b0b0b;--sec:#4a4945;--mut:#5f5d58;--line:#d9d8d0;--s1:#1f68c0;--s1soft:#e3effd;
+--good:#0a7f0a;--warn:#8a5f00;--crit:#b62f2f;--plan:#5f5e59;--rag:#6a3fc0;--ragsoft:#efe8fc;--node:#ffffff}
+@media(prefers-color-scheme:dark){:root{--bg:#0d0d0d;--card:#1a1a19;--fg:#f0efec;--sec:#cfcec6;--mut:#a9a79e;--line:#3a3a37;--s1:#6aa8f2;--s1soft:#13304f;
+--good:#4cc94c;--warn:#e5a91d;--crit:#f07070;--plan:#a9a79e;--rag:#b49af2;--ragsoft:#2d2147;--node:#222220}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 system-ui,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:16px}h1{font-size:24px;margin:4px 0 2px}h2{font-size:19px;margin:0 0 10px}h3{font-size:15px;margin:16px 0 6px}
+a{color:var(--s1)}p{margin:6px 0 10px;max-width:80ch}ul{margin:4px 0 10px;padding-left:22px}
+:focus-visible{outline:3px solid var(--s1);outline-offset:2px}
+.skip{position:absolute;left:-999px}.skip:focus{left:16px;top:8px;background:var(--card);padding:6px 10px;z-index:20}
+nav.top{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;padding:6px 0;border-bottom:1px solid var(--line)}
+[role=tablist]{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:6px;padding:10px 0;border-bottom:1px solid var(--line);margin:10px 0 14px}
+[role=tab]{font:inherit;font-weight:600;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--fg);cursor:pointer;flex:1 1 0;min-width:0}
+[role=tab] small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+[role=tab][aria-selected=true]{border-color:var(--s1);background:var(--s1soft)}
+section,.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px;min-width:0;scroll-margin-top:70px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.card{border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-width:0;overflow-wrap:anywhere;background:var(--card)}
+.card b{display:block}.card .v{font-size:18px;font-weight:600}.card small{color:var(--sec);display:block}
+.lvl{border-top:4px solid var(--plan)}.lvl.l1{border-top-color:var(--good)}.lvl.l2{border-top-color:var(--s1)}.lvl.l3{border-top-color:var(--warn)}.lvl.l4{border-top-color:var(--rag)}.lvl.l5{border-top-color:var(--crit)}
+.mut{color:var(--mut)}.sec{color:var(--sec)}code{font-size:13px;background:var(--bg);padding:0 3px;border-radius:3px;overflow-wrap:anywhere}
+.alert{border-left:4px solid var(--warn);padding:6px 10px;margin:6px 0;background:var(--bg);border-radius:0 6px 6px 0}.alert.incoherence{border-left-color:var(--crit)}.alert.info{border-left-color:var(--s1)}
+.st{white-space:nowrap;font-size:13px;font-weight:600}.st::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:var(--plan)}
+.st.ok::before{background:var(--good)}.st.code::before{background:var(--s1)}.st.off::before{background:var(--plan);border:2px solid var(--fg);width:7px;height:7px}.st.stop::before{background:var(--crit)}.st.unk::before{background:transparent;border:2px dashed var(--mut);width:7px;height:7px}.st.exp::before{background:var(--warn)}.st.sim::before{background:var(--rag);border-radius:2px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:6px 0 10px}
+.arch{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:14px}
+.svgwrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--bg)}svg{display:block;width:100%;min-width:620px;height:auto}
+svg .n rect{fill:var(--node);stroke:var(--line);stroke-width:1.5}svg .n{cursor:pointer}svg .n text{fill:var(--fg);font-size:12.5px}svg .n text.s{fill:var(--mut);font-size:11px}
+svg .n:hover rect,svg .n:focus rect{stroke:var(--s1)}svg .n.sel rect{stroke:var(--s1);stroke-width:3}svg .n:focus{outline:none}svg .n:focus-visible rect{stroke-width:4}
+svg .n.ok rect{stroke:var(--good)}svg .n.stop rect{stroke:var(--crit)}svg .n.off rect{stroke-dasharray:5 3}
+svg .e{stroke:var(--line);stroke-width:1.3;fill:none}svg .e.on{stroke:var(--s1);stroke-width:3.5}svg .e.dep{stroke:var(--s1);stroke-width:2;stroke-dasharray:4 3}
+svg .dot{fill:var(--good)}svg .dot.stop{fill:var(--crit)}svg .dot.code{fill:var(--s1)}svg .dot.unk{fill:var(--mut)}svg .dot.off{fill:var(--plan)}
+#detail{min-height:200px}#detail dl{display:grid;grid-template-columns:110px minmax(0,1fr);gap:4px 10px;margin:8px 0}#detail dt{color:var(--mut);font-size:13px}#detail dd{margin:0;overflow-wrap:anywhere}
+.btn{font:inherit;font-size:13px;padding:5px 11px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg);cursor:pointer}
+.btn:hover{border-color:var(--s1)}.btn.pri{background:var(--s1);border-color:var(--s1);color:#fff}.btn[aria-pressed=true]{background:var(--s1soft);border-color:var(--s1)}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:500;font-size:12px}td.n{text-align:right;font-variant-numeric:tabular-nums}
+details{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8px 0}details>summary{cursor:pointer;font-weight:600}details[open]>summary{margin-bottom:6px}
+input[type=search]{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--fg);flex:1 1 200px;min-width:0}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;overflow-x:auto;font-size:13px}
+.tl{list-style:none;padding:0;margin:0;border-left:2px solid var(--line)}.tl li{padding:0 0 10px 14px}
+#docview{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;z-index:9;padding:16px}#docview>div{background:var(--card);max-width:900px;height:100%;margin:0 auto;border-radius:10px;display:flex;flex-direction:column;overflow:hidden}
+#docview header{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}#docview .body{overflow:auto;padding:14px;white-space:pre-wrap;font-size:14px}
+@media(max-width:820px){.arch{grid-template-columns:minmax(0,1fr)}main{padding:12px}section,.box{padding:12px}[role=tab]{padding:6px 8px}[role=tab] small{display:none}}
+</style>
+<a class="skip" href="#panneaux">Aller au contenu</a>
+<main>
+<nav class="top" aria-label="Pages"><a href="/"><b>← Portail</b></a><a href="/dashboard">Dashboard</a><a href="/dashboard/veille">Veille IA</a>
+<a href="/dashboard/optimisation">Optimisation</a><a href="/supervision">Missions</a><a href="/a-propos/classique">Ancienne présentation complète</a></nav>
+<h1>À propos de FYGO OS</h1>
+<p class="mut" id="sub" aria-live="polite">Lecture de l'état du système…</p>
+<div role="tablist" aria-label="Niveaux de lecture">
+ <button role="tab" id="t-decouvrir" aria-controls="decouvrir" aria-selected="true">Découvrir<small>l'essentiel en 2 minutes</small></button>
+ <button role="tab" id="t-comprendre" aria-controls="comprendre" aria-selected="false" tabindex="-1">Comprendre<small>architecture interactive</small></button>
+ <button role="tab" id="t-explorer" aria-controls="explorer" aria-selected="false" tabindex="-1">Explorer<small>preuves, inventaire, historique</small></button>
+</div>
+<div id="panneaux">
+
+<div role="tabpanel" id="decouvrir" aria-labelledby="t-decouvrir">
+ <section aria-labelledby="h-quoi"><h2 id="h-quoi">FYGO OS en bref</h2>
+  <p><b>FYGO OS</b> fait fonctionner des intelligences artificielles <b>sur cette machine</b>, sans service payant en ligne. Il les relie à
+  vos documents pour des réponses <b>sourcées</b>, fait travailler des agents sous contrôle, surveille les nouveautés du domaine et
+  <b>mesure</b> ce qu'il fait avant de proposer un changement.</p>
+  <p class="sec">Principes : IA locale d'abord · données qui restent sur la machine (services sur 127.0.0.1) · briques libres
+  remplaçables · réglages choisis d'après des mesures · chaque fonction affiche son état réel · budget externe de zéro euro.</p>
+ </section>
+ <section aria-labelledby="h-etat"><h2 id="h-etat">Où en est FYGO, exactement ?</h2>
+  <p class="sec">Cinq questions différentes, cinq réponses séparées : ce qui est publié n'est pas forcément ce qui tourne, et un code
+  présent n'est pas forcément une fonction activée.</p>
+  <div class="grid" id="niveaux"></div>
+  <h3>Constats de cohérence (calculés à l'instant)</h3><div id="constats"></div>
+ </section>
+ <section aria-labelledby="h-ind"><h2 id="h-ind">Indicateurs essentiels</h2><div class="grid" id="indics"></div>
+  <p class="mut">Sources : sondes du portail (/api/portal, cache 30 s) et /api/apropos (cache 30 s).</p></section>
+ <section aria-labelledby="h-caps"><h2 id="h-caps">Ce que FYGO permet de faire</h2><div class="grid" id="caps"></div></section>
+</div>
+
+<div role="tabpanel" id="comprendre" aria-labelledby="t-comprendre" hidden>
+ <section aria-labelledby="h-arch"><h2 id="h-arch">Architecture interactive</h2>
+  <p class="sec">Choisissez un composant (clic, ou Tab puis Entrée) : sa fonction, son état réel, sa version, ses dépendances, ses mesures
+  datées et sa documentation s'affichent. « Suivre une requête » parcourt le chemin d'une question posée dans FYGO Chat.</p>
+  <div class="legend" aria-label="Légende des états"><span class="st ok">actif (vérifié)</span><span class="st code">code présent (chargé à la demande)</span>
+   <span class="st off">désactivé par réglage</span><span class="st stop">arrêté ou en échec</span><span class="st unk">non vérifiable d'ici</span></div>
+  <div class="bar"><button class="btn" id="fprev" aria-label="Étape précédente">◀</button><button class="btn pri" id="fnext">Suivre une requête</button>
+   <span id="ftxt" class="sec" aria-live="polite"></span></div>
+  <div class="arch"><div class="svgwrap"><svg id="svg" viewBox="0 0 730 460" role="group" aria-label="Schéma des composants de FYGO OS"></svg></div>
+   <div class="box" id="detail" aria-live="polite"><p class="mut">Aucun composant choisi.</p></div></div>
+  <h3>Tous les composants</h3><div class="bar" id="complist" aria-label="Liste des composants"></div>
+ </section>
+ <section aria-labelledby="h-themes"><h2 id="h-themes">Comprendre par thème</h2><div class="grid" id="themes"></div></section>
+</div>
+
+<div role="tabpanel" id="explorer" aria-labelledby="t-explorer" hidden>
+ <section id="preuves" aria-labelledby="h-pr"><h2 id="h-pr">Preuves, rapports et bancs de mesure</h2>
+  <p class="sec">Documents de validation, audits et mesures, du plus récent au plus ancien (date du dernier commit qui les modifie).</p><div id="prlist"></div></section>
+ <section id="etats-detail" aria-labelledby="h-ed"><h2 id="h-ed">États détaillés</h2>
+  <details><summary>Code déployé, service par service</summary><div class="scroll"><table id="deptab"></table></div><p class="mut" id="depsrc"></p></details>
+  <details><summary>Réglages et environnement</summary><div class="scroll"><table id="flagtab"></table></div><div class="scroll"><table id="envtab"></table></div></details>
+  <details><summary>Fonctions expérimentales et simulées</summary><div class="scroll"><table id="exptab"></table></div></details>
+  <details><summary>Registre historique des fonctions (docs/V0.2.md)</summary><p class="mut">Tenu jusqu'à la V0.7 : à lire comme un historique.</p><div class="scroll"><table id="feat"></table></div></details>
+ </section>
+ <section id="inventaire" aria-labelledby="h-inv"><h2 id="h-inv">Inventaire</h2>
+  <div class="bar"><input type="search" id="invq" placeholder="Filtrer l'inventaire…" aria-label="Filtrer l'inventaire"></div>
+  <details><summary>Modèles</summary><div class="scroll"><table id="models" class="inv"></table></div></details>
+  <details><summary>Bases de connaissances</summary><div class="scroll"><table id="bases" class="inv"></table></div></details>
+  <details><summary>Logiciels et licences</summary><div class="scroll"><table id="comps" class="inv"></table></div></details>
+  <details><summary>Modules du noyau</summary><div class="scroll"><table id="modules" class="inv"></table></div></details>
+  <p class="mut" id="invsrc">L'inventaire se charge à l'ouverture de cet onglet (/api/dashboard).</p>
+ </section>
+ <section id="historique" aria-labelledby="h-hist"><h2 id="h-hist">Historique</h2><ul class="tl" id="timeline"></ul>
+  <p class="mut">Sources : étiquettes Git, docs/CHANGELOG.md, directives datées de CLAUDE.md.</p></section>
+ <section id="guide" aria-labelledby="h-guide"><h2 id="h-guide">Guide d'utilisation</h2><div id="guidebody"></div></section>
+ <section id="roadmap" aria-labelledby="h-rm"><h2 id="h-rm">Feuille de route</h2><div id="rm"></div><p class="mut">Source : docs/ROADMAP.md.</p></section>
+ <section id="aide" aria-labelledby="h-aide"><h2 id="h-aide">Aide, FAQ et documentation</h2>
+  <div class="bar"><input type="search" id="dq" placeholder="Rechercher dans la documentation" aria-label="Rechercher dans la documentation"><button class="btn pri" id="dgo">Rechercher</button></div>
+  <div id="dres" aria-live="polite"></div><h3>Questions fréquentes</h3><div id="faq"></div>
+  <details><summary>Tous les documents consultables</summary><div id="doclist" class="bar"></div></details></section>
+</div>
+</div>
+</main>
+<div id="docview" role="dialog" aria-modal="true" aria-labelledby="dvt"><div><header><b id="dvt"></b><button class="btn" id="dvx">Fermer</button></header><div class="body" id="dvb"></div></div></div>
+<script>
+const $=s=>document.querySelector(s);
+function el(t,a,...kids){const e=document.createElement(t);for(const[k,v]of Object.entries(a||{})){if(v==null||v===false)continue;
+ if(k==='on')for(const[ev,f]of Object.entries(v))e.addEventListener(ev,f);else if(k==='cls')e.className=v;else e.setAttribute(k,v===true?'':v)}
+ for(const c of kids.flat()){if(c==null||c===false)continue;e.append(c instanceof Node?c:String(c))}return e}
+const NS='http://www.w3.org/2000/svg';function sv(t,a,...kids){const e=document.createElementNS(NS,t);for(const[k,v]of Object.entries(a||{}))if(v!=null)e.setAttribute(k,v);for(const c of kids)e.append(c);return e}
+let A=null,P=null,D=null,S=null,DOCS=new Set(),SEL=null,STEP=-1;
+const CLS={'actif':'ok','code présent':'code','désactivé':'off','arrêté':'stop','en échec':'stop','inconnu':'unk','matériel':'unk','code absent':'stop'};
+const PCLS={operationnel:'ok',experimental:'exp',desactive:'off',indisponible:'stop',prevu:'unk'};
+
+/* onglets : flèches gauche/droite, Début/Fin ; l'ancre d'adresse ouvre l'onglet qui contient l'élément visé */
+const tabs=[...document.querySelectorAll('[role=tab]')];
+function show(id,focus){tabs.forEach(t=>{const on=t.getAttribute('aria-controls')===id;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;$('#'+t.getAttribute('aria-controls')).hidden=!on;if(on&&focus)t.focus()});
+ if(id==='explorer')loadExplorer()}
+tabs.forEach((t,i)=>{t.onclick=()=>{show(t.getAttribute('aria-controls'));history.replaceState(null,'','#'+t.getAttribute('aria-controls'))};
+ t.onkeydown=e=>{const k={ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:tabs.length-1}[e.key];if(k==null)return;e.preventDefault();const n=tabs[(k+tabs.length)%tabs.length];show(n.getAttribute('aria-controls'),true)}});
+function fromHash(){const h=location.hash.slice(1);if(!h)return;const t=document.getElementById(h);if(!t)return;const p=t.closest('[role=tabpanel]');if(p){show(p.id);if(p!==t)setTimeout(()=>t.scrollIntoView(),50)}}
+window.addEventListener('hashchange',fromHash);
+
+function docLink(d){const n=d.nom||d;return DOCS.has(n)?el('a',{href:'#',on:{click:e=>{e.preventDefault();openDoc(n)}}},d.chemin||n):el('code',{title:'hors de la base fygo-docs : lisible dans le dépôt'},d.chemin||n)}
+async function openDoc(name){try{const r=await fetch('/api/discover/doc?name='+encodeURIComponent(name));if(!r.ok)throw new Error(r.status);const d=await r.json();
+ $('#dvt').textContent=name;$('#dvb').textContent=d.texte;$('#docview').style.display='block';$('#dvx').focus()}catch(e){alert('Document non consultable ('+e.message+')')}}
+$('#dvx').onclick=()=>{$('#docview').style.display='none'};document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#docview').style.display='none'});
+
+/* ---------- Découvrir ---------- */
+function card(cls,title,val,...small){return el('div',{cls:'card '+(cls||'')},el('b',{},title),el('div',{cls:'v'},val),...small.filter(Boolean).map(s=>el('small',{},s)))}
+function fillDiscover(){
+ const N=A.niveaux,p=N.publiee,m=N.main,d=N.deploye,f=N.fonctions,x=N.experimental,ui=d.interface;
+ const actives=f.reglages.filter(r=>r.active===true).length,off=f.reglages.filter(r=>r.active===false).length;
+ const svcs=d.services.filter(s=>!s.unite.endsWith('.timer')),up=svcs.filter(s=>s.etat==='active').length;
+ $('#niveaux').replaceChildren(
+  card('lvl l1','1. Version publiée',p.version,p.etiquette?`étiquette ${p.etiquette} du ${p.date} (commit ${p.commit})`:'aucune étiquette de publication',
+   p.candidates.length?`candidates non publiées : ${p.candidates.map(c=>c.etiquette).join(', ')}`:null,`source : ${p.source}`),
+  card('lvl l2','2. Code sur main',m.commit||'—',`${m.date||''} — ${m.sujet||''}`,m.commits_non_publies!=null?`${m.commits_non_publies} commits non publiés · version déclarée en développement : ${m.developpement_declare||'aucune'}`:null,`source : ${m.source}`),
+  card('lvl l3','3. Code déployé',ui.commit_charge||'—',`interface : commit chargé le ${ui.charge_le} (${ui.methode})`,
+   ui.commits_non_charges?`${ui.commits_non_charges} commit(s) du dépôt pas encore chargé(s) : redémarrage nécessaire`:'interface à jour du dépôt',
+   d.systemd_lisible?`${up} / ${svcs.length} services actifs (systemd)`:'services : systemd illisible depuis ce processus (état non vérifié)'),
+  card('lvl l4','4. Fonctions activées',`${actives} activées · ${off} désactivées`,`${f.reglages.length} réglages lus dans la configuration de cette instance`,'détail : onglet Explorer'),
+  card('lvl l5','5. Expérimental ou simulé',x.length,`${x.filter(i=>i.nature==='simulé').length} simulé(s), ${x.filter(i=>i.nature==='expérimental').length} expérimental(aux)`,'jamais présentés comme des mesures réelles'));
+ $('#constats').replaceChildren(...(A.constats.length?A.constats.map(c=>el('div',{cls:'alert '+(c.niveau==='incohérence'?'incoherence':c.niveau==='info'?'info':'')},el('b',{},c.niveau+' : '),c.texte,' ',el('span',{cls:'mut'},`(${c.source})`))):[el('p',{cls:'mut'},'Aucune incohérence détectée.')]));
+ const cp=P?P.compte_public:null,ep=P?P.etats_publics:{};
+ $('#indics').replaceChildren(
+  card('','Fonctions du portail',cp?Object.entries(cp).filter(([,n])=>n).map(([k,n])=>`${n} ${(ep[k]||k).toLowerCase()}`).join(' · '):'portail injoignable',P?`vérifié le ${P.genere}`:null),
+  card('','Composants de l\'architecture',A.architecture.noeuds.length,`${A.architecture.noeuds.filter(n=>n.etat==='actif').length} services actifs vérifiés`),
+  card('','Preuves consultables',A.preuves.length,A.preuves[0]?`la plus récente : ${A.preuves[0].nom} (${A.preuves[0].date})`:null),
+  card('','Budget externe','0 €','aucune API payante ; fournisseur distant simulé seulement'));
+ const cap=(t,txt,href,lab)=>el('div',{cls:'card'},el('b',{},t),el('small',{},txt),href?el('a',{href},lab):null);
+ $('#caps').replaceChildren(cap('Converser avec vos documents','Réponses fondées sur vos bases ; chaque phrase renvoie au passage source.','http://127.0.0.1:8092','Ouvrir FYGO Chat'),
+  cap('Des agents en équipe','Planificateur, chercheur, développeur, relecteur, sous le contrôle de Guardian.','/supervision','Voir les missions'),
+  cap('Veille IA quotidienne','Actualités, publications et versions, résumées et classées.','/dashboard/veille','Ouvrir la veille'),
+  cap('Optimisation mesurée','Recommandations notées ; gains annoncés seulement s\'ils sont mesurés.','/dashboard/optimisation','Voir les recommandations'),
+  cap('Images locales','Génération sur la machine, après confirmation.',null));
+}
+
+/* ---------- Comprendre : schéma ---------- */
+const W=160,H=58;
+function nodeState(n){const ps=P&&n.service?P.services.find(s=>s.id===n.service):null;
+ let cls=CLS[n.etat]||'unk',label=n.etat,why=n.etat_detail;
+ if(ps&&(n.etat==='inconnu')){cls=PCLS[ps.etat_public]||'unk';label=(P.etats_publics[ps.etat_public]||ps.etat_public).toLowerCase()+' (portail)';why=ps.etat_public_raison}
+ return{cls,label,why,ps}}
+function drawSvg(){const svg=$('#svg'),nodes=A.architecture.noeuds,by=Object.fromEntries(nodes.map(n=>[n.id,n]));svg.replaceChildren();
+ svg.append(sv('defs',{},sv('marker',{id:'ar',viewBox:'0 0 10 10',refX:'9',refY:'5',markerWidth:'7',markerHeight:'7',orient:'auto-start-reverse'},sv('path',{d:'M0,0L10,5L0,10z',fill:'currentColor'}))));
+ const c=n=>[n.x+W/2,n.y+H/2];
+ const line=(a,b,cls,id)=>{const[x1,y1]=c(a),[x2,y2]=c(b);const dx=x2-x1,dy=y2-y1;const k=Math.min(Math.abs((W/2+4)/(dx||1e-9)),Math.abs((H/2+4)/(dy||1e-9)));
+  return sv('line',{class:cls,id,x1:x1+dx*k,y1:y1+dy*k,x2:x2-dx*k,y2:y2-dy*k,'marker-end':'url(#ar)',style:'color:var(--mut)'})};
+ const edges=sv('g',{'aria-hidden':'true'});
+ nodes.forEach(n=>n.dependances.forEach(d=>{if(by[d])edges.append(line(n,by[d],'e','e-'+n.id+'-'+d))}));
+ A.architecture.flux.forEach((f,i)=>{if(by[f.de]&&by[f.vers])edges.append(line(by[f.de],by[f.vers],'e flow','f-'+i))});
+ edges.querySelectorAll('.flow').forEach(e=>e.style.display='none');
+ svg.append(edges);
+ nodes.forEach(n=>{const st=nodeState(n);
+  const g=sv('g',{class:'n '+st.cls,id:'n-'+n.id,tabindex:'0',role:'button','aria-label':`${n.nom} : ${st.label}`},
+   sv('rect',{x:n.x,y:n.y,width:W,height:H,rx:8}),sv('circle',{class:'dot '+st.cls,cx:n.x+14,cy:n.y+18,r:5}),
+   sv('text',{x:n.x+26,y:n.y+23,textLength:n.nom.length>19?W-34:null,lengthAdjust:'spacingAndGlyphs'},n.nom),sv('text',{class:'s',x:n.x+12,y:n.y+44},st.label.slice(0,24)));
+  g.addEventListener('click',()=>select(n.id));g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(n.id)}});
+  svg.append(g)});
+ $('#complist').replaceChildren(...nodes.map(n=>{const st=nodeState(n);return el('button',{cls:'btn',on:{click:()=>select(n.id)}},el('span',{cls:'st '+st.cls},n.nom))}));
+}
+function select(id){const n=A.architecture.noeuds.find(x=>x.id===id);if(!n)return;SEL=id;
+ document.querySelectorAll('svg .n').forEach(g=>g.classList.toggle('sel',g.id==='n-'+id));
+ document.querySelectorAll('svg .e:not(.flow)').forEach(e=>e.classList.toggle('dep',e.id.startsWith('e-'+id+'-')||e.id.endsWith('-'+id)));
+ const st=nodeState(n),users=A.architecture.noeuds.filter(x=>x.dependances.includes(id));
+ const dl=(k,v)=>[el('dt',{},k),el('dd',{},v)];
+ const depBtns=l=>l.length?l.map(d=>{const x=A.architecture.noeuds.find(y=>y.id===d);return el('button',{cls:'btn',style:'margin:0 4px 4px 0',on:{click:()=>select(d)}},x?x.nom:d)}):'aucune';
+ const ver=st.ps&&st.ps.version?`${st.ps.version} (registre du portail)`:n.version?`${n.version.valeur} (${n.version.source})`:'non renseignée';
+ const mes=n.mesures.length?el('div',{cls:'scroll'},el('table',{},el('tr',{},['Mesure','Valeur','Date','Source'].map(h=>el('th',{},h))),
+   ...n.mesures.map(m=>el('tr',{},el('td',{},m.libelle),el('td',{cls:'n'},`${m.valeur} ${m.unite}`),el('td',{},m.date),el('td',{cls:'sec'},m.source))))):el('p',{cls:'mut'},'Non mesuré — '+n.mesure_statut.replace(/^non mesuré\s*/,''));
+ $('#detail').replaceChildren(el('h3',{},n.nom),el('p',{},n.fonction),
+  el('dl',{},dl('État réel',[el('span',{cls:'st '+st.cls},st.label),el('br'),el('small',{cls:'sec'},st.why||'')]),dl('Version',ver),
+   dl('Code',n.fichiers.length?n.fichiers.map(f=>el('code',{style:'margin-right:6px'},f)):'—'),dl('Unité',n.unite||'aucune (module chargé par un service)'),
+   dl('Dépend de',depBtns(n.dependances)),dl('Utilisé par',depBtns(users.map(u=>u.id))),
+   dl('Documentation',n.docs.length?n.docs.map(d=>el('div',{},docLink(d))):'—')),
+  el('b',{},'Mesures'),mes)}
+function flow(dir){const F=A.architecture.flux;STEP=Math.max(-1,Math.min(F.length-1,STEP+dir));
+ document.querySelectorAll('svg .flow').forEach((e,i)=>{e.style.display=i<=STEP&&STEP>=0?'':'none';e.classList.toggle('on',i===STEP)});
+ if(STEP<0){$('#ftxt').textContent='';$('#fnext').textContent='Suivre une requête';return}
+ const f=F[STEP],nm=id=>(A.architecture.noeuds.find(n=>n.id===id)||{}).nom||id;
+ $('#ftxt').textContent=`Étape ${STEP+1} / ${F.length} : ${nm(f.de)} → ${nm(f.vers)} — ${f.etape}.`;$('#fnext').textContent=STEP<F.length-1?'Étape suivante':'Fin du parcours';select(f.vers)}
+$('#fnext').onclick=()=>flow(STEP>=A.architecture.flux.length-1?-99:1);$('#fprev').onclick=()=>flow(-1);
+const THEMES=[['RAG','knowledge','Bases cloisonnées, recherche par les mots et par le sens, reclassement, renvois vérifiables.'],['Modèles','llm','Modèles locaux servis par llama.cpp, chargés à la demande.'],
+ ['Agents','agents','Rôles, délégation, critique croisée, contrôles indépendants des livrables.'],['Skills','skills','Compétences décrites par SKILL.md, testées, avec droits.'],
+ ['MCP','mcp','Outils branchés par le protocole MCP, droits par rôle.'],['Pipelines','pipelines','Chaînes réutilisables avec provenance.'],
+ ['GPU','gpu','Carte graphique intégrée, mémoire partagée, mesures par banc.'],['Sécurité','guardian','Guardian : droits, isolation bwrap, journal ; boucle locale seulement.'],
+ ['Optimisation','veille','Veille, recommandations et bancs ; aucun gain annoncé sans mesure.']];
+function fillThemes(){$('#themes').replaceChildren(...THEMES.map(([t,id,txt])=>el('div',{cls:'card'},el('b',{},t),el('small',{},txt),el('button',{cls:'btn',style:'margin-top:6px',on:{click:()=>{select(id);$('#n-'+id).focus()}}},'Voir le composant'))))}
+
+/* ---------- Explorer ---------- */
+const row=(...c)=>el('tr',{},c.map(x=>el('td',{},x)));const head=(...h)=>el('tr',{},h.map(x=>el('th',{},x)));
+function fillExplorerStatic(){const N=A.niveaux;
+ $('#prlist').replaceChildren(el('ul',{},A.preuves.map(p=>el('li',{},docLink(p),' ',el('span',{cls:'mut'},p.date||'date inconnue')))));
+ $('#deptab').replaceChildren(head('Unité','État','Depuis','Commit chargé','Méthode'),...N.deploye.services.map(s=>row(s.unite,s.etat+(s.activee?` (${s.activee})`:''),s.depuis||'—',
+  s.commit?s.commit+(s.commits_posterieurs?` · ${s.commits_posterieurs} commit(s) postérieur(s) non chargé(s)`:''):'—',s.methode||s.detail||'—')));
+ $('#depsrc').textContent='Source : '+N.deploye.source;
+ $('#flagtab').replaceChildren(head('Réglage','Valeur','Signification','Source'),...N.fonctions.reglages.map(r=>row(el('code',{},r.cle),el('span',{cls:'st '+(r.active===true?'ok':r.active===false?'off':'unk')},r.valeur),r.sens,r.source)));
+ $('#envtab').replaceChildren(head('Variable','Valeur','Source'),...N.fonctions.environnement.map(r=>row(el('code',{},r.nom),r.valeur,r.source)));
+ $('#exptab').replaceChildren(head('Fonction','Nature','Détail','Source'),...N.experimental.map(r=>row(r.nom,el('span',{cls:'st '+(r.nature==='simulé'?'sim':'exp')},r.nature),r.detail,r.source)));
+}
+let explorerLoaded=false;
+async function loadExplorer(){if(explorerLoaded||!A)return;explorerLoaded=true;
+ try{S=await fetch('/api/dashboard').then(r=>r.ok?r.json():null)}catch(e){S=null}
+ if(!S){$('#invsrc').textContent='Inventaire indisponible (/api/dashboard ne répond pas ou exige une session).';return}
+ $('#invsrc').textContent='Source : /api/dashboard, lu à l\'instant.';
+ $('#models').replaceChildren(head('Modèle','Usage','Licence','Débit enregistré','Disponible'),...S.models.map(x=>row(x.name,(x.capabilities||[]).join(', '),x.license||'—',x.tps?x.tps+' jetons/s':'non mesuré',x.available?'oui':'non')));
+ $('#bases').replaceChildren(head('Base','Description','Documents','Passages'),...S.v02.knowledge.map(b=>row(b.name,b.description,b.docs,b.chunks)));
+ $('#comps').replaceChildren(head('Nom','Nature','Version','Licence','Origine'),...S.components.map(c=>row(c.name,c.kind,c.version||'—',c.license||'non renseignée',c.source||'')));
+ $('#modules').replaceChildren(head('Module','Rôle','Lignes'),...S.modules.map(x=>row(x.name,x.role,x.lines)));
+ const RM={'fait':'ok','tests seulement':'exp','à faire':'unk'};
+ $('#rm').replaceChildren(...S.roadmap.map(m=>el('details',{},el('summary',{},m.milestone,' ',el('span',{cls:'mut'},`(${m.items.filter(i=>i.status==='fait').length}/${m.items.length} faites)`)),
+  el('ul',{},m.items.map(i=>el('li',{},el('span',{cls:'st '+(RM[i.status]||'unk')},i.status),' — ',i.text))))));
+}
+$('#invq').oninput=()=>{const q=$('#invq').value.trim().toLowerCase();document.querySelectorAll('table.inv tr').forEach((r,i)=>{if(r.querySelector('th'))return;r.hidden=q&&!r.textContent.toLowerCase().includes(q)});
+ if(q)document.querySelectorAll('#inventaire details').forEach(d=>d.open=true)};
+function fillDiscoverData(){const h=D.histoire;
+ const ev=[...h.directives.map(d=>({date:d.date,t:d.titre,sub:'directive du propriétaire'})),...h.versions.map(x=>({date:(x.quand.match(/\d{4}-\d{2}-\d{2}/)||[''])[0],t:'Version '+x.version,sub:x.quand})),
+  ...h.etiquettes.map(t=>({date:t.date,t:'Étiquette '+t.etiquette,sub:t.titre}))].sort((a,b)=>(b.date||'9').localeCompare(a.date||'9'));
+ $('#timeline').replaceChildren(...ev.map(x=>el('li',{},el('b',{},x.t),' ',el('small',{cls:'mut'},`${x.date||'date inconnue'} — ${x.sub||''}`))));
+ $('#guidebody').replaceChildren(...D.guide.map((g,i)=>el('details',{id:'g-'+g.id,open:i===0||null},el('summary',{},g.titre),el('pre',{style:'white-space:pre-wrap'},g.texte))));
+ $('#faq').replaceChildren(...D.faq.map(f=>el('details',{},el('summary',{},f.titre),el('pre',{style:'white-space:pre-wrap'},f.texte))));
+ $('#doclist').replaceChildren(...D.documents.map(n=>el('button',{cls:'btn',on:{click:()=>openDoc(n)}},n)));
+ $('#feat').replaceChildren(head('Fonction','État déclaré','Preuve'),...D.fonctions_v02.map(f=>row(f.feature,f.state,f.evidence)));
+}
+async function docSearch(){const q=$('#dq').value.trim();if(!q)return;$('#dres').replaceChildren(el('p',{cls:'mut'},'Recherche…'));
+ try{const r=await (await fetch('/api/discover/search?q='+encodeURIComponent(q))).json();
+  $('#dres').replaceChildren(...(r.resultats.length?r.resultats.map(x=>el('div',{cls:'card',style:'margin-bottom:8px'},el('b',{},docLink({nom:x.document})),el('small',{},x.renvoi),el('p',{},x.extrait.slice(0,400)))):[el('p',{cls:'mut'},'Aucun passage trouvé.')]))}
+ catch(e){$('#dres').replaceChildren(el('p',{cls:'mut'},'Recherche indisponible.'))}}
+$('#dgo').onclick=docSearch;$('#dq').addEventListener('keydown',e=>{if(e.key==='Enter')docSearch()});
+
+(async()=>{try{
+ const [a,p,d]=await Promise.all([fetch('/api/apropos').then(r=>r.json()),fetch('/api/portal').then(r=>r.ok?r.json():null).catch(()=>null),fetch('/api/discover').then(r=>r.ok?r.json():null).catch(()=>null)]);
+ A=a;P=p;D=d;if(D)DOCS=new Set(D.documents);
+ $('#sub').textContent=`Données lues sur le système le ${A.genere} (cache ${A.cache_s} s). Les valeurs non mesurées sont indiquées comme telles.`;
+ fillDiscover();drawSvg();fillThemes();fillExplorerStatic();if(D)fillDiscoverData();select('adaptateur');fromHash();
+}catch(e){$('#sub').textContent='Informations indisponibles ('+e.message+')'}})();
+</script>
+</html>

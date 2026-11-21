@@ -9,6 +9,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
+from . import apropos as _apropos     # V0.13 : note le commit chargé au démarrage du service (fygo/apropos.py)
 from .llm import LLMError
 from .system import System
 
@@ -179,7 +180,7 @@ def make_server(system: System, host: str | None = None, port: int | None = None
     from . import webmissions as wm
     from .config import ROOT
     from .webauth import AuthError, WebAuth, is_json
-    PUBLIC_API = ("/api/portal", "/api/version", "/api/session", "/api/discover")
+    PUBLIC_API = ("/api/portal", "/api/version", "/api/session", "/api/discover", "/api/apropos")
     PAGES = {"/missions": "missions.html", "/import": "import.html", "/connexion": "connexion.html", "/labo": "labo.html"}
     MID = re.compile(r"^/api/missions/(\d{1,9})(/fichier|/reprise|/journal|/annuler|/reprendre|/suspendre|/approuver)?$")
     ref = {}
@@ -362,8 +363,12 @@ def make_server(system: System, host: str | None = None, port: int | None = None
             if u.path.startswith("/api/intel/"):
                 from .intel.web import handle_get
                 return self._send(*handle_get(system, u.path, q))
-            if u.path in ("/dashboard/decouvrir", "/a-propos"):                 # « Découvrir FYGO » : présentation, guide, FAQ (lecture seule)
+            if u.path in ("/dashboard/decouvrir", "/a-propos"):                 # V0.13 : Découvrir / Comprendre / Explorer (fygo/apropos.html)
+                return self._send(200, (ROOT / "fygo" / "apropos.html").read_text(), "text/html")
+            if u.path == "/a-propos/classique":                                  # page « Découvrir FYGO » d'avant la V0.13, conservée intacte
                 return self._send(200, (ROOT / "fygo" / "discover.html").read_text(), "text/html")
+            if u.path == "/api/apropos":                                        # V0.13 : cinq niveaux d'état, architecture, constats (lecture seule)
+                return self._send(200, _apropos.payload(system))
             if u.path == "/api/discover":
                 from .discover import payload
                 return self._send(200, payload(system))
