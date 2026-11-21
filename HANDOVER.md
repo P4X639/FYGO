@@ -568,3 +568,29 @@ se développe dans un clone isolé et ne touche pas la production.
   l'Observatoire). Pour l'arrêter : `python3 scripts/essai.py nettoyer v013`.
 - **Rien n'est fusionné, installé ni activé.** Le minuteur de l'Observatoire et les notifications attendent l'accord du
   propriétaire.
+
+## Fusion V0.13 du 21/11, 13 h 22 (palier 1, accord du propriétaire)
+
+- **Sauvegarde :** `~/backups/fygo-full-20261121-130743`, vérifiée 14/14.
+- **Retour arrière :** étiquette `prod-avant-v013` (11c172f).
+- **Fusion et commits :** fusion 6bf061f, puis 5d93791 (Observatoire IA accessible depuis le portail : lien rapide,
+  carte dans la section Veille, entrée du registre).
+- **Tests :** 891 OK (5 ignorés) ; `release-check` conforme.
+- **Redémarrage :** **fygo-ui seul**, à 13 h 22. fygo-chat-adapter (8 h 20), fygo-llm, fygo-chat et fygo-search n'ont
+  pas été touchés.
+- **Contrôles :**
+  - santé VERTE ;
+  - 0 erreur dans les journaux depuis le redémarrage ;
+  - routes en 200 ;
+  - Firefox à 1 280 et 390 px.
+- **Automatisations toujours désactivées :**
+  - aucun minuteur `fygo-observatoire` installé ;
+  - aucune collecte lancée : les tables `obs_*` sont vides et la page affiche « jamais collecté » ;
+  - aucune notification.
+- **Palier 2** (première collecte manuelle) et suivants : **seulement avec l'accord du propriétaire**.
+- **Retour arrière :**
+
+  ```
+  git reset --hard prod-avant-v013
+  systemctl --user restart fygo-ui
+  ```
