@@ -162,5 +162,18 @@ class AuditSources(Base):
         self.assertEqual(a["en_echec"], 2)
 
 
+class APropos(Base):
+    def test_etat_reel_de_l_observatoire(self):
+        from types import SimpleNamespace
+        from fygo.apropos import observatoire_state
+        cfg = SimpleNamespace(data_dir=self.db.path.parent)
+        self.assertIn("jamais collecté", observatoire_state(cfg)["detail"])
+        self.o.collect(["tarifs"])
+        st = observatoire_state(cfg)
+        self.assertEqual(st["nature"], "expérimental")
+        self.assertIn("dernière collecte le", st["detail"])
+        self.assertIn("collecte automatique", st["detail"])
+
+
 if __name__ == "__main__":
     unittest.main()

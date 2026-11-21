@@ -784,6 +784,7 @@ class Observatoire:
         for v in self.api_versions():
             rows.append(dict(v, **self.qualify(v, v["modele"])))
         total_hors = sum(1 for x in rows if x["hors_sujet"])
+        pertinents = [x for x in rows if not x["hors_sujet"]]
         ql = q.lower().strip()
         rows = [x for x in rows if (hors_sujet or not x["hors_sujet"]) and (not fournisseur or x.get("fournisseur") == fournisseur)
                 and (not type_ or x.get("type") == type_) and (not produit or x.get("produit") == produit)
@@ -801,7 +802,7 @@ class Observatoire:
                           "sources": srcs, "entrees": sum(1 for x in rows if x.get("fournisseur") == p["id"])})
         produits = []
         for nom, pid, _, _ in ASSISTANTS:
-            mine = [x for x in rows if x.get("produit") == nom]
+            mine = [x for x in pertinents if x.get("produit") == nom]
             prov = next((p for p in provs if p["id"] == pid), {})
             produits.append({"produit": nom, "fournisseur": pid, "entrees": len(mine),
                              "par_statut": {k: sum(1 for x in mine if x["statut"] == k) for k in ("disponible", "expérimental", "annonce")},
