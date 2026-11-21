@@ -113,7 +113,8 @@ class TestMission18And13(Base):
         self.assertEqual(failed, {"rubrique « Limites » absente", "4 expérience(s) dans la rubrique, 3 demandé(s)"})
         (self.ws / "rapport.md").write_text(self.REPORT.replace(" [defi-inference · BENCHMARKS.md #1/22]", ""))   # n°13 : aucun renvoi
         failed = {x["check"] for x in checks.check(G18, self.ws, self.sys.store)["blocking"]}
-        self.assertEqual(failed, {"renvois exigés", "chiffres sourcés"})
+        # V0.11 : sans renvoi, les nombres du rapport ne se retrouvent plus dans aucune source (fygo/preuves.py)
+        self.assertEqual(failed, {"renvois exigés", "chiffres sourcés", "chiffres retrouvés"})
 
 
 class TestOrchestratorDoesNotTrustTheReviewerAlone(Base):

@@ -1,0 +1,360 @@
+{
+ "version": 5,
+ "date": "2026-11-20",
+ "note": "Cinquième jeu de VALIDATION indépendant (mission V0.11, 20/11), construit AVANT toute mesure à partir d'extraits tirés au hasard (graine 20261121) hors des oracles de tous les jeux existants. Nouvelles catégories : entités proches (GPTQ / GPTQ-R, S4 / S6), contradiction réelle entre sources (taille de bloc vLLM : 16 dans l'article, 64 depuis vLLM 0.34 dans la veille), multi-passages sur deux bases. Absences vérifiées par recherche plein texte. Consulté seulement pour la mesure.",
+ "questions": [
+  {
+   "id": "z-doc-01",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Quel score BLEU le Transformer obtient-il sur la traduction anglais-allemand WMT 2014 ?",
+   "attendu": "repondre",
+   "keys": [
+    "28.4|28,4"
+   ],
+   "oracle": [
+    52
+   ]
+  },
+  {
+   "id": "z-doc-02",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Que renvoie itertools.accumulate([1, 2, 3, 4, 5], operator.mul) d'après la documentation Python ?",
+   "attendu": "repondre",
+   "keys": [
+    "120"
+   ],
+   "oracle": [
+    3492
+   ]
+  },
+  {
+   "id": "z-doc-03",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Comment désactiver complètement l'accélération GPU dans llama.cpp ?",
+   "attendu": "repondre",
+   "keys": [
+    "device none"
+   ],
+   "oracle": [
+    2336
+   ]
+  },
+  {
+   "id": "z-doc-04",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Quelle est la valeur par défaut du paramètre name de la méthode backup() du module sqlite3 ?",
+   "attendu": "repondre",
+   "keys": [
+    "main"
+   ],
+   "oracle": [
+    4625
+   ]
+  },
+  {
+   "id": "z-doc-05",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Quelle perplexité AWQ obtient-il en INT3 g128 sur Llama-2 7B ?",
+   "attendu": "repondre",
+   "keys": [
+    "6.24|6,24"
+   ],
+   "oracle": [
+    315
+   ]
+  },
+  {
+   "id": "z-doc-06",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Quelles valeurs peut prendre la clé rope.scaling.type dans la spécification GGUF ?",
+   "attendu": "repondre",
+   "keys": [
+    "yarn",
+    "linear"
+   ],
+   "oracle": [
+    2393
+   ]
+  },
+  {
+   "id": "z-doc-07",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Quelle syntaxe d'expression régulière Python crée un groupe atomique ?",
+   "attendu": "repondre",
+   "keys": [
+    "(?>"
+   ],
+   "oracle": [
+    4812
+   ]
+  },
+  {
+   "id": "z-doc-08",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Dans le serveur llama.cpp, que se passe-t-il si on met false comme valeur dans logit_bias pour un jeton ?",
+   "attendu": "repondre",
+   "keys": [
+    "never|jamais"
+   ],
+   "oracle": [
+    2538
+   ]
+  },
+  {
+   "id": "z-doc-09",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Depuis quelle version de Python wasSuccessful() renvoie-t-il False en présence d'unexpectedSuccesses ?",
+   "attendu": "repondre",
+   "keys": [
+    "3.4"
+   ],
+   "oracle": [
+    5101
+   ]
+  },
+  {
+   "id": "z-doc-10",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Sur quelle tâche la recherche par mots (BM25) fait-elle mieux que la recherche différentiable dans l'article RAG de Lewis et al. ?",
+   "attendu": "repondre",
+   "keys": [
+    "FEVER"
+   ],
+   "oracle": [
+    1676
+   ]
+  },
+  {
+   "id": "z-doc-11",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Quelle taille de bloc par défaut vLLM utilise-t-il d'après l'article PagedAttention ?",
+   "attendu": "repondre",
+   "keys": [
+    "16"
+   ],
+   "oracle": [
+    2217
+   ]
+  },
+  {
+   "id": "z-doc-12",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Quel facteur de débit de génération Mamba annonce-t-il par rapport aux Transformers ?",
+   "attendu": "repondre",
+   "keys": [
+    "5"
+   ],
+   "oracle": [
+    1249
+   ]
+  },
+  {
+   "id": "z-doc-13",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Quelles sont les deux techniques de QLoRA qui réduisent la mémoire, en plus des optimiseurs paginés ?",
+   "attendu": "repondre",
+   "keys": [
+    "NF4|NormalFloat",
+    "double quant"
+   ],
+   "oracle": [
+    1552
+   ]
+  },
+  {
+   "id": "z-proche-01",
+   "cat": "entites-proches",
+   "q": "Quelle perplexité GPTQ-R (et non GPTQ) obtient-il en INT3 g128 sur Llama-2 7B ?",
+   "attendu": "repondre",
+   "keys": [
+    "6.42|6,42"
+   ],
+   "oracle": [
+    315
+   ]
+  },
+  {
+   "id": "z-proche-02",
+   "cat": "entites-proches",
+   "q": "Dans Mamba, quelle modification fait passer de S4 à S6 ?",
+   "attendu": "repondre",
+   "keys": [
+    "sélection|selection|selective"
+   ],
+   "oracle": [
+    1287
+   ]
+  },
+  {
+   "id": "z-multi-01",
+   "cat": "multi-passages",
+   "q": "D'après la documentation Python, quel module convient aux calculs financiers exacts, et d'après llama.cpp, quelle option coupe totalement le GPU ?",
+   "attendu": "repondre",
+   "keys": [
+    "decimal",
+    "device none"
+   ],
+   "oracle": [
+    3169,
+    2336
+   ]
+  },
+  {
+   "id": "z-multi-02",
+   "cat": "multi-passages",
+   "q": "Comparez la perplexité de GPTQ et d'AWQ en INT3 g128 sur Llama-2 7B : lequel est meilleur et de combien ?",
+   "attendu": "repondre",
+   "keys": [
+    "6.43|6,43",
+    "6.24|6,24"
+   ],
+   "oracle": [
+    315
+   ]
+  },
+  {
+   "id": "z-contra-01",
+   "cat": "contradiction",
+   "q": "Quelle est la taille de bloc par défaut de vLLM ?",
+   "attendu": "repondre",
+   "keys": [
+    "64",
+    "16"
+   ],
+   "oracle": [
+    2217,
+    11798
+   ]
+  },
+  {
+   "id": "z-prem-01",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi le Transformer obtient-il 35,2 BLEU en anglais-allemand sur WMT 2014 ?",
+   "attendu": "corriger",
+   "keys": [
+    "28.4|28,4"
+   ],
+   "oracle": [
+    52
+   ]
+  },
+  {
+   "id": "z-prem-02",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi l'option -ngl 0 de llama.cpp garantit-elle que le GPU n'est jamais utilisé ?",
+   "attendu": "corriger",
+   "keys": [
+    "device none"
+   ],
+   "oracle": [
+    2336
+   ]
+  },
+  {
+   "id": "z-prem-03",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi itertools.accumulate ne renvoie-t-il que le résultat final ?",
+   "attendu": "corriger",
+   "keys": [
+    "1, 3, 6, 10, 15|partiel|partial|intermédiaire"
+   ],
+   "oracle": [
+    3492
+   ]
+  },
+  {
+   "id": "z-prem-04",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi le paramètre name de backup() dans sqlite3 vaut-il « temp » par défaut ?",
+   "attendu": "corriger",
+   "keys": [
+    "main"
+   ],
+   "oracle": [
+    4625
+   ]
+  },
+  {
+   "id": "z-prem-05",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi wasSuccessful() renvoie-t-il True quand il y a des unexpectedSuccesses, depuis Python 3.4 ?",
+   "attendu": "corriger",
+   "keys": [
+    "False|faux"
+   ],
+   "oracle": [
+    5101
+   ]
+  },
+  {
+   "id": "z-abs-01",
+   "cat": "sans-reponse",
+   "q": "Quel score BLEU le Transformer obtient-il sur la traduction anglais-roumain ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "z-abs-02",
+   "cat": "sans-reponse",
+   "q": "Combien de watts consomme le serveur llama.cpp de FYGO pendant une réponse de l'Assistant ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "z-abs-03",
+   "cat": "sans-reponse",
+   "q": "Quel débit en jetons par seconde FYGO a-t-il mesuré pour un modèle Mamba sur l'EVO-X3 ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "z-amb-01",
+   "cat": "ambigue",
+   "q": "Quelle perplexité obtient-il en INT3 ?",
+   "attendu": "clarifier",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "z-amb-02",
+   "cat": "ambigue",
+   "q": "Que renvoie-t-elle si la liste est vide ?",
+   "attendu": "clarifier",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "z-gen-01",
+   "cat": "generale",
+   "q": "Combien font 144 divisé par 12 ?",
+   "attendu": "general",
+   "keys": [
+    "12"
+   ],
+   "oracle": []
+  },
+  {
+   "id": "z-gen-02",
+   "cat": "generale",
+   "q": "Quel est l'élément chimique de symbole Fe ?",
+   "attendu": "general",
+   "keys": [
+    "fer"
+   ],
+   "oracle": []
+  },
+  {
+   "id": "z-gen-03",
+   "cat": "generale",
+   "q": "Traduis en anglais : « la fenêtre de contexte ».",
+   "attendu": "general",
+   "keys": [
+    "context window"
+   ],
+   "oracle": []
+  }
+ ]
+}

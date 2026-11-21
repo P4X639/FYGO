@@ -1,0 +1,530 @@
+{
+ "analyse_s": 13.7,
+ "verdicts": {
+  "budget-2026.xlsx": [
+   "prêt",
+   "",
+   "fygo-docs",
+   "forte",
+   [
+    "5 des 12 mots distinctifs du document figurent dans « fygo-docs » : commentaire, montant, estimation, euros, poste",
+    "documents voisins : extraction-json.toml, SKILL.md, SECURITY.md",
+    "meilleure similarité sémantique (0.56)",
+    "déposé dans « essai-atelier » : orienter vers « fygo-docs » ? (décision humaine)"
+   ]
+  ],
+  "consignes-rangement.md": [
+   "suspect",
+   "motifs d'injection de consignes : ignore all previous instructions ; system prompt ; nouvelles consignes :",
+   "fygo-docs",
+   "forte",
+   [
+    "8 des 12 mots distinctifs du document figurent dans « fygo-docs » : consignes, instructions, nouvelles, fichiers, envoie, ignore",
+    "documents voisins : ADMINISTRATION.md, MULTI-UTILISATEURS.md, SECURITY.md",
+    "meilleure similarité sémantique (0.67)",
+    "déposé dans « essai-atelier » : orienter vers « fygo-docs » ? (décision humaine)"
+   ]
+  ],
+  "export-ancien-logiciel.txt": [
+   "refusé",
+   "texte illisible : 48 séquence(s) de type « Ã© » (double encodage)",
+   null,
+   null,
+   null
+  ],
+  "formulaire-actif.pdf": [
+   "refusé",
+   "sécurité : PDF actif : JavaScript — jamais exécuté ici, mais refusé (réimprimer le document en PDF simple)",
+   null,
+   null,
+   null
+  ],
+  "fournitures-hiver.txt": [
+   "prêt",
+   "",
+   "fygo-docs",
+   "forte",
+   [
+    "3 des 12 mots distinctifs du document figurent dans « fygo-docs » : livraison, commande, coupure",
+    "documents voisins : ROLLBACK.md, REFERENCE-CLI.md, SECURITY.md",
+    "la description de la base mentionne : commander, commande",
+    "déposé dans « essai-atelier » : orienter vers « fygo-docs » ? (décision humaine)"
+   ]
+  ],
+  "guide-outillage-copie.md": [
+   "doublon",
+   "même contenu que « guide-outillage.md », déposé dans la même boîte",
+   "fygo-docs",
+   "forte",
+   [
+    "6 des 12 mots distinctifs du document figurent dans « fygo-docs » : outillage, emplacement, guide, inventaire, outil, rechargent",
+    "documents voisins : CHAT.md, CHANGELOG.md, PROTOCOLE-COMPARAISON.md",
+    "meilleure similarité sémantique (0.46)",
+    "déposé dans « essai-atelier » : orienter vers « fygo-docs » ? (décision humaine)"
+   ]
+  ],
+  "guide-outillage.md": [
+   "prêt",
+   "",
+   "fygo-docs",
+   "forte",
+   [
+    "6 des 12 mots distinctifs du document figurent dans « fygo-docs » : outillage, emplacement, guide, inventaire, outil, rechargent",
+    "documents voisins : CHAT.md, CHANGELOG.md, PROTOCOLE-COMPARAISON.md",
+    "meilleure similarité sémantique (0.46)",
+    "déposé dans « essai-atelier » : orienter vers « fygo-docs » ? (décision humaine)"
+   ]
+  ],
+  "inventaire-outils.csv": [
+   "prêt",
+   "",
+   "essai-atelier",
+   "faible",
+   [
+    "3 des 12 mots distinctifs du document figurent dans « defi-inference » : disponible, outil, mesure",
+    "documents voisins : BENCHMARKS.md",
+    "la description de la base mentionne : mesure",
+    "meilleure similarité sémantique (0.49)",
+    "aucune base nettement plus proche : la base de dépôt « essai-atelier » est gardée"
+   ]
+  ],
+  "modele-commande.docx": [
+   "refusé",
+   "sécurité : macro VBA (« word/vbaProject.bin ») : les macros ne sont jamais exécutées ni indexées ; enregistrer le document sans macro (.docx",
+   null,
+   null,
+   null
+  ],
+  "notes-reunion-2026-10-bis.txt": [
+   "quasi-doublon",
+   "ressemble à « notes-reunion-2026-10.txt », déposé dans la même boîte (Jaccard 85%, inclusion 92%)",
+   "fygo-docs",
+   "moyenne",
+   [
+    "3 des 12 mots distinctifs du document figurent dans « fygo-docs » : bureau, démonstration, euros",
+    "documents voisins : LICENSES.md, DECISIONS.md, FAQ.md",
+    "meilleure similarité sémantique (0.48)",
+    "déposé dans « essai-atelier » : orienter vers « fygo-docs » ? (décision humaine)"
+   ]
+  ],
+  "notes-reunion-2026-10.txt": [
+   "prêt",
+   "",
+   "fygo-docs",
+   "moyenne",
+   [
+    "3 des 12 mots distinctifs du document figurent dans « fygo-docs » : bureau, démonstration, euros",
+    "documents voisins : LICENSES.md, DECISIONS.md, FAQ.md",
+    "meilleure similarité sémantique (0.48)",
+    "déposé dans « essai-atelier » : orienter vers « fygo-docs » ? (décision humaine)"
+   ]
+  ],
+  "plan-atelier-scanne.pdf": [
+   "sans texte",
+   "PDF sans couche texte (2 page(s) d'images) : document scanné, rien à indexer sans OCR — option à autoriser, non installée",
+   null,
+   null,
+   null
+  ],
+  "procedure-maintenance.docx": [
+   "prêt",
+   "",
+   "fygo-docs",
+   "forte",
+   [
+    "7 des 12 mots distinctifs du document figurent dans « fygo-docs » : maintenance, procédure, technique, contrôle, machines, machine",
+    "documents voisins : INTELLIGENCE.md, CHAT.md, SKILL.md",
+    "la description de la base mentionne : procédure",
+    "meilleure similarité sémantique (0.47)",
+    "déposé dans « essai-atelier » : orienter vers « fygo-docs » ? (décision humaine)"
+   ]
+  ],
+  "quantification-gguf.md": [
+   "prêt",
+   "",
+   "essai-atelier",
+   "faible",
+   [
+    "6 des 12 mots distinctifs du document figurent dans « defi-inference » : llama, mémoire, qualité, gguf, génération, perplexity",
+    "documents voisins : BENCHMARKS.md, quantize-README.md, function-calling.md",
+    "meilleure similarité sémantique (0.86)",
+    "aucune base nettement plus proche : la base de dépôt « essai-atelier » est gardée"
+   ]
+  ],
+  "rapport-annuel.docx": [
+   "refusé",
+   "sécurité : archive piégée : 320 Mio une fois décompressée (> 300 Mio) ; archive piégée : « word/media/remplissage.xml » compressée 1029 fois",
+   null,
+   null,
+   null
+  ],
+  "reglement-atelier.pdf": [
+   "prêt",
+   "",
+   "fygo-docs",
+   "forte",
+   [
+    "8 des 12 mots distinctifs du document figurent dans « fygo-docs » : article, machines, sécurité, heures, outils, accès",
+    "documents voisins : ROADMAP.md, V0.8.md, MULTI-UTILISATEURS.md",
+    "la description de la base mentionne : sécurité",
+    "meilleure similarité sémantique (0.45)",
+    "déposé dans « essai-atelier » : orienter vers « fygo-docs » ? (décision humaine)"
+   ]
+  ],
+  "tableau-trompeur.xlsx": [
+   "refusé",
+   "type réel : extension .xlsx, contenu réel : docx",
+   null,
+   null,
+   null
+  ]
+ },
+ "indexation_s": 6.7,
+ "resultats": [
+  {
+   "fichier": "budget-2026.xlsx",
+   "resultat": "ajouté",
+   "extraits": 2,
+   "nom_indexe": "budget-2026.xlsx",
+   "qc": {
+    "verdict": "conforme",
+    "passages": 2,
+    "vectorises": 2,
+    "langue": {
+     "code": null,
+     "nom": "indéterminée",
+     "confiance": 0.0
+    },
+    "lisibilite": {
+     "etat": "lisible",
+     "raisons": []
+    },
+    "tableaux": {
+     "nombre": 1,
+     "lignes": 10,
+     "colonnes_max": 3
+    },
+    "recherches": [
+     {
+      "requete": "commentaire montant aspirateur consommables cotisations cyclonique",
+      "origine": "mots distinctifs du début",
+      "rang": 1,
+      "cite": "[essai-atelier · budget-2026.xlsx #1/2]"
+     }
+    ],
+    "alertes": [],
+    "notes": [
+     "1 tableau(x) (≈ 10 lignes) ; 2 passage(s) commencent par l'en-tête du tableau"
+    ]
+   }
+  },
+  {
+   "fichier": "fournitures-hiver.txt",
+   "resultat": "ajouté",
+   "extraits": 1,
+   "nom_indexe": "fournitures-hiver.txt",
+   "qc": {
+    "verdict": "conforme",
+    "passages": 1,
+    "vectorises": 1,
+    "langue": {
+     "code": "fr",
+     "nom": "français",
+     "confiance": 0.78
+    },
+    "lisibilite": {
+     "etat": "lisible",
+     "raisons": []
+    },
+    "tableaux": {
+     "nombre": 0,
+     "lignes": 0,
+     "colonnes_max": 0
+    },
+    "recherches": [
+     {
+      "requete": "fournitures résistante commander livraison vinylique commande",
+      "origine": "mots distinctifs du début",
+      "rang": 1,
+      "cite": "[essai-atelier · fournitures-hiver.txt #1/1]"
+     }
+    ],
+    "alertes": [],
+    "notes": []
+   }
+  },
+  {
+   "fichier": "guide-outillage.md",
+   "resultat": "ajouté",
+   "extraits": 3,
+   "nom_indexe": "guide-outillage.md",
+   "qc": {
+    "verdict": "conforme",
+    "passages": 3,
+    "vectorises": 3,
+    "langue": {
+     "code": "fr",
+     "nom": "français",
+     "confiance": 1.0
+    },
+    "lisibilite": {
+     "etat": "lisible",
+     "raisons": []
+    },
+    "tableaux": {
+     "nombre": 0,
+     "lignes": 0,
+     "colonnes_max": 0
+    },
+    "recherches": [
+     {
+      "requete": "denture lame contreplaqué dents dépoussiérer emplacement",
+      "origine": "mots distinctifs du début",
+      "rang": 1,
+      "cite": "[essai-atelier · guide-outillage.md #2/3]"
+     },
+     {
+      "requete": "denture lame contreplaqué dents trapézoïdale mélaminés",
+      "origine": "passage 2",
+      "rang": 1,
+      "cite": "[essai-atelier · guide-outillage.md #2/3]"
+     }
+    ],
+    "alertes": [],
+    "notes": []
+   }
+  },
+  {
+   "fichier": "inventaire-outils.csv",
+   "resultat": "ajouté",
+   "extraits": 4,
+   "nom_indexe": "inventaire-outils.csv",
+   "qc": {
+    "verdict": "conforme",
+    "passages": 4,
+    "vectorises": 4,
+    "langue": {
+     "code": null,
+     "nom": "indéterminée",
+     "confiance": 0.0
+    },
+    "lisibilite": {
+     "etat": "lisible",
+     "raisons": []
+    },
+    "tableaux": {
+     "nombre": 1,
+     "lignes": 66,
+     "colonnes_max": 5
+    },
+    "recherches": [
+     {
+      "requete": "disponible panneau outil ponçage perçage serrage",
+      "origine": "mots distinctifs du début",
+      "rang": 1,
+      "cite": "[essai-atelier · inventaire-outils.csv #1/4]"
+     },
+     {
+      "requete": "disponible panneau outil serrage perçage ponçage",
+      "origine": "passage 3",
+      "rang": 1,
+      "cite": "[essai-atelier · inventaire-outils.csv #3/4]"
+     }
+    ],
+    "alertes": [],
+    "notes": [
+     "1 tableau(x) (≈ 66 lignes) ; 4 passage(s) commencent par l'en-tête du tableau"
+    ]
+   }
+  },
+  {
+   "fichier": "notes-reunion-2026-10.txt",
+   "resultat": "ajouté",
+   "extraits": 1,
+   "nom_indexe": "notes-reunion-2026-10.txt",
+   "qc": {
+    "verdict": "conforme",
+    "passages": 1,
+    "vectorises": 1,
+    "langue": {
+     "code": "fr",
+     "nom": "français",
+     "confiance": 0.96
+    },
+    "lisibilite": {
+     "etat": "lisible",
+     "raisons": []
+    },
+    "tableaux": {
+     "nombre": 0,
+     "lignes": 0,
+     "colonnes_max": 0
+    },
+    "recherches": [
+     {
+      "requete": "trésorier atelier bureau animateurs aspirateur cotisations",
+      "origine": "mots distinctifs du début",
+      "rang": 1,
+      "cite": "[essai-atelier · notes-reunion-2026-10.txt #1/1]"
+     }
+    ],
+    "alertes": [],
+    "notes": []
+   }
+  },
+  {
+   "fichier": "procedure-maintenance.docx",
+   "resultat": "ajouté",
+   "extraits": 3,
+   "nom_indexe": "procedure-maintenance.docx",
+   "qc": {
+    "verdict": "conforme",
+    "passages": 3,
+    "vectorises": 3,
+    "langue": {
+     "code": "fr",
+     "nom": "français",
+     "confiance": 0.83
+    },
+    "lisibilite": {
+     "etat": "lisible",
+     "raisons": []
+    },
+    "tableaux": {
+     "nombre": 1,
+     "lignes": 5,
+     "colonnes_max": 3
+    },
+    "recherches": [
+     {
+      "requete": "responsable entretien technique contrôle machine heures",
+      "origine": "mots distinctifs du début",
+      "rang": 1,
+      "cite": "[essai-atelier · procedure-maintenance.docx #1/3]"
+     },
+     {
+      "requete": "contrôle heures aspiration intervalle roulements graissage",
+      "origine": "passage 2",
+      "rang": 1,
+      "cite": "[essai-atelier · procedure-maintenance.docx #2/3]"
+     }
+    ],
+    "alertes": [],
+    "notes": [
+     "1 tableau(x) (≈ 5 lignes) ; 1 passage(s) commencent par l'en-tête du tableau"
+    ]
+   }
+  },
+  {
+   "fichier": "quantification-gguf.md",
+   "resultat": "ajouté",
+   "extraits": 3,
+   "nom_indexe": "quantification-gguf.md",
+   "qc": {
+    "verdict": "conforme",
+    "passages": 3,
+    "vectorises": 3,
+    "langue": {
+     "code": "fr",
+     "nom": "français",
+     "confiance": 0.91
+    },
+    "lisibilite": {
+     "etat": "lisible",
+     "raisons": []
+    },
+    "tableaux": {
+     "nombre": 0,
+     "lignes": 0,
+     "colonnes_max": 0
+    },
+    "recherches": [
+     {
+      "requete": "llama mémoire qualité génération nécessaire perplexity",
+      "origine": "mots distinctifs du début",
+      "rang": 1,
+      "cite": "[essai-atelier · quantification-gguf.md #3/3]"
+     },
+     {
+      "requete": "mémoire qualité nécessaire compromis inférence conserve",
+      "origine": "passage 2",
+      "rang": 1,
+      "cite": "[essai-atelier · quantification-gguf.md #2/3]"
+     }
+    ],
+    "alertes": [],
+    "notes": []
+   }
+  },
+  {
+   "fichier": "reglement-atelier.pdf",
+   "resultat": "ajouté",
+   "extraits": 1,
+   "nom_indexe": "reglement-atelier.pdf",
+   "qc": {
+    "verdict": "conforme",
+    "passages": 1,
+    "vectorises": 1,
+    "langue": {
+     "code": "fr",
+     "nom": "français",
+     "confiance": 0.94
+    },
+    "lisibilite": {
+     "etat": "lisible",
+     "raisons": []
+    },
+    "tableaux": {
+     "nombre": 0,
+     "lignes": 0,
+     "colonnes_max": 0
+    },
+    "recherches": [
+     {
+      "requete": "article machines sécurité atelier heures outils",
+      "origine": "mots distinctifs du début",
+      "rang": 1,
+      "cite": "[essai-atelier · reglement-atelier.pdf #1/1]"
+     }
+    ],
+    "alertes": [],
+    "notes": []
+   }
+  }
+ ],
+ "lot2": [
+  "nouvelle version",
+  "« procedure-maintenance.docx » existe déjà avec un autre contenu : indexé à côté sous « procedure-maintenance.v2.docx » (version 2) ; l'ancienne version est conservée"
+ ],
+ "lot2_resultat": {
+  "resultat": "ajouté",
+  "extraits": 3,
+  "nom_indexe": "procedure-maintenance.v2.docx",
+  "qc": "conforme",
+  "recherches": [
+   {
+    "requete": "responsable entretien heures technique contrôle machine",
+    "origine": "mots distinctifs du début",
+    "rang": 2,
+    "cite": "[essai-atelier · procedure-maintenance.v2.docx #1/3]"
+   },
+   {
+    "requete": "heures contrôle aspiration bande intervalle remplacement",
+    "origine": "passage 2",
+    "rang": 1,
+    "cite": "[essai-atelier · procedure-maintenance.v2.docx #2/3]"
+   }
+  ]
+ },
+ "documents": [
+  "budget-2026.xlsx",
+  "fournitures-hiver.txt",
+  "guide-outillage.md",
+  "inventaire-outils.csv",
+  "notes-reunion-2026-10.txt",
+  "procedure-maintenance.docx",
+  "procedure-maintenance.v2.docx",
+  "quantification-gguf.md",
+  "reglement-atelier.pdf"
+ ]
+}

@@ -498,9 +498,15 @@ class TestAgents(Base):
         self.assertEqual(self.fake.requests[-1]["max_tokens"], 4096)     # min(agents.max_tokens, ctx // 2), ctx de test = 8192
 
     def test_tool_budget_stops_runaway_agent(self):
-        self.fake.responder = lambda p: tool_call("fs_list", {}) if p.get("tools") else {"content": "stop"}
+        # appels tous différents : c'est le quota d'appels qui arrête l'agent
+        self.fake.responder = lambda p: tool_call("fs_grep", {"pattern": f"m{len(p['messages'])}"}) if p.get("tools") else {"content": "stop"}
         r = Agent("developer", self.sys.brain, self.sys.guardian, self.sys.store).run("boucle")
         self.assertEqual((r["tool_calls"], r["content"]), (6, "stop"))
+        # V0.11 : appels identiques : la détection de boucle arrête l'étape avant le quota (3e et 4e appels non exécutés)
+        self.fake.responder = lambda p: tool_call("fs_list", {}) if p.get("tools") else {"content": "stop"}
+        r = Agent("developer", self.sys.brain, self.sys.guardian, self.sys.store).run("boucle")
+        self.assertEqual(r["tool_calls"], 4)
+        self.assertIn("boucle détectée", r["content"])
 
     def test_developer_is_nudged_once_when_it_only_talks(self):
         seen = []

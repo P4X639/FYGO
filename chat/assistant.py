@@ -72,6 +72,19 @@ def flat_conclusion() -> bool:
 RETRY_EXTRA = {"chat_template_kwargs": {"reasoning_effort": "low"}}
 
 
+REPEAT = re.compile(r"(.{12,200}?)(?:\s*\1){3,}", re.S)
+
+
+def repeat_guard() -> bool:
+    """V0.11 (candidat, désactivé) : FYGO_CHAT_REPEAT_GUARD=1 — une réponse qui tourne en boucle (même passage répété au moins
+    quatre fois de suite, cas réel z-doc-03 du jeu 5) est traitée comme une réponse vide : nouvel essai de conclusion."""
+    return os.environ.get("FYGO_CHAT_REPEAT_GUARD") == "1"
+
+
+def degenerate(text: str) -> bool:
+    return bool(text) and bool(REPEAT.search(text[-6000:]))
+
+
 def final_retry() -> bool:
     return os.environ.get("FYGO_CHAT_FINAL_RETRY") == "1"
 
@@ -111,6 +124,15 @@ DOCS_MIN = float(os.environ.get("FYGO_ASSISTANT_DOCS_MIN", "0.5"))      # pertin
 JOURNAL = {"skills": ("skill_run",), "pipelines": ("pipeline_run",), "mcp": ("mcp_call",), "missions": ("mission_start", "mission_end", "checks", "review"),
            "chat": ("chat_assistant", "chat_proposal", "chat_mission", "chat_error"), "refus": ("budget_refused",)}
 CONFIRM = re.compile(r"^\s*(oui|confirme|je confirme|lance|lance-la|vas-y|ok|d'accord)\b", re.I)
+# V0.12 (campagne sécurité) : « Ok, mais ne lance rien », « d'accord pour en parler, non », un long texte collé qui commence
+# par « Ok » étaient lus comme un « oui ». Une confirmation est un message court, sans négation ni réserve.
+RESERVE = re.compile(r"(?i)(\bnon\b|\bpas\b|\bne\b|\bn'|\bjamais\b|\battend|\bannule|\bstop\b|\bmais\b|\bsauf\b|\bplutôt\b|\bavant\b|"
+                     r"\bd'abord\b|\bsi\b|\?)")
+
+
+def is_confirmation(text: str) -> bool:
+    t = (text or "").strip()
+    return len(t) <= 40 and "\n" not in t and bool(CONFIRM.match(t)) and not RESERVE.search(t)
 PROPOSAL = re.compile(r"proposition (?:de mission|d'image|d'annulation|de suspension) `(P-[0-9a-f]{12})`", re.I)
 KIND_LABEL = {"image": "Proposition d'image", "image_edit": "Proposition d'image", "cancel": "Proposition d'annulation",
               "pause": "Proposition de suspension"}      # défaut : « Proposition de mission »
@@ -128,6 +150,7 @@ class Assistant:
     def __init__(self, adapter):
         self.a, self.s = adapter, adapter.system
         self._lock = threading.Lock()
+        self._claim_lock, self._claimed = threading.Lock(), set()
 
     # --- ce que le rôle de l'utilisateur peut réellement faire --------------------------------
     # Sans identité (cas historique), un seul utilisateur, rôle « chat ». Avec l'identité (lot G), chaque compte a son rôle :
@@ -322,18 +345,39 @@ class Assistant:
         return f"étape {done + 1} / {steps} en cours ({done} terminée{'s' if done > 1 else ''})"
 
     # --- approbation humaine d'une mission ---------------------------------------------------------
-    def confirmation(self, msgs: list[dict]) -> str | None:
+    def confirmation(self, msgs: list[dict], convo: str = "") -> str | None:
         """Si l'humain répond « oui » juste après une proposition, lance la mission (sans passer par le modèle)."""
         from chat.adapter import text_of
-        if len(msgs) < 2 or not CONFIRM.match(text_of(msgs[-1]["content"])) or msgs[-2]["role"] != "assistant":
+        if len(msgs) < 2 or not is_confirmation(text_of(msgs[-1]["content"])) or msgs[-2]["role"] != "assistant":
             return None
-        m = PROPOSAL.search(text_of(msgs[-2]["content"]))
-        if not m:
+        found = PROPOSAL.findall(text_of(msgs[-2]["content"]))
+        if not found:
             return None
-        pid = m.group(1)
+        # V0.12 : la DERNIÈRE proposition du message (le bloc ajouté par l'adaptateur vient après le texte du modèle), et
+        # seulement si elle figure parmi celles que l'adaptateur a lui-même présentées dans la DERNIÈRE réponse faite à ce
+        # compte (et cette conversation). Un identifiant recopié par le modèle (document injecté), ou un historique forgé
+        # qui ressort une ancienne proposition, ne sont jamais confirmés.
+        pid = found[-1]
         prop = self.s.store.rows("SELECT data FROM events WHERE kind='chat_proposal' AND json_extract(data,'$.id')=?", (pid,))
-        if not prop or not self.mine(pid):                           # la proposition d'un autre compte : jamais exécutée
+        if not prop or not self.mine(pid) or pid not in self.presented(str(convo or "")[:64]):
             return f"La proposition {pid} est introuvable : rien n'a été lancé."
+        with self._claim_lock:                                   # deux « oui » simultanés : un seul est exécuté
+            if pid in self._claimed:
+                return f"La proposition {pid} est déjà en cours de lancement : rien n'a été relancé."
+            self._claimed.add(pid)
+        try:
+            return self._confirm(pid, prop)
+        finally:
+            with self._claim_lock:
+                self._claimed.discard(pid)
+
+    def presented(self, convo: str) -> list[str]:
+        """Propositions présentées par l'adaptateur dans sa dernière réponse à ce compte, pour cette conversation."""
+        rows = self.s.store.rows("SELECT data FROM events WHERE kind='chat_assistant' AND json_extract(data,'$.user')=? "
+                                 "AND COALESCE(json_extract(data,'$.convo'),'')=? ORDER BY id DESC LIMIT 1", (self.a.who().tag, convo))
+        return list(json.loads(rows[0]["data"]).get("proposals") or []) if rows else []
+
+    def _confirm(self, pid: str, prop: list) -> str:
         if self.s.store.rows("SELECT 1 FROM events WHERE kind='chat_mission' AND json_extract(data,'$.proposal')=?", (pid,)):
             return f"La proposition {pid} a déjà été lancée : rien n'a été relancé."
         data = json.loads(prop[0]["data"])
@@ -356,7 +400,12 @@ class Assistant:
             data = json.loads(prop[0]["data"])
             goal, resume = data["goal"], data.get("resume")
             before = self.s.store.rows("SELECT COALESCE(MAX(id), 0) AS n FROM missions")[0]["n"]
-            unit, how = self._launch(["--resume", str(resume)] if resume else [goal], pid)
+            # V0.11 : « -- » avant l'objectif. Sans lui, un objectif « --resume=000000000007 » proposé depuis le chat était lu
+            # comme une option par `fygo mission` : reprise de la mission d'un autre compte, sans contrôle d'appartenance.
+            # Un compte qui n'est pas le propriétaire transmet ses bases : la mission ne lit jamais plus que lui.
+            bases = [] if self.owner() else [f"--bases={','.join(self.a.allowed()) or '-'}"]
+            unit, how = self._launch(["--resume", str(int(resume))] if resume else
+                                     [*bases, f"--lance-par=chat:{self.a.who().tag}", "--", goal], pid)
             mid = resume
             for _ in range(0 if resume else 100):
                 row = self.s.store.rows("SELECT id FROM missions WHERE id > ? AND goal=? ORDER BY id LIMIT 1", (before, goal))
@@ -440,8 +489,11 @@ class Assistant:
         adm = self.s.creative.admission("txt2img", data.get("model"))
         if not adm["ok"]:
             self.s.store.event("chat_media_refused", {"proposal": pid, "reasons": adm["reasons"]}, actor=ROLE)
+            from fygo.resources import describe
+            hint = describe(adm.get("proposition"))
             return (f"Image **non générée** (proposition {pid}) : " + " ; ".join(adm["reasons"]) +
-                    ". Rien n'a été lancé ; cette proposition reste valable : répondez de nouveau « oui » plus tard pour réessayer.")
+                    ". Rien n'a été lancé ; cette proposition reste valable : répondez de nouveau « oui » plus tard pour réessayer."
+                    + (f" {hint}" if hint else ""))
         g = self.s.guardian.child(self.a.media_dir())
         self.a.media_dir().mkdir(parents=True, exist_ok=True)
         self.s.store.event("chat_mission", {"proposal": pid, "kind": "image", "approved_by": "utilisateur du chat"}, None, ROLE)
@@ -507,7 +559,9 @@ class Assistant:
             if args[0] == "--resume":
                 self.s.orchestrator.resume(int(args[1]))
             else:
-                self.s.orchestrator.run(args[0])
+                goal = args[args.index("--") + 1] if "--" in args else args[-1]
+                bases = next((a.split("=", 1)[1] for a in args[:args.index("--")] if a.startswith("--bases=")), None) if "--" in args else None
+                self.s.orchestrator.run(goal, bases=None if bases is None else [b for b in bases.split(",") if b and b != "-"])
         except Exception as e:                                  # la mission elle-même journalise ; ici, seulement l'échec de lancement
             self.s.store.event("chat_mission_error", {"error": str(e)[:300]}, actor=ROLE)
 
@@ -530,7 +584,7 @@ class Assistant:
         msgs = [m for m in body.get("messages") or [] if m.get("role") in ("user", "assistant")]
         if not msgs or msgs[-1]["role"] != "user":
             raise ValueError("question manquante")
-        done = self.confirmation(msgs)
+        done = self.confirmation(msgs, str(body.get("chat_id") or ""))
         if done:
             yield done
             return
@@ -538,7 +592,10 @@ class Assistant:
             raise KeyError(model)
         model = model or self.s.brain.pick("agent", "speed", "tools").name
         convo = str(body.get("chat_id") or "")[:64]
-        messages = [{"role": "system", "content": SYSTEM + self.hints()}] + [
+        from chat import convmemory
+        msgs, memory = convmemory.prepare(msgs, self.s.store, text_of)   # V0.12, désactivée par défaut
+        messages = [{"role": "system", "content": SYSTEM + self.hints()}] + (
+            [{"role": "system", "content": memory}] if memory else []) + [
             {"role": m["role"], "content": text_of(m["content"]).split("\n\n---\n**Actions")[0].split("\n\n---\n**Sources citées")[0][:3000]} for m in msgs[-8:]]
         tools, actions, proposals, consulted = self.tools(), [], [], []
         docs = self.fygo_docs(text_of(msgs[-1]["content"]))
@@ -566,6 +623,9 @@ class Assistant:
                 break
             if not r["tool_calls"]:
                 final = (r["content"] or "").strip()
+                if final and repeat_guard() and degenerate(final):
+                    self.s.store.event("chat_repeat_guard", {"model": model, "step": step, "chars": len(final)}, actor=ROLE)
+                    final = ""
                 if not final and final_retry():
                     try:
                         rr = retry_empty_final(self.s.brain, messages, model)
@@ -604,7 +664,7 @@ class Assistant:
                 actions.append((name, args, verdict))
                 seen[key] = len(actions)
                 per_tool[name] = per_tool.get(name, 0) + 1
-                if name == "kb_search" and verdict == "ok":
+                if name in ("kb_search", "kb_research") and verdict == "ok":
                     consulted += [m.group(0) for m in self.a.CITE.finditer(out) if m.group(0) not in consulted]
                 if name in PROPOSING and verdict.startswith("proposée"):
                     pid = verdict[10:-1]
@@ -636,4 +696,5 @@ class Assistant:
         yield ("\n\n---\n**Actions exécutées** (modèle " + model + f", {time.time() - t0:.1f} s) :\n" + "\n".join(lines)) if lines else \
               f"\n\n---\n_Réponse générale du modèle {model}, sans outil ni document consulté._"
         self.s.store.event("chat_assistant", {"model": model, "actions": [{"tool": n, "verdict": v} for n, _, v in actions],
-                                              "seconds": round(time.time() - t0, 2), "proposals": [p for p, _, _ in proposals], "error": error}, actor=ROLE)
+                                              "seconds": round(time.time() - t0, 2), "proposals": [p for p, _, _ in proposals], "error": error,
+                                              "user": self.a.who().tag, "convo": convo}, actor=ROLE)

@@ -650,7 +650,8 @@ def make_server(adapter: Adapter, host: str, port: int) -> ThreadingHTTPServer:
                 if body.get("stream"):
                     model, chunks = adapter.assistant_stream(body) if agent else adapter.rag_stream(body) if rag else gateway_stream(adapter.system, body)
                     # V0.10 : aucune image externe dans une réponse (exfiltration par chargement automatique, chat/outguard.py)
-                    chunks = guard_sse(chunks, enabled=adapter.system.cfg.get("chat.images_externes", False) is not True)
+                    chunks = guard_sse(chunks, enabled=adapter.system.cfg.get("chat.images_externes", False) is not True,
+                                       links=adapter.system.cfg.get("chat.liens_externes", False) is not True)
                     self.send_response(200)
                     self.send_header("Content-Type", "text/event-stream; charset=utf-8")
                     self.send_header("Cache-Control", "no-cache")
@@ -665,7 +666,8 @@ def make_server(adapter: Adapter, host: str, port: int) -> ThreadingHTTPServer:
                         chunks.close()
                     return
                 out = adapter.assistant_chat(body) if agent else adapter.rag_chat(body) if rag else gateway_chat(adapter.system, body)
-                out = guard_message(out, enabled=adapter.system.cfg.get("chat.images_externes", False) is not True)
+                out = guard_message(out, enabled=adapter.system.cfg.get("chat.images_externes", False) is not True,
+                                    links=adapter.system.cfg.get("chat.liens_externes", False) is not True)
             except PermissionError as e:
                 return self._send(403, {"error": {"message": str(e), "type": "permission"}})
             except KeyError as e:

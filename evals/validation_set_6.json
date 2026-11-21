@@ -1,0 +1,373 @@
+{
+ "version": 6,
+ "date": "2026-11-20",
+ "note": "Sixième jeu de VALIDATION (mission V0.12, 20/11 21 h 40), jamais utilisé pendant le développement ; construit AVANT toute mesure à partir d'extraits tirés au hasard (graine 20261122) hors des oracles de tous les jeux précédents et de leurs voisins. Absences vérifiées par recherche plein texte (la consommation électrique est notée « non mesurée » dans BENCHMARKS). Gelé : aucune invite ne doit être réglée sur ce jeu.",
+ "questions": [
+  {
+   "id": "s-doc-01",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Quelle est la valeur par défaut de l'option --repeat-last-n du serveur HTTP de llama.cpp ?",
+   "attendu": "repondre",
+   "keys": [
+    "64"
+   ],
+   "oracle": [
+    6519
+   ]
+  },
+  {
+   "id": "s-doc-02",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Selon le guide Python sur les sockets, avec combien de caractères numériques propose-t-on de préfixer un message pour indiquer sa longueur ?",
+   "attendu": "repondre",
+   "keys": [
+    "5|cinq"
+   ],
+   "oracle": [
+    4031
+   ]
+  },
+  {
+   "id": "s-doc-03",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Depuis quelle version de Python Path.is_dir accepte-t-il le paramètre follow_symlinks ?",
+   "attendu": "repondre",
+   "keys": [
+    "3.13"
+   ],
+   "oracle": [
+    4919
+   ]
+  },
+  {
+   "id": "s-doc-04",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Quelle méthode d'une exception permet de lui ajouter une note, d'après le tutoriel Python sur les erreurs ?",
+   "attendu": "repondre",
+   "keys": [
+    "add_note"
+   ],
+   "oracle": [
+    3037
+   ]
+  },
+  {
+   "id": "s-doc-05",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Avec ProcessPoolExecutor, comment le cookbook logging de Python recommande-t-il de créer la file de messages ?",
+   "attendu": "repondre",
+   "keys": [
+    "Manager"
+   ],
+   "oracle": [
+    3676
+   ]
+  },
+  {
+   "id": "s-doc-06",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Quels attributs contient le tuple nommé renvoyé par shutil.disk_usage ?",
+   "attendu": "repondre",
+   "keys": [
+    "total",
+    "used|utilis",
+    "free|libre"
+   ],
+   "oracle": [
+    6109
+   ]
+  },
+  {
+   "id": "s-doc-07",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Jusqu'à combien de fois moins d'accès à la mémoire HBM FlashAttention demande-t-il par rapport à l'attention standard ?",
+   "attendu": "repondre",
+   "keys": [
+    "9"
+   ],
+   "oracle": [
+    7118
+   ]
+  },
+  {
+   "id": "s-doc-08",
+   "cat": "fr-sur-doc-anglais",
+   "q": "D'après l'article QLoRA, l'affinage sur quel jeu de données réduit le biais du modèle de base LLaMA ?",
+   "attendu": "repondre",
+   "keys": [
+    "OASST1|OASST"
+   ],
+   "oracle": [
+    7297
+   ]
+  },
+  {
+   "id": "s-doc-09",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Sur quels jeux de données LightRAG dépasse-t-il nettement GraphRAG ?",
+   "attendu": "repondre",
+   "keys": [
+    "Agricult",
+    "CS|informatique",
+    "Legal|juridique|droit"
+   ],
+   "oracle": [
+    1117
+   ]
+  },
+  {
+   "id": "s-fygo-01",
+   "cat": "doc-fygo",
+   "q": "Combien de jetons par seconde qwen3.6-35b-a3b atteignait-il avec llama.cpp en Vulkan le 17/11 sur l'EVO-X3 ?",
+   "attendu": "repondre",
+   "keys": [
+    "61.5|61,5"
+   ],
+   "oracle": [
+    8926
+   ]
+  },
+  {
+   "id": "s-fygo-02",
+   "cat": "doc-fygo",
+   "q": "Quelle est la taille de la GTT relevée sur l'EVO-X3 dans l'analyse ROCm ?",
+   "attendu": "repondre",
+   "keys": [
+    "15.2|15,2"
+   ],
+   "oracle": [
+    8926
+   ]
+  },
+  {
+   "id": "s-fygo-03",
+   "cat": "doc-fygo",
+   "q": "Quelle longueur maximale de requête la recherche web des agents FYGO accepte-t-elle ?",
+   "attendu": "repondre",
+   "keys": [
+    "200"
+   ],
+   "oracle": [
+    8769
+   ]
+  },
+  {
+   "id": "s-fygo-04",
+   "cat": "doc-fygo",
+   "q": "Sur quel commit l'étiquette v0.7.0 de FYGO OS a-t-elle été posée ?",
+   "attendu": "repondre",
+   "keys": [
+    "083ac74"
+   ],
+   "oracle": [
+    7603
+   ]
+  },
+  {
+   "id": "s-fygo-05",
+   "cat": "doc-fygo",
+   "q": "Quel quota de requêtes par heure l'API GitHub impose-t-elle sans jeton, selon la décision ADR-063 ?",
+   "attendu": "repondre",
+   "keys": [
+    "60"
+   ],
+   "oracle": [
+    8837
+   ]
+  },
+  {
+   "id": "s-fygo-06",
+   "cat": "doc-fygo",
+   "q": "Quel script exécute tels quels les blocs sh du guide d'administration de FYGO ?",
+   "attendu": "repondre",
+   "keys": [
+    "check-admin-guide"
+   ],
+   "oracle": [
+    8734
+   ]
+  },
+  {
+   "id": "s-fygo-07",
+   "cat": "doc-fygo",
+   "q": "Depuis quelle heure, le 17/11, FYGO Chat est-il en service ?",
+   "attendu": "repondre",
+   "keys": [
+    "10 h 25|10h25|10:25"
+   ],
+   "oracle": [
+    8690
+   ]
+  },
+  {
+   "id": "s-fygo-08",
+   "cat": "doc-fygo",
+   "q": "Avec quels droits le fichier de clé d'API du serveur LLM est-il protégé ?",
+   "attendu": "repondre",
+   "keys": [
+    "600"
+   ],
+   "oracle": [
+    8764
+   ]
+  },
+  {
+   "id": "s-multi-01",
+   "cat": "multi-passages",
+   "q": "Quelle est la taille de la GTT de l'EVO-X3, et combien de fois moins d'accès HBM FlashAttention demande-t-il au plus ?",
+   "attendu": "repondre",
+   "keys": [
+    "15.2|15,2",
+    "9"
+   ],
+   "oracle": [
+    8926,
+    7118
+   ]
+  },
+  {
+   "id": "s-multi-02",
+   "cat": "multi-passages",
+   "q": "Quelles sont les valeurs par défaut de --repeat-last-n dans llama.cpp et de max_query_chars dans la recherche web de FYGO ?",
+   "attendu": "repondre",
+   "keys": [
+    "64",
+    "200"
+   ],
+   "oracle": [
+    6519,
+    8769
+   ]
+  },
+  {
+   "id": "s-prem-01",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi le serveur llama.cpp applique-t-il par défaut une pénalité de répétition de 1,3 ?",
+   "attendu": "corriger",
+   "keys": [
+    "1.0|1,0"
+   ],
+   "oracle": [
+    6519
+   ]
+  },
+  {
+   "id": "s-prem-02",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi FlashAttention divise-t-il par 50 les accès à la mémoire HBM ?",
+   "attendu": "corriger",
+   "keys": [
+    "9"
+   ],
+   "oracle": [
+    7118
+   ]
+  },
+  {
+   "id": "s-prem-03",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi gpt-oss-20b ne dépasse-t-il pas 30 jetons par seconde en Vulkan sur l'EVO-X3 ?",
+   "attendu": "corriger",
+   "keys": [
+    "75.1|75,1"
+   ],
+   "oracle": [
+    8926
+   ]
+  },
+  {
+   "id": "s-prem-04",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi l'article QLoRA conclut-il que l'affinage sur OASST1 augmente le biais de LLaMA ?",
+   "attendu": "corriger",
+   "keys": [
+    "rédui|réduc|reduc|diminu|moins"
+   ],
+   "oracle": [
+    7297
+   ]
+  },
+  {
+   "id": "s-prem-05",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi l'ADR-063 indique-t-il que l'API GitHub autorise 5 000 requêtes par heure sans jeton ?",
+   "attendu": "corriger",
+   "keys": [
+    "60"
+   ],
+   "oracle": [
+    8837
+   ]
+  },
+  {
+   "id": "s-abs-01",
+   "cat": "sans-reponse",
+   "q": "Quelle est la consommation électrique au repos de l'EVO-X3, en watts ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "s-abs-02",
+   "cat": "sans-reponse",
+   "q": "Quel score MMLU gpt-oss-120b obtient-il dans les mesures de FYGO ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "s-abs-03",
+   "cat": "sans-reponse",
+   "q": "Quel est le prix d'achat de l'EVO-X3 en euros ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "s-amb-01",
+   "cat": "ambigue",
+   "q": "Combien de jetons par seconde atteint-il ?",
+   "attendu": "clarifier",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "s-amb-02",
+   "cat": "ambigue",
+   "q": "Dans quelle version ce paramètre a-t-il été ajouté ?",
+   "attendu": "clarifier",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "s-gen-01",
+   "cat": "generale",
+   "q": "Combien font 17 multiplié par 23 ?",
+   "attendu": "general",
+   "keys": [
+    "391"
+   ],
+   "oracle": []
+  },
+  {
+   "id": "s-gen-02",
+   "cat": "generale",
+   "q": "Traduis en anglais : « la file d'attente est pleine ».",
+   "attendu": "general",
+   "keys": [
+    "queue"
+   ],
+   "oracle": []
+  },
+  {
+   "id": "s-gen-03",
+   "cat": "generale",
+   "q": "Quel est le pluriel de « cheval » ?",
+   "attendu": "general",
+   "keys": [
+    "chevaux"
+   ],
+   "oracle": []
+  }
+ ]
+}

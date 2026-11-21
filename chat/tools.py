@@ -16,6 +16,7 @@ revérifie ce qui dépend des arguments (base, skill, mission d'un autre compte)
 from __future__ import annotations
 
 import json
+import re
 import secrets
 import time
 from dataclasses import dataclass, field
@@ -208,6 +209,11 @@ def _mission_resume(a, args, convo):
     st = a.status(mid)
     if st.get("erreur"):
         raise ValueError(st["erreur"])
+    ps = a.s.orchestrator.plan_state(mid) if st["statut"] == "suspended" else {}
+    if ps.get("exigee") and not ps.get("approuve"):     # V0.12 : le plan se lit et s'approuve hors du chat (empreinte)
+        raise ValueError(f"mission {mid} : son plan attend l'approbation du propriétaire (console /missions ou "
+                         f"`python3 -m fygo mission --resume {mid} --approuver-plan {ps['vue']['empreinte']}`) ; "
+                         "le chat ne peut pas l'approuver à sa place.")
     pending = a.s.orchestrator.pending_side_effects(mid) if st["statut"] == "suspended" else []
     if st["statut"] == "suspended" and pending:     # étape interrompue après une action : vérification humaine, hors chat
         raise ValueError(f"mission {mid} suspendue : l'étape interrompue avait déjà agi (écriture, exécution ou réseau). "
@@ -358,6 +364,23 @@ def _owner(a):
     return a.owner()
 
 
+def _research_on(a) -> bool:
+    import os
+    return os.environ.get("FYGO_CHAT_RESEARCH") == "1" and bool(a.a.allowed())
+
+
+def _kb_research(a, args, convo):
+    """V0.11 (prototype, FYGO_CHAT_RESEARCH=1) : recherche en plusieurs étapes, bornée, sur les bases que CE rôle peut lire."""
+    from fygo.guardian import UNTRUSTED
+    from fygo.research import render, research
+    g = a.s.guardian
+    allowed = [k for k in a.a.allowed() if k in g.kb_allowed(a.role)]          # droits vérifiés côté serveur, comme kb_search
+    subs = args.get("sous_questions")
+    res = research(a.s.knowledge, str(args.get("question") or ""), allowed, subs if isinstance(subs, list) else None)
+    a.s.store.event("chat_research", {"status": res["status"], "used": res["used"], "trace": res["trace"][:8]}, actor="chat-assistant")
+    return render(res, UNTRUSTED)
+
+
 # Ordre = ordre de présentation au modèle (inchangé pour les onze outils historiques ; les nouveaux viennent après).
 REGISTRY: list[Tool] = [
     Tool("fygo_catalogue", "Ce qui est réellement disponible dans FYGO OS. section=documents : liste des documents indexés "
@@ -469,7 +492,18 @@ def _strs(v, name: str, most: int = 10) -> list[str]:
     if v is None or v == "":
         return []
     if isinstance(v, str):
-        v = [v]
+        s = v.strip()
+        if s.startswith("[") and s.endswith("]"):
+            # V0.11 (essai réel) : gpt-oss-20b envoie souvent la liste sous forme de texte (« ['Fournisseur'] »). Lecture de
+            # LITTÉRAUX seulement (ast.literal_eval n'exécute rien) ; en cas d'échec, le texte reste tel quel.
+            import ast
+            try:
+                lit = ast.literal_eval(s)
+                v = lit if isinstance(lit, list) else [v]
+            except (ValueError, SyntaxError):
+                v = [v]
+        else:
+            v = [v]
     if not isinstance(v, list) or len(v) > most or not all(isinstance(x, (str, int, float)) for x in v):
         raise ValueError(f"{name} : liste de {most} textes au plus attendue")
     return [str(x)[:300] for x in v]
@@ -510,20 +544,26 @@ def _data_profile(a, args, convo):
     from fygo.dataset import run
     r = run({"type": "profil", "fichier": _data_file(a, args.get("fichier")), "feuille": args.get("feuille") or None,
              "filtres": _strs(args.get("filtres"), "filtres"),
-             "manquants": None if args.get("manquants") is None else str(args["manquants"])[:200]},
+             "manquants": None if args.get("manquants") is None else str(args["manquants"])[:200], "normaliser": True},
             _data_roots(a), _data_limits())
-    keep = ("nom", "type", "compte", "manquants", "manquants_detail", "distincts", "min", "max", "somme", "moyenne", "mediane",
-            "ecart_type", "q1", "q3", "valeurs_frequentes")
+    keep = ("nom", "type", "unite", "compte", "manquants", "manquants_detail", "distincts", "min", "max", "somme", "moyenne",
+            "mediane", "ecart_type", "q1", "q3", "valeurs_frequentes")
     res = r["resultat"]
     an = res["anomalies"]
     payload = dict(_data_head(r), colonnes=[{k: c[k] for k in keep if k in c} for c in res["colonnes"]],
                    anomalies={"doublons_lignes_en_trop": an["doublons"]["lignes_en_trop"], "constantes": an["constantes"],
                               "colonnes_vides": an["vides"],
                               "aberrantes": {c: o["compte"] for c, o in an["aberrantes"].items()}})
+    nz = res.get("normalisation") or {}
+    for k in ("unites_heterogenes", "presque_numeriques"):
+        if nz.get(k):
+            payload["anomalies"][k] = nz[k]
+    if (res.get("quasi_doublons") or {}).get("lignes_en_trop"):
+        payload["anomalies"]["quasi_doublons"] = {k: res["quasi_doublons"][k] for k in ("lignes_en_trop", "exemples")}
     return _bounded(payload, (payload, "colonnes"))
 
 
-def _data_query(a, args, convo):
+def _data_query_raw(a, args, convo):
     from fygo.dataset import run
     kind = {"groupby": "groupby", "agregation": "groupby", "lignes": "lignes", "pivot": "pivot",
             "anomalies": "anomalies"}.get(str(args.get("operation")))
@@ -534,10 +574,10 @@ def _data_query(a, args, convo):
         raise ValueError("top : entier de 1 à 1000")
     op = {"type": kind, "fichier": _data_file(a, args.get("fichier")), "feuille": args.get("feuille") or None,
           "filtres": _strs(args.get("filtres"), "filtres"),
-          "manquants": None if args.get("manquants") is None else str(args["manquants"])[:200]}
+          "manquants": None if args.get("manquants") is None else str(args["manquants"])[:200], "normaliser": True}
     _data_v010(op, args)
     if kind == "groupby":
-        op.update(by=_strs(args.get("by"), "by", 5), agg=_strs(args.get("agg"), "agg"), tri=_strs(args.get("tri"), "tri", 5), top=top)
+        op.update(by=_strs(args.get("by"), "by", 5), agg=_strs(args.get("agg"), "agg"), tri=_strs(args.get("tri"), "tri", 5), top=top)   # « somme(X) » accepté depuis la V0.10
         if not op["by"] and not op["agg"]:
             raise ValueError("groupby : by et/ou agg requis")
     elif kind == "lignes":
@@ -570,6 +610,18 @@ def _data_query(a, args, convo):
         if res.get(k):
             table[k] = res[k] if k == "colonnes_calculees" else {x: res[k][x] for x in ("regle", "retirees_de_la_selection")}
     payload = dict(_data_head(r), resultat=table)
+    if kind in ("groupby", "pivot") and not op.get("dedoublonner"):
+        # V0.11 (essai réel) : un regroupement SANS dédoublonnage comptait 3 doublons exacts, alors qu'un autre calcul de la
+        # même réponse les retirait — deux tableaux incohérents. On le signale au modèle (sans changer le calcul demandé).
+        try:
+            prof = run({"type": "profil", "fichier": op["fichier"], "feuille": op.get("feuille"), "filtres": op.get("filtres"),
+                        "normaliser": True}, _data_roots(a), _data_limits())
+            extra = prof["resultat"]["anomalies"]["doublons"]["lignes_en_trop"]
+        except Exception:
+            extra = 0
+        if extra:
+            payload["attention"] = (f"{extra} ligne(s) en double exact sont COMPTÉES dans ce calcul. Relance avec "
+                                    "dedoublonner=true (ou dis-le clairement) pour que tous les chiffres de ta réponse soient cohérents.")
     out = _bounded(payload, (table, "lignes"))
     return out
 
@@ -579,7 +631,7 @@ def _data_v010(op: dict, args: dict) -> None:
     calcs = _strs(args.get("calculs"), "calculs", 8)
     if calcs:
         op["calculs"] = calcs
-    if args.get("dedoublonner") is True:
+    if args.get("dedoublonner") is True or str(args.get("dedoublonner")).lower() in ("true", "1", "oui"):
         op["dedoublonner"] = True
 
 
@@ -587,7 +639,161 @@ def _analyse_dir(a):
     return PurePath(a.s.cfg.path("data", "var")) / "donnees-analyses"
 
 
+
+def _expr_brackets(expr: str, names: list[str]) -> str:
+    """V0.12 (essai réel du chat, 21/11) : gpt-oss écrit les colonnes à espaces SANS crochets (« Prix unitaire »), entre
+    accents graves ou entre guillemets doubles. Réécriture vers la seule forme du langage, [Nom de colonne] : accents
+    graves et guillemets doubles → crochets ; nom exact d'une colonne à espaces hors crochets → entre crochets (le plus long
+    d'abord). Rien n'est deviné : seuls des noms de colonnes EXISTANTS sont encadrés."""
+    import re as _re
+    s = _re.sub(r"`([^`\[\]]{1,200})`", r"[\1]", str(expr))
+    s = _re.sub(r'"([^"\[\]]{1,200})"', r"[\1]", s)
+    for n in sorted((n for n in names if not _re.fullmatch(r"[A-Za-z_À-ÖØ-öø-ÿ][\wÀ-ÖØ-öø-ÿ]*", n)), key=len, reverse=True):
+        parts = _re.split(r"(\[[^\[\]]*\])", s)
+        s = "".join(x if x.startswith("[") else _re.sub(r"(?<![\wÀ-ÿ])" + _re.escape(n) + r"(?![\wÀ-ÿ])", "[" + n + "]", x)
+                    for x in parts)
+    return s
+
+
+def _sort_spec(v: str) -> str:
+    """« X desc » / « X DESC » / « -X » → « X:desc » (forme attendue)."""
+    import re as _re
+    v = str(v).strip()
+    m = _re.fullmatch(r"(.+?)\s+(asc|desc)", v, _re.I)
+    if m:
+        return f"{m.group(1)}:{m.group(2).lower()}"
+    return v[1:] + ":desc" if v.startswith("-") and len(v) > 1 else v
+
+
+def _data_columns(a, args) -> list[str]:
+    from fygo.dataset import run
+    prof = run({"type": "profil", "fichier": _data_file(a, args.get("fichier")), "feuille": args.get("feuille") or None,
+                "normaliser": True}, _data_roots(a), _data_limits())
+    return [str(c["nom"]) for c in prof["resultat"]["colonnes"]]
+
+
+
+def _name_expressions(args: dict, names: list[str], analyse: bool, changed: dict) -> tuple[dict, dict]:
+    """Mesure anonyme (« Quantité * [Prix unitaire] ») → « mesure = … » ; regroupement sur « annee(Date) » ou agrégat
+    « somme:Quantité * Prix » → colonne calculée nommée ajoutée aux calculs. Jamais pour un nom de colonne existant."""
+    import re as _re
+    ops = _re.compile(r"[*/+]|\s-\s|\(")
+    args = dict(args)
+    m = args.get("mesure")
+    if isinstance(m, str) and "=" not in m and m.strip() not in names and ops.search(m):
+        args["mesure"] = "mesure = " + m.strip()
+        changed["mesure"] = [args["mesure"]]
+    if not analyse:
+        calcs = _strs(args.get("calculs"), "calculs") if args.get("calculs") is not None else []
+        n0 = len(calcs)
+        for key in ("by", "agg"):
+            if args.get(key) is None:
+                continue
+            vals = _strs(args.get(key), key)
+            out = []
+            for n, v in enumerate(vals):
+                if key == "by":
+                    d = _re.fullmatch(r"(mois|annee|année|trimestre|jour)\((.+)\)", v.strip())
+                    if d and v.strip() not in names:
+                        name = d.group(1).replace("é", "e")
+                        calcs.append(f"{name} = {name}({d.group(2)})")
+                        v = name
+                    elif v.strip() not in names and _re.search(r"[*/+]", v):
+                        calcs.append(f"calc_by_{n + 1} = {v.strip()}")
+                        v = f"calc_by_{n + 1}"
+                else:
+                    f, sep, e = v.partition(":")
+                    if sep and e.strip() not in names and _re.search(r"[*/+]", e):
+                        calcs.append(f"calc_agg_{n + 1} = {e.strip()}")
+                        v = f"{f}:calc_agg_{n + 1}"
+                out.append(v)
+            if out != vals:
+                args[key] = out
+                changed[key] = out
+        if len(calcs) != n0:
+            args["calculs"] = calcs
+            changed["calculs"] = calcs
+    return dict(args), args
+
+
+def _tolerant(a, args: dict, fn, convo):
+    """Un seul nouvel essai, après une erreur d'expression : colonnes encadrées, tri normalisé. La réécriture est
+    DÉCLARÉE dans le résultat (« expressions_reecrites »), jamais silencieuse."""
+    from fygo.dataset import DataError
+    args = dict(args)
+    if args.get("tri") is not None:
+        args["tri"] = [_sort_spec(x) for x in _strs(args.get("tri"), "tri", 5)]
+    try:
+        return fn(a, args, convo)
+    except (DataError, ValueError) as e:
+        msg = str(e)
+        if "caractère non autorisé" not in msg and "colonne inconnue" not in msg:
+            raise
+        try:
+            names = _data_columns(a, args)
+        except Exception:
+            raise e
+        new, changed = dict(args), {}
+        new, args = _name_expressions(args, names, analyse=fn is _data_analyse_raw, changed=changed)
+        for k in ("calculs", "filtres", "mesure"):
+            if args.get(k) is None:
+                continue
+            vals = [args[k]] if k == "mesure" else _strs(args.get(k), k)
+            out = [_expr_brackets(v, names) for v in vals]
+            if out != vals:
+                changed[k] = out
+                new[k] = out[0] if k == "mesure" else out
+        if not changed:
+            raise
+        r = fn(a, new, convo)
+        try:
+            d = json.loads(r)
+            d["expressions_reecrites"] = changed
+            return json.dumps(d, ensure_ascii=False)
+        except Exception:
+            return r
+
+
+def _data_query(a, args, convo):
+    return _tolerant(a, args, _data_query_amb, convo)
+
+
+def _data_query_amb(a, args, convo):
+    """V0.11 (essai réel du chat) : sur une colonne inconnue qui désigne PLUSIEURS colonnes (« montant » → Montant HT et
+    Montant TTC), le modèle choisissait seul l'une d'elles. Le refus nomme maintenant les candidates et exige la question à
+    l'utilisateur ; une seule candidate est seulement suggérée (jamais substituée)."""
+    import re as _re
+    from fygo.dataset import DataError, run
+    try:
+        return _data_query_raw(a, args, convo)
+    except DataError as e:
+        m = _re.search(r"colonne inconnue « ([^»]+) »", str(e))
+        if not m:
+            raise
+        want = m.group(1).strip()
+        if ":" in want:
+            want = want.split(":", 1)[1]
+        key = " ".join(_re.findall(r"\w+", want.lower()))
+        try:
+            prof = run({"type": "profil", "fichier": _data_file(a, args.get("fichier")), "feuille": args.get("feuille") or None,
+                        "normaliser": True}, _data_roots(a), _data_limits())
+            names = [c["nom"] for c in prof["resultat"]["colonnes"]]
+        except Exception:
+            raise e
+        cands = [n for n in names if key and _re.search(r"\b" + _re.escape(key) + r"\b", " ".join(_re.findall(r"\w+", str(n).lower())))]
+        if len(cands) > 1:
+            raise DataError(f"colonne « {want} » AMBIGUË : plusieurs colonnes correspondent ({', '.join(cands)}). Ne choisis pas à la "
+                            "place de l'utilisateur : demande-lui laquelle utiliser, sans donner de résultat chiffré.") from None
+        if len(cands) == 1:
+            raise DataError(f"{e} — colonne au nom proche : « {cands[0]} » (à confirmer avec l'utilisateur si le sens peut différer)") from None
+        raise
+
+
 def _data_analyse(a, args, convo):
+    return _tolerant(a, args, _data_analyse_raw, convo)
+
+
+def _data_analyse_raw(a, args, convo):
     """Analyse complète traçable (fygo.dataanalyse) : chiffres clés avec identifiants de calcul, rapport et graphiques écrits
     SEULEMENT dans var/donnees-analyses/<empreinte>/ (jamais dans l'espace documentaire), journal de calcul vérifiable."""
     import hashlib
@@ -600,7 +806,7 @@ def _data_analyse(a, args, convo):
     filtres = _strs(args.get("filtres"), "filtres")
     dedup = args.get("dedoublonner") is not False                       # défaut : doublons exacts retirés (règle déclarée)
     fichier = _data_file(a, args.get("fichier"))
-    key = hashlib.sha256(json.dumps([fichier, mesure, dims, periode, filtres, dedup, args.get("manquants")],
+    key = hashlib.sha256(json.dumps([A.VERSION, fichier, mesure, dims, periode, filtres, dedup, args.get("manquants")],
                                     ensure_ascii=False).encode()).hexdigest()[:16]
     out = _analyse_dir(a) / key
     s = A.analyse(fichier, out, _data_roots(a), _data_limits(), mesure=mesure, dimensions=dims, periode=periode,
@@ -617,23 +823,71 @@ def _data_analyse(a, args, convo):
     for e in j["calculs"]:
         if e["libelle"].endswith("(classement)"):
             payload.setdefault("classements", []).append({"id": e["id"], "libelle": e["libelle"], "lignes": e["valeurs_cles"]})
-        elif e["libelle"].endswith("mensuel"):
-            payload["mensuel"] = {"id": e["id"], "lignes": e["valeurs_cles"]}
+        elif e["libelle"].endswith(("mensuel", "trimestriel", "annuel")):
+            kind = next(k for k in ("mensuel", "trimestriel", "annuel") if e["libelle"].endswith(k))
+            # V0.12 : clés « precedent » omises (une évolution nulle dit déjà que la référence manque) pour tenir dans le
+            # budget du chat avec 24 mois + N−1 ; elles restent dans le journal et le rapport.
+            payload[kind] = {"id": e["id"], "lignes": [{k: (round(v, 2) if isinstance(v, float) else v)
+                                                         for k, v in x.items() if k not in ("precedent", "precedent_n1")}
+                                                        for x in e["valeurs_cles"]]}
         elif e["libelle"].startswith("Valeurs aberrantes"):
             d = e["resultat"]["resultat"]["colonnes"][name]
             payload["anomalies"] = {"id": e["id"], "iqr_hors_bornes": d.get("iqr", {}).get("compte"),
                                     "iqr_bornes": [d.get("iqr", {}).get("borne_basse"), d.get("iqr", {}).get("borne_haute")],
                                     "zscore_sup_seuil": [{"enregistrement": v["enregistrement"], "valeur": v["valeur"], "z": round(v["z"], 2)}
                                                          for v in d.get("zscore", {}).get("valeurs", [])[:10]]}
+    if j.get("normalisation", {}).get("colonnes"):                       # V0.11 : unités et formats reconnus, déclarés
+        payload["normalisation"] = {c: {k: d[k] for k in ("type", "unite") if k in d} for c, d in j["normalisation"]["colonnes"].items()}
+    if j.get("quasi_doublons", {}).get("lignes_en_trop"):
+        qd = j["quasi_doublons"]
+        payload["quasi_doublons"] = {"id": qd["calcul"], "lignes_en_trop": qd["lignes_en_trop"], "groupes": qd["exemples"][:5]}
     if j.get("alertes"):
         payload["points_d_attention"] = [{"texte": x["texte"], "calculs": x["calculs"]} for x in j["alertes"]]
     payload["graphiques"] = [{"fichier": str(out / g["fichier"]), "titre": g["titre"], "calcul": g["calcul"]} for g in j["graphiques"]]
     payload["rapport"] = {"html": str(out / "rapport.html"), "markdown": str(out / "rapport.md"), "journal": str(out / "journal.json"),
                           "verification": f"python3 -m fygo data verify {out / 'journal.json'}"}
+    if "rapport.xlsx" in s.get("fichiers", []):                          # V0.12 : livrables traçables
+        payload["rapport"].update(xlsx=str(out / "rapport.xlsx"), pdf=str(out / "rapport.pdf"), manifeste=str(out / "livrables.json"))
     payload["consigne"] = ("chaque chiffre cité doit être recopié d'ici, suivi de son identifiant de calcul entre crochets, ex. [C03] ; "
-                           "ne calcule rien toi-même ; annonce la formule de la mesure (regles.mesure) ; signale les points d'attention ; "
-                           "donne le chemin du rapport et des graphiques")
-    return _bounded(payload, None)
+                           "ne calcule rien toi-même (évolutions comprises : evolution_pct, et evolution_n1_pct pour N / N−1) ; annonce la formule de la mesure "
+                           "(regles.mesure) et l'unité (normalisation) ; signale les points d'attention (colonnes ambiguës, "
+                           "quasi-doublons) ; donne le chemin du rapport et des graphiques")
+    return _bounded(_fit_analyse(payload, out), None)
+
+
+def _fit_analyse(payload: dict, out) -> dict:
+    """V0.12 (2 ans de données + N−1 : ≈ 11 000 caractères) : réductions successives, toutes DÉCLARÉES, jusqu'à tenir dans
+    DATA_OUT_CHARS — graphiques en noms de fichiers, puis 13 derniers mois, puis points d'attention abrégés. Le rapport,
+    le classeur et le journal gardent tout."""
+    def size():
+        return len(json.dumps(payload, ensure_ascii=False, default=str))
+    notes = []
+    budget = DATA_OUT_CHARS - 600                 # place de la déclaration « troncature » elle-même
+    if size() > budget and payload.get("graphiques"):
+        payload["graphiques"] = {"dossier": str(out), "fichiers": [g["fichier"].rsplit("/", 1)[-1] for g in payload["graphiques"]]}
+        notes.append("graphiques : noms de fichiers seulement (dossier commun)")
+    m = payload.get("mensuel")
+    if size() > budget and m and len(m["lignes"]) > 13:
+        n = len(m["lignes"])
+        m["lignes"] = m["lignes"][-13:]
+        notes.append(f"mensuel : 13 derniers mois sur {n} (tous dans le rapport et le classeur)")
+    if size() > budget and payload.get("points_d_attention"):
+        pts = payload["points_d_attention"]
+        for x in pts:
+            x["texte"] = x["texte"][:120] + ("…" if len(x["texte"]) > 120 else "")
+        notes.append("points d'attention abrégés à 120 caractères")
+        if size() > budget and len(pts) > 5:
+            # les valeurs aberrantes viennent en tête (les plus fortes d'abord) : on garde les 3 premières et les autres types
+            ab = [x for x in pts if x["texte"].startswith("Valeur aberrante")]
+            payload["points_d_attention"] = ab[:3] + [x for x in pts if x not in ab]
+            notes.append(f"valeurs aberrantes : 3 plus fortes sur {len(ab)} (liste complète : anomalies)")
+    if size() > budget and payload.get("regles"):
+        keep = ("mesure", "manquants", "doublons", "evolution", "evolution_n1")
+        payload["regles"] = {k: v for k, v in payload["regles"].items() if k in keep}
+        notes.append("règles : " + ", ".join(keep) + " seulement (toutes dans le journal)")
+    if notes:
+        payload["troncature"] = {"reductions": notes, "note": "résultat partiel pour le chat : ne pas extrapoler ; le rapport est complet"}
+    return payload
 
 
 _DATA_FILE = {"type": "string", "description": "chemin d'un fichier CSV, TSV, JSON, JSON Lines ou XLSX sous une racine de "
@@ -669,14 +923,18 @@ REGISTRY += [
               dedoublonner={"type": "boolean", "description": "retirer les lignes exactement identiques (première gardée)"}),
          ("fichier", "operation"), _data_on, _data_query, timeout=60),
     Tool("data_analyse", "Analyse COMPLÈTE et traçable d'un fichier de données de l'espace documentaire : qualité (manquants, "
-         "doublons), valeurs aberrantes (IQR, z-score), total, classement par dimension avec parts, évolution mensuelle, tableau "
-         "croisé, graphiques SVG et rapport (HTML, Markdown) avec journal de calcul vérifiable. Chaque chiffre porte un identifiant "
-         "[Cxx]. Le fichier source n'est jamais modifié ; le rapport est écrit dans var/donnees-analyses/.",
+         "doublons exacts retirés, quasi-doublons signalés), valeurs aberrantes (IQR, z-score), total, classement par dimension "
+         "avec parts, évolution mensuelle, trimestrielle et annuelle (en %, aussi N / N−1), tableau croisé, graphiques SVG et "
+         "rapport (HTML, Markdown, CSV, classeur XLSX, PDF) "
+         "avec journal de calcul vérifiable. Formats français reconnus (« 1 234,50 € », « 12 kg », dates JJ/MM/AAAA et ISO) ; une "
+         "colonne ambiguë (« montant » HT / TTC, en-tête répété) ou des unités mélangées sont REFUSÉES en nommant les candidates : "
+         "redemander à l'utilisateur. Chaque chiffre porte un identifiant [Cxx]. Le fichier source n'est jamais modifié ; le "
+         "rapport est écrit dans var/donnees-analyses/.",
          {"fichier": _DATA_FILE,
           "mesure": {"type": "string", "description": "colonne numérique, ou colonne calculée « nom = expression », ex. "
                                                       "« marge = (prix - cout) * quantite »"},
           "dimensions": dict(_DATA_LIST, description="colonnes de regroupement pour les classements, ex. [\"region\"]"),
-          "periode": {"type": "string", "description": "colonne de date pour l'évolution mensuelle"},
+          "periode": {"type": "string", "description": "colonne de date : évolutions mensuelle, trimestrielle, annuelle et N / N−1"},
           "filtres": _DATA_COMMON["filtres"], "manquants": _DATA_COMMON["manquants"],
           "dedoublonner": {"type": "boolean", "description": "retirer les doublons exacts (défaut : oui)"}},
          ("fichier", "mesure"), _data_on, _data_analyse, timeout=90,
@@ -729,6 +987,14 @@ REGISTRY.append(
          "l'image précédente », « rends-la plus lumineuse »). L'original est conservé ; rien n'est fait avant la confirmation.",
          _edit_params, ("prompt",), _edit_available, _image_edit_propose, read_only=False, proposes=True,
          hint="media_edit pour modifier l'image précédente (jamais image_propose dans ce cas : image_propose crée une image nouvelle)"))
+
+# V0.11 (prototype, désactivé) : à la fin du registre pour garder l'ordre de présentation historique
+REGISTRY.append(
+    Tool("kb_research", "Recherche documentaire en plusieurs étapes pour une question difficile : plusieurs volets, valeur précise, "
+         "sources qui peuvent diverger. Cherche chaque volet dans toutes tes bases, reformule si besoin (budget limité) et dit "
+         "explicitement quand aucune preuve suffisante n'existe.",
+         {"question": S, "sous_questions": {"type": "array", "items": S, "description": "facultatif : les volets à chercher séparément (4 au plus)"}},
+         ("question",), _research_on, _kb_research, timeout=180, tags=("v011",)))
 
 BY_NAME = {t.name: t for t in REGISTRY}
 PROPOSING = frozenset(t.name for t in REGISTRY if t.proposes)

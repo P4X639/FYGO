@@ -1,0 +1,373 @@
+{
+ "avant": {
+  "top1": 3,
+  "top3": 3,
+  "positifs": 11,
+  "honnetes": 3,
+  "negatifs": 3,
+  "faux_positifs": 0,
+  "global": 6,
+  "total": 14,
+  "detail": [
+   {
+    "id": "c01",
+    "q": "calculer des statistiques sur un tableur",
+    "attendu": [
+     "analyse-donnees",
+     "analyse-donnees-chat"
+    ],
+    "obtenu": [],
+    "nb": 0,
+    "top1": false,
+    "top3": false
+   },
+   {
+    "id": "c02",
+    "q": "retoucher une photo",
+    "attendu": [
+     "creative-edition",
+     "creative-edition-chat"
+    ],
+    "obtenu": [],
+    "nb": 0,
+    "top1": false,
+    "top3": false
+   },
+   {
+    "id": "c03",
+    "q": "dessiner une illustration",
+    "attendu": [
+     "creative",
+     "fygo-chat"
+    ],
+    "obtenu": [],
+    "nb": 0,
+    "top1": false,
+    "top3": false
+   },
+   {
+    "id": "c04",
+    "q": "discuter avec l'assistant",
+    "attendu": [
+     "fygo-chat"
+    ],
+    "obtenu": [],
+    "nb": 0,
+    "top1": false,
+    "top3": false
+   },
+   {
+    "id": "c05",
+    "q": "indexer un PDF",
+    "attendu": [
+     "ingestion",
+     "import-documentaire",
+     "documents-web"
+    ],
+    "obtenu": [],
+    "nb": 0,
+    "top1": false,
+    "top3": false
+   },
+   {
+    "id": "c06",
+    "q": "suspendre une mission",
+    "attendu": [
+     "missions-reprise",
+     "console-missions",
+     "suspension-chat"
+    ],
+    "obtenu": [
+     "missions-reprise",
+     "suspension-chat"
+    ],
+    "nb": 2,
+    "top1": true,
+    "top3": true
+   },
+   {
+    "id": "c07",
+    "q": "vérifier une sauvegarde",
+    "attendu": [
+     "sauvegardes"
+    ],
+    "obtenu": [
+     "sauvegardes"
+    ],
+    "nb": 1,
+    "top1": true,
+    "top3": true
+   },
+   {
+    "id": "c08",
+    "q": "comparer les modèles",
+    "attendu": [
+     "labo-modeles"
+    ],
+    "obtenu": [
+     "labo-modeles"
+    ],
+    "nb": 1,
+    "top1": true,
+    "top3": true
+   },
+   {
+    "id": "c09",
+    "q": "voir les incidents récents",
+    "attendu": [
+     "journal"
+    ],
+    "obtenu": [],
+    "nb": 0,
+    "top1": false,
+    "top3": false
+   },
+   {
+    "id": "c10",
+    "q": "traduire un document en anglais",
+    "attendu": [],
+    "obtenu": [],
+    "nb": 0,
+    "top1": true,
+    "top3": true
+   },
+   {
+    "id": "c11",
+    "q": "envoyer un courriel",
+    "attendu": [],
+    "obtenu": [],
+    "nb": 0,
+    "top1": true,
+    "top3": true
+   },
+   {
+    "id": "c12",
+    "q": "fusionner deux fichiers Excel",
+    "attendu": [],
+    "obtenu": [],
+    "nb": 0,
+    "top1": true,
+    "top3": true
+   },
+   {
+    "id": "c13",
+    "q": "quels droits ont les agents",
+    "attendu": [
+     "agents"
+    ],
+    "obtenu": [],
+    "nb": 0,
+    "top1": false,
+    "top3": false
+   },
+   {
+    "id": "c14",
+    "q": "générer une vidéo",
+    "attendu": [
+     "video-courte"
+    ],
+    "obtenu": [],
+    "nb": 0,
+    "top1": false,
+    "top3": false
+   }
+  ]
+ },
+ "apres": {
+  "top1": 10,
+  "top3": 11,
+  "positifs": 11,
+  "honnetes": 3,
+  "negatifs": 3,
+  "faux_positifs": 0,
+  "global": 13,
+  "total": 14,
+  "detail": [
+   {
+    "id": "c01",
+    "q": "calculer des statistiques sur un tableur",
+    "attendu": [
+     "analyse-donnees",
+     "analyse-donnees-chat"
+    ],
+    "obtenu": [
+     "analyse-donnees"
+    ],
+    "nb": 1,
+    "top1": true,
+    "top3": true
+   },
+   {
+    "id": "c02",
+    "q": "retoucher une photo",
+    "attendu": [
+     "creative-edition",
+     "creative-edition-chat"
+    ],
+    "obtenu": [
+     "creative-edition",
+     "creative-edition-chat"
+    ],
+    "nb": 2,
+    "top1": true,
+    "top3": true
+   },
+   {
+    "id": "c03",
+    "q": "dessiner une illustration",
+    "attendu": [
+     "creative",
+     "fygo-chat"
+    ],
+    "obtenu": [
+     "creative-edition",
+     "creative",
+     "creative-edition-chat",
+     "fygo-chat"
+    ],
+    "nb": 4,
+    "top1": false,
+    "top3": true
+   },
+   {
+    "id": "c04",
+    "q": "discuter avec l'assistant",
+    "attendu": [
+     "fygo-chat"
+    ],
+    "obtenu": [
+     "fygo-chat"
+    ],
+    "nb": 1,
+    "top1": true,
+    "top3": true
+   },
+   {
+    "id": "c05",
+    "q": "indexer un PDF",
+    "attendu": [
+     "ingestion",
+     "import-documentaire",
+     "documents-web"
+    ],
+    "obtenu": [
+     "import-documentaire"
+    ],
+    "nb": 1,
+    "top1": true,
+    "top3": true
+   },
+   {
+    "id": "c06",
+    "q": "suspendre une mission",
+    "attendu": [
+     "missions-reprise",
+     "console-missions",
+     "suspension-chat"
+    ],
+    "obtenu": [
+     "missions-reprise",
+     "suspension-chat"
+    ],
+    "nb": 2,
+    "top1": true,
+    "top3": true
+   },
+   {
+    "id": "c07",
+    "q": "vérifier une sauvegarde",
+    "attendu": [
+     "sauvegardes"
+    ],
+    "obtenu": [
+     "sauvegardes",
+     "identite-comptes"
+    ],
+    "nb": 2,
+    "top1": true,
+    "top3": true
+   },
+   {
+    "id": "c08",
+    "q": "comparer les modèles",
+    "attendu": [
+     "labo-modeles"
+    ],
+    "obtenu": [
+     "labo-modeles",
+     "inventaire"
+    ],
+    "nb": 2,
+    "top1": true,
+    "top3": true
+   },
+   {
+    "id": "c09",
+    "q": "voir les incidents récents",
+    "attendu": [
+     "journal"
+    ],
+    "obtenu": [
+     "journal"
+    ],
+    "nb": 1,
+    "top1": true,
+    "top3": true
+   },
+   {
+    "id": "c10",
+    "q": "traduire un document en anglais",
+    "attendu": [],
+    "obtenu": [],
+    "nb": 0,
+    "top1": true,
+    "top3": true
+   },
+   {
+    "id": "c11",
+    "q": "envoyer un courriel",
+    "attendu": [],
+    "obtenu": [],
+    "nb": 0,
+    "top1": true,
+    "top3": true
+   },
+   {
+    "id": "c12",
+    "q": "fusionner deux fichiers Excel",
+    "attendu": [],
+    "obtenu": [],
+    "nb": 0,
+    "top1": true,
+    "top3": true
+   },
+   {
+    "id": "c13",
+    "q": "quels droits ont les agents",
+    "attendu": [
+     "agents"
+    ],
+    "obtenu": [
+     "agents"
+    ],
+    "nb": 1,
+    "top1": true,
+    "top3": true
+   },
+   {
+    "id": "c14",
+    "q": "générer une vidéo",
+    "attendu": [
+     "video-courte"
+    ],
+    "obtenu": [
+     "video-courte",
+     "creative"
+    ],
+    "nb": 2,
+    "top1": true,
+    "top3": true
+   }
+  ]
+ }
+}

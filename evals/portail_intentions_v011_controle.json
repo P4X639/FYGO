@@ -1,0 +1,21 @@
+{
+ "version": "portail-intentions-v011-controle",
+ "date": "2026-11-20",
+ "note": "Jeu de CONTRÔLE, écrit après le réglage de la recherche sur portail_intentions_v011.json et AVANT sa première exécution : mesure la généralisation (formulations jamais vues pendant le réglage). Le premier résultat est consigné dans docs/V011-PORTAIL.md, avant toute correction.",
+ "intentions": [
+  {"id": "c01", "origine": "controle", "q": "calculer des statistiques sur un tableur", "attendu": ["analyse-donnees", "analyse-donnees-chat"]},
+  {"id": "c02", "origine": "controle", "q": "retoucher une photo", "attendu": ["creative-edition", "creative-edition-chat"]},
+  {"id": "c03", "origine": "controle", "q": "dessiner une illustration", "attendu": ["creative", "fygo-chat"]},
+  {"id": "c04", "origine": "controle", "q": "discuter avec l'assistant", "attendu": ["fygo-chat"]},
+  {"id": "c05", "origine": "controle", "q": "indexer un PDF", "attendu": ["ingestion", "import-documentaire", "documents-web"]},
+  {"id": "c06", "origine": "controle", "q": "suspendre une mission", "attendu": ["missions-reprise", "console-missions", "suspension-chat"]},
+  {"id": "c07", "origine": "controle", "q": "vérifier une sauvegarde", "attendu": ["sauvegardes"]},
+  {"id": "c08", "origine": "controle", "q": "comparer les modèles", "attendu": ["labo-modeles"]},
+  {"id": "c09", "origine": "controle", "q": "voir les incidents récents", "attendu": ["journal"]},
+  {"id": "c10", "origine": "controle", "q": "traduire un document en anglais", "attendu": [], "note": "pas de service de traduction (la recherche bilingue traduit la requête, pas un document)"},
+  {"id": "c11", "origine": "controle", "q": "envoyer un courriel", "attendu": []},
+  {"id": "c12", "origine": "controle", "q": "fusionner deux fichiers Excel", "attendu": [], "note": "pas de jointure (limite documentée de FYGO Data)"},
+  {"id": "c13", "origine": "controle", "q": "quels droits ont les agents", "attendu": ["agents"]},
+  {"id": "c14", "origine": "controle", "q": "générer une vidéo", "attendu": ["video-courte"]}
+ ]
+}

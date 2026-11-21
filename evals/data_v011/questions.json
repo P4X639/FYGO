@@ -1,0 +1,23 @@
+{
+ "note": "Questions posées à l'outil data_analyse (V0.11). Chaque question est une demande d'analyse ; les valeurs attendues sont calculées par oracle.py (indépendant, n'importe pas fygo) et comparées par mesurer.py. « refus » : l'outil doit REFUSER en nommant ces éléments (colonne ambiguë, unités mélangées) au lieu de deviner.",
+ "questions": [
+  {"id": "A1", "fichier": "achats.csv", "mesure": "Montant HT", "dimensions": ["Fournisseur"], "periode": "Date",
+   "types": {"Date": "date", "Quantité": "entier", "Poids": "decimal", "Montant HT": "decimal", "Montant TTC": "decimal"},
+   "unites": {"Montant HT": "€", "Poids": "kg"}},
+  {"id": "A2", "fichier": "achats.csv", "mesure": "montant", "refus": ["Montant HT", "Montant TTC"]},
+  {"id": "A3", "fichier": "achats.csv", "mesure": "Poids", "dimensions": ["Catégorie"],
+   "filtres": [{"colonne": "Statut", "op": "=", "valeur": "Livrée"}]},
+  {"id": "A4", "fichier": "achats.csv", "mesure": "tva = [Montant TTC] - [Montant HT]", "dimensions": [],
+   "filtres": [{"colonne": "Montant HT", "op": ">=", "valeur": "1 000,00"}]},
+  {"id": "B1", "fichier": "stocks.xlsx", "mesure": "Valeur", "dimensions": ["Entrepôt"], "periode": "Date",
+   "types": {"Date": "date", "Quantité": "entier", "Valeur": "decimal"}, "unites": {"Valeur": "€"}},
+  {"id": "B2", "fichier": "stocks.xlsx", "mesure": "montant", "refus": ["montant", "montant_2"]},
+  {"id": "B3", "fichier": "stocks.xlsx", "mesure": "Quantité", "dimensions": ["Article"],
+   "filtres": [{"colonne": "Entrepôt", "op": "=", "valeur": "Douai"}]},
+  {"id": "C1", "fichier": "interventions.json", "mesure": "cout", "dimensions": ["technicien"], "periode": "date",
+   "types": {"date": "date", "cout": "decimal"}, "unites": {"cout": "€"}},
+  {"id": "C2", "fichier": "interventions.json", "mesure": "duree", "refus": ["duree", "h", "min"]},
+  {"id": "C3", "fichier": "interventions.json", "mesure": "cout", "dimensions": ["site.ville"], "periode": "date",
+   "filtres": [{"colonne": "statut", "op": "=", "valeur": "clôturée"}]}
+ ]
+}

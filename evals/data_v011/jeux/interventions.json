@@ -1,0 +1,650 @@
+[
+ {
+  "ref": "INT-0001",
+  "date": "2025-01-22",
+  "technicien": "Inès Varlet",
+  "site": {
+   "ville": "Saint-Aubrac"
+  },
+  "duree": "6,0 h",
+  "cout": 2979.79,
+  "statut": "clôturée"
+ },
+ {
+  "ref": "INT-0002",
+  "date": "2025-02-15",
+  "technicien": "Odile Ferrant",
+  "site": {
+   "ville": "Saint-Aubrac"
+  },
+  "duree": "8,5 h",
+  "cout": 894.1,
+  "statut": "ouverte"
+ },
+ {
+  "ref": "INT-0003",
+  "date": "2025-03-08",
+  "technicien": "Inès Varlet",
+  "site": {
+   "ville": "Valmont-sur-Lys"
+  },
+  "duree": "20 min",
+  "cout": "4 166,71 €",
+  "statut": "ouverte"
+ },
+ {
+  "ref": "INT-0004",
+  "date": "2025-05-08",
+  "technicien": "Bastien Morel-Kady",
+  "site": {
+   "ville": "Saint-Aubrac"
+  },
+  "duree": "7,0 h",
+  "cout": "1 893,22",
+  "statut": "clôturée"
+ },
+ {
+  "ref": "INT-0005",
+  "date": "2025-06-26",
+  "technicien": "Yanis Querbe",
+  "site": {
+   "ville": "Saint-Aubrac"
+  },
+  "duree": "4,0 h",
+  "cout": null,
+  "statut": "clôturée"
+ },
+ {
+  "ref": "INT-0006",
+  "date": "20/01/2025",
+  "technicien": "Yanis Querbe",
+  "site": {
+   "ville": "Saint-Aubrac"
+  },
+  "duree": "30 min",
+  "cout": 2575.49,
+  "statut": "clôturée"
+ },
+ {
+  "ref": "INT-0007",
+  "date": "2025-02-14",
+  "technicien": "Yanis Querbe",
+  "site": {
+   "ville": "Saint-Aubrac"
+  },
+  "duree": "8,5 h",
+  "cout": 4008.34,
+  "statut": "ouverte"
+ },
+ {
+  "ref": "INT-0008",
+  "date": null,
+  "technicien": "Yanis Querbe",
+  "site": {
+   "ville": "Valmont-sur-Lys"
+  },
+  "duree": "4,0 h",
+  "cout": "3 030,57 €",
+  "statut": "ouverte"
+ },
+ {
+  "ref": "INT-0009",
+  "date": "13/05/2025",
+  "technicien": "Odile Ferrant",
+  "site": {
+   "ville": "Valmont-sur-Lys"
+  },
+  "duree": "45 min",
+  "cout": "3 829,61",
+  "statut": "ouverte"
+ },
+ {
+  "ref": "INT-0010",
+  "date": "27/06/2025",
+  "technicien": "Odile Ferrant",
+  "site": {
+   "ville": "Saint-Aubrac"
+  },
+  "duree": "3,5 h",
+  "cout": "NA",
+  "statut": "clôturée"
+ },
+ {
+  "ref": "INT-0011",
+  "date": "03/01/2025",
+  "technicien": "Odile Ferrant",
+  "site": {
+   "ville": "Saint-Aubrac"
+  },
+  "duree": "4,5 h",
+  "cout": 83.13,
+  "statut": "ouverte"
+ },
+ {
+  "ref": "INT-0012",
+  "date": "2025-02-15",
+  "technicien": "Bastien Morel-Kady",
+  "site": {
+   "ville": "Saint-Aubrac"
+  },
+  "duree": "20 min",
+  "cout": 3578.56,
+  "statut": "clôturée"
+ },
+ {
+  "ref": "INT-0003",
+  "date": "2025-03-08",
+  "technicien": "Inès Varlet",
+  "site": {
+   "ville": "Valmont-sur-Lys"
+  },
+  "duree": "20 min",
+  "cout": "4 166,71 €",
+  "statut": "ouverte"
+ },
+ {
+  "ref": "INT-0013",
+  "date": "26/03/2025",
+  "technicien": "Odile Ferrant",
+  "site": {
+   "ville": "Valmont-sur-Lys"
+  },
+  "duree": "8,5 h",
+  "cout": "145,58 €",
+  "statut": "clôturée"
+ },
+ {
+  "ref": "INT-0014",
+  "date": "2025-05-17",
+  "technicien": "Bastien Morel-Kady",
+  "site": {
+   "ville": "Valmont-sur-Lys"
+  },
+  "duree": "8,0 h",
+  "statut": "ouverte"
+ },
+ {
+  "ref": "INT-0015",
+  "date": "2025-06-24",
+  "technicien": "Inès Varlet",
+  "site": {
+   "ville": "Valmont-sur-Lys"
+  },
+  "duree": "30 min",
+  "cout": 3723,
+  "statut": "clôturée"
+ },
+ {
+  "ref": "INT-0016",
+  "date": "20/01/2025",
+  "technicien": "Inès Varlet",
+  "site": {
+   "ville": "Saint-Aubrac"
+  },
+  "duree": "3,0 h",
+  "cout": 3574.79,
+  "statut": "clôturée"
+ },
+ {
+  "ref": "INT-0017",
+  "date": "16/02/2025",
+  "technicien": "Odile Ferrant",
+  "site": {
+   "ville": "Saint-Aubrac"
+  },
+  "duree": "3,5 h",
+  "cout": 3682.19,
+  "statut": "clôturée"
+ },
+ {
+  "ref": "INT-0018",
+  "date": "21/03/2025",
+  "technicien": "Inès Varlet",
+  "site": {
+   "ville": "Saint-Aubrac"
+  },
+  "duree": "20 min",
+  "cout": "3 665,76 €",
+  "statut": "ouverte"
+ },
+ {
+  "ref": "INT-0019",
+  "date": "19/05/2025",
+  "technicien": "Odile Ferrant",
+  "site": {
+   "ville": "Saint-Aubrac"
+  },
+  "duree": "8,0 h",
+  "cout": "833,23",
+  "statut": "clôturée"
+ },
+ {
+  "ref": "INT-0020",
+  "date": "2025-06-08",
+  "technicien": "Inès Varlet",
+  "site": {
+   "ville": "Saint-Aubrac"
+  },
+  "duree": "8,5 h",
+  "cout": 1704,
+  "statut": "clôturée"
+ },
+ {
+  "ref": "INT-0021",
+  "date": "20/01/2025",
+  "technicien": "Odile Ferrant",
+  "site": {
+   "ville": "Valmont-sur-Lys"
+  },
+  "duree": "45 min",
+  "cout": 3316.7,
+  "statut": "ouverte"
+ },
+ {
+  "ref": "INT-0022",
+  "date": "2025-02-15",
+  "technicien": "Odile Ferrant",
+  "site": {
+   "ville": "Port-Garance"
+  },
+  "duree": "6,0 h",
+  "cout": "",
+  "statut": "clôturée"
+ },
+ {
+  "ref": "INT-0023",
+  "date": "2025-03-28",
+  "technicien": "Inès Varlet",
+  "site": {
+   "ville": "Saint-Aubrac"
+  },
+  "duree": "6,5 h",
+  "cout": "3 919,56 €",
+  "statut": "clôturée"
+ },
+ {
+  "ref": "INT-0024",
+  "date": "2025-05-13",
+  "technicien": "Odile Ferrant",
+  "site": {
+   "ville": "Valmont-sur-Lys"
+  },
+  "duree": "45 min",
+  "cout": "1 257,54",
+  "statut": "ouverte"
+ },
+ {
+  "ref": "INT-0017",
+  "date": "16/02/2025",
+  "technicien": "odile ferrant ",
+  "site": {
+   "ville": "Saint-Aubrac"
+  },
+  "duree": "3,5 h",
+  "cout": 3682.19,
+  "statut": "clôturée"
+ },
+ {
+  "ref": "INT-0025",
+  "date": "2025-06-01",
+  "technicien": "Bastien Morel-Kady",
+  "site": {
+   "ville": "Saint-Aubrac"
+  },
+  "duree": "3,0 h",
+  "cout": 3918,
+  "statut": "clôturée"
+ },
+ {
+  "ref": "INT-0026",
+  "date": "05/01/2025",
+  "technicien": "Inès Varlet",
+  "site": {
+   "ville": "Valmont-sur-Lys"
+  },
+  "duree": "1,0 h",
+  "cout": 1381.84,
+  "statut": "clôturée"
+ },
+ {
+  "ref": "INT-0027",
+  "date": "13/02/2025",
+  "technicien": "Odile Ferrant",
+  "site": {
+   "ville": "Port-Garance"
+  },
+  "duree": "30 min",
+  "cout": 3338.26,
+  "statut": "clôturée"
+ },
+ {
+  "ref": "INT-0028",
+  "date": "2025-03-21",
+  "technicien": "Bastien Morel-Kady",
+  "site": {
+   "ville": "Saint-Aubrac"
+  },
+  "duree": "7,5 h",
+  "cout": "1 853,76 €",
+  "statut": "clôturée"
+ },
+ {
+  "ref": "INT-0029",
+  "date": "03/05/2025",
+  "technicien": "Inès Varlet",
+  "site": {
+   "ville": "Saint-Aubrac"
+  },
+  "duree": "2,5 h",
+  "cout": "4 391,63",
+  "statut": "clôturée"
+ },
+ {
+  "ref": "INT-0030",
+  "date": "2025-06-13",
+  "technicien": "Inès Varlet",
+  "site": {
+   "ville": "Valmont-sur-Lys"
+  },
+  "duree": "45 min",
+  "cout": 1451,
+  "statut": "ouverte"
+ },
+ {
+  "ref": "INT-0031",
+  "date": "2025-01-27",
+  "technicien": "-",
+  "site": {
+   "ville": "Saint-Aubrac"
+  },
+  "duree": "3,5 h",
+  "cout": 238.43,
+  "statut": "clôturée"
+ },
+ {
+  "ref": "INT-0032",
+  "date": "10/02/2025",
+  "technicien": "Inès Varlet",
+  "site": {
+   "ville": "Port-Garance"
+  },
+  "duree": "8,0 h",
+  "cout": 3969.67,
+  "statut": "clôturée"
+ },
+ {
+  "ref": "INT-0033",
+  "date": "2025-03-09",
+  "technicien": "Odile Ferrant",
+  "site": {
+   "ville": "Saint-Aubrac"
+  },
+  "duree": "45 min",
+  "cout": "1 662,71 €",
+  "statut": "ouverte"
+ },
+ {
+  "ref": "INT-0034",
+  "date": "2025-05-08",
+  "technicien": "Yanis Querbe",
+  "site": {
+   "ville": "Port-Garance"
+  },
+  "duree": "8,5 h",
+  "cout": "2 092,70",
+  "statut": "ouverte"
+ },
+ {
+  "ref": "INT-0035",
+  "date": "2025-06-02",
+  "technicien": "Inès Varlet",
+  "site": {
+   "ville": "Saint-Aubrac"
+  },
+  "duree": "2,0 h",
+  "cout": 1476,
+  "statut": "clôturée"
+ },
+ {
+  "ref": "INT-0036",
+  "date": "2025-01-15",
+  "technicien": "Bastien Morel-Kady",
+  "site": {
+   "ville": "Port-Garance"
+  },
+  "duree": "45 min",
+  "cout": 3190.13,
+  "statut": "clôturée"
+ },
+ {
+  "ref": "INT-0037",
+  "date": "2025-02-13",
+  "technicien": "Inès Varlet",
+  "site": {
+   "ville": "Valmont-sur-Lys"
+  },
+  "duree": "6,5 h",
+  "cout": 3900.71,
+  "statut": "clôturée"
+ },
+ {
+  "ref": "INT-0038",
+  "date": "22/03/2025",
+  "technicien": "Inès Varlet",
+  "site": {
+   "ville": "Port-Garance"
+  },
+  "duree": "5,5 h",
+  "cout": "305,47 €",
+  "statut": "clôturée"
+ },
+ {
+  "ref": "INT-0039",
+  "date": "23/05/2025",
+  "technicien": "Yanis Querbe",
+  "site": {
+   "ville": "Port-Garance"
+  },
+  "duree": "20 min",
+  "cout": "4 267,24",
+  "statut": "clôturée"
+ },
+ {
+  "ref": "INT-0040",
+  "date": "2025-06-03",
+  "technicien": "Bastien Morel-Kady",
+  "site": {
+   "ville": "Valmont-sur-Lys"
+  },
+  "duree": "5,5 h",
+  "cout": 3218,
+  "statut": "ouverte"
+ },
+ {
+  "ref": "INT-0041",
+  "date": "2025-01-18",
+  "technicien": "Inès Varlet",
+  "site": {
+   "ville": "Saint-Aubrac"
+  },
+  "duree": "5,0 h",
+  "cout": 1064.44,
+  "statut": "ouverte"
+ },
+ {
+  "ref": "INT-0042",
+  "date": "2025-02-22",
+  "technicien": "Yanis Querbe",
+  "site": {
+   "ville": "Valmont-sur-Lys"
+  },
+  "duree": "20 min",
+  "cout": 1343.23,
+  "statut": "clôturée"
+ },
+ {
+  "ref": "INT-0043",
+  "date": "02/03/2025",
+  "technicien": "Inès Varlet",
+  "site": {
+   "ville": "Port-Garance"
+  },
+  "duree": "4,5 h",
+  "cout": "3 687,89 €",
+  "statut": "clôturée"
+ },
+ {
+  "ref": "INT-0026",
+  "date": "05/01/2025",
+  "technicien": "Inès Varlet",
+  "site": {
+   "ville": "Valmont-sur-Lys"
+  },
+  "duree": "1,0 h",
+  "cout": 1381.84,
+  "statut": "clôturée"
+ },
+ {
+  "ref": "INT-0044",
+  "date": "01/05/2025",
+  "technicien": "Inès Varlet",
+  "site": {
+   "ville": "Saint-Aubrac"
+  },
+  "duree": "4,5 h",
+  "cout": "3 030,14",
+  "statut": "clôturée"
+ },
+ {
+  "ref": "INT-0045",
+  "date": "02/06/2025",
+  "technicien": "Yanis Querbe",
+  "site": {
+   "ville": "Saint-Aubrac"
+  },
+  "duree": "30 min",
+  "cout": 1731,
+  "statut": "ouverte"
+ },
+ {
+  "ref": "INT-0046",
+  "date": "05/01/2025",
+  "technicien": "Odile Ferrant",
+  "site": {
+   "ville": "Saint-Aubrac"
+  },
+  "duree": "5,5 h",
+  "cout": 3408.11,
+  "statut": "ouverte"
+ },
+ {
+  "ref": "INT-0047",
+  "date": "2025-02-15",
+  "technicien": "Yanis Querbe",
+  "site": {
+   "ville": "Saint-Aubrac"
+  },
+  "duree": "8,5 h",
+  "cout": 4318.73,
+  "statut": "clôturée"
+ },
+ {
+  "ref": "INT-0048",
+  "date": "2025-03-13",
+  "technicien": "Bastien Morel-Kady",
+  "site": {
+   "ville": "Saint-Aubrac"
+  },
+  "duree": "45 min",
+  "cout": "2 870,36 €",
+  "statut": "ouverte"
+ },
+ {
+  "ref": "INT-0049",
+  "date": "2025-05-19",
+  "technicien": "Bastien Morel-Kady",
+  "site": {
+   "ville": "Saint-Aubrac"
+  },
+  "duree": "5,0 h",
+  "cout": "3 497,71",
+  "statut": "clôturée"
+ },
+ {
+  "ref": "INT-0050",
+  "date": "25/06/2025",
+  "technicien": "Odile Ferrant",
+  "site": {
+   "ville": "Saint-Aubrac"
+  },
+  "duree": "2,5 h",
+  "cout": 1737,
+  "statut": "ouverte"
+ },
+ {
+  "ref": "INT-0051",
+  "date": "2025-01-04",
+  "technicien": "Yanis Querbe",
+  "site": {
+   "ville": "Saint-Aubrac"
+  },
+  "duree": "20 min",
+  "cout": 3643.35,
+  "statut": "clôturée"
+ },
+ {
+  "ref": "INT-0052",
+  "date": "2025-02-26",
+  "technicien": "Inès Varlet",
+  "site": {
+   "ville": "Valmont-sur-Lys"
+  },
+  "duree": "3,5 h",
+  "cout": 2275.12,
+  "statut": "clôturée"
+ },
+ {
+  "ref": "INT-0053",
+  "date": "2025-03-22",
+  "technicien": "Inès Varlet",
+  "site": {
+   "ville": "Port-Garance"
+  },
+  "duree": "4,0 h",
+  "cout": "1 434,48 €",
+  "statut": "ouverte"
+ },
+ {
+  "ref": "INT-0054",
+  "date": "16/05/2025",
+  "technicien": "Yanis Querbe",
+  "site": {
+   "ville": "Saint-Aubrac"
+  },
+  "duree": "30 min",
+  "cout": "2 138,38",
+  "statut": "ouverte"
+ },
+ {
+  "ref": "INT-0055",
+  "date": "12/06/2025",
+  "technicien": "Inès Varlet",
+  "site": {
+   "ville": "Port-Garance"
+  },
+  "duree": "4,0 h",
+  "cout": 3932,
+  "statut": "ouverte"
+ },
+ {
+  "ref": "INT-0039",
+  "date": "23/05/2025",
+  "technicien": "Yanis Querbe",
+  "site": {
+   "ville": "PORT-GARANCE"
+  },
+  "duree": "20 min",
+  "cout": "4 267,24",
+  "statut": "clôturée"
+ }
+]

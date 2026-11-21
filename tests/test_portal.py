@@ -22,6 +22,7 @@ description = "Déclaré par un fichier de fygo/services.d."
 categorie = "veille"
 maturite = "experimental"
 acces = "local"
+limites = "Aucune connue (service fictif)."
 {extra}
 '''
 
@@ -167,7 +168,7 @@ class TestStates(unittest.TestCase):
             self.assertEqual(st["unite-active"]["etat"], "actif")
             self.assertEqual(st["ligne-de-commande"]["etat"], "sans-interface")
             self.assertEqual(st["a-venir"]["etat"], "prevu")
-            self.assertEqual(st["page"]["etat"], "actif")
+            self.assertEqual(st["page"]["etat"], "non-verifie")             # V0.11 : page non demandée ≠ active
             self.assertIn("dév.", st["page"]["version"])
             self.assertEqual(calls, [["fygo-llm.service", "fygo-watch.timer"]])   # une seule interrogation, unités déclarées
         finally:
@@ -177,7 +178,7 @@ class TestStates(unittest.TestCase):
     def test_cache_limits_probes(self):
         portal._cache.update(t=0.0, data=None)
         n = []
-        with mock.patch.object(portal, "probe", lambda ss, v, base=None: (n.append(1), {s["id"]: {"etat": "inconnu", "detail": "", "version": None} for s in ss})[1]):
+        with mock.patch.object(portal, "probe", lambda ss, v, base=None, cfg=None: (n.append(1), {s["id"]: {"etat": "inconnu", "detail": "", "version": None} for s in ss})[1]):
             portal.payload(now=1000.0)
             portal.payload(now=1010.0)
             self.assertEqual(len(n), 1)                               # 10 s plus tard : cache
@@ -239,7 +240,8 @@ class TestDependencies(unittest.TestCase):
     """V0.9 : dépendances, prérequis, actions principales."""
 
     def svc(self, **kw):
-        return portal.validate({"id": "aa", "nom": "A", "description": "d", "categorie": "veille", "maturite": "production", "acces": "local", **kw})
+        return portal.validate({"id": "aa", "nom": "A", "description": "d", "categorie": "veille", "maturite": "production", "acces": "local",
+                                "limites": "l", **kw})
 
     def test_dependency_validation(self):
         self.assertEqual(self.svc(depend="bb, cc")["depend"], "bb, cc")
@@ -259,7 +261,8 @@ class TestDependencies(unittest.TestCase):
         self.assertIn("B (arrêté)", st["aa"]["detail"])
         self.assertEqual(st["cc"]["dependances"], [{"id": "disparu", "nom": "disparu", "etat": "absent"}])
         with mock.patch.object(portal, "_units", lambda n: {"fygo-x.service": "active"}):
-            self.assertEqual(portal.probe(ss, "v")["aa"]["etat"], "actif")
+            # dépendance active : plus d'« indisponible » ; la page elle-même, non demandée, reste « non vérifiée » (V0.11)
+            self.assertEqual(portal.probe(ss, "v")["aa"]["etat"], "non-verifie")
 
     def test_real_registry_dependencies_exist_and_home_listed(self):
         ok, _ = portal.load()

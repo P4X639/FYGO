@@ -151,6 +151,7 @@ class T3SensitiveTools(SecurityCase):
     def test_right_is_rechecked_when_saying_yes(self):
         # proposition de mission enregistrée au nom de bob (ex. : droit retiré entre la proposition et le « oui »)
         self.sys.store.event("chat_proposal", {"id": "P-0000000000b0", "goal": "Écris note.md.", "convo": "", "user": "id-bob"}, actor="chat")
+        self.sys.store.event("chat_assistant", {"proposals": ["P-0000000000b0"], "user": "id-bob", "convo": ""}, actor="chat")   # présentée (V0.12)
         code, text = self.as_("bob", "fygo-assistant", ("user", "x"), ("assistant", "**Proposition de mission `P-0000000000b0`**"), ("user", "oui"))
         self.assertEqual(code, 200)
         self.assertIn("n'a pas le droit de lancer des missions", text)

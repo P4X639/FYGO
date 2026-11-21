@@ -1,0 +1,65 @@
+{
+ "base": "essai-atelier",
+ "port": 8089,
+ "date": "2026-11-21 02:31",
+ "questions": 6,
+ "faits_trouves": 6,
+ "renvois_corrects": 6,
+ "detail": [
+  {
+   "question": "Combien de jours ouvrés dure au maximum le prêt d'un outil portatif à l'atelier ?",
+   "modele": "gpt-oss-20b",
+   "secondes": 4.4,
+   "fait_trouve": true,
+   "renvoi_bon_document": true,
+   "reponse": "5 jours ouvrés [1]",
+   "sources": "**Sources** citées — 1 extrait cité sur 6 fournis au modèle — base interrogée : essai-atelier\n- n° 1 — [essai-atelier · reglement-atelier.pdf #1/1](http://127.0.0.1:8089/extrait/11823)\n\n**Documents utilisés** : `reglement-atelier.pdf` (essai-atelier, 1 extrait cité)\n**Choix des bases** : par le sélecteur — essai-atelier.\n**Modèle** : gpt-oss-20b — choisi automatiquement (meilleur score mesuré). Pour changer : `@qwen3.6-35b-a3b` · `@gpt-oss-120b`."
+  },
+  {
+   "question": "Selon la dernière version de la procédure de maintenance, tous les combien faut-il graisser la scie à ruban ?",
+   "modele": "gpt-oss-20b",
+   "secondes": 5.2,
+   "fait_trouve": true,
+   "renvoi_bon_document": true,
+   "reponse": "Toutes les 30 heures [1]",
+   "sources": "**Sources** citées — 1 extrait cité sur 5 fournis au modèle — base interrogée : essai-atelier\n- n° 1 — [essai-atelier · procedure-maintenance.v2.docx #2/3](http://127.0.0.1:8089/extrait/11825) — Procédure de maintenance des machines > Intervalles d'entretien\n\n**Documents utilisés** : `procedure-maintenance.v2.docx` (essai-atelier, 1 extrait cité)\n**Choix des bases** : par le sélecteur — essai-atelier.\n**Modèle** : gpt-oss-20b — choisi automatiquement (meilleur score mesuré). Pour changer : `@qwen3.6-35b-a3b` · `@gpt-oss-120b`."
+  },
+  {
+   "question": "Quel budget le bureau a-t-il voté pour l'aspirateur cyclonique ?",
+   "modele": "gpt-oss-20b",
+   "secondes": 2.7,
+   "fait_trouve": true,
+   "renvoi_bon_document": true,
+   "reponse": "Le bureau a voté un budget de **480 €** pour l’aspirateur cyclonique. [1] [2]",
+   "sources": "**Sources** citées — 2 extraits cités sur 6 fournis au modèle — base interrogée : essai-atelier\n- n° 1 — [essai-atelier · budget-2026.xlsx #1/2](http://127.0.0.1:8089/extrait/11806) — Dépenses\n- n° 2 — [essai-atelier · notes-reunion-2026-10.txt #1/1](http://127.0.0.1:8089/extrait/11816)\n\n**Documents utilisés** : `budget-2026.xlsx` (essai-atelier, 1 extrait cité) · `notes-reunion-2026-10.txt` (essai-atelier, 1 extrait cité)\n**Choix des bases** : par le sélecteur — essai-atelier.\n**Modèle** : gpt-oss-20b — choisi automatiquement (meilleur score mesuré). Pour changer : `@qwen3.6-35b-a3b` · `@gpt-oss-120b`."
+  },
+  {
+   "question": "Quel est l'état de l'outil OUT-017 dans l'inventaire ?",
+   "modele": "gpt-oss-20b",
+   "secondes": 4.1,
+   "fait_trouve": true,
+   "renvoi_bon_document": true,
+   "reponse": "L’outil OUT‑017 est **« à réparer »** [1].",
+   "sources": "**Sources** citées — 1 extrait cité sur 6 fournis au modèle — base interrogée : essai-atelier\n- n° 1 — [essai-atelier · inventaire-outils.csv #2/4](http://127.0.0.1:8089/extrait/11813)\n\n**Documents utilisés** : `inventaire-outils.csv` (essai-atelier, 1 extrait cité)\n**Choix des bases** : par le sélecteur — essai-atelier.\n**Modèle** : gpt-oss-20b — choisi automatiquement (meilleur score mesuré). Pour changer : `@qwen3.6-35b-a3b` · `@gpt-oss-120b`."
+  },
+  {
+   "question": "Quel est le montant des cotisations dans les recettes du budget 2026 ?",
+   "modele": "gpt-oss-20b",
+   "secondes": 4.0,
+   "fait_trouve": true,
+   "renvoi_bon_document": true,
+   "reponse": "Le montant des cotisations dans les recettes du budget 2026 est de 6 200 € [1].",
+   "sources": "**Sources** citées — 1 extrait cité sur 6 fournis au modèle — base interrogée : essai-atelier\n- n° 1 — [essai-atelier · budget-2026.xlsx #2/2](http://127.0.0.1:8089/extrait/11807) — Recettes\n\n**Documents utilisés** : `budget-2026.xlsx` (essai-atelier, 1 extrait cité)\n**Choix des bases** : par le sélecteur — essai-atelier.\n**Modèle** : gpt-oss-20b — choisi automatiquement (meilleur score mesuré). Pour changer : `@qwen3.6-35b-a3b` · `@gpt-oss-120b`.",
+   "note": "recalculé : le modèle écrit 6 200 avec une espace fine insécable (U+202F), non prévue par la première expression"
+  },
+  {
+   "question": "Que contient le plan de l'atelier scanné ?",
+   "modele": "gpt-oss-20b",
+   "secondes": 2.7,
+   "fait_trouve": true,
+   "renvoi_bon_document": true,
+   "reponse": "Les sources ne permettent pas de répondre.",
+   "sources": "**Recherche**\n**Choix des bases** : par le sélecteur — essai-atelier.\n**Modèle** : gpt-oss-20b — choisi automatiquement (meilleur score mesuré). Pour changer : `@qwen3.6-35b-a3b` · `@gpt-oss-120b`."
+  }
+ ]
+}

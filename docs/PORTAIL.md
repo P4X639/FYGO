@@ -63,6 +63,11 @@ description = "Ce qu'il fait, en une phrase."
 categorie = "veille"                    # liste fermée : fygo/portal.py, CATEGORIES
 maturite = "experimental"               # production | experimental | developpement | prevu
 acces = "local"                         # local | compte-openwebui | cle-api | proprietaire
+limites = "Ce qu'il ne fait pas encore." # OBLIGATOIRE depuis la V0.11
+permission = "rôle X"                   # facultatif (V0.11) : droit précis en plus du niveau d'accès
+option = "section.cle"                  # facultatif (V0.11) : réglage de fygo.toml qui conditionne la fonction
+outil = "nom_outil"                     # facultatif (V0.11) : outil du chat ; module = "fygo/x.py" sinon
+intentions = "autre façon de le dire"   # facultatif (V0.11) : pour « Que voulez-vous faire ? »
 url = "/dashboard/mon-module"           # facultatif : chemin de fygo-ui ou http://127.0.0.1:PORT/…
 vue = "interface"                       # interface | supervision | api
 commande = "python3 -m fygo mon-module" # facultatif : affichée, jamais exécutée
@@ -75,13 +80,18 @@ Règles :
 - ne déclarer que ce qui existe ;
 - une fonction en ligne de commande n'a pas d'`url` ;
 - un service `prevu` n'a ni adresse ni commande ;
-- un test vérifie que chaque commande `python3 -m fygo X` du registre existe, et que chaque document cité existe.
+- un test vérifie que chaque commande `python3 -m fygo X` du registre existe, et que chaque document cité existe ;
+- V0.11 : une fonction dont le code existe mais que le propriétaire n'a pas activée se déclare avec `option` : elle est
+  affichée « Désactivé (code présent) », jamais comme utilisable. Détails : docs/V011-PORTAIL.md.
 
 ## 3. États affichés
 
 | État | Signification | Mesure |
 |---|---|---|
-| Actif et accessible | le service répond | sonde `route` (page de fygo-ui), unité systemd `active`, ou réponse HTTP 2xx/3xx |
+| Actif (vérifié) | le service répond | page de fygo-ui réellement demandée (et section `#ancre` présente), unité systemd `active` **et** adresse d'interface qui répond (V0.11), ou réponse HTTP 2xx/3xx |
+| Désactivé (code présent) | V0.11 : le code existe, la fonction est coupée par un réglage | `option` non remplie dans la configuration de l'instance |
+| Indisponible | une dépendance est arrêtée, la page ou la section manque, ou le code est introuvable | — |
+| Non vérifié | V0.11 : page déclarée mais non demandée (portail calculé hors serveur) ; jamais affichée « active » | — |
 | Installé, arrêté | l'unité existe mais ne tourne pas, ou l'adresse ne répond plus | unité `inactive`/`failed`, ou erreur de connexion ; le lien est alors masqué |
 | Sans interface web | fonction réelle, utilisable en ligne de commande ou par le chat | aucune adresse déclarée |
 | Prévu | annoncé, pas encore disponible | `maturite = "prevu"` |

@@ -69,9 +69,10 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--confirm", action="store_true", help="avec --resume : rejouer une étape interrompue qui avait déjà agi (écriture, exécution, réseau) — après vérification")
     p.add_argument("--cancel", type=int, metavar="ID", help="annule une mission (en cours : avant l'étape suivante) ; motif par --reason")
     p.add_argument("--history", type=int, metavar="ID", help="historique : états, plan, points de reprise, erreurs, décisions")
-    p.add_argument("--interrompues", choices=["a_refaire", "faites"], default="a_refaire",
+    p.add_argument("--interrompues", choices=["a_refaire", "faites", "constat"], default="a_refaire",
                    help="avec --resume --confirm : actions commencées sans résultat (effet inconnu) — « faites » si la vérification "
-                        "constate leur effet (jamais réexécutées), « a_refaire » sinon (défaut)")
+                        "constate leur effet (jamais réexécutées), « a_refaire » sinon (défaut), « constat » : selon l'empreinte observée du "
+                        "fichier écrit (V0.12 ; refus si l'effet n'est pas constatable)")
     p.add_argument("--pause", type=int, metavar="ID", help="suspend une mission entre deux étapes (motif par --reason) ; reprise explicite par --resume ID")
     p.add_argument("--estimate", action="store_true", help="avec un objectif : ressources estimées avant lancement (modèles, outils, durée réelle des missions passées) ; rien n'est lancé")
     p.add_argument("--deliverables", type=int, metavar="ID", help="livrables d'une mission et leur emplacement")
@@ -79,6 +80,15 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--data", metavar="DOSSIER", help="dossier autorisé de l'espace documentaire copié dans l'espace de travail "
                    "(donnees/, manifeste SHA-256 ; aucun code du dossier exécuté)")
     p.add_argument("--active", action="store_true", help="missions non terminées et état réel de leur processus (avant un redémarrage)")
+    p.add_argument("--droits", metavar="R1,R2", help="liste blanche des droits accordés à la mission (read, write, exec, net, kb, memory, "
+                   "mcp, media) : chaque rôle du plan reçoit au plus l'intersection avec sa configuration (défaut : celle des rôles)")
+    p.add_argument("--bases", metavar="B1,B2", help="bases de connaissances accordées à la mission (défaut : celles des rôles ; « - » : aucune)")
+    p.add_argument("--valider-plan", action="store_true", help="présente le plan (étapes, outils, droits) AVANT toute action sensible et "
+                   "s'arrête jusqu'à son approbation (V0.12 ; défaut : [missions] plan_confirmation)")
+    p.add_argument("--lance-par", metavar="ORIGINE", help="origine du lancement (« web:<étiquette> », « chat:<compte> ») : fixe qui voit "
+                   "la mission dans la console web (V0.12)")
+    p.add_argument("--approuver-plan", metavar="EMPREINTE", help="avec --resume : approuve le plan présenté (empreinte affichée) et lance la mission")
+    p.add_argument("--report", type=int, metavar="ID", help="rapport final avec preuves (étapes, contrôles, affirmations chiffrées, droits, livrables)")
     p = sub.add_parser("ingest", help="ingère des documents (texte, PDF, DOCX, XLSX, PPTX…) dans la mémoire, avec source citée")
     p.add_argument("paths", nargs="+")
     p.add_argument("--quality", action="store_true", help="PDF : conversion par Docling (titres, tableaux ; plus lent)")
@@ -91,7 +101,10 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--no-rerank", action="store_true"); p.add_argument("--model")
     p.add_argument("--bilingual", choices=["on", "off"], help="requête bilingue expérimentale pour cet appel (défaut : configuration)")
     p.add_argument("--apply", action="store_true", help="import : indexer les fichiers « prêt » de la boîte (sans --apply : analyse seule)")
-    p.add_argument("--accept", nargs="*", default=[], choices=["homonyme", "suspect"], help="import --apply : accepter aussi ces verdicts")
+    p.add_argument("--accept", nargs="*", default=[], choices=["nouvelle version", "quasi-doublon", "suspect", "homonyme"],
+                   help="import --apply : accepter aussi ces verdicts (« homonyme » = « nouvelle version »)")
+    p.add_argument("--deposer", action="store_true", help="import : déposer les fichiers donnés après BASE dans sa boîte (provenance enregistrée)")
+    p.add_argument("--registre", action="store_true", help="import : registre de provenance (dépôts, verdicts, indexation, contrôle qualité)")
     p = sub.add_parser("skills", help="catalogue de skills : list, show, test, enable, disable, select, run")
     p.add_argument("action", choices=["list", "show", "test", "enable", "disable", "select", "run"])
     p.add_argument("name", nargs="?"); p.add_argument("text", nargs="?"); p.add_argument("--role"); p.add_argument("--params", default="{}")
@@ -160,7 +173,12 @@ def main(argv: list[str] | None = None) -> int:
     data_parser(sub)                                     # assistant d'analyse de données (fygo/dataset.py, EXPÉRIMENTAL)
     from .docreport import add_parser as doc_parser
     doc_parser(sub)                                      # documents produits reproductibles (fygo/docreport.py, EXPÉRIMENTAL)
+    from .resources import add_parser as res_parser
+    res_parser(sub)                                      # ressources GPU (fygo/resources.py, EXPÉRIMENTAL, lecture seule)
     a = ap.parse_args(argv)
+    if a.cmd == "resources":                             # ni base ni modèles : lectures de la machine, propositions, simulation
+        from .resources import cli as res_cli
+        return res_cli(a)
     if a.cmd == "data":                                  # n'ouvre ni la base, ni les modèles : configuration seule
         from .dataset import cli as data_cli
         return data_cli(a)
@@ -246,6 +264,9 @@ def main(argv: list[str] | None = None) -> int:
         if a.deliverables is not None:
             out(s.orchestrator.deliverables(a.deliverables))
             return 0
+        if a.report is not None:
+            out(s.orchestrator.report(a.report))
+            return 0
         if a.idempotence:
             from .idempotence import table
             out(table())
@@ -284,8 +305,11 @@ def main(argv: list[str] | None = None) -> int:
             except Exception as e:
                 raise SystemExit(f"fygo mission --data : {e}")
             prepare = lambda ws: ds.stage(a.data, ws)
-        out(s.orchestrator.resume(a.resume, confirm=a.confirm, interrupted=a.interrompues) if a.resume is not None
-            else s.orchestrator.run(a.goal, repo=a.repo, test_cmd=a.tests, prepare=prepare))
+        out(s.orchestrator.resume(a.resume, confirm=a.confirm, interrupted=a.interrompues, approve_plan=a.approuver_plan) if a.resume is not None
+            else s.orchestrator.run(a.goal, repo=a.repo, test_cmd=a.tests, prepare=prepare,
+                                    droits=None if a.droits is None else [x for x in a.droits.split(",") if x and x != "-"],
+                                    bases=None if a.bases is None else [x for x in a.bases.split(",") if x and x != "-"],
+                                    valider_plan=a.valider_plan, lance_par=a.lance_par))
     elif a.cmd == "kb":
         kb = s.knowledge
         rr = False if a.no_rerank else None
@@ -308,7 +332,20 @@ def main(argv: list[str] | None = None) -> int:
             if not a.name:
                 out({"en_attente": ki.pending(), "usage": "fygo kb import BASE [--apply [--accept homonyme suspect]]"})
             else:
-                out(ki.apply(a.name, accept=tuple(a.accept), license=a.license, url=a.url) if a.apply else ki.scan(a.name))
+                if a.deposer:
+                    import getpass
+                    res = []
+                    for f in a.args:
+                        try:
+                            res.append(ki.deposit(a.name, Path(f).name, Path(f).read_bytes(), f"ligne de commande ({getpass.getuser()})",
+                                                  origine=f"ligne de commande : {Path(f).resolve()}"))
+                        except (OSError, ValueError) as e:
+                            res.append({"fichier": f, "refus": str(e)[:200]})
+                    out(res)
+                elif a.registre:
+                    out(ki.registry(a.name))
+                else:
+                    out(ki.apply(a.name, accept=tuple(a.accept), license=a.license, url=a.url) if a.apply else ki.scan(a.name))
         elif a.action == "list":
             out(kb.list())
         elif a.action == "create":

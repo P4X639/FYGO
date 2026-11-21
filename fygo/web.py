@@ -181,7 +181,7 @@ def make_server(system: System, host: str | None = None, port: int | None = None
     from .webauth import AuthError, WebAuth, is_json
     PUBLIC_API = ("/api/portal", "/api/version", "/api/session", "/api/discover")
     PAGES = {"/missions": "missions.html", "/import": "import.html", "/connexion": "connexion.html", "/labo": "labo.html"}
-    MID = re.compile(r"^/api/missions/(\d{1,9})(/fichier|/reprise|/journal|/annuler|/reprendre|/suspendre)?$")
+    MID = re.compile(r"^/api/missions/(\d{1,9})(/fichier|/reprise|/journal|/annuler|/reprendre|/suspendre|/approuver)?$")
     ref = {}
     jobs, jobs_lock = {}, threading.Lock()                       # indexations lancées depuis l'interface (une à la fois)
 
@@ -274,14 +274,20 @@ def make_server(system: System, host: str | None = None, port: int | None = None
                                   "text/css" if u.path.endswith(".css") else "text/javascript")
             if u.path in PAGES:                                   # pages statiques : aucune donnée, l'API décide des droits
                 return self._send(200, (ROOT / "fygo" / PAGES[u.path]).read_text(), "text/html")
+            sess = None
             if u.path.startswith("/api/") and not u.path.startswith(PUBLIC_API):
-                auth.read(self.headers, "import.lire" if u.path.startswith("/api/import/") else "missions.lire")
+                sess = auth.read(self.headers, "import.lire" if u.path.startswith("/api/import/") else "missions.lire")
+            # V0.12 : journal et liste globaux (ancienne supervision) réservés à « missions.tout_lire » : ils contiennent les
+            # objectifs, arguments et sorties d'outils de TOUTES les missions
+            if sess is not None and u.path in ("/api/missions", "/api/events", "/api/missions/actives") and not sess.can("missions.tout_lire"):
+                raise AuthError(403, "permission « missions.tout_lire » absente du rôle " + sess.role)
             if u.path == "/api/session":
                 return self._send(200, auth.describe(self.headers))
             m = MID.match(u.path)
             if m:
                 mid, sub = int(m.group(1)), m.group(2)
                 try:
+                    wm.check_visible(system, sess, mid)            # V0.12 : mission d'une autre session → « inconnue »
                     if sub is None:
                         return self._send(200, wm.detail(system, mid))
                     if sub == "/fichier":
@@ -297,11 +303,11 @@ def make_server(system: System, host: str | None = None, port: int | None = None
                 st = q.get("statut", [""])[0]
                 if st and not wm.STATUS_OK.match(st):
                     return self._send(400, {"error": "statut inconnu"})
-                return self._send(200, wm.listing(system, st or None))
+                return self._send(200, wm.listing(system, st or None, session=sess))
             if u.path == "/api/missions/actives":
                 return self._send(200, system.orchestrator.active())
             if u.path == "/api/missions/notifications":           # V0.10 : fins de mission (locales, aucune notification externe)
-                return self._send(200, wm.notifications(system, int(q.get("limite", ["20"])[0] or 20)))
+                return self._send(200, wm.notifications(system, int(q.get("limite", ["20"])[0] or 20), session=sess))
             if u.path == "/api/missions/estimation":              # V0.10 : ressources avant lancement (lecture seule, aucun modèle)
                 from .missionestim import estimate
                 return self._send(200, estimate(system, q.get("objectif", [""])[0][:4000]))
@@ -318,6 +324,14 @@ def make_server(system: System, host: str | None = None, port: int | None = None
                 pend = KbImport(system).pending()
                 return self._send(200, [{**{k: b[k] for k in ("name", "description", "docs", "chunks", "embedded", "updated")},
                                          "en_attente": pend.get(b["name"], 0)} for b in system.knowledge.list()])
+            if u.path == "/api/import/registre":                    # V0.12 : provenance, verdicts, indexation, contrôle qualité
+                from .kbimport import KbImport
+                base = q.get("base", [""])[0]
+                try:
+                    system.knowledge.info(base)
+                except Exception as e:                              # base inconnue
+                    return self._send(404, {"error": str(e)[:200]})
+                return self._send(200, KbImport(system).registry(base, int(q.get("limite", ["100"])[0] or 100)))
             if u.path in ("/api/import/analyse", "/api/import/documents"):
                 base = q.get("base", [""])[0]
                 try:
@@ -331,10 +345,13 @@ def make_server(system: System, host: str | None = None, port: int | None = None
                     return self._send(404, {"error": str(e)[:200]})
             if u.path in ("/", "/portail"):                      # portail : point d'entrée unique (ADR-078)
                 return self._send(200, (ROOT / "fygo" / "portal.html").read_text(), "text/html")
-            if u.path == "/api/portal":
-                from .portal import payload
+            if u.path in ("/api/portal", "/api/portal/recherche"):
+                from .portal import payload, search
                 # V0.10 : les pages déclarées sont réellement demandées à cette instance (lien et ancre vérifiés)
-                return self._send(200, payload(system, base=f"http://127.0.0.1:{self.server.server_address[1]}"))
+                data = payload(system, base=f"http://127.0.0.1:{self.server.server_address[1]}")
+                if u.path.endswith("/recherche"):                  # V0.11 : recherche par intention (lecture seule, 200 car.)
+                    return self._send(200, search(q.get("q", [""])[0], data["services"], {s["id"]: s for s in data["services"]}))
+                return self._send(200, data)
             if u.path == "/supervision":                        # ancienne page d'accueil, inchangée
                 return self._send(200, PAGE, "text/html")
             if u.path == "/dashboard":
@@ -360,6 +377,9 @@ def make_server(system: System, host: str | None = None, port: int | None = None
             if u.path == "/api/labo":                           # laboratoire de modèles : mesures enregistrées, lecture seule
                 from .labo import payload as labo_payload
                 return self._send(200, labo_payload(system))
+            if u.path == "/api/ressources":                      # V0.12 : mémoire GPU réelle, inactivité, proposition (lecture seule)
+                from .resources import cached_snapshot
+                return self._send(200, cached_snapshot(system.cfg))
             if u.path == "/api/dashboard":
                 from .dashboard import snapshot
                 return self._send(200, snapshot(system))
@@ -445,7 +465,8 @@ def make_server(system: System, host: str | None = None, port: int | None = None
                 files = body.get("fichiers")
                 if not isinstance(files, list) or not files or not all(isinstance(f, str) for f in files):
                     return self._send(400, {"error": "liste « fichiers » requise"})
-                accept = tuple(a for a in (body.get("accepter") or []) if a in ("homonyme", "suspect"))
+                from .kbimport import accepted_set
+                accept = tuple(sorted(accepted_set([a for a in (body.get("accepter") or []) if isinstance(a, str)])))
                 with jobs_lock:
                     if any(j["etat"] == "en cours" for j in jobs.values()):
                         return self._send(409, {"error": "une indexation est déjà en cours"})
@@ -462,6 +483,14 @@ def make_server(system: System, host: str | None = None, port: int | None = None
                         jobs[jid].update(etat="échec", erreur=str(e)[:200])
                 threading.Thread(target=work, daemon=True, name=f"indexation-{jid}").start()
                 return self._send(202, {"tache": jid})
+            if path == "/api/import/orienter":                     # V0.12 : proposition de base acceptée → boîte de l'autre base
+                s = auth.write(self.headers, "import.deposer")
+                from .kbimport import KbImport
+                try:
+                    return self._send(200, KbImport(system).redirect(str(body.get("base", "")), str(body.get("fichier", "")),
+                                                                     str(body.get("vers", "")), f"web ({s.role}, session {s.id})"))
+                except Exception as e:                             # base inconnue, fichier absent, nom refusé
+                    return self._send(400, {"error": str(e)[:200]})
             if path == "/api/session":                               # échange d'un code à usage unique contre une session
                 if auth.mode != "session":
                     raise AuthError(403, "identité par session non activée")
@@ -483,18 +512,22 @@ def make_server(system: System, host: str | None = None, port: int | None = None
                 except (KeyError, ValueError, TypeError):
                     return self._send(400, {"error": "requête invalide"})
             m = MID.match(path)
-            if m and m.group(2) in ("/annuler", "/reprendre", "/suspendre") or path == "/api/missions/proposer":
-                perm = {"/annuler": "missions.annuler", "/reprendre": "missions.reprendre",
+            if m and m.group(2) in ("/annuler", "/reprendre", "/suspendre", "/approuver") or path == "/api/missions/proposer":
+                perm = {"/annuler": "missions.annuler", "/reprendre": "missions.reprendre", "/approuver": "missions.approuver",
                         "/suspendre": "missions.suspendre"}.get(m.group(2) if m else None, "missions.proposer")
                 s = auth.write(self.headers, perm)
                 by = f"web ({s.role}, session {s.id})"
                 try:
                     if path == "/api/missions/proposer":
                         return self._send(200, wm.propose(system, str(body.get("objectif", "")), body.get("confirmation"), by,
-                                                          str(body.get("dossier") or "") or None))
+                                                          str(body.get("dossier") or "") or None, body.get("valider_plan") is True,
+                                                          owner=wm.owner_tag(s)))
                     mid = int(m.group(1))
+                    wm.check_visible(system, s, mid)
                     if m.group(2) == "/annuler":
                         return self._send(200, wm.cancel(system, mid, str(body.get("motif", "")), str(body.get("confirmation", "")), by))
+                    if m.group(2) == "/approuver":
+                        return self._send(200, wm.approve_plan(system, mid, body.get("empreinte"), str(body.get("confirmation", "")), by))
                     if m.group(2) == "/suspendre":
                         return self._send(200, wm.pause(system, mid, str(body.get("motif", "")), str(body.get("confirmation", "")), by))
                     return self._send(200, wm.resume(system, mid, body.get("rejouer_actions") is True, str(body.get("confirmation", "")), by,
@@ -514,7 +547,8 @@ def make_server(system: System, host: str | None = None, port: int | None = None
             if auth.mode == "session":                          # identité activée : même chemin que la console (systemd, confirmé)
                 s = auth.write(self.headers, "missions.proposer")
                 try:
-                    return self._send(202, {"accepted": True, **wm.propose(system, goal, True, f"web ({s.role}, session {s.id})")})
+                    return self._send(202, {"accepted": True, **wm.propose(system, goal, True, f"web ({s.role}, session {s.id})",
+                                                                         owner=wm.owner_tag(s))})
                 except (ValueError, RuntimeError) as e:
                     return self._send(400, {"error": str(e)[:300]})
             # mode « off » : comportement historique inchangé (constat A1/A4 de docs/SECURITE-WEB.md)

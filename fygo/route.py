@@ -119,8 +119,14 @@ def model_gib(cfg, m) -> float | None:
         return None
 
 
-def router_state(cfg, timeout: float = 1.5) -> dict:
-    """État réel du routeur, en lecture seule : {modèle: {"etat": loaded|unloaded|loading|…, "occupe": bool|None}}."""
+def router_state(cfg, timeout: float = 1.5, slots: bool = False) -> dict:
+    """État réel du routeur, en lecture seule : {modèle: {"etat": loaded|unloaded|loading|…, "occupe": bool|None}}.
+
+    `slots=False` (défaut, V0.12) : `GET /models` seulement, « occupe » reste None. `GET /slots?model=X` est transmis à
+    l'instance du modèle, où il compte comme une tâche (SLOT_GET) et remet à zéro le compteur d'inactivité de
+    `--sleep-idle-seconds` (llama.cpp b12418, server-queue.cpp, task_resets_idle_timer) : un portail ouvert qui relit
+    l'état toutes les 15 s empêchait tout modèle chargé de s'endormir (gpt-oss-120b éveillé 78 min sans requête le 20/11,
+    qwen3.6 8 h 35 la nuit du 19 au 20). Ne demander les emplacements qu'au moment d'une vraie décision ponctuelle."""
     base, key = cfg.endpoint("local")
     root = base.rstrip("/").removesuffix("/v1")
     hdr = {"Authorization": f"Bearer {key}"} if key else {}
@@ -135,7 +141,7 @@ def router_state(cfg, timeout: float = 1.5) -> dict:
     except Exception as e:
         return {"_erreur": f"routeur injoignable : {type(e).__name__}"}
     for name, st in out.items():
-        if st["etat"] == "loaded":
+        if slots and st["etat"] == "loaded":
             try:
                 slots = get(f"/slots?model={name}")
                 st["occupe"] = bool(slots) and all(s.get("is_processing") for s in slots)
@@ -169,7 +175,7 @@ def route(system, request: str = "", profile: str | None = None, model: str | No
     if need_tools and P.get("capacite") == "chat":
         P["capacite"] = "tools"
     if state is None:
-        state = router_state(s.cfg)
+        state = router_state(s.cfg, slots=True)        # `fygo route` : une lecture ponctuelle, pas une scrutation
     if resources is None:
         from .dashboard import resources as _res
         resources = _res(s.cfg)

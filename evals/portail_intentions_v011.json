@@ -1,0 +1,29 @@
+{
+ "version": "portail-intentions-v011",
+ "date": "2026-11-20",
+ "note": "Recherche par intention du portail (« Que voulez-vous faire ? »). Jeu écrit AVANT toute modification du portail : 7 formulations imposées par la mission V0.11 + 15 formulations de l'agent. « attendu » = identifiants de services acceptables (le premier résultat doit en faire partie) ; liste vide = aucun service FYGO ne fait cela, la bonne réponse est de le dire. Mesure : python3 evals/portail_intentions_run.py.",
+ "intentions": [
+  {"id": "i01", "origine": "mission", "q": "analyser un Excel", "attendu": ["analyse-donnees"]},
+  {"id": "i02", "origine": "mission", "q": "comparer deux PDF", "attendu": [], "note": "aucune fonction de comparaison de documents (vérifié dans services.toml et chat/tools.py le 20/11)"},
+  {"id": "i03", "origine": "mission", "q": "modifier une image", "attendu": ["creative-edition"]},
+  {"id": "i04", "origine": "mission", "q": "reprendre une mission", "attendu": ["missions-reprise", "missions", "console-missions"]},
+  {"id": "i05", "origine": "mission", "q": "poser une question sur mes documents", "attendu": ["fygo-chat", "bases-rag"]},
+  {"id": "i06", "origine": "mission", "q": "générer une image", "attendu": ["creative", "fygo-chat"]},
+  {"id": "i07", "origine": "mission", "q": "suivre la santé du système", "attendu": ["tableau-de-bord", "diagnostic"]},
+  {"id": "i08", "origine": "agent", "q": "faire un graphique à partir d'un fichier CSV", "attendu": ["analyse-donnees"]},
+  {"id": "i09", "origine": "agent", "q": "ajouter des documents à une base", "attendu": ["documents-web", "import-documentaire", "ingestion"]},
+  {"id": "i10", "origine": "agent", "q": "chercher sur internet", "attendu": ["recherche-web"]},
+  {"id": "i11", "origine": "agent", "q": "créer une vidéo à partir d'un texte", "attendu": ["video-courte"]},
+  {"id": "i12", "origine": "agent", "q": "restaurer une sauvegarde", "attendu": ["sauvegardes"]},
+  {"id": "i13", "origine": "agent", "q": "quel modèle est le plus rapide", "attendu": ["labo-modeles", "bancs"]},
+  {"id": "i14", "origine": "agent", "q": "voir l'utilisation du GPU", "attendu": ["modeles-gpu", "tableau-de-bord"]},
+  {"id": "i15", "origine": "agent", "q": "annuler une mission en cours", "attendu": ["console-missions", "missions"]},
+  {"id": "i16", "origine": "agent", "q": "les nouveautés de l'intelligence artificielle", "attendu": ["veille", "innovations"]},
+  {"id": "i17", "origine": "agent", "q": "produire un rapport en ODT", "attendu": ["documents-produits"]},
+  {"id": "i18", "origine": "agent", "q": "lancer une mission multi-agents", "attendu": ["missions", "supervision-missions"]},
+  {"id": "i19", "origine": "agent", "q": "réserver un billet de train", "attendu": [], "note": "hors du périmètre de FYGO"},
+  {"id": "i20", "origine": "agent", "q": "transcrire un enregistrement audio", "attendu": [], "note": "aucun service audio (catégorie Vidéo et audio : vidéo seulement)"},
+  {"id": "i21", "origine": "agent", "q": "agrandir une photo", "attendu": ["creative-edition"]},
+  {"id": "i22", "origine": "agent", "q": "connaître la feuille de route de FYGO", "attendu": ["a-propos"]}
+ ]
+}

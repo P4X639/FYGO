@@ -1,0 +1,27 @@
+{
+ "note": "Questions posées à data_analyse (V0.12, cas réalistes). Valeurs attendues : oracle.py (indépendant, n'importe pas fygo), comparées par mesurer.py. « formule » désigne la règle de calcul de la mesure dans l'oracle (écrite séparément) ; « mesure » est la demande faite à l'outil.",
+ "questions": [
+  {"id": "V1", "fichier": "ventes.csv", "mesure": "ca = [Quantité] * [Prix unitaire] * (1 - defaut([Remise], 0) / 100)",
+   "formule": "ca", "dimensions": ["Région", "Catégorie"], "periode": "Date",
+   "filtres": [{"colonne": "Retour", "op": "=", "valeur": "non"}],
+   "types": {"Date": "date", "Quantité": "entier", "Prix unitaire": "decimal", "Remise": "decimal"},
+   "unites": {"Prix unitaire": "€", "Remise": "%"}, "statistiques": ["Quantité", "Prix unitaire"]},
+  {"id": "V2", "fichier": "ventes.csv", "mesure": "Quantité", "formule": "Quantité", "dimensions": ["Produit", "Canal"],
+   "periode": "Date", "filtres": [{"colonne": "Retour", "op": "=", "valeur": "oui"}]},
+  {"id": "V3", "fichier": "ventes_utf8.csv", "mesure": "ca = [Quantité] * [Prix unitaire] * (1 - defaut([Remise], 0) / 100)",
+   "formule": "ca", "dimensions": ["Région", "Catégorie"], "periode": "Date",
+   "filtres": [{"colonne": "Retour", "op": "=", "valeur": "non"}], "unites": {"Prix unitaire": "€", "Remise": "%"}},
+  {"id": "V4", "fichier": "ventes_cp1252.csv", "mesure": "ca = [Quantité] * [Prix unitaire] * (1 - defaut([Remise], 0) / 100)",
+   "formule": "ca", "dimensions": ["Région", "Catégorie"], "periode": "Date",
+   "filtres": [{"colonne": "Retour", "op": "=", "valeur": "non"}], "unites": {"Prix unitaire": "€", "Remise": "%"}},
+  {"id": "V5", "fichier": "ventes_latin1.csv", "mesure": "ca = [Quantité] * [Prix unitaire] * (1 - defaut([Remise], 0) / 100)",
+   "formule": "ca", "dimensions": ["Région", "Catégorie"], "periode": "Date",
+   "filtres": [{"colonne": "Retour", "op": "=", "valeur": "non"}], "unites": {"Prix unitaire": "EUR", "Remise": "%"}},
+  {"id": "M1", "fichier": "releves_magasins.csv", "mesure": "Montant TTC", "formule": "Montant TTC", "dimensions": ["Magasin", "Rayon"],
+   "periode": "Horodatage", "types": {"Horodatage": "date", "Montant TTC": "decimal", "Articles": "entier"},
+   "statistiques": ["Montant TTC", "Articles"]},
+  {"id": "M2", "fichier": "releves_magasins.csv", "mesure": "panier = [Montant TTC] / [Articles]", "formule": "panier",
+   "dimensions": ["Magasin"], "periode": "Horodatage",
+   "filtres": [{"colonne": "Horodatage", "op": ">=", "valeur": "01/01/2024"}]}
+ ]
+}

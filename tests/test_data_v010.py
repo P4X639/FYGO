@@ -394,3 +394,57 @@ class UnusedColumnsAlertTests(unittest.TestCase):
             cols = [x for x in j["alertes"] if "colonnes" in x]
             self.assertEqual(cols[0]["colonnes"], ["remise"])
             self.assertIn("NON utilisées", j and A.render_md(j))
+
+
+class ChatDataV012Tolerance(unittest.TestCase):
+    """Essai réel du 21/11 : gpt-oss écrit « Prix unitaire » sans crochets, `Prix unitaire` ou "Prix unitaire", et
+    « somme(X) desc » pour le tri. Un seul nouvel essai, réécriture déclarée ; seuls des noms existants sont encadrés."""
+
+    def setUp(self):
+        self.base = ChatDataV010("setUp")
+        self.base.setUp()
+        self.addCleanup(getattr(self.base, "tearDown", lambda: None))
+        self.adapter, self.docs = self.base.adapter, self.base.docs
+        (self.docs / "v12.csv").write_text("Année;Quantité;Prix unitaire;Remise\n2024;2;10,0;0\n2024;1;20,0;50\n2025;3;10,0;0\n",
+                                           encoding="utf-8")
+
+    def test_pure_rewrites(self):
+        names = ["Année", "Quantité", "Prix unitaire", "Remise"]
+        self.assertEqual(T._expr_brackets("ca = Quantité * Prix unitaire * (1 - Remise/100)", names),
+                         "ca = Quantité * [Prix unitaire] * (1 - Remise/100)")
+        self.assertEqual(T._expr_brackets("ca = Quantité * `Prix unitaire`", names), "ca = Quantité * [Prix unitaire]")
+        self.assertEqual(T._expr_brackets('ca = "Prix unitaire" * 2', names), "ca = [Prix unitaire] * 2")
+        self.assertEqual(T._expr_brackets("x = [Prix unitaire] * Prix inconnu", names), "x = [Prix unitaire] * Prix inconnu")
+        self.assertEqual(T._sort_spec("somme(ca) desc"), "somme(ca):desc")
+        self.assertEqual(T._sort_spec("-ca"), "ca:desc")
+        self.assertEqual(T._sort_spec("ca"), "ca")
+
+    def test_query_retries_once_and_declares(self):
+        a = self.adapter.assistant
+        out = json.loads(T._data_query(a, {"fichier": "v12.csv", "operation": "groupby", "by": ["Année"], "agg": ["somme(ca)"],
+                                           "calculs": ["ca = Quantité * `Prix unitaire` * (1 - Remise/100)"],
+                                           "tri": ["somme(ca) desc"]}, ""))
+        self.assertEqual(out["expressions_reecrites"]["calculs"], ["ca = Quantité * [Prix unitaire] * (1 - Remise/100)"])
+        vals = {str(r[0]): float(str(r[1]).replace(",", ".")) for r in out["resultat"]["lignes"]}
+        self.assertEqual(vals, {"2024": 30.0, "2025": 30.0})
+
+    def test_unknown_column_still_refused(self):
+        a = self.adapter.assistant
+        with self.assertRaises(Exception):
+            T._data_query(a, {"fichier": "v12.csv", "operation": "groupby", "agg": ["somme(x)"], "calculs": ["x = Prix total * 2"]}, "")
+
+    def test_expressions_named(self):
+        a = self.adapter.assistant
+        (self.docs / "v12d.csv").write_text("Date;Quantité;Prix unitaire\n15/03/2024;2;10,0\n02/05/2024;1;20,0\n10/01/2025;3;10,0\n",
+                                            encoding="utf-8")
+        out = json.loads(T._data_query(a, {"fichier": "v12d.csv", "operation": "groupby", "by": ["annee(Date)"],
+                                           "agg": ["somme:Quantité * Prix unitaire"]}, ""))
+        self.assertIn("by", out["expressions_reecrites"])
+        vals = {str(r[0]): float(str(r[1]).replace(",", ".")) for r in out["resultat"]["lignes"]}
+        self.assertEqual(vals, {"2024": 40.0, "2025": 30.0})
+        args, changed = {"mesure": "Quantité * Prix unitaire"}, {}
+        T._name_expressions(args, ["Quantité", "Prix unitaire"], analyse=True, changed=changed)
+        self.assertEqual(changed["mesure"], ["mesure = Quantité * Prix unitaire"])
+        changed = {}
+        T._name_expressions({"by": ["Date"], "agg": ["somme(Quantité)"]}, ["Date", "Quantité"], analyse=False, changed=changed)
+        self.assertEqual(changed, {})                                      # formes valides : rien n'est réécrit

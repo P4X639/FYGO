@@ -40,7 +40,7 @@ class TestKbImport(Base):
         before = self.sys.store.rows("SELECT COUNT(*) AS n FROM kb_docs")[0]["n"]
         rep = self.ki.scan("alpha")
         v = {e["fichier"]: e["verdict"] for e in rep["elements"]}
-        self.assertEqual(v, {"cache.md": "prêt", "copie.md": "doublon", "notes.md": "homonyme", "piege.md": "suspect",
+        self.assertEqual(v, {"cache.md": "prêt", "copie.md": "doublon", "notes.md": "nouvelle version", "piege.md": "suspect",
                              "image.bmp": "refusé", "vide.md": "refusé", "lien.md": "refusé"})
         self.assertEqual(self.sys.store.rows("SELECT COUNT(*) AS n FROM kb_docs")[0]["n"], before)
         self.assertEqual(len(list(self.box.iterdir())), 7)                      # rien déplacé
