@@ -533,3 +533,9 @@ Ubuntu 26.04.1, noyau 7.0.0-43, Ryzen AI MAX+ 395 (16c/32t), Radeon 8060S (RADV,
 ## Suite
 
 `docs/NEXT_STEPS.md` (priorités) et `docs/ROADMAP.md` (jalons).
+
+## Prochaine mission : V0.13 (reçue le 21/11, non commencée)
+
+Énoncé et cadrage d'exécution : docs/V013-MISSION.md. À lancer dans une **session neuve** (règles d'économie du quota,
+docs/V012-AUDIT-EFFICACITE.md § 5). Ne pas commencer avant la fin de la surveillance V0.12 n'est pas requis : la V0.13
+se développe dans un clone isolé, sans toucher la production.
