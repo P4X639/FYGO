@@ -113,3 +113,17 @@ def window_after_forget(msgs: list[dict], text_of=lambda c: c if isinstance(c, s
         if m.get("role") == "user" and FORGET.match(text_of(m.get("content")) or ""):
             start = i + 1
     return msgs[start:] or msgs[-1:]
+
+
+def prepare(msgs: list[dict], store, text_of) -> tuple[list[dict], str]:
+    """Point d'entrée commun aux deux Assistants : (messages à fenêtrer, bloc mémoire ou ""). Sans effet si désactivé."""
+    if not enabled():
+        return msgs, ""
+    mem = build(msgs, text_of=text_of)
+    block = render(mem)
+    if block or mem["oubli"]:
+        try:
+            store.event("chat_memory", {k: (len(v) if isinstance(v, list) else v) for k, v in mem.items()}, actor="chat-assistant")
+        except Exception:
+            pass
+    return window_after_forget(msgs, text_of=text_of), block

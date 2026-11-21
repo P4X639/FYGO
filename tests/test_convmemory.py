@@ -73,3 +73,28 @@ class TestConvMemory(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestPrepare(unittest.TestCase):
+    class Store:
+        def __init__(self): self.ev = []
+        def event(self, kind, data, actor=""): self.ev.append((kind, data))
+
+    def test_prepare_off_is_identity(self):
+        os.environ.pop("FYGO_CHAT_MEMORY", None)
+        msgs = conv(("Mon budget est de 300 euros.", "Noté."), *FILL, ("?", None))
+        self.assertEqual(M.prepare(msgs, self.Store(), str), (msgs, ""))
+
+    def test_prepare_on_builds_and_logs(self):
+        st = self.Store()
+        msgs = conv(("Mon budget est de 300 euros.", "Noté."), *FILL, ("?", None))
+        with mock.patch.dict(os.environ, {"FYGO_CHAT_MEMORY": "1"}):
+            out, block = M.prepare(msgs, st, str)
+        self.assertIn("300", block)
+        self.assertEqual(st.ev[0][0], "chat_memory")
+
+    def test_experimental_assistant_uses_prepare(self):
+        import inspect
+        from chat import experimental, assistant
+        self.assertIn("convmemory.prepare", inspect.getsource(experimental))
+        self.assertIn("convmemory.prepare", inspect.getsource(assistant))

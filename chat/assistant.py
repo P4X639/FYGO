@@ -558,13 +558,7 @@ class Assistant:
         model = model or self.s.brain.pick("agent", "speed", "tools").name
         convo = str(body.get("chat_id") or "")[:64]
         from chat import convmemory
-        memory = ""
-        if convmemory.enabled():                         # V0.12 : mémoire de conversation extractive (désactivée par défaut)
-            mem = convmemory.build(msgs, text_of=text_of)
-            memory = convmemory.render(mem)
-            msgs = convmemory.window_after_forget(msgs, text_of=text_of)
-            if memory or mem["oubli"]:
-                self.s.store.event("chat_memory", {k: (len(v) if isinstance(v, list) else v) for k, v in mem.items()}, actor="chat-assistant")
+        msgs, memory = convmemory.prepare(msgs, self.s.store, text_of)   # V0.12, désactivée par défaut
         messages = [{"role": "system", "content": SYSTEM + self.hints()}] + (
             [{"role": "system", "content": memory}] if memory else []) + [
             {"role": m["role"], "content": text_of(m["content"]).split("\n\n---\n**Actions")[0].split("\n\n---\n**Sources citées")[0][:3000]} for m in msgs[-8:]]
