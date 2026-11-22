@@ -119,7 +119,13 @@ Périmètre et état réel de chaque fonction : docs/V0.2.md. Rien de la V0.1 n'
 - Données : `fygo data`, `report-doc`.
 - Modèles : routage en mode conseil (désactivé), essais isolés (`scripts/essai.py`).
 
-## 0.15 — 2026-11-22 (en production : `v015-rc1` fusionnée le 22/11 à 11 h 23, `v015-rc2` à 11 h 33 ; non publiée)
+## 0.16 — 2026-11-22 (en production : `v016-rc1` fusionnée le 22/11 vers 23 h ; non publiée)
+
+- Versions : une seule source de vérité, les étiquettes Git. Version publiée (`vX.Y.Z`), version en production
+  (`vNNN-rcN` contenue dans le commit chargé par le service), candidate non fusionnée et synchronisation dépôt/service
+  sont distinctes ; `__development__` écrit à la main supprimé.
+
+## 0.15 — 2026-11-22 (`v015-rc1` fusionnée le 22/11 à 11 h 23, `v015-rc2` à 11 h 33 ; non publiée)
 - Observatoire : prix 0 / 0 hors gratuité = « non publié en jetons » ; historique des rangs LMArena ; réponses
   périmées jamais affichées (filtres) ; minuteur proposé en `--dues` (non installé).
 - Veille : une seule requête arXiv au lieu de cinq ; l'état des sources de l'Observatoire (`obs:*`) n'est plus effacé.
