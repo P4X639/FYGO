@@ -176,8 +176,9 @@ def _data(name: str) -> int:
 # clé → (libellé, source lisible, fonction(contexte), besoin du système)
 FIGURES = {
     "services": ("services déclarés au registre", "fygo/services.toml", lambda c: len(c.services), False),
-    "version": ("version stable", "étiquette Git (fygo/version.py)", lambda c: _version("stable"), False),
-    "developpement": ("version en développement", "fygo/version.py", lambda c: _version("development"), False),
+    "version": ("version publiée", "étiquette Git vX.Y.Z (fygo/version.py)", lambda c: _version("stable"), False),
+    "production": ("version en production", "étiquette vNNN-rcN du commit en service (fygo/version.py)", lambda c: _version("production"), False),
+    "developpement": ("version candidate non fusionnée", "étiquettes vNNN-rcN (fygo/version.py)", lambda c: _version("development"), False),
     "commit": ("révision", "Git", lambda c: _version("commit"), False),
     "chat_outils": ("outils du chat déclarés", "chat/tools.py",
                     lambda c: len(set(re.findall(r'Tool\("([a-z_]+)"', (ROOT / "chat" / "tools.py").read_text()))), False),

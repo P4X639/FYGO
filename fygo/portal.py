@@ -465,7 +465,7 @@ def payload(system=None, *, paths: list[Path] | None = None, now: float | None =
         if cfg is None:
             from .config import Config
             cfg = Config()
-        states = probe(services, f"{vi.get('stable')} (dév. {vi.get('development')}) · {vi.get('commit')}", base=base, cfg=cfg)
+        states = probe(services, f"{vi.get('production') or vi.get('stable')} · {vi.get('commit')}", base=base, cfg=cfg)
         from .portal_sections import ETATS_PUBLICS, build, public_state
         merged = []
         for s in services:

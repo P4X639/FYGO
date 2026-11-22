@@ -21,7 +21,7 @@ import subprocess
 import time
 from pathlib import Path
 
-from .version import ROOT, declared, stable_tag
+from .version import LOADED, ROOT, declared, info as version_info, stable_tag
 
 DOCS = ROOT / "docs"
 CACHE_S = 30
@@ -37,7 +37,7 @@ def _git(*args: str, root: Path | None = None) -> str:
 
 # Commit réellement chargé par le processus qui sert cette page : noté au chargement du module (fygo/web.py l'importe au
 # démarrage). version.info() relit Git à chaque appel et décrit donc le DÉPÔT, pas le code en mémoire.
-CHARGE = {"commit": _git("rev-parse", "--short", "HEAD"), "ts": time.time()}
+CHARGE = {"commit": LOADED, "ts": time.time()}
 
 
 # --- 1 et 2 : version publiée, code sur main ------------------------------------------------------------------------
@@ -58,13 +58,15 @@ def published() -> dict:
 def main_branch() -> dict:
     ref = "main" if _git("rev-parse", "-q", "--verify", "refs/heads/main") else "HEAD"
     last = _git("log", "-1", "--format=%h%x1f%cd%x1f%s", "--date=format:%Y-%m-%d %H:%M", ref).split("\x1f")
-    stable, dev = declared()
+    stable, _ = declared()
     tag = stable_tag(stable)
+    vi = version_info()
     ahead = _git("rev-list", "--count", f"{tag}..{ref}") if tag else ""
     return {"ref": ref, "commit": last[0] if len(last) == 3 else None, "date": last[1] if len(last) == 3 else None,
             "sujet": last[2][:140] if len(last) == 3 else None, "commits_non_publies": int(ahead) if ahead.isdigit() else None,
-            "developpement_declare": dev, "branche_courante": _git("rev-parse", "--abbrev-ref", "HEAD"),
-            "source": "Git (branche main) et fygo/__init__.py (__development__)"}
+            "developpement_declare": vi["development"], "production": vi["production"], "production_tag": vi["production_tag"],
+            "candidate_tag": vi["candidate_tag"], "branche_courante": _git("rev-parse", "--abbrev-ref", "HEAD"),
+            "source": "Git (branche main) ; production et candidate déduites des étiquettes vNNN-rcN (fygo/version.py)"}
 
 
 # --- 3 : code déployé -------------------------------------------------------------------------------------------------

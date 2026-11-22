@@ -169,7 +169,9 @@ class TestStates(unittest.TestCase):
             self.assertEqual(st["ligne-de-commande"]["etat"], "sans-interface")
             self.assertEqual(st["a-venir"]["etat"], "prevu")
             self.assertEqual(st["page"]["etat"], "non-verifie")             # V0.11 : page non demandée ≠ active
-            self.assertIn("dév.", st["page"]["version"])
+            self.assertNotIn("dév.", st["page"]["version"])             # V0.16 : version en production · commit en service
+            from fygo.version import info as vinfo
+            self.assertIn(vinfo()["commit"], st["page"]["version"])
             self.assertEqual(calls, [["fygo-llm.service", "fygo-watch.timer"]])   # une seule interrogation, unités déclarées
         finally:
             srv.shutdown()
