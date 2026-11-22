@@ -634,3 +634,28 @@ se développe dans un clone isolé et ne touche pas la production.
 - **Défaut mineur restant (interface) :** deux changements rapides de filtre dans « Évolutions » peuvent afficher la
   réponse la plus ancienne (requêtes concurrentes). L'API filtre correctement.
 - **En attente du propriétaire :** paliers suivants de `docs/V014-RAPPORT.md` § 6 (2 à 5).
+
+## Mission V0.15 du 22/11 (11 h → 11 h 45) — fiabilisation de l'Observatoire, candidate non fusionnée
+
+- **Surveillance V0.12, bilan final :**
+  - santé VERTE sur 87 passages sur 87 ;
+  - 0 erreur applicative ;
+  - lacune de 2,4 h au démarrage, le 21/11 de 8 h 20 à 10 h 46 ;
+  - 2 lignes `pasta epoll_ctl` bénignes dans fygo-chat ;
+  - le minuteur s'est arrêté comme prévu.
+- **Production V0.14 :** les 5 services sont actifs et les routes répondent 200. La veille du 22/11 a rétabli les
+  5 recherches GitHub.
+- **Branche `v015`**, étiquette `v015-rc1`, clone `~/experiments/fygo-v015`, rapatriée ici sans fusion. Elle apporte :
+  - Lyria : un prix 0 / 0 hors gratuité devient « non publié en jetons » ;
+  - arXiv : une seule requête au lieu de 5 ;
+  - l'historique des rangs LMArena ;
+  - la correction de la course des filtres (Évolutions et Classements) ;
+  - le minuteur proposé en `--dues`.
+- **Tests :** 915 OK.
+- **Rapport et plan :** `docs/V015-PLAN.md` (sur la branche).
+- **En attente du propriétaire :** `docs/V015-PLAN.md` § 7.
+  1. Fusion de `v015`.
+  2. Minuteur de l'Observatoire à 7 h 40.
+  3. Jeton GitHub.
+  4. Grille tarifaire officielle.
+  5. Copilot.
