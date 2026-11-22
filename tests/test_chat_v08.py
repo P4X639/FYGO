@@ -198,12 +198,15 @@ class TestDocspaceTool(AssistantCase):
 
 class TestDashboardAttention(AssistantCase):
     def test_attention_flags_what_needs_action_and_stays_green_otherwise(self):
+        import tempfile
         from fygo import dashboard as D
+        tmp = tempfile.TemporaryDirectory(); self.addCleanup(tmp.cleanup)
+        fresh = D.Path(tmp.name) / "sauvegarde"; fresh.write_text("x")       # sauvegarde « récente » (mtime = maintenant)
         calm = {"units": {"fygo-llm": {"active": "active"}}, "operations": {"missions": [], "erreurs_24h": {}},
                 "resources": {"ram_available_gib": 60, "swap_used_gib": 0, "swap_total_gib": 8, "disk_free_gib": 500}}
         with mock.patch.object(D, "_run", lambda cmd, timeout=8: "Result=success" if "Result" in cmd else ""), \
                 mock.patch.object(D, "_started", lambda u: None), \
-                mock.patch.object(D.Path, "glob", lambda self, pat: iter([D.Path(__file__)])):
+                mock.patch.object(D.Path, "glob", lambda self, pat: iter([fresh])):
             self.assertEqual(D.attention(calm)["verdict"], "VERT")
             bad = json.loads(json.dumps(calm))
             bad["units"]["fygo-ui"] = {"active": "failed"}
