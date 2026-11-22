@@ -152,7 +152,7 @@ class Fetcher:
         self.requests = 0
         self.retry_wait = 20.0
 
-    def get(self, url: str, accept: str = "*/*") -> bytes:
+    def get(self, url: str, accept: str = "*/*", timeout: float | None = None) -> bytes:
         u = urllib.parse.urlsplit(url)
         host = u.netloc.lower()
         if u.scheme not in ("https", "http") or host not in self.hosts:
@@ -167,7 +167,7 @@ class Fetcher:
         req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": accept})
         for attempt in (1, 2):
             try:
-                with urllib.request.urlopen(req, timeout=self.timeout) as r:
+                with urllib.request.urlopen(req, timeout=timeout or self.timeout) as r:
                     data = read_all(r, MAX_BYTES)
                 break
             except urllib.error.HTTPError as e:
@@ -281,6 +281,54 @@ def c_arxiv(f: Fetcher, query: str, n: int = 12) -> list[dict]:
             for e in root_items]
 
 
+ARXIV_CATS = "(cat:cs.CL OR cat:cs.LG OR cat:cs.AI OR cat:cs.IR)"
+
+
+def _arxiv_terms(query: str) -> list[list[str]]:
+    """Termes d'une requête arXiv (abs:"expression" ou abs:mot) → listes de mots, en minuscules."""
+    return [(a or b).lower().split() for a, b in re.findall(r'abs:(?:"([^"]+)"|([^\s()]+))', query)]
+
+
+def arxiv_match(query: str, text: str) -> float:
+    """Part des termes de la requête présents dans le texte (mot ou son radical sans « s » final) ; arXiv lemmatise,
+    on reste tolérant au pluriel."""
+    t, terms = text.lower(), _arxiv_terms(query)
+    ok = lambda w: w in t or (w.endswith("s") and w[:-1] in t)
+    return sum(all(ok(w) for w in ws) for ws in terms) / len(terms) if terms else 0.0
+
+
+def c_arxiv_group(f: Fetcher, queries: list[str], n_each: int = 12) -> list[dict]:
+    """V0.15 : UNE requête arXiv pour toutes les recherches configurées, au lieu d'une par recherche. arXiv refuse
+    (429, délais dépassés) les rafales de 5 requêtes du créneau de 6 h 15. Chaque prépublication est rattachée à la
+    recherche dont elle contient le plus de termes."""
+    q = urllib.parse.quote(f"({' OR '.join(f'({x})' for x in queries)}) AND {ARXIV_CATS}")
+    entries = parse_feed(f.get(f"https://export.arxiv.org/api/query?search_query={q}&sortBy=submittedDate&sortOrder=descending"
+                               f"&max_results={min(100, n_each * len(queries))}", "application/atom+xml", timeout=60))
+    out = []
+    for e in entries:
+        text = f"{e['title']} {e['summary']}"
+        best = max(queries, key=lambda x: arxiv_match(x, text))      # max : premier en cas d'égalité
+        out.append(item("publication", "arXiv", e["title"], e["url"], e["summary"], e["published"], query=best,
+                        nature="prépublication (non relue)", requete="groupée"))
+    return out
+
+
+def arxiv_jobs(queries: list[str]) -> list[tuple[str, callable]]:
+    """Une ligne d'état par recherche (table `sources`, audit inchangé), mais une seule requête réseau partagée."""
+    memo: dict = {}
+
+    def job(f: Fetcher, q: str) -> list[dict]:
+        if "r" not in memo:
+            try:
+                memo["r"] = c_arxiv_group(f, queries)
+            except Exception as e:                                  # même échec pour toutes : une seule requête
+                memo["r"] = e
+        if isinstance(memo["r"], Exception):
+            raise memo["r"]
+        return [x for x in memo["r"] if x["data"]["query"] == q]
+    return [(f"arxiv:{q}", (lambda q: lambda f: job(f, q))(q)) for q in queries]
+
+
 def c_daily_papers(f: Fetcher) -> list[dict]:
     out = []
     for d in f.json("https://huggingface.co/api/daily_papers")[:40]:
@@ -305,7 +353,7 @@ def plan(sources: dict, searx: str) -> list[tuple[str, callable]]:
     """Liste ordonnée (nom de source, fonction(fetcher)) ; une source = une ligne d'état dans la table `sources`."""
     jobs = [(f"flux:{s['nom']}", (lambda s: lambda f: c_feed(f, s))(s)) for s in sources.get("flux", [])]
     jobs += [(f"releases:{r}", (lambda r: lambda f: c_releases(f, r))(r)) for r in sources.get("releases", [])]
-    jobs += [(f"arxiv:{q}", (lambda q: lambda f: c_arxiv(f, q))(q)) for q in sources.get("arxiv", [])]
+    jobs += arxiv_jobs(list(sources.get("arxiv", [])))
     if sources.get("hf_daily_papers"):
         jobs.append(("hf:daily_papers", c_daily_papers))
     jobs += [(f"hf:{q.get('author') or ''}{'/' if q.get('author') else ''}{q.get('search') or '*'}/{q.get('sort')}", (lambda q: lambda f: c_hf(f, q))(q)) for q in sources.get("hf_queries", [])]

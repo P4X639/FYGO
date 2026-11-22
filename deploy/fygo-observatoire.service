@@ -1,4 +1,4 @@
-# PROPOSITION V0.13 — NON INSTALLÉE. L'activation (copie dans ~/.config/systemd/user, enable --now du .timer) est une
+# PROPOSITION V0.13, révisée V0.15 — NON INSTALLÉE. L'activation (copie dans ~/.config/systemd/user, enable --now du .timer) est une
 # décision du propriétaire (docs/V013-OBSERVATOIRE.md, « Planification »).
 [Unit]
 Description=FYGO OS — Observatoire IA : collecte déterministe (GitHub, modèles, benchmarks, tarifs), sans LLM ni GPU ; n'installe rien
@@ -6,7 +6,8 @@ Description=FYGO OS — Observatoire IA : collecte déterministe (GitHub, modèl
 [Service]
 Type=oneshot
 WorkingDirectory=%h/workspace/fygo-os
-ExecStart=/usr/bin/python3 -m fygo intel observatoire
+# V0.15 : --dues = seulement les sections arrivées à échéance (github, modèles, tarifs : 1 j ; benchmarks : 7 j).
+ExecStart=/usr/bin/python3 -m fygo intel observatoire --dues
 Nice=10
 CPUQuota=50%
 MemoryMax=512M

@@ -346,6 +346,11 @@ def per_million(v):
     return round(x * 1e6, 6)
 
 
+def gratuit_declare(mid: str, nom: str = "") -> bool:
+    """Offre gratuite déclarée par la source : suffixe « :free », routeur « openrouter/free » ou nom « (free) »."""
+    return mid.endswith(":free") or mid == "openrouter/free" or "(free)" in (nom or "").lower()
+
+
 def simulate(prices: dict, requetes: float, jetons_entree: float, jetons_sortie: float, part_cache: float = 0.0) -> dict:
     """Coût d'un volume de requêtes. Prix par million de jetons. Rien n'est supposé nul : un prix absent rend le coût
     non calculable, sauf le prix de lecture du cache, remplacé par le prix d'entrée (hypothèse affichée, borne haute)."""
@@ -935,7 +940,7 @@ class Observatoire:
             return {"usage": usage, "dimension": DIMENSIONS.get(usage), "resultats": [],
                     "note": "aucune source collectée pour cet usage ; voir le registre des benchmarks"}
         bench, board, flt = spec
-        rows = [dict(r["data"], collecte=r["first_seen"], verifie=r["verified"], validite=r["validity"])
+        rows = [dict(r["data"], cle=r["key"], collecte=r["first_seen"], verifie=r["verified"], validite=r["validity"])
                 for r in self.latest("benchmarks") if r["data"].get("benchmark") == bench and r["data"].get("tableau") == board]
         if flt == "ouverts":
             rows = [r for r in rows if r.get("poids_ouverts")]
@@ -946,12 +951,25 @@ class Observatoire:
             rows = [r for r in rows if (r.get("date") or "") == last]
         rows = [r for r in rows if r.get("score") is not None and r.get("validite") == "valide"]
         rows.sort(key=lambda r: -r["score"])
+        pubs = []
+        if flt == "derniere":                                     # V0.15 : historique entre publications successives
+            pubs = sorted({str(h["d"] or "") for h in self.db.rows("SELECT DISTINCT json_extract(data, '$.date') AS d FROM obs_records "
+                                                                   "WHERE section='benchmarks' AND key LIKE ?", (f"lma:{board}:%",))} - {""})
+            for x in rows[:limit]:
+                prev = next((h["data"] for h in reversed(self.history("benchmarks", x["cle"]))
+                             if (h["data"].get("date") or "") < (x.get("date") or "")), None)
+                if prev:
+                    x["precedent"] = {"rang": prev.get("rang"), "score": prev.get("score"), "date": prev.get("date"),
+                                      "evolution_rang": (prev["rang"] - x["rang"]) if isinstance(prev.get("rang"), (int, float)) and isinstance(x.get("rang"), (int, float)) else None}
+                else:
+                    x["precedent"] = None
+                    x["entrant"] = len(pubs) > 1 and pubs[0] < (x.get("date") or "")
         meta = next(b for b in BENCHMARKS if b["id"] == bench)
         meth = self.history("benchmarks", f"methodo:{bench}:{board}")
         return {"usage": usage, "dimension": DIMENSIONS.get(usage), "benchmark": meta["nom"], "tableau": board,
                 "publication": max((r.get("date") or "" for r in rows), default="") or None, "unite": rows[0]["unite"] if rows else meta.get("unite"),
                 "methodologie": meta["methodologie"], "lien": meta["url"], "reserves": meta.get("reserves", ""),
-                "changements_methodologie": max(0, len(meth) - 1), "resultats": rows[:limit]}
+                "changements_methodologie": max(0, len(meth) - 1), "publications_collectees": pubs, "resultats": rows[:limit]}
 
     def pistes(self, n: int = 10) -> dict:
         """Pistes pour la feuille de route FYGO : propositions justifiées et sourcées, jamais adoptées automatiquement."""
@@ -1012,6 +1030,14 @@ class Observatoire:
                      "preuve": "champ pricing de l'API OpenRouter (prix par jeton × 1 000 000)",
                      "nature": "prix de l'intermédiaire OpenRouter, pas la grille officielle du fournisseur",
                      "ajout_catalogue": time.strftime("%Y-%m-%d", time.gmtime(m["created"])) if _num(m.get("created")) else None}
+                if d["entree"] == 0 and d["sortie"] == 0 and not gratuit_declare(mid, d["nom"]):
+                    # V0.15 : 0 / 0 hors offre gratuite = prix non exprimé en jetons (ex. Lyria : musique facturée au morceau),
+                    # jamais « gratuit ». Valeur brute conservée, prix affiché « non publié », exclu du simulateur.
+                    d.update(entree=None, sortie=None, prix_brut={"entree": 0, "sortie": 0},
+                             prix_statut="non publié en jetons (la source renvoie 0 sans offre gratuite déclarée)")
+                for k, f in (("audio", "audio"), ("image", "image"), ("sortie_audio", "audio_output"), ("sortie_image", "image_output")):
+                    if pr.get(f) is not None:
+                        d[k] = per_million(pr.get(f))
                 if mid not in prev:                                  # renommage : même identifiant canonique ou HF, ancienne clé disparue
                     old = next((k for k, r in prev.items() if k not in {x.get("id") for x in models} and
                                 ((d["canonique"] and r["data"].get("canonique") == d["canonique"]) or (d["hf"] and r["data"].get("hf") == d["hf"]))), None)
@@ -1144,7 +1170,7 @@ class Observatoire:
                             add("valeur", r, f"{k} invalide : {v!r}")
                     if not d.get("devise") or not d.get("unite"):
                         add("valeur", r, "devise ou unité absente")
-                    if d.get("entree") == 0 and d.get("sortie") == 0 and not r["key"].endswith(":free") and "free" not in r["key"]:
+                    if d.get("entree") == 0 and d.get("sortie") == 0 and not gratuit_declare(r["key"], d.get("nom") or ""):
                         add("valeur", r, "prix nul hors offre gratuite déclarée : à vérifier (un prix absent n'est jamais 0)")
                     if isinstance(d.get("cache_lecture"), (int, float)) and isinstance(d.get("entree"), (int, float)) and d["cache_lecture"] > d["entree"] > 0:
                         add("valeur", r, "lecture en cache plus chère que l'entrée : incohérent")
@@ -1169,9 +1195,11 @@ class Observatoire:
                     contra.append({"cle": k, "champ": f, "saisie_manuelle": a_, "openrouter": b_, "date_saisie": m.get("date"),
                                    "lecture": "prix différents selon la source : la grille officielle saisie fait foi, OpenRouter est un intermédiaire"})
         undated = sum(1 for r in self.latest("modeles") if not r["published"])
+        non_publies = sorted(r["key"] for r in self.latest("tarifs") if r["data"].get("prix_statut"))
         return {"enregistrements": n, "anomalies": an[:200], "nombre_anomalies": len(an),
                 "par_type": {t: sum(1 for x in an if x["type"] == t) for t in sorted({x["type"] for x in an})},
-                "contradictions": contra, "evolutions_sans_date_de_publication": undated, "conforme": not an and not contra,
+                "contradictions": contra, "evolutions_sans_date_de_publication": undated,
+                "tarifs_non_publies_en_jetons": non_publies, "conforme": not an and not contra,
                 "regle": "Récent = publié récemment à la source ; la date de collecte ne rend jamais une information récente."}
 
     def digest(self, days: int = 1) -> dict:
