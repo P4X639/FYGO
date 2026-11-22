@@ -129,8 +129,8 @@ class Intel:
         stats = {"sources": 0, "erreurs": 0, "elements": 0, "nouveaux": 0, "doublons": 0}
         jobs = plan(src, searx)
         if not only:                                          # sources retirées des réglages : leur ligne d'état disparaît
-            names = [n for n, _ in jobs]
-            self.db.execute(f"DELETE FROM sources WHERE name NOT IN ({','.join('?' * len(names))})", tuple(names))
+            names = [n for n, _ in jobs]                      # V0.15 : jamais celles de l'Observatoire (obs:*), qui partagent la table
+            self.db.execute(f"DELETE FROM sources WHERE name NOT LIKE 'obs:%' AND name NOT IN ({','.join('?' * len(names))})", tuple(names))
         for name, job in jobs:
             if only and not any(name.startswith(o) for o in only):
                 continue
