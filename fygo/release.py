@@ -106,7 +106,7 @@ def criteria(s) -> list[tuple[str, bool, str]]:
     from .version import info
     v = info()
     log = (ROOT / "docs" / "CHANGELOG.md").read_text()
-    miss = list(v["problems"]) + [f"CHANGELOG sans section {x}" for x in [v["stable"]] + ([v["development"]] if v["development"] else [])
+    miss = list(v["problems"]) + [f"CHANGELOG sans section {x}" for x in [v["stable"]] + [x for x in (v.get("production"), v["development"]) if x]
                                   if not re.search(rf"^## {re.escape(x)}\b", log, re.M)]
     add("11. Version cohérente (source unique, étiquette Git, CHANGELOG)", not miss, "; ".join(miss) or v["label"])
     return out

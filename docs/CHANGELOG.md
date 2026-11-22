@@ -119,7 +119,26 @@ Périmètre et état réel de chaque fonction : docs/V0.2.md. Rien de la V0.1 n'
 - Données : `fygo data`, `report-doc`.
 - Modèles : routage en mode conseil (désactivé), essais isolés (`scripts/essai.py`).
 
-## 0.10 — en développement (fusionnée sur `main` le 2026-11-20, palier 1 de docs/V010-DEPLOYMENT.md ; non publiée)
+## 0.15 — 2026-11-22 (en production : `v015-rc1` fusionnée le 22/11 à 11 h 23, `v015-rc2` à 11 h 33 ; non publiée)
+- Observatoire : prix 0 / 0 hors gratuité = « non publié en jetons » ; historique des rangs LMArena ; réponses
+  périmées jamais affichées (filtres) ; minuteur proposé en `--dues` (non installé).
+- Veille : une seule requête arXiv au lieu de cinq ; l'état des sources de l'Observatoire (`obs:*`) n'est plus effacé.
+- Détail : docs/V015-PLAN.md, docs/V015-PALIER2.md.
+
+## 0.14 — 2026-11-21 (`v014-rc1`, fusionnée sur `main` le 21/11, palier 1 ; non publiée)
+- Observatoire IA fiable et exploitable : lecture complète des réponses, quotas GitHub, LMArena, audit des sources,
+  contrôles, pistes. Détail : docs/V014-OBSERVATOIRE.md, docs/V014-RAPPORT.md.
+
+## 0.13 — 2026-11-21 (`v013-rc1`, fusionnée sur `main` le 21/11, palier 1 ; non publiée)
+- Observatoire IA (collecte manuelle) et rubrique « À propos ». Détail : docs/V013-OBSERVATOIRE.md, docs/V013-APROPOS.md.
+
+## 0.12 — 2026-11-21 (`v012-rc1`, fusionnée sur `main` le 21/11 avec la 0.11, palier 1 ; non publiée)
+- Détail : `git show v012-rc1:NIGHT_REPORT_V012.md`, docs/V012-DEPLOYMENT.md.
+
+## 0.11 — 2026-11-20 (`v011-rc1`, fusionnée sur `main` le 21/11 avec la 0.12 ; non publiée)
+- Portail. Détail : `git show v011-rc1:NIGHT_REPORT_V011.md`.
+
+## 0.10 — 2026-11-20 (fusionnée sur `main`, palier 1 de docs/V010-DEPLOYMENT.md, étiquette `v010-rc1` ; non publiée)
 - Détail : NIGHT_REPORT_V010.md, docs/V010-FEATURES.md (matrice des capacités), docs/V010-BENCHMARKS.md.
 - Sécurité :
   - garde de sortie de l'adaptateur de chat (`chat/outguard.py`) : aucune image externe dans une réponse, active par

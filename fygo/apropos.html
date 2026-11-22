@@ -155,7 +155,7 @@ function fillDiscover(){
  $('#niveaux').replaceChildren(
   card('lvl l1','1. Version publiée',p.version,p.etiquette?`étiquette ${p.etiquette} du ${p.date} (commit ${p.commit})`:'aucune étiquette de publication',
    p.candidates.length?`candidates non publiées : ${p.candidates.map(c=>c.etiquette).join(', ')}`:null,`source : ${p.source}`),
-  card('lvl l2','2. Code sur main',m.commit||'—',`${m.date||''} — ${m.sujet||''}`,m.commits_non_publies!=null?`${m.commits_non_publies} commits non publiés · version déclarée en développement : ${m.developpement_declare||'aucune'}`:null,`source : ${m.source}`),
+  card('lvl l2','2. Code sur main',m.commit||'—',`${m.date||''} — ${m.sujet||''}`,m.commits_non_publies!=null?`${m.commits_non_publies} commits non publiés · en production : ${m.production?m.production+' ('+m.production_tag+')':'aucune'} · candidate : ${m.candidate_tag||'aucune'}`:null,`source : ${m.source}`),
   card('lvl l3','3. Code déployé',ui.commit_charge||'—',`interface : commit chargé le ${ui.charge_le} (${ui.methode})`,
    ui.commits_non_charges?`${ui.commits_non_charges} commit(s) du dépôt pas encore chargé(s) : redémarrage nécessaire`:'interface à jour du dépôt',
    d.systemd_lisible?`${up} / ${svcs.length} services actifs (systemd)`:'services : systemd illisible depuis ce processus (état non vérifié)'),
