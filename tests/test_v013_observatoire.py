@@ -236,7 +236,7 @@ class TestCollecte(Base):
         self.clock.t += 3 * DAY
         self.net.routes = {}                                   # tout répond 404
         r = self.o.collect(["tarifs"])
-        self.assertEqual(r["etat"], "partiel")
+        self.assertEqual(r["etat"], "échec")                      # V0.17 : aucune section aboutie (avant : « partiel »)
         self.assertEqual(len(self.o.prices()), 1)              # dernier résultat valide conservé
         f = self.o.freshness()["tarifs"]
         self.assertTrue(f["etat"].startswith("ancien"))

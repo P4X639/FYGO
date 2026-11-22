@@ -263,6 +263,14 @@ def handle_obs_get(system, path: str, q: dict):
         return 200, audit(o.db)
     if path == "/api/observatoire/pistes":
         return 200, o.pistes()
+    if path == "/api/observatoire/tendances":                    # V0.17
+        return 200, o.github_trends(arg("domaine"))
+    if path == "/api/observatoire/matrice":
+        return 200, o.matrix()
+    if path == "/api/observatoire/comparer":
+        return 200, o.compare(arg("q"))
+    if path == "/api/observatoire/recommandations":
+        return 200, o.recommendations()
     if path == "/api/observatoire/controle":
         return 200, o.controle()
     if path == "/api/observatoire/historique":
