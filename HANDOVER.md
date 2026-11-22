@@ -635,7 +635,7 @@ se développe dans un clone isolé et ne touche pas la production.
   réponse la plus ancienne (requêtes concurrentes). L'API filtre correctement.
 - **En attente du propriétaire :** paliers suivants de `docs/V014-RAPPORT.md` § 6 (2 à 5).
 
-## Mission V0.15 du 22/11 (11 h → 11 h 45) — fiabilisation de l'Observatoire, candidate non fusionnée
+## Mission V0.15 du 22/11 (11 h 05 → 11 h 20) — fiabilisation de l'Observatoire, candidate non fusionnée
 
 - **Surveillance V0.12, bilan final :**
   - santé VERTE sur 87 passages sur 87 ;
