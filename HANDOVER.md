@@ -659,3 +659,30 @@ se développe dans un clone isolé et ne touche pas la production.
   3. Jeton GitHub.
   4. Grille tarifaire officielle.
   5. Copilot.
+
+## Fusion V0.15 du 22/11 (11 h 23) — palier 1
+
+- **Fusion :**
+  - sauvegarde `~/backups/fygo-full-20261122-112259`, vérifiée 14/14 ;
+  - point de retour `prod-avant-v015` = 8015d52 ;
+  - fusion e3c5a32 (`v015-rc1`) ;
+  - fygo-ui seul redémarré.
+- **Vérifications après fusion :**
+  - les 5 services sont actifs, sans erreur dans les journaux ;
+  - 68 tests ciblés OK ;
+  - `release-check` OK ;
+  - Firefox, en 1 280 et 390 px : Observatoire (6 onglets) et « À propos » sans erreur JavaScript ni débordement ;
+  - filtres sans course ; colonne « Évolution » des classements.
+- **Lyria :** encore 0 / 0 dans la base de production. Les deux prix passeront « non publié » à la prochaine collecte des
+  tarifs.
+- **Défaut trouvé (V0.13 et V0.14) :** la veille de 6 h 15 efface l'état des sources `obs:*`, et l'Observatoire affiche
+  « jamais collecté ».
+  - Corrigé sur `v015`, étiquette **`v015-rc2`** (ae617f8), test de régression, **non fusionné**.
+- **Palier 2 préparé, NON activé :** `docs/V015-PALIER2.md` (branche). Aucun minuteur d'Observatoire n'est installé.
+- **Retour arrière :** `git reset --hard prod-avant-v015`, puis `systemctl --user restart fygo-ui`.
+- **En attente du propriétaire :**
+  1. Fusion de `v015-rc2` (préalable au palier 2).
+  2. Palier 2.
+  3. Jeton GitHub.
+  4. Grille tarifaire officielle.
+  5. Copilot.
