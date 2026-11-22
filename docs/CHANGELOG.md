@@ -119,6 +119,21 @@ Périmètre et état réel de chaque fonction : docs/V0.2.md. Rien de la V0.1 n'
 - Données : `fygo data`, `report-doc`.
 - Modèles : routage en mode conseil (désactivé), essais isolés (`scripts/essai.py`).
 
+## 0.17 — 2026-11-23 (candidate `v017-rc1`, branche `v017`, non fusionnée ; rapport : docs/V017-OBSERVATOIRE.md)
+
+- Observatoire — GitHub : domaine « évaluation » ; sept signaux distincts (popularité absolue, croissance récente,
+  activité, fréquence des versions, maturité, maintenance, pertinence) ; « tendance non disponible » sans instantané daté
+  d'au moins 7 jours ; verdict de légitimité qui n'accepte jamais la seule croissance des étoiles ; classement par
+  croissance récente (`/api/observatoire/tendances`).
+- Assistants : offre, pays, plateforme, nature (application, API, modèle), repérage des changements de tarifs ou de
+  limites, statut de vérification de chaque entrée.
+- Classements : vue par dimension (7 dimensions, tableaux séparés, nature de la mesure) et comparaison d'un modèle tableau
+  par tableau (`/api/observatoire/matrice`, `/api/observatoire/comparer`), sans score global.
+- Tarifs : catégorie d'offre ; variation seulement entre observations valides de même source, devise et unité.
+- Pistes FYGO : recommandations déterministes et explicables (`/api/observatoire/recommandations`, `--recommandations`),
+  sans aucune action automatique.
+- Collecte : état « échec » et code de sortie 1 quand aucune rubrique n'aboutit (systemd marque alors l'échec).
+
 ## 0.16 — 2026-11-22 (en production : `v016-rc1` fusionnée le 22/11 vers 23 h ; non publiée)
 
 - Versions : une seule source de vérité, les étiquettes Git. Version publiée (`vX.Y.Z`), version en production
