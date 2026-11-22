@@ -1,4 +1,4 @@
-# PROPOSITION V0.13 — NON INSTALLÉE (décision du propriétaire).
+# PROPOSITION V0.13, révisée V0.15 — NON INSTALLÉE (décision du propriétaire).
 # Quotidien, décalé de la veille (6 h 15) pour ne pas cumuler les requêtes GitHub sans jeton du même créneau horaire.
 # Les benchmarks (fréquence proposée : hebdomadaire) reposent sur des fichiers servis avec ETag : une collecte quotidienne
 # ne recharge rien s'ils n'ont pas changé.
