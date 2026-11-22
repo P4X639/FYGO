@@ -119,6 +119,11 @@ Périmètre et état réel de chaque fonction : docs/V0.2.md. Rien de la V0.1 n'
 - Données : `fygo data`, `report-doc`.
 - Modèles : routage en mode conseil (désactivé), essais isolés (`scripts/essai.py`).
 
+## 0.17 — 2026-11-23 (candidate `v017-rc1`, branche `v017`, NON fusionnée ; détail sur la branche : docs/V017-OBSERVATOIRE.md)
+
+- Observatoire : signaux GitHub séparés et légitimité, détails des assistants, vue par dimension des classements,
+  comparabilité des prix, recommandations explicables, état « échec » de la collecte.
+
 ## 0.16 — 2026-11-22 (en production : `v016-rc1` fusionnée le 22/11 vers 23 h ; non publiée)
 
 - Versions : une seule source de vérité, les étiquettes Git. Version publiée (`vX.Y.Z`), version en production

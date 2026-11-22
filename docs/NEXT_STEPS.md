@@ -1,4 +1,4 @@
-# NEXT_STEPS — mis à jour le 2026-11-21 à 4 h (mission V0.12, `v012-rc1`) ; avant : 2026-11-20 à 14 h 20 (V0.10 fusionnée, palier 1) ; avant : 13 h 45 (mission V0.10, release candidate `v010-rc1` ; NIGHT_REPORT_V010.md sur la branche v010)
+# NEXT_STEPS — mis à jour le 2026-11-23 (V0.16 fusionnée, palier 2 de l'Observatoire activé, V0.17 candidate `v017-rc1` non fusionnée) ; avant : 2026-11-21 à 4 h (mission V0.12, `v012-rc1`) ; avant : 2026-11-20 à 14 h 20 (V0.10 fusionnée, palier 1) ; avant : 13 h 45 (mission V0.10, release candidate `v010-rc1` ; NIGHT_REPORT_V010.md sur la branche v010)
 
 ## Propriétaire (décisions, par ordre d'intérêt)
 1. ~~Fusionner la branche `v08`~~ : fait le 19/11 à 16 h 21 (validation 10/10, docs/MISE-EN-SERVICE.md).
@@ -11,6 +11,16 @@
 5. Réindexation sur base parallèle pour la récupération contextuelle (piste 4).
 
 ## Prochain agent (dans l'ordre)
+000000000. **État au 23/11** (HANDOVER, « Mission nocturne V0.16 + V0.17 ») :
+   - V0.16 en production depuis le 22/11 à 23 h ;
+   - minuteur `fygo-observatoire.timer` actif (7 h 40, `--dues`) : contrôler son premier passage du 23/11 ;
+   - V0.17 prête : branche `v017`, étiquette `v017-rc1`, rapport `docs/V017-OBSERVATOIRE.md` sur la branche. Fusion
+     seulement sur accord ;
+   - restent ouverts :
+     - jeton GitHub en lecture seule ;
+     - grille tarifaire officielle saisie à la main ;
+     - Copilot (aucune source lisible) ;
+     - analyseurs LiveCodeBench, MMMU et LongBench (HTML ou JSON non documenté).
 00000000. **Avant toute mission : règles d'économie du quota Claude**
    - Source : `git show v012:docs/V012-AUDIT-EFFICACITE.md`, § 4 et § 5.
    - Démarrer une session neuve.

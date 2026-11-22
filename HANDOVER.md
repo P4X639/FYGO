@@ -711,7 +711,7 @@ se développe dans un clone isolé et ne touche pas la production.
 - **Palier 2 : préparé, NON activé.** Voir `docs/V015-PALIER2.md` (mesures au § 5). En attente de l'accord du
   propriétaire.
 
-## Affichage des versions, 22/11 (12 h) — correctif `v016-rc1`, NON fusionné
+## Affichage des versions, 22/11 (12 h) — correctif `v016-rc1`, fusionné le 22/11 à 23 h (voir plus bas)
 
 - **Cause :**
   - `__development__ = "0.10"` est écrit à la main dans `fygo/__init__.py` et n'a jamais été mis à jour après les
@@ -728,3 +728,50 @@ se développe dans un clone isolé et ne touche pas la production.
 - **Tests :** suite complète OK. Portail, Dashboard et « À propos » sont cohérents dans un aperçu Firefox (1 280 et
   390 px).
 - **En attente du propriétaire :** fusion de `v016-rc1` (palier 1, redémarrage de fygo-ui seul).
+
+## Mission nocturne V0.16 + V0.17, 22/11 (22 h 58) → 23/11
+
+### Phase 0 — V0.16 fusionnée (palier 1, accord du propriétaire)
+
+- **Sauvegarde** `~/backups/fygo-full-20261122-225808`, vérifiée 14/14.
+- **Étiquette de retour arrière** `prod-avant-v016` = a7c7861.
+- **Fusion** f8f68da, puis :
+  - CHANGELOG 0.16 : 55ff5f9 ;
+  - correctif de test 129997f — `TestDashboardAttention` dépendait de la date de modification de son propre fichier :
+    échec d'horloge, pas une régression.
+- **Seul fygo-ui a été redémarré**, et il charge 55ff5f9.
+- **Libellé identique sur le portail et le Dashboard** : « FYGO OS 0.16 en production (v016-rc1) · dernière version publiée
+  0.7.0 · commit en service 55ff5f9 · dépôt … : code identique (documentation seulement) ». À propos est cohérent.
+  Vérifié dans Firefox à 1 280 et 390 px.
+- **release-check** : tous les critères satisfaits, 917 tests. Journaux sans erreur, 5 services actifs.
+- **Retour arrière** : `git reset --hard prod-avant-v016` puis `systemctl --user restart fygo-ui`.
+
+### Phase 2 — palier 2 de l'Observatoire ACTIVÉ (accord du propriétaire), le 22/11 à 23 h 25
+
+- `fygo-observatoire.timer` est activé : `--dues` chaque jour à 7 h 40, avec jusqu'à 10 min de décalage aléatoire.
+  Premier passage le 23/11 vers 7 h 45.
+- `Linger=yes` : le minuteur fonctionne sans session ouverte.
+- **Passage manuel de contrôle** : « rien à collecter », code 0, 0,07 s de CPU, 18 Mio au plus.
+- **À contrôler après 7 h 45** :
+  - `journalctl --user -u fygo-observatoire --since today` ;
+  - `python3 -m fygo intel observatoire --resume`.
+- **Retour arrière** : docs/V015-PALIER2.md § 4.
+- **Limite tant que la V0.17 n'est pas fusionnée** : une collecte où tout échoue sort avec le code 0, état « partiel ».
+
+### V0.17 — release candidate `v017-rc1`, NON fusionnée
+
+- **Emplacement** : branche `v017`, clone `~/experiments/fygo-v017`.
+- **Documentation** :
+  - critères : `docs/V017-CRITERES.md` ;
+  - rapport : `docs/V017-OBSERVATOIRE.md`.
+- **Contenu** :
+  - signaux GitHub séparés, tendance datée et légitimité ;
+  - détails des assistants ;
+  - vue par dimension et comparaison des classements ;
+  - comparabilité des prix ;
+  - onglet « Pistes FYGO » (recommandations explicables, sans action) ;
+  - état « échec » avec code de sortie 1.
+- **Aperçu isolé** : arrêté après les vérifications Firefox.
+- **En attente du propriétaire** : fusion de `v017-rc1` au palier 1 (sauvegarde, fusion, redémarrage de fygo-ui seul ;
+  le minuteur prendra le nouveau code à son passage suivant).
+
