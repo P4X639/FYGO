@@ -1,6 +1,6 @@
 # V0.15 — Palier 2 : collecte quotidienne de l'Observatoire (préparé, NON activé)
 
-**Préalable : fusionner le correctif `v015-rc2`.**
+**Préalable rempli : `v015-rc2` a été fusionné le 22/11 à 11 h 33.**
 
 - **Défaut :** la veille de 6 h 15 efface chaque jour l'état des sources de l'Observatoire (`obs:*`) dans la table
   `sources` (`fygo/intel/core.py`).
@@ -89,3 +89,32 @@ systemctl --user daemon-reload
 ```
 
 Les données collectées restent dans `var/intel.db` ; l'Observatoire reste consultable en lecture.
+
+## 5. Mesures du 22/11 (production, collecte manuelle `--dues`, avant activation)
+
+**Premier passage, sans état en table `sources` (effacé par l'ancienne veille) :**
+
+- les 4 sections étaient dues et ont été collectées ;
+- état « partiel » : un délai dépassé sur LMArena text/coding, dernières données conservées ;
+- 270 s, 75 requêtes (1 servie par le cache), 3,1 Mo téléchargés ;
+- 0,57 s de CPU, 53 Mo de mémoire résidente maximale ;
+- la base a grossi de 0,97 Mo.
+
+**Second passage, immédiat :** « rien à collecter », **0 requête**.
+
+**Requêtes par jour et par fournisseur :**
+
+| Fournisseur | Requêtes | Fréquence |
+|---|---|---|
+| api.github.com | 52 : 16 recherches et 36 « core » (12 dépôts × 3) | quotidienne |
+| huggingface.co | 12 (organisations des fournisseurs) | quotidienne |
+| openrouter.ai | 1 (catalogue) | quotidienne |
+| datasets-server.huggingface.co | 10 (4 Open LLM Leaderboard et 6 LMArena) | hebdomadaire |
+| raw.githubusercontent.com | 1 (SWE-bench) | hebdomadaire |
+
+Cela fait environ 65 requêtes par jour, et 76 le jour des benchmarks.
+
+**Disque :**
+
+- environ 1 Mo par jour au plus : une nouvelle version n'est créée que si la donnée change ;
+- le cache HTTP (`obs_http`) est remplacé et non cumulé, soit environ 7 Mo.

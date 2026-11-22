@@ -686,3 +686,27 @@ se développe dans un clone isolé et ne touche pas la production.
   3. Jeton GitHub.
   4. Grille tarifaire officielle.
   5. Copilot.
+
+## Fusion V0.15-rc2 du 22/11 (11 h 33) — palier 1
+
+- **Fusion :**
+  - sauvegarde `~/backups/fygo-full-20261122-113322`, vérifiée 14/14 ;
+  - point de retour `prod-avant-v015rc2` = d7aebcc ;
+  - fusion 525eb0d ;
+  - fygo-ui seul redémarré.
+- **Vérifications après fusion :**
+  - les 5 services sont actifs ;
+  - 0 erreur dans les journaux ;
+  - 69 tests ciblés OK ;
+  - `release-check` OK.
+- **Collecte manuelle `--dues`, à des fins de vérification :**
+  - premier passage : 4 sections, 75 requêtes, 270 s, état « partiel » (délai dépassé sur LMArena coding) ;
+  - second passage : rien à collecter, 0 requête.
+- **Historique conservé :**
+  - 3 collectes ;
+  - 1 660 enregistrements ;
+  - 44 lignes `obs:*` recréées ;
+  - 4 sections « à jour » ;
+  - contrôle : 0 anomalie ; Lyria « non publié en jetons ».
+- **Palier 2 : préparé, NON activé.** Voir `docs/V015-PALIER2.md` (mesures au § 5). En attente de l'accord du
+  propriétaire.
