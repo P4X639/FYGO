@@ -710,3 +710,21 @@ se développe dans un clone isolé et ne touche pas la production.
   - contrôle : 0 anomalie ; Lyria « non publié en jetons ».
 - **Palier 2 : préparé, NON activé.** Voir `docs/V015-PALIER2.md` (mesures au § 5). En attente de l'accord du
   propriétaire.
+
+## Affichage des versions, 22/11 (12 h) — correctif `v016-rc1`, NON fusionné
+
+- **Cause :**
+  - `__development__ = "0.10"` est écrit à la main dans `fygo/__init__.py` et n'a jamais été mis à jour après les
+    fusions V0.11 à V0.15 ;
+  - le libellé affiche le HEAD du dépôt et non le commit chargé par fygo-ui ;
+  - le compte « commits non publiés » part de `v0.7.0` ;
+  - le CHANGELOG n'a pas de sections 0.11 à 0.15.
+- **Correctif** (branche `v016-versions`, clone `~/experiments/fygo-versions`) — une seule source de vérité, les
+  étiquettes Git :
+  - version publiée `vX.Y.Z` (`__version__` n'en est plus qu'un miroir contrôlé) ;
+  - version en production = dernière étiquette `vNNN-rcN` contenue dans le commit **en service** ;
+  - candidate = `vNNN-rcN` non fusionnée ;
+  - synchronisation : fichiers de code non chargés entre le commit en service et HEAD.
+- **Tests :** suite complète OK. Portail, Dashboard et « À propos » sont cohérents dans un aperçu Firefox (1 280 et
+  390 px).
+- **En attente du propriétaire :** fusion de `v016-rc1` (palier 1, redémarrage de fygo-ui seul).
