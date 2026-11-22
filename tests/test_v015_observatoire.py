@@ -121,3 +121,28 @@ class Interface(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class VeilleNeSupprimePasLObservatoire(unittest.TestCase):
+    """Régression V0.13-V0.14 : la veille de 6 h 15 effaçait de la table `sources` les lignes `obs:*` de l'Observatoire,
+    qui affichait alors « jamais collecté » et dont la collecte incrémentale (--dues) aurait tout recollecté chaque jour."""
+
+    def test_lignes_obs_conservees_sources_retirees_effacees(self):
+        import tempfile
+        from types import SimpleNamespace
+        from unittest import mock
+        from fygo.intel.core import Intel
+        from fygo.intel.db import IntelDB
+        from tests.test_intel import FakeStore
+        with tempfile.TemporaryDirectory() as tmp:
+            cfg = SimpleNamespace(data_dir=Path(tmp), get=lambda k, d=None: d)
+            db = IntelDB(Path(tmp) / "intel.db")
+            it = Intel(SimpleNamespace(cfg=cfg, store=FakeStore()), db)
+            for n in ("obs:tarifs:openrouter", "flux:ancien", "flux:a"):
+                db.execute("INSERT INTO sources(name, last_ok) VALUES(?, 1)", (n,))
+            with mock.patch("fygo.intel.core.plan", return_value=[("flux:a", lambda f: [])]), \
+                    mock.patch.object(Intel, "sources", lambda self: {}):
+                it.collect()
+            names = {r["name"] for r in db.rows("SELECT name FROM sources")}
+            db.db.close()
+        self.assertEqual(names, {"obs:tarifs:openrouter", "flux:a"})
