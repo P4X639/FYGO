@@ -119,13 +119,19 @@ Périmètre et état réel de chaque fonction : docs/V0.2.md. Rien de la V0.1 n'
 - Données : `fygo data`, `report-doc`.
 - Modèles : routage en mode conseil (désactivé), essais isolés (`scripts/essai.py`).
 
-## 0.18 — 2026-11-23 (candidate `v018-rc1`, branche `v018`, NON fusionnée ; détail sur la branche : docs/V018-SURVEILLANCE.md)
+## 0.18 — 2026-11-23 (en production : `v018-rc1` fusionnée le 23/11 ; non publiée ; rapport : docs/V018-SURVEILLANCE.md)
 
-- Centre de surveillance (`/surveillance`, `fygo surveillance`) : collecteur léger sans LLM, incidents dédupliqués et
-  corrélés, journal unifié expurgé, historique 24 h / 7 j / 30 j ; minuteur préparé, non installé.
-- Fiabilisation de l'Observatoire (nom exact, diagnostic des pannes, échéances, tendances à J+7, rangs uniques).
+- Surveillance (`fygo/surveillance/`, page `/surveillance`, `python3 -m fygo surveillance …`) : collecteur léger sans LLM
+  (services, minuteurs, ressources, modèles sans chargement, RAG, Observatoire, missions, sécurité, sauvegardes, journaux
+  systemd et événements applicatifs), `var/surveillance.db` avec rétention et plafond de taille, incidents dédupliqués à
+  trois niveaux avec retour à la normale et corrélation aux redémarrages et déploiements, journal unifié regroupé et
+  expurgé, historique 24 h / 7 j / 30 j avec périodes sans mesure explicites, export JSON / CSV expurgé, ntfy préparé et
+  inactif, unités `fygo-surveillance.{service,timer}` préparées et non installées.
+- Observatoire (docs/V018-OBSERVATOIRE-FIABILISATION.md) : comparaison par nom exact prioritaire, diagnostic des pannes
+  de collecte, échéances sans jour sauté après une collecte tardive, tendances disponibles à J+7, un rang par système dans
+  les classements, registre à jour (collecte quotidienne active).
 
-## 0.17 — 2026-11-23 (en production : `v017-rc1` fusionnée le 23/11 ; non publiée ; rapport : docs/V017-OBSERVATOIRE.md)
+## 0.17 — 2026-11-23 (`v017-rc1` fusionnée le 23/11 ; non publiée ; rapport : docs/V017-OBSERVATOIRE.md)
 
 - Observatoire — GitHub : domaine « évaluation » ; sept signaux distincts (popularité absolue, croissance récente,
   activité, fréquence des versions, maturité, maintenance, pertinence) ; « tendance non disponible » sans instantané daté

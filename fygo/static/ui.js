@@ -23,7 +23,7 @@ const FYGO = (() => {
     if (r.status === 401 && session.mode === "session" && location.pathname !== "/connexion") location.href = "/connexion";
     return {ok: r.ok, status: r.status, data};
   }
-  const LINKS = [["/", "Portail"], ["/missions", "Missions"], ["/import", "Documents"], ["/dashboard", "Tableau de bord"],
+  const LINKS = [["/", "Portail"], ["/missions", "Missions"], ["/import", "Documents"], ["/dashboard", "Tableau de bord"], ["/surveillance", "Surveillance"],
                  ["/supervision", "Supervision"], ["/labo", "Labo modèles"], ["http://127.0.0.1:8092/", "Chat"], ["/a-propos", "À propos"]];
   async function nav() {
     // V0.12 : le retour au portail s'affiche même si /api/session ne répond pas (réseau coupé, serveur en redémarrage)

@@ -43,7 +43,7 @@ CREATE TABLE IF NOT EXISTS obs_events(
 CREATE TABLE IF NOT EXISTS obs_collects(
   id INTEGER PRIMARY KEY, started REAL NOT NULL, ended REAL, sections TEXT NOT NULL, status TEXT NOT NULL,
   requests INTEGER NOT NULL DEFAULT 0, cached INTEGER NOT NULL DEFAULT 0, bytes INTEGER NOT NULL DEFAULT 0,
-  records TEXT NOT NULL DEFAULT '{}', errors TEXT NOT NULL DEFAULT '[]');
+  records TEXT NOT NULL DEFAULT '{}', errors TEXT NOT NULL DEFAULT '[]', diagnostic TEXT NOT NULL DEFAULT '{}');
 """
 DAY = 86400.0
 SECTIONS = {"github": "GitHub — projets émergents", "modeles": "Évolutions des IA", "benchmarks": "Classements et benchmarks",
@@ -54,6 +54,7 @@ HOSTS = {"api.github.com", "huggingface.co", "datasets-server.huggingface.co", "
 MAX_BYTES = 3 * 2**20
 PAUSE = {"api.github.com/search": 7.0, "api.github.com": 1.0}       # recherche GitHub sans jeton : 10 requêtes / minute
 GH_RESERVE = {"core": 5, "search": 1}                                # on s'arrête avant d'épuiser le quota
+INSTANTANE_TOLERANCE = 3 * 3600.0                                    # V0.18 : aléa du minuteur (10 min) + durée de collecte
 GH_WAIT_MAX = 75                                                     # attente maximale d'une réinitialisation proche (s)
 
 CONF_HIGH, CONF_MED = "élevée", "moyenne"
@@ -488,6 +489,10 @@ class Observatoire:
         self.db, self.clock = db, clock
         with db._lock:
             db.db.executescript(SCHEMA)
+            cols = {r[1] for r in db.db.execute("PRAGMA table_info(obs_collects)")}
+            if "diagnostic" not in cols:                                 # V0.18 : base créée avant le diagnostic des pannes
+                db.db.execute("ALTER TABLE obs_collects ADD COLUMN diagnostic TEXT NOT NULL DEFAULT '{}'")
+                db.db.commit()
         self.http = Http(db, transport=transport, clock=clock, sleep=sleep, pause=pause)
         self.lock_dir = lock_dir or db.path.parent
         self.manual_path = manual_path or (db.path.parent / "observatoire-manuel.json")
@@ -562,6 +567,7 @@ class Observatoire:
                                   (t0, json.dumps(secs), "en cours")).lastrowid
             stats, errors = {}, []
             self._ok_sections = set()
+            before = {r["name"]: r for r in self.db.rows("SELECT name, last_ok, last_error_ts FROM sources WHERE name LIKE 'obs:%'")}
             for s in secs:
                 fn = {"github": self.collect_github, "modeles": self.collect_models, "benchmarks": self.collect_benchmarks,
                       "tarifs": self.collect_prices}[s]
@@ -574,14 +580,49 @@ class Observatoire:
                 stats[s]["requetes"] = h.requests - r0
             abouties = [s for s in secs if s in self._ok_sections and "erreur" not in stats[s]]
             status = "terminé" if not errors else "partiel" if abouties else "échec"     # V0.17 : échec = aucune section aboutie
-            self.db.execute("UPDATE obs_collects SET ended=?, status=?, requests=?, cached=?, bytes=?, records=?, errors=? WHERE id=?",
-                            (self.clock(), status, h.requests, h.cached, h.bytes, json.dumps(stats, ensure_ascii=False),
-                             json.dumps(errors, ensure_ascii=False), rid))
-            return {"id": rid, "etat": status, "secondes": round(self.clock() - t0, 1), "requetes": h.requests,
-                    "reponses_en_cache": h.cached, "octets": h.bytes, "sections": stats, "erreurs": errors}
+            diag = self._diagnostic(secs, before, t0, errors, status)
+            self.db.execute("UPDATE obs_collects SET ended=?, status=?, requests=?, cached=?, bytes=?, records=?, errors=?, diagnostic=? "
+                            "WHERE id=?", (self.clock(), status, h.requests, h.cached, h.bytes, json.dumps(stats, ensure_ascii=False),
+                                           json.dumps(errors, ensure_ascii=False), json.dumps(diag, ensure_ascii=False), rid))
+            return {"id": rid, "etat": status, "etat_detail": diag["detail"], "diagnostic": diag, "secondes": round(self.clock() - t0, 1),
+                    "requetes": h.requests, "reponses_en_cache": h.cached, "octets": h.bytes, "sections": stats, "erreurs": errors}
         finally:
             fcntl.flock(fd, fcntl.LOCK_UN)
             os.close(fd)
+
+    def _diagnostic(self, secs: list[str], before: dict, t0: float, errors: list[str], status: str) -> dict:
+        """V0.18 : « partiel » ne dit pas si la panne est nouvelle. Chaque source en échec pendant cette collecte est classée
+        d'après son état AVANT la collecte : nouvelle panne (elle avait réussi la fois précédente), panne persistante (déjà en
+        échec), jamais réussie ; avec, par rubrique, le nombre de sources en échec sur le nombre de sources interrogées."""
+        rows = self.db.rows("SELECT name, last_ok, last_error_ts FROM sources WHERE name LIKE 'obs:%'")
+        par, nouv, pers, jamais = {}, [], [], []
+        for r in rows:
+            sec = r["name"].split(":")[1] if r["name"].count(":") >= 2 else ""
+            if sec not in secs:
+                continue
+            ok_now, err_now = r["last_ok"] or 0, r["last_error_ts"] or 0
+            if max(ok_now, err_now) < t0:
+                continue                                              # source non interrogée pendant cette collecte
+            p = par.setdefault(sec, {"interrogees": 0, "en_echec": 0})
+            p["interrogees"] += 1
+            if err_now < t0 or err_now <= ok_now:
+                continue
+            p["en_echec"] += 1
+            b = before.get(r["name"]) or {}
+            if not b.get("last_ok"):
+                jamais.append(r["name"])
+            elif (b.get("last_error_ts") or 0) > b["last_ok"]:
+                pers.append(r["name"])
+            else:
+                nouv.append(r["name"])
+        named = set(nouv) | set(pers) | set(jamais)
+        autres = sum(1 for e in errors if not any(e.startswith(n + ":") for n in named))
+        parts = [f"{len(nouv)} nouvelle(s) panne(s)" if nouv else "", f"{len(pers)} panne(s) persistante(s)" if pers else "",
+                 f"{len(jamais)} source(s) jamais réussie(s)" if jamais else "", f"{autres} autre(s) erreur(s)" if autres else ""]
+        rub = ", ".join(f"{s} {p['en_echec']}/{p['interrogees']}" for s, p in par.items() if p["en_echec"])
+        detail = status if not errors else f"{status} : " + ", ".join(x for x in parts if x) + (f" — sources en échec : {rub}" if rub else "")
+        return {"nouvelles_pannes": sorted(nouv), "pannes_persistantes": sorted(pers), "jamais_reussies": sorted(jamais),
+                "autres_erreurs": autres, "par_rubrique": par, "detail": detail}
 
     def _tally(self, st: dict, res: str) -> None:
         st[res] = st.get(res, 0) + 1
@@ -655,8 +696,7 @@ class Observatoire:
         for m in metas:
             # croissance : seulement à partir d'instantanés datés ; sinon « non disponible »
             for n in (7, 30, 90):
-                then = self.at("github", m["nom"], now - n * DAY)
-                m[f"croissance_{n}j"] = _growth(m["etoiles"], (then or {}).get("data", {}).get("etoiles") if then else None)
+                m[f"croissance_{n}j"] = self._croissance(m, now, n)
             tracked = {k: m.get(k) for k in ("etoiles", "forks", "issues_et_pr_ouvertes", "commits_30j", "contributeurs", "releases",
                                              "derniere_release", "archive", "licence", "dernier_push")}
             res = self.put("github", m["nom"], m, source="API GitHub (recherche publique)", url=m["url"], confidence=CONF_HIGH,
@@ -672,6 +712,15 @@ class Observatoire:
                            popularite=v["popularite"]["score"], pertinence=v["pertinence"]["score"])
         return st
 
+    def _croissance(self, m: dict, now: float, n: int) -> dict | None:
+        """Croissance des étoiles sur n jours depuis un instantané daté. V0.18 : tolérance de 3 h — la collecte de J+7 peut
+        démarrer quelques minutes plus tôt que celle de J (aléa du minuteur) ; sans elle l'instantané de J était ignoré et la
+        tendance n'apparaissait qu'à J+8. L'intervalle réellement mesuré est noté dans `croissance_{n}j_intervalle_jours`."""
+        then = self.at("github", m["nom"], now - n * DAY + INSTANTANE_TOLERANCE)
+        g = _growth(m.get("etoiles"), then["data"].get("etoiles") if then else None)
+        m[f"croissance_{n}j_intervalle_jours"] = round((now - then["first_seen"]) / DAY, 3) if g else None
+        return g
+
     def github(self, domaine: str = "", categorie: str = "") -> list[dict]:
         rows = self.latest("github")
         now = self.clock()
@@ -681,8 +730,7 @@ class Observatoire:
         for m in metas:
             r = m.pop("_r")
             for n in (7, 30, 90):                                  # recalcul à l'affichage (l'historique a pu s'allonger)
-                then = self.at("github", m["nom"], now - n * DAY)
-                g = _growth(m.get("etoiles"), then["data"].get("etoiles") if then else None)
+                g = self._croissance(m, now, n)
                 m[f"croissance_{n}j"] = g
                 if g is None:
                     m[f"croissance_{n}j_note"] = f"non disponible (premier instantané du {day_fr(first.get('t') or r['first_seen'])})"
@@ -969,6 +1017,15 @@ class Observatoire:
             rows = [r for r in rows if (r.get("date") or "") == last]
         rows = [r for r in rows if r.get("score") is not None and r.get("validite") == "valide"]
         rows.sort(key=lambda r: -r["score"])
+        uniq, idx = [], {}                     # V0.18 : un même système (variantes de précision, soumissions successives)
+        for r in rows:                          # n'occupe qu'un rang : on garde sa meilleure entrée, les autres sont comptées
+            k = self.nom_normalise(r.get("systeme") or r["cle"]) if r.get("systeme") else r["cle"]
+            if k in idx:
+                idx[k]["variantes_masquees"] = idx[k].get("variantes_masquees", 0) + 1
+                continue
+            idx[k] = r
+            uniq.append(r)
+        rows = uniq
         pubs = []
         if flt == "derniere":                                     # V0.15 : historique entre publications successives
             pubs = sorted({str(h["d"] or "") for h in self.db.rows("SELECT DISTINCT json_extract(data, '$.date') AS d FROM obs_records "
@@ -1051,23 +1108,39 @@ class Observatoire:
                 "regle": "chaque tableau garde sa source, sa date, sa méthodologie et ses limites ; aucun classement global",
                 "natures": sorted(set(NATURE_MESURE.values())) + ["déclaration du fournisseur (jamais mélangée, non collectée)"]}
 
+    @staticmethod
+    def nom_normalise(v: str) -> str:
+        """Nom de modèle comparable : casse ignorée, préfixe fournisseur « org/ » retiré, séparateurs unifiés."""
+        v = str(v or "").strip().lower()
+        v = v.rsplit("/", 1)[-1]
+        return re.sub(r"[\s_\-.:()\[\]]+", "-", v).strip("-")
+
     def compare(self, q: str, limit: int = 40) -> dict:
-        """Positions d'un modèle tableau par tableau (correspondance sur le nom), sans agrégat."""
+        """Positions d'un modèle tableau par tableau, sans agrégat. V0.18 : correspondance EXACTE prioritaire sur le nom
+        normalisé (système ou modèle) ; à défaut seulement, repli par sous-chaîne, signalé par `correspondance`."""
         ql = (q or "").lower().strip()
         if len(ql) < 2:
-            return {"q": q, "positions": [], "note": "indiquez au moins 2 caractères"}
-        pos = []
+            return {"q": q, "positions": [], "correspondance": "aucune", "note": "indiquez au moins 2 caractères"}
+        qn = self.nom_normalise(ql)
+        exact, part = [], []
         for dim, usages in MATRICE.items():
             for u in usages:
                 r = self.ranking(u, limit=500)
                 res = r.get("resultats", [])
                 for i, x in enumerate(res):
-                    if ql in f"{x.get('systeme') or ''} {x.get('modele') or ''}".lower():
-                        pos.append({"dimension": dim, "usage": u, "benchmark": r.get("benchmark"), "tableau": r.get("tableau"),
+                    noms = (x.get("systeme") or "", x.get("modele") or "")
+                    hit_exact = bool(qn) and any(self.nom_normalise(n) == qn for n in noms if n)
+                    if hit_exact or ql in f"{noms[0]} {noms[1]}".lower():
+                        (exact if hit_exact else part).append({"dimension": dim, "usage": u, "benchmark": r.get("benchmark"), "tableau": r.get("tableau"),
                                     "systeme": x.get("systeme"), "rang": i + 1, "sur": len(res), "score": x.get("score"),
                                     "unite": r.get("unite"), "date": x.get("date") or r.get("publication"),
                                     "nature": NATURE_MESURE.get(r.get("benchmark"), "mesure publique")})
-        return {"q": q, "positions": pos[:limit], "total": len(pos),
+        pos = exact or part
+        mode = "exacte" if exact else "partielle" if part else "aucune"
+        return {"q": q, "positions": pos[:limit], "total": len(pos), "correspondance": mode,
+                "note": {"exacte": "correspondance exacte sur le nom (casse, préfixe fournisseur et séparateurs ignorés)",
+                         "partielle": "aucun nom exact : repli par sous-chaîne — plusieurs modèles distincts peuvent apparaître",
+                         "aucune": "aucun modèle correspondant"}[mode],
                 "regle": "un rang n'est comparable qu'à l'intérieur de son tableau ; les rangs ne s'additionnent pas"}
 
     def recommendations(self, n: int = 15) -> dict:
@@ -1232,9 +1305,21 @@ class Observatoire:
         return out
 
     def due_sections(self) -> list[str]:
-        """Collecte incrémentale (préparée, jamais planifiée ici) : sections jamais collectées ou arrivées à échéance."""
-        fr = self.freshness()
-        return [s for s in SECTIONS if fr[s]["anciennete_h"] is None or fr[s]["anciennete_h"] >= 24 * FREQUENCY[s] - 1]
+        """Collecte incrémentale (minuteur quotidien `--dues`) : sections jamais collectées ou arrivées à échéance.
+        L'âge part de la dernière réussite d'une source de la rubrique (donc de la FIN de sa collecte). Échéance : âge ≥
+        fréquence − 1 h, OU (V0.18) changement de jour calendaire local depuis au moins « fréquence » jours avec un âge ≥
+        fréquence − 12 h. Sans la seconde règle, une collecte tardive (manuelle, ou rattrapage `Persistent=true` après un
+        démarrage tardif) faisait sauter le passage du lendemain matin (ex. 22/11 11 h 38 → 23/11 7 h 44 : 20 h, rien collecté)."""
+        fr, now = self.freshness(), self.clock()
+        jour = lambda t: datetime.fromtimestamp(t).date()
+        out = []
+        for s in SECTIONS:
+            age, f = fr[s]["anciennete_h"], FREQUENCY[s]
+            if age is None or age >= 24 * f - 1:
+                out.append(s)
+            elif (jour(now) - jour(fr[s]["derniere_reussite"])).days >= f and age >= 24 * f - 12:
+                out.append(s)
+        return out
 
     def controle(self) -> dict:
         """Contrôles de cohérence et de provenance sur la dernière version de chaque enregistrement, et contradictions
@@ -1311,5 +1396,10 @@ class Observatoire:
 
     def summary(self) -> dict:
         last = self.db.one("SELECT * FROM obs_collects ORDER BY id DESC LIMIT 1")
+        if last and isinstance(last.get("diagnostic"), str):
+            try:
+                last["diagnostic"] = json.loads(last["diagnostic"] or "{}")
+            except ValueError:
+                last["diagnostic"] = {}
         return {"fraicheur": self.freshness(), "jour": self.digest(1), "semaine": self.digest(7), "derniere_collecte": last,
                 "compte": {s: self.db.one("SELECT COUNT(DISTINCT key) AS n FROM obs_records WHERE section=?", (s,))["n"] for s in SECTIONS}}

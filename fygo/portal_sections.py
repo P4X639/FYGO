@@ -25,7 +25,7 @@ ETATS_PUBLICS = {"operationnel": "Opérationnel", "experimental": "Expérimental
 SECTIONS = [
     {"id": "vue-generale", "titre": "Vue générale de la plateforme",
      "resume": "État d'ensemble mesuré : services, ressources, alertes, journal.",
-     "services": ["tableau-de-bord", "supervision-missions", "journal"], "chiffres": ["services", "version", "developpement"]},
+     "services": ["tableau-de-bord", "surveillance", "supervision-missions", "journal"], "chiffres": ["services", "version", "developpement"]},
     {"id": "chat", "titre": "Accès au chat",
      "resume": "Conversation avec FYGO (Open WebUI), réponses sourcées par les bases documentaires, recherche web locale.",
      "services": ["fygo-chat", "adaptateur-chat", "recherche-web", "question-cli"], "chiffres": ["chat_outils"]},

@@ -181,7 +181,12 @@ def main(argv: list[str] | None = None) -> int:
     doc_parser(sub)                                      # documents produits reproductibles (fygo/docreport.py, EXPÉRIMENTAL)
     from .resources import add_parser as res_parser
     res_parser(sub)                                      # ressources GPU (fygo/resources.py, EXPÉRIMENTAL, lecture seule)
+    from .surveillance import add_parser as surv_parser
+    surv_parser(sub)                                     # V0.18 : centre de surveillance (fygo/surveillance/, lecture seule de la production)
     a = ap.parse_args(argv)
+    if a.cmd == "surveillance":                          # n'ouvre pas System : bases en lecture seule, écrit var/surveillance.db
+        from .surveillance import cli as surv_cli
+        return surv_cli(a)
     if a.cmd == "resources":                             # ni base ni modèles : lectures de la machine, propositions, simulation
         from .resources import cli as res_cli
         return res_cli(a)

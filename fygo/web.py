@@ -371,6 +371,11 @@ def make_server(system: System, host: str | None = None, port: int | None = None
             if u.path in ("/observatoire", "/dashboard/observatoire"):      # V0.13 : Observatoire IA (page sans donnée)
                 from .intel.web import obs_page
                 return self._send(200, obs_page(), "text/html", {"Content-Security-Policy": OBS_CSP})
+            if u.path == "/surveillance":                                  # V0.18 : centre de surveillance (page sans donnée)
+                return self._send(200, (ROOT / "fygo" / "surveillance.html").read_text(), "text/html", {"Content-Security-Policy": OBS_CSP})
+            if u.path.startswith("/api/surveillance/") or u.path == "/api/surveillance":
+                from .surveillance.api import handle_get as surv_get
+                return self._send(*surv_get(system.cfg, u.path, q))
             if u.path.startswith("/api/observatoire/"):
                 from .intel.web import handle_obs_get
                 return self._send(*handle_obs_get(system, u.path, q))

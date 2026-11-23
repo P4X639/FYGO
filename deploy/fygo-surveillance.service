@@ -1,0 +1,14 @@
+# V0.18 — NON INSTALLÉE : préparée, activation soumise à l'accord du propriétaire (docs/V018-SURVEILLANCE.md § 9).
+# Installation : cp deploy/fygo-surveillance.{service,timer} ~/.config/systemd/user/ ; systemctl --user daemon-reload ;
+# systemctl --user enable --now fygo-surveillance.timer. Retour arrière : disable --now, suppression des deux fichiers.
+[Unit]
+Description=FYGO OS — surveillance : un passage du collecteur (lecture seule de la production, sans LLM ni GPU, aucune réparation)
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/workspace/fygo-os
+ExecStart=/usr/bin/python3 -m fygo surveillance collecte
+Nice=15
+CPUQuota=20%
+MemoryMax=256M
+TimeoutStartSec=2min
