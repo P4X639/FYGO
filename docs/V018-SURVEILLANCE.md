@@ -109,11 +109,42 @@ Une mesure indisponible n'est jamais 0 : pas de ligne dans `mesures`, contrôle 
 
 ## 6. Résultats des tests
 
-RÉSULTATS_TESTS
+Aucune panne n'a été provoquée en production : scénarios simulés (tests) ou réels sur serveurs jetables (script).
+
+| Vérification | Résultat |
+|---|---|
+| `tests/test_v018_surveillance.py` (FakeEnv : machine simulée) | 28 tests OK |
+| ↳ service arrêté · service lent · API indisponible (503) · collecte de l'Observatoire échouée · minuteur en échec · erreur applicative regroupée · modèle chargé inutilement (sans aucun appel d'inférence) · activité inconnue ≠ 0 · absence de mesures (rupture, état « inconnu », données périmées) · journaux avec secrets fictifs (base et exports sans aucun des 8 secrets) · incident résolu puis rechute · redémarrage détecté et corrélé · 3 redémarrages en 24 h · sauvegarde ancienne (avertissement puis critique) · horloge qui recule (mesures non enregistrées) · journal daté du futur · contrôle disparu · régression d'évaluation posée puis levée · rétention et agrégats · API en lecture seule · ntfy inactif | OK |
+| `scripts/surveillance-scenarios.py` : vrais serveurs HTTP jetables, vrai collecteur | 6 / 6 : lent → avertissement après 2 passages ; 503 → critique immédiat ; port fermé → critique ; encore ouvert après 1 passage normal ; résolus après 2 ; un incident par contrôle |
+| `tests/test_v018_observatoire.py` (fiabilisation, voir docs/V018-OBSERVATOIRE-FIABILISATION.md) | 11 tests OK |
+| 25 passages réels dans l'aperçu isolé (lecture seule de la production) | 55 contrôles, 0 anomalie, 0 incident, 46 mesures par passage |
+| `surveillance integrite` sur `fygo-full-20261123-141506` | 14/14, enregistré et affiché |
+| Firefox (aperçu isolé, port 8098), 1 280 et 390 px | 11 onglets chargés, aucune erreur JavaScript, aucun débordement horizontal, 4 courbes réelles, export JSON expurgé ; lien sur le portail et dans la navigation ; Observatoire sans erreur |
+| Suite complète, **une seule fois**, sur le code final (568fb94) | **968 tests OK** (1 ignoré), 409 s |
+
+Constats réels faits pendant le développement et corrigés : les curseurs de journald combinés à `--grep` renvoyaient des
+entrées anciennes (reprise par horodatage) ; le motif `oom` attrapait « room » (`\boom\b`) ; les cadres de trace Python
+étaient comptés comme erreurs distinctes (écartés) ; `Observatoire.controle()` écrivait à l'ouverture (adaptateur en
+lecture seule).
 
 ## 7. Consommation de la surveillance
 
-CONSOMMATION
+Mesuré sur la machine réelle : 25 passages du vrai collecteur, un par minute, dans l'aperçu isolé `essai v018`, lisant
+la production en lecture seule.
+
+| Mesure | Valeur |
+|---|---|
+| Durée d'un passage | 0,28 s en moyenne, 0,36 s au plus (premier passage : lecture de 24 h de journaux) |
+| CPU par passage | 0,068 s en moyenne, 0,095 s au plus |
+| Mémoire résidente maximale | 43 à 48 Mio |
+| Écritures | ≈ 131 lignes par passage, en **une** transaction SQLite (une validation par passage) |
+| Disque | 164 Kio après 25 passages, soit ≈ 6,6 Kio par passage ; à 5 min : ≈ 1,9 Mo par jour, plafond estimé 15 à 20 Mo avec la rétention (8 j bruts + 35 j horaires) ; plafond dur 64 Mio |
+| Par jour (minuteur à 5 min) | 288 passages ≈ 20 s de CPU, ≈ 38 000 lignes écrites |
+| GPU, LLM, réseau externe | aucun |
+
+Répartition moyenne d'un passage : ressources 0,077 s ; services 0,069 s ; journaux 0,050 s ; minuteurs 0,030 s ;
+modèles 0,025 s ; sécurité 0,013 s ; RAG, Observatoire, missions, événements applicatifs ≤ 0,006 s chacun.
+Le contrôle de cohérence de l'Observatoire (une fois par heure) ajoute ≈ 0,05 s.
 
 ## 8. Limites et anomalies
 
