@@ -122,3 +122,19 @@ class RenvoisRag(Base):
         self.assertEqual(c["etat"], "ok")
         self.assertEqual(c["nature"], "indisponible")
         self.assertNotIn("rag.renvois_invalides_24h", self.view().metrics())
+
+
+class Ubatch(unittest.TestCase):
+    def test_option_absente_preset_inchange_puis_present(self):
+        from unittest import mock
+        from fygo import compute
+        from fygo.config import Config
+        c = Config()
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(type(c), "data_dir", new=Path(d), create=True):
+            orig = c.get
+            base = compute.write_preset(c, "gpu").read_text()
+            self.assertNotIn("ubatch-size", base)                       # défaut : préréglage de production inchangé
+            with mock.patch.object(c, "get", lambda k, dflt=None: 2048 if k == "llm_server.ubatch" else orig(k, dflt)):
+                new = compute.write_preset(c, "gpu").read_text()
+            self.assertIn("ubatch-size = 2048", new)
+            self.assertEqual(new.replace("ubatch-size = 2048\nbatch-size = 2048\n", ""), base)
