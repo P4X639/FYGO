@@ -3,6 +3,7 @@
 # d'essai tourne sur :8094, avec le code du clone $C et la COPIE de la base désignée par $C/fygo-eval.toml.
 # Chaque passage (démarrage de l'adaptateur, jeu complet, arrêt) se fait sous le verrou GPU ; un seul banc à la fois.
 # Usage : palier5_validation.sh JEU PASSAGES   ex. palier5_validation.sh validation_set_7.json 2
+#   CONFIGS="prod rc rc2" (défaut « prod rc ») : configurations alternées dans cet ordre à chaque passage (V0.19 A2 : rc2).
 #   → passages prod-a, rc-a, prod-b, rc-b… (alternés) puis résumé evals/v012_score.py dans $R/resume.json ; fichier $R/fin.
 set -u
 C=${C:-/home/compte-dev/experiments/fygo-p5}; R=${R:-/home/compte-dev/experiments/fygo-p5-eval/reports}
@@ -14,6 +15,7 @@ one() {
   case $cfg in
     prod) ENVV="FYGO_CHAT_CONTROLE=1" ;;                                                   # production actuelle (palier 4)
     rc)   ENVV="FYGO_CHAT_EXPERIMENTAL=1 FYGO_CITE_LABELS=1 FYGO_CHAT_FINAL_RETRY=1" ;;     # palier 5 (V012-DEPLOYMENT, palier 2)
+    rc2)  ENVV="FYGO_CHAT_EXPERIMENTAL=1 FYGO_CITE_LABELS=1 FYGO_CHAT_FINAL_RETRY=1 FYGO_CHAT_ABSTAIN_RECHECK=1" ;;   # palier 5 + revérification (V0.19 A2)
     *) echo "config inconnue $cfg"; return 1 ;;
   esac
   if curl -sf http://127.0.0.1:8094/health >/dev/null; then echo "8094 OCCUPÉ : $tag non lancé"; return 1; fi
@@ -25,13 +27,14 @@ one() {
   kill -TERM -$AP 2>/dev/null || kill $AP; sleep 3
   curl -sf http://127.0.0.1:8094/health >/dev/null && { kill -KILL -$AP; sleep 1; }
 }
-P=""; RC=""
+CONFIGS=${CONFIGS:-prod rc}; declare -A F
 for i in $(seq "$N"); do
   s=$(printf "\\x$(printf %x $((96 + i)))")
-  for cfg in prod rc; do
+  for cfg in $CONFIGS; do
     flock /home/compte-dev/experiments/.gpu-bench.lock bash -c "$(declare -f one); R=$R; JEU=$JEU; one $cfg-$s $cfg"
+    F[$cfg]="${F[$cfg]:-}${F[$cfg]:+,}$R/$cfg-$s.json"
   done
-  P="$P${P:+,}$R/prod-$s.json"; RC="$RC${RC:+,}$R/rc-$s.json"
 done
-python3 evals/v012_score.py "prod=$JEU:$P" "rc=$JEU:$RC" > "$R/resume.json" 2> "$R/resume.log"
+ARGS=(); for cfg in $CONFIGS; do ARGS+=("$cfg=$JEU:${F[$cfg]}"); done
+python3 evals/v012_score.py "${ARGS[@]}" > "$R/resume.json" 2> "$R/resume.log"
 touch "$R/fin"
