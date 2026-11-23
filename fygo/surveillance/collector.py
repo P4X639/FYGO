@@ -606,7 +606,7 @@ class Collector:
             c.close()
 
     # ------------------------------------------------------------------------------------------------ missions
-    def _missions(self, ctx):
+    def _missions(self, ctx):  # noqa: C901
         from ..agents import Orchestrator
         env, now, S = self.env, ctx["now"], self.s["seuils"]
         c = env.sqlite_ro(self.cfg.db_path)
@@ -614,7 +614,7 @@ class Collector:
             return
         try:
             st = {r["status"]: r["n"] for r in c.execute("SELECT status, COUNT(*) AS n FROM missions GROUP BY status")}
-            shim = SimpleNamespace(store=RoStore(c), guardian=SimpleNamespace(cfg=self.cfg))
+            shim = SimpleNamespace(store=RoStore(c), guardian=SimpleNamespace(cfg=self.cfg), brain=SimpleNamespace(cfg=self.cfg))
             shim._ws = lambda mid: Orchestrator._ws(shim, mid)
             act = []
             for r in c.execute("SELECT id, goal, status, ts FROM missions WHERE status IN ('pending','running','suspended') ORDER BY id"):
@@ -628,6 +628,13 @@ class Collector:
                                       "processus vivant pour une mission « en cours »", f"mission en cours sans processus ({live})",
                                       "fygo.db + verrou de la mission", "mission interrompue, ressources réservées",
                                       f"python3 -m fygo mission --resume {r['id']} (après vérification)"))
+                elif r["status"] == "running" and (pr := _process(Orchestrator, shim, r["id"])).get("bloquee"):
+                    # V0.19 : processus vivant mais muet au-delà du délai d'étape + marge (Orchestrator.process)
+                    act[-1]["bloquee"] = True
+                    ctx["f"].append(F(f"mission:{r['id']}:bloquee", "missions", f"mission {r['id']}", "avertissement", pr["inactive_s"],
+                                      f"≤ {pr['seuil_blocage_s']} s sans événement", f"processus {pr['pid']} vivant mais muet depuis "
+                                      f"{pr['inactive_s']} s", "fygo.db (événements) + verrou de la mission", "mission bloquée, ressources réservées",
+                                      f"/missions → mission {r['id']} → journal ; python3 -m fygo mission --cancel {r['id']} si confirmé"))
                 elif r["status"] == "running" and age_h > S["mission_longue_h"]:
                     ctx["f"].append(F(f"mission:{r['id']}:duree", "missions", f"mission {r['id']}", "avertissement", age_h,
                                       f"≤ {S['mission_longue_h']} h", f"en cours depuis {age_h} h", "fygo.db (missions)",
@@ -946,3 +953,11 @@ def _RoIntel(path: Path):
         def execute(self, sql, args=()):
             raise PermissionError("lecture seule")
     return RoIntel(path)
+
+
+def _process(orch, shim, mid) -> dict:
+    """État réel du processus d'une mission (V0.19), sans jamais faire échouer la section."""
+    try:
+        return orch.process(shim, mid) if hasattr(orch, "process") else {}
+    except Exception:                                                        # noqa: BLE001
+        return {}

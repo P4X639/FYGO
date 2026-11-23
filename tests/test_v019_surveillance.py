@@ -138,3 +138,28 @@ class Ubatch(unittest.TestCase):
                 new = compute.write_preset(c, "gpu").read_text()
             self.assertIn("ubatch-size = 2048", new)
             self.assertEqual(new.replace("ubatch-size = 2048\nbatch-size = 2048\n", ""), base)
+
+
+class MissionBloquee(Base):
+    def test_vivante_mais_muette_signalee(self):
+        import time as _t
+        from fygo.agents import MissionLock
+        ws = Path(self.tmp.name) / "ws" / "mission-7"
+        ws.mkdir(parents=True)
+        db = self.store.db
+        db.execute("INSERT INTO missions(id, ts, goal, status) VALUES(7, ?, 'essai', 'running')", (_t.time() - 7200,))
+        db.execute("INSERT INTO events(ts, kind, mission_id, data) VALUES(?, 'mission_start', 7, ?)",
+                   (_t.time() - 7200, json.dumps({"workspace": str(ws)})))
+        db.commit()
+        lock = MissionLock(ws)
+        self.assertTrue(lock.acquire())                            # le processus de la mission vit (ce test)
+        try:
+            self.run_n(1)
+            c = self.ctl("mission:7:bloquee")
+            self.assertIsNotNone(c)
+            self.assertEqual(c["etat"], "avertissement")
+            self.assertIsNone(self.ctl("mission:7:orpheline"))
+        finally:
+            lock.release()
+        self.run_n(1)                                              # verrou libéré : orpheline, plus « bloquée »
+        self.assertIsNotNone(self.ctl("mission:7:orpheline"))
