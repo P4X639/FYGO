@@ -19,6 +19,30 @@ ORDER = {"critique": 3, "avertissement": 2, "information": 1, "ok": 0, "inconnu"
 SECTIONS = {"services": ("services", "minuteurs"), "ressources": ("ressources",), "modeles": ("modeles",), "rag": ("rag",),
             "observatoire": ("observatoire", "minuteurs"), "missions": ("missions",), "securite": ("securite", "sauvegardes")}
 PERIODES = {"24h": 86400, "7j": 7 * 86400, "30j": 30 * 86400}
+# V0.19 — nature de l'information affichée : « réelle » = mesurée directement à ce passage ; « déduite » = inférée (journaux,
+# compteurs historiques, dernier fichier d'évaluation, horloge) ; « ancienne » = contrôle non rafraîchi depuis plus de 3
+# passages ; « indisponible » = état inconnu ou valeur absente (jamais 0).
+DEDUITES = ("modele:", "horloge:", "mission", "rag:eval:", "llm:")
+DEDUITE_SUFFIXES = (":redemarrages",)
+# contrôle → mesure historisée correspondante (lien « historique ») ; seulement si la mesure existe dans la base
+METRIQUE = {"ressources:disque": "ressources.disque_libre_gio", "ressources:ram": "ressources.ram_disponible_gio",
+            "ressources:swap": "ressources.swap_utilise_gio", "ressources:temp_cpu_c": "ressources.temp_cpu_c",
+            "ressources:temp_gpu_c": "ressources.temp_gpu_c", "ressources:vram": "ressources.gpu_vram_utilisee_gio",
+            "llm:erreurs": "llm.erreurs_1h", "securite:refus": "securite.refus_1h", "sauvegarde:quotidienne": "sauvegarde.age_h"}
+RECURRENT_7J = 3                                     # incidents sur le même contrôle en 7 jours → « récurrent »
+
+
+def metric_of(controle: str) -> str | None:
+    if controle in METRIQUE:
+        return METRIQUE[controle]
+    parts = controle.split(":")
+    if parts[0] == "service" and len(parts) == 3:
+        return {"api": f"service.{parts[1]}.latence_s", "redemarrages": f"service.{parts[1]}.redemarrages"}.get(parts[2])
+    if parts[0] == "rag" and parts[1] == "eval" and len(parts) == 3:
+        return "rag.eval." + parts[2].removesuffix(".json")
+    if parts[0] == "observatoire" and len(parts) == 3 and parts[2] == "fraicheur":
+        return f"observatoire.{parts[1]}.enregistrements"
+    return None
 
 
 def _loads(v):
@@ -48,9 +72,50 @@ class View:
 
     def controls(self, categories=None) -> list[dict]:
         rows = self.db.rows("SELECT * FROM controles ORDER BY categorie, controle")
-        return [r for r in rows if not categories or r["categorie"] in categories]
+        rows = [r for r in rows if not categories or r["categorie"] in categories]
+        now = self.clock()
+        known = set(self.metrics())
+        rec = self.recurrences()
+        for r in rows:
+            r["nature"], r["nature_detail"] = self.nature(r, now)
+            m = metric_of(r["controle"])
+            r["metrique"] = m if m in known else None
+            r["incidents_7j"] = rec.get(r["controle"], 0)
+            r["recurrent"] = r["incidents_7j"] >= RECURRENT_7J
+        return rows
+
+    def nature(self, c: dict, now: float) -> tuple[str, str]:
+        if c.get("etat") == "inconnu" or c.get("valeur") in (None, ""):
+            return "indisponible", "aucune valeur mesurée à ce passage (jamais comptée comme 0)"
+        if c.get("ts") and now - c["ts"] > 3 * self.interval:
+            return "ancienne", f"non rafraîchie depuis {round((now - c['ts']) / 60)} min"
+        k = c["controle"]
+        if k.startswith(DEDUITES) or k.endswith(DEDUITE_SUFFIXES):
+            return "déduite", "inférée des journaux, de compteurs ou du dernier résultat enregistré"
+        return "réelle", "mesurée directement au dernier passage"
+
+    def recurrences(self, days: float = 7) -> dict:
+        return {r["controle"]: r["n"] for r in self.db.rows("SELECT controle, COUNT(*) AS n FROM incidents WHERE ouvert >= ? GROUP BY controle",
+                                                              (self.clock() - days * 86400,))}
+
+    def false_positives(self, days: float = 7) -> list[dict]:
+        """Faux positifs probables : contrôle récurrent (≥ 3 incidents en 7 j) ou incidents tous clos en moins de 4 passages."""
+        rows = self.db.rows("SELECT controle, niveau, ouvert, resolu, etat FROM incidents WHERE ouvert >= ? ORDER BY ouvert",
+                            (self.clock() - days * 86400,))
+        per = {}
+        for r in rows:
+            per.setdefault(r["controle"], []).append(r)
+        out = []
+        for k, v in per.items():
+            short = [x for x in v if x["resolu"] and x["resolu"] - x["ouvert"] < 4 * self.interval]
+            if len(v) >= RECURRENT_7J or (short and len(short) == len(v)):
+                out.append({"controle": k, "incidents": len(v), "courts": len(short),
+                            "motif": "récurrent" if len(v) >= RECURRENT_7J else "incidents tous clos en moins de 4 passages",
+                            "durees_min": [round(((x["resolu"] or self.clock()) - x["ouvert"]) / 60) for x in v]})
+        return out
 
     def incidents(self, etat: str | None = None, limit: int = 100, categories=None) -> list[dict]:
+        rec = self.recurrences()
         q, a = "SELECT * FROM incidents", []
         if etat in ("ouvert", "résolu"):
             q += " WHERE etat=?"
@@ -63,6 +128,8 @@ class View:
                 continue
             r["contexte"] = _loads(r["contexte"])
             r["duree_s"] = round((r["resolu"] or now) - r["ouvert"])
+            r["incidents_7j"] = rec.get(r["controle"], 0)
+            r["recurrent"] = r["incidents_7j"] >= RECURRENT_7J
             out.append(r)
         return out
 
@@ -90,6 +157,8 @@ class View:
                 "ressources": (self.state("vue:ressources") or {}).get("mesures"),
                 "controles": {"total": len(ctl), **{k: sum(1 for c in ctl if c["etat"] == k) for k in ORDER}},
                 "collecteur": {"derniers_passages": runs, "cout_moyen": _avg_cost(runs)},
+                "natures": {k: sum(1 for c in ctl if c["nature"] == k) for k in ("réelle", "déduite", "ancienne", "indisponible")},
+                "recurrents": [c for c in ctl if c["recurrent"]], "faux_positifs_probables": self.false_positives(),
                 "deploiements": self.db.rows("SELECT ts, type, service, detail FROM deploiements ORDER BY ts DESC LIMIT 10")}
 
     def section(self, name: str) -> dict:
@@ -223,6 +292,21 @@ def _avg_cost(runs):
             "passages": len(runs)}
 
 
+def efficiency_report(root=None) -> dict:
+    """Bilan d'efficacité des chantiers (mission 12 h, V0.19) : fichier versionné docs/V019-EFFICACITE.json, rédigé à partir
+    de mesures réelles ; chaque valeur porte sa nature (« mesuré », « estimé », « indisponible »). Absent → dit tel quel."""
+    from pathlib import Path
+    base = Path(root) if root else Path(__file__).resolve().parents[2]
+    files = sorted(base.glob("docs/V0*-EFFICACITE.json"))
+    if not files:
+        return {"disponible": False, "message": "aucun bilan d'efficacité publié dans docs/"}
+    try:
+        d = json.loads(files[-1].read_text())
+    except ValueError as e:
+        return {"disponible": False, "message": f"bilan illisible : {e}"}
+    return {"disponible": True, "fichier": str(files[-1].relative_to(base)), **redact_obj(d)}
+
+
 def handle_get(cfg, path: str, q: dict) -> tuple:
     """Routes /api/surveillance/* (GET seulement). Renvoie (code, corps[, type, en-têtes])."""
     from .collector import settings
@@ -244,6 +328,10 @@ def handle_get(cfg, path: str, q: dict) -> tuple:
         return 200, v.events(arg("q"), arg("service"), arg("gravite"), arg("periode", "24h"), int(lim) if lim.isdigit() else 200)
     if sub == "incidents":
         return 200, v.incidents(arg("etat") or None, 200)
+    if sub == "faux-positifs":
+        return 200, v.false_positives(float(arg("jours", "7")) if arg("jours", "7").replace(".", "", 1).isdigit() else 7)
+    if sub == "efficacite":
+        return 200, efficiency_report()
     if sub == "metriques":
         return 200, v.metrics()
     if sub == "historique":
