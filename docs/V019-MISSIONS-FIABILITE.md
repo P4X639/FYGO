@@ -131,7 +131,19 @@ présents : le défaut S6 était latent, pas encore survenu en production.
 
 ## 7. Démonstration réelle (instance isolée)
 
-_Voir § 7 bis, complété après exécution._
+Testé (réel), 23/11 22 h 59 : instance d'essai `scripts/essai.py creer v019m --ref v019-missions --copie-base` (base
+copiée, espace de travail propre), modèle local de production via le routeur, sous le verrou
+`flock ~/experiments/.gpu-bench.lock` (attente de 22 h 53 à 22 h 59, évaluation GPU d'un autre agent en cours).
+
+- Objectif à livrables énumérés (cas S6) : « Écrire deux fichiers : demo1-v019.md … et demo2-v019.md … ».
+- Mission 34 : **done** en 40 s ; `checks` reconnaît les **deux** livrables (157 et 167 octets) ; événement
+  `criteres_sortie` : plan, étapes, contrôles, relecture, livrables — tous satisfaits.
+- Second lancement du même objectif 8 s après le premier : **refusé** (`fygo mission : mission 34 au même objectif déjà en
+  cours d'exécution (processus vivant) : pas de doublon …`, code de sortie 1), événement `mission_duplicate_refused`,
+  une seule mission créée.
+- Le refus d'une mission incomplète par la porte n'a pas été observé en réel (le modèle a produit les deux fichiers) :
+  il reste prouvé par les scénarios simulés S6, S6b, S7.
+- Instance arrêtée et supprimée ensuite (`essai.py nettoyer v019m`).
 
 ## 8. Limites
 
