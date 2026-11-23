@@ -1375,6 +1375,8 @@ class Observatoire:
                 etat = "jamais collecté"
             elif age_h > 48 * FREQUENCY[s]:
                 etat = f"ancien : dernier résultat valide du {time.strftime('%d/%m %H:%M', time.localtime(ok))}"
+            elif age_h > 24 * FREQUENCY[s] + 6:          # V0.19 : même seuil que la surveillance (échéance manquée)
+                etat = "en retard : échéance de collecte manquée, dernier résultat valide conservé"
             else:
                 etat = "à jour"
             par_source = []                               # V0.19 : fraîcheur et état de CHAQUE source de la rubrique

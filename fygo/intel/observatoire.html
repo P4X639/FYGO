@@ -96,7 +96,7 @@ function sigs(s) {
 const GRAV = {fiable: "ok", "rétablie": "warn", "récente": "bad", durable: "bad", "jamais réussie": "bad"};
 const LIC = new Set(["mit", "apache-2.0", "gpl-3.0", "gpl-2.0", "agpl-3.0", "lgpl-3.0", "lgpl-2.1", "bsd-3-clause", "bsd-2-clause", "mpl-2.0", "isc", "unlicense", "bsl-1.0", "epl-2.0"]);
 const lic = l => LIC.has(String(l || "").toLowerCase()) ? link(`https://choosealicense.com/licenses/${String(l).toLowerCase()}/`, l) : esc(l || "non déclarée");
-const fresh = f => `<span class="tag ${f.etat === "à jour" ? "ok" : f.etat.startsWith("ancien") ? "warn" : "bad"}">${esc(f.etat)}</span>`;
+const fresh = f => `<span class="tag ${f.etat === "à jour" ? "ok" : f.etat.startsWith("ancien") || f.etat.startsWith("en retard") ? "warn" : "bad"}">${esc(f.etat)}</span>`;
 
 async function resume() {
   const d = await api("/api/observatoire/resume"), p = $("p-resume");
@@ -104,7 +104,6 @@ async function resume() {
   p.innerHTML = `<div class="grid">` + Object.entries(d.fraicheur).map(([k, f]) => `<div class="card"><b>${esc(f.titre)}</b><br>${fresh(f)}
     <p class="small mut">Dernière réussite : ${esc(date(f.derniere_reussite))} · fréquence proposée : ${esc(f.frequence_jours)} j · ${esc(d.compte[k])} entrées suivies</p>
     ${f.sources_en_echec.length ? `<details><summary class="small">${f.sources_en_echec.length} source(s) en échec — dernier résultat valide conservé</summary><ul class="small">${f.sources_en_echec.map(s => `<li>${esc(s.nom)} : ${esc(s.erreur)} (${esc(date(s.depuis))})</li>`).join("")}</ul></details>` : ""}
-    ${f.echeance_manquee ? `<p><span class="tag bad">échéance de collecte manquée</span></p>` : ""}
     ${(f.sources || []).length ? `<details><summary class="small">Fraîcheur par source (${esc(f.sources.length)})</summary><div class="tbl"><table class="small"><thead><tr><th>Source</th><th>État</th><th>Dernière réussite</th></tr></thead><tbody>${f.sources.map(s => `<tr><td>${esc(s.nom.split(":").slice(2).join(":"))}</td><td><span class="tag ${s.etat === "à jour" ? "ok" : s.etat === "en retard" ? "warn" : "bad"}">${esc(s.etat)}</span>${s.erreur ? `<br><span class="mut">${esc(s.erreur)}</span>` : ""}</td><td>${s.derniere_reussite ? esc(date(s.derniere_reussite)) + ` <span class="mut">(${num(s.anciennete_h, 1)} h)</span>` : na(null, "jamais")}</td></tr>`).join("")}</tbody></table></div></details>` : ""}</div>`).join("") + `</div>
     <div class="card" id="r-fiab"><span class="na">Fiabilité des sources : chargement…</span></div>
     <div class="card" id="r-pistes"></div>

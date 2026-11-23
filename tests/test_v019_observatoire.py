@@ -194,6 +194,9 @@ class Fiabilite(Base):
         self.clock.t += 31 * 3600
         f = self.o.freshness()["tarifs"]
         self.assertEqual((f["sources"][0]["etat"], f["echeance_manquee"]), ("en retard", True))
+        self.assertTrue(f["etat"].startswith("en retard"))
+        self.clock.t += 20 * 3600
+        self.assertTrue(self.o.freshness()["tarifs"]["etat"].startswith("ancien"))           # au-delà de 48 h : inchangé
 
 
 class Audit(Base):
