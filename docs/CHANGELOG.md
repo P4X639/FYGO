@@ -119,6 +119,12 @@ Périmètre et état réel de chaque fonction : docs/V0.2.md. Rien de la V0.1 n'
 - Données : `fygo data`, `report-doc`.
 - Modèles : routage en mode conseil (désactivé), essais isolés (`scripts/essai.py`).
 
+## 0.18 — 2026-11-23 (candidate `v018-rc1`, branche `v018`, NON fusionnée ; détail sur la branche : docs/V018-SURVEILLANCE.md)
+
+- Centre de surveillance (`/surveillance`, `fygo surveillance`) : collecteur léger sans LLM, incidents dédupliqués et
+  corrélés, journal unifié expurgé, historique 24 h / 7 j / 30 j ; minuteur préparé, non installé.
+- Fiabilisation de l'Observatoire (nom exact, diagnostic des pannes, échéances, tendances à J+7, rangs uniques).
+
 ## 0.17 — 2026-11-23 (en production : `v017-rc1` fusionnée le 23/11 ; non publiée ; rapport : docs/V017-OBSERVATOIRE.md)
 
 - Observatoire — GitHub : domaine « évaluation » ; sept signaux distincts (popularité absolue, croissance récente,

@@ -775,3 +775,37 @@ se développe dans un clone isolé et ne touche pas la production.
 - **En attente du propriétaire** : fusion de `v017-rc1` au palier 1 (sauvegarde, fusion, redémarrage de fygo-ui seul ;
   le minuteur prendra le nouveau code à son passage suivant).
 
+
+## Mission V0.18, 23/11 (14 h 13 → 15 h 20) — centre de surveillance, candidate `v018-rc1` NON fusionnée
+
+### Phase 0 — V0.17 fusionnée (palier 1, accord du propriétaire donné dans la mission V0.18)
+
+- Contrôle de départ : santé VERTE ; minuteur de l'Observatoire passé le 23/11 à 7 h 44 (« rien à collecter » : âge
+  20,1 h depuis la collecte manuelle du 22/11 à 11 h 38 — voir plus bas, corrigé en V0.18).
+- **Sauvegarde** `~/backups/fygo-full-20261123-141506`, vérifiée 14/14. **Étiquette** `prod-avant-v017` = 4bb6dc6.
+- **Fusion** b96db16 (conflit du seul CHANGELOG, résolu). **Seul fygo-ui redémarré** ; il sert b96db16 : « FYGO OS 0.17 en
+  production (v017-rc1) · dernière version publiée 0.7.0 ». Santé VERTE, **release-check : tous les critères OK**.
+- **Retour arrière** : `git reset --hard prod-avant-v017` puis `systemctl --user restart fygo-ui`.
+
+### V0.18 — release candidate `v018-rc1` (a0b2a5a), branche `v018`, clone `~/experiments/fygo-v018`
+
+- **Rapport** : `git show v018-rc1:docs/V018-SURVEILLANCE.md` (architecture, inventaire des contrôles, tests, consommation,
+  limites, paliers de déploiement et retour arrière) ; fiabilisation de l'Observatoire :
+  `docs/V018-OBSERVATOIRE-FIABILISATION.md` sur la branche.
+- **Contenu** : `fygo/surveillance/` (collecteur, stockage `var/surveillance.db` avec rétention, expurgation, API en lecture
+  seule), page `/surveillance` (portail → Vue générale, navigation commune), CLI `python3 -m fygo surveillance
+  collecte|etat|incidents|integrite|notifier --essai|purge`, unités `deploy/fygo-surveillance.{service,timer}` **non
+  installées**, ntfy préparé **inactif**, `scripts/surveillance-scenarios.py`.
+- **Vérifié** : 968 tests OK (une seule suite, code final) ; 6/6 scénarios réels sur serveurs jetables ; 25 passages réels
+  (0,28 s, 0,07 s de CPU, ≤ 48 Mio, ≈ 131 lignes écrites par passage) ; Firefox 1 280 et 390 px sans erreur.
+- **Aperçu isolé** `essai v018` (port 8098) : laissé **en marche** pour que le propriétaire voie la page avec ses mesures
+  réelles ; `python3 scripts/essai.py arreter v018` pour l'arrêter.
+- **Observatoire (sur la branche)** : un « jour sauté » existait après une collecte tardive (le 23/11 7 h 44 en est
+  l'exemple) : `due_sections()` tient désormais compte du changement de jour. Tant que la V0.18 n'est pas fusionnée, le
+  minuteur de demain (24/11 ≈ 7 h 45) collectera normalement (âge > 23 h).
+
+### En attente du propriétaire
+
+1. Fusion de `v018-rc1` (palier 1 : sauvegarde, `prod-avant-v018`, fusion, redémarrage de fygo-ui seul).
+2. Installation du minuteur `fygo-surveillance.timer` (palier 2, toutes les 5 min).
+3. Activation de ntfy pour le niveau critique (palier 3).

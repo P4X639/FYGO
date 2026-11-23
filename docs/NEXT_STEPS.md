@@ -1,4 +1,4 @@
-# NEXT_STEPS — mis à jour le 2026-11-23 (V0.16 fusionnée, palier 2 de l'Observatoire activé, V0.17 candidate `v017-rc1` non fusionnée) ; avant : 2026-11-21 à 4 h (mission V0.12, `v012-rc1`) ; avant : 2026-11-20 à 14 h 20 (V0.10 fusionnée, palier 1) ; avant : 13 h 45 (mission V0.10, release candidate `v010-rc1` ; NIGHT_REPORT_V010.md sur la branche v010)
+# NEXT_STEPS — mis à jour le 2026-11-23 à 15 h 20 (V0.17 fusionnée ; V0.18 candidate `v018-rc1` non fusionnée) ; avant : 2026-11-23 (V0.16 fusionnée, palier 2 de l'Observatoire activé, V0.17 candidate `v017-rc1` non fusionnée) ; avant : 2026-11-21 à 4 h (mission V0.12, `v012-rc1`) ; avant : 2026-11-20 à 14 h 20 (V0.10 fusionnée, palier 1) ; avant : 13 h 45 (mission V0.10, release candidate `v010-rc1` ; NIGHT_REPORT_V010.md sur la branche v010)
 
 ## Propriétaire (décisions, par ordre d'intérêt)
 1. ~~Fusionner la branche `v08`~~ : fait le 19/11 à 16 h 21 (validation 10/10, docs/MISE-EN-SERVICE.md).
@@ -11,6 +11,12 @@
 5. Réindexation sur base parallèle pour la récupération contextuelle (piste 4).
 
 ## Prochain agent (dans l'ordre)
+0000000000. **État au 23/11, 15 h 20** (HANDOVER, « Mission V0.18 ») :
+   - V0.17 en production depuis le 23/11 à 14 h 16 (étiquette de retour arrière `prod-avant-v017`) ;
+   - V0.18 prête : branche `v018`, étiquette `v018-rc1`, rapport `docs/V018-SURVEILLANCE.md` sur la branche ;
+     fusion, minuteur de surveillance et ntfy : chacun sur accord distinct du propriétaire ;
+   - contrôler le passage du minuteur de l'Observatoire du 24/11 vers 7 h 45 (`journalctl --user -u fygo-observatoire --since today`) ;
+   - propositions suivantes : docs/V018-SURVEILLANCE.md § 10.
 000000000. **État au 23/11** (HANDOVER, « Mission nocturne V0.16 + V0.17 ») :
    - V0.16 en production depuis le 22/11 à 23 h ;
    - minuteur `fygo-observatoire.timer` actif (7 h 40, `--dues`) : contrôler son premier passage du 23/11 ;
