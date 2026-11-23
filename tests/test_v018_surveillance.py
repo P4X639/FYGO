@@ -495,7 +495,8 @@ class Branchement(unittest.TestCase):
         self.assertTrue((root / "fygo/surveillance.html").exists())
         self.assertIn('id = "surveillance"', (root / "fygo/services.toml").read_text())
         unit = (root / "deploy/fygo-surveillance.timer").read_text()
-        self.assertIn("NON INSTALLÉE", unit)
+        self.assertIn("INSTALLÉE le 23/11/2026", unit)
+        self.assertIn("NoNewPrivileges=yes", (root / "deploy/fygo-surveillance.service").read_text())
 
 
 if __name__ == "__main__":

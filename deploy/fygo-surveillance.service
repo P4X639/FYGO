@@ -1,4 +1,4 @@
-# V0.18 — NON INSTALLÉE : préparée, activation soumise à l'accord du propriétaire (docs/V018-SURVEILLANCE.md § 9).
+# V0.18 — INSTALLÉE le 23/11/2026 (palier 2, accord du propriétaire) : copie dans ~/.config/systemd/user, enable --now du .timer.
 # Installation : cp deploy/fygo-surveillance.{service,timer} ~/.config/systemd/user/ ; systemctl --user daemon-reload ;
 # systemctl --user enable --now fygo-surveillance.timer. Retour arrière : disable --now, suppression des deux fichiers.
 [Unit]
@@ -12,3 +12,6 @@ Nice=15
 CPUQuota=20%
 MemoryMax=256M
 TimeoutStartSec=2min
+# permissions : aucun gain de privilège ; base et fichiers créés lisibles par l'utilisateur seul
+NoNewPrivileges=yes
+UMask=0077
