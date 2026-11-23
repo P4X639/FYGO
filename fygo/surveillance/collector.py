@@ -37,7 +37,7 @@ SEUILS = {"http_lent_s": 2.0, "http_delai_s": 5.0, "ram_dispo_avert_gio": 4.0, "
           "swap_avert_gio": 8.0, "disque_libre_avert_gio": 50.0, "disque_libre_crit_gio": 15.0, "temp_avert_c": 90.0,
           "temp_crit_c": 100.0, "vram_avert_pct": 92.0, "modele_inactif_s": 1800, "llm_erreurs_1h": 1,
           "redemarrages_24h": 3, "sauvegarde_avert_h": 30, "sauvegarde_crit_h": 54, "complete_avert_j": 8,
-          "refus_1h": 30, "mission_longue_h": 6, "collecte_lente_s": 30, "regression_pts": 5.0}
+          "refus_1h": 30, "observatoire_marge_h": 6, "mission_longue_h": 6, "collecte_lente_s": 30, "regression_pts": 5.0}
 # motif des journaux (insensible à la casse : journalctl --grep l'est quand le motif est en minuscules)
 JOURNAL_GREP = r"error|erreur|exception|failed|échec|critical|fatal|panic|out of memory|\boom\b|warn|denied|refus"
 # lignes sans valeur diagnostique : cadres de trace Python (la ligne finale « XxxError: … » est gardée), compteurs à zéro
@@ -535,10 +535,14 @@ class Collector:
                            "sources": len(src), "sources_en_echec": [{"nom": r["name"], "erreur": redact(r["last_error"], 160)} for r in err],
                            "frequence_j": FREQUENCY[s]}
                 ctx["m"][f"observatoire.{s}.enregistrements"] = n
-                lim = 48 * FREQUENCY[s]
+                # échéance manquée : fréquence + marge (aléa du minuteur, rattrapage au démarrage, durée de collecte) ; l'Observatoire
+                # n'étiquette « ancien » qu'à 2 périodes (48 h × fréquence) : l'alerte précède cette étiquette d'une période
+                lim = 24 * FREQUENCY[s] + self.s["seuils"]["observatoire_marge_h"]
                 etat = "avertissement" if age_h is None or age_h > lim else "ok"
                 ctx["f"].append(F(f"observatoire:{s}:fraicheur", "observatoire", title, etat, age_h, f"≤ {lim} h",
-                                  "jamais collecté" if age_h is None else f"dernière réussite il y a {age_h} h", "intel.db (sources)",
+                                  "jamais collecté" if age_h is None else f"dernière réussite il y a {age_h} h" + (
+                                      " (collecte attendue manquée ; « ancien » dans l'Observatoire au-delà de "
+                                      f"{48 * FREQUENCY[s]} h)" if age_h > lim else ""), "intel.db (sources)",
                                   "données affichées périmées", "python3 -m fygo intel observatoire --resume"))
                 ctx["f"].append(F(f"observatoire:{s}:sources", "observatoire", title, "information" if err else "ok", len(err),
                                   "0 source en échec", f"{len(err)} source(s) en échec sur {len(src)}", "intel.db (sources)"))

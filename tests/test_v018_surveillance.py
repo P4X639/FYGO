@@ -305,10 +305,23 @@ class Scenarios(Base):
         idb.db.commit()
         self.run_n(1)
         self.assertEqual(self.ctl("observatoire:derniere_collecte")["etat"], "critique")
-        self.assertEqual(self.ctl("observatoire:tarifs:fraicheur")["etat"], "avertissement")      # 96 h > 48 h
+        self.assertEqual(self.ctl("observatoire:tarifs:fraicheur")["etat"], "avertissement")      # 96 h > 30 h
         self.assertIn("observatoire:derniere_collecte", {i["controle"] for i in self.open_incidents()})
         self.assertTrue(self.view().overview()["collectes_en_echec"])
         self.assertEqual(self.view().events(gravite="critique")["evenements"][0]["service"], "fygo-observatoire")
+
+    def test_seuil_de_fraicheur_observatoire(self):
+        from fygo.intel.db import IntelDB
+        from fygo.intel.observatoire import Observatoire
+        idb = IntelDB(self.data / "intel.db")
+        Observatoire(idb)
+        for name, age_h in (("obs:tarifs:a", 24.2), ("obs:github:a", 31), ("obs:benchmarks:a", 170), ("obs:modeles:a", 175)):
+            idb.db.execute("INSERT INTO sources(name, last_ok) VALUES(?, ?)", (name, T0 - age_h * 3600))
+        idb.db.commit()
+        self.run_n(1)
+        got = {s: self.ctl(f"observatoire:{s}:fraicheur")["etat"] for s in ("tarifs", "github", "benchmarks", "modeles")}
+        # quotidien : 24,2 h normal (passage du jour fait), 31 h = collecte du jour manquée ; hebdomadaire : 170 h ≤ 174 h
+        self.assertEqual(got, {"tarifs": "ok", "github": "avertissement", "benchmarks": "ok", "modeles": "avertissement"})
 
     def test_minuteur_en_echec(self):
         self.env.timers["fygo-backup"] = {"LoadState": "loaded", "ActiveState": "active", "UnitFileState": "enabled",

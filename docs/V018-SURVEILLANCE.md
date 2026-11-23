@@ -52,7 +52,7 @@ Testés sur la machine réelle (lecture seule de la production) et par les tests
 | | état, mémoire GPU mesurée et estimée, dernière activité, veille, latence médiane, débit, bancs | affichage | — |
 | RAG | `rag:B:vecteurs` extraits sans vecteur | avertissement | 0 |
 | | `rag:eval:F` régression d'une évaluation enregistrée | avertissement (levé par l'évaluation suivante) | baisse ≤ 5 points |
-| Observatoire | `observatoire:S:fraicheur` | avertissement | ≤ 48 h × fréquence |
+| Observatoire | `observatoire:S:fraicheur` collecte attendue manquée | avertissement | ≤ 24 h × fréquence + 6 h (30 h ; 174 h pour les benchmarks) — l'Observatoire n'affiche « ancien » qu'à 48 h × fréquence |
 | | `observatoire:S:sources` sources en échec | information | 0 |
 | | `observatoire:derniere_collecte` | critique si « échec » | — |
 | | cohérence (`Observatoire.controle()`, au plus une fois par heure), quotas, enregistrements | affichage | — |
