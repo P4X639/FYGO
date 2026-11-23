@@ -107,7 +107,7 @@ async function resume() {
     <div class="card" id="r-fiab"><span class="na">Fiabilité des sources : chargement…</span></div>
     <div class="card" id="r-pistes"></div>
     <div class="card"><h2>Dernières 24 heures</h2>${digest(d.jour)}</div><div class="card"><h2>Bilan des 7 derniers jours</h2>${digest(d.semaine)}</div>
-    <p class="small mut">Dernière collecte : ${lc ? `${esc(date(lc.started))} — ${esc(lc.status)}, ${esc(lc.requests)} requêtes (${esc(lc.cached)} servies par le cache), ${esc(((lc.bytes || 0) / 1048576).toFixed(1))} Mo, ${esc(((lc.ended || lc.started) - lc.started).toFixed(0))} s` : "aucune"}.
+    <p class="small mut">Dernière collecte : ${lc ? `${esc(date(lc.started))} — ${esc((lc.diagnostic && lc.diagnostic.detail) || lc.status)}, ${esc(lc.requests)} requêtes (${esc(lc.cached)} servies par le cache), ${esc(((lc.bytes || 0) / 1048576).toFixed(1))} Mo, ${esc(((lc.ended || lc.started) - lc.started).toFixed(0))} s` : "aucune"}.
     Collecte manuelle : <code>python3 -m fygo intel observatoire</code> (sections à échéance seulement : <code>--dues</code>). Collecte automatique : minuteur quotidien vers 7 h 40 (<code>fygo-observatoire.timer</code>, sections à échéance) ; la date de dernière collecte ci-dessus fait foi.</p>`;
   api("/api/observatoire/pistes").then(pi => {
     const li = x => `<li>${link(x.url, x.titre)} ${x.licence ? `<span class="tag">${esc(x.licence)}</span>` : ""}<br><span class="small mut">${esc(x.justification)}${x.reserve ? " — " + esc(x.reserve) : ""}. Étape suivante : ${esc(x.prochaine_etape)}</span></li>`;
@@ -246,6 +246,8 @@ async function comparer() {
   $("b-cb").innerHTML = c.positions.length ? `<div class="tbl"><table><thead><tr><th>Dimension</th><th>Tableau</th><th>Système</th><th>Rang</th><th>Score</th><th>Date</th></tr></thead><tbody>` +
     c.positions.map(x => `<tr><td>${esc(x.dimension)}</td><td class="small">${esc(x.benchmark)} ${esc(x.tableau || "")}<br><span class="mut">${esc(x.nature)}</span></td><td>${esc(x.systeme)}</td><td class="n">${esc(x.rang)} / ${esc(x.sur)}</td><td class="n">${num(x.score, 2)} <span class="small mut">${esc(x.unite || "")}</span></td><td class="small">${esc(x.date || "")}${old(x.date, 365)}</td></tr>`).join("") +
     `</tbody></table></div><p class="small mut">${esc(c.total)} position(s). ${esc(c.regle)}.</p>` : `<p class="na">Aucune position pour « ${esc(q)} ».</p>`;
+  if (c.correspondance && c.correspondance !== "aucune")   // V0.18 : mode de correspondance affiché (exacte prioritaire, sinon sous-chaîne)
+    $("b-cb").insertAdjacentHTML("afterbegin", `<p class="small"><span class="tag ${c.correspondance === "exacte" ? "ok" : "warn"}">correspondance ${esc(c.correspondance)}</span> <span class="mut">${esc(c.note || "")}</span></p>`);
 }
 
 function evo(r, c) {      // V0.15 : rang par rapport à la publication précédente (LMArena), jamais déduit de la collecte
