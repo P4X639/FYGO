@@ -37,7 +37,7 @@ SEUILS = {"http_lent_s": 2.0, "http_delai_s": 5.0, "ram_dispo_avert_gio": 4.0, "
           "swap_avert_gio": 8.0, "disque_libre_avert_gio": 50.0, "disque_libre_crit_gio": 15.0, "temp_avert_c": 90.0,
           "temp_crit_c": 100.0, "vram_avert_pct": 92.0, "modele_inactif_s": 1800, "llm_erreurs_1h": 1,
           "redemarrages_24h": 3, "sauvegarde_avert_h": 30, "sauvegarde_crit_h": 54, "complete_avert_j": 8,
-          "refus_1h": 30, "observatoire_marge_h": 6, "mission_longue_h": 6, "collecte_lente_s": 30, "regression_pts": 5.0}
+          "refus_1h": 30, "observatoire_marge_h": 6, "renvois_invalides_part": 0.05, "mission_longue_h": 6, "collecte_lente_s": 30, "regression_pts": 5.0}
 # motif des journaux (insensible à la casse : journalctl --grep l'est quand le motif est en minuscules)
 JOURNAL_GREP = r"error|erreur|exception|failed|échec|critical|fatal|panic|out of memory|\boom\b|warn|denied|refus"
 # lignes sans valeur diagnostique : cadres de trace Python (la ligne finale « XxxError: … » est gardée), compteurs à zéro
@@ -459,7 +459,7 @@ class Collector:
     def _rag(self, ctx):
         env, now, m, S = self.env, ctx["now"], ctx["m"], self.s["seuils"]
         c = env.sqlite_ro(self.cfg.db_path)
-        bases, errs = [], {}
+        bases, errs, rag_stats = [], {}, None
         if c:
             try:
                 has_kb = c.execute("SELECT 1 FROM sqlite_master WHERE name='kb_chunks'").fetchone()
@@ -472,6 +472,16 @@ class Collector:
                                    "AND (json_extract(data,'$.error') IS NOT NULL OR json_extract(data,'$.erreur') IS NOT NULL) GROUP BY kind",
                                    (now - 86400,)).fetchall():
                     errs[r["kind"]] = r["n"]
+                # V0.19 — renvois et latence des réponses RAG (24 h) : COMPTEURS seulement, jamais le texte des questions
+                cit = c.execute("SELECT COUNT(*) AS n, SUM(json_array_length(json_extract(data,'$.invalid'))) AS invalides, "
+                                "SUM(CASE WHEN json_array_length(json_extract(data,'$.cited')) = 0 THEN 1 ELSE 0 END) AS sans_renvoi, "
+                                "SUM(json_array_length(json_extract(data,'$.cited'))) AS renvois "
+                                "FROM events WHERE kind='chat_rag' AND ts >= ? AND json_valid(data)", (now - 86400,)).fetchone()
+                ft = [r[0] for r in c.execute("SELECT json_extract(data,'$.first_token_s') FROM events WHERE kind='chat_rag' AND ts >= ? "
+                                              "AND json_valid(data) AND json_extract(data,'$.first_token_s') IS NOT NULL", (now - 86400,))]
+                rag_stats = {"reponses_24h": cit["n"], "renvois_invalides_24h": cit["invalides"] or 0,
+                             "reponses_sans_renvoi_24h": cit["sans_renvoi"] or 0, "renvois_24h": cit["renvois"] or 0,
+                             "premier_jeton_median_s": round(statistics.median(ft), 2) if ft else None}
             finally:
                 c.close()
         for b in bases:
@@ -481,6 +491,23 @@ class Collector:
                               f"{b['docs']} documents, {b['chunks']} extraits, {miss} sans vecteur", "fygo.db (kb_docs, kb_chunks)",
                               "recherche sémantique incomplète sur cette base", f"python3 -m fygo kb list ; réindexer la base {b['name']}"))
         m["rag.erreurs_recherche_24h"] = sum(errs.values()) if c else None
+        if rag_stats:
+            n, inv = rag_stats["reponses_24h"], rag_stats["renvois_invalides_24h"]
+            m["rag.reponses_24h"] = n
+            if n:
+                m["rag.renvois_invalides_24h"] = inv
+                m["rag.reponses_sans_renvoi_24h"] = rag_stats["reponses_sans_renvoi_24h"]
+                m["rag.premier_jeton_median_s"] = rag_stats["premier_jeton_median_s"]
+            tot = rag_stats["renvois_24h"] + inv
+            part = inv / tot if tot else None
+            # information seulement : un renvoi invalide est retiré de la réponse par l'adaptateur, il ne trompe pas l'usager
+            ctx["f"].append(F("rag:renvois_invalides", "rag", "renvois des réponses RAG (24 h)",
+                              "information" if part is not None and n >= 5 and part > S["renvois_invalides_part"] else "ok",
+                              inv if n else None, f"≤ {round(100 * S['renvois_invalides_part'])} % des renvois sur 24 h (≥ 5 réponses)",
+                              f"{n} réponses RAG, {rag_stats['renvois_24h']} renvois valides, {inv} invalides, "
+                              f"{rag_stats['reponses_sans_renvoi_24h']} réponses sans renvoi" if n else "aucune réponse RAG en 24 h",
+                              "fygo.db (événements chat_rag : compteurs seulement)", "renvois inventés par le modèle, retirés à l'affichage",
+                              "python3 -m chat.eval_form --answers ; evals/citation_check.py"))
         evals = []
         for name in EVAL_FILES:
             p = self.data / name
@@ -509,7 +536,7 @@ class Collector:
                                   f"var/{name} (dernière évaluation enregistrée)", "qualité des réponses ou des renvois en baisse",
                                   "relancer l'évaluation correspondante et comparer les lignes en échec"))
                 m[key] = score
-        ctx["vues"]["rag"] = {"date": now, "bases": bases, "erreurs_recherche_24h": errs, "evaluations": evals,
+        ctx["vues"]["rag"] = {"date": now, "bases": bases, "erreurs_recherche_24h": errs, "evaluations": evals, "reponses": rag_stats,
                               "note": "aucune recherche ni évaluation n'est lancée par la surveillance : derniers résultats enregistrés"}
 
     # ------------------------------------------------------------------------------------------------ Observatoire

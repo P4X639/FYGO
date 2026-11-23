@@ -95,3 +95,30 @@ class Efficacite(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RenvoisRag(Base):
+    def _ev(self, cited, invalid, q="question privée de l'usager : mon adresse est 3 rue X"):
+        self.store.db.execute("INSERT INTO events(ts, kind, data) VALUES(?, 'chat_rag', ?)",
+                              (self.env.t - 60, json.dumps({"question": q, "cited": cited, "invalid": invalid, "first_token_s": 2.0})))
+        self.store.db.commit()
+
+    def test_compteurs_sans_texte_des_questions(self):
+        for _ in range(4):
+            self._ev([1, 2], [])
+        self._ev([], [7, 8])
+        self.run_n(1)
+        c = self.ctl("rag:renvois_invalides")
+        self.assertEqual(c["etat"], "information")              # 2 invalides sur 10 renvois > 5 %, 5 réponses
+        self.assertEqual(c["valeur"], "2")
+        self.assertIn("1 réponses sans renvoi", c["detail"])
+        dump = json.dumps(self.db.rows("SELECT * FROM etat")) + json.dumps(self.db.rows("SELECT * FROM controles"))
+        self.assertNotIn("adresse", dump)                         # le texte des questions n'est jamais stocké
+        self.assertEqual(self.open_incidents("rag:renvois"), [])  # information : jamais d'incident
+
+    def test_aucune_reponse_indisponible_pas_zero(self):
+        self.run_n(1)
+        c = {c["controle"]: c for c in self.view().controls()}["rag:renvois_invalides"]
+        self.assertEqual(c["etat"], "ok")
+        self.assertEqual(c["nature"], "indisponible")
+        self.assertNotIn("rag.renvois_invalides_24h", self.view().metrics())
