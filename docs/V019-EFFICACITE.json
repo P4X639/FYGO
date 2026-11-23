@@ -354,7 +354,7 @@
      "gain": "+10"
     },
     {
-     "nom": "Missions historiques « terminées » à tort",
+     "nom": "Missions historiques « terminées » à tort que le système sait reconnaître",
      "avant": {
       "valeur": 0,
       "unite": "",
@@ -366,7 +366,7 @@
       "nature": "mesuré"
      },
      "gain": "4 reclassées",
-     "commentaire": "réévaluation en lecture seule : 1, 3, 8 → à relire ; 32 → annulée"
+     "commentaire": "avant : aucune détectée par le code de main ; après : 4 reclassées en lecture seule (1, 3, 8 → à relire ; 32 → annulée)"
     },
     {
      "nom": "Double lancement d'une mission identique",
@@ -502,6 +502,66 @@
       "nature": "mesuré"
      },
      "gain": "−3"
+    }
+   ]
+  },
+  {
+   "id": "Coût",
+   "nom": "Coût de la mission",
+   "deploiement": "non livré",
+   "synthese": "Ressources consommées par la mission elle-même (et non par FYGO en service).",
+   "mesures": [
+    {
+     "nom": "Appels d'outils des 3 sous-agents",
+     "avant": null,
+     "apres": {
+      "valeur": 187,
+      "nature": "mesuré"
+     },
+     "gain": null,
+     "commentaire": "58 (A), 59 (B), 70 (D)"
+    },
+    {
+     "nom": "Jetons des 3 sous-agents",
+     "avant": null,
+     "apres": {
+      "valeur": 589261,
+      "nature": "mesuré"
+     },
+     "gain": null,
+     "commentaire": "compteur de l'outil de délégation"
+    },
+    {
+     "nom": "Appels et jetons du coordinateur",
+     "avant": null,
+     "apres": {
+      "valeur": null,
+      "nature": "indisponible"
+     },
+     "gain": null,
+     "commentaire": "non exposés à la session ; ordre de grandeur estimé dans NIGHT_REPORT_12H.md"
+    },
+    {
+     "nom": "Temps GPU",
+     "avant": null,
+     "apres": {
+      "valeur": 57,
+      "unite": "min",
+      "nature": "mesuré"
+     },
+     "gain": null,
+     "commentaire": "A 50 min, E 6 min, D 40 s"
+    },
+    {
+     "nom": "Suite complète des tests",
+     "avant": null,
+     "apres": {
+      "valeur": 419,
+      "unite": "s",
+      "nature": "mesuré"
+     },
+     "gain": null,
+     "commentaire": "une seule exécution, 1 012 tests"
     }
    ]
   }
