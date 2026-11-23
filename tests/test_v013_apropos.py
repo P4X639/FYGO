@@ -50,7 +50,8 @@ class TestNiveaux(Base):
         for k in ("publiee", "main", "deploye", "fonctions"):
             self.assertTrue(n[k]["source"], k)
         self.assertEqual(n["publiee"]["version"], declared()[0])
-        self.assertEqual(n["main"]["developpement_declare"], declared()[1])
+        from fygo.version import info as version_info                 # V0.16 : déduite des étiquettes candidates (pas de None figé)
+        self.assertEqual(n["main"]["developpement_declare"], version_info()["development"])
         ref = "main" if git("rev-parse", "-q", "--verify", "refs/heads/main") else "HEAD"
         self.assertEqual(n["main"]["commit"], git("rev-parse", "--short", ref))
         # la version publiée et le code sur main sont deux choses : les candidates ne sont jamais la version publiée
