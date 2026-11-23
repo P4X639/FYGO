@@ -171,6 +171,10 @@ class Collector:
         if head:
             self.db.set_state("depot:head", head)
         S = self.s["seuils"]
+        from concurrent.futures import ThreadPoolExecutor
+        urls = {u: x for u, x in self.s["services"].items() if x}
+        with ThreadPoolExecutor(max_workers=max(1, len(urls))) as pool:     # en parallèle : un service lent ne retarde pas les autres
+            answers = dict(zip(urls, pool.map(lambda x: env.http(x, timeout=S["http_delai_s"]), urls.values())))
         for unit, url in self.s["services"].items():
             sd = env.systemd(unit + ".service") if self.s["systemd"] else {"ActiveState": "active", "SubState": "running"}
             row = {"service": unit, "systemd": None, "pid": None, "demarre": None, "redemarrages": None, "http": None,
@@ -220,7 +224,7 @@ class Collector:
                                       f"{rs} redémarrage(s) automatique(s) en 24 h", "systemd NRestarts (historique)",
                                       "service instable", f"journalctl --user -u {unit} --since -24h | grep -i -E 'error|failed'"))
             if url:
-                r = env.http(url, timeout=S["http_delai_s"])
+                r = answers[unit]
                 row["http"], row["latence_s"] = r.get("code"), r.get("latence_s") if r.get("code") else None
                 if r.get("code"):
                     ctx["m"][f"service.{unit}.latence_s"] = r["latence_s"]
