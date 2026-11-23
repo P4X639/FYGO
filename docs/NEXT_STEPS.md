@@ -11,6 +11,12 @@
 5. Réindexation sur base parallèle pour la récupération contextuelle (piste 4).
 
 ## Prochain agent (dans l'ordre)
+00000000000. **Reprise après le 24/11 à 16 h — bilan de l'observation de 24 h de la surveillance** (HANDOVER, « Fusion V0.18 ») :
+   - lire le dernier `var/reports/surveillance-bilan-*.md` (ou `python3 scripts/surveillance-bilan.py --heures 24`) ;
+   - présenter : incidents, faux positifs probables, anomalies, ressources, passages manquants, propositions de seuils ;
+   - ne rien modifier sans accord ; ntfy reste inactif ; retirer ensuite `fygo-surveillance-bilan.timer` (ponctuel) ;
+   - vérifier aussi le passage de l'Observatoire du 24/11 vers 7 h 45 (premier avec le code V0.18 : migration de la
+     colonne `obs_collects.diagnostic`, nouvelle règle d'échéance).
 0000000000. **État au 23/11, 15 h 20** (HANDOVER, « Mission V0.18 ») :
    - V0.17 en production depuis le 23/11 à 14 h 16 (étiquette de retour arrière `prod-avant-v017`) ;
    - V0.18 prête : branche `v018`, étiquette `v018-rc1`, rapport `docs/V018-SURVEILLANCE.md` sur la branche ;

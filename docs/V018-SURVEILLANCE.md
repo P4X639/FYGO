@@ -1,7 +1,7 @@
 # V0.18 — Centre de surveillance : rapport de la release candidate `v018-rc1` (23/11/2026)
 
-Branche `v018`, clone `~/experiments/fygo-v018`, partie de `main` b96db16 (V0.17 en production). **Rien de la V0.18
-n'est en production** : ni fusion, ni redémarrage, ni minuteur installé.
+Branche `v018`, partie de `main` b96db16. **Fusionnée le 23/11 (17d6dfc, palier 1) ; minuteur installé le 23/11 à 15 h 43
+(palier 2) ; ntfy non activé.** Bilan d'observation : `scripts/surveillance-bilan.py`.
 
 ## 1. Architecture
 

@@ -809,3 +809,30 @@ se développe dans un clone isolé et ne touche pas la production.
 1. Fusion de `v018-rc1` (palier 1 : sauvegarde, `prod-avant-v018`, fusion, redémarrage de fygo-ui seul).
 2. Installation du minuteur `fygo-surveillance.timer` (palier 2, toutes les 5 min).
 3. Activation de ntfy pour le niveau critique (palier 3).
+
+## Fusion V0.18 + palier 2 de la surveillance, 23/11 (15 h 25 → 16 h 05), accord du propriétaire
+
+- **Avant** : sauvegarde `~/backups/fygo-full-20261123-152…` vérifiée 14/14 ; 5 services actifs ; release-check avant
+  fusion : 1 test en échec (`TestNiveaux`) — test figé sur « pas de version en développement », faux dès qu'une candidate
+  non fusionnée existe (`v018-rc1`) : corrigé (4070181), sans changement de code.
+- **Palier 1** : étiquette `prod-avant-v018` = 4070181 ; fusion 17d6dfc (conflit du seul CHANGELOG) ; **seul fygo-ui
+  redémarré** (deux fois : fusion, puis alignement sur 994ac2f). release-check après fusion : **11/11, 968 tests**.
+  Routes `/`, `/surveillance`, `/dashboard`, `/observatoire`, `/a-propos`, `/missions` et API : 200. Firefox 1 280 et
+  390 px sur la production : 11 onglets, aucune erreur JavaScript, aucun débordement.
+- **Palier 2** : `fygo-surveillance.timer` installé et actif (toutes les 5 min, unité durcie `NoNewPrivileges`,
+  `UMask=0077`). Passages réels : 15 h 43, 15 h 49, 15 h 55… code 0, 0,11 s de CPU, ≈ 40 Mio, ≈ 132 lignes écrites,
+  1,3 s (plafond CPU 20 %) ; base `var/surveillance.db` en 600 ; 0 incident.
+- **Correctif après fusion (20f03fe)** : alerte de fraîcheur de l'Observatoire à l'échéance manquée (24 h × fréquence
+  + 6 h) au lieu de 48 h × fréquence, qui n'alertait qu'après DEUX collectes manquées et pouvait basculer pendant la
+  collecte du surlendemain. L'étiquette « ancien » de l'Observatoire reste à 48 h × fréquence.
+- **ntfy : NON activé** (décision du propriétaire) ; les alertes restent dans l'interface pour analyser les faux positifs.
+- **Observation de 24 h, autonome** : `fygo-surveillance-bilan.timer` (ponctuel, **24/11 à 16 h**, rattrapé au démarrage)
+  écrit `var/reports/surveillance-bilan-AAAAMMJJ-HHMM.md` (lecture seule, sans Claude). À tout moment :
+  `python3 scripts/surveillance-bilan.py --heures 24`. Contenu : passages manquants, incidents et faux positifs probables,
+  anomalies, ressources (médiane, p95, max), propositions de seuils, rétention.
+- **Retour arrière** :
+  - minuteurs : `systemctl --user disable --now fygo-surveillance.timer fygo-surveillance-bilan.timer`, puis suppression
+    des quatre fichiers `fygo-surveillance*` de `~/.config/systemd/user` et `daemon-reload` ;
+  - code : `git reset --hard prod-avant-v018` puis `systemctl --user restart fygo-ui` ;
+  - données : `var/surveillance.db*` supprimable sans effet sur le reste.
+- **Aperçu isolé `essai v018`** : arrêté.
