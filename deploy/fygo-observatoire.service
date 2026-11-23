@@ -1,5 +1,5 @@
-# PROPOSITION V0.13, révisée V0.15 — NON INSTALLÉE. L'activation (copie dans ~/.config/systemd/user, enable --now du .timer) est une
-# décision du propriétaire (docs/V013-OBSERVATOIRE.md, « Planification »).
+# V0.13, révisée V0.15 — INSTALLÉE le 22/11/2026 à 23 h 25 (palier 2, accord du propriétaire) : copie dans ~/.config/systemd/user,
+# enable --now du .timer. Retour arrière : docs/V015-PALIER2.md § 4.
 [Unit]
 Description=FYGO OS — Observatoire IA : collecte déterministe (GitHub, modèles, benchmarks, tarifs), sans LLM ni GPU ; n'installe rien
 

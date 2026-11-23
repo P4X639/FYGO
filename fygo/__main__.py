@@ -164,6 +164,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--dues", action="store_true", help="observatoire : collecte incrémentale, seulement les sections arrivées à échéance")
     p.add_argument("--controle", action="store_true", help="observatoire : contrôles de cohérence et de provenance, sans collecte")
     p.add_argument("--pistes", action="store_true", help="observatoire : pistes pour la feuille de route FYGO (propositions, sans collecte)")
+    p.add_argument("--recommandations", action="store_true", help="observatoire : recommandations priorisées et explicables (V0.17, sans collecte)")
     p.add_argument("--only", nargs="*", help="collect : préfixes de sources (flux:, releases:, arxiv:, hf:, github:, searxng:)")
     p.add_argument("--phases", nargs="*", help="run : phases à exécuter (inventaire collecte analyse resumes base synthese)")
     p.add_argument("--trigger", default="manuel", help="run : minuterie | manuel | reprise")
@@ -544,11 +545,16 @@ def main(argv: list[str] | None = None) -> int:
             out(o.controle())
         elif a.pistes:
             out(o.pistes())
+        elif a.recommandations:
+            out(o.recommendations())
         elif a.resume:
             out(o.summary())
         else:
             secs = o.due_sections() if a.dues else a.sections
-            out(o.collect(secs) if secs != [] else {"etat": "rien à collecter : aucune section arrivée à échéance"})
+            res = o.collect(secs) if secs != [] else {"etat": "rien à collecter : aucune section arrivée à échéance"}
+            out(res)
+            if res.get("etat") == "échec":                    # V0.17 : aucune section aboutie → systemd marque l'échec
+                sys.exit(1)
     elif a.cmd == "intel" and a.action == "sources":           # V0.14 : audit des sources en échec, lecture seule
         from .intel.audit import audit
         from .intel.db import IntelDB

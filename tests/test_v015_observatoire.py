@@ -116,7 +116,7 @@ class Interface(unittest.TestCase):
     def test_minuteur_propose_incremental_et_non_installe(self):
         svc = (ROOT / "deploy/fygo-observatoire.service").read_text(encoding="utf-8")
         self.assertIn("-m fygo intel observatoire --dues", svc)
-        self.assertIn("NON INSTALLÉE", svc)
+        self.assertIn("INSTALLÉE le 22/11/2026", svc)                          # V0.17 : palier 2 activé (accord du propriétaire)
 
 
 if __name__ == "__main__":

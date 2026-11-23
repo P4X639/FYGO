@@ -26,6 +26,7 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 
+from . import obs_analyse as A
 from .db import IntelDB
 from .sources import UA, SourceError, clean, fingerprint, iso, norm_url, parse_feed, read_all
 
@@ -194,12 +195,13 @@ GH_DOMAINS = {   # domaine affiché → (requête de recherche des émergents, m
     "vidéo": ("topic:video-generation", r"\b(video|vidéo)\b"),
     "sécurité": ("topic:llm-security", r"\b(security|jailbreak|guardrails?|prompt injection|red[- ]team)\b"),
     "optimisation GPU": ("topic:gpu llm", r"\b(gpu|cuda|rocm|vulkan|kernel|triton|flash[- ]attention)\b"),
+    "évaluation": ("topic:llm-evaluation", r"\b(evals?|evaluation|benchmark\w*|leaderboards?|llm[- ]as[- ]a[- ]judge)\b"),   # V0.17
     "outils développeurs": ("topic:developer-tools ai", r"\b(cli|ide|copilot|coding|code assistant|sdk|developer)\b"),
 }
 GH_CONFIRMED = ["topic:llm stars:>15000", "topic:ai-agents stars:>8000", "topic:rag stars:>5000"]
 FYGO_INTERESTS = {"inférence": 1.0, "quantification": 0.9, "RAG": 0.9, "agents": 0.8, "MCP": 0.8, "LLM": 0.7,
                   "optimisation GPU": 0.8, "multimodal": 0.6, "audio": 0.5, "vision": 0.5, "vidéo": 0.4, "sécurité": 0.6,
-                  "outils développeurs": 0.5}
+                  "outils développeurs": 0.5, "évaluation": 0.7}
 FYGO_KEYWORDS = re.compile(r"(?i)\b(llama\.cpp|gguf|vulkan|rocm|amd|strix|local|offline|self[- ]hosted|on[- ]device|open[- ]weight)\b")
 PERMISSIVE = {"mit", "apache-2.0", "bsd-3-clause", "bsd-2-clause", "isc", "mpl-2.0", "unlicense"}
 
@@ -312,6 +314,16 @@ DIMENSIONS = {"code": "code", "agents": "code", "code (préférence humaine)": "
 USAGES = ["code", "agents", "code (préférence humaine)", "développement web", "connaissances", "raisonnement", "maths",
           "maths (préférence humaine)", "requêtes difficiles (préférence humaine)", "suivi des consignes", "préférence humaine",
           "open weights", "performance/coût", "inférence locale", "vision", "contexte long", "rapidité"]
+
+# V0.17 — dimensions demandées → usages (tableaux) existants, toujours présentés séparément
+MATRICE = {"raisonnement": ["raisonnement", "maths", "maths (préférence humaine)", "requêtes difficiles (préférence humaine)"],
+           "programmation": ["code", "code (préférence humaine)", "développement web"],
+           "connaissances": ["connaissances"], "multimodal": ["vision"],
+           "qualité conversationnelle": ["préférence humaine", "suivi des consignes"],
+           "performances d'inférence": ["inférence locale"], "coût": ["performance/coût"]}
+NATURE_MESURE = {"LMArena": "mesure publique (votes de préférence)", "SWE-bench": "mesure publique (résultats soumis ; « Verified » contrôlés)",
+                 "Open LLM Leaderboard (Hugging Face)": "mesure publique archivée (harnais Hugging Face)",
+                 "mesures locales FYGO (bancs fygo intel bench)": "mesure locale FYGO"}
 
 OPENROUTER = "https://openrouter.ai/api/v1/models"
 SUBSCRIPTIONS = [   # aucune grille lisible par programme : prix « non vérifié » tant qu'une saisie manuelle datée n'existe pas
@@ -527,6 +539,7 @@ class Observatoire:
     def _source(self, name: str, ok: bool, n: int = 0, new: int = 0, err: str = "") -> None:
         now = self.clock()
         if ok:
+            getattr(self, "_ok_sections", set()).add(name.split(":")[1] if name.count(":") else name)
             self.db.execute("INSERT INTO sources(name, last_ok, fetched, new) VALUES(?,?,?,?) ON CONFLICT(name) DO UPDATE SET "
                             "last_ok=excluded.last_ok, fetched=excluded.fetched, new=excluded.new", (name, now, n, new))
         else:
@@ -548,6 +561,7 @@ class Observatoire:
             rid = self.db.execute("INSERT INTO obs_collects(started, sections, status) VALUES(?,?,?)",
                                   (t0, json.dumps(secs), "en cours")).lastrowid
             stats, errors = {}, []
+            self._ok_sections = set()
             for s in secs:
                 fn = {"github": self.collect_github, "modeles": self.collect_models, "benchmarks": self.collect_benchmarks,
                       "tarifs": self.collect_prices}[s]
@@ -558,7 +572,8 @@ class Observatoire:
                     errors.append(f"{s}: {type(e).__name__}: {str(e)[:200]}")
                     stats[s] = {"erreur": str(e)[:200]}
                 stats[s]["requetes"] = h.requests - r0
-            status = "terminé" if not errors else "partiel"
+            abouties = [s for s in secs if s in self._ok_sections and "erreur" not in stats[s]]
+            status = "terminé" if not errors else "partiel" if abouties else "échec"     # V0.17 : échec = aucune section aboutie
             self.db.execute("UPDATE obs_collects SET ended=?, status=?, requests=?, cached=?, bytes=?, records=?, errors=? WHERE id=?",
                             (self.clock(), status, h.requests, h.cached, h.bytes, json.dumps(stats, ensure_ascii=False),
                              json.dumps(errors, ensure_ascii=False), rid))
@@ -616,7 +631,7 @@ class Observatoire:
         since30 = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now - 30 * DAY))
         for i, m in enumerate(metas):
             old = prev.get(m["nom"]) or {}
-            for k in ("contributeurs", "commits_30j", "releases", "derniere_release"):
+            for k in ("contributeurs", "commits_30j", "releases", "derniere_release", "dates_releases"):
                 m[k] = old.get(k)                              # valeurs précédentes conservées si non recollectées
             m["enrichi"] = old.get("enrichi")
             if i >= enrich:
@@ -631,6 +646,7 @@ class Observatoire:
                 rels = [x for x in rels if isinstance(x, dict) and not x.get("draft")]
                 m["releases"] = len(rels)
                 m["derniere_release"] = iso(rels[0].get("published_at") or "") if rels else None
+                m["dates_releases"] = [iso(x.get("published_at") or "") for x in rels if x.get("published_at")]   # V0.17 : fréquence
                 m["enrichi"] = now
             except Exception as e:
                 errors.append(f"obs:github:détail {m['nom']}: {e}")
@@ -674,9 +690,11 @@ class Observatoire:
             maint = maintenance(m, now)
             cat = ("émergent" if age is not None and age <= 180 else
                    "confirmé" if (age or 0) >= 365 and (m.get("etoiles") or 0) >= 5000 and (maint or 0) >= 50 else "en croissance")
-            v = dict(m, popularite=popularity(m), maturite=maturity(m), maintenance=maint, pertinence=relevance(m),
-                     anomalies=anomalies(m, metas), categorie=cat, collecte=r["first_seen"], verifie=r["verified"],
-                     source=r["source"], confiance=r["confidence"], validite=r["validity"])
+            mat, pert, anom = maturity(m), relevance(m), anomalies(m, metas)
+            v = dict(m, popularite=popularity(m), maturite=mat, maintenance=maint, pertinence=pert,
+                     anomalies=anom, categorie=cat, collecte=r["first_seen"], verifie=r["verified"],
+                     source=r["source"], confiance=r["confidence"], validite=r["validity"],
+                     signaux=A.signals(m, now, mat, maint, pert), tendance=A.trend(m), legitimite=A.legitimacy(m, maint, anom))
             if (not domaine or domaine in (m.get("domaines") or [])) and (not categorie or cat == categorie):
                 out.append(v)
         out.sort(key=lambda v: -(v["popularite"]["score"] or 0))
@@ -806,9 +824,9 @@ class Observatoire:
             rows.append(dict(d, url=r["url"], source=r["source"], publie=r["published"], collecte=r["first_seen"], verifie=r["verified"],
                              confiance=r["confidence"], validite=r["validity"], version=r["version"], cle=f"modeles:{r['key']}",
                              date_nature="publication à la source" if r["published"] else "inconnue (seule la date de collecte est connue)",
-                             **self.qualify(d, r["key"])))
+                             **self.qualify(d, r["key"]), details=A.assistant_details(d, r["key"])))
         for v in self.api_versions():
-            rows.append(dict(v, **self.qualify(v, v["modele"])))
+            rows.append(dict(v, **self.qualify(v, v["modele"]), details=A.assistant_details(v, v["modele"])))
         total_hors = sum(1 for x in rows if x["hors_sujet"])
         pertinents = [x for x in rows if not x["hors_sujet"]]
         ql = q.lower().strip()
@@ -998,6 +1016,69 @@ class Observatoire:
                 "criteres": {"projets": "pertinence ≥ 70, licence permissive, maintenance ≥ 50, couverture des mesures ≥ 60 %, aucun signal à vérifier",
                              "modeles": "poids ouverts déclarés par LMArena, présents dans au moins un tableau de la dernière publication"}}
 
+    # ---------- V0.17 : tendances GitHub, matrice des classements, comparaison, recommandations
+    def github_trends(self, domaine: str = "", n: int = 20) -> dict:
+        """Classement par croissance récente des étoiles, limité aux dépôts dont l'historique daté le permet."""
+        rows = self.github(domaine)
+        ok = [v for v in rows if v["tendance"]["etat"] == "disponible"]
+        ok.sort(key=lambda v: (-(v["tendance"].get("relative_pct") or 0), -(v["tendance"].get("absolue") or 0)))
+        first = (self.db.one("SELECT MIN(first_seen) AS t FROM obs_records WHERE section='github'") or {}).get("t")
+        return {"resultats": [{"nom": v["nom"], "url": v["url"], "domaines": v.get("domaines"), "tendance": v["tendance"],
+                               "etoiles": v.get("etoiles"), "legitimite": v["legitimite"]["verdict"]} for v in ok[:n]],
+                "depots_sans_historique": len(rows) - len(ok),
+                "etat": "disponible" if ok else A.TENDANCE_NA,
+                "note": None if ok else f"aucun instantané de plus de 7 jours (premier instantané : {day_fr(first) if first else 'aucun'})",
+                "regle": "croissance mesurée entre deux instantanés datés ; la croissance ne dit rien de la qualité ni de la fiabilité"}
+
+    def matrix(self, top: int = 5) -> dict:
+        """Tableaux disponibles par dimension, séparés ; aucun score global, aucun mélange entre benchmarks."""
+        out = []
+        for dim, usages in MATRICE.items():
+            tabs = []
+            for u in usages:
+                r = self.ranking(u, limit=top)
+                bench = r.get("benchmark") or "—"
+                pub = r.get("publication") or max((x.get("date") or "" for x in r.get("resultats", [])), default="") or None
+                tabs.append({"usage": u, "benchmark": bench, "tableau": r.get("tableau"), "publication": pub,
+                             "ancien": bool(pub and pub < time.strftime("%Y-%m-%d", time.gmtime(self.clock() - 180 * DAY))),
+                             "methodologie": r.get("methodologie"), "lien": r.get("lien"), "reserves": r.get("reserves") or r.get("note", ""),
+                             "unite": r.get("unite"), "nature": NATURE_MESURE.get(bench, "mesure publique" if r.get("resultats") else "aucune donnée"),
+                             "resultats": [{"rang": i + 1, "systeme": x.get("systeme"), "score": x.get("score")} for i, x in enumerate(r.get("resultats", [])[:top])],
+                             "note": r.get("note")})
+            out.append({"dimension": dim, "tableaux": tabs})
+        decl = [{"benchmark": b["nom"], "raison": b.get("raison"), "lien": b["url"]} for b in BENCHMARKS if not b.get("collecte")]
+        return {"dimensions": out, "non_collectes": decl,
+                "regle": "chaque tableau garde sa source, sa date, sa méthodologie et ses limites ; aucun classement global",
+                "natures": sorted(set(NATURE_MESURE.values())) + ["déclaration du fournisseur (jamais mélangée, non collectée)"]}
+
+    def compare(self, q: str, limit: int = 40) -> dict:
+        """Positions d'un modèle tableau par tableau (correspondance sur le nom), sans agrégat."""
+        ql = (q or "").lower().strip()
+        if len(ql) < 2:
+            return {"q": q, "positions": [], "note": "indiquez au moins 2 caractères"}
+        pos = []
+        for dim, usages in MATRICE.items():
+            for u in usages:
+                r = self.ranking(u, limit=500)
+                res = r.get("resultats", [])
+                for i, x in enumerate(res):
+                    if ql in f"{x.get('systeme') or ''} {x.get('modele') or ''}".lower():
+                        pos.append({"dimension": dim, "usage": u, "benchmark": r.get("benchmark"), "tableau": r.get("tableau"),
+                                    "systeme": x.get("systeme"), "rang": i + 1, "sur": len(res), "score": x.get("score"),
+                                    "unite": r.get("unite"), "date": x.get("date") or r.get("publication"),
+                                    "nature": NATURE_MESURE.get(r.get("benchmark"), "mesure publique")})
+        return {"q": q, "positions": pos[:limit], "total": len(pos),
+                "regle": "un rang n'est comparable qu'à l'intérieur de son tableau ; les rangs ne s'additionnent pas"}
+
+    def recommendations(self, n: int = 15) -> dict:
+        """Pistes priorisées, déterministes et explicables ; aucune action automatique."""
+        recs = [A.recommendation(v) for v in self.github() if (v["pertinence"]["score"] or 0) >= 60 and not v.get("archive")]
+        recs.sort(key=lambda x: -x["priorite"]["score"])
+        return {"recommandations": recs[:n], "total_evalues": len(recs), "modeles": self.pistes(n)["modeles"],
+                "statut": "propositions non déployées : aucune installation, mise à jour de modèle ni changement de service",
+                "methode": "intérêt = pertinence FYGO ; priorité = 0,4 × intérêt + 0,2 × maintenance + 0,2 × maturité + 0,2 × légitimité "
+                           "(100 si émergence confirmée, 50 si données insuffisantes, 0 sinon) − 10 par risque (40 au plus)"}
+
     def local_measures(self) -> list[dict]:
         out = {}
         for b in self.db.rows("SELECT ts, model, results, label FROM benches WHERE status='terminé' ORDER BY id DESC"):
@@ -1048,8 +1129,9 @@ class Observatoire:
                 self._tally(st, res)
                 seen.add(mid)
                 if res == "modifié":
-                    old = self.history("tarifs", mid)[-2]["data"]
-                    for k in ("entree", "sortie"):
+                    oldh = self.history("tarifs", mid)[-2]
+                    old = oldh["data"]
+                    for k in ("entree", "sortie") if not A.comparable(d, old, oldh["validity"]) else ():
                         v = variation(d[k], old.get(k))
                         if v is not None and abs(v) >= 10:
                             self.event(f"tarif:{mid}:{k}:{self.clock():.0f}", "tarifs", "important",
@@ -1076,13 +1158,21 @@ class Observatoire:
             hist = self.history("tarifs", r["key"])
             v = {"modele": r["key"], **d, "url": r["url"], "source": r["source"], "confiance": r["confidence"], "validite": r["validity"],
                  "collecte": r["first_seen"], "verifie": r["verified"], "versions": len(hist)}
-            prevd = hist[-2]["data"] if len(hist) > 1 else None
-            v["variation_precedent"] = {k: variation(d.get(k), prevd.get(k)) if prevd else None for k in ("entree", "sortie")}
+            prevh = hist[-2] if len(hist) > 1 else None
+            v["categorie_offre"] = A.price_category(d, gratuit_declare(r["key"], d.get("nom", "")))
+            cur_ok = r["validity"] == "valide"
+            why = A.comparable(d, prevh["data"] if prevh else None, prevh["validity"] if prevh else "valide") if cur_ok else f"observation actuelle {r['validity']}"
+            v["variation_precedent"] = {k: variation(d.get(k), prevh["data"].get(k)) if not why else None for k in ("entree", "sortie")}
+            if why:
+                v["variation_precedent_note"] = why
             for n in (7, 30, 90):
                 then = self.at("tarifs", r["key"], now - n * DAY)
-                v[f"variation_{n}j"] = {k: variation(d.get(k), then["data"].get(k)) if then else None for k in ("entree", "sortie")}
+                why = (A.comparable(d, then["data"], then["validity"], then["source"] == r["source"]) if then else None) if cur_ok else f"observation actuelle {r['validity']}"
+                v[f"variation_{n}j"] = {k: variation(d.get(k), then["data"].get(k)) if then and not why else None for k in ("entree", "sortie")}
                 if not then:
                     v[f"variation_{n}j_note"] = f"non disponible (historique depuis le {day_fr(first or r['first_seen'])})"
+                elif why:
+                    v[f"variation_{n}j_note"] = f"non comparable : {why}"
             out.append(v)
         by = {v["modele"]: v for v in out}
         for v in out:                       # variante « :batch » publiée par la source → prix batch du modèle de base
