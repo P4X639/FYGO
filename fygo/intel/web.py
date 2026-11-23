@@ -248,10 +248,10 @@ def handle_obs_get(system, path: str, q: dict):
     if path == "/api/observatoire/resume":
         return 200, o.summary()
     if path == "/api/observatoire/github":
-        return 200, {"depots": o.github(arg("domaine"), arg("categorie")), "domaines": list(ob.GH_DOMAINS),
+        return 200, {"depots": o.github(arg("domaine"), arg("categorie"), arg("utile") == "1"), "domaines": list(ob.GH_DOMAINS),
                      "interets_fygo": ob.FYGO_INTERESTS}
     if path == "/api/observatoire/modeles":
-        return 200, o.models(arg("fournisseur"), arg("type"), arg("produit"), arg("statut"), arg("q"), arg("hors_sujet") == "1")
+        return 200, o.models(arg("fournisseur"), arg("type"), arg("produit"), arg("statut"), arg("q"), arg("hors_sujet") == "1", arg("categorie"))
     if path == "/api/observatoire/benchmarks":
         return 200, {"registre": ob.BENCHMARKS, "usages": ob.USAGES, "dimensions": ob.DIMENSIONS, "classement": o.ranking(arg("usage", "code"))}
     if path == "/api/observatoire/tarifs":
@@ -261,6 +261,10 @@ def handle_obs_get(system, path: str, q: dict):
     if path == "/api/observatoire/sources":
         from .audit import audit
         return 200, audit(o.db)
+    if path == "/api/observatoire/qualite":                      # V0.19 : audit chiffré de la qualité des données (lecture seule)
+        from .obs_audit import audit_db
+        with o.db._lock:
+            return 200, audit_db(o.db.db, o.clock())
     if path == "/api/observatoire/pistes":
         return 200, o.pistes()
     if path == "/api/observatoire/tendances":                    # V0.17

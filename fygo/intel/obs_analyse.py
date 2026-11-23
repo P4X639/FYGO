@@ -51,7 +51,69 @@ def trend(m: dict) -> dict:
     if not g7 and not g30:
         return {"etat": TENDANCE_NA, "note": m.get("croissance_7j_note") or "aucun instantané de plus de 7 jours"}
     g = g7 or g30
-    return {"etat": "disponible", "periode_jours": 7 if g7 else 30, "absolue": g["absolue"], "relative_pct": g["relative_pct"]}
+    n = 7 if g7 else 30
+    return {"etat": "disponible", "periode_jours": n, "absolue": g["absolue"], "relative_pct": g["relative_pct"],
+            "intervalle_reel_jours": m.get(f"croissance_{n}j_intervalle_jours")}      # V0.19 : fenêtre explicite
+
+
+# V0.19 — émergence confirmée = croissance SOUTENUE sur plusieurs observations, jamais un pic unique
+EMERGENCE_MIN_OBS, EMERGENCE_MIN_JOURS, EMERGENCE_FENETRE = 3, 7.0, 30.0
+EMERGENCE_PIC_MAX = 0.6          # au-delà, un seul intervalle porte plus de 60 % de la croissance : pic isolé
+EMERGENCE_SUSPECTE_PCT = 50.0    # +50 % d'étoiles entre deux observations consécutives : croissance suspecte, à vérifier
+
+
+def emergence(points: list[tuple[float, float]], now: float, fenetre: float = EMERGENCE_FENETRE) -> dict:
+    """`points` : (instant d'observation, étoiles), un par collecte. Classe la croissance de la fenêtre en
+    « soutenue », « pic isolé », « stable ou en baisse » ou « non évaluable » (observations insuffisantes), et signale
+    les sauts suspects. La fenêtre, le nombre d'observations et la durée couverte sont toujours rendus."""
+    par_jour: dict = {}                            # une observation par jour calendaire (la dernière) : deux collectes
+    for t, s in sorted(p for p in points if p[1] is not None and now - fenetre * DAY <= p[0] <= now):   # rapprochées ne
+        par_jour[datetime.fromtimestamp(t).date()] = (t, s)                                             # comptent qu'une fois
+    pts = sorted(par_jour.values())
+    base = {"fenetre_jours": fenetre, "observations": len(pts),
+            "duree_couverte_jours": round((pts[-1][0] - pts[0][0]) / DAY, 2) if len(pts) > 1 else 0.0,
+            "regle": f"soutenue : ≥ {EMERGENCE_MIN_OBS} jours d'observation sur ≥ {EMERGENCE_MIN_JOURS:g} j, croissance totale positive, "
+                     f"≥ 2/3 des intervalles en hausse et aucun intervalle portant plus de {EMERGENCE_PIC_MAX:.0%} de la hausse"}
+    if len(pts) < EMERGENCE_MIN_OBS or base["duree_couverte_jours"] < EMERGENCE_MIN_JOURS - 0.125:
+        return dict(base, etat="non évaluable", suspect=[],
+                    note=f"{len(pts)} jour(s) d'observation couvrant {base['duree_couverte_jours']:g} j : il en faut "
+                         f"{EMERGENCE_MIN_OBS} couvrant au moins {EMERGENCE_MIN_JOURS:g} j")
+    deltas = [(b[0], b[1] - a[1], (b[1] - a[1]) / a[1] * 100 if a[1] else None) for a, b in zip(pts, pts[1:])]
+    total = pts[-1][1] - pts[0][1]
+    hausses = sum(1 for _, d, _ in deltas if d > 0)
+    part_max = max((d for _, d, _ in deltas), default=0) / total if total > 0 else None
+    suspect = [f"+{d:.0f} étoiles (+{r:.0f} %) entre deux observations, le {datetime.fromtimestamp(t).strftime('%d/%m')} : à vérifier"
+               for t, d, r in deltas if r is not None and r >= EMERGENCE_SUSPECTE_PCT]
+    if total <= 0:
+        etat = "stable ou en baisse"
+    elif part_max is not None and part_max > EMERGENCE_PIC_MAX:
+        etat = "pic isolé"
+    elif hausses * 3 >= 2 * len(deltas):
+        etat = "soutenue"
+    else:
+        etat = "irrégulière"
+    return dict(base, etat=etat, croissance_totale=total, intervalles_en_hausse=f"{hausses}/{len(deltas)}",
+                part_du_plus_fort_intervalle=None if part_max is None else round(part_max, 3), suspect=suspect,
+                momentanee=etat in ("pic isolé", "irrégulière"))
+
+
+THEMES_FYGO = {"inférence", "quantification", "RAG", "agents", "MCP", "optimisation GPU"}
+MOTS_FYGO = re.compile(r"(?i)\b(llama\.cpp|gguf|vulkan|rocm|strix|local[- ]first|offline|self[- ]hosted|on[- ]device|"
+                       r"model context protocol|mcp|rag|retrieval)\b")
+
+
+def utile_fygo(m: dict, permissive: set[str]) -> dict:
+    """« Potentiellement utile à FYGO » : quatre critères explicites, tous exigés (docs/V019-OBSERVATOIRE.md §2)."""
+    text = f"{m.get('nom', '')} {m.get('description', '')} {' '.join(m.get('topics') or [])}"
+    themes = sorted(THEMES_FYGO & set(m.get("domaines") or []))
+    mots = sorted({x.lower() for x in MOTS_FYGO.findall(text)})
+    push = m.get("jours_depuis_push")
+    crit = {"thème FYGO (inférence locale, RAG, agents, MCP, quantification, ROCm/Vulkan…)": bool(themes or mots),
+            "licence permissive": str(m.get("licence") or "").lower() in permissive,
+            "non archivé": not m.get("archive"),
+            "envoi de code depuis moins de 90 jours": push is not None and push <= 90}
+    return {"utile": all(crit.values()), "criteres": crit, "themes": themes, "mots_cles": mots[:6],
+            "regle": "tous les critères exigés ; indicateur de tri, pas une recommandation d'adoption"}
 
 
 def signals(m: dict, now: float, maturite: float | None, maint: float | None, pert: dict) -> dict:
@@ -70,13 +132,18 @@ def signals(m: dict, now: float, maturite: float | None, maint: float | None, pe
     }
 
 
-def legitimacy(m: dict, maint: float | None, anomalies: list[str]) -> dict:
-    """Émergence « confirmée » seulement si croissance mesurée ET activité, contributeurs, versions et maintenance."""
+def legitimacy(m: dict, maint: float | None, anomalies: list[str], emerg: dict | None = None) -> dict:
+    """Émergence « confirmée » seulement si croissance mesurée ET activité, contributeurs, versions et maintenance.
+    V0.19 : avec `emerg` (série d'observations), la croissance doit en plus être SOUTENUE (pas un pic unique)."""
     t = trend(m)
     cm, c, rel = m.get("commits_30j"), m.get("contributeurs"), m.get("releases")
     missing = [n for n, v in (("croissance datée", None if t["etat"] == TENDANCE_NA else 1), ("commits 30 j", cm),
                               ("contributeurs", c), ("versions", rel), ("maintenance", maint)) if v is None]
+    if emerg is not None and emerg.get("etat") == "non évaluable":
+        missing.append("observations suffisantes (≥ 3 sur ≥ 7 j)")
     checks = {"croissance positive": t["etat"] != TENDANCE_NA and (t.get("absolue") or 0) > 0,
+              **({"croissance soutenue sur plusieurs observations": emerg.get("etat") == "soutenue",
+                  "aucune croissance suspecte": not emerg.get("suspect")} if emerg is not None else {}),
               "activité (≥ 10 commits en 30 j)": (cm or 0) >= 10, "contributeurs (≥ 5)": (c or 0) >= 5,
               "au moins une version publiée": (rel or 0) >= 1, "maintenance ≥ 50": (maint or 0) >= 50,
               "aucun signal à vérifier": not anomalies}
@@ -109,6 +176,32 @@ TARIF_LIMITE = re.compile(r"\b(pric(?:e|es|ing)|cheaper|discount|cost|rate limit
 NATURE = {"application": "fonctionnalité d'application (produit grand public)", "API": "capacité de l'API (développeurs)",
           "modèle": "modèle (version ou poids)", "version API": "modèle disponible par API (catalogue)",
           "annonce": "annonce générale"}
+
+
+# V0.19 — catégories de capacité, extraites du titre et du résumé de la source (plusieurs possibles, aucune inventée)
+CATEGORIES = [
+    ("raisonnement", r"\b(reason\w*|thinking|deep think|chain[- ]of[- ]thought|math\w*|logic|o\d(?:-\w+)?)\b"),
+    ("programmation", r"\b(cod(?:e|ing|ex)|coder|programm\w*|developers?|software engineering|swe-bench|devstral|codestral|ide)\b"),
+    ("multimodalité", r"\b(multimodal\w*|images?|vision|video|vidéo|audio|voice|speech|ocr|imagen|veo|sora|omni)\b"),
+    ("recherche", r"\b(search|deep research|browse|browsing|web results?|citations?|grounding|sonar)\b"),
+    ("agents", r"\b(agents?|agentic|operator|computer use|autonomous\w*|workflows?|tasks? automation)\b"),
+    ("contexte", r"\b(context (?:window|length)|long[- ]context|\d+\s?[km] tokens?|million[- ]token|persistent memory|remembers?)\b"),
+    ("outils", r"\b(tools?|tool use|function calling|plugins?|connectors?|mcp|integrations?|extensions?|canvas)\b"),
+]
+
+
+def categories(d: dict) -> list[str]:
+    """Catégories citées par la source. Version API (texte généré par FYGO) : titre seul, plus « multimodalité » si les
+    modalités déclarées par le catalogue dépassent le texte."""
+    if d.get("type") == "version API":
+        text = str(d.get("titre") or d.get("nom") or "")
+        out = [c for c, rx in CATEGORIES if re.search(rx, text, re.I)]
+        mods = str(d.get("modalites") or d.get("resume") or "")
+        if re.search(r"(image|audio|video|file)[^;]*->|modalités [^;.]*(image|audio|video)", mods) and "multimodalité" not in out:
+            out.append("multimodalité")
+        return out
+    text = " ".join(str(d.get(k) or "") for k in ("titre", "resume", "tache"))
+    return [c for c, rx in CATEGORIES if re.search(rx, text, re.I)]
 
 
 def assistant_details(d: dict, ident: str = "") -> dict:
