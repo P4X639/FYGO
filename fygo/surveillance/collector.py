@@ -61,7 +61,7 @@ def settings(cfg_get) -> dict:
             "retention": {**RETENTION, **(raw.get("retention") or {})},
             "ntfy": {"actif": False, "niveau_min": "critique", "commande": "", **(raw.get("ntfy") or {})},
             "sauvegardes": str(raw.get("sauvegardes", "~/backups")),
-            "systemd": raw.get("systemd", True)}
+            "systemd": raw.get("systemd", True), "depot": raw.get("depot")}
 
 
 def F(controle, categorie, cible, etat, valeur=None, seuil=None, detail="", source="", impact="", diagnostic="") -> dict:
@@ -102,7 +102,8 @@ class Collector:
     def __init__(self, cfg, db: SurvDB, env: probes.Env | None = None, root: Path | None = None):
         self.cfg, self.db, self.env = cfg, db, env or probes.Env()
         self.s = settings(cfg.get)
-        self.root = root or Path(__file__).resolve().parents[2]
+        depot = self.s.get("depot")
+        self.root = root or (Path(os.path.expanduser(depot)) if depot else Path(__file__).resolve().parents[2])
         self.data = cfg.data_dir
 
     # ------------------------------------------------------------------------------------------------ passage complet
