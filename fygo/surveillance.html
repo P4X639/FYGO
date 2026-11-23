@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Surveillance FYGO</title><link rel="stylesheet" href="/static/ui.css">
+<style>
+.tabs{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 14px}
+.tabs button{background:var(--card);color:var(--fg);border:1px solid var(--line);padding:6px 11px;font-size:13px}
+.tabs button[aria-selected="true"]{background:var(--acc-bg);color:var(--acc);border-color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
+.tile .k{font-size:12px;color:var(--mut)}.tile .v{font-size:20px;font-weight:650;margin-top:2px;overflow-wrap:anywhere}
+.n-ok{background:var(--ok-bg);color:var(--ok)}.n-information{background:var(--plan-bg);color:var(--plan)}
+.n-avertissement{background:var(--exp-bg);color:var(--exp)}.n-critique{background:var(--off-bg);color:var(--off)}
+.n-inconnu{background:var(--plan-bg);color:var(--mut)}
+.global{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.global .big{font-size:22px;font-weight:700;padding:4px 14px;border-radius:10px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.chart{position:relative}.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart .tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 8px;
+ font-size:12px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.12);display:none}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px}
+details summary{cursor:pointer;color:var(--acc)}
+.small{font-size:12.5px}
+td.num{text-align:right;white-space:nowrap}
+</style></head>
+<body>
+<main class="wrap">
+<h1>Surveillance</h1>
+<p class="lead">État mesuré de FYGO OS : services, ressources, modèles, RAG, Observatoire, missions, sécurité et journaux. Lecture
+seule : la page ne lance aucune collecte, aucune réparation, aucun modèle. Données du dernier passage du collecteur
+(<span class="cli">python3 -m fygo surveillance collecte</span>).</p>
+<div id="fresh" class="note" hidden></div>
+<div class="tabs" role="tablist" id="tabs"></div>
+<div id="view" aria-live="polite"></div>
+</main>
+<script src="/static/ui.js"></script>
+<script>
+"use strict";
+const {el, api, date, dur} = FYGO;
+const TABS = [["vue", "Vue générale"], ["services", "Services"], ["ressources", "Ressources"], ["modeles", "Modèles et inférence"],
+  ["rag", "RAG et Assistant"], ["observatoire", "Observatoire IA"], ["missions", "Missions et agents"], ["securite", "Sécurité et sauvegardes"],
+  ["journal", "Journal unifié"], ["incidents", "Incidents"], ["historique", "Historique"]];
+const LABELS = {ok: "normal", information: "information", avertissement: "avertissement", critique: "critique", inconnu: "inconnu"};
+const badge = (etat, txt) => el("span", {class: "b n-" + (etat || "inconnu")}, txt || LABELS[etat] || etat || "inconnu");
+const fmt = (v, u) => v == null ? "non mesuré" : (typeof v === "number" ? (Math.round(v * 100) / 100).toLocaleString("fr-FR") : v) + (u ? " " + u : "");
+const table = (heads, rows) => el("div", {class: "scroll"}, el("table", {}, el("thead", {}, el("tr", {}, heads.map(h => el("th", {}, h)))),
+  el("tbody", {}, rows.length ? rows.map(r => el("tr", {}, r.map(c => el("td", {}, c)))) : el("tr", {}, el("td", {colspan: heads.length, class: "mut"}, "aucune ligne")))));
+const card = (title, ...kids) => el("section", {class: "card"}, title ? el("h2", {style: "margin-top:0"}, title) : null, ...kids);
+const tile = (k, v, etat) => el("div", {class: "tile"}, el("div", {class: "k"}, k), el("div", {class: "v"}, etat ? badge(etat, v) : v));
+let current = "vue";
+
+function setFresh(fr) {
+  const n = document.getElementById("fresh");
+  if (!fr) { n.hidden = true; return; }
+  n.hidden = !fr.perimee;
+  n.textContent = fr.perimee ? "⚠ " + fr.etat + " — l'état affiché n'est pas actuel." : "";
+}
+
+function controls(list) {
+  return table(["Contrôle", "État", "Mesure", "Seuil attendu", "Détail", "Source", "Depuis", "Diagnostic"],
+    list.map(c => [c.cible || c.controle, badge(c.etat), fmt(c.valeur), c.seuil || "—", c.detail || "—", el("span", {class: "small mut"}, c.source || "—"),
+      c.depuis ? date(c.depuis) : "—", c.diagnostic ? el("span", {class: "cli"}, c.diagnostic) : "—"]));
+}
+
+function incidentRows(list) {
+  return table(["N°", "Niveau", "État", "Anomalie", "Depuis", "Durée", "Mesure / seuil", "Impact probable", "Diagnostic", "Corrélation"],
+    list.map(i => {
+      const c = i.contexte || {};
+      const cor = [...(c.deploiements_ou_redemarrages || []).map(d => `${d.type} ${d.service} (${date(d.ts)}) : ${d.detail}`),
+                   ...(c.incidents_proches || []).map(x => `incident n° ${x.id} : ${x.titre}`)];
+      return [String(i.id), badge(i.niveau), el("span", {class: "b " + (i.etat === "ouvert" ? "n-avertissement" : "n-ok")}, i.etat),
+        i.titre, date(i.ouvert), dur(i.duree_s), `${fmt(i.mesure)} / ${i.seuil || "—"}`, i.impact || "—",
+        i.diagnostic ? el("span", {class: "cli"}, i.diagnostic) : "—",
+        cor.length ? el("details", {}, el("summary", {}, cor.length + " élément(s)"), el("ul", {class: "small"}, cor.map(t => el("li", {}, t)))) : el("span", {class: "mut"}, "aucune")];
+    }));
+}
+
+// ---- graphique : une série, ruptures explicites (null = période sans mesure, jamais 0), survol avec info-bulle
+function lineChart(points, unit, title) {
+  const W = 640, H = 190, P = {l: 46, r: 12, t: 12, b: 26};
+  const wrap = el("div", {class: "chart"});
+  const valid = points.filter(p => p[1] != null);
+  if (!valid.length) { wrap.append(el("p", {class: "mut"}, "aucune mesure sur la période")); return wrap; }
+  const xs = points.map(p => p[0]), x0 = Math.min(...xs), x1 = Math.max(...xs, x0 + 1);
+  let y0 = Math.min(...valid.map(p => p[1])), y1 = Math.max(...valid.map(p => p[1]));
+  if (y0 === y1) { y0 -= 1; y1 += 1; }
+  const pad = (y1 - y0) * .08; y0 = y0 >= 0 ? Math.max(0, y0 - pad) : y0 - pad; y1 += pad;
+  const X = t => P.l + (t - x0) / (x1 - x0) * (W - P.l - P.r), Y = v => H - P.b - (v - y0) / (y1 - y0) * (H - P.t - P.b);
+  const NS = "http://www.w3.org/2000/svg", s = (tag, a) => { const n = document.createElementNS(NS, tag); for (const k in a) n.setAttribute(k, a[k]); return n; };
+  const svg = s("svg", {viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": title || "courbe"});
+  for (let i = 0; i <= 4; i++) {
+    const v = y0 + (y1 - y0) * i / 4, y = Y(v);
+    svg.append(s("line", {x1: P.l, x2: W - P.r, y1: y, y2: y, stroke: "var(--line)", "stroke-width": 1}));
+    const t = s("text", {x: P.l - 6, y: y + 4, "text-anchor": "end", "font-size": 10.5, fill: "var(--mut)"}); t.textContent = fmt(v); svg.append(t);
+  }
+  for (let i = 0; i <= 3; i++) {
+    const t = x0 + (x1 - x0) * i / 3, tx = s("text", {x: X(t), y: H - 8, "text-anchor": i === 0 ? "start" : i === 3 ? "end" : "middle", "font-size": 10.5, fill: "var(--mut)"});
+    tx.textContent = new Date(t * 1000).toLocaleString("fr-FR", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"}); svg.append(tx);
+  }
+  let d = "", pen = false;
+  for (const [t, v] of points) { if (v == null) { pen = false; continue; } d += (pen ? "L" : "M") + X(t).toFixed(1) + "," + Y(v).toFixed(1); pen = true; }
+  svg.append(s("path", {d, fill: "none", stroke: "var(--acc)", "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round"}));
+  if (valid.length < 40) for (const [t, v] of valid) svg.append(s("circle", {cx: X(t), cy: Y(v), r: 3, fill: "var(--acc)", stroke: "var(--card)", "stroke-width": 2}));
+  const cross = s("line", {y1: P.t, y2: H - P.b, stroke: "var(--mut)", "stroke-width": 1, "stroke-dasharray": "3 3", visibility: "hidden"});
+  const dot = s("circle", {r: 4.5, fill: "var(--acc)", stroke: "var(--card)", "stroke-width": 2, visibility: "hidden"});
+  svg.append(cross, dot);
+  const tip = el("div", {class: "tip"});
+  const hit = s("rect", {x: P.l, y: P.t, width: W - P.l - P.r, height: H - P.t - P.b, fill: "transparent"});
+  hit.addEventListener("pointermove", ev => {
+    const r = svg.getBoundingClientRect(), t = x0 + ((ev.clientX - r.left) / r.width * W - P.l) / (W - P.l - P.r) * (x1 - x0);
+    let best = valid[0]; for (const p of valid) if (Math.abs(p[0] - t) < Math.abs(best[0] - t)) best = p;
+    cross.setAttribute("x1", X(best[0])); cross.setAttribute("x2", X(best[0])); cross.setAttribute("visibility", "visible");
+    dot.setAttribute("cx", X(best[0])); dot.setAttribute("cy", Y(best[1])); dot.setAttribute("visibility", "visible");
+    tip.textContent = `${date(best[0])} : ${fmt(best[1], unit)}`; tip.style.display = "block";
+    const px = X(best[0]) / W * r.width; tip.style.left = Math.min(px + 8, r.width - tip.offsetWidth - 2) + "px"; tip.style.top = "4px";
+  });
+  hit.addEventListener("pointerleave", () => { tip.style.display = "none"; cross.setAttribute("visibility", "hidden"); dot.setAttribute("visibility", "hidden"); });
+  svg.append(hit);
+  wrap.append(svg, tip);
+  return wrap;
+}
+const UNITS = {"cpu_pct": "%", "gio": "Gio", "_c": "°C", "_w": "W", "latence_s": "s", "_s": "s", "mio": "Mio", "tps": "jetons/s", "_pct": "%", "age_h": "h"};
+const unitOf = m => { for (const k in UNITS) if (m.endsWith(k)) return UNITS[k]; return ""; };
+
+async function histo(metric, periode, title) {
+  const r = await api(`/api/surveillance/historique?metrique=${encodeURIComponent(metric)}&periode=${periode}`);
+  const box = card(title || metric);
+  if (!r.ok) { box.append(el("p", {class: "ko"}, "historique indisponible (" + r.status + ")")); return box; }
+  const h = r.data;
+  box.append(lineChart(h.points, unitOf(metric), title || metric));
+  const gaps = h.periodes_sans_mesure || [];
+  box.append(el("p", {class: "small mut"}, h.statistiques ? `${h.statistiques.n} mesures · min ${fmt(h.statistiques.min)} · médiane ${fmt(h.statistiques.mediane)} · max ${fmt(h.statistiques.max)} ${unitOf(metric)}` : "aucune mesure",
+    gaps.length ? ` · ${gaps.length} période(s) sans mesure (rupture de la courbe, jamais 0)` : ""));
+  if (h.anomalie) box.append(el("p", {class: "note small"}, `Évolution anormale : ${fmt(h.anomalie.valeur)} contre une médiane de ${fmt(h.anomalie.mediane)} (${h.anomalie.ecart_robuste} écarts robustes) — ${h.anomalie.regle}`));
+  if ((h.avant_apres_deploiement || []).length) box.append(el("details", {}, el("summary", {}, "Avant / après déploiement ou redémarrage"),
+    table(["Date", "Événement", "Moyenne 6 h avant", "Moyenne 6 h après"], h.avant_apres_deploiement.map(d => [date(d.ts), `${d.type} ${d.service} : ${d.detail}`,
+      `${fmt(d.moyenne_avant_6h)} (${d.mesures_avant})`, `${fmt(d.moyenne_apres_6h)} (${d.mesures_apres})`]))));
+  box.append(el("details", {}, el("summary", {}, "Valeurs (tableau)"), table(["Date", "Valeur"], h.points.slice(-60).reverse().map(p => [date(p[0]), p[1] == null ? "— (sans mesure)" : fmt(p[1], unitOf(metric))]))));
+  return box;
+}
+
+// ---- vues
+async function vue() {
+  const r = await api("/api/surveillance/vue"); if (!r.ok) return [el("p", {class: "ko"}, "API indisponible : " + r.status)];
+  const o = r.data; setFresh(o.fraicheur);
+  if (!o.controles) return [card(null, el("p", {}, o.fraicheur.etat))];
+  const res = o.ressources || {};
+  return [
+    card(null, el("div", {class: "global"}, el("span", {class: "big n-" + o.etat_global}, "État global : " + (LABELS[o.etat_global] || o.etat_global)),
+      el("span", {class: "mut"}, `dernière vérification ${date(o.fraicheur.dernier_passage)} (il y a ${dur(o.fraicheur.anciennete_s)}) · ${o.controles.total} contrôles : ${o.controles.ok} normaux, ${o.controles.avertissement} avertissements, ${o.controles.critique} critiques, ${o.controles.inconnu} inconnus`)),
+      o.version ? el("p", {class: "small mut"}, "Version servie : " + (o.version.label || "—")) : null),
+    el("div", {class: "grid"}, tile("Services actifs", `${o.services_actifs.length} / ${o.services_actifs.length + o.services_indisponibles.length}`, o.services_indisponibles.length ? "critique" : "ok"),
+      tile("Incidents ouverts", String(o.incidents_ouverts.length), o.incidents_ouverts.length ? (o.incidents_ouverts.some(i => i.niveau === "critique") ? "critique" : "avertissement") : "ok"),
+      tile("Collectes en échec", String(o.collectes_en_echec.length), o.collectes_en_echec.length ? "avertissement" : "ok"),
+      tile("RAM disponible", fmt(res.ram_disponible_gio, "Gio")), tile("CPU", fmt(res.cpu_pct, "%")), tile("Mémoire GPU utilisée", fmt(res.gpu_vram_utilisee_gio, "Gio")),
+      tile("Disque libre", fmt(res.disque_libre_gio, "Gio")), tile("Ancienneté des données", dur(o.fraicheur.anciennete_s), o.fraicheur.perimee ? "avertissement" : "ok")),
+    o.services_indisponibles.length ? card("Services indisponibles", el("p", {class: "ko"}, o.services_indisponibles.join(", "))) : null,
+    card("Incidents ouverts", incidentRows(o.incidents_ouverts)),
+    card("Dernières anomalies", controls(o.dernieres_anomalies)),
+    card("Ressources critiques", controls(o.ressources_critiques)),
+    card("Collectes en échec", controls(o.collectes_en_echec)),
+    card("Derniers redémarrages et déploiements", table(["Date", "Type", "Service", "Détail"], o.deploiements.map(d => [date(d.ts), d.type, d.service, d.detail]))),
+    card("Coût du collecteur", o.collecteur.cout_moyen ? el("p", {}, `moyenne sur ${o.collecteur.cout_moyen.passages} passages : ${o.collecteur.cout_moyen.duree_s} s, ${o.collecteur.cout_moyen.cpu_s} s de CPU, ${Math.round(o.collecteur.cout_moyen.rss_kio / 1024)} Mio au plus, ${o.collecteur.cout_moyen.ecritures} écritures`) : "—")];
+}
+
+async function section(name) {
+  const r = await api("/api/surveillance/" + name); if (!r.ok) return [el("p", {class: "ko"}, "API indisponible : " + r.status)];
+  const d = r.data, v = d.vue || {}; setFresh(d.fraicheur);
+  const out = [];
+  if (name === "services") {
+    const sv = (v.services || {}).services || {}, err = v.erreurs_24h || {};
+    out.push(card("Services FYGO", table(["Service", "systemd", "PID", "Démarré", "Redémarrages", "API", "Latence", "Mémoire", "Erreurs 24 h", "Code chargé"],
+      Object.values(sv).map(s => [s.service, badge((s.systemd || "").startsWith("active (running)") ? "ok" : "critique", s.systemd || "inconnu"), s.pid ?? "—", date(s.demarre),
+        s.redemarrages ?? "—", badge(s.http === 200 ? "ok" : s.http ? "avertissement" : "critique", s.http ? "HTTP " + s.http : "injoignable"),
+        s.latence_s != null ? Math.round(s.latence_s * 1000) + " ms" : "—", fmt(s.memoire_mio, "Mio"), err[s.service] ? `${err[s.service].occurrences} (${err[s.service].groupes} groupes)` : "0",
+        (s.commit || "—") + (s.version ? " · " + s.version : "")]))));
+    const tm = v.minuteurs || {};
+    out.push(card("Minuteurs", table(["Minuteur", "Installé", "État", "Dernier déclenchement", "Dernier résultat"],
+      Object.values(tm).map(t => [t.minuteur, t.installe ? "oui" : "non", t.actif || "—", date(t.dernier_declenchement), t.resultat ? `${t.resultat} (code ${t.code_sortie})` : "—"]))));
+  } else if (name === "ressources") {
+    const m = v.mesures || {};
+    out.push(el("div", {class: "grid"}, tile("CPU", fmt(m.cpu_pct, "%")), tile("Charge (1 min)", fmt(m.charge_1min)), tile("RAM disponible", `${fmt(m.ram_disponible_gio)} / ${fmt(v.ram_totale_gio, "Gio")}`),
+      tile("Swap utilisé", `${fmt(m.swap_utilise_gio)} / ${fmt(v.swap_total_gio, "Gio")}`), tile("VRAM utilisée", `${fmt(m.gpu_vram_utilisee_gio)} / ${fmt(v.gpu_vram_totale_gio, "Gio")}`),
+      tile("GTT utilisée", `${fmt(m.gpu_gtt_utilisee_gio)} / ${fmt(v.gpu_gtt_totale_gio, "Gio")}`), tile("Activité GPU", fmt(m.gpu_activite_pct, "%")),
+      tile("Disque libre", `${fmt(m.disque_libre_gio)} / ${fmt(v.disque_total_gio, "Gio")}`), tile("Température CPU", fmt(m.temp_cpu_c, "°C")),
+      tile("Température GPU", fmt(m.temp_gpu_c, "°C")), tile("Température SSD", fmt(m.temp_nvme_c, "°C")), tile("Puissance GPU déclarée", fmt(m.puissance_gpu_w, "W"))));
+    if (v.puissance_note) out.push(el("p", {class: "small mut"}, v.puissance_note));
+    const charts = el("div", {class: "charts"});
+    out.push(card("Dernières 24 heures", charts));
+    for (const [k, t] of [["ressources.cpu_pct", "CPU (%)"], ["ressources.ram_disponible_gio", "RAM disponible (Gio)"], ["ressources.gpu_vram_utilisee_gio", "VRAM utilisée (Gio)"], ["ressources.temp_cpu_c", "Température CPU (°C)"]])
+      histo(k, "24h", t).then(c => charts.append(c));
+  } else if (name === "modeles") {
+    out.push(card(null, el("p", {}, `Moteur : ${v.moteur || "—"} · routeur ${v.routeur || "—"} · mise en veille automatique après ${v.veille_auto_s ?? "—"} s · ${v.modeles_max ?? "—"} modèles au plus`),
+      el("p", {class: "small mut"}, v.note || "")));
+    out.push(card("Modèles", table(["Modèle", "État", "GPU mesuré", "GPU estimé", "RAM", "Dernière activité", "Inactif depuis", "Dernière mise en veille"],
+      (v.modeles || []).map(m => [m.nom, badge(m.etat === "loaded" ? "information" : "ok", m.etat), fmt(m.gpu_mesure_gio, "Gio"), fmt(m.gpu_estime_gio, "Gio"), fmt(m.ram_gio, "Gio"),
+        date(m.derniere_activite), m.inactif_depuis_s == null ? "inconnu" : dur(m.inactif_depuis_s), date(m.derniere_veille)]))));
+    const p = v.performances || {};
+    out.push(card("Inférence (appels enregistrés, dernière heure)", el("p", {}, `${p.appels_1h ?? "—"} appels · latence médiane ${fmt(p.latence_mediane_s, "s")} · débit moyen ${fmt(p.debit_moyen_tps, "jetons/s")} · ${p.erreurs_1h ?? "—"} erreurs`),
+      p.derniere_erreur ? el("p", {class: "small mut"}, `Dernière erreur : ${date(p.derniere_erreur.ts)} — ${p.derniere_erreur.detail}`) : null,
+      el("details", {}, el("summary", {}, "Mesures de performances enregistrées (bancs)"), table(["Modèle", "Moteur", "Test", "Valeur", "Date"], (p.bancs || []).map(b => [b.model, b.backend, b.test, fmt(b.value, b.unit), date(b.ts)])))));
+  } else if (name === "rag") {
+    out.push(card("Bases documentaires", table(["Base", "Documents", "Extraits", "Avec vecteur", "Dernière indexation"],
+      (v.bases || []).map(b => [b.name, String(b.docs), String(b.chunks), String(b.embedded), date(b.updated)]))));
+    out.push(card("Évaluations enregistrées", el("p", {class: "small mut"}, v.note || ""), table(["Fichier", "Date", "Score", "Détail"],
+      (v.evaluations || []).map(e => [e.fichier, date(e.date), e.score == null ? "non lisible" : e.score + " %", e.detail])),
+      el("p", {class: "small"}, "Erreurs de recherche (24 h) : " + (Object.entries(v.erreurs_recherche_24h || {}).map(([k, n]) => `${k} ${n}`).join(", ") || "aucune"))));
+  } else if (name === "observatoire") {
+    out.push(card("Rubriques", table(["Rubrique", "Dernière réussite", "Ancienneté", "Enregistrements", "Sources en échec"],
+      Object.values(v.sections || {}).map(s => [s.titre, date(s.derniere_reussite), s.anciennete_h == null ? "jamais" : s.anciennete_h + " h", String(s.enregistrements),
+        s.sources_en_echec.length ? `${s.sources_en_echec.length} / ${s.sources} : ` + s.sources_en_echec.map(x => x.nom.split(":").pop()).join(", ") : `0 / ${s.sources}`]))));
+    out.push(card("Dernières collectes", table(["N°", "Début", "Durée", "État", "Requêtes"], (v.collectes || []).map(c => [String(c.id), date(c.started), c.ended ? dur(Math.round(c.ended - c.started)) : "—", c.status, String(c.requests)]))));
+    const co = v.coherence || {};
+    out.push(card("Cohérence et quotas", el("p", {}, co.erreur ? "contrôle de cohérence impossible : " + co.erreur : `contrôle de cohérence du ${date(co.ts)} : ${co.anomalies ?? "—"} anomalie(s) sur ${co.enregistrements_controles ?? "—"} enregistrements`),
+      el("p", {class: "small mut"}, (v.quotas || {}).note || ""), v.minuteur ? el("p", {}, `Minuteur quotidien : ${v.minuteur.actif || "non installé"} · dernier déclenchement ${date(v.minuteur.dernier_declenchement)} · résultat ${v.minuteur.resultat || "—"}`) : null));
+  } else if (name === "missions") {
+    out.push(el("div", {class: "grid"}, ...Object.entries(v.par_statut || {}).map(([k, n]) => tile(k, String(n))), tile("Échecs (24 h)", String(v.echecs_24h ?? "—")), tile("Reprises (24 h)", String(v.reprises_24h ?? "—"))));
+    out.push(card("Missions non terminées", table(["N°", "Statut", "Processus", "Âge", "Actions à confirmer", "Objectif"],
+      (v.actives || []).map(m => [String(m.id), m.statut, badge(m.processus === "vivante" ? "ok" : "avertissement", m.processus), m.age_h + " h", String(m.actions_a_confirmer), m.objectif]))));
+  } else if (name === "securite") {
+    out.push(card("Accès et permissions", el("p", {}, "Refus d'accès à l'interface (1 h) : " + (Object.entries(v.refus_1h || {}).map(([k, n]) => `HTTP ${k} × ${n}`).join(", ") || "aucun")),
+      el("p", {}, `Refus du Guardian (24 h) : ${v.refus_guardian_24h ?? "—"}`), el("p", {class: "small mut"}, v.note || "")));
+    const q = v.sauvegarde_quotidienne, f = v.sauvegarde_complete, i = v.controle_integrite || {}, ra = v.retour_arriere || {};
+    out.push(card("Sauvegardes et retour arrière", table(["Élément", "État"], [
+      ["Sauvegarde quotidienne", q ? `${q.fichier} (il y a ${q.age_h} h)` : "aucune"], ["Sauvegarde complète", f ? `${f.dossier} (${f.age_j} j)` : "aucune"],
+      ["Dernier contrôle d'intégrité", i.date ? `${i.etat} le ${date(i.date)} (${i.dossier}) : ${i.resultat}` : `${i.etat || "—"} — ${i.note || ""}`],
+      ["Retour arrière", ra.etiquette ? `${ra.etiquette} ${ra.ancetre_de_head ? "(ancêtre de HEAD)" : "(non ancêtre !)"}` : "aucune étiquette"]])));
+  }
+  out.push(card("Contrôles", controls(d.controles)));
+  out.push(card("Incidents de cette rubrique", incidentRows(d.incidents)));
+  return out;
+}
+
+async function journal() {
+  const box = el("div");
+  const f = {q: el("input", {type: "search", placeholder: "rechercher dans les messages", "aria-label": "recherche"}),
+    service: el("select", {"aria-label": "service"}, el("option", {value: ""}, "tous les services")),
+    gravite: el("select", {"aria-label": "gravité"}, ["", "critique", "avertissement", "information"].map(g => el("option", {value: g}, g || "toutes gravités"))),
+    periode: el("select", {"aria-label": "période"}, [["24h", "24 heures"], ["7j", "7 jours"], ["30j", "30 jours"]].map(([v, t]) => el("option", {value: v}, t)))};
+  const res = el("div");
+  const load = async () => {
+    const qs = new URLSearchParams({q: f.q.value, service: f.service.value, gravite: f.gravite.value, periode: f.periode.value});
+    const r = await api("/api/surveillance/evenements?" + qs); res.replaceChildren();
+    if (!r.ok) { res.append(el("p", {class: "ko"}, "API indisponible")); return; }
+    if (f.service.options.length === 1) for (const s of r.data.services) f.service.append(el("option", {value: s}, s));
+    res.append(el("p", {class: "small mut"}, `${r.data.total} groupe(s) — ${r.data.note}`),
+      table(["Gravité", "Service", "Message (expurgé)", "Occurrences", "Première", "Dernière", "Statut", "Corrélation", "Journal source"],
+        r.data.evenements.map(e => [badge(e.gravite), e.service, e.message, String(e.occurrences), date(e.premiere), date(e.derniere), e.statut,
+          e.correlation.length ? e.correlation.map(c => `${c.type} ${c.service} ${date(c.ts)}`).join(" ; ") : "—", el("span", {class: "cli small"}, e.ref || "—")])));
+  };
+  for (const k of ["service", "gravite", "periode"]) f[k].addEventListener("change", load);
+  f.q.addEventListener("keydown", e => { if (e.key === "Enter") load(); });
+  const exp = (t, fm) => el("a", {href: `/api/surveillance/export?type=${t}&format=${fm}&periode=30j`, class: "small"}, `${t} (${fm.toUpperCase()})`);
+  box.append(card(null, el("div", {class: "filters"}, f.q, f.service, f.gravite, f.periode, el("button", {class: "sec", onclick: load}, "Filtrer")),
+    el("p", {class: "small"}, "Export expurgé des secrets : ", exp("evenements", "json"), " · ", exp("evenements", "csv"), " · ", exp("incidents", "json"), " · ", exp("incidents", "csv"))), res);
+  load();
+  return [box];
+}
+
+async function incidents() {
+  const r = await api("/api/surveillance/incidents"); if (!r.ok) return [el("p", {class: "ko"}, "API indisponible")];
+  const open = r.data.filter(i => i.etat === "ouvert"), done = r.data.filter(i => i.etat !== "ouvert");
+  return [card(null, el("p", {class: "small mut"}, "Un seul incident ouvert par contrôle. Ouverture après 2 passages anormaux consécutifs (avertissement) ou 1 (critique) ; clôture après 2 passages normaux. Aucune réparation automatique ; notifications ntfy préparées mais inactives sans accord du propriétaire.")),
+    card(`Ouverts (${open.length})`, incidentRows(open)), card(`Résolus (${done.length})`, incidentRows(done))];
+}
+
+async function historique() {
+  const r = await api("/api/surveillance/metriques"); if (!r.ok) return [el("p", {class: "ko"}, "API indisponible")];
+  const sel = el("select", {"aria-label": "mesure"}, r.data.map(m => el("option", {value: m, selected: m === "ressources.ram_disponible_gio" || null}, m)));
+  const per = el("select", {"aria-label": "période"}, [["24h", "24 heures"], ["7j", "7 jours"], ["30j", "30 jours"]].map(([v, t]) => el("option", {value: v}, t)));
+  const out = el("div");
+  const load = async () => { out.replaceChildren(el("p", {class: "mut"}, "chargement…")); const c = await histo(sel.value, per.value, `${sel.value} — ${per.selectedOptions[0].textContent}`); out.replaceChildren(c); };
+  sel.addEventListener("change", load); per.addEventListener("change", load);
+  if (r.data.length) load(); else out.append(el("p", {class: "mut"}, "aucune mesure enregistrée"));
+  return [card(null, el("div", {class: "filters"}, sel, per), el("p", {class: "small mut"}, "24 h : mesures brutes ; 7 et 30 jours : moyennes horaires. Une période sans mesure coupe la courbe.")), out];
+}
+
+async function show(id) {
+  current = id;
+  for (const b of document.querySelectorAll("#tabs button")) b.setAttribute("aria-selected", b.dataset.id === id ? "true" : "false");
+  const v = document.getElementById("view"); v.replaceChildren(el("p", {class: "mut"}, "chargement…"));
+  let parts;
+  try {
+    parts = id === "vue" ? await vue() : id === "journal" ? await journal() : id === "incidents" ? await incidents() : id === "historique" ? await historique() : await section(id);
+  } catch (e) { parts = [el("p", {class: "ko"}, "erreur d'affichage : " + e.message)]; }
+  if (current === id) v.replaceChildren(...parts.filter(Boolean));
+  try { history.replaceState(null, "", "#" + id); } catch (e) { /* aperçu */ }
+}
+
+(async () => {
+  await FYGO.nav();
+  const tabs = document.getElementById("tabs");
+  for (const [id, t] of TABS) tabs.append(el("button", {role: "tab", "data-id": id, onclick: () => show(id)}, t));
+  const h = location.hash.slice(1);
+  show(TABS.some(t => t[0] === h) ? h : "vue");
+})();
+</script>
+</body></html>
