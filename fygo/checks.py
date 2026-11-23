@@ -23,11 +23,37 @@ NUM = r"(\d+|un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix)"
 COUNTED = r"(phrases?|recommandations?|expériences?|points?|étapes?|questions?|exemples?|commits?)"
 FILE = re.compile(r"(?<![\w/.-])([\w-]+\.(?:md|txt|py|json|csv|html|toml|png|jpg|webp))\b")
 WRITE_VERBS = (r"(?:écri(?:s|re|vez)|rédig(?:e|er|ez)|cré(?:e|er|ez)|produi(?:s|re|sez)|génèr(?:e|er)|enregistr(?:e|er|ez)|sauvegard(?:e|er|ez))\b[^.;]{0,30}$"
-               r"|(?:^|[,:]\s*|\b(?:un|nouveau|du|au)\s+)(?:fichier|livrable)\s*$")
+               r"|(?:^|[,:]\s*|\b(?:un|nouveau|du|au)\s+)(?:fichier|livrable|module|script)\s*$")
 
 
 def _n(word: str) -> int:
     return int(word) if word.isdigit() else NUMS[word.lower()]
+
+
+WRITE_STEM = re.compile(r"\b(?:écri(?:s|re|vez)|rédig(?:e|er|ez)|cré(?:e|er|ez)|produi(?:s|re|sez)|génèr(?:e|er)|enregistr(?:e|er|ez))\b", re.I)
+LIST_MARK = re.compile(r"(?:^|\n)\s*(?:[-*•]|\d+[.)])\s*`?$|\(\d+\)\s*`?$")
+
+
+def _enumerated(g: str) -> list[str]:
+    """V0.19 (audit des missions 2, 3, 7, 28, 31, 33) : livrables annoncés par énumération, que la règle « verbe juste avant
+    le nom » manquait. (a) « Écrire|Créer N fichiers … » : les N premiers noms de fichier qui suivent ; (b) après un verbe
+    d'écriture suivi de « : », chaque nom placé en tête d'un élément de liste (« - », « 1. », « (2) »). Les noms cités
+    ailleurs (entrées, code à exécuter) ne sont pas pris pour des livrables."""
+    out: list[str] = []
+    for m in re.finditer(rf"{WRITE_STEM.pattern}[^.;:]{{0,30}}?\b{NUM}\s+fichiers?\b", g, re.I):
+        n = _n(m.group(1))
+        names = list(dict.fromkeys(x.group(1) for x in FILE.finditer(g, m.end())))
+        out += [x for x in names[:n] if x not in out]
+    for v in WRITE_STEM.finditer(g):
+        colon = g.find(":", v.end(), v.end() + 80)
+        if colon < 0:
+            continue
+        for f in FILE.finditer(g, colon):
+            if f.start() - colon > 1500:
+                break
+            if LIST_MARK.search(g[max(colon, f.start() - 12):f.start()]) and f.group(1) not in out:
+                out.append(f.group(1))
+    return out
 
 
 def requirements(goal: str) -> dict:
@@ -38,6 +64,7 @@ def requirements(goal: str) -> dict:
         before = g[max(0, m.start() - 40):m.start()].lower()
         if re.search(WRITE_VERBS, before) and m.group(1) not in files:
             files.append(m.group(1))
+    files += [f for f in _enumerated(g) if f not in files]      # V0.19 : livrables énumérés (« Écrire deux fichiers : … »)
     words = re.search(r"(\d[\d  ]*)\s*mots au plus|au plus (\d[\d  ]*)\s*mots|(?:maximum|max\.?) (\d[\d  ]*)\s*mots", g, re.I)
     heads = re.search(r"rubriques?\s*:?\s*((?:[A-ZÉÈÀ][\wéèêàçûôî' -]*?)(?:,\s*|\s+et\s+))+[A-ZÉÈÀ][\wéèêàçûôî'-]*", g)
     headings = [h.strip() for h in re.split(r",\s*|\s+et\s+", heads.group(0).split(None, 1)[1].lstrip(": ")) if h.strip()] if heads else []
@@ -117,8 +144,11 @@ def check(goal: str, ws: Path, store, *, provided: set[str] | None = None, brain
         if p.is_symlink():                                  # V0.11 : un lien n'est jamais un livrable (il peut viser l'extérieur)
             add("livrable", False, f"{f} est un lien symbolique : refusé")
             continue
-        if p.is_file() and p.stat().st_size > 0:
-            texts[f] = p.read_text(errors="replace") if p.suffix in (".md", ".txt", ".py", ".json", ".csv", ".html", ".toml") else None
+        txt = p.suffix in (".md", ".txt", ".py", ".json", ".csv", ".html", ".toml")
+        if p.is_file() and p.stat().st_size > 0 and txt and not p.read_text(errors="replace").strip():
+            add("livrable", False, f"{f} vide (blancs seulement, {p.stat().st_size} octets)")   # V0.19 : un livrable vide n'en est pas un
+        elif p.is_file() and p.stat().st_size > 0:
+            texts[f] = p.read_text(errors="replace") if txt else None
             add("livrable", True, f"{f} présent ({p.stat().st_size} octets)")
         else:
             others = sorted(x.name for x in ws.glob("*") if x.is_file() and x.suffix == Path(f).suffix) if ws.is_dir() else []
