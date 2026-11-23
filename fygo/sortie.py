@@ -10,7 +10,8 @@ Critères (None = non vérifiable, jamais compté comme une réussite ni comme u
 - controles : contrôles automatiques exécutés (événement `checks`) et sans échec bloquant ;
 - relecture : dernier avis du relecteur favorable ;
 - livrables : chaque fichier que la consigne demande d'écrire existe, est un fichier ordinaire et n'est pas vide ;
-- tests : pour une mission sur dépôt, dernière exécution de la suite de tests réussie.
+- tests : pour une mission sur dépôt, dernière exécution de la suite de tests réussie ;
+- annulation : aucune annulation demandée (sinon la mission finit « annulée », jamais « terminée »).
 """
 from __future__ import annotations
 
@@ -75,6 +76,9 @@ def criteres(store, mid: int, goal: str, ws: Path | None) -> dict:
     else:
         bad = [x for x in (livrable(Path(ws), f) for f in files) if x]
         put("livrables", not bad, "; ".join(bad) if bad else f"{len(files)} livrable(s) présent(s) et non vide(s)")
+    cancel = _last(store, mid, "cancel_requested")
+    if cancel is not None:                               # mission 32 (19/11) : « terminée » malgré une annulation demandée
+        put("annulation", False, f"annulation demandée ({str(cancel.get('reason', ''))[:80]}) : la mission ne peut finir « terminée »")
     start = _last(store, mid, "mission_start") or {}
     if start.get("repo"):
         t = _last(store, mid, "tests")

@@ -241,6 +241,19 @@ class TestPreuve(Scenario):
         self.assertTrue(rep["criteres_sortie"]["criteres"]["livrables"]["ok"])
 
 
+    def test_s13_cancel_request_forbids_done_even_after_the_fact(self):
+        """Cas de la mission 32 (19/11) : « terminée » malgré une annulation demandée pendant la dernière étape. Le moteur
+        l'applique depuis (checkpoint) ; la porte des critères le refuse aussi, et la réévaluation historique le voit."""
+        from fygo.sortie import criteres
+        r = self.sys.orchestrator.run("Produire a.txt puis b.txt")
+        mid = r["mission_id"]
+        self.assertTrue(criteres(self.sys.store, mid, "Produire a.txt puis b.txt", self.sys.cfg.workspace / f"mission-{mid}")["ok"])
+        self.sys.store.event("cancel_requested", {"reason": "essai", "by": "test"}, mid, "human")
+        c = criteres(self.sys.store, mid, "Produire a.txt puis b.txt", self.sys.cfg.workspace / f"mission-{mid}")
+        self.assertFalse(c["ok"])
+        self.assertIn("annulation", c["criteres"])
+
+
 if __name__ == "__main__":
     import unittest
     unittest.main()
