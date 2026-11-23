@@ -118,14 +118,29 @@ class MissionLock:
             os.close(self.fd)
             self.fd = None
 
+    def pid(self) -> int | None:
+        """PID écrit par le dernier détenteur du verrou (V0.19) ; None si illisible."""
+        try:
+            return int(self.path.read_text().strip() or 0) or None
+        except (OSError, ValueError):
+            return None
+
     def state(self) -> str:
         """« vivante » (verrou tenu), « arrêtée » (verrou libre), « inconnue » (jamais verrouillée : code antérieur au 19/11)."""
         if not self.path.exists():
             return "inconnue"
-        if self.acquire():
-            self.release()
-            return "arrêtée"
-        return "vivante"
+        # V0.19 : sonde sans réécrire le fichier — acquire() y inscrivait le PID du processus qui SONDE (console, collecteur),
+        # effaçant celui du processus de la mission
+        import fcntl
+        import os
+        fd = os.open(self.path, os.O_RDONLY)
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            return "vivante"
+        finally:
+            os.close(fd)                                 # fermer libère aussi le verrou éventuellement pris par la sonde
+        return "arrêtée"
 
 
 class MissionCancelled(Exception):
@@ -481,7 +496,7 @@ class Orchestrator:
 
     def run(self, goal: str, repo: str | None = None, test_cmd: str | None = None, prepare=None,
             droits: list[str] | None = None, bases: list[str] | None = None, valider_plan: bool = False,
-            lance_par: str | None = None) -> dict:
+            lance_par: str | None = None, autoriser_doublon: bool = False) -> dict:
         """Mission dans un espace de travail neuf. Avec `repo` : mission sur un clone local d'un dépôt Git,
         les tests (`test_cmd`) servant de critère d'arrêt ; le dépôt d'origine n'est jamais modifié et le
         résultat est un fichier correctif à appliquer par le propriétaire."""
@@ -491,6 +506,14 @@ class Orchestrator:
             src = Path(repo).expanduser().resolve()
             if not (src / ".git").exists():
                 raise ValueError(f"pas un dépôt Git : {src}")
+        if not autoriser_doublon:
+            dup = self.duplicate(goal)
+            if dup:
+                # V0.19 : double lancement (double clic, commande relancée) — jamais deux exécutions du même objectif en même temps
+                self.store.event("mission_duplicate_refused", {"goal": goal[:200], "existante": dup["id"], "raison": dup["raison"],
+                                                               "lance_par": str(lance_par)[:80] if lance_par else None})
+                raise ValueError(f"mission {dup['id']} au même objectif déjà {dup['raison']} : pas de doublon "
+                                 "(attendre sa fin, l'annuler, ou relancer explicitement avec --doublon)")
         mid = self.store.mission_create(goal)
         self.set_status(mid, "pending", "mission créée")
         # un espace de travail neuf par mission : pas de restes d'une mission précédente sous les yeux des agents
@@ -716,7 +739,8 @@ class Orchestrator:
             "affirmations_chiffrees": claims_ev,
             "relecteur": {"ok": (review or {}).get("reviewer_ok", (review or {}).get("ok")), "texte": str((review or {}).get("text", ""))[:1500]} if review else None,
             "livrables": self.deliverables(mid)["fichiers"],
-            "regle": "« terminée » exige : aucune étape en échec, aucun contrôle bloquant (dont chaque nombre affirmé retrouvé dans une source), "
+            "criteres_sortie": last("criteres_sortie"),
+            "regle": "« terminée » exige : chaque étape du plan validée, aucune étape en échec, livrables demandés présents et non vides, aucun contrôle bloquant (dont chaque nombre affirmé retrouvé dans une source), "
                      "avis favorable du relecteur. Une étape exécutée n'est pas un résultat vérifié.",
         }
 
@@ -810,6 +834,36 @@ class Orchestrator:
         ws = json.loads(r[0]["data"]).get("workspace") if r else None
         return Path(ws) if ws else self.guardian.cfg.workspace / f"mission-{mid}"
 
+    def duplicate(self, goal: str, recent_s: float = 600) -> dict | None:
+        """Mission au même objectif encore active (V0.19) : processus vivant, ou créée depuis moins de `recent_s` sans avoir
+        encore pris son verrou (fenêtre entre la création et le démarrage). Les missions finies ne comptent pas."""
+        import time as _t
+        for m in self.store.rows("SELECT id, ts, status FROM missions WHERE goal=? AND status IN ('pending','running') ORDER BY id DESC",
+                                 (goal,)):
+            live = self.liveness(m["id"])
+            if live == "vivante":
+                return {"id": m["id"], "raison": "en cours d'exécution (processus vivant)"}
+            if live == "inconnue" and _t.time() - m["ts"] < recent_s:
+                return {"id": m["id"], "raison": f"créée il y a {round(_t.time() - m['ts'])} s, pas encore démarrée"}
+        return None
+
+    def process(self, mid: int) -> dict:
+        """État réel du processus d'une mission (V0.19) : verrou (vivante / arrêtée / inconnue), PID inscrit et sa présence
+        dans /proc, inactivité du journal, et « bloquée » si le processus vit mais n'a rien journalisé depuis plus que le
+        délai d'étape (missions.step_timeout_s) augmenté d'une marge (missions.stall_margin_s, 600 s)."""
+        import os
+        import time as _t
+        lock = MissionLock(self._ws(mid))
+        etat, pid = lock.state(), lock.pid()
+        last = self.store.rows("SELECT MAX(ts) AS t FROM events WHERE mission_id=?", (mid,))[0]["t"]
+        idle = round(_t.time() - last) if last else None
+        cfg = getattr(self.brain, "cfg", None) if getattr(self, "brain", None) is not None else None
+        limit = (float(cfg.get("missions.step_timeout_s", 3600)) + float(cfg.get("missions.stall_margin_s", 600))) if cfg else 4200.0
+        present = os.path.exists(f"/proc/{pid}") if pid else None
+        return {"etat": etat, "pid": pid if etat == "vivante" else None, "pid_inscrit": pid, "pid_present": present,
+                "pid_reutilise": bool(etat == "arrêtée" and present), "inactive_s": idle, "seuil_blocage_s": round(limit),
+                "bloquee": bool(etat == "vivante" and idle is not None and idle > limit)}
+
     def liveness(self, mid: int) -> str:
         """État du processus d'une mission : vivante / arrêtée / inconnue (voir MissionLock)."""
         return MissionLock(self._ws(mid)).state()
@@ -830,10 +884,15 @@ class Orchestrator:
         tout redémarrage de service (procédure de mise en service, 19/11)."""
         out = []
         for m in self.store.rows("SELECT id, goal, status, ts FROM missions WHERE status IN ('pending','running','suspended') ORDER BY id"):
-            live = self.liveness(m["id"])
+            pr = self.process(m["id"])
+            live = pr["etat"]
             out.append({"id": m["id"], "statut": STATUSES.get(m["status"], m["status"]), "processus": live, "objectif": m["goal"][:120],
+                        "pid": pr["pid"], "inactive_s": pr["inactive_s"], "bloquee": pr["bloquee"],
                         "actions_a_confirmer": len(self.pending_side_effects(m["id"])),
-                        "conseil": ("ne pas redémarrer le service qui l'exécute avant sa fin" if live == "vivante" else
+                        "conseil": (f"processus {pr['pid']} vivant mais muet depuis {pr['inactive_s']} s (seuil {pr['seuil_blocage_s']} s) : "
+                                    "mission bloquée, consulter son journal ; `--cancel` ou `--pause` s'appliqueront à l'étape suivante"
+                                    if pr["bloquee"] else
+                                    "ne pas redémarrer le service qui l'exécute avant sa fin" if live == "vivante" else
                                     "interrompue : `fygo mission --resume ID` (confirmation exigée si des actions ont eu lieu)"
                                     if m["status"] == "running" else
                                     ("attend une vérification humaine puis `--resume ID --confirm`" if self.pending_side_effects(m["id"])
@@ -849,7 +908,7 @@ class Orchestrator:
         keep = {"mission_status", "mission_start", "plan", "step_begin", "step", "step_retry", "parallel", "review", "repair",
                 "mission_resume", "resume_blocked", "resume_confirmed", "cancel_requested", "mission_reclassified", "mission_end",
                 "pause_requested", "mission_paused", "mission_notice", "plan_pending", "plan_approved", "plan_refused",
-                "tests", "checks", "patch", "error", "mission_data"}
+                "tests", "checks", "patch", "error", "mission_data", "criteres_sortie"}
         tl, tools = [], {"total": 0, "effets": 0}
         for e in self.store.events(mid, 5000):
             if e["kind"] == "tool":
@@ -1189,6 +1248,14 @@ class Orchestrator:
                 review["text"] = ("Étape(s) en échec, le résultat ne peut pas être garanti : " + ", ".join(failed_steps)
                                   + "\n\n" + review["text"])
                 self.store.event("failed_steps", {"steps": failed_steps}, mid, "orchestrateur")
+            # V0.19 : porte déterministe des critères de sortie (fygo/sortie.py), journalisée pour chaque fin de mission ;
+            # « terminée » exige plan entièrement validé, contrôles exécutés et favorables, livrables présents et non vides
+            from .sortie import criteres
+            crit = criteres(self.store, mid, goal, ws)
+            self.store.event("criteres_sortie", crit, mid, "orchestrateur")
+            if review["ok"] and not crit["ok"]:
+                review["ok"], review["criteres_manquants"] = False, crit["manques"]
+                review["text"] = ("Critères de sortie non satisfaits : " + " ; ".join(crit["manques"]) + "\n\n" + review["text"])
             status = "done" if review["ok"] else "needs_review"
             self.memory.add("lesson", f"Mission « {goal} » — statut {status}. Plan : "
                             + "; ".join(s["task"] for s in steps) + f". Verdict : {review['text'][:400]}",

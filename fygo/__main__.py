@@ -87,6 +87,8 @@ def main(argv: list[str] | None = None) -> int:
                    "s'arrête jusqu'à son approbation (V0.12 ; défaut : [missions] plan_confirmation)")
     p.add_argument("--lance-par", metavar="ORIGINE", help="origine du lancement (« web:<étiquette> », « chat:<compte> ») : fixe qui voit "
                    "la mission dans la console web (V0.12)")
+    p.add_argument("--doublon", action="store_true", help="autorise une mission au même objectif qu'une mission encore active "
+                   "(V0.19 ; défaut : refusé)")
     p.add_argument("--approuver-plan", metavar="EMPREINTE", help="avec --resume : approuve le plan présenté (empreinte affichée) et lance la mission")
     p.add_argument("--report", type=int, metavar="ID", help="rapport final avec preuves (étapes, contrôles, affirmations chiffrées, droits, livrables)")
     p = sub.add_parser("ingest", help="ingère des documents (texte, PDF, DOCX, XLSX, PPTX…) dans la mémoire, avec source citée")
@@ -316,11 +318,17 @@ def main(argv: list[str] | None = None) -> int:
             except Exception as e:
                 raise SystemExit(f"fygo mission --data : {e}")
             prepare = lambda ws: ds.stage(a.data, ws)
-        out(s.orchestrator.resume(a.resume, confirm=a.confirm, interrupted=a.interrompues, approve_plan=a.approuver_plan) if a.resume is not None
-            else s.orchestrator.run(a.goal, repo=a.repo, test_cmd=a.tests, prepare=prepare,
-                                    droits=None if a.droits is None else [x for x in a.droits.split(",") if x and x != "-"],
-                                    bases=None if a.bases is None else [x for x in a.bases.split(",") if x and x != "-"],
-                                    valider_plan=a.valider_plan, lance_par=a.lance_par))
+        if a.resume is not None:
+            out(s.orchestrator.resume(a.resume, confirm=a.confirm, interrupted=a.interrompues, approve_plan=a.approuver_plan))
+        else:
+            try:
+                r = s.orchestrator.run(a.goal, repo=a.repo, test_cmd=a.tests, prepare=prepare,
+                                       droits=None if a.droits is None else [x for x in a.droits.split(",") if x and x != "-"],
+                                       bases=None if a.bases is None else [x for x in a.bases.split(",") if x and x != "-"],
+                                       valider_plan=a.valider_plan, lance_par=a.lance_par, autoriser_doublon=a.doublon)
+            except ValueError as e:                       # V0.19 : doublon refusé (ou dépôt invalide) : message, pas de trace
+                raise SystemExit(f"fygo mission : {e}")
+            out(r)
     elif a.cmd == "kb":
         kb = s.knowledge
         rr = False if a.no_rerank else None
