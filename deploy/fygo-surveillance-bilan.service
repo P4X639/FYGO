@@ -1,0 +1,12 @@
+# V0.18 — bilan ponctuel de l'observation de 24 h (accord du propriétaire, 23/11) : LECTURE SEULE de var/surveillance.db,
+# écrit var/reports/surveillance-bilan-AAAAMMJJ-HHMM.md. Sans LLM ni Claude. À retirer après usage (voir le .timer).
+[Unit]
+Description=FYGO OS — bilan de 24 h de la surveillance (lecture seule, rapport Markdown)
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/workspace/fygo-os
+ExecStart=/usr/bin/python3 scripts/surveillance-bilan.py --heures 24 --ecrire
+Nice=15
+NoNewPrivileges=yes
+TimeoutStartSec=5min
