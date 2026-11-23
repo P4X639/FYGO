@@ -252,8 +252,11 @@ ASSISTANTS = [
 STATUT_EXPERIMENTAL = re.compile(r"(?i)\b(preview|beta|experimental|expérimental|research preview|early access|waitlist|prototype|alpha|labs?)\b")
 STATUT_DISPONIBLE = re.compile(r"(?i)\b(now available|available (today|now|in|to|for|on|globally|everywhere)|generally available|"
                                r"general availability|rolling out|rolls? out|is live|now live|disponible)\b")
+STATUT_ANNONCE = re.compile(r"(?i)\b(announc\w*|introduc\w*|launch\w*|unveil\w*|meet |releas\w*|coming (soon|to)|new\b|today|"
+                            r"présent\w*|lance\w*|nouveau|nouvelle)")    # V0.19 : sans indice, « non qualifié »
 PERTINENT = re.compile(r"(?i)\b(models?|modèles?|features?|fonctionnalités?|launch\w*|releas\w*|introduc\w*|updates?|versions?|"
                        r"available|api|agents?|apps?|assistants?|reasoning|multimodal|open[- ]weights?)\b")
+STATUTS = ("disponible", "expérimental", "annonce", "non qualifié")
 VERSIONS_JOURS = 90                 # versions API récentes (catalogue OpenRouter) affichées dans « Évolutions »
 
 SWE_URL = "https://raw.githubusercontent.com/SWE-bench/swe-bench.github.io/master/data/leaderboards.json"
@@ -302,6 +305,17 @@ BENCHMARKS = [
      "methodologie": "https://arxiv.org/abs/2412.15204", "acces": "tableau HTML statique", "collecte": False,
      "raison": "analyseur HTML non écrit en V0.13", "usages": ["contexte long"]},
 ]
+# V0.19 — méthodologie résumée (affichée avec chaque tableau) et lien direct vers le classement original
+RESUME_METHODO = {
+    "swe-bench": "Chaque système (agent + modèle) doit corriger de vraies issues GitHub de dépôts Python ; une tâche est "
+                 "résolue si les tests cachés passent. « Verified » : sous-ensemble de 500 tâches contrôlées par des annotateurs "
+                 "humains. Score : % de tâches résolues.",
+    "open-llm-leaderboard": "Évaluation automatique par Hugging Face (harnais lm-evaluation-harness), mêmes conditions pour tous "
+                            "les modèles ouverts ; scores normalisés (hasard = 0). Classement archivé : plus de nouvelles soumissions.",
+    "lmarena": "Des utilisateurs comparent à l'aveugle deux réponses anonymes et votent ; les votes donnent un score "
+               "Bradley-Terry (type Elo) avec intervalle de confiance, calculé séparément par catégorie de requêtes.",
+    "local": "Bancs FYGO (fygo intel bench) : débit de génération médian mesuré sur la machine locale, conditions enregistrées.",
+}
 LMA_DS = "lmarena-ai/leaderboard-dataset"
 LMA_BOARDS = {"préférence humaine": ("text", "overall"), "code (préférence humaine)": ("text", "coding"),
               "maths (préférence humaine)": ("text", "math"), "requêtes difficiles (préférence humaine)": ("text", "hard_prompts"),
@@ -336,6 +350,8 @@ SUBSCRIPTIONS = [   # aucune grille lisible par programme : prix « non vérifi�
     {"fournisseur": "Perplexity", "offre": "Perplexity Pro", "url": "https://www.perplexity.ai/pro"},
     {"fournisseur": "xAI", "offre": "SuperGrok", "url": "https://grok.com/plans"},
 ]
+CACHE = ("cache_lecture", "cache_ecriture")              # V0.19 : variations du cache calculées à part (jamais mêlées)
+ORIGINE_INTERMEDIAIRE = "intermédiaire (OpenRouter) : pas la grille officielle du fournisseur"
 REFERENCE_SCENARIO = {"requetes": 1000, "jetons_entree": 2000, "jetons_sortie": 500, "part_cache": 0.0}
 # Modèle API par défaut du simulateur : les modèles servis localement par FYGO, pour comparer API et local.
 REFERENCE_MODELES = ["openai/gpt-oss-20b", "openai/gpt-oss-120b", "qwen/qwen3.6-35b-a3b"]
@@ -381,7 +397,8 @@ def simulate(prices: dict, requetes: float, jetons_entree: float, jetons_sortie:
     ccache = requetes * jetons_entree * part_cache * (pcache or 0) / 1e6
     cout_s = requetes * jetons_sortie * pout / 1e6
     return {"cout": round(cin + ccache + cout_s, 6), "detail": {"entree": round(cin, 6), "cache": round(ccache, 6), "sortie": round(cout_s, 6)},
-            "devise": prices.get("devise", "USD"), "hypotheses": hyp}
+            "devise": prices.get("devise", "USD"), "hypotheses": hyp,
+            "nature": "estimation : calcul FYGO à partir des prix publiés, pas une facture"}          # V0.19
 
 
 def _growth(now_v, then_v):
@@ -721,7 +738,16 @@ class Observatoire:
         m[f"croissance_{n}j_intervalle_jours"] = round((now - then["first_seen"]) / DAY, 3) if g else None
         return g
 
-    def github(self, domaine: str = "", categorie: str = "") -> list[dict]:
+    def serie_etoiles(self, nom: str) -> list[tuple[float, float]]:
+        """V0.19 : observations datées des étoiles d'un dépôt. Une version vaut de sa première collecte (first_seen) à sa
+        dernière vérification (last_seen) : la valeur n'avait pas changé entre les deux."""
+        out = []
+        for h in self.history("github", nom):
+            s = _num((h["data"] or {}).get("etoiles"))
+            out += [(h["first_seen"], s), (h["last_seen"], s)]
+        return out
+
+    def github(self, domaine: str = "", categorie: str = "", utile: bool = False) -> list[dict]:
         rows = self.latest("github")
         now = self.clock()
         first = self.db.one("SELECT MIN(first_seen) AS t FROM obs_records WHERE section='github'") or {}
@@ -739,11 +765,13 @@ class Observatoire:
             cat = ("émergent" if age is not None and age <= 180 else
                    "confirmé" if (age or 0) >= 365 and (m.get("etoiles") or 0) >= 5000 and (maint or 0) >= 50 else "en croissance")
             mat, pert, anom = maturity(m), relevance(m), anomalies(m, metas)
+            em, ut = A.emergence(self.serie_etoiles(m["nom"]), now), A.utile_fygo(m, PERMISSIVE)      # V0.19
             v = dict(m, popularite=popularity(m), maturite=mat, maintenance=maint, pertinence=pert,
                      anomalies=anom, categorie=cat, collecte=r["first_seen"], verifie=r["verified"],
                      source=r["source"], confiance=r["confidence"], validite=r["validity"],
-                     signaux=A.signals(m, now, mat, maint, pert), tendance=A.trend(m), legitimite=A.legitimacy(m, maint, anom))
-            if (not domaine or domaine in (m.get("domaines") or [])) and (not categorie or cat == categorie):
+                     signaux=A.signals(m, now, mat, maint, pert), tendance=A.trend(m), emergence=em, utile_fygo=ut,
+                     legitimite=A.legitimacy(m, maint, anom, em))
+            if (not domaine or domaine in (m.get("domaines") or [])) and (not categorie or cat == categorie) and (not utile or ut["utile"]):
                 out.append(v)
         out.sort(key=lambda v: -(v["popularite"]["score"] or 0))
         return out
@@ -841,8 +869,10 @@ class Observatoire:
             statut = "expérimental"
         elif STATUT_DISPONIBLE.search(text):
             statut = "disponible"
-        else:
+        elif STATUT_ANNONCE.search(text):
             statut = "annonce"
+        else:                     # V0.19 : la source ne permet pas de qualifier (annonce, disponibilité ou expérimentation)
+            statut = "non qualifié"
         hors = typ not in ("version API",) and not str(ident).startswith("hf:") and not mentions and not PERTINENT.search(text)
         return {"produit": produit, "mentions": [m for m in mentions if m != produit], "statut": statut, "hors_sujet": hors}
 
@@ -865,22 +895,22 @@ class Observatoire:
         return out
 
     def models(self, fournisseur: str = "", type_: str = "", produit: str = "", statut: str = "", q: str = "",
-               hors_sujet: bool = False) -> dict:
+               hors_sujet: bool = False, categorie: str = "") -> dict:
         rows = []
         for r in self.latest("modeles"):
             d = r["data"]
             rows.append(dict(d, url=r["url"], source=r["source"], publie=r["published"], collecte=r["first_seen"], verifie=r["verified"],
                              confiance=r["confidence"], validite=r["validity"], version=r["version"], cle=f"modeles:{r['key']}",
                              date_nature="publication à la source" if r["published"] else "inconnue (seule la date de collecte est connue)",
-                             **self.qualify(d, r["key"]), details=A.assistant_details(d, r["key"])))
+                             **self.qualify(d, r["key"]), details=A.assistant_details(d, r["key"]), categories=A.categories(d)))
         for v in self.api_versions():
-            rows.append(dict(v, **self.qualify(v, v["modele"]), details=A.assistant_details(v, v["modele"])))
+            rows.append(dict(v, **self.qualify(v, v["modele"]), details=A.assistant_details(v, v["modele"]), categories=A.categories(v)))
         total_hors = sum(1 for x in rows if x["hors_sujet"])
         pertinents = [x for x in rows if not x["hors_sujet"]]
         ql = q.lower().strip()
         rows = [x for x in rows if (hors_sujet or not x["hors_sujet"]) and (not fournisseur or x.get("fournisseur") == fournisseur)
                 and (not type_ or x.get("type") == type_) and (not produit or x.get("produit") == produit)
-                and (not statut or x.get("statut") == statut)
+                and (not statut or x.get("statut") == statut) and (not categorie or categorie in x.get("categories", []))
                 and (not ql or ql in " ".join(str(x.get(k) or "") for k in ("titre", "resume", "nom", "modele", "version")).lower())]
         rows.sort(key=lambda x: x.get("publie") or "", reverse=True)
         provs = []
@@ -897,7 +927,12 @@ class Observatoire:
             mine = [x for x in pertinents if x.get("produit") == nom]
             prov = next((p for p in provs if p["id"] == pid), {})
             produits.append({"produit": nom, "fournisseur": pid, "entrees": len(mine),
-                             "par_statut": {k: sum(1 for x in mine if x["statut"] == k) for k in ("disponible", "expérimental", "annonce")},
+                             "par_statut": {k: sum(1 for x in mine if x["statut"] == k) for k in STATUTS},
+                             "par_categorie": {c: sum(1 for x in mine if c in x["categories"]) for c, _ in A.CATEGORIES},
+                             "etat_couverture": ("aucune entrée : aucune source lisible collectée pour cet assistant (rien n'est inventé)"
+                                                 if not mine else "intermédiaire seulement : versions constatées au catalogue OpenRouter, "
+                                                 "aucune source officielle lue" if not any(x.get("type") != "version API" for x in mine)
+                                                 else "sources officielles lues"),
                              "derniere_date": max((x.get("publie") or "" for x in mine), default="") or None,
                              "entrees_officielles": sum(1 for x in mine if x.get("type") != "version API"),
                              "sources_officielles_lues": any(x.get("type") != "version API" for x in mine),
@@ -905,7 +940,7 @@ class Observatoire:
                                            " — les modèles Microsoft publiés sur Hugging Face (Phi…) ne concernent pas Copilot ; "
                                            "aucune source Copilot lisible par programme"), "pages": prov.get("pages", {})})
         return {"entrees": rows[:400], "total": len(rows), "hors_sujet_masques": 0 if hors_sujet else total_hors,
-                "fournisseurs": provs, "produits": produits, "statuts": ["disponible", "expérimental", "annonce"],
+                "fournisseurs": provs, "produits": produits, "statuts": list(STATUTS), "categories": [c for c, _ in A.CATEGORIES],
                 "manuel": self.manual().get("modeles", []),
                 "regle_dates": "Une entrée est datée par sa publication à la source ; la date de collecte ne la rend jamais récente."}
 
@@ -1000,8 +1035,12 @@ class Observatoire:
                 **{u: ("open-llm-leaderboard", m, None) for m, u in OLL_METRICS.items()},
                 **{u: ("lmarena", f"{c}/{k}", "derniere") for u, (c, k) in LMA_BOARDS.items()}}.get(usage)
         if usage == "inférence locale":
+            res = self.local_measures()
             return {"usage": usage, "dimension": DIMENSIONS.get(usage), "benchmark": "mesures locales FYGO (bancs fygo intel bench)",
-                    "resultats": self.local_measures(), "unite": "jetons générés / s (médiane)", "nature": "mesure locale"}
+                    "resultats": res, "unite": "jetons générés / s (médiane)", "nature": "mesure locale",
+                    "publication": max((x.get("date") or "" for x in res), default="") or None,
+                    "methodologie_resume": RESUME_METHODO["local"], "lien_classement": None,
+                    "note_lien": "mesure locale : pas de classement public"}
         if not spec:
             return {"usage": usage, "dimension": DIMENSIONS.get(usage), "resultats": [],
                     "note": "aucune source collectée pour cet usage ; voir le registre des benchmarks"}
@@ -1041,9 +1080,12 @@ class Observatoire:
                     x["entrant"] = len(pubs) > 1 and pubs[0] < (x.get("date") or "")
         meta = next(b for b in BENCHMARKS if b["id"] == bench)
         meth = self.history("benchmarks", f"methodo:{bench}:{board}")
+        lien = {"lmarena": f"https://lmarena.ai/leaderboard/{board.split('/')[0]}"}.get(bench, meta["url"])
         return {"usage": usage, "dimension": DIMENSIONS.get(usage), "benchmark": meta["nom"], "tableau": board,
                 "publication": max((r.get("date") or "" for r in rows), default="") or None, "unite": rows[0]["unite"] if rows else meta.get("unite"),
                 "methodologie": meta["methodologie"], "lien": meta["url"], "reserves": meta.get("reserves", ""),
+                "methodologie_resume": RESUME_METHODO.get(bench, ""), "lien_classement": lien, "donnees": meta.get("donnees"),
+                "nature": NATURE_MESURE.get(meta["nom"], "mesure publique"),
                 "changements_methodologie": max(0, len(meth) - 1), "publications_collectees": pubs, "resultats": rows[:limit]}
 
     def pistes(self, n: int = 10) -> dict:
@@ -1099,12 +1141,20 @@ class Observatoire:
                 tabs.append({"usage": u, "benchmark": bench, "tableau": r.get("tableau"), "publication": pub,
                              "ancien": bool(pub and pub < time.strftime("%Y-%m-%d", time.gmtime(self.clock() - 180 * DAY))),
                              "methodologie": r.get("methodologie"), "lien": r.get("lien"), "reserves": r.get("reserves") or r.get("note", ""),
+                             "methodologie_resume": r.get("methodologie_resume") or "", "lien_classement": r.get("lien_classement"),
+                             "donnees": r.get("donnees"),
                              "unite": r.get("unite"), "nature": NATURE_MESURE.get(bench, "mesure publique" if r.get("resultats") else "aucune donnée"),
                              "resultats": [{"rang": i + 1, "systeme": x.get("systeme"), "score": x.get("score")} for i, x in enumerate(r.get("resultats", [])[:top])],
                              "note": r.get("note")})
             out.append({"dimension": dim, "tableaux": tabs})
         decl = [{"benchmark": b["nom"], "raison": b.get("raison"), "lien": b["url"]} for b in BENCHMARKS if not b.get("collecte")]
-        return {"dimensions": out, "non_collectes": decl,
+        par_bench: dict[str, list] = {}                          # V0.19 : vue par benchmark (mêmes tableaux, sans agrégat)
+        for d in out:
+            for t in d["tableaux"]:
+                if t["resultats"]:
+                    par_bench.setdefault(t["benchmark"], []).append({"dimension": d["dimension"], "usage": t["usage"], "tableau": t["tableau"],
+                                                                     "publication": t["publication"], "lien_classement": t["lien_classement"]})
+        return {"dimensions": out, "non_collectes": decl, "par_benchmark": par_bench,
                 "regle": "chaque tableau garde sa source, sa date, sa méthodologie et ses limites ; aucun classement global",
                 "natures": sorted(set(NATURE_MESURE.values())) + ["déclaration du fournisseur (jamais mélangée, non collectée)"]}
 
@@ -1192,6 +1242,14 @@ class Observatoire:
                 for k, f in (("audio", "audio"), ("image", "image"), ("sortie_audio", "audio_output"), ("sortie_image", "image_output")):
                     if pr.get(f) is not None:
                         d[k] = per_million(pr.get(f))
+                pd_ = (prev.get(mid) or {}).get("data") or {}         # V0.19 : changements de conditions conservés (historique)
+                chg = list(pd_.get("changements_conditions") or [])
+                for champ in ("contexte", "modalites"):
+                    if pd_.get(champ) not in (None, "") and d.get(champ) not in (None, "") and pd_[champ] != d[champ]:
+                        chg.append({"date": time.strftime("%Y-%m-%d", time.localtime(self.clock())), "champ": champ,
+                                    "avant": pd_[champ], "apres": d[champ]})
+                if chg:
+                    d["changements_conditions"] = chg[-10:]
                 if mid not in prev:                                  # renommage : même identifiant canonique ou HF, ancienne clé disparue
                     old = next((k for k, r in prev.items() if k not in {x.get("id") for x in models} and
                                 ((d["canonique"] and r["data"].get("canonique") == d["canonique"]) or (d["hf"] and r["data"].get("hf") == d["hf"]))), None)
@@ -1223,6 +1281,7 @@ class Observatoire:
 
     def prices(self, fournisseur: str = "", q: str = "") -> list[dict]:
         now, out = self.clock(), []
+        manuels = {m.get("modele"): m for m in self.manual().get("tarifs", []) if m.get("modele")}
         first = (self.db.one("SELECT MIN(first_seen) AS t FROM obs_records WHERE section='tarifs'") or {}).get("t")
         for r in self.latest("tarifs"):
             d = r["data"]
@@ -1236,12 +1295,31 @@ class Observatoire:
             cur_ok = r["validity"] == "valide"
             why = A.comparable(d, prevh["data"] if prevh else None, prevh["validity"] if prevh else "valide") if cur_ok else f"observation actuelle {r['validity']}"
             v["variation_precedent"] = {k: variation(d.get(k), prevh["data"].get(k)) if not why else None for k in ("entree", "sortie")}
+            v["variation_cache_precedent"] = {k: variation(d.get(k), prevh["data"].get(k)) if not why else None for k in CACHE}   # V0.19
             if why:
                 v["variation_precedent_note"] = why
+            v["origine_prix"] = ORIGINE_INTERMEDIAIRE if "OpenRouter" in r["source"] else "officiel (source du fournisseur)"
+            man = manuels.get(r["key"])
+            if man:
+                ecart = [f for f in ("entree", "sortie") if _num(man.get(f)) and _num(d.get(f)) is not None
+                         and abs(_num(d.get(f)) - _num(man[f])) / _num(man[f]) > 0.05]
+                v["verification"] = (f"écart avec la grille officielle saisie le {man.get('date')} ({', '.join(ecart)}) : la grille officielle fait foi"
+                                     if ecart else f"concordant avec la grille officielle saisie le {man.get('date')}")
+            else:
+                v["verification"] = "non vérifié auprès du fournisseur (prix de l'intermédiaire)"
+            chg = list(d.get("changements_conditions") or [])
+            if prevh and not why:                     # publication ou retrait d'une dimension de prix = changement de conditions
+                for k in ("cache_lecture", "cache_ecriture", "raisonnement", "recherche_web_par_requete"):
+                    a_, b_ = prevh["data"].get(k), d.get(k)
+                    if (a_ is None) != (b_ is None):
+                        chg.append({"date": time.strftime("%Y-%m-%d", time.localtime(r["first_seen"])), "champ": k,
+                                    "avant": a_ if a_ is not None else "non publié", "apres": b_ if b_ is not None else "non publié"})
+            v["changements_conditions"] = chg
             for n in (7, 30, 90):
                 then = self.at("tarifs", r["key"], now - n * DAY)
                 why = (A.comparable(d, then["data"], then["validity"], then["source"] == r["source"]) if then else None) if cur_ok else f"observation actuelle {r['validity']}"
                 v[f"variation_{n}j"] = {k: variation(d.get(k), then["data"].get(k)) if then and not why else None for k in ("entree", "sortie")}
+                v[f"variation_cache_{n}j"] = {k: variation(d.get(k), then["data"].get(k)) if then and not why else None for k in CACHE}
                 if not then:
                     v[f"variation_{n}j_note"] = f"non disponible (historique depuis le {day_fr(first or r['first_seen'])})"
                 elif why:
@@ -1299,9 +1377,18 @@ class Observatoire:
                 etat = f"ancien : dernier résultat valide du {time.strftime('%d/%m %H:%M', time.localtime(ok))}"
             else:
                 etat = "à jour"
+            par_source = []                               # V0.19 : fraîcheur et état de CHAQUE source de la rubrique
+            for r in sorted(src, key=lambda r: r["name"]):
+                a = round((now - r["last_ok"]) / 3600, 1) if r["last_ok"] else None
+                e = ("jamais réussie" if not r["last_ok"] else "en échec" if (r["last_error_ts"] or 0) > r["last_ok"]
+                     else "en retard" if a > 24 * FREQUENCY[s] + 6 else "à jour")
+                par_source.append({"nom": r["name"], "etat": e, "derniere_reussite": r["last_ok"], "anciennete_h": a,
+                                   "erreur": r["last_error"] if e in ("jamais réussie", "en échec") else None,
+                                   "erreur_depuis": r["last_error_ts"] if e in ("jamais réussie", "en échec") else None})
             out[s] = {"titre": SECTIONS[s], "derniere_reussite": ok or None, "anciennete_h": age_h, "etat": etat,
                       "frequence_jours": FREQUENCY[s], "sources_en_echec": [{"nom": r["name"], "erreur": r["last_error"],
-                                                                            "depuis": r["last_error_ts"]} for r in err]}
+                                                                            "depuis": r["last_error_ts"]} for r in err],
+                      "echeance_manquee": bool(age_h is not None and age_h > 24 * FREQUENCY[s] + 6), "sources": par_source}
         return out
 
     def due_sections(self) -> list[str]:

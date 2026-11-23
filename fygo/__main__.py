@@ -165,6 +165,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--controle", action="store_true", help="observatoire : contrôles de cohérence et de provenance, sans collecte")
     p.add_argument("--pistes", action="store_true", help="observatoire : pistes pour la feuille de route FYGO (propositions, sans collecte)")
     p.add_argument("--recommandations", action="store_true", help="observatoire : recommandations priorisées et explicables (V0.17, sans collecte)")
+    p.add_argument("--audit", action="store_true", help="observatoire : audit chiffré de la qualité des données (V0.19, lecture seule)")
     p.add_argument("--only", nargs="*", help="collect : préfixes de sources (flux:, releases:, arxiv:, hf:, github:, searxng:)")
     p.add_argument("--phases", nargs="*", help="run : phases à exécuter (inventaire collecte analyse resumes base synthese)")
     p.add_argument("--trigger", default="manuel", help="run : minuterie | manuel | reprise")
@@ -548,6 +549,11 @@ def main(argv: list[str] | None = None) -> int:
         o = Observatoire(IntelDB.for_config(s.cfg))
         if a.controle:
             out(o.controle())
+        elif a.audit:                                           # V0.19 : mesure de qualité, sans collecte ni écriture
+            from .intel.obs_audit import audit_db, derives
+            with o.db._lock:
+                res = audit_db(o.db.db, o.clock())
+            out(dict(res, derives=derives(o)))
         elif a.pistes:
             out(o.pistes())
         elif a.recommandations:
