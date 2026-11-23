@@ -54,7 +54,7 @@ class FakeEnv:
         self.router = {"gpt-oss-20b": {"etat": "sleeping", "gpu_estime_gio": 11.6, "n_ctx": 8192}}
         self.procs = {"routeur": {"pid": 1, "port": 8080}, "instances": {}}
         self.meminfo = "MemTotal: 32000000 kB\nMemAvailable: 20000000 kB\nSwapTotal: 8000000 kB\nSwapFree: 7000000 kB\n"
-        self.stat = "cpu  100 0 100 800 0 0 0 0 0 0\n"
+        self.proc_stat = "cpu  100 0 100 800 0 0 0 0 0 0\n"
         self.free_gib = 500
         self.calls = []
 
@@ -92,7 +92,7 @@ class FakeEnv:
         if p == "/proc/meminfo":
             return self.meminfo
         if p == "/proc/stat":
-            return self.stat
+            return self.proc_stat
         if p == "/proc/loadavg":
             return "0.50 0.40 0.30 1/100 1\n"
         try:
@@ -261,6 +261,31 @@ class Scenarios(Base):
         self.assertEqual(json.loads(inc["contexte"])["deploiements_ou_redemarrages"][0]["service"], "fygo-ui")
         ev = self.view().events(service="fygo-ui")
         self.assertTrue(any("redémarré" in e["message"] and e["correlation"] for e in ev["evenements"]))
+
+    def test_controle_disparu_clot_son_incident(self):
+        self.env.router = {"gpt-oss-120b": {"etat": "loaded"}}
+        self.env.procs = {"routeur": {"pid": 1, "port": 8080}, "instances": {"gpt-oss-120b": {"port": "41000", "gpu_gio": 60.0}}}
+        self.env.journals["fygo-llm"] = [{"ts": T0 - 3 * 3600, "message": "[41000] launch_slot_: id 0", "priorite": 6}]
+        self.run_n(2)
+        self.assertEqual(len(self.open_incidents("modele:")), 1)
+        self.env.router = {}                                                     # modèle retiré du routeur
+        self.run_n(1)
+        self.assertEqual(self.open_incidents("modele:"), [])
+        self.assertIsNone(self.ctl("modele:gpt-oss-120b:inactif"))
+
+    def test_regression_d_evaluation_posee_puis_levee(self):
+        f = self.data / "assistant-validation.json"
+        f.write_text(json.dumps({"passed": 10, "total": 10}))
+        os.utime(f, (T0 - 100, T0 - 100))
+        self.run_n(1)
+        f.write_text(json.dumps({"passed": 8, "total": 10}))
+        os.utime(f, (T0, T0))
+        self.run_n(1)
+        self.assertEqual(self.ctl("rag:eval:assistant-validation.json")["etat"], "avertissement")
+        f.write_text(json.dumps({"passed": 9, "total": 10}))
+        os.utime(f, (T0 + 50, T0 + 50))
+        self.run_n(1)
+        self.assertEqual(self.ctl("rag:eval:assistant-validation.json")["etat"], "ok")
 
     def test_trois_redemarrages_en_24h(self):
         for k in range(4):

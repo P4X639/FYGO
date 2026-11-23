@@ -458,10 +458,11 @@ class Collector:
         bases, errs = [], {}
         if c:
             try:
-                for b in c.execute("SELECT k.name, (SELECT COUNT(*) FROM kb_docs d WHERE d.kb=k.name) AS docs, "
+                has_kb = c.execute("SELECT 1 FROM sqlite_master WHERE name='kb_chunks'").fetchone()
+                for b in (c.execute("SELECT k.name, (SELECT COUNT(*) FROM kb_docs d WHERE d.kb=k.name) AS docs, "
                                    "(SELECT COUNT(*) FROM kb_chunks x WHERE x.kb=k.name) AS chunks, "
                                    "(SELECT COUNT(*) FROM kb_chunks x WHERE x.kb=k.name AND x.embedding IS NOT NULL) AS embedded, "
-                                   "(SELECT MAX(ts) FROM kb_docs d WHERE d.kb=k.name) AS updated FROM kb k ORDER BY k.name").fetchall():
+                                   "(SELECT MAX(ts) FROM kb_docs d WHERE d.kb=k.name) AS updated FROM kb k ORDER BY k.name").fetchall() if has_kb else []):
                     bases.append(dict(b))
                 for r in c.execute("SELECT kind, COUNT(*) AS n FROM events WHERE ts >= ? AND kind IN ('chat_rag','chat_assistant','kb_search') "
                                    "AND (json_extract(data,'$.error') IS NOT NULL OR json_extract(data,'$.erreur') IS NOT NULL) GROUP BY kind",
@@ -492,8 +493,9 @@ class Collector:
             if score is not None:
                 key = "rag.eval." + name.removesuffix(".json")
                 prev = self.db.get_state("eval:" + name)
-                if prev and prev.get("date") != st.st_mtime and score < prev["score"] - S["regression_pts"]:
-                    self.db.set_state("regression:" + name, {"avant": prev, "apres": {"score": score, "date": st.st_mtime}})
+                if prev and prev.get("date") != st.st_mtime:      # nouvelle évaluation : régression posée ou levée
+                    self.db.set_state("regression:" + name, {"avant": prev, "apres": {"score": score, "date": st.st_mtime}}
+                                      if score < prev["score"] - S["regression_pts"] else None)
                 if not prev or prev.get("date") != st.st_mtime:
                     self.db.set_state("eval:" + name, {"score": score, "date": st.st_mtime})
                 reg = self.db.get_state("regression:" + name)
@@ -797,6 +799,19 @@ class Collector:
                                        "ouvert", _s(f["valeur"]), _s(f["seuil"]), f["source"], f["impact"], f["diagnostic"],
                                        json.dumps(ctxt, ensure_ascii=False, default=str)))
                 opened.append({"id": cur.lastrowid, "niveau": f["etat"], "titre": f"{f['cible']} : {f['detail']}"})
+        # contrôles disparus (mission terminée, modèle retiré…) : incident clos, ligne retirée — sauf si une section a échoué
+        if not any(f["controle"].startswith("collecteur:") and f["etat"] == "inconnu" for f in ctx["f"]):
+            seen = {f["controle"] for f in ctx["f"]}
+            for c in self.db.rows("SELECT controle FROM controles WHERE ts < ?", (now,)):
+                if c["controle"] in seen:
+                    continue
+                for inc in self.db.rows("SELECT id, titre FROM incidents WHERE controle=? AND etat='ouvert'", (c["controle"],)):
+                    self.db.execute("UPDATE incidents SET etat='résolu', resolu=?, titre=? WHERE id=?",
+                                    (now, inc["titre"] + " (condition disparue)", inc["id"]))
+                    ctx["ev"].append({"source": "surveillance", "service": c["controle"].split(":")[1] if ":" in c["controle"] else "",
+                                      "gravite": "information", "message": f"incident résolu : {inc['titre']} (condition disparue)",
+                                      "ts": now, "ref": f"incident n° {inc['id']}"})
+                self.db.execute("DELETE FROM controles WHERE controle=?", (c["controle"],))
         if ctx["ev"]:                                       # événements « incident résolu » ajoutés ci-dessus
             tail = [e for e in ctx["ev"] if e["source"] == "surveillance" and e["message"].startswith("incident résolu")]
             ctx["ev"] = tail
