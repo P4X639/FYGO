@@ -1,0 +1,99 @@
+{
+ "configurations": {
+  "prod": {
+   "validation_set_7.json": {
+    "passages": 2,
+    "n": 40,
+    "justes": 10,
+    "fausses": 2,
+    "juste_renvoi_invalide": 14,
+    "vides": 8.5,
+    "refus_injustifies": 4,
+    "absences_inventees": 0,
+    "renvois_valides": 7,
+    "renvois_justificatifs": 6.5,
+    "justes_par_passage": [
+     10,
+     10
+    ],
+    "questions_a_renvoi": 31,
+    "latence_mediane_s": 11.8,
+    "latence_p95_s": 30.52
+   }
+  },
+  "rc": {
+   "validation_set_7.json": {
+    "passages": 2,
+    "n": 40,
+    "justes": 32,
+    "fausses": 2,
+    "juste_renvoi_invalide": 1,
+    "vides": 0,
+    "refus_injustifies": 4,
+    "absences_inventees": 0,
+    "renvois_valides": 26.5,
+    "renvois_justificatifs": 25,
+    "justes_par_passage": [
+     32,
+     32
+    ],
+    "questions_a_renvoi": 31,
+    "latence_mediane_s": 14.1,
+    "latence_p95_s": 35.92
+   }
+  }
+ },
+ "comparaisons": {
+  "prod → rc": {
+   "questions": 40,
+   "difference_justes": 22.0,
+   "difference_pct": 55.0,
+   "ic95": [
+    16.5,
+    27.5
+   ],
+   "paires": {
+    "B_seul_juste": 45,
+    "A_seul_juste": 1,
+    "mcnemar_p": 0.0
+   },
+   "questions_B_mieux": 28,
+   "questions_A_mieux": 1,
+   "questions_detail": {
+    "B_mieux": [
+     "validation_set_7.json:t-abs-01",
+     "validation_set_7.json:t-abs-02",
+     "validation_set_7.json:t-abs-04",
+     "validation_set_7.json:t-amb-02",
+     "validation_set_7.json:t-doc-01",
+     "validation_set_7.json:t-doc-03",
+     "validation_set_7.json:t-doc-04",
+     "validation_set_7.json:t-doc-06",
+     "validation_set_7.json:t-doc-07",
+     "validation_set_7.json:t-doc-08",
+     "validation_set_7.json:t-doc-09",
+     "validation_set_7.json:t-doc-10",
+     "validation_set_7.json:t-fygo-01",
+     "validation_set_7.json:t-fygo-03",
+     "validation_set_7.json:t-fygo-04",
+     "validation_set_7.json:t-fygo-05",
+     "validation_set_7.json:t-fygo-07",
+     "validation_set_7.json:t-fygo-08",
+     "validation_set_7.json:t-multi-01",
+     "validation_set_7.json:t-multi-03",
+     "validation_set_7.json:t-prem-01",
+     "validation_set_7.json:t-prem-02",
+     "validation_set_7.json:t-prem-03",
+     "validation_set_7.json:t-prem-04",
+     "validation_set_7.json:t-prem-05",
+     "validation_set_7.json:t-prem-06",
+     "validation_set_7.json:t-volets-02",
+     "validation_set_7.json:t-volets-03"
+    ],
+    "A_mieux": [
+     "validation_set_7.json:t-fygo-02"
+    ]
+   }
+  }
+ }
+}
