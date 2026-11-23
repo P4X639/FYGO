@@ -55,7 +55,8 @@ def cli(a) -> int:
         t0 = time.time()
         p = subprocess.run([sys.executable, "-I", str(root / "scripts" / "fygo-snapshot.py"), "--verify", a.dossier],
                            capture_output=True, text=True, timeout=900)
-        last = (p.stdout.strip().splitlines() or [""])[-1]
+        lines = [l for l in (p.stdout + "\n" + p.stderr).splitlines() if l.strip()]
+        last = lines[-1] if lines else ""                         # bilan « N/N — version » du script de vérification
         db = SurvDB(path)
         db.set_state("integrite", {"etat": "vérifiée" if p.returncode == 0 else "échec", "date": t0, "dossier": Path(a.dossier).name,
                                    "resultat": last[:200], "duree_s": round(time.time() - t0, 1)})
