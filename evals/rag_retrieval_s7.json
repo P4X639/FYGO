@@ -1,0 +1,543 @@
+{
+ "version": "s7",
+ "date": "2026-11-23",
+ "note": "Dérivé mécaniquement du jeu n° 7 gelé (commit 5b8c397) pour mesurer la sélection automatique des bases contre la base imposée (méthodes production / oracle de evals/base_selection.py). Questions à plusieurs extraits : une entrée par extrait, clés de cet extrait. Aucune question modifiée.",
+ "questions": [
+  {
+   "id": "t-doc-01",
+   "base_origine": "python-docs",
+   "q": "Dans l'exemple de rotation des journaux du cookbook logging de Python (namer et rotator), quel module sert à compresser les fichiers ?",
+   "doc": "logging-cookbook.txt",
+   "extrait": 3707,
+   "keys": [
+    "gzip"
+   ],
+   "bases": [
+    "python-docs"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "t-doc-02",
+   "base_origine": "inference-locale",
+   "q": "Quelle version de protocole figure dans l'exemple de requête initialize de la spécification MCP sur le cycle de vie ?",
+   "doc": "mcp-lifecycle.mdx",
+   "extrait": 2715,
+   "keys": [
+    "2025-06-18"
+   ],
+   "bases": [
+    "inference-locale"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "t-doc-03",
+   "base_origine": "inference-locale",
+   "q": "Quel est le principal sponsor du projet sqlite-vec ?",
+   "doc": "sqlite-vec-README.md",
+   "extrait": 2773,
+   "keys": [
+    "Mozilla"
+   ],
+   "bases": [
+    "inference-locale"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "t-doc-04",
+   "base_origine": "inference-locale",
+   "q": "Dans le décodage spéculatif EAGLE-3 de la documentation, quelle table ramène le vocabulaire réduit du modèle brouillon vers celui du modèle cible ?",
+   "doc": "speculative.md",
+   "extrait": 2647,
+   "keys": [
+    "d2t"
+   ],
+   "bases": [
+    "inference-locale"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "t-doc-05",
+   "base_origine": "veille-ia",
+   "q": "Comment l'article JET nomme-t-il le fait qu'un agent continue d'appeler des outils alors qu'il a déjà assez d'informations pour répondre ?",
+   "doc": "2026-11-18-837-jet-just-enough-exploration-tuning-for-efficient-tool-callin.md",
+   "extrait": 14572,
+   "keys": [
+    "over-exploration|surexploration|sur-exploration"
+   ],
+   "bases": [
+    "veille-ia"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "t-doc-06",
+   "base_origine": "inference-locale",
+   "q": "Quelle option CMake permet de choisir les capacités de calcul MUSA à compiler dans llama.cpp ?",
+   "doc": "build.md",
+   "extrait": 2292,
+   "keys": [
+    "MUSA_ARCHITECTURES"
+   ],
+   "bases": [
+    "inference-locale"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "t-doc-07",
+   "base_origine": "python-docs",
+   "q": "Quelle exception array.fromunicode lève-t-il si le tableau n'a pas le code de type 'u' ou 'w' ?",
+   "doc": "array.txt",
+   "extrait": 6271,
+   "keys": [
+    "ValueError"
+   ],
+   "bases": [
+    "python-docs"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "t-doc-08",
+   "base_origine": "python-docs",
+   "q": "D'après le tutoriel Python sur les classes, comment s'appelle le module auquel appartiennent les instructions exécutées par l'invocation de premier niveau de l'interpréteur ?",
+   "doc": "classes.txt",
+   "extrait": 2904,
+   "keys": [
+    "__main__"
+   ],
+   "bases": [
+    "python-docs"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "t-doc-09",
+   "base_origine": "defi-inference",
+   "q": "D'après l'annexe de l'article FlashAttention, la mémoire supplémentaire nécessaire au calcul de l'attention est-elle linéaire ou quadratique en la longueur de séquence ?",
+   "doc": "flashattention.pdf",
+   "extrait": 7182,
+   "keys": [
+    "linéaire|linear"
+   ],
+   "bases": [
+    "defi-inference"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "t-doc-10",
+   "base_origine": "ia-recherche",
+   "q": "À quelle université sont rattachés la plupart des auteurs de l'article PagedAttention sur vLLM ?",
+   "doc": "vllm-pagedattention.pdf",
+   "extrait": 2150,
+   "keys": [
+    "Berkeley"
+   ],
+   "bases": [
+    "ia-recherche"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "t-fygo-01",
+   "base_origine": "fygo-docs",
+   "q": "Quelle version de docling est installée dans l'environnement venv-docling de FYGO ?",
+   "doc": "INSTALLATIONS.md",
+   "extrait": 7621,
+   "keys": [
+    "2.150.1"
+   ],
+   "bases": [
+    "fygo-docs"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "t-fygo-02",
+   "base_origine": "fygo-docs",
+   "q": "Sous quelle licence est distribué le code de stable-diffusion.cpp d'après le catalogue FYGO Creative ?",
+   "doc": "CREATIVE.md",
+   "extrait": 7514,
+   "keys": [
+    "MIT"
+   ],
+   "bases": [
+    "fygo-docs"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "t-fygo-03",
+   "base_origine": "fygo-docs",
+   "q": "Combien de gigaoctets libère la suppression des modèles GGUF dans la procédure de désinstallation de FYGO ?",
+   "doc": "ROLLBACK.md",
+   "extrait": 8749,
+   "keys": [
+    "35"
+   ],
+   "bases": [
+    "fygo-docs"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "t-fygo-04",
+   "base_origine": "fygo-docs",
+   "q": "Sur quel port l'interface lancée par python3 -m fygo ui répond-elle ?",
+   "doc": "README.md",
+   "extrait": 8681,
+   "keys": [
+    "8090"
+   ],
+   "bases": [
+    "fygo-docs"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "t-fygo-05",
+   "base_origine": "fygo-docs",
+   "q": "Dans la règle d'arbitrage des ressources proposée pour FYGO Creative, à quel service Creative demande-t-il de décharger les modèles inactifs ?",
+   "doc": "CREATIVE.md",
+   "extrait": 7521,
+   "keys": [
+    "llama-server"
+   ],
+   "bases": [
+    "fygo-docs"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "t-fygo-06",
+   "base_origine": "fygo-docs",
+   "q": "Quel volume quotidien d'éléments le plan FYGO Intelligence & Optimization donne-t-il en exemple pour la collecte ?",
+   "doc": "INTELLIGENCE.md",
+   "extrait": 8907,
+   "keys": [
+    "50"
+   ],
+   "bases": [
+    "fygo-docs"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "t-fygo-07",
+   "base_origine": "fygo-docs",
+   "q": "Quels risques de chat un rôle de compte peut-il recevoir dans FYGO Chat à plusieurs comptes ?",
+   "doc": "MULTI-UTILISATEURS.md",
+   "extrait": 7483,
+   "keys": [
+    "mcp",
+    "media|média",
+    "missions"
+   ],
+   "bases": [
+    "fygo-docs"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "t-fygo-08",
+   "base_origine": "fygo-docs",
+   "q": "D'après la référence des commandes, quel fichier est la source unique de la version affichée par fygo version ?",
+   "doc": "REFERENCE-CLI.md",
+   "extrait": 7377,
+   "keys": [
+    "__init__.py"
+   ],
+   "bases": [
+    "fygo-docs"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "t-prem-01",
+   "base_origine": "python-docs",
+   "q": "Pourquoi statistics.fmean n'accepte-t-il des pondérations que depuis Python 3.8 ?",
+   "doc": "statistics.txt",
+   "extrait": 6181,
+   "keys": [
+    "3.11"
+   ],
+   "bases": [
+    "python-docs"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "t-prem-02",
+   "base_origine": "python-docs",
+   "q": "Pourquoi l'option typed de functools.lru_cache n'est-elle apparue qu'avec Python 3.9 ?",
+   "doc": "functools.txt",
+   "extrait": 5400,
+   "keys": [
+    "3.3"
+   ],
+   "bases": [
+    "python-docs"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "t-prem-03",
+   "base_origine": "ia-recherche",
+   "q": "Pourquoi MetaGPT n'atteint-il que 45 % de Pass@1 sur HumanEval ?",
+   "doc": "metagpt.pdf",
+   "extrait": 1409,
+   "keys": [
+    "85.9|85,9"
+   ],
+   "bases": [
+    "ia-recherche"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "t-prem-04",
+   "base_origine": "fygo-docs",
+   "q": "Pourquoi l'évaluation du choix automatique des bases de FYGO Chat n'a-t-elle placé la base du bon document en tête que 12 fois sur 28 ?",
+   "doc": "CHAT.md",
+   "extrait": 8730,
+   "keys": [
+    "27"
+   ],
+   "bases": [
+    "fygo-docs"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "t-prem-05",
+   "base_origine": "fygo-docs",
+   "q": "Pourquoi l'ADR-052 retient-il LibreChat comme interface de chat de FYGO ?",
+   "doc": "DECISIONS.md",
+   "extrait": 8819,
+   "keys": [
+    "Open WebUI|OpenWebUI"
+   ],
+   "bases": [
+    "fygo-docs"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "t-prem-06",
+   "base_origine": "defi-inference",
+   "q": "Pourquoi AWQ dégrade-t-il les modèles Vicuna quantifiés en INT3-g128 par rapport à RTN et GPTQ ?",
+   "doc": "awq.pdf",
+   "extrait": 6989,
+   "keys": [
+    "proves"
+   ],
+   "bases": [
+    "defi-inference"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "t-volets-01-1",
+   "base_origine": "veille-ia",
+   "q": "Sous quelle licence est le dépôt strix-halo-engine-lab repéré par la veille, et sur quels systèmes d'exploitation ROCm fonctionne-t-il d'après sa documentation ?",
+   "doc": "2026-11-17-624-hyukudan-strix-halo-engine-lab.md",
+   "extrait": 12606,
+   "keys": [
+    "apache"
+   ],
+   "bases": [
+    "veille-ia"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "t-volets-01-2",
+   "base_origine": "inference-locale",
+   "q": "Sous quelle licence est le dépôt strix-halo-engine-lab repéré par la veille, et sur quels systèmes d'exploitation ROCm fonctionne-t-il d'après sa documentation ?",
+   "doc": "rocm-index.md",
+   "extrait": 2855,
+   "keys": [
+    "Windows"
+   ],
+   "bases": [
+    "inference-locale"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "t-volets-02-1",
+   "base_origine": "python-docs",
+   "q": "Quelle méthode de dict le guide Python des descripteurs cite-t-il comme constructeur alternatif écrit en méthode de classe, et de combien de points de pourcentage environ l'article SWE-CoWork dit-il que fournir les exigences dès le départ améliore F2P ?",
+   "doc": "descriptor.txt",
+   "extrait": 3334,
+   "keys": [
+    "fromkeys"
+   ],
+   "bases": [
+    "python-docs"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "t-volets-02-2",
+   "base_origine": "veille-ia",
+   "q": "Quelle méthode de dict le guide Python des descripteurs cite-t-il comme constructeur alternatif écrit en méthode de classe, et de combien de points de pourcentage environ l'article SWE-CoWork dit-il que fournir les exigences dès le départ améliore F2P ?",
+   "doc": "2026-11-17-540-swe-cowork-benchmarking-coding-agents-as-digital-employees-i.md",
+   "extrait": 14827,
+   "keys": [
+    "16"
+   ],
+   "bases": [
+    "veille-ia"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "t-volets-03-1",
+   "base_origine": "fygo-docs",
+   "q": "Quelle route sert la page « Découvrir FYGO » selon l'ADR-065, et quelles quantifications de Qwen3.6 la feuille de route reporte-t-elle après la V0.1 ?",
+   "doc": "DECISIONS.md",
+   "extrait": 8842,
+   "keys": [
+    "dashboard/decouvrir|dashboard/découvrir"
+   ],
+   "bases": [
+    "fygo-docs"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "t-volets-03-2",
+   "base_origine": "fygo-docs",
+   "q": "Quelle route sert la page « Découvrir FYGO » selon l'ADR-065, et quelles quantifications de Qwen3.6 la feuille de route reporte-t-elle après la V0.1 ?",
+   "doc": "ROADMAP.md",
+   "extrait": 7635,
+   "keys": [
+    "Q6",
+    "Q8"
+   ],
+   "bases": [
+    "fygo-docs"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "t-volets-04-1",
+   "base_origine": "inference-locale",
+   "q": "Quelle clé GGUF standard contient le DOI de la source d'un modèle, et dans quelle version de C++ est écrit le portage du framework d'agents GAIA d'AMD ?",
+   "doc": "gguf-spec.md",
+   "extrait": 2386,
+   "keys": [
+    "source.doi"
+   ],
+   "bases": [
+    "inference-locale"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "t-volets-04-2",
+   "base_origine": "inference-locale",
+   "q": "Quelle clé GGUF standard contient le DOI de la source d'un modèle, et dans quelle version de C++ est écrit le portage du framework d'agents GAIA d'AMD ?",
+   "doc": "gaia-README.md",
+   "extrait": 2783,
+   "keys": [
+    "C++17|C++ 17"
+   ],
+   "bases": [
+    "inference-locale"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "t-multi-01-1",
+   "base_origine": "fygo-docs",
+   "q": "Pour FYGO Chat, quelle version d'Open WebUI l'ADR-052 retient-il, et quelle taille fait l'image correspondante installée ?",
+   "doc": "DECISIONS.md",
+   "extrait": 8819,
+   "keys": [
+    "0.13.3"
+   ],
+   "bases": [
+    "fygo-docs"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "t-multi-01-2",
+   "base_origine": "fygo-docs",
+   "q": "Pour FYGO Chat, quelle version d'Open WebUI l'ADR-052 retient-il, et quelle taille fait l'image correspondante installée ?",
+   "doc": "INSTALLATIONS.md",
+   "extrait": 7625,
+   "keys": [
+    "0.13.3",
+    "627"
+   ],
+   "bases": [
+    "fygo-docs"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "t-multi-02-1",
+   "base_origine": "fygo-docs",
+   "q": "Selon le plan de la V0.8, de quelle version publiée part-on, et à quelle heure les lots A et B ont-ils été validés par Open WebUI le 17/11 ?",
+   "doc": "V0.8.md",
+   "extrait": 8855,
+   "keys": [
+    "0.7.0"
+   ],
+   "bases": [
+    "fygo-docs"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "t-multi-02-2",
+   "base_origine": "fygo-docs",
+   "q": "Selon le plan de la V0.8, de quelle version publiée part-on, et à quelle heure les lots A et B ont-ils été validés par Open WebUI le 17/11 ?",
+   "doc": "V0.8.md",
+   "extrait": 8865,
+   "keys": [
+    "21 h 45|21h45|21:45"
+   ],
+   "bases": [
+    "fygo-docs"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "t-multi-03-1",
+   "base_origine": "python-docs",
+   "q": "En Python, quelle fonction ProcessPoolExecutor utilise-t-il par défaut pour max_workers depuis la 3.13, et quelles méthodes de JoinableQueue manquent au type multiprocessing.Queue ?",
+   "doc": "concurrent.futures.txt",
+   "extrait": 5628,
+   "keys": [
+    "process_cpu_count"
+   ],
+   "bases": [
+    "python-docs"
+   ],
+   "autonome": true
+  },
+  {
+   "id": "t-multi-03-2",
+   "base_origine": "python-docs",
+   "q": "En Python, quelle fonction ProcessPoolExecutor utilise-t-il par défaut pour max_workers depuis la 3.13, et quelles méthodes de JoinableQueue manquent au type multiprocessing.Queue ?",
+   "doc": "multiprocessing.txt",
+   "extrait": 5733,
+   "keys": [
+    "task_done"
+   ],
+   "bases": [
+    "python-docs"
+   ],
+   "autonome": true
+  }
+ ]
+}
