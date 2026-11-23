@@ -131,9 +131,13 @@ def main():
         p99 = q(.99, v)
         if p99 is not None and p99 > 0.7 * S["http_lent_s"]:
             sugg.append(f"`{m}` : p99 {f(p99)} s proche du seuil « lent » ({S['http_lent_s']} s) — seuil propre à ce service à envisager.")
-        elif p99 is not None and p99 < 0.1 * S["http_lent_s"]:
-            sugg.append(f"`{m}` : p99 {f(p99, 3)} s, très en dessous du seuil ({S['http_lent_s']} s) — un seuil de {f(max(0.5, 10 * p99), 1)} s "
-                        "détecterait plus tôt une dégradation.")
+        elif p99 is not None and len(v) >= 50:
+            # V0.19 : ne proposer un seuil propre au service que s'il est nettement plus bas (≤ 60 % du seuil commun),
+            # arrondi à 0,5 s, et seulement avec assez de mesures (≥ 50) ; sinon aucune proposition
+            prop = max(0.5, round(5 * p99 * 2) / 2)
+            if prop <= 0.6 * S["http_lent_s"]:
+                sugg.append(f"`{m}` : p99 {f(p99, 3)} s sur {len(v)} mesures, seuil commun {S['http_lent_s']} s — un seuil propre de "
+                            f"{f(prop, 1)} s (5 × p99) détecterait plus tôt une dégradation.")
     for m, lim, sens, lab in (("ressources.ram_disponible_gio", S["ram_dispo_avert_gio"], "min", "RAM disponible"),
                               ("ressources.swap_utilise_gio", S["swap_avert_gio"], "max", "swap"),
                               ("ressources.temp_cpu_c", S["temp_avert_c"], "max", "température CPU"),
