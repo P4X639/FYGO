@@ -836,3 +836,23 @@ se développe dans un clone isolé et ne touche pas la production.
   - code : `git reset --hard prod-avant-v018` puis `systemctl --user restart fygo-ui` ;
   - données : `var/surveillance.db*` supprimable sans effet sur le reste.
 - **Aperçu isolé `essai v018`** : arrêté.
+
+## Mission de 12 h, 23/11 (22 h 37) → 24/11 (1 h 40) — V0.19, candidate `v019-rc2` NON fusionnée
+
+Rapport : **`NIGHT_REPORT_12H.md`** (racine de main et de la branche) ; bilan chiffré : `docs/V019-EFFICACITE.json` sur
+la branche, affiché dans l'onglet « Efficacité » de la Surveillance après fusion (et dès maintenant dans l'aperçu).
+
+- **Production inchangée** : aucun redémarrage, aucune fusion ; Assistant au palier 4 ; ntfy inactif ; minuteur de
+  surveillance et bilan de 24 h du 24/11 à 16 h toujours programmés.
+- **Branche `v019`** rapatriée ici sans fusion (clone `~/experiments/fygo-v019-integ`), étiquettes `v019-rc1` (75bb2f1) et
+  **`v019-rc2`** (c4ec306). `release-check` sur le clone : 1 021 tests OK ; critères d'environnement à revérifier après
+  fusion.
+- Chantiers : missions 17/17 scénarios (7/17 avant) ; Observatoire vérifiable (méthodologie 13/13, prix non vérifiés
+  signalés) ; Surveillance (nature des informations, courbes, récurrences, faux positifs) ; navigation cohérente ;
+  option `ubatch = 2048` (premier jeton −9,8 %, inactive).
+- Assistant : palier 5 (rc) rejeté (refus injustifiés, jeux 7 et 8) ; rc2 (palier 5 + `FYGO_CHAT_ABSTAIN_RECHECK`) :
+  7 critères sur 8, rejeté au p95 (+5,8 s pour +5 s) ; décision au propriétaire.
+- **Aperçu isolé `essai v019`** : en marche sur http://127.0.0.1:8098/ (v019-rc2, copie des bases) ; arrêt :
+  `python3 scripts/essai.py nettoyer v019`.
+- Commandes de fusion et de retour arrière (étiquette à créer `prod-avant-v019`) : NIGHT_REPORT_12H.md § 9, **non
+  exécutées**.

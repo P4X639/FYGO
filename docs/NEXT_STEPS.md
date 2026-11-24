@@ -1,4 +1,4 @@
-# NEXT_STEPS — mis à jour le 2026-11-23 à 15 h 20 (V0.17 fusionnée ; V0.18 candidate `v018-rc1` non fusionnée) ; avant : 2026-11-23 (V0.16 fusionnée, palier 2 de l'Observatoire activé, V0.17 candidate `v017-rc1` non fusionnée) ; avant : 2026-11-21 à 4 h (mission V0.12, `v012-rc1`) ; avant : 2026-11-20 à 14 h 20 (V0.10 fusionnée, palier 1) ; avant : 13 h 45 (mission V0.10, release candidate `v010-rc1` ; NIGHT_REPORT_V010.md sur la branche v010)
+# NEXT_STEPS — mis à jour le 2026-11-24 à 1 h 40 (mission de 12 h : V0.19 candidate `v019-rc2` non fusionnée) ; avant : 2026-11-23 à 15 h 20 (V0.17 fusionnée ; V0.18 candidate `v018-rc1` non fusionnée) ; avant : 2026-11-23 (V0.16 fusionnée, palier 2 de l'Observatoire activé, V0.17 candidate `v017-rc1` non fusionnée) ; avant : 2026-11-21 à 4 h (mission V0.12, `v012-rc1`) ; avant : 2026-11-20 à 14 h 20 (V0.10 fusionnée, palier 1) ; avant : 13 h 45 (mission V0.10, release candidate `v010-rc1` ; NIGHT_REPORT_V010.md sur la branche v010)
 
 ## Propriétaire (décisions, par ordre d'intérêt)
 1. ~~Fusionner la branche `v08`~~ : fait le 19/11 à 16 h 21 (validation 10/10, docs/MISE-EN-SERVICE.md).
@@ -11,6 +11,13 @@
 5. Réindexation sur base parallèle pour la récupération contextuelle (piste 4).
 
 ## Prochain agent (dans l'ordre)
+000000000000. **Mission de 12 h terminée le 24/11 vers 1 h 40** (NIGHT_REPORT_12H.md, HANDOVER « Mission de 12 h ») :
+   - décisions du propriétaire, § 12 du rapport : fusion de `v019-rc2` (palier 1), sort de rc2 (p95 +5,8 s), `ubatch = 2048`,
+     liens LMArena, grille tarifaire officielle, veille thermique ;
+   - après fusion seulement : revérifier `release-check` sur main, routes `/api/surveillance/efficacite` et
+     `/api/observatoire/qualite` ;
+   - piste suivante de l'Assistant : réduire la latence de rc2 sur les jeux 1 à 8 consommés, valider sur un jeu n° 9 ;
+   - aperçu `essai v019` (port 8098) à nettoyer une fois la décision prise.
 00000000000. **Reprise après le 24/11 à 16 h — bilan de l'observation de 24 h de la surveillance** (HANDOVER, « Fusion V0.18 ») :
    - lire le dernier `var/reports/surveillance-bilan-*.md` (ou `python3 scripts/surveillance-bilan.py --heures 24`) ;
    - présenter : incidents, faux positifs probables, anomalies, ressources, passages manquants, propositions de seuils ;
