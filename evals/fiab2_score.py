@@ -35,7 +35,7 @@ from fygo.knowledge import find_chunk  # noqa: E402
 
 # jeu noté : n° 3 par défaut ; FYGO_EVAL_SET=validation_set_4.json pour le jeu n° 4 (mission V0.10)
 SET = {q["id"]: q for q in json.load(open(ROOT / "evals" / os.environ.get("FYGO_EVAL_SET", "validation_set_3.json")))["questions"]}
-DB = "/home/compte-dev/workspace/fygo-os/var/fygo.db"
+DB = os.environ.get("FYGO_EVAL_DB", "/home/compte-dev/workspace/fygo-os/var/fygo.db")   # V0.19 : copie évaluée si fournie
 
 
 class RO:

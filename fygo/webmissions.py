@@ -19,6 +19,7 @@ from pathlib import Path
 from .config import ROOT
 
 MAX_PREVIEW = 64 * 1024
+DUP_WEB_S = 120                                       # V0.19 : fenêtre de refus d'un double lancement web identique
 TEXT_SUFFIXES = {".md", ".txt", ".py", ".json", ".csv", ".toml", ".yaml", ".yml", ".html", ".log", ".diff", ".patch", ".sh", ".js", ".css", ""}
 ERROR_KINDS = ("error", "llm_error", "chat_mission_error", "resume_blocked")
 
@@ -250,6 +251,14 @@ def propose(system, goal: str, confirmation: bool, by: str, folder: str | None =
             est = {"erreur": str(e)[:200]}
         return {"etape": "proposition", "objectif": goal, "estimation": est, "dossier": folder or None,
                 "message": "Confirmez pour lancer cette mission (rien n'est lancé)."}
+    # V0.19 : double clic ou double envoi — la mission n'existe pas encore dans la base au moment du second envoi (elle est
+    # créée par l'unité lancée) : tout lancement web identique des DUP_WEB_S dernières secondes est refusé
+    since = time.time() - DUP_WEB_S
+    for e in system.store.rows("SELECT ts, data FROM events WHERE kind='web_mission' AND ts>? ORDER BY id DESC", (since,)):
+        d = json.loads(e["data"])
+        if d.get("action") == "lancement" and d.get("goal") == goal[:200]:
+            system.store.event("web_mission", {"action": "doublon_refuse", "by": by, "goal": goal[:200], "unit": d.get("unit")}, actor="web")
+            raise ValueError(f"même objectif lancé il y a {round(time.time() - e['ts'])} s (unité {d.get('unit')}) : doublon refusé")
     opts = (["--valider-plan"] if valider_plan is True else []) + ([f"--lance-par={owner}"] if owner else [])
     r = _launch(system, [*data, *opts, "--", goal], "nouvelle", by)    # « -- » : un objectif « --resume=… » reste un objectif
     system.store.event("web_mission", {"action": "lancement", "unit": r["unite"], "by": by, "goal": goal[:200],

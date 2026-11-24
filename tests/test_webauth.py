@@ -180,10 +180,11 @@ class TestSessionMode(WebBase):
         self.assertIn("Écrire un résumé de test", runs[0])
         with mock.patch.dict(os.environ, {"FYGO_CONFIG": "/x/essai.toml"}), mock.patch.object(wm.shutil, "which", lambda n: "/usr/bin/systemd-run"), \
                 mock.patch.object(wm.subprocess, "run", fake):
-            self.req("POST", "/api/missions/proposer", {"objectif": "Écrire un résumé de test", "confirmation": True}, headers=o)
+            # V0.19 : objectif distinct — un lancement web identique dans les 120 s est refusé comme doublon
+            self.req("POST", "/api/missions/proposer", {"objectif": "Écrire un second résumé de test", "confirmation": True}, headers=o)
         self.assertIn(f"--setenv=FYGO_CONFIG={self.sys.cfg.file}", runs[-1])
         with mock.patch.object(wm.shutil, "which", lambda n: None):
-            st, out, _ = self.req("POST", "/api/missions/proposer", {"objectif": "Écrire un résumé de test", "confirmation": True}, headers=o)
+            st, out, _ = self.req("POST", "/api/missions/proposer", {"objectif": "Écrire un troisième résumé de test", "confirmation": True}, headers=o)
         self.assertEqual(st, 503)                                    # jamais d'exécution dans le processus de l'interface
 
     def test_legacy_launch_requires_session_in_session_mode(self):

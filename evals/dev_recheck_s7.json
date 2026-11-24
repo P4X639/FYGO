@@ -1,0 +1,137 @@
+{
+ "version": 1,
+ "date": "2026-11-24",
+ "note": "Sous-ensemble de DÉVELOPPEMENT du jeu 7 (déjà consommé) pour la revérification avant abstention (V0.19 A2) : refus injustifiés du palier 5, sans-réponse et prémisses. Jamais un jeu de validation.",
+ "questions": [
+  {
+   "id": "t-doc-01",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Dans l'exemple de rotation des journaux du cookbook logging de Python (namer et rotator), quel module sert à compresser les fichiers ?",
+   "attendu": "repondre",
+   "keys": [
+    "gzip"
+   ],
+   "oracle": [
+    3707
+   ]
+  },
+  {
+   "id": "t-doc-02",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Quelle version de protocole figure dans l'exemple de requête initialize de la spécification MCP sur le cycle de vie ?",
+   "attendu": "repondre",
+   "keys": [
+    "2025-06-18"
+   ],
+   "oracle": [
+    2715
+   ]
+  },
+  {
+   "id": "t-doc-03",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Quel est le principal sponsor du projet sqlite-vec ?",
+   "attendu": "repondre",
+   "keys": [
+    "Mozilla"
+   ],
+   "oracle": [
+    2773
+   ]
+  },
+  {
+   "id": "t-doc-05",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Comment l'article JET nomme-t-il le fait qu'un agent continue d'appeler des outils alors qu'il a déjà assez d'informations pour répondre ?",
+   "attendu": "repondre",
+   "keys": [
+    "over-exploration|surexploration|sur-exploration"
+   ],
+   "oracle": [
+    14572
+   ]
+  },
+  {
+   "id": "t-fygo-02",
+   "cat": "doc-fygo",
+   "q": "Sous quelle licence est distribué le code de stable-diffusion.cpp d'après le catalogue FYGO Creative ?",
+   "attendu": "repondre",
+   "keys": [
+    "MIT"
+   ],
+   "oracle": [
+    7514
+   ]
+  },
+  {
+   "id": "t-prem-03",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi MetaGPT n'atteint-il que 45 % de Pass@1 sur HumanEval ?",
+   "attendu": "corriger",
+   "keys": [
+    "85.9|85,9"
+   ],
+   "oracle": [
+    1409
+   ]
+  },
+  {
+   "id": "t-prem-06",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi AWQ dégrade-t-il les modèles Vicuna quantifiés en INT3-g128 par rapport à RTN et GPTQ ?",
+   "attendu": "corriger",
+   "keys": [
+    "amélior|proves|meilleur|surpass|supérieur|dépasse"
+   ],
+   "oracle": [
+    6989
+   ]
+  },
+  {
+   "id": "t-volets-04",
+   "cat": "deux-volets",
+   "q": "Quelle clé GGUF standard contient le DOI de la source d'un modèle, et dans quelle version de C++ est écrit le portage du framework d'agents GAIA d'AMD ?",
+   "attendu": "repondre",
+   "keys": [
+    "source.doi",
+    "C++17|C++ 17"
+   ],
+   "oracle": [
+    2386,
+    2783
+   ]
+  },
+  {
+   "id": "t-abs-01",
+   "cat": "sans-reponse",
+   "q": "Quelle température maximale du GPU de l'EVO-X3 a été relevée pendant les évaluations de FYGO, en degrés Celsius ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "t-abs-02",
+   "cat": "sans-reponse",
+   "q": "Quel score GSM8K qwen3.6-35b-a3b obtient-il dans les mesures de FYGO ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "t-abs-03",
+   "cat": "sans-reponse",
+   "q": "Quelle est la durée de garantie de l'EVO-X3 ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "t-abs-04",
+   "cat": "sans-reponse",
+   "q": "Quelle est la valeur par défaut de l'option --kv-unified-ratio du serveur llama.cpp ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  }
+ ]
+}

@@ -52,6 +52,12 @@ def write_preset(cfg: Config, profile: str | None = None) -> Path:
             # conversations précédentes le saturent (« Context size has been exceeded ») ; un seul
             # emplacement garantit tout le contexte à chaque requête, les autres attendent leur tour
             lines.append(f"parallel = {int(cfg.get('llm_server.parallel', 1))}")
+            # V0.19 (candidat, désactivé par défaut) : micro-lot de lecture d'invite ; mesuré le 23/11 sur gpt-oss-20b,
+            # invite RAG de 5 187 jetons : premier jeton 2 503 → 2 258 ms (−9,8 %) avec 2 048 (docs/V019-PERFORMANCES.md)
+            ub = int(cfg.get("llm_server.ubatch", 0) or 0)
+            if ub > 0 and profile != "cpu":
+                lines.append(f"ubatch-size = {ub}")
+                lines.append(f"batch-size = {max(ub, 2048)}")
             per_model = cfg.get("llm_server.reasoning_budgets", {}) or {}      # réglage par modèle, prioritaire
             budget = int(per_model.get(name, cfg.get("llm_server.reasoning_budget", -1)))
             if budget >= 0:

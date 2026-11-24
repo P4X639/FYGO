@@ -199,7 +199,7 @@ class TestRouteAndPages(Base):
         self.assertIn("etat_public", html)
         self.assertNotIn("innerHTML", html)
         hrefs = set(re.findall(r'href="([^"]+)"', html))                  # adresses en dur : les seuls accès rapides V0.11
-        self.assertEqual(hrefs, {"http://127.0.0.1:8092/", "/missions", "/import", "/dashboard", "/supervision", "/a-propos", "/observatoire"})
+        self.assertEqual(hrefs, {"http://127.0.0.1:8092/", "/missions", "/import", "/dashboard", "/supervision", "/a-propos", "/observatoire", "/surveillance"})
 
 
 if __name__ == "__main__":

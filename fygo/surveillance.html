@@ -38,7 +38,9 @@ seule : la page ne lance aucune collecte, aucune réparation, aucun modèle. Don
 const {el, api, date, dur} = FYGO;
 const TABS = [["vue", "Vue générale"], ["services", "Services"], ["ressources", "Ressources"], ["modeles", "Modèles et inférence"],
   ["rag", "RAG et Assistant"], ["observatoire", "Observatoire IA"], ["missions", "Missions et agents"], ["securite", "Sécurité et sauvegardes"],
-  ["journal", "Journal unifié"], ["incidents", "Incidents"], ["historique", "Historique"]];
+  ["journal", "Journal unifié"], ["incidents", "Incidents"], ["historique", "Historique"], ["efficacite", "Efficacité"]];
+const NATURES = {"réelle": "n-ok", "déduite": "n-information", "ancienne": "n-avertissement", "indisponible": "n-inconnu"};
+let wanted = null;                                    // mesure à ouvrir dans l'onglet Historique (lien depuis un contrôle)
 const LABELS = {ok: "normal", information: "information", avertissement: "avertissement", critique: "critique", inconnu: "inconnu"};
 const badge = (etat, txt) => el("span", {class: "b n-" + (etat || "inconnu")}, txt || LABELS[etat] || etat || "inconnu");
 const fmt = (v, u) => v == null ? "non mesuré" : (typeof v === "number" ? (Math.round(v * 100) / 100).toLocaleString("fr-FR") : v) + (u ? " " + u : "");
@@ -56,9 +58,13 @@ function setFresh(fr) {
 }
 
 function controls(list) {
-  return table(["Contrôle", "État", "Mesure", "Seuil attendu", "Détail", "Source", "Depuis", "Diagnostic"],
-    list.map(c => [c.cible || c.controle, badge(c.etat), fmt(c.valeur), c.seuil || "—", c.detail || "—", el("span", {class: "small mut"}, c.source || "—"),
-      c.depuis ? date(c.depuis) : "—", c.diagnostic ? el("span", {class: "cli"}, c.diagnostic) : "—"]));
+  return table(["Contrôle", "État", "Mesure", "Nature", "Seuil attendu", "Détail", "Source", "Mesuré le", "Depuis", "Historique", "Diagnostic"],
+    list.map(c => [c.cible || c.controle, el("span", {}, badge(c.etat), c.recurrent ? el("span", {class: "b n-avertissement", title: `${c.incidents_7j} incidents en 7 jours`}, "récurrent") : null),
+      fmt(c.valeur), c.nature ? el("span", {class: "b " + (NATURES[c.nature] || ""), title: c.nature_detail || ""}, c.nature) : "—",
+      c.seuil || "—", c.detail || "—", el("span", {class: "small mut"}, c.source || "—"),
+      c.ts ? date(c.ts) : "—", c.depuis ? date(c.depuis) : "—",
+      c.metrique ? el("a", {href: "#historique", onclick: (e) => { e.preventDefault(); wanted = c.metrique; show("historique"); }}, "courbe") : el("span", {class: "mut"}, "—"),
+      c.diagnostic ? el("span", {class: "cli"}, c.diagnostic) : "—"]));
 }
 
 function incidentRows(list) {
@@ -156,6 +162,8 @@ async function vue() {
       tile("Disque libre", fmt(res.disque_libre_gio, "Gio")), tile("Ancienneté des données", dur(o.fraicheur.anciennete_s), o.fraicheur.perimee ? "avertissement" : "ok")),
     o.services_indisponibles.length ? card("Services indisponibles", el("p", {class: "ko"}, o.services_indisponibles.join(", "))) : null,
     card("Incidents ouverts", incidentRows(o.incidents_ouverts)),
+    o.natures ? el("p", {class: "small mut"}, `Nature des ${o.controles.total} contrôles : ${o.natures["réelle"]} mesurés directement, ${o.natures["déduite"]} déduits (journaux, compteurs, dernier résultat), ${o.natures["ancienne"]} anciens, ${o.natures["indisponible"]} indisponibles.`) : null,
+    (o.faux_positifs_probables || []).length ? card("Faux positifs probables (7 jours)", table(["Contrôle", "Incidents", "Motif", "Durées"], o.faux_positifs_probables.map(f => [f.controle, String(f.incidents), f.motif, f.durees_min.map(m => m + " min").join(", ")]))) : null,
     card("Dernières anomalies", controls(o.dernieres_anomalies)),
     card("Ressources critiques", controls(o.ressources_critiques)),
     card("Collectes en échec", controls(o.collectes_en_echec)),
@@ -266,7 +274,8 @@ async function incidents() {
 
 async function historique() {
   const r = await api("/api/surveillance/metriques"); if (!r.ok) return [el("p", {class: "ko"}, "API indisponible")];
-  const sel = el("select", {"aria-label": "mesure"}, r.data.map(m => el("option", {value: m, selected: m === "ressources.ram_disponible_gio" || null}, m)));
+  const pick = wanted && r.data.includes(wanted) ? wanted : "ressources.ram_disponible_gio"; wanted = null;
+  const sel = el("select", {"aria-label": "mesure"}, r.data.map(m => el("option", {value: m, selected: m === pick || null}, m)));
   const per = el("select", {"aria-label": "période"}, [["24h", "24 heures"], ["7j", "7 jours"], ["30j", "30 jours"]].map(([v, t]) => el("option", {value: v}, t)));
   const out = el("div");
   const load = async () => { out.replaceChildren(el("p", {class: "mut"}, "chargement…")); const c = await histo(sel.value, per.value, `${sel.value} — ${per.selectedOptions[0].textContent}`); out.replaceChildren(c); };
@@ -275,13 +284,26 @@ async function historique() {
   return [card(null, el("div", {class: "filters"}, sel, per), el("p", {class: "small mut"}, "24 h : mesures brutes ; 7 et 30 jours : moyennes horaires. Une période sans mesure coupe la courbe.")), out];
 }
 
+async function efficacite() {
+  const r = await api("/api/surveillance/efficacite"); if (!r.ok) return [el("p", {class: "ko"}, "API indisponible : " + r.status)];
+  const d = r.data;
+  if (!d.disponible) return [card(null, el("p", {class: "mut"}, d.message))];
+  const val = (x) => x == null ? el("span", {class: "mut"}, "indisponible") : (typeof x === "object" ? el("span", {}, fmt(x.valeur, x.unite || ""), x.nature ? el("span", {class: "b " + (x.nature === "mesuré" ? "n-ok" : x.nature === "estimé" ? "n-information" : "n-inconnu"), style: "margin-left:6px"}, x.nature) : null) : String(x));
+  const out = [card(d.titre || "Efficacité des chantiers", el("p", {class: "small mut"}, d.note || ""), el("p", {class: "small mut"}, "Source : " + d.fichier + " · « mesuré » = relevé sur la machine ou par les tests ; « estimé » = calcul ou extrapolation ; « indisponible » = non mesuré (jamais 0)."))];
+  for (const c of d.chantiers || []) {
+    out.push(card(`${c.id} — ${c.nom}`, el("p", {}, badge(c.deploiement === "en production" ? "ok" : c.deploiement === "rejeté" ? "critique" : "information", c.deploiement || "—"), " ", c.synthese || ""),
+      table(["Mesure", "Avant", "Après", "Gain", "Commentaire"], (c.mesures || []).map(m => [m.nom, val(m.avant), val(m.apres), m.gain == null ? "—" : String(m.gain), m.commentaire || ""]))));
+  }
+  return out;
+}
+
 async function show(id) {
   current = id;
   for (const b of document.querySelectorAll("#tabs button")) b.setAttribute("aria-selected", b.dataset.id === id ? "true" : "false");
   const v = document.getElementById("view"); v.replaceChildren(el("p", {class: "mut"}, "chargement…"));
   let parts;
   try {
-    parts = id === "vue" ? await vue() : id === "journal" ? await journal() : id === "incidents" ? await incidents() : id === "historique" ? await historique() : await section(id);
+    parts = id === "vue" ? await vue() : id === "journal" ? await journal() : id === "incidents" ? await incidents() : id === "historique" ? await historique() : id === "efficacite" ? await efficacite() : await section(id);
   } catch (e) { parts = [el("p", {class: "ko"}, "erreur d'affichage : " + e.message)]; }
   if (current === id) v.replaceChildren(...parts.filter(Boolean));
   try { history.replaceState(null, "", "#" + id); } catch (e) { /* aperçu */ }

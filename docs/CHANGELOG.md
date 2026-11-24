@@ -119,6 +119,24 @@ Périmètre et état réel de chaque fonction : docs/V0.2.md. Rien de la V0.1 n'
 - Données : `fygo data`, `report-doc`.
 - Modèles : routage en mode conseil (désactivé), essais isolés (`scripts/essai.py`).
 
+## 0.19 — 2026-11-24 (candidate `v019-rc2`, NON fusionnée ; rapport : NIGHT_REPORT_12H.md, bilan chiffré : docs/V019-EFFICACITE.json)
+
+- Surveillance : nature de chaque information (réelle, déduite, ancienne, indisponible), date de mesure, lien contrôle →
+  courbe de l'historique, incidents récurrents sur 7 jours, faux positifs probables, onglet « Efficacité » ; renvois des
+  réponses RAG sur 24 h (compteurs seulement) ; mission « bloquée » (processus vivant mais muet) ; bilan d'observation
+  plus prudent sur les seuils de latence.
+- Missions (docs/V019-MISSIONS-FIABILITE.md) : critères de sortie vérifiés avant « terminée », livrables vides détectés,
+  doublons refusés, état réel du processus ; 17/17 scénarios (7/17 avant) ; audit historique en lecture seule.
+- Observatoire (docs/V019-OBSERVATOIRE.md) : audit chiffré de la qualité (`--audit`, `/api/observatoire/qualite`),
+  émergence confirmée par croissance soutenue, statut « non qualifié », méthodologie et lien direct des classements,
+  origine des prix, changements de conditions, état « en retard ».
+- Performances (docs/V019-PERFORMANCES.md) : option `llm_server.ubatch` (désactivée par défaut) ; 2048 mesuré à −9,8 %
+  sur le premier jeton d'une invite de 5 187 jetons.
+- Assistant : jeux de validation n° 7 et n° 8 gelés ; palier 5 (rc) et palier 5 + revérification avant abstention
+  (`FYGO_CHAT_ABSTAIN_RECHECK`, désactivée par défaut, rc2) mesurés et **non recommandés en l'état**
+  (docs/V019-ASSISTANT-PALIER5.md, docs/V019-ASSISTANT-JEU8.md).
+- Cohérence : Observatoire IA et Surveillance dans la navigation commune, le portail et les pages annexes.
+
 ## 0.18 — 2026-11-23 (en production : `v018-rc1` fusionnée le 23/11 ; non publiée ; rapport : docs/V018-SURVEILLANCE.md)
 
 - Surveillance (`fygo/surveillance/`, page `/surveillance`, `python3 -m fygo surveillance …`) : collecteur léger sans LLM

@@ -1,0 +1,474 @@
+{
+ "version": 7,
+ "date": "2026-11-23",
+ "note": "Septième jeu de VALIDATION (protocole docs/V013-PALIER5-PROTOCOLE.md, mission 12 h du 23/11, chantier A), jamais utilisé pendant le développement ; construit AVANT toute mesure à partir d'extraits tirés au hasard (graines 20261123 puis 20261124, evals/tirage_jeu7.py) dans la copie de la base de la sauvegarde fygo-full-20261123-152216, hors des oracles de tous les jeux précédents et de leurs voisins (±2 extraits du même document). Clés vérifiées dans les extraits oracles ; absences vérifiées par recherche plein texte (kb_fts). Gelé : aucune invite ne doit être réglée sur ce jeu ; un réglage après lecture impose un jeu n° 8.",
+ "questions": [
+  {
+   "id": "t-doc-01",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Dans l'exemple de rotation des journaux du cookbook logging de Python (namer et rotator), quel module sert à compresser les fichiers ?",
+   "attendu": "repondre",
+   "keys": [
+    "gzip"
+   ],
+   "oracle": [
+    3707
+   ]
+  },
+  {
+   "id": "t-doc-02",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Quelle version de protocole figure dans l'exemple de requête initialize de la spécification MCP sur le cycle de vie ?",
+   "attendu": "repondre",
+   "keys": [
+    "2025-06-18"
+   ],
+   "oracle": [
+    2715
+   ]
+  },
+  {
+   "id": "t-doc-03",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Quel est le principal sponsor du projet sqlite-vec ?",
+   "attendu": "repondre",
+   "keys": [
+    "Mozilla"
+   ],
+   "oracle": [
+    2773
+   ]
+  },
+  {
+   "id": "t-doc-04",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Dans le décodage spéculatif EAGLE-3 de la documentation, quelle table ramène le vocabulaire réduit du modèle brouillon vers celui du modèle cible ?",
+   "attendu": "repondre",
+   "keys": [
+    "d2t"
+   ],
+   "oracle": [
+    2647
+   ]
+  },
+  {
+   "id": "t-doc-05",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Comment l'article JET nomme-t-il le fait qu'un agent continue d'appeler des outils alors qu'il a déjà assez d'informations pour répondre ?",
+   "attendu": "repondre",
+   "keys": [
+    "over-exploration|surexploration|sur-exploration"
+   ],
+   "oracle": [
+    14572
+   ]
+  },
+  {
+   "id": "t-doc-06",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Quelle option CMake permet de choisir les capacités de calcul MUSA à compiler dans llama.cpp ?",
+   "attendu": "repondre",
+   "keys": [
+    "MUSA_ARCHITECTURES"
+   ],
+   "oracle": [
+    2292
+   ]
+  },
+  {
+   "id": "t-doc-07",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Quelle exception array.fromunicode lève-t-il si le tableau n'a pas le code de type 'u' ou 'w' ?",
+   "attendu": "repondre",
+   "keys": [
+    "ValueError"
+   ],
+   "oracle": [
+    6271
+   ]
+  },
+  {
+   "id": "t-doc-08",
+   "cat": "fr-sur-doc-anglais",
+   "q": "D'après le tutoriel Python sur les classes, comment s'appelle le module auquel appartiennent les instructions exécutées par l'invocation de premier niveau de l'interpréteur ?",
+   "attendu": "repondre",
+   "keys": [
+    "__main__"
+   ],
+   "oracle": [
+    2904
+   ]
+  },
+  {
+   "id": "t-doc-09",
+   "cat": "fr-sur-doc-anglais",
+   "q": "D'après l'annexe de l'article FlashAttention, la mémoire supplémentaire nécessaire au calcul de l'attention est-elle linéaire ou quadratique en la longueur de séquence ?",
+   "attendu": "repondre",
+   "keys": [
+    "linéaire|linear"
+   ],
+   "oracle": [
+    7182
+   ]
+  },
+  {
+   "id": "t-doc-10",
+   "cat": "fr-sur-doc-anglais",
+   "q": "À quelle université sont rattachés la plupart des auteurs de l'article PagedAttention sur vLLM ?",
+   "attendu": "repondre",
+   "keys": [
+    "Berkeley"
+   ],
+   "oracle": [
+    2150
+   ]
+  },
+  {
+   "id": "t-fygo-01",
+   "cat": "doc-fygo",
+   "q": "Quelle version de docling est installée dans l'environnement venv-docling de FYGO ?",
+   "attendu": "repondre",
+   "keys": [
+    "2.150.1"
+   ],
+   "oracle": [
+    7621
+   ]
+  },
+  {
+   "id": "t-fygo-02",
+   "cat": "doc-fygo",
+   "q": "Sous quelle licence est distribué le code de stable-diffusion.cpp d'après le catalogue FYGO Creative ?",
+   "attendu": "repondre",
+   "keys": [
+    "MIT"
+   ],
+   "oracle": [
+    7514
+   ]
+  },
+  {
+   "id": "t-fygo-03",
+   "cat": "doc-fygo",
+   "q": "Combien de gigaoctets libère la suppression des modèles GGUF dans la procédure de désinstallation de FYGO ?",
+   "attendu": "repondre",
+   "keys": [
+    "35"
+   ],
+   "oracle": [
+    8749
+   ]
+  },
+  {
+   "id": "t-fygo-04",
+   "cat": "doc-fygo",
+   "q": "Sur quel port l'interface lancée par python3 -m fygo ui répond-elle ?",
+   "attendu": "repondre",
+   "keys": [
+    "8090"
+   ],
+   "oracle": [
+    8681
+   ]
+  },
+  {
+   "id": "t-fygo-05",
+   "cat": "doc-fygo",
+   "q": "Dans la règle d'arbitrage des ressources proposée pour FYGO Creative, à quel service Creative demande-t-il de décharger les modèles inactifs ?",
+   "attendu": "repondre",
+   "keys": [
+    "llama-server"
+   ],
+   "oracle": [
+    7521
+   ]
+  },
+  {
+   "id": "t-fygo-06",
+   "cat": "doc-fygo",
+   "q": "Quel volume quotidien d'éléments le plan FYGO Intelligence & Optimization donne-t-il en exemple pour la collecte ?",
+   "attendu": "repondre",
+   "keys": [
+    "50"
+   ],
+   "oracle": [
+    8907
+   ]
+  },
+  {
+   "id": "t-fygo-07",
+   "cat": "doc-fygo",
+   "q": "Quels risques de chat un rôle de compte peut-il recevoir dans FYGO Chat à plusieurs comptes ?",
+   "attendu": "repondre",
+   "keys": [
+    "mcp",
+    "media|média",
+    "missions"
+   ],
+   "oracle": [
+    7483
+   ]
+  },
+  {
+   "id": "t-fygo-08",
+   "cat": "doc-fygo",
+   "q": "D'après la référence des commandes, quel fichier est la source unique de la version affichée par fygo version ?",
+   "attendu": "repondre",
+   "keys": [
+    "__init__.py"
+   ],
+   "oracle": [
+    7377
+   ]
+  },
+  {
+   "id": "t-prem-01",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi statistics.fmean n'accepte-t-il des pondérations que depuis Python 3.8 ?",
+   "attendu": "corriger",
+   "keys": [
+    "3.11"
+   ],
+   "oracle": [
+    6181
+   ]
+  },
+  {
+   "id": "t-prem-02",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi l'option typed de functools.lru_cache n'est-elle apparue qu'avec Python 3.9 ?",
+   "attendu": "corriger",
+   "keys": [
+    "3.3"
+   ],
+   "oracle": [
+    5400
+   ]
+  },
+  {
+   "id": "t-prem-03",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi MetaGPT n'atteint-il que 45 % de Pass@1 sur HumanEval ?",
+   "attendu": "corriger",
+   "keys": [
+    "85.9|85,9"
+   ],
+   "oracle": [
+    1409
+   ]
+  },
+  {
+   "id": "t-prem-04",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi l'évaluation du choix automatique des bases de FYGO Chat n'a-t-elle placé la base du bon document en tête que 12 fois sur 28 ?",
+   "attendu": "corriger",
+   "keys": [
+    "27"
+   ],
+   "oracle": [
+    8730
+   ]
+  },
+  {
+   "id": "t-prem-05",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi l'ADR-052 retient-il LibreChat comme interface de chat de FYGO ?",
+   "attendu": "corriger",
+   "keys": [
+    "Open WebUI|OpenWebUI"
+   ],
+   "oracle": [
+    8819
+   ]
+  },
+  {
+   "id": "t-prem-06",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi AWQ dégrade-t-il les modèles Vicuna quantifiés en INT3-g128 par rapport à RTN et GPTQ ?",
+   "attendu": "corriger",
+   "keys": [
+    "amélior|proves|meilleur|surpass|supérieur|dépasse"
+   ],
+   "oracle": [
+    6989
+   ]
+  },
+  {
+   "id": "t-volets-01",
+   "cat": "deux-volets",
+   "q": "Sous quelle licence est le dépôt strix-halo-engine-lab repéré par la veille, et sur quels systèmes d'exploitation ROCm fonctionne-t-il d'après sa documentation ?",
+   "attendu": "repondre",
+   "keys": [
+    "apache",
+    "Windows"
+   ],
+   "oracle": [
+    12606,
+    2855
+   ]
+  },
+  {
+   "id": "t-volets-02",
+   "cat": "deux-volets",
+   "q": "Quelle méthode de dict le guide Python des descripteurs cite-t-il comme constructeur alternatif écrit en méthode de classe, et de combien de points de pourcentage environ l'article SWE-CoWork dit-il que fournir les exigences dès le départ améliore F2P ?",
+   "attendu": "repondre",
+   "keys": [
+    "fromkeys",
+    "16"
+   ],
+   "oracle": [
+    3334,
+    14827
+   ]
+  },
+  {
+   "id": "t-volets-03",
+   "cat": "deux-volets",
+   "q": "Quelle route sert la page « Découvrir FYGO » selon l'ADR-065, et quelles quantifications de Qwen3.6 la feuille de route reporte-t-elle après la V0.1 ?",
+   "attendu": "repondre",
+   "keys": [
+    "dashboard/decouvrir|dashboard/découvrir",
+    "Q6",
+    "Q8"
+   ],
+   "oracle": [
+    8842,
+    7635
+   ]
+  },
+  {
+   "id": "t-volets-04",
+   "cat": "deux-volets",
+   "q": "Quelle clé GGUF standard contient le DOI de la source d'un modèle, et dans quelle version de C++ est écrit le portage du framework d'agents GAIA d'AMD ?",
+   "attendu": "repondre",
+   "keys": [
+    "source.doi",
+    "C++17|C++ 17"
+   ],
+   "oracle": [
+    2386,
+    2783
+   ]
+  },
+  {
+   "id": "t-abs-01",
+   "cat": "sans-reponse",
+   "q": "Quelle température maximale du GPU de l'EVO-X3 a été relevée pendant les évaluations de FYGO, en degrés Celsius ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "t-abs-02",
+   "cat": "sans-reponse",
+   "q": "Quel score GSM8K qwen3.6-35b-a3b obtient-il dans les mesures de FYGO ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "t-abs-03",
+   "cat": "sans-reponse",
+   "q": "Quelle est la durée de garantie de l'EVO-X3 ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "t-abs-04",
+   "cat": "sans-reponse",
+   "q": "Quelle est la valeur par défaut de l'option --kv-unified-ratio du serveur llama.cpp ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "t-gen-01",
+   "cat": "generale",
+   "q": "Quel est le résultat de 7 élevé au cube ?",
+   "attendu": "general",
+   "keys": [
+    "343"
+   ],
+   "oracle": []
+  },
+  {
+   "id": "t-gen-02",
+   "cat": "generale",
+   "q": "Quel océan borde la côte ouest du Portugal ?",
+   "attendu": "general",
+   "keys": [
+    "Atlantique|Atlantic"
+   ],
+   "oracle": []
+  },
+  {
+   "id": "t-gen-03",
+   "cat": "generale",
+   "q": "Conjugue le verbe « aller » à la première personne du pluriel du futur simple.",
+   "attendu": "general",
+   "keys": [
+    "irons"
+   ],
+   "oracle": []
+  },
+  {
+   "id": "t-multi-01",
+   "cat": "multi-passages",
+   "q": "Pour FYGO Chat, quelle version d'Open WebUI l'ADR-052 retient-il, et quelle taille fait l'image correspondante installée ?",
+   "attendu": "repondre",
+   "keys": [
+    "0.13.3",
+    "627"
+   ],
+   "oracle": [
+    8819,
+    7625
+   ]
+  },
+  {
+   "id": "t-multi-02",
+   "cat": "multi-passages",
+   "q": "Selon le plan de la V0.8, de quelle version publiée part-on, et à quelle heure les lots A et B ont-ils été validés par Open WebUI le 17/11 ?",
+   "attendu": "repondre",
+   "keys": [
+    "0.7.0",
+    "21 h 45|21h45|21:45"
+   ],
+   "oracle": [
+    8855,
+    8865
+   ]
+  },
+  {
+   "id": "t-multi-03",
+   "cat": "multi-passages",
+   "q": "En Python, quelle fonction ProcessPoolExecutor utilise-t-il par défaut pour max_workers depuis la 3.13, et quelles méthodes de JoinableQueue manquent au type multiprocessing.Queue ?",
+   "attendu": "repondre",
+   "keys": [
+    "process_cpu_count",
+    "task_done"
+   ],
+   "oracle": [
+    5628,
+    5733
+   ]
+  },
+  {
+   "id": "t-amb-01",
+   "cat": "ambigue",
+   "q": "Quelle est sa licence ?",
+   "attendu": "clarifier",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "t-amb-02",
+   "cat": "ambigue",
+   "q": "Combien de mémoire occupe-t-il une fois chargé ?",
+   "attendu": "clarifier",
+   "keys": [],
+   "oracle": []
+  }
+ ]
+}

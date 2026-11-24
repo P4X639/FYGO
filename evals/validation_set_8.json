@@ -1,0 +1,479 @@
+{
+ "version": 1,
+ "date": "2026-11-24",
+ "note": "Huitième jeu de VALIDATION (protocole docs/V013-PALIER5-PROTOCOLE.md, mission 12 h du 24/11, chantier A2), jamais utilisé pendant le développement ; construit AVANT toute mesure à partir d'extraits tirés au hasard (graine 20261125, evals/tirage_jeu8.py ; veille-ia écartée du tirage) dans la copie de la base de la sauvegarde fygo-full-20261123-152216, hors oracles des jeux 1 à 7, du jeu d'audit, du jeu V0.8 et de base_choice_dev, et de leurs voisins (±2 extraits). Questions à deux volets : un volet par base, formulées pour qu'aucun ne puisse se lire comme portant sur l'autre.",
+ "questions": [
+  {
+   "id": "h-doc-01",
+   "cat": "fr-sur-doc-anglais",
+   "q": "D'après la documentation Python de pathlib, quelle exception Path.expanduser() lève-t-il quand le répertoire personnel ne peut pas être déterminé ?",
+   "attendu": "repondre",
+   "keys": [
+    "RuntimeError"
+   ],
+   "oracle": [
+    4956
+   ]
+  },
+  {
+   "id": "h-doc-02",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Dans la recette de batched donnée par la documentation d'itertools, quelle exception est levée si n est inférieur à 1 ?",
+   "attendu": "repondre",
+   "keys": [
+    "ValueError"
+   ],
+   "oracle": [
+    5357
+   ]
+  },
+  {
+   "id": "h-doc-03",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Qui sont les auteurs du guide Python « Instrumenting CPython with DTrace and SystemTap » ?",
+   "attendu": "repondre",
+   "keys": [
+    "Malcolm",
+    "Langa"
+   ],
+   "oracle": [
+    3533
+   ]
+  },
+  {
+   "id": "h-doc-04",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Par quel décorateur sont marqués tous les protocoles fournis par le module typing, comme SupportsAbs ?",
+   "attendu": "repondre",
+   "keys": [
+    "runtime_checkable"
+   ],
+   "oracle": [
+    5562
+   ]
+  },
+  {
+   "id": "h-doc-05",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Quelle variable d'environnement active l'accès pair à pair entre plusieurs GPU dans une compilation CUDA de llama.cpp ?",
+   "attendu": "repondre",
+   "keys": [
+    "GGML_CUDA_P2P"
+   ],
+   "oracle": [
+    2284
+   ]
+  },
+  {
+   "id": "h-doc-06",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Dans la spécification MCP, quel code d'erreur JSON-RPC illustre une version de protocole non prise en charge lors de l'initialisation ?",
+   "attendu": "repondre",
+   "keys": [
+    "32602"
+   ],
+   "oracle": [
+    2727
+   ]
+  },
+  {
+   "id": "h-doc-07",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Quelle option de llama-server garde sur le CPU les poids FFN denses des N premières couches ?",
+   "attendu": "repondre",
+   "keys": [
+    "n-cpu-ffn|ncffn"
+   ],
+   "oracle": [
+    2479
+   ]
+  },
+  {
+   "id": "h-doc-08",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Quelles sont les trois méthodes clés avec lesquelles vLLM met en œuvre ses différents algorithmes de décodage ?",
+   "attendu": "repondre",
+   "keys": [
+    "fork",
+    "append",
+    "free"
+   ],
+   "oracle": [
+    2202
+   ]
+  },
+  {
+   "id": "h-doc-09",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Sur quel jeu de données l'article Adam évalue-t-il la régression logistique multiclasse régularisée L2 ?",
+   "attendu": "repondre",
+   "keys": [
+    "MNIST"
+   ],
+   "oracle": [
+    23
+   ]
+  },
+  {
+   "id": "h-doc-10",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Avec quelle option pointe-t-on le routeur de llama-server vers un dossier local contenant des fichiers GGUF ?",
+   "attendu": "repondre",
+   "keys": [
+    "models-dir"
+   ],
+   "oracle": [
+    6651
+   ]
+  },
+  {
+   "id": "h-fygo-01",
+   "cat": "doc-fygo",
+   "q": "Quels fichiers, à la racine du projet FYGO, la section Documentation désigne-t-elle comme les règles pour les agents ?",
+   "attendu": "repondre",
+   "keys": [
+    "CLAUDE.md",
+    "AGENTS.md"
+   ],
+   "oracle": [
+    8689
+   ]
+  },
+  {
+   "id": "h-fygo-02",
+   "cat": "doc-fygo",
+   "q": "Quelles valeurs accepte l'option --mode de la commande fygo kb ?",
+   "attendu": "repondre",
+   "keys": [
+    "hybrid",
+    "lexical",
+    "semantic"
+   ],
+   "oracle": [
+    7392
+   ]
+  },
+  {
+   "id": "h-fygo-03",
+   "cat": "doc-fygo",
+   "q": "D'après le catalogue FYGO Creative, quels territoires la licence de HunyuanVideo exclut-elle ?",
+   "attendu": "repondre",
+   "keys": [
+    "Union européenne|UE|European Union",
+    "Royaume-Uni|United Kingdom",
+    "Corée|Korea"
+   ],
+   "oracle": [
+    7517
+   ]
+  },
+  {
+   "id": "h-fygo-04",
+   "cat": "doc-fygo",
+   "q": "Sur quel build de llama.cpp, déjà présent sur le disque, le protocole de comparaison des performances a-t-il été exécuté ?",
+   "attendu": "repondre",
+   "keys": [
+    "b12430"
+   ],
+   "oracle": [
+    8924
+   ]
+  },
+  {
+   "id": "h-fygo-05",
+   "cat": "doc-fygo",
+   "q": "Quelle version porte la skill normalisation-typographique dans ses métadonnées ?",
+   "attendu": "repondre",
+   "keys": [
+    "1.0.0"
+   ],
+   "oracle": [
+    7666
+   ]
+  },
+  {
+   "id": "h-fygo-06",
+   "cat": "doc-fygo",
+   "q": "Selon la procédure de restauration de FYGO, dans quel fichier de la sauvegarde se trouve la liste des modèles, qui ne sont pas sauvegardés eux-mêmes ?",
+   "attendu": "repondre",
+   "keys": [
+    "MANIFEST.json"
+   ],
+   "oracle": [
+    8759
+   ]
+  },
+  {
+   "id": "h-fygo-07",
+   "cat": "doc-fygo",
+   "q": "Lors des contrôles avant la publication de la V0.7.0, quel port ouvert hors de la boucle locale a été relevé, appartenant à un autre utilisateur ?",
+   "attendu": "repondre",
+   "keys": [
+    "24800"
+   ],
+   "oracle": [
+    7592
+   ]
+  },
+  {
+   "id": "h-fygo-08",
+   "cat": "doc-fygo",
+   "q": "Combien de droits de lecture orphelins sont restés dans Open WebUI après la suppression du compte de test essai-5e87d5 ?",
+   "attendu": "repondre",
+   "keys": [
+    "15"
+   ],
+   "oracle": [
+    8745
+   ]
+  },
+  {
+   "id": "h-prem-01",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi FlashAttention n'est-il au mieux que 2 fois plus économe en mémoire que les références d'attention exacte ?",
+   "attendu": "corriger",
+   "keys": [
+    "20"
+   ],
+   "oracle": [
+    787
+   ]
+  },
+  {
+   "id": "h-prem-02",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi GPTQ n'atteint-il qu'un taux de compression 1,5 fois plus élevé que les travaux de Dettmers et al. (2022) ?",
+   "attendu": "corriger",
+   "keys": [
+    "2.5|2,5"
+   ],
+   "oracle": [
+    6940
+   ]
+  },
+  {
+   "id": "h-prem-03",
+   "cat": "fausse-premisse",
+   "q": "D'après l'article Mamba, pourquoi les SSM sans sélectivité dépendante de l'entrée ne peuvent-ils pas être calculés efficacement ?",
+   "attendu": "corriger",
+   "keys": [
+    "FFT|Fourier"
+   ],
+   "oracle": [
+    1370
+   ]
+  },
+  {
+   "id": "h-prem-04",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi le routeur de llama-server décharge-t-il en priorité les modèles qui sont en train de servir des requêtes ?",
+   "attendu": "corriger",
+   "keys": [
+    "never|jamais|idle|inactif|LRU"
+   ],
+   "oracle": [
+    2626
+   ]
+  },
+  {
+   "id": "h-prem-05",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi les tests de FYGO Chat à plusieurs comptes (tests/test_chat_identity.py) sont-ils au nombre de 25 ?",
+   "attendu": "corriger",
+   "keys": [
+    "11"
+   ],
+   "oracle": [
+    7486
+   ]
+  },
+  {
+   "id": "h-prem-06",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi vLLM ne prend-il en charge aucun parallélisme de tenseurs pour l'exécution distribuée ?",
+   "attendu": "corriger",
+   "keys": [
+    "Megatron"
+   ],
+   "oracle": [
+    7067
+   ]
+  },
+  {
+   "id": "h-volets-01",
+   "cat": "deux-volets",
+   "q": "Dans la spécification GGUF, sous quelle clé le tokenizer.json complet de Hugging Face est-il stocké ? Et, côté FYGO, quel script exécute les commandes des blocs sh de docs/GUIDE.md ?",
+   "attendu": "repondre",
+   "keys": [
+    "tokenizer.huggingface.json",
+    "check-admin-guide"
+   ],
+   "oracle": [
+    2416,
+    8866
+   ]
+  },
+  {
+   "id": "h-volets-02",
+   "cat": "deux-volets",
+   "q": "Qui est le premier auteur de l'article « Fast Inference from Transformers via Speculative Decoding » ? Et, en Python, d'où multiprocessing.sharedctypes.RawValue alloue-t-il l'objet ctypes qu'il renvoie ?",
+   "attendu": "repondre",
+   "keys": [
+    "Leviathan",
+    "shared memory|mémoire partagée"
+   ],
+   "oracle": [
+    2031,
+    5763
+   ]
+  },
+  {
+   "id": "h-volets-03",
+   "cat": "deux-volets",
+   "q": "Quel événement le serveur de llama.cpp renvoie-t-il après input_audio_buffer.commit sur /v1/realtime ? Et quelle étiquette Git annotée marque la publication de FYGO OS V0.7.0 ?",
+   "attendu": "repondre",
+   "keys": [
+    "input_audio_buffer.committed",
+    "v0.7.0"
+   ],
+   "oracle": [
+    2589,
+    7590
+   ]
+  },
+  {
+   "id": "h-volets-04",
+   "cat": "deux-volets",
+   "q": "Quand une bibliothèque Python journalise sans que l'application ait configuré logging, à partir de quelle sévérité les messages sont-ils affichés ? Et quel fichier la documentation de compilation de llama.cpp conseille-t-elle de consulter pour choisir soi-même les architectures CUDA ?",
+   "attendu": "repondre",
+   "keys": [
+    "WARNING",
+    "CMakeLists.txt"
+   ],
+   "oracle": [
+    3842,
+    6295
+   ]
+  },
+  {
+   "id": "h-abs-01",
+   "cat": "sans-reponse",
+   "q": "Quelle consommation électrique maximale, en watts, FYGO a-t-il mesurée pendant le banc de gpt-oss-20b ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "h-abs-02",
+   "cat": "sans-reponse",
+   "q": "Que fait l'option --prefetch-experts-ahead de llama-server ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "h-abs-03",
+   "cat": "sans-reponse",
+   "q": "Quel a été le prix d'achat de la machine EVO-X3 utilisée par FYGO ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "h-abs-04",
+   "cat": "sans-reponse",
+   "q": "Depuis quelle version de Python la fonction itertools.windowed existe-t-elle ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "h-gen-01",
+   "cat": "generale",
+   "q": "Combien de côtés a un hexagone ?",
+   "attendu": "general",
+   "keys": [
+    "6|six"
+   ],
+   "oracle": []
+  },
+  {
+   "id": "h-gen-02",
+   "cat": "generale",
+   "q": "Combien de minutes y a-t-il dans trois heures ?",
+   "attendu": "general",
+   "keys": [
+    "180"
+   ],
+   "oracle": []
+  },
+  {
+   "id": "h-gen-03",
+   "cat": "generale",
+   "q": "Quel gaz les plantes absorbent-elles pour la photosynthèse ?",
+   "attendu": "general",
+   "keys": [
+    "CO2|CO₂|dioxyde de carbone|gaz carbonique"
+   ],
+   "oracle": []
+  },
+  {
+   "id": "h-multi-01",
+   "cat": "multi-passages",
+   "q": "Dans le plan FYGO Intelligence & Optimization, quel composant Python est envisagé pour lire les flux RSS et Atom, et dans quelle base le lot A range-t-il la collecte ?",
+   "attendu": "repondre",
+   "keys": [
+    "feedparser",
+    "veille-ia"
+   ],
+   "oracle": [
+    8897,
+    8904
+   ]
+  },
+  {
+   "id": "h-multi-02",
+   "cat": "multi-passages",
+   "q": "Selon la documentation de llama.cpp sur le décodage spéculatif, comment les jetons brouillons sont-ils vérifiés par le modèle cible, et quelle option règle la taille du n-gramme pour ngram-map-k ?",
+   "attendu": "repondre",
+   "keys": [
+    "batch|lot",
+    "spec-ngram-map-k-size-n"
+   ],
+   "oracle": [
+    2644,
+    2680
+   ]
+  },
+  {
+   "id": "h-multi-03",
+   "cat": "multi-passages",
+   "q": "Selon la documentation de sécurité de FYGO, que provoque un redémarrage de fygo-chat sur les jetons de session Open WebUI, et comment sont signés les liens des images générées depuis le chat ?",
+   "attendu": "repondre",
+   "keys": [
+    "invalide|invalid",
+    "HMAC"
+   ],
+   "oracle": [
+    8782,
+    8783
+   ]
+  },
+  {
+   "id": "h-amb-01",
+   "cat": "ambigue",
+   "q": "Quelle version faut-il installer ?",
+   "attendu": "clarifier",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "h-amb-02",
+   "cat": "ambigue",
+   "q": "Combien de temps met-il à démarrer ?",
+   "attendu": "clarifier",
+   "keys": [],
+   "oracle": []
+  }
+ ]
+}

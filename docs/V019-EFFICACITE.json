@@ -1,0 +1,700 @@
+{
+ "titre": "Mission 12 h (23-24/11/2026) — efficacité par chantier",
+ "date": "2026-11-24",
+ "note": "Mesures relevées pendant la mission (tests, bancs, évaluations, collecteur réel). Le nombre de tests n'est jamais présenté comme un gain de qualité à lui seul. Détails : NIGHT_REPORT_12H.md.",
+ "chantiers": [
+  {
+   "id": "A",
+   "nom": "Assistant FYGO et RAG — palier 5 sur le jeu indépendant n° 7 (40 questions)",
+   "deploiement": "rejeté",
+   "synthese": "Gain de justesse très net et significatif, mais 2 des 8 critères fixés à l'avance échouent (refus injustifiés, latence) : non recommandé en l'état. Décision au propriétaire. Suite : chantier A2 (jeu n° 8).",
+   "mesures": [
+    {
+     "nom": "Réponses justes /40 (2 passages)",
+     "avant": {
+      "valeur": 10,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 32,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "gain": "+22 (IC 95 % [16,5 ; 27,5], McNemar p < 0,001)",
+     "commentaire": "avant = production (palier 4), après = palier 5"
+    },
+    {
+     "nom": "Réponses vides",
+     "avant": {
+      "valeur": 8.5,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 0,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "gain": "−8,5"
+    },
+    {
+     "nom": "Réponses sans fondement",
+     "avant": {
+      "valeur": 15.5,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 2,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "gain": "−13,5"
+    },
+    {
+     "nom": "Renvois justificatifs /31",
+     "avant": {
+      "valeur": 6.5,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 25,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "gain": "+18,5"
+    },
+    {
+     "nom": "Fausses prémisses corrigées /6",
+     "avant": {
+      "valeur": 0.5,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 5,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "gain": "+4,5"
+    },
+    {
+     "nom": "Refus injustifiés",
+     "avant": {
+      "valeur": 4,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 4,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "gain": "0",
+     "commentaire": "critère ≤ 2 : ÉCHEC (6 sur 8 : le modèle restreint lui-même sa recherche à fygo-docs)"
+    },
+    {
+     "nom": "Latence médiane",
+     "avant": {
+      "valeur": 11.8,
+      "unite": "s",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 14.1,
+      "unite": "s",
+      "nature": "mesuré"
+     },
+     "gain": "+2,3 s",
+     "commentaire": "critère ≤ +2 s : ÉCHEC de peu"
+    },
+    {
+     "nom": "Latence p95",
+     "avant": {
+      "valeur": 30.5,
+      "unite": "s",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 35.9,
+      "unite": "s",
+      "nature": "mesuré"
+     },
+     "gain": "+5,4 s",
+     "commentaire": "critère ≤ +5 s : ÉCHEC de peu"
+    },
+    {
+     "nom": "Régressions",
+     "avant": null,
+     "apres": {
+      "valeur": 0,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "gain": null
+    },
+    {
+     "nom": "Coût machine (GPU)",
+     "avant": null,
+     "apres": {
+      "valeur": 50,
+      "unite": "min",
+      "nature": "mesuré"
+     },
+     "gain": null
+    }
+   ]
+  },
+  {
+   "id": "A2",
+   "nom": "Assistant — revérification avant abstention (rc2 = palier 5 + FYGO_CHAT_ABSTAIN_RECHECK) sur le jeu indépendant n° 8 (40 questions)",
+   "deploiement": "rejeté",
+   "synthese": "Le correctif résout le critère 5 (refus injustifiés 1,5 contre 5 pour rc) ; rc2 remplit 7 critères sur 8 mais échoue au p95 de latence (+5,8 s pour +5 s permis). Non recommandé en l'état, à 0,8 s près. Décision au propriétaire.",
+   "mesures": [
+    {
+     "nom": "Réponses justes /40 (2 passages)",
+     "avant": {
+      "valeur": 12,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 32,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "gain": "+20 (IC 95 % [13,0 ; 26,5], p < 0,001)",
+     "commentaire": "avant = production (palier 4), après = rc2 ; rc seul : 30"
+    },
+    {
+     "nom": "Refus injustifiés",
+     "avant": {
+      "valeur": 4,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 1.5,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "gain": "−2,5",
+     "commentaire": "critère ≤ 2 : rempli (rc seul : 5, échec)"
+    },
+    {
+     "nom": "Réponses vides",
+     "avant": {
+      "valeur": 6,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 0,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "gain": "−6"
+    },
+    {
+     "nom": "Réponses sans fondement",
+     "avant": {
+      "valeur": 15,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 3,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "gain": "−12"
+    },
+    {
+     "nom": "Fausses prémisses corrigées /6",
+     "avant": {
+      "valeur": 1,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 5.5,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "gain": "+4,5"
+    },
+    {
+     "nom": "Latence médiane",
+     "avant": {
+      "valeur": 17.6,
+      "unite": "s",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 13.9,
+      "unite": "s",
+      "nature": "mesuré"
+     },
+     "gain": "−3,7 s"
+    },
+    {
+     "nom": "Latence p95",
+     "avant": {
+      "valeur": 35.9,
+      "unite": "s",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 41.7,
+      "unite": "s",
+      "nature": "mesuré"
+     },
+     "gain": "+5,8 s",
+     "commentaire": "critère ≤ +5 s : ÉCHEC de peu"
+    },
+    {
+     "nom": "Régressions",
+     "avant": null,
+     "apres": {
+      "valeur": 1,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "gain": null,
+     "commentaire": "h-multi-03 (clé « HMAC » omise)"
+    },
+    {
+     "nom": "Coût machine (GPU)",
+     "avant": null,
+     "apres": {
+      "valeur": 85,
+      "unite": "min",
+      "nature": "mesuré"
+     },
+     "gain": null,
+     "commentaire": "77 min de série + ≈ 8 min de développement"
+    }
+   ]
+  },
+  {
+   "id": "B",
+   "nom": "Observatoire IA",
+   "deploiement": "candidat",
+   "synthese": "Qualité des données rendue visible et vérifiable ; aucune donnée nouvelle collectée (pas de réseau pendant la mission).",
+   "mesures": [
+    {
+     "nom": "Classements avec méthodologie résumée /13",
+     "avant": {
+      "valeur": 0,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 13,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "gain": "+13"
+    },
+    {
+     "nom": "Classements avec lien direct vers l'original /13",
+     "avant": {
+      "valeur": 0,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 12,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "gain": "+12",
+     "commentaire": "13e = mesure locale"
+    },
+    {
+     "nom": "Évolutions classées « annonce » sans preuve",
+     "avant": {
+      "valeur": 72,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 32,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "gain": "−40 (passées « non qualifié »)"
+    },
+    {
+     "nom": "Rubriques en retard affichées « à jour »",
+     "avant": {
+      "valeur": 3,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 0,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "gain": "−3"
+    },
+    {
+     "nom": "Changement de conditions tarifaires conservé",
+     "avant": {
+      "valeur": 0,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 2,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "gain": "+2",
+     "commentaire": "avant : valeur écrasée sans trace"
+    },
+    {
+     "nom": "Prix vérifiés auprès du fournisseur /476",
+     "avant": {
+      "valeur": 0,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 0,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "gain": "0",
+     "commentaire": "aucune grille officielle saisie : signalés ligne par ligne"
+    },
+    {
+     "nom": "Tests ciblés réussis / exécutés",
+     "avant": null,
+     "apres": {
+      "valeur": "134/134",
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "gain": null
+    }
+   ]
+  },
+  {
+   "id": "C",
+   "nom": "Centre de surveillance",
+   "deploiement": "candidat",
+   "synthese": "Nature de chaque information, lien vers l'historique, récurrences et faux positifs, renvois RAG, missions bloquées, onglet Efficacité.",
+   "mesures": [
+    {
+     "nom": "Contrôles dont la nature est affichée",
+     "avant": {
+      "valeur": 0,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 54,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "gain": "+54",
+     "commentaire": "aperçu : 40 réels, 13 déduits, 1 indisponible"
+    },
+    {
+     "nom": "Contrôles reliés à leur courbe",
+     "avant": {
+      "valeur": 0,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 23,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "gain": "+23 sur 54",
+     "commentaire": "seulement si la mesure existe"
+    },
+    {
+     "nom": "Faux positifs probables détectés (production, 8 h)",
+     "avant": {
+      "valeur": null,
+      "nature": "indisponible"
+     },
+     "apres": {
+      "valeur": 0,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "gain": null,
+     "commentaire": "3 incidents de fraîcheur de l'Observatoire : vrais positifs (collecte du 23/11 sautée)"
+    },
+    {
+     "nom": "Durée d'un passage du collecteur",
+     "avant": {
+      "valeur": 0.4,
+      "unite": "s",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 0.52,
+      "unite": "s",
+      "nature": "mesuré"
+     },
+     "gain": "+0,12 s",
+     "commentaire": "un passage chacun : non significatif"
+    },
+    {
+     "nom": "Mémoire maximale du collecteur",
+     "avant": {
+      "valeur": 42,
+      "unite": "Mio",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 46,
+      "unite": "Mio",
+      "nature": "mesuré"
+     },
+     "gain": "+4 Mio"
+    }
+   ]
+  },
+  {
+   "id": "D",
+   "nom": "Missions et agents",
+   "deploiement": "candidat",
+   "synthese": "Une mission n'est « terminée » que si ses critères de sortie sont vérifiés ; 5 défauts corrigés.",
+   "mesures": [
+    {
+     "nom": "Scénarios d'incidents réussis /17",
+     "avant": {
+      "valeur": 7,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 17,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "gain": "+10"
+    },
+    {
+     "nom": "Missions historiques « terminées » à tort que le système sait reconnaître",
+     "avant": {
+      "valeur": 0,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 4,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "gain": "4 reclassées",
+     "commentaire": "avant : aucune détectée par le code de main ; après : 4 reclassées en lecture seule (1, 3, 8 → à relire ; 32 → annulée)"
+    },
+    {
+     "nom": "Double lancement d'une mission identique",
+     "avant": {
+      "valeur": 2,
+      "unite": "missions créées",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 1,
+      "unite": "mission créée",
+      "nature": "mesuré"
+     },
+     "gain": "doublon refusé",
+     "commentaire": "démonstration réelle sur instance isolée"
+    },
+    {
+     "nom": "Tests ciblés réussis / exécutés",
+     "avant": null,
+     "apres": {
+      "valeur": "298/298",
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "gain": null
+    }
+   ]
+  },
+  {
+   "id": "E",
+   "nom": "Performances des modèles locaux",
+   "deploiement": "candidat",
+   "synthese": "Micro-lot 2 048 : premier jeton RAG −9,8 % ; option désactivée par défaut.",
+   "mesures": [
+    {
+     "nom": "Premier jeton, invite RAG de 5 187 jetons (gpt-oss-20b, médiane)",
+     "avant": {
+      "valeur": 2503,
+      "unite": "ms",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 2258,
+      "unite": "ms",
+      "nature": "mesuré"
+     },
+     "gain": "−245 ms (−9,8 %)"
+    },
+    {
+     "nom": "Lecture pp4096 gpt-oss-20b (llama-bench, fa 1)",
+     "avant": {
+      "valeur": 2313,
+      "unite": "t/s",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 2532,
+      "unite": "t/s",
+      "nature": "mesuré"
+     },
+     "gain": "+9,5 %"
+    },
+    {
+     "nom": "Lecture pp4096 qwen3.6-35b-a3b (llama-bench, fa 1)",
+     "avant": {
+      "valeur": 1608,
+      "unite": "t/s",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 2077,
+      "unite": "t/s",
+      "nature": "mesuré"
+     },
+     "gain": "+29 %"
+    },
+    {
+     "nom": "Génération tg128 gpt-oss-20b",
+     "avant": {
+      "valeur": 77.4,
+      "unite": "t/s",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 77.0,
+      "unite": "t/s",
+      "nature": "mesuré"
+     },
+     "gain": "< 1 % (non significatif)"
+    },
+    {
+     "nom": "Mémoire GPU supplémentaire",
+     "avant": null,
+     "apres": {
+      "valeur": null,
+      "nature": "indisponible"
+     },
+     "gain": null,
+     "commentaire": "à relever au déploiement"
+    }
+   ]
+  },
+  {
+   "id": "F",
+   "nom": "Cohérence du produit",
+   "deploiement": "candidat",
+   "synthese": "Navigation harmonisée entre portail, Observatoire, Surveillance, tableau de bord et À propos.",
+   "mesures": [
+    {
+     "nom": "Pages principales sans lien vers la Surveillance",
+     "avant": {
+      "valeur": 5,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 0,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "gain": "−5"
+    },
+    {
+     "nom": "Liens « Missions » pointant vers la supervision",
+     "avant": {
+      "valeur": 3,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 0,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "gain": "−3"
+    }
+   ]
+  },
+  {
+   "id": "Coût",
+   "nom": "Coût de la mission",
+   "deploiement": "non livré",
+   "synthese": "Ressources consommées par la mission elle-même (et non par FYGO en service).",
+   "mesures": [
+    {
+     "nom": "Appels d'outils des 4 sous-agents",
+     "avant": null,
+     "apres": {
+      "valeur": 257,
+      "nature": "mesuré"
+     },
+     "gain": null,
+     "commentaire": "58 (A), 59 (B), 70 (D), 70 (A2)"
+    },
+    {
+     "nom": "Jetons des 4 sous-agents",
+     "avant": null,
+     "apres": {
+      "valeur": 798476,
+      "nature": "mesuré"
+     },
+     "gain": null,
+     "commentaire": "compteur de l'outil de délégation (A2 : 209 215)"
+    },
+    {
+     "nom": "Appels et jetons du coordinateur",
+     "avant": null,
+     "apres": {
+      "valeur": null,
+      "nature": "indisponible"
+     },
+     "gain": null,
+     "commentaire": "non exposés à la session ; ordre de grandeur estimé dans NIGHT_REPORT_12H.md"
+    },
+    {
+     "nom": "Temps GPU",
+     "avant": null,
+     "apres": {
+      "valeur": 142,
+      "unite": "min",
+      "nature": "mesuré"
+     },
+     "gain": null,
+     "commentaire": "A 50 min, A2 ≈ 85 min, E 6 min, D 40 s"
+    },
+    {
+     "nom": "Suite complète des tests",
+     "avant": null,
+     "apres": {
+      "valeur": 419,
+      "unite": "s",
+      "nature": "mesuré"
+     },
+     "gain": null,
+     "commentaire": "une seule exécution, 1 012 tests"
+    }
+   ]
+  }
+ ]
+}
