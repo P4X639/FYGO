@@ -123,12 +123,12 @@ class Classements(Base):
         self.o.put("benchmarks", "lma:vision/overall:m1", d, source="LMArena — jeu de données public",
                    url="https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset", confidence="élevée", published=d["date"])
         r = self.o.ranking("vision")
-        self.assertEqual(r["lien_classement"], "https://lmarena.ai/leaderboard/vision")
+        self.assertEqual(r["lien_classement"], "https://arena.ai/leaderboard/chat/vision")
         self.assertIn("Bradley-Terry", r["methodologie_resume"])
         self.assertEqual(r["publication"], "2026-11-19")
         mx = self.o.matrix()
         tab = next(t for dmn in mx["dimensions"] for t in dmn["tableaux"] if t["usage"] == "vision")
-        self.assertEqual((tab["lien_classement"], tab["publication"]), ("https://lmarena.ai/leaderboard/vision", "2026-11-19"))
+        self.assertEqual((tab["lien_classement"], tab["publication"]), ("https://arena.ai/leaderboard/chat/vision", "2026-11-19"))
         self.assertEqual(list(mx["par_benchmark"]), ["LMArena"])
         self.assertNotIn("score_global", json.dumps(mx))
 
@@ -219,3 +219,17 @@ class Audit(Base):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class LiensLMArena(unittest.TestCase):
+    """Formes vérifiées le 24/11/2026 (Firefox, sitemap d'arena.ai)."""
+
+    def test_categories(self):
+        from fygo.intel.observatoire import lmarena_link
+        self.assertEqual(lmarena_link("text/overall"), "https://arena.ai/leaderboard/chat/text")
+        self.assertEqual(lmarena_link("text/coding"), "https://arena.ai/leaderboard/chat/text/coding")
+        self.assertEqual(lmarena_link("text/math"), "https://arena.ai/leaderboard/chat/text/math")
+        self.assertEqual(lmarena_link("text/hard_prompts"), "https://arena.ai/leaderboard/chat/text/hard-prompts")
+        self.assertEqual(lmarena_link("vision/overall"), "https://arena.ai/leaderboard/chat/vision")
+        self.assertEqual(lmarena_link("webdev/overall"), "https://arena.ai/leaderboard/code/webdev")
+        self.assertEqual(lmarena_link("inconnu/x"), "https://arena.ai/leaderboard")
