@@ -281,8 +281,8 @@
   {
    "id": "B",
    "nom": "Observatoire IA",
-   "deploiement": "candidat",
-   "synthese": "Qualité des données rendue visible et vérifiable ; aucune donnée nouvelle collectée (pas de réseau pendant la mission).",
+   "deploiement": "en production",
+   "synthese": "Qualité des données rendue visible et vérifiable ; aucune donnée nouvelle collectée (pas de réseau pendant la mission). En production depuis le 24/11 à 10 h 47 (fusion de v019-rc2, palier 1).",
    "mesures": [
     {
      "nom": "Classements avec méthodologie résumée /13",
@@ -386,8 +386,8 @@
   {
    "id": "C",
    "nom": "Centre de surveillance",
-   "deploiement": "candidat",
-   "synthese": "Nature de chaque information, lien vers l'historique, récurrences et faux positifs, renvois RAG, missions bloquées, onglet Efficacité.",
+   "deploiement": "en production",
+   "synthese": "Nature de chaque information, lien vers l'historique, récurrences et faux positifs, renvois RAG, missions bloquées, onglet Efficacité. En production depuis le 24/11 à 10 h 47 (fusion de v019-rc2, palier 1).",
    "mesures": [
     {
      "nom": "Contrôles dont la nature est affichée",
@@ -467,8 +467,8 @@
   {
    "id": "D",
    "nom": "Missions et agents",
-   "deploiement": "candidat",
-   "synthese": "Une mission n'est « terminée » que si ses critères de sortie sont vérifiés ; 5 défauts corrigés.",
+   "deploiement": "en production",
+   "synthese": "Une mission n'est « terminée » que si ses critères de sortie sont vérifiés ; 5 défauts corrigés. En production depuis le 24/11 à 10 h 47 (fusion de v019-rc2, palier 1).",
    "mesures": [
     {
      "nom": "Scénarios d'incidents réussis /17",
@@ -530,7 +530,7 @@
    "id": "E",
    "nom": "Performances des modèles locaux",
    "deploiement": "candidat",
-   "synthese": "Micro-lot 2 048 : premier jeton RAG −9,8 % ; option désactivée par défaut.",
+   "synthese": "Micro-lot 2 048 : premier jeton RAG −9,8 % ; option désactivée par défaut. Option fusionnée le 24/11 mais désactivée : activation sur accord après mesure de la mémoire.",
    "mesures": [
     {
      "nom": "Premier jeton, invite RAG de 5 187 jetons (gpt-oss-20b, médiane)",
@@ -603,8 +603,8 @@
   {
    "id": "F",
    "nom": "Cohérence du produit",
-   "deploiement": "candidat",
-   "synthese": "Navigation harmonisée entre portail, Observatoire, Surveillance, tableau de bord et À propos.",
+   "deploiement": "en production",
+   "synthese": "Navigation harmonisée entre portail, Observatoire, Surveillance, tableau de bord et À propos. En production depuis le 24/11 à 10 h 47 (fusion de v019-rc2, palier 1).",
    "mesures": [
     {
      "nom": "Pages principales sans lien vers la Surveillance",

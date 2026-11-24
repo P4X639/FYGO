@@ -1,0 +1,274 @@
+[
+ {
+  "modele": "gpt-oss-20b",
+  "ub": 512,
+  "avant": {
+   "vram": 15.99,
+   "gtt": 1.99
+  },
+  "chargement_s": 2.5,
+  "apres_chargement": {
+   "vram": 27.57,
+   "gtt": 2.62
+  },
+  "prompt_n": 5466,
+  "prompt_ms": 2647,
+  "apres_invite": {
+   "vram": 27.59,
+   "gtt": 2.64
+  },
+  "processus_gio": {
+   "VmRSS": 0.1903839111328125,
+   "VmHWM": 0.1903839111328125
+  },
+  "tampons_mio": {
+   "modele": 0,
+   "kv": 0,
+   "calcul": 0
+  }
+ },
+ {
+  "modele": "gpt-oss-20b",
+  "ub": 2048,
+  "avant": {
+   "vram": 15.99,
+   "gtt": 1.99
+  },
+  "chargement_s": 2.0,
+  "apres_chargement": {
+   "vram": 27.97,
+   "gtt": 2.79
+  },
+  "prompt_n": 5466,
+  "prompt_ms": 2353,
+  "apres_invite": {
+   "vram": 28.02,
+   "gtt": 2.8
+  },
+  "processus_gio": {
+   "VmRSS": 0.191009521484375,
+   "VmHWM": 0.191009521484375
+  },
+  "tampons_mio": {
+   "modele": 0,
+   "kv": 0,
+   "calcul": 0
+  }
+ },
+ {
+  "modele": "qwen3.6-35b-a3b",
+  "ub": 512,
+  "avant": {
+   "vram": 15.99,
+   "gtt": 1.99
+  },
+  "chargement_s": 12.0,
+  "apres_chargement": {
+   "vram": 36.87,
+   "gtt": 2.54
+  },
+  "prompt_n": 6046,
+  "prompt_ms": 4061,
+  "apres_invite": {
+   "vram": 36.89,
+   "gtt": 2.64
+  },
+  "processus_gio": {
+   "VmRSS": 0.3137245178222656,
+   "VmHWM": 0.3137245178222656
+  },
+  "tampons_mio": {
+   "modele": 0,
+   "kv": 0,
+   "calcul": 0
+  }
+ },
+ {
+  "modele": "qwen3.6-35b-a3b",
+  "ub": 2048,
+  "avant": {
+   "vram": 15.98,
+   "gtt": 1.99
+  },
+  "chargement_s": 8.5,
+  "apres_chargement": {
+   "vram": 37.19,
+   "gtt": 2.68
+  },
+  "prompt_n": 6046,
+  "prompt_ms": 3043,
+  "apres_invite": {
+   "vram": 37.22,
+   "gtt": 2.8
+  },
+  "processus_gio": {
+   "VmRSS": 0.3177452087402344,
+   "VmHWM": 0.3177452087402344
+  },
+  "tampons_mio": {
+   "modele": 0,
+   "kv": 0,
+   "calcul": 0
+  }
+ },
+ {
+  "modele": "embed",
+  "ub": 512,
+  "avant": {
+   "vram": 15.98,
+   "gtt": 1.99
+  },
+  "chargement_s": 1.0,
+  "apres_chargement": {
+   "vram": 17.47,
+   "gtt": 2.16
+  },
+  "apres_invite": {
+   "vram": 17.47,
+   "gtt": 2.16
+  },
+  "processus_gio": {
+   "VmRSS": 0.13470077514648438,
+   "VmHWM": 0.13470077514648438
+  },
+  "tampons_mio": {
+   "modele": 0,
+   "kv": 0,
+   "calcul": 0
+  }
+ },
+ {
+  "modele": "embed",
+  "ub": 2048,
+  "avant": {
+   "vram": 15.98,
+   "gtt": 1.99
+  },
+  "chargement_s": 0.5,
+  "apres_chargement": {
+   "vram": 17.56,
+   "gtt": 2.21
+  },
+  "apres_invite": {
+   "vram": 17.56,
+   "gtt": 2.21
+  },
+  "processus_gio": {
+   "VmRSS": 0.13491058349609375,
+   "VmHWM": 0.13491058349609375
+  },
+  "tampons_mio": {
+   "modele": 0,
+   "kv": 0,
+   "calcul": 0
+  }
+ },
+ {
+  "modele": "rerank",
+  "ub": 512,
+  "avant": {
+   "vram": 15.98,
+   "gtt": 1.99
+  },
+  "chargement_s": 1.5,
+  "apres_chargement": {
+   "vram": 17.47,
+   "gtt": 2.16
+  },
+  "apres_invite": {
+   "vram": 17.47,
+   "gtt": 2.16
+  },
+  "processus_gio": {
+   "VmRSS": 0.13503265380859375,
+   "VmHWM": 0.13503265380859375
+  },
+  "tampons_mio": {
+   "modele": 0,
+   "kv": 0,
+   "calcul": 0
+  }
+ },
+ {
+  "modele": "rerank",
+  "ub": 2048,
+  "avant": {
+   "vram": 15.98,
+   "gtt": 1.99
+  },
+  "chargement_s": 0.5,
+  "apres_chargement": {
+   "vram": 17.56,
+   "gtt": 2.21
+  },
+  "apres_invite": {
+   "vram": 17.56,
+   "gtt": 2.21
+  },
+  "processus_gio": {
+   "VmRSS": 0.13500213623046875,
+   "VmHWM": 0.13500213623046875
+  },
+  "tampons_mio": {
+   "modele": 0,
+   "kv": 0,
+   "calcul": 0
+  }
+ },
+ {
+  "modele": "gpt-oss-120b",
+  "ub": 512,
+  "avant": {
+   "vram": 15.98,
+   "gtt": 1.99
+  },
+  "chargement_s": 23.5,
+  "apres_chargement": {
+   "vram": 75.7,
+   "gtt": 2.62
+  },
+  "prompt_n": 5466,
+  "prompt_ms": 6166,
+  "apres_invite": {
+   "vram": 75.72,
+   "gtt": 2.64
+  },
+  "processus_gio": {
+   "VmRSS": 0.20200347900390625,
+   "VmHWM": 0.20200347900390625
+  },
+  "tampons_mio": {
+   "modele": 0,
+   "kv": 0,
+   "calcul": 0
+  }
+ },
+ {
+  "modele": "gpt-oss-120b",
+  "ub": 2048,
+  "avant": {
+   "vram": 15.97,
+   "gtt": 1.99
+  },
+  "chargement_s": 21.5,
+  "apres_chargement": {
+   "vram": 76.16,
+   "gtt": 2.79
+  },
+  "prompt_n": 5466,
+  "prompt_ms": 4277,
+  "apres_invite": {
+   "vram": 76.2,
+   "gtt": 2.82
+  },
+  "processus_gio": {
+   "VmRSS": 0.20429611206054688,
+   "VmHWM": 0.20429611206054688
+  },
+  "tampons_mio": {
+   "modele": 0,
+   "kv": 0,
+   "calcul": 0
+  }
+ }
+]
