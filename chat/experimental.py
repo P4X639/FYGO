@@ -377,6 +377,25 @@ def abstain_recheck() -> bool:
     return os.environ.get("FYGO_CHAT_ABSTAIN_RECHECK") == "1"
 
 
+# V0.20 (latence, candidat rc3) : DÉSACTIVÉE par défaut ; FYGO_CHAT_FAST_REVISE=1. Cause mesurée des queues de latence de rc2
+# (jeux 7 et 8, docs/V020-ASSISTANT-JEU9.md, § 2) : l'appel de révision P3, en effort de raisonnement par défaut, raisonne
+# parfois 1 500 à 3 500 jetons (24 à 52 s) ; c'est l'appel le plus long des questions du p95. Avec la variable, cet appel facultatif
+# passe en effort « low » (comme le second essai de conclusion, RETRY_EXTRA) et son plafond de jetons, raisonnement compris,
+# descend à FAST_REVISE_TOKENS : au-delà, le texte est vide et la réponse d'origine est gardée (comportement existant).
+FAST_REVISE_TOKENS = 1536
+
+
+def fast_revise() -> bool:
+    return os.environ.get("FYGO_CHAT_FAST_REVISE") == "1"
+
+
+def revise_kwargs() -> dict:
+    """Paramètres de l'appel de révision P3 : inchangés sans la variable (4 096 jetons, effort par défaut)."""
+    if fast_revise():
+        return {"max_tokens": FAST_REVISE_TOKENS, "extra": RETRY_EXTRA}
+    return {"max_tokens": 4096}
+
+
 def restricted_bases(queries: list[tuple[str, str]], auto: list[str]) -> list[str] | None:
     """Bases cherchées si TOUTES les recherches (kb_search) ont nommé une base et ne couvrent pas toutes les bases de `auto` ;
     None s'il n'y a eu aucune recherche, une recherche sans base (« auto ») ou une recherche en plusieurs étapes."""
@@ -691,7 +710,7 @@ class AssistantExp(Assistant):
                         try:
                             r2 = self.s.brain.chat("agent", messages + [{"role": "assistant", "content": final},
                                                                         {"role": "user", "content": REVISE.format(lines="\n".join(bad[:8]))}],
-                                                   tools=None, model=model, actor="chat-assistant", max_tokens=4096)
+                                                   tools=None, model=model, actor="chat-assistant", **revise_kwargs())
                             cand = fix_cites((r2["content"] or "").strip(), self._doc_kb, st.get("received"))
                             if cand:
                                 rep2 = self._verify(st, cand)
