@@ -25,7 +25,7 @@ satisfaction déclaré (pouce haut / bas dans Open WebUI) ≥ 80 %.
 
 | Travail | Critère d'acceptation mesurable |
 |---|---|
-| Trancher le palier 5 : validation de rc2 / rc3 sur le jeu n° 9 (en cours, docs/V020-ASSISTANT-JEU9.md) | Sur un jeu indépendant gelé : ≥ 30/40 justes, ≤ 2 refus injustifiés, 0 vide, 0 absence inventée, p95 ≤ prod + 5 s, les 8 critères de docs/V013-PALIER5-PROTOCOLE.md |
+| Trancher le palier 5 : validation de rc2 / rc3 sur le jeu n° 9 (fait le 24/11, branche `v020-lat` : 31 et 33,5/40, mais critère 5 non rempli, 3 à 4 refus injustifiés) ; reste à corriger les refus et à valider sur un jeu n° 10 | Sur un jeu indépendant gelé : ≥ 30/40 justes, ≤ 2 refus injustifiés, 0 vide, 0 absence inventée, p95 ≤ prod + 5 s, les 8 critères de docs/V013-PALIER5-PROTOCOLE.md |
 | Activation en production (palier 2, sur accord) puis observation | 7 jours sans régression : taux de réponses vides ≤ 1 %, renvois invalides ≤ 5 % (contrôle `rag:renvois_invalides`), 0 erreur de l'adaptateur |
 | Réindexer `fygo-docs` et mettre à jour GUIDE, FAQ, ADMINISTRATION (V0.13 à V0.19 absentes) | Jeu de 20 questions sur les fonctions récentes (Surveillance, Observatoire, missions) : ≥ 16/20 justes avec renvoi |
 | Réindexation automatique de `fygo-docs` à chaque fusion | Âge de l'index ≤ 24 h après une fusion (contrôle de surveillance) |

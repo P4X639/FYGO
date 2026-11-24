@@ -856,3 +856,33 @@ la branche, affiché dans l'onglet « Efficacité » de la Surveillance après f
   `python3 scripts/essai.py nettoyer v019`.
 - Commandes de fusion et de retour arrière (étiquette à créer `prod-avant-v019`) : NIGHT_REPORT_12H.md § 9, **non
   exécutées**.
+
+## Fusion V0.19 du 24/11 (10 h 47, palier 1, accord du propriétaire) et travaux de l'après-midi
+
+- **Fusion** : `v019-rc2` → main (1415634). Point de retour : étiquette `prod-avant-v019` (f56d290) et sauvegarde vérifiée.
+  Seul fygo-ui a été redémarré. L'adaptateur n'a pas été redémarré : le code rc2 y dort, et il est désactivé par défaut.
+- **Contrôles après fusion** : 5 services actifs, `release-check` 11/11 (1 021 tests), routes 200, version 0.19, page
+  Surveillance et onglet Efficacité vérifiés à 1 280 et 390 px (0 erreur JS, 47/47 lignes ; B, C, D, F « en production »).
+- **Observatoire** : la collecte du 24/11 (7 h 42) est terminée sans erreur. Celle du 23/11 a été manquée à cause de
+  l'ancienne règle « âge ≥ 23 h » après une collecte manuelle tardive le 22/11 ; c'est corrigé en V0.18.
+- **Liens LMArena** : le site est devenu arena.ai et est protégé par Cloudflare. La correction est sur la branche
+  `v020-obs` (0301a19), rapatriée **sans fusion** ; elle demande un redémarrage de fygo-ui.
+- **Mesures** : docs/V020-UBATCH-MEMOIRE.md (ubatch 2048 : +0,3 à +0,5 Gio de VRAM par modèle, lecture de l'invite −11 à
+  −31 %) et docs/V020-THERMIQUE.md (pas d'étranglement soutenu ; pic GPU 89 °C pendant 2 s).
+- **Audit et feuille de route** : docs/AUDIT-GLOBAL-V019.md (51 capacités classées) et docs/FEUILLE-DE-ROUTE-QUOTIDIEN.md
+  (jalons J1 à J6).
+- **Jeu n° 9 et rc3** : branche `v020-lat` (d9cdb67), rapatriée **sans fusion** ; rapport docs/V020-ASSISTANT-JEU9.md sur
+  la branche. Le jeu 9 a été gelé avant la mesure (SHA-256 96a00184…). rc3 = rc2 + `FYGO_CHAT_FAST_REVISE=1`.
+  - Justesse : prod 13/40, rc2 31/40, rc3 33,5/40.
+  - Latence : médiane 12,9 / 12,4 / 10,5 s ; p95 36,2 / 36,1 / 35,4 s.
+  - **Ni rc2 ni rc3 n'est recommandé en l'état** : le critère 5 n'est pas rempli (3 à 4 refus injustifiés pour 2 permis).
+    Les 7 autres critères sont remplis.
+  - Prochaine étape : corriger les causes des refus (§ 8 du rapport), puis valider sur un jeu n° 10 gelé.
+
+### En attente du propriétaire (24/11)
+1. Fusion de `v020-obs` (liens LMArena) et redémarrage de fygo-ui.
+2. `ubatch = 2048` en production (redémarrage de fygo-llm).
+3. Palier 5 : aucune activation, puisque le critère 5 échoue. Accord à donner pour le chantier « refus injustifiés » et
+   le jeu n° 10.
+4. Facultatif : redémarrer fygo-chat-adapter pour charger le code V0.19 dormant (sans effet tant que les options sont
+   désactivées).
