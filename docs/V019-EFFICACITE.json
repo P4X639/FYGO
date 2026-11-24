@@ -7,7 +7,7 @@
    "id": "A",
    "nom": "Assistant FYGO et RAG — palier 5 sur le jeu indépendant n° 7 (40 questions)",
    "deploiement": "rejeté",
-   "synthese": "Gain de justesse très net et significatif, mais 2 des 8 critères fixés à l'avance échouent (refus injustifiés, latence) : non recommandé en l'état. Décision au propriétaire.",
+   "synthese": "Gain de justesse très net et significatif, mais 2 des 8 critères fixés à l'avance échouent (refus injustifiés, latence) : non recommandé en l'état. Décision au propriétaire. Suite : chantier A2 (jeu n° 8).",
    "mesures": [
     {
      "nom": "Réponses justes /40 (2 passages)",
@@ -144,6 +144,137 @@
       "nature": "mesuré"
      },
      "gain": null
+    }
+   ]
+  },
+  {
+   "id": "A2",
+   "nom": "Assistant — revérification avant abstention (rc2 = palier 5 + FYGO_CHAT_ABSTAIN_RECHECK) sur le jeu indépendant n° 8 (40 questions)",
+   "deploiement": "rejeté",
+   "synthese": "Le correctif résout le critère 5 (refus injustifiés 1,5 contre 5 pour rc) ; rc2 remplit 7 critères sur 8 mais échoue au p95 de latence (+5,8 s pour +5 s permis). Non recommandé en l'état, à 0,8 s près. Décision au propriétaire.",
+   "mesures": [
+    {
+     "nom": "Réponses justes /40 (2 passages)",
+     "avant": {
+      "valeur": 12,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 32,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "gain": "+20 (IC 95 % [13,0 ; 26,5], p < 0,001)",
+     "commentaire": "avant = production (palier 4), après = rc2 ; rc seul : 30"
+    },
+    {
+     "nom": "Refus injustifiés",
+     "avant": {
+      "valeur": 4,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 1.5,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "gain": "−2,5",
+     "commentaire": "critère ≤ 2 : rempli (rc seul : 5, échec)"
+    },
+    {
+     "nom": "Réponses vides",
+     "avant": {
+      "valeur": 6,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 0,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "gain": "−6"
+    },
+    {
+     "nom": "Réponses sans fondement",
+     "avant": {
+      "valeur": 15,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 3,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "gain": "−12"
+    },
+    {
+     "nom": "Fausses prémisses corrigées /6",
+     "avant": {
+      "valeur": 1,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 5.5,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "gain": "+4,5"
+    },
+    {
+     "nom": "Latence médiane",
+     "avant": {
+      "valeur": 17.6,
+      "unite": "s",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 13.9,
+      "unite": "s",
+      "nature": "mesuré"
+     },
+     "gain": "−3,7 s"
+    },
+    {
+     "nom": "Latence p95",
+     "avant": {
+      "valeur": 35.9,
+      "unite": "s",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 41.7,
+      "unite": "s",
+      "nature": "mesuré"
+     },
+     "gain": "+5,8 s",
+     "commentaire": "critère ≤ +5 s : ÉCHEC de peu"
+    },
+    {
+     "nom": "Régressions",
+     "avant": null,
+     "apres": {
+      "valeur": 1,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "gain": null,
+     "commentaire": "h-multi-03 (clé « HMAC » omise)"
+    },
+    {
+     "nom": "Coût machine (GPU)",
+     "avant": null,
+     "apres": {
+      "valeur": 85,
+      "unite": "min",
+      "nature": "mesuré"
+     },
+     "gain": null,
+     "commentaire": "77 min de série + ≈ 8 min de développement"
     }
    ]
   },
@@ -512,24 +643,24 @@
    "synthese": "Ressources consommées par la mission elle-même (et non par FYGO en service).",
    "mesures": [
     {
-     "nom": "Appels d'outils des 3 sous-agents",
+     "nom": "Appels d'outils des 4 sous-agents",
      "avant": null,
      "apres": {
-      "valeur": 187,
+      "valeur": 257,
       "nature": "mesuré"
      },
      "gain": null,
-     "commentaire": "58 (A), 59 (B), 70 (D)"
+     "commentaire": "58 (A), 59 (B), 70 (D), 70 (A2)"
     },
     {
-     "nom": "Jetons des 3 sous-agents",
+     "nom": "Jetons des 4 sous-agents",
      "avant": null,
      "apres": {
-      "valeur": 589261,
+      "valeur": 798476,
       "nature": "mesuré"
      },
      "gain": null,
-     "commentaire": "compteur de l'outil de délégation"
+     "commentaire": "compteur de l'outil de délégation (A2 : 209 215)"
     },
     {
      "nom": "Appels et jetons du coordinateur",
@@ -545,12 +676,12 @@
      "nom": "Temps GPU",
      "avant": null,
      "apres": {
-      "valeur": 57,
+      "valeur": 142,
       "unite": "min",
       "nature": "mesuré"
      },
      "gain": null,
-     "commentaire": "A 50 min, E 6 min, D 40 s"
+     "commentaire": "A 50 min, A2 ≈ 85 min, E 6 min, D 40 s"
     },
     {
      "nom": "Suite complète des tests",
