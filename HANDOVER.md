@@ -886,3 +886,30 @@ la branche, affiché dans l'onglet « Efficacité » de la Surveillance après f
    le jeu n° 10.
 4. Facultatif : redémarrer fygo-chat-adapter pour charger le code V0.19 dormant (sans effet tant que les options sont
    désactivées).
+
+## Arrêt programmé de la machine, 24/11 vers 12 h 35 — état figé pour la reprise
+
+- **Mission en cours** (validation du 24/11) : les 8 points et l'audit sont **terminés** (section précédente). Rien n'a été
+  interrompu, et aucun développement ni banc n'était en cours à l'arrêt.
+- **Branches** :
+  - main = b638c05, en production (V0.19) ;
+  - `v020-obs` (0301a19, liens LMArena) et `v020-lat` (d9cdb67, jeu 9 et rc3) sont rapatriées sans fusion ;
+  - les clones ~/experiments/fygo-v020-obs et ~/experiments/fygo-v020-lat sont propres.
+  - Résultats bruts du jeu 9 : ~/experiments/fygo-p5-eval/reports-jeu9/ et ~/experiments/fygo-p5-eval/dev-v020/.
+- **Services** : fygo-ui, fygo-llm, fygo-chat-adapter, fygo-chat et fygo-search sont activés (`enabled`). Linger = yes,
+  donc ils démarrent au boot sans session ouverte.
+- **Minuteurs actifs** : surveillance (5 min), bilan de surveillance, sauvegarde (3 h 30), veille (6 h 15), synthèse,
+  Observatoire (7 h 42).
+- **Fonctions** : V0.19 telle que fusionnée. Les options suivantes restent désactivées : palier 5 (rc2/rc3), ubatch 2048,
+  revérification, mémoire conversationnelle, identité web, actions web.
+  - L'adaptateur n'a pas été redémarré depuis le 21/11. Il recharge donc le code V0.19 au boot, ce qui est sans effet
+    tant que les options restent désactivées.
+- **Sauvegarde complète** : ~/backups/fygo-full-20261124-123056, vérifiée par restauration (14/14). `quick_check` est ok
+  sur fygo.db, surveillance.db, intel.db et webui.db.
+- **Nettoyage** : 4 boucles d'attente orphelines (sandbox) des missions V0.10 et V0.11, vieilles de 4 jours, ont été
+  arrêtées. Aucun aperçu d'essai (:8094, :8098) ne tournait.
+- **Au redémarrage** :
+  1. `systemctl --user is-active fygo-ui fygo-llm fygo-chat-adapter fygo-chat fygo-search` ;
+  2. `python3 -m fygo doctor` (hors bac à sable) ;
+  3. vérifier que le premier passage de `fygo-surveillance.timer` est « ok » ;
+  4. ensuite, les décisions « En attente du propriétaire (24/11) » ci-dessus.
