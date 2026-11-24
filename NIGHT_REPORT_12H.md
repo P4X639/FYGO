@@ -99,7 +99,11 @@ n° 9) ; 3. `ubatch = 2048` ; 4. vérification réseau des liens LMArena ; 5. gr
 
 - Suite complète, **une seule fois** (23/11 23 h 45, 419 s) : 1 012 tests, 1 échec (`test_webauth`, conséquence attendue du
   refus des doublons) corrigé, module repassé OK. Après A2 : tests ciblés A2, surveillance, Observatoire, Assistant
-  expérimental OK (35 + 39 tests, 1 ignoré préexistant). La suite complète n'a pas été relancée (règle de budget).
+  expérimental OK (35 + 39 tests, 1 ignoré préexistant).
+- `release-check` sur `v019-rc2` (24/11 vers 1 h 30, clone d'intégration, bac à sable) : **1 021 tests OK** (critère 1),
+  sauvegarde, documentation et cohérence de version OK. Les 7 autres critères échouent pour des raisons d'environnement, non
+  de code : services, GPU et passerelle injoignables depuis le bac à sable, remote `origin` propre au clone, base de missions
+  et de scores absente du clone. Ils sont à revérifier sur main après la fusion (commande § 9).
 - Le nombre de tests n'est pas présenté comme un gain de qualité : les gains ci-dessous sont des mesures de comportement.
 - Benchmarks : llama-bench et premier jeton (`docs/mesures-v019/`, JSON bruts) ; Assistant : 2 passages par configuration
   sur chaque jeu, sous verrou GPU, instance d'essai :8094.
