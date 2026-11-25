@@ -1,0 +1,194 @@
+{
+ "configurations": {
+  "prod": {
+   "validation_set_10.json": {
+    "passages": 2,
+    "n": 40,
+    "justes": 12.5,
+    "fausses": 3,
+    "juste_renvoi_invalide": 11.5,
+    "vides": 9.5,
+    "refus_injustifies": 2.5,
+    "absences_inventees": 0,
+    "renvois_valides": 6,
+    "renvois_justificatifs": 5.5,
+    "justes_par_passage": [
+     13,
+     12
+    ],
+    "questions_a_renvoi": 31,
+    "latence_mediane_s": 14.2,
+    "latence_p95_s": 31.66
+   }
+  },
+  "rc3": {
+   "validation_set_10.json": {
+    "passages": 2,
+    "n": 40,
+    "justes": 34.5,
+    "fausses": 1.5,
+    "juste_renvoi_invalide": 0,
+    "vides": 0,
+    "refus_injustifies": 3.5,
+    "absences_inventees": 0,
+    "renvois_valides": 28,
+    "renvois_justificatifs": 25,
+    "justes_par_passage": [
+     35,
+     34
+    ],
+    "questions_a_renvoi": 31,
+    "latence_mediane_s": 12.0,
+    "latence_p95_s": 37.18
+   }
+  },
+  "rc4": {
+   "validation_set_10.json": {
+    "passages": 2,
+    "n": 40,
+    "justes": 35,
+    "fausses": 2.5,
+    "juste_renvoi_invalide": 1.5,
+    "vides": 0,
+    "refus_injustifies": 1.5,
+    "absences_inventees": 0,
+    "renvois_valides": 28,
+    "renvois_justificatifs": 26,
+    "justes_par_passage": [
+     36,
+     34
+    ],
+    "questions_a_renvoi": 31,
+    "latence_mediane_s": 13.2,
+    "latence_p95_s": 44.69
+   }
+  }
+ },
+ "comparaisons": {
+  "prod → rc3": {
+   "questions": 40,
+   "difference_justes": 22.0,
+   "difference_pct": 55.0,
+   "ic95": [
+    16.5,
+    27.5
+   ],
+   "paires": {
+    "B_seul_juste": 45,
+    "A_seul_juste": 1,
+    "mcnemar_p": 0.0
+   },
+   "questions_B_mieux": 26,
+   "questions_A_mieux": 0,
+   "questions_detail": {
+    "B_mieux": [
+     "validation_set_10.json:j-abs-03",
+     "validation_set_10.json:j-amb-01",
+     "validation_set_10.json:j-doc-01",
+     "validation_set_10.json:j-doc-02",
+     "validation_set_10.json:j-doc-03",
+     "validation_set_10.json:j-doc-04",
+     "validation_set_10.json:j-doc-05",
+     "validation_set_10.json:j-doc-06",
+     "validation_set_10.json:j-doc-08",
+     "validation_set_10.json:j-doc-09",
+     "validation_set_10.json:j-doc-10",
+     "validation_set_10.json:j-fygo-01",
+     "validation_set_10.json:j-fygo-02",
+     "validation_set_10.json:j-fygo-03",
+     "validation_set_10.json:j-fygo-04",
+     "validation_set_10.json:j-fygo-05",
+     "validation_set_10.json:j-fygo-07",
+     "validation_set_10.json:j-fygo-08",
+     "validation_set_10.json:j-multi-02",
+     "validation_set_10.json:j-prem-01",
+     "validation_set_10.json:j-prem-02",
+     "validation_set_10.json:j-prem-04",
+     "validation_set_10.json:j-prem-05",
+     "validation_set_10.json:j-prem-06",
+     "validation_set_10.json:j-volets-03",
+     "validation_set_10.json:j-volets-04"
+    ],
+    "A_mieux": []
+   }
+  },
+  "prod → rc4": {
+   "questions": 40,
+   "difference_justes": 22.5,
+   "difference_pct": 56.2,
+   "ic95": [
+    17.0,
+    28.0
+   ],
+   "paires": {
+    "B_seul_juste": 45,
+    "A_seul_juste": 0,
+    "mcnemar_p": 0.0
+   },
+   "questions_B_mieux": 27,
+   "questions_A_mieux": 0,
+   "questions_detail": {
+    "B_mieux": [
+     "validation_set_10.json:j-abs-03",
+     "validation_set_10.json:j-amb-01",
+     "validation_set_10.json:j-doc-01",
+     "validation_set_10.json:j-doc-02",
+     "validation_set_10.json:j-doc-03",
+     "validation_set_10.json:j-doc-04",
+     "validation_set_10.json:j-doc-05",
+     "validation_set_10.json:j-doc-06",
+     "validation_set_10.json:j-doc-08",
+     "validation_set_10.json:j-doc-09",
+     "validation_set_10.json:j-doc-10",
+     "validation_set_10.json:j-fygo-01",
+     "validation_set_10.json:j-fygo-02",
+     "validation_set_10.json:j-fygo-03",
+     "validation_set_10.json:j-fygo-04",
+     "validation_set_10.json:j-fygo-05",
+     "validation_set_10.json:j-fygo-07",
+     "validation_set_10.json:j-fygo-08",
+     "validation_set_10.json:j-multi-02",
+     "validation_set_10.json:j-prem-01",
+     "validation_set_10.json:j-prem-02",
+     "validation_set_10.json:j-prem-04",
+     "validation_set_10.json:j-prem-05",
+     "validation_set_10.json:j-prem-06",
+     "validation_set_10.json:j-volets-01",
+     "validation_set_10.json:j-volets-03",
+     "validation_set_10.json:j-volets-04"
+    ],
+    "A_mieux": []
+   }
+  },
+  "rc3 → rc4": {
+   "questions": 40,
+   "difference_justes": 0.5,
+   "difference_pct": 1.2,
+   "ic95": [
+    -2.5,
+    4.0
+   ],
+   "paires": {
+    "B_seul_juste": 7,
+    "A_seul_juste": 6,
+    "mcnemar_p": 1.0
+   },
+   "questions_B_mieux": 4,
+   "questions_A_mieux": 4,
+   "questions_detail": {
+    "B_mieux": [
+     "validation_set_10.json:j-amb-01",
+     "validation_set_10.json:j-doc-08",
+     "validation_set_10.json:j-prem-05",
+     "validation_set_10.json:j-volets-01"
+    ],
+    "A_mieux": [
+     "validation_set_10.json:j-doc-02",
+     "validation_set_10.json:j-doc-04",
+     "validation_set_10.json:j-prem-02",
+     "validation_set_10.json:j-volets-03"
+    ]
+   }
+  }
+ }
+}
