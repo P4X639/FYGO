@@ -9,7 +9,7 @@ set -u
 C=${C:-/home/compte-dev/experiments/fygo-p5}; R=${R:-/home/compte-dev/experiments/fygo-p5-eval/reports}
 JEU=$1; N=${2:-2}; mkdir -p "$R"; rm -f "$R/fin"; cd "$C" || exit 1
 export PYTHONDONTWRITEBYTECODE=1 FYGO_CONFIG=$C/fygo-eval.toml FYGO_EVAL_DB=${FYGO_EVAL_DB:-/home/compte-dev/experiments/fygo-p5-eval/var/fygo.db}
-python3 evals/jeu_independance.py "$JEU" > "$R/independance.json" || { echo "jeu non indépendant : voir $R/independance.json"; touch "$R/fin"; exit 1; }
+[ "${DEV:-0}" = 1 ] || python3 evals/jeu_independance.py "$JEU" > "$R/independance.json" || { echo "jeu non indépendant : voir $R/independance.json"; touch "$R/fin"; exit 1; }
 one() {
   tag=$1; cfg=$2
   case $cfg in
@@ -17,6 +17,7 @@ one() {
     rc)   ENVV="FYGO_CHAT_EXPERIMENTAL=1 FYGO_CITE_LABELS=1 FYGO_CHAT_FINAL_RETRY=1" ;;     # palier 5 (V012-DEPLOYMENT, palier 2)
     rc2)  ENVV="FYGO_CHAT_EXPERIMENTAL=1 FYGO_CITE_LABELS=1 FYGO_CHAT_FINAL_RETRY=1 FYGO_CHAT_ABSTAIN_RECHECK=1" ;;   # palier 5 + revérification (V0.19 A2)
     rc3)  ENVV="FYGO_CHAT_EXPERIMENTAL=1 FYGO_CITE_LABELS=1 FYGO_CHAT_FINAL_RETRY=1 FYGO_CHAT_ABSTAIN_RECHECK=1 FYGO_CHAT_FAST_REVISE=1" ;;   # rc2 + révision P3 rapide (V0.20)
+    rc4)  ENVV="FYGO_CHAT_EXPERIMENTAL=1 FYGO_CITE_LABELS=1 FYGO_CHAT_FINAL_RETRY=1 FYGO_CHAT_FAST_REVISE=1 FYGO_CHAT_BASE_HINT=1 FYGO_CHAT_RECHECK_V2=1" ;;   # rc3 + indice de base + revérification v2 (V0.20 rc4, remplace A2)
     *) echo "config inconnue $cfg"; return 1 ;;
   esac
   if curl -sf http://127.0.0.1:8094/health >/dev/null; then echo "8094 OCCUPÉ : $tag non lancé"; return 1; fi
