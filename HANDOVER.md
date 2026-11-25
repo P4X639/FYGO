@@ -913,3 +913,59 @@ la branche, affiché dans l'onglet « Efficacité » de la Surveillance après f
   2. `python3 -m fygo doctor` (hors bac à sable) ;
   3. vérifier que le premier passage de `fygo-surveillance.timer` est « ok » ;
   4. ensuite, les décisions « En attente du propriétaire (24/11) » ci-dessus.
+
+## Reprise après redémarrage, 25/11 19 h 45 — contrôle complet (aucune modification de production)
+
+Arrêt réel : 24/11 à 13 h 38 (dernier passage de surveillance à 13 h 36). Boot : 25/11 à 19 h 45. Arrêt d'environ 30 h.
+
+- **Services** : les 5 sont actifs depuis 19 h 45 min 47 s, sans redémarrage (`NRestarts=0`). Aucune unité en échec.
+- **Code chargé** : main 446bfab ; `/api/version` indique `code_non_charge` vide. L'adaptateur charge désormais le code
+  V0.19, qui reste dormant : aucune variable `FYGO_CHAT_*`, donc palier 4.
+- **Minuteurs** : 6 actifs. Les passages manqués ont été rattrapés au boot (`Persistent`), tous avec `Result=success` :
+  - sauvegarde (fygo-20261125-194547.db, `quick_check` ok) ;
+  - veille 6 h 15 et synthèse ;
+  - Observatoire, avec 0 erreur ;
+  - bilan de 24 h.
+- **doctor** : tout est en ordre (GPU Vulkan Radeon 8060S, 5 modèles présents, 23,5 Gio de RAM libre, 1,6 Tio de disque).
+- **release-check** : 10/11 OK, 1 021 tests. Seul KO : n° 10, HANDOVER âgé de 31,5 h (conséquence de l'arrêt). Cette
+  section le corrige.
+- **Bases** : `quick_check` ok sur fygo.db, surveillance.db (600), intel.db, webui.db et les caches.
+- **Routes** : `/`, `/dashboard`, `/surveillance`, `/observatoire`, `/missions`, `/a-propos` et les API répondent 200.
+  Open WebUI (:8092), l'adaptateur (:8091), llama-server (:8080) et SearXNG (:8888) sont sains. L'écoute reste locale ;
+  :24800 appartient à un autre utilisateur, déjà connu (RAPPORT-VALIDATION-V0.7).
+- **Options désactivées, vérifié** :
+  - palier 5 / rc2 / rc3 ;
+  - `ubatch` (commenté) ;
+  - `FYGO_CHAT_MEMORY` ;
+  - `identity = "off"` ;
+  - `claims_blocking = false` ;
+  - `plan_confirmation`, `outils_donnees`, `liens_externes` et `[ui] auth`, absents (désactivés par défaut) ;
+  - `[creative.edit] chat = false` ;
+  - ntfy de la surveillance inactif.
+- **Branches** : `v020-obs` (0301a19) et `v020-lat` (d9cdb67) sont intactes, et leurs clones sont propres. Résultats du
+  jeu 9 présents (24 fichiers) ; SHA-256 du jeu gelé : 96a00184….
+- **ntfy (claude-ntfy)** : actif, crochets déclenchés dans cette session, ntfy.sh joignable (`healthy`).
+
+**Conséquences normales de l'arrêt :**
+
+- trou de surveillance du 24/11 13 h 36 au 25/11 19 h 47 (≈ 361 passages) ;
+- bilan de 24 h automatique vide : sa fenêtre tombait entièrement pendant l'arrêt. Le vrai bilan, en lecture seule
+  (`--heures 53`), couvre la période avant l'arrêt : 244 passages, 3 incidents « fraîcheur Observatoire » résolus (la
+  collecte manquée du 23/11, déjà expliquée), 0 critique, 0 faux positif ;
+- gpt-oss-20b et embed sont chargés par la synthèse de rattrapage, puis mis en veille.
+
+**Anomalies réelles, mineures :**
+
+1. Le rattrapage de la veille au boot a démarré avant le DNS : 16 sources sur 56 ont échoué (« Temporary failure in
+   name resolution »), contre 1 le 24/11. Les unités utilisateur n'attendent pas le réseau.
+   - Correctif proposé : `ExecStartPre` qui attend la résolution DNS, avec un délai maximal, ou `RandomizedDelaySec`.
+   - Rattrapage naturel le 26/11 à 6 h 15.
+2. `surveillance-bilan.py` annonce « 0 interruption » et « capteur absent ? » quand aucun passage n'a eu lieu dans la
+   fenêtre. Il devrait signaler la fenêtre entière comme interruption.
+3. Situations déjà connues, sans changement :
+   - `obs:benchmarks:lmarena:text/coding` en échec depuis le 23/11 (délai dépassé, arena.ai derrière Cloudflare) ;
+   - SearXNG : moteurs wikipedia, wikidata et osm sans `contact_url` ;
+   - `fygo-docs` non réindexée depuis le 18/11 (J1).
+
+**Reste à décider** : la section « En attente du propriétaire (24/11) » ci-dessus est inchangée. À y ajouter : retirer le
+minuteur ponctuel `fygo-surveillance-bilan.timer`, son passage étant fait.
