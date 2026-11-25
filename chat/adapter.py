@@ -400,6 +400,10 @@ class Adapter:
         ])
 
     def rag_chat(self, body: dict) -> dict:
+        sp = self.special(body)
+        if sp is not None:
+            return {"id": "fygo-rag", "object": "chat.completion", "created": int(time.time()), "model": str(body.get("model") or PREFIX),
+                    "choices": [{"index": 0, "message": {"role": "assistant", "content": sp}, "finish_reason": "stop"}]}
         inv = self.inventory(body)
         if inv is not None:
             return {"id": "fygo-rag", "object": "chat.completion", "created": int(time.time()), "model": str(body.get("model") or PREFIX),
@@ -418,6 +422,9 @@ class Adapter:
         return out
 
     def rag_stream(self, body: dict):
+        sp = self.special(body)
+        if sp is not None:
+            return self.once(str(body.get("model") or PREFIX), sp, "fygo-rag")
         if self.experimental and self.inventory(body) is None:
             from chat import experimental
             out = experimental.rag_stream(self, body)
@@ -493,10 +500,41 @@ class Adapter:
                 lines.close()
         return model, relay()
 
+    # --- V0.21 : documents joints et recherche web (désactivés par défaut : FYGO_CHAT_DOCS=1, FYGO_CHAT_WEB=1) ----------
+    def special(self, body: dict) -> str | None:
+        """Réponse complète du chemin documents ou web, ou None (chemin habituel). Aucun outil n'est proposé au modèle."""
+        from chat import documents, websearch
+        if not (documents.enabled() or websearch.enabled()):
+            return None
+
+        def call(messages):
+            out = gateway_chat(self.system, {"model": "fygo-auto", "messages": messages, "max_tokens": MAX_TOKENS})
+            return out["choices"][0]["message"].get("content") or ""
+        return documents.answer(self, body, call) or websearch.answer(self, body, call)
+
+    def once(self, model: str, text: str, ident: str = "fygo-assistant"):
+        def gen():
+            for delta, fin in (({"role": "assistant", "content": text}, None), ({}, "stop")):
+                d = {"id": ident, "object": "chat.completion.chunk", "created": int(time.time()), "model": model,
+                     "choices": [{"index": 0, "delta": delta, "finish_reason": fin}]}
+                yield b"data: " + json.dumps(d, ensure_ascii=False).encode() + b"\n\n"
+            yield b"data: [DONE]\n\n"
+        return model, gen()
+
+    def document(self, oid: str, sha: str, n: int, sig: str) -> str | None:
+        from chat import documents
+        st = documents.Store(self.system.cfg.path("data", "var") / "chat-docs", self.key,
+                             float(self.system.cfg.get("chat.documents_ttl_h", 24) or 24))
+        got = st.load(oid, sha, n, sig)
+        return documents.page(got[0], got[1]) if got else None
+
     def assistant_stream(self, body: dict):
         """FYGO Assistant en flux compatible OpenAI (fragments de texte au fil des actions)."""
         from chat.assistant import NAME
         model = str(body.get("model") or NAME)
+        sp = self.special(body)
+        if sp is not None:
+            return self.once(model, sp)
         gen = self.assistant.answer(body, model.split("/", 1)[1] if "/" in model else None)
         first = next(gen)                                   # erreurs de requête levées avant l'envoi des en-têtes
 
@@ -519,7 +557,8 @@ class Adapter:
     def assistant_chat(self, body: dict) -> dict:
         from chat.assistant import NAME
         model = str(body.get("model") or NAME)
-        text = "".join(self.assistant.answer(body, model.split("/", 1)[1] if "/" in model else None))
+        sp = self.special(body)
+        text = sp if sp is not None else "".join(self.assistant.answer(body, model.split("/", 1)[1] if "/" in model else None))
         return {"id": NAME, "object": "chat.completion", "created": int(time.time()), "model": model,
                 "choices": [{"index": 0, "message": {"role": "assistant", "content": text}, "finish_reason": "stop"}]}
 
@@ -608,6 +647,14 @@ def make_server(adapter: Adapter, host: str, port: int) -> ThreadingHTTPServer:
                 except ValueError:
                     page = None
                 return self._send(200, page, "text/html") if page else self._send(404, {"error": "extrait introuvable ou lien invalide"})
+            if u.path.startswith("/document/"):
+                # V0.21 : passage d'un document temporaire ; le lien est signé pour le compte qui l'a reçu
+                try:
+                    _, _, oid, sha, n = u.path.split("/", 4)
+                    page = adapter.document(oid, sha, int(n), parse_qs(u.query).get("s", [""])[0])
+                except ValueError:
+                    page = None
+                return self._send(200, page, "text/html") if page else self._send(404, {"error": "document introuvable, expiré ou lien invalide"})
             if u.path.startswith("/media/"):
                 name, qs = u.path.rsplit("/", 1)[1], parse_qs(u.query)
                 img = adapter.media(name, qs.get("s", [""])[0])
