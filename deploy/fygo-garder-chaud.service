@@ -1,5 +1,5 @@
-# V0.20 (J2) — PROPOSITION, NON INSTALLÉE. Activation : décision du propriétaire (docs/V020-ASSISTANT-JEU10.md, « Garder chaud ») :
-# [llm_server.garder_charge] actif = true dans fygo.toml, copie des deux unités dans ~/.config/systemd/user, enable --now du .timer.
+# V0.20 (J2), INSTALLÉE le 25/11 (V0.21, accord du propriétaire). Retrait : systemctl --user disable --now fygo-garder-chaud.timer
+# et [llm_server.garder_charge] actif = false dans fygo.toml (docs/V020-ASSISTANT-JEU10.md, « Garder chaud »).
 [Unit]
 Description=FYGO OS — garder le modèle de l'Assistant chargé aux heures d'usage (une requête d'un jeton, boucle locale)
 

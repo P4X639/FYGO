@@ -94,9 +94,17 @@ def main(argv: list[str]) -> int:
         (skipped if bad else rows).append({"fichier": rel, **({"motifs": bad[:5]} if bad else {})})
     report = {"at": time.strftime("%Y-%m-%d %H:%M:%S"), "base": BASE, "retenus": len(rows), "ecartes": skipped,
               "secrets_locaux_compares": len(real)}
+    connues = {"--check", "--parallele", "--basculer", "--retour", "--complet", "--en-place"}
+    inconnues = [a for a in argv if a.startswith("-") and a not in connues]
+    if inconnues or not argv:
+        # V0.21 : le 25/11, « --help » a déclenché une réindexation en place en production. Désormais, sans option
+        # explicite, rien n'est écrit ; la réindexation en place exige --en-place.
+        print(__doc__ or "", "\nOptions : --check | --parallele [--complet] | --basculer | --retour ARCHIVE | --en-place",
+              f"\nOption(s) inconnue(s) : {' '.join(inconnues)}" if inconnues else "", file=sys.stderr)
+        return 2
     if any(a in argv for a in ("--parallele", "--basculer", "--retour")):
         return v020(argv, rows, report)
-    if "--check" not in argv:
+    if "--en-place" in argv:
         from fygo.system import System
         s = System()
         kb = s.knowledge

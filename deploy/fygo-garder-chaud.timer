@@ -1,4 +1,4 @@
-# V0.20 (J2) — PROPOSITION, NON INSTALLÉE (voir fygo-garder-chaud.service).
+# V0.20 (J2), INSTALLÉE le 25/11 (voir fygo-garder-chaud.service).
 [Unit]
 Description=FYGO OS — garder le modèle chargé : toutes les 10 min (la plage d'heures est lue dans fygo.toml)
 

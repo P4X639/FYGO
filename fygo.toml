@@ -27,6 +27,11 @@ reasoning_budget = 3072           # jetons de réflexion par réponse (-1 = illi
 parallel = 1                      # emplacements par modèle ; > 1 partage le contexte entre conversations (débordements mesurés)
 ubatch = 2048                     # activé le 25/11 (accord du propriétaire) ; V0.19 candidat : lecture d'invite RAG −9,8 % (docs/V019-PERFORMANCES.md) ; puis restart fygo-llm
 
+[llm_server.garder_charge]        # V0.21 : activé le 25/11 (accord du propriétaire) ; minuteur fygo-garder-chaud.timer (10 min)
+modele = "gpt-oss-20b"            # mesuré : 1er fragment 6,2 s endormi → 0,05 s chargé ; repos 9,5 W inchangé ; VRAM +12 Gio
+heures = "08-22"
+actif = true
+
 [llm_server.reasoning_budgets]    # exceptions par modèle (aucune : gpt-oss-20b mesuré à 3/14 avec et sans borne, 16/11)
 
 [profiles.cpu]
