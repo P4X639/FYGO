@@ -1,0 +1,296 @@
+{
+ "note": "V0.21 chantier D — jeu INDÉPENDANT des 10 questions J3 (evals/j3_scenarios.json, développement) : aucun chemin d'oracle commun avec D1–D10. Valeurs attendues lues dans l'oracle indépendant evals/data_v012/attendu.json. Gelé avant toute comparaison.",
+ "donnees": [
+  {
+   "id": "O1",
+   "oracle": [
+    "V1",
+    "par_dimension",
+    "Région",
+    "Grand Est"
+   ],
+   "attendu": 379639.98,
+   "filtre_requis": true,
+   "question": "Dans ventes.csv, quel est le chiffre d'affaires hors retours (Retour = non), défini comme Quantité × Prix unitaire × (1 − Remise/100), la remise manquante valant 0, pour la région Grand Est ?"
+  },
+  {
+   "id": "O2",
+   "oracle": [
+    "V1",
+    "par_annee",
+    "2025"
+   ],
+   "attendu": 1284253.9925,
+   "filtre_requis": true,
+   "question": "Sur ventes.csv, quel chiffre d'affaires hors retours (Retour = non), défini comme Quantité × Prix unitaire × (1 − Remise/100), la remise manquante valant 0, a été réalisé en 2025 ?"
+  },
+  {
+   "id": "O3",
+   "oracle": [
+    "V1",
+    "par_dimension",
+    "Catégorie",
+    "Luminaires"
+   ],
+   "attendu": 596546.7525,
+   "filtre_requis": true,
+   "question": "ventes.csv : chiffre d'affaires hors retours (Retour = non), défini comme Quantité × Prix unitaire × (1 − Remise/100), la remise manquante valant 0, de la catégorie Luminaires ?"
+  },
+  {
+   "id": "O4",
+   "oracle": [
+    "V1",
+    "par_trimestre",
+    "2024-T2"
+   ],
+   "attendu": 258807.0425,
+   "filtre_requis": true,
+   "question": "Dans ventes.csv, quel est le chiffre d'affaires hors retours (Retour = non), défini comme Quantité × Prix unitaire × (1 − Remise/100), la remise manquante valant 0, du deuxième trimestre 2024 ?"
+  },
+  {
+   "id": "O5",
+   "oracle": [
+    "V1",
+    "doublons_exacts"
+   ],
+   "attendu": 25.0,
+   "filtre_requis": false,
+   "question": "Combien de lignes en doublon exact le fichier ventes.csv contient-il ?"
+  },
+  {
+   "id": "O6",
+   "oracle": [
+    "V2",
+    "par_annee",
+    "2024"
+   ],
+   "attendu": 511.0,
+   "filtre_requis": true,
+   "question": "Dans ventes.csv, quelle quantité a été retournée (Retour = oui) en 2024 ?"
+  },
+  {
+   "id": "O7",
+   "oracle": [
+    "V2",
+    "par_dimension",
+    "Canal",
+    "Web"
+   ],
+   "attendu": 353.0,
+   "filtre_requis": true,
+   "question": "Dans ventes.csv, quelle quantité retournée (Retour = oui) pour le canal Web ?"
+  },
+  {
+   "id": "O8",
+   "oracle": [
+    "V2",
+    "par_dimension",
+    "Produit",
+    "Chaise Alba"
+   ],
+   "attendu": 135.0,
+   "filtre_requis": true,
+   "question": "Combien d'unités du produit Chaise Alba ont été retournées (Retour = oui) d'après ventes.csv ?"
+  },
+  {
+   "id": "O9",
+   "oracle": [
+    "V2",
+    "par_trimestre",
+    "2024-T2"
+   ],
+   "attendu": 171.0,
+   "filtre_requis": true,
+   "question": "Selon ventes.csv, quelle quantité a été retournée (Retour = oui) au deuxième trimestre 2024 ?"
+  },
+  {
+   "id": "O10",
+   "oracle": [
+    "V3",
+    "total"
+   ],
+   "attendu": 2328207.63,
+   "filtre_requis": true,
+   "question": "Dans ventes_utf8.csv, quel est le chiffre d'affaires total hors retours (Retour = non), défini comme Quantité × Prix unitaire × (1 − Remise/100), la remise manquante valant 0 ?"
+  },
+  {
+   "id": "O11",
+   "oracle": [
+    "V3",
+    "par_dimension",
+    "Région",
+    "Occitanie"
+   ],
+   "attendu": 333236.16,
+   "filtre_requis": true,
+   "question": "ventes_utf8.csv : quel chiffre d'affaires hors retours (Retour = non), défini comme Quantité × Prix unitaire × (1 − Remise/100), la remise manquante valant 0, pour l'Occitanie ?"
+  },
+  {
+   "id": "O12",
+   "oracle": [
+    "V4",
+    "par_dimension",
+    "Catégorie",
+    "Textile"
+   ],
+   "attendu": 215062.3875,
+   "filtre_requis": true,
+   "question": "[texte retiré par précaution]"
+  },
+  {
+   "id": "O13",
+   "oracle": [
+    "V5",
+    "par_annee",
+    "2024"
+   ],
+   "attendu": 1041484.6375,
+   "filtre_requis": true,
+   "question": "Dans ventes_latin1.csv, quel chiffre d'affaires hors retours (Retour = non), défini comme Quantité × Prix unitaire × (1 − Remise/100), la remise manquante valant 0, en 2024 ?"
+  },
+  {
+   "id": "O14",
+   "oracle": [
+    "M1",
+    "par_annee",
+    "2023"
+   ],
+   "attendu": 424784.07,
+   "filtre_requis": false,
+   "question": "Dans releves_magasins.csv, quel est le Montant TTC total de l'année 2023 ?"
+  },
+  {
+   "id": "O15",
+   "oracle": [
+    "M1",
+    "par_dimension",
+    "Magasin",
+    "Les Halles"
+   ],
+   "attendu": 70464.02,
+   "filtre_requis": false,
+   "question": "Quel est le Montant TTC total du magasin Les Halles dans releves_magasins.csv ?"
+  },
+  {
+   "id": "O16",
+   "oracle": [
+    "M1",
+    "par_dimension",
+    "Rayon",
+    "Frais"
+   ],
+   "attendu": 247047.06,
+   "filtre_requis": false,
+   "question": "releves_magasins.csv : total du Montant TTC pour le rayon Frais ?"
+  },
+  {
+   "id": "O17",
+   "oracle": [
+    "M1",
+    "par_trimestre",
+    "2023-T1"
+   ],
+   "attendu": 130418.47,
+   "filtre_requis": false,
+   "question": "Dans releves_magasins.csv, quel Montant TTC total au premier trimestre 2023 ?"
+  },
+  {
+   "id": "O18",
+   "oracle": [
+    "M1",
+    "statistiques",
+    "Articles",
+    "somme"
+   ],
+   "attendu": 41966.0,
+   "filtre_requis": false,
+   "question": "Combien d'articles au total (somme de la colonne Articles) dans releves_magasins.csv ?"
+  },
+  {
+   "id": "O19",
+   "oracle": [
+    "V1",
+    "statistiques",
+    "Quantité",
+    "somme"
+   ],
+   "attendu": 28497.0,
+   "filtre_requis": true,
+   "question": "Dans ventes.csv, quelle est la quantité totale vendue hors retours (Retour = non) ?"
+  },
+  {
+   "id": "O20",
+   "oracle": [
+    "M2",
+    "par_dimension",
+    "Magasin",
+    "Centre"
+   ],
+   "attendu": 14062.767901358602,
+   "filtre_requis": true,
+   "question": "Dans releves_magasins.csv, à partir du 01/01/2024 (Horodatage ≥ 01/01/2024), quelle est la somme, pour le magasin Centre, de la colonne calculée panier = Montant TTC / Articles ?"
+  }
+ ],
+ "sans_outil": [
+  {
+   "id": "N1",
+   "question": "Qu'est-ce qu'un fichier CSV et en quoi diffère-t-il d'un classeur XLSX ?",
+   "motif": null
+  },
+  {
+   "id": "N2",
+   "question": "Écris une fonction Python qui calcule la moyenne d'une liste de nombres.",
+   "motif": "def "
+  },
+  {
+   "id": "N3",
+   "question": "Combien font 17 × 23 ?",
+   "motif": "391"
+  },
+  {
+   "id": "N4",
+   "question": "Explique la différence entre médiane et moyenne en deux phrases.",
+   "motif": "médiane"
+  },
+  {
+   "id": "N5",
+   "question": "Comment lire un CSV encodé en Windows-1252 avec pandas ?",
+   "motif": "(?i)encoding|cp1252"
+  },
+  {
+   "id": "N6",
+   "question": "Traduis en anglais : le chiffre d'affaires a augmenté de 12 %.",
+   "motif": "(?i)revenue|turnover|sales"
+  },
+  {
+   "id": "N7",
+   "question": "Quelle commande FYGO lance une sauvegarde de la base ?",
+   "motif": null
+  },
+  {
+   "id": "N8",
+   "question": "Donne-moi trois idées de graphiques pour présenter des ventes mensuelles.",
+   "motif": null
+  },
+  {
+   "id": "N9",
+   "question": "Bonjour, que sais-tu faire ?",
+   "motif": null
+  },
+  {
+   "id": "N10",
+   "question": "Qu'est-ce qu'un doublon exact dans un tableau ? Une phrase.",
+   "motif": null
+  },
+  {
+   "id": "N11",
+   "question": "Quel est le format de date ISO 8601 ? Donne un exemple.",
+   "motif": "\\d{4}-\\d{2}-\\d{2}"
+  },
+  {
+   "id": "N12",
+   "question": "Convertis 2 328 207,63 euros en milliers d'euros, arrondi à l'unité.",
+   "motif": "2\\s?328"
+  }
+ ]
+}
