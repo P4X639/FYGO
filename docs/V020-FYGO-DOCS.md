@@ -132,7 +132,7 @@ python3 -I scripts/kb-fygo-docs.py --retour var/kb-archives/fygo-docs-AAAAMMJJ-H
 
 Futures fusions : relancer `--parallele` puis `--basculer` ; seuls les fichiers modifiés sont réembarqués. `--complet` si
 le découpage ou le modèle d'embedding change (un modèle différent est détecté et force la réindexation complète).
-Les archives s'accumulent dans `var/kb-archives/` (≈ 5 Mio chacune) : à purger à la main.
+Les archives s'accumulent dans `var/kb-archives/` (2,5 à 3 Mio chacune, mesuré) : à purger à la main.
 
 ## 7. Limites
 
