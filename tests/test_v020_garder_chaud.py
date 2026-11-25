@@ -37,9 +37,12 @@ class TestGarderChaud(unittest.TestCase):
                 fcntl.flock(f, fcntl.LOCK_EX)
                 self.assertTrue(G.banc_en_cours(v))
 
-    def test_unites_non_installees_par_defaut(self):
+    def test_unite_documente_le_retrait(self):
+        # V0.21 : unité installée sur accord du propriétaire (25/11) ; l'en-tête doit documenter le retrait
         root = Path(__file__).resolve().parents[1]
-        self.assertIn("NON INSTALLÉE", (root / "deploy" / "fygo-garder-chaud.service").read_text())
+        txt = (root / "deploy" / "fygo-garder-chaud.service").read_text()
+        self.assertIn("disable --now fygo-garder-chaud.timer", txt)
+        self.assertIn("actif = false", txt)
 
 
 if __name__ == "__main__":
