@@ -8,7 +8,7 @@
 set -u
 C=${C:-/home/compte-dev/experiments/fygo-p5}; R=${R:-/home/compte-dev/experiments/fygo-p5-eval/reports}
 JEU=$1; N=${2:-2}; mkdir -p "$R"; rm -f "$R/fin"; cd "$C" || exit 1
-export PYTHONDONTWRITEBYTECODE=1 FYGO_CONFIG=$C/fygo-eval.toml FYGO_EVAL_DB=${FYGO_EVAL_DB:-/home/compte-dev/experiments/fygo-p5-eval/var/fygo.db}
+export PYTHONDONTWRITEBYTECODE=1 FYGO_CONFIG=${FYGO_CONFIG_EVAL:-$C/fygo-eval.toml} FYGO_EVAL_DB=${FYGO_EVAL_DB:-/home/compte-dev/experiments/fygo-p5-eval/var/fygo.db}
 [ "${DEV:-0}" = 1 ] || python3 evals/jeu_independance.py "$JEU" > "$R/independance.json" || { echo "jeu non indépendant : voir $R/independance.json"; touch "$R/fin"; exit 1; }
 one() {
   tag=$1; cfg=$2
