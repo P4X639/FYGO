@@ -9,7 +9,16 @@
 - Mise à jour incrémentale : un fichier inchangé n'est pas réindexé ; un fichier retiré de la liste est retiré de la base.
 
 Usage : python3 -I scripts/kb-fygo-docs.py [--check]   (--check : contrôle seulement, n'indexe rien)
-→ var/fygo-docs-build.json
+→ var/fygo-docs-build.json   (sans option : mise à jour EN PLACE, comportement historique)
+
+V0.20 — réindexation parallèle, incrémentale et réversible (fygo/kbswap.py, docs/V020-FYGO-DOCS.md) :
+  --parallele [--complet]  construit la future version dans var/kb-staging/fygo-docs-next.db, SANS toucher la base en
+                           service ; documents inchangés (même chemin, même SHA-256) copiés avec leurs vecteurs, non
+                           réembarqués ; --complet : tout réembarquer
+  --basculer               archive la version en service (var/kb-archives/fygo-docs-AAAAMMJJ-HHMMSS.db) puis installe la
+                           version préparée en une transaction
+  --retour ARCHIVE         réinstalle une archive (la version remplacée est archivée à son tour)
+Le dossier des données est celui de la configuration (FYGO_CONFIG), pas forcément var/ du dépôt.
 """
 import json
 import re
@@ -85,6 +94,8 @@ def main(argv: list[str]) -> int:
         (skipped if bad else rows).append({"fichier": rel, **({"motifs": bad[:5]} if bad else {})})
     report = {"at": time.strftime("%Y-%m-%d %H:%M:%S"), "base": BASE, "retenus": len(rows), "ecartes": skipped,
               "secrets_locaux_compares": len(real)}
+    if any(a in argv for a in ("--parallele", "--basculer", "--retour")):
+        return v020(argv, rows, report)
     if "--check" not in argv:
         from fygo.system import System
         s = System()
@@ -102,6 +113,44 @@ def main(argv: list[str]) -> int:
                       fichiers=rows)
         s.store.event("kb_fygo_docs", {k: report[k] for k in ("retenus", "documents", "extraits")} | {"ecartes": [x["fichier"] for x in skipped]}, actor="propriétaire")
     (ROOT / "var" / "fygo-docs-build.json").write_text(json.dumps(report, ensure_ascii=False, indent=1))
+    print(json.dumps({k: v for k, v in report.items() if k != "fichiers"}, ensure_ascii=False, indent=1))
+    return 0
+
+
+def v020(argv: list[str], rows: list[dict], report: dict) -> int:
+    from fygo import kbswap
+    from fygo.config import Config
+    cfg = Config()
+    data = cfg.data_dir
+    prep, archives = data / "kb-staging" / f"{BASE}-next.db", data / "kb-archives"
+    if "--parallele" in argv:
+        from fygo.knowledge import Knowledge
+        from fygo.store import Store
+        from fygo.system import System
+        s = System()
+        models = s.brain.available("embedding")
+        fichiers = {r["fichier"]: ROOT / r["fichier"] for r in rows}
+        t0 = time.time()
+        complet = "--complet" in argv                                   # rien n'est copié : tout est réembarqué
+        report["amorce"] = kbswap.amorcer(cfg.db_path, prep, BASE, {} if complet else fichiers, models[0].name if models else None)
+        kb = Knowledge(cfg, Store(prep), s.brain, s.guardian)
+        kb.create(BASE, DESCRIPTION)
+        for r in rows:
+            res = kb.add(BASE, ROOT / r["fichier"], license=LICENSE, url=r["fichier"])
+            r["statut"], r["sha256"] = res.get("status") or "indexé", kbswap.sha256(ROOT / r["fichier"])
+        kb.store.db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+        avant = {d["url"] for d in s.knowledge.documents(BASE)}
+        report.update(preparation=str(prep), duree_s=round(time.time() - t0, 1), fichiers=rows,
+                      reembarques=[r["fichier"] for r in rows if r["statut"] != "inchangé"],
+                      retires=sorted(avant - set(fichiers)), nouveaux=sorted(set(fichiers) - avant),
+                      en_service=kbswap.etat(cfg.db_path, BASE), prepare=kbswap.etat(prep, BASE))
+    elif "--basculer" in argv:
+        report["bascule"] = kbswap.basculer(cfg.db_path, prep, BASE, archives)
+    else:
+        arch = Path(argv[argv.index("--retour") + 1])
+        report["retour"] = kbswap.basculer(cfg.db_path, arch, BASE, archives)
+    out = data / "fygo-docs-build.json"
+    out.write_text(json.dumps(report, ensure_ascii=False, indent=1))
     print(json.dumps({k: v for k, v in report.items() if k != "fichiers"}, ensure_ascii=False, indent=1))
     return 0
 

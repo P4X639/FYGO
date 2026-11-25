@@ -5,6 +5,12 @@ Les blocs ```bash (redémarrages, modifications de configuration) ne sont pas ex
 Une commande en échec (code ≠ 0) fait échouer la vérification. Hors bac à sable (services), depuis le dossier du projet.
 Usage : python3 -I scripts/check-admin-guide.py [docs/AUTRE.md]   (par défaut docs/ADMINISTRATION.md ; résultat
 var/<nom>-check.json, par exemple var/guide-check.json pour docs/GUIDE.md)
+
+V0.20 — contrôle STATIQUE, sans rien exécuter ni écrire (utilisable sur la production comme sur un clone) :
+  python3 -I scripts/check-admin-guide.py --statique docs/GUIDE.md docs/FAQ.md docs/ADMINISTRATION.md
+Pour chaque document, partout (blocs `sh` et `bash`, texte courant) : chaque `python3 -m fygo SOUS-COMMANDE` existe, ses
+options `--x` et son premier argument à choix ({a,b,…}) figurent dans `--help` ; chaque route http://127.0.0.1:8090/… est
+servie par fygo/web.py ; chaque `scripts/….py`, `docs/….md` et `deploy/…` cité existe. Code 1 s'il y a un écart.
 """
 import json
 import re
@@ -17,7 +23,78 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 
+_HELP: dict[tuple, str] = {}
+
+
+def aide(*args: str) -> str:
+    if args not in _HELP:
+        _HELP[args] = subprocess.run([sys.executable, "-m", "fygo", *args, "--help"], cwd=ROOT, capture_output=True,
+                                     text=True, timeout=60).stdout
+    return _HELP[args]
+
+
+def routes() -> set[str]:
+    src = (ROOT / "fygo" / "web.py").read_text()
+    return set(re.findall(r'"(/[a-z0-9/_-]*)"', src))
+
+
+CMD = re.compile(r"python3 (?:-I )?-m fygo ([a-z][a-z-]*)([^`\n|]*)")
+ROUTE = re.compile(r"http://127\.0\.0\.1:8090(/[A-Za-z0-9/_-]*)")
+OPTION = re.compile(r"`\[([a-z][a-z0-9_.\"-]*)\] ([a-z_]+)")                 # `[section] cle` cité dans le texte
+FICHIER = re.compile(r"(?<![\w/.~-])((?:scripts|docs|deploy)/[A-Za-z0-9_.-]+\.(?:py|md|json|service|timer|toml|sh))")
+
+
+def statique(text: str) -> list[str]:
+    """Écarts entre un document et le code réel (liste vide = cohérent). Ne lance que des `--help`."""
+    ecarts = []
+    top = aide()
+    m = re.search(r"\{([a-z,-]+)\}", top)
+    cmds = set(m.group(1).split(",")) if m else set()
+    for sub, reste in CMD.findall(text):
+        reste = re.split(r"&&|;|\s#|\|\|", reste)[0]                       # fin de la commande citée
+        if sub not in cmds:
+            ecarts.append(f"commande inconnue : fygo {sub}")
+            continue
+        h = aide(sub)
+        for opt in re.findall(r"(?<![\w-])(--[a-z][a-z0-9-]*)", reste):
+            if opt not in h:
+                ecarts.append(f"option inconnue : fygo {sub} {opt}")
+        pos = h.split("positional arguments:")[1].split("options:")[0] if "positional arguments:" in h else ""
+        choix = re.search(r"^\s+\{([^}]*)\}", pos, re.M)
+        valeurs = re.sub(r"\s+", "", choix.group(1)).split(",") if choix else []
+        mots = reste.split()
+        if valeurs and mots and re.fullmatch(r"[a-z][a-z0-9_-]*", mots[0]) and mots[0] not in valeurs:
+            ecarts.append(f"sous-commande inconnue : fygo {sub} {mots[0]}")
+    rts = routes()
+    for r in ROUTE.findall(text):
+        r = r.rstrip("/") or "/"
+        if r not in rts and not any(x.startswith(r + "/") for x in rts):     # préfixe d'API (/v1) accepté
+            ecarts.append(f"route absente de fygo/web.py : {r}")
+    for f in FICHIER.findall(text):
+        if not (ROOT / f).exists():
+            ecarts.append(f"fichier cité absent : {f}")
+    code = "\n".join(f.read_text(errors="replace") for d in ("fygo", "chat") for f in (ROOT / d).rglob("*.py"))
+    code += (ROOT / "fygo.toml").read_text()
+    for section, cle in OPTION.findall(text):
+        if cle not in code:
+            ecarts.append(f"option de configuration inconnue du code : [{section}] {cle}")
+    return sorted(set(ecarts))
+
+
+def main_statique(docs: list[str]) -> int:
+    total = 0
+    for d in docs:
+        e = statique((ROOT / d).read_text())
+        total += len(e)
+        print(f"{d} : {'cohérent' if not e else str(len(e)) + ' écart(s)'}")
+        for x in e:
+            print("  - " + x)
+    return 1 if total else 0
+
+
 def main() -> int:
+    if sys.argv[1:2] == ["--statique"]:
+        return main_statique(sys.argv[2:] or ["docs/ADMINISTRATION.md"])
     doc = ROOT / (sys.argv[1] if len(sys.argv) > 1 else "docs/ADMINISTRATION.md")
     if doc.resolve().parent != (ROOT / "docs").resolve() or doc.suffix != ".md":
         print("document hors de docs/ refusé")
