@@ -1032,3 +1032,35 @@ mission.
 4. Chantier suivant de l'Assistant : budget de bout en bout de la revérification, indice de base précoce, jeu n° 11.
 5. J3 : dépôt de documents depuis le chat ; recherche web dans le chat.
 6. Restent ouverts du 24/11 : identité par compte, téléchargements, OCR.
+
+## Mission V0.21 (25/11, à partir de 23 h) — changements de PRODUCTION autorisés (section 1)
+
+- **Fusion `v020-rc1`** (palier 1) : sauvegarde fygo-full-20261125-230852 vérifiée 14/14, étiquette `prod-avant-v020`, fusion
+  d76bfc0. Un premier essai de fusion contenait des marqueurs de conflit (CHANGELOG) : il a été annulé par
+  `reset --hard prod-avant-v020` AVANT tout redémarrage, puis refait proprement.
+  - **Test instable :** la cause est identifiée. La boucle d'attente sortait sur l'état « pending » (fil pas encore démarré,
+    machine chargée). Corrigé dans 47f021b ; 1 067 tests OK.
+  - Redémarrage de fygo-ui et de fygo-chat-adapter. Routes 200, code chargé, 0 variable du palier 5, Surveillance « ok ».
+- **Bascule de fygo-docs** : 517 extraits / 517 vecteurs, `quick_check` ok, recherche hybride vérifiée.
+  - Retour arrière vers l'index d'AVANT la mission (422 extraits, 422 vecteurs, exporté de la sauvegarde) :
+    `python3 -I scripts/kb-fygo-docs.py --retour var/kb-archives/fygo-docs-avant-v021-20261125.db`.
+  - **Incident :** un appel `kb-fygo-docs.py --help` a lancé l'ancienne réindexation en place, dans le bac à sable, donc
+    sans embeddings. Pendant environ une minute, 313 extraits sur 516 sont restés sans vecteur, jusqu'à la bascule.
+    L'archive `fygo-docs-20261125-231805.db` contient cet état intermédiaire : **ne pas l'utiliser**.
+  - Correctif b38e513 : sans option explicite, plus rien n'est écrit ; la réindexation en place exige `--en-place`.
+- **Garder chaud** (gpt-oss-20b, 8 h → 22 h) : `[llm_server.garder_charge] actif = true` ; minuteur `fygo-garder-chaud.timer`
+  activé.
+  - Mesures (~/experiments/garder-chaud/mesures.jsonl) :
+
+    | Mesure | Modèle endormi | Modèle chargé |
+    |---|---|---|
+    | Premier fragment | 6,2 s | 0,05 s |
+    | Puissance GPU au repos (médiane sur 60 s) | 9,45 W | 9,56 W (≈ +0,1 W) |
+    | VRAM | 3,9 Gio | 15,9 Gio (+12 Gio) |
+
+  - Le maintien s'efface pendant les bancs (verrou GPU).
+  - Retrait : `systemctl --user disable --now fygo-garder-chaud.timer` et `actif = false`. La sauvegarde de la configuration
+    est `~/backups/fygo.toml-avant-garder-chaud-20261125`.
+- **fygo-watch** : l'unité corrigée (attente DNS) est installée ; l'ancienne est dans `~/backups/units-avant-v021/`.
+  Son minuteur était et **reste désactivé**. L'activer est une décision distincte du propriétaire.
+- Test `garder_chaud` adapté à l'unité installée (c2bea91).
