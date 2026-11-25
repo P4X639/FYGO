@@ -25,7 +25,7 @@ memory_margin_mib = 16384         # VRAM à garder libre ; au-delà, le modèle 
 sleep_idle_seconds = 900
 reasoning_budget = 3072           # jetons de réflexion par réponse (-1 = illimité) ; au-delà le modèle doit agir
 parallel = 1                      # emplacements par modèle ; > 1 partage le contexte entre conversations (débordements mesurés)
-# ubatch = 2048                   # V0.19 candidat (désactivé) : lecture d'invite RAG −9,8 % (docs/V019-PERFORMANCES.md) ; puis restart fygo-llm
+ubatch = 2048                     # activé le 25/11 (accord du propriétaire) ; V0.19 candidat : lecture d'invite RAG −9,8 % (docs/V019-PERFORMANCES.md) ; puis restart fygo-llm
 
 [llm_server.reasoning_budgets]    # exceptions par modèle (aucune : gpt-oss-20b mesuré à 3/14 avec et sans borne, 16/11)
 
