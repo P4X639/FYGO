@@ -92,9 +92,11 @@ class TestAssistant(AssistantCase):
         first = self.talk(("user", "fais un rapport"))
         launched = self.talk(("user", "fais un rapport"), ("assistant", first), ("user", "oui"))
         self.assertIn("lancée après votre confirmation", launched)
-        for _ in range(100):
+        # V0.21 : attendre un état terminal ; « pending » (fil pas encore démarré, machine chargée) n'en est pas un.
+        # Cause de l'échec intermittent observé le 25/11 pendant un banc GPU : la boucle sortait sur « pending ».
+        for _ in range(300):
             row = self.sys.store.rows("SELECT status FROM missions")
-            if row and row[0]["status"] != "running":
+            if row and row[0]["status"] not in ("running", "pending"):
                 break
             time.sleep(0.1)
         self.assertEqual(row[0]["status"], "needs_review")       # note.md jamais écrit : les contrôles l'empêchent d'être « done »

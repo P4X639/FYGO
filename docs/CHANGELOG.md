@@ -119,7 +119,7 @@ Périmètre et état réel de chaque fonction : docs/V0.2.md. Rien de la V0.1 n'
 - Données : `fygo data`, `report-doc`.
 - Modèles : routage en mode conseil (désactivé), essais isolés (`scripts/essai.py`).
 
-## 0.20 — 2026-11-25 (candidate `v020-rc1` NON fusionnée ; la production affiche 0.19 ; rapport : NIGHT_REPORT_V020.md)
+## 0.20 — 2026-11-25 (`v020-rc1` fusionnée sur `main` le 25/11, palier 1, accord du propriétaire ; non publiée ; rapport : NIGHT_REPORT_V020.md)
 
 - En production depuis le 25/11 (fusions `v020-obs` et `v020-ops`, accord du propriétaire) : liens LMArena vers arena.ai ;
   `ubatch = 2048` (lecture d'invite −8,8 % gpt-oss-20b, −24 % qwen3.6, génération inchangée, VRAM +0,5 à +0,6 Gio) ;
