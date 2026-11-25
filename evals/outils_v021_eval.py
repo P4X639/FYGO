@@ -14,6 +14,7 @@ import json
 import re
 import statistics
 import sys
+import os
 import time
 from pathlib import Path
 
@@ -32,6 +33,8 @@ def main(argv: list[str]) -> int:
     rows = []
     plan = [("donnees", x) for x in JEU["donnees"]] + [("sans_outil", x) for x in JEU["sans_outil"]]
     for kind, x in plan:
+        while os.environ.get("FYGO_PAUSE_FILE") and Path(os.environ["FYGO_PAUSE_FILE"]).exists():
+            time.sleep(10)                              # garde thermique (scripts de mesure) : reprise sous 80 °C
         since = s.store.rows("SELECT COALESCE(MAX(id), 0) AS n FROM events")[0]["n"]
         try:
             text, sec = j3.ask(key, x["question"], "fygo-assistant")

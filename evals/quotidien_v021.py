@@ -9,6 +9,7 @@ import json
 import re
 import statistics
 import sys
+import os
 import time
 import urllib.request
 from pathlib import Path
@@ -61,6 +62,8 @@ def main(argv):
     for x in SC:
         if only and x["id"] not in only:
             continue
+        while os.environ.get("FYGO_PAUSE_FILE") and Path(os.environ["FYGO_PAUSE_FILE"]).exists():
+            time.sleep(10)                              # garde thermique (scripts de mesure) : reprise sous 80 °C
         since = s.store.rows("SELECT COALESCE(MAX(id), 0) AS n FROM events")[0]["n"]
         m0 = s.store.rows("SELECT COALESCE(MAX(id), 0) AS n FROM missions")[0]["n"]
         msgs, texts, secs, cid = [], [], [], f"v021-{x['id']}-{int(time.time())}"
