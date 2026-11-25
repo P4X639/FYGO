@@ -749,6 +749,11 @@ class AssistantExp(Assistant):
             [{"role": "system", "content": memory}] if memory else []) + [
             {"role": m["role"], "content": text_of(m["content"]).split("\n\n---\n**Actions")[0].split("\n\n---\n**Sources citées")[0][:3000]} for m in msgs[-8:]]
         tools, actions, proposals, consulted = self.tools(), [], [], []
+        from chat import toolroute                      # V0.21 : désactivé sans FYGO_CHAT_TOOLROUTE (comportement inchangé)
+        if toolroute.strategy():
+            tools, extra, trace = toolroute.route(question, tools)
+            messages[0]["content"] += extra
+            self.s.store.event("chat_toolroute", trace, actor="chat")
         st = {"searched": set(), "evidence": {}, "queries": [], "question": question, "other_tools": []}
         self._t.st = st
         docs = self.fygo_docs(question)

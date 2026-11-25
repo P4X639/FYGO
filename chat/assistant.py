@@ -598,6 +598,11 @@ class Assistant:
             [{"role": "system", "content": memory}] if memory else []) + [
             {"role": m["role"], "content": text_of(m["content"]).split("\n\n---\n**Actions")[0].split("\n\n---\n**Sources citées")[0][:3000]} for m in msgs[-8:]]
         tools, actions, proposals, consulted = self.tools(), [], [], []
+        from chat import toolroute                      # V0.21 : désactivé sans FYGO_CHAT_TOOLROUTE (comportement inchangé)
+        if toolroute.strategy():
+            tools, extra, trace = toolroute.route(text_of(msgs[-1]["content"]), tools)
+            messages[0]["content"] += extra
+            self.s.store.event("chat_toolroute", trace, actor=ROLE)
         docs = self.fygo_docs(text_of(msgs[-1]["content"]))
         if docs:
             # documentation FYGO fournie d'office quand elle est pertinente (17/11 : sans elle, le modèle inventait une procédure)
