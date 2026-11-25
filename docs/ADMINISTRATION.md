@@ -4,7 +4,9 @@ Guide pratique des opérations courantes. Toutes les commandes se lancent depuis
 (`~/workspace/fygo-os`). Les blocs marqués `sh` ont été **exécutés tels quels** par `scripts/check-admin-guide.py` (date
 et résultat : `var/admin-guide-check.json`) ; les blocs marqués `bash` (redémarrages, modifications de `fygo.toml`) sont
 donnés sans avoir été exécutés par le vérificateur. Référence complète des commandes, générée depuis le code :
-docs/REFERENCE-CLI.md.
+docs/REFERENCE-CLI.md. Mise à jour pour la version **0.20** (25/11/2026) : sections 10 à 14 (surveillance, minuteurs et
+attente du réseau, Observatoire, réglage `ubatch`, options désactivées). Cohérence des commandes, routes et fichiers cités :
+`python3 -I scripts/check-admin-guide.py --statique docs/ADMINISTRATION.md` (sans rien exécuter).
 
 ## 1. Ajouter une nouvelle base documentaire (RAG)
 
@@ -168,6 +170,10 @@ python3 -m fygo version
 python3 -m fygo release-check
 ```
 
+`python3 -m fygo version` affiche la version **en production** (dernière étiquette `vNNN-rcN` contenue dans le commit
+chargé par fygo-ui), la dernière version **publiée** (`vX.Y.Z`), le commit en service et les fichiers de code modifiés
+depuis l'étiquette ; `/api/version` donne les mêmes informations (champ `code_non_charge` : fichiers de code présents dans
+le dépôt mais non chargés par le service — vide après un redémarrage). Source unique : les étiquettes Git.
 `python3 -m fygo doctor` vérifie moteur, GPU, isolation et services (hors bac à sable). Supervision :
 http://127.0.0.1:8090/dashboard. Publier une version : numéro dans `fygo/__init__.py`, section dans docs/CHANGELOG.md,
 étiquette `git tag -a vX.Y.Z` (ADR-057).
@@ -177,3 +183,102 @@ http://127.0.0.1:8090/dashboard. Publier une version : numéro dans `fygo/__init
 Droit `media` du rôle `chat` (`[guardian.roles]` de `fygo.toml`) ; génération seulement après « oui », contrôle de la
 mémoire GPU au moment de générer. Désactiver : retirer `"media"` puis `systemctl --user restart fygo-chat-adapter`.
 Détail : docs/CHAT.md section 12.
+
+## 10. Surveillance et bilan d'observation
+
+Collecteur sans LLM (`fygo/surveillance/`), lancé **toutes les 5 minutes** par `fygo-surveillance.timer` (unité durcie,
+plafond CPU 20 %), qui écrit dans `var/surveillance.db` (droits 600, rétention et plafond de taille). Page :
+http://127.0.0.1:8090/surveillance. Commandes en lecture seule :
+
+```sh
+python3 -m fygo surveillance etat
+python3 -m fygo surveillance incidents
+python3 -m fygo surveillance notifier --essai
+```
+
+- `surveillance collecte` fait un passage à la main ; `surveillance integrite DOSSIER` vérifie une sauvegarde complète
+  `~/backups/fygo-full-…` ; `surveillance purge` applique la rétention.
+- **Notifications ntfy : préparées, désactivées** (décision du propriétaire, 23/11) ; `notifier --essai` affiche le
+  message sans rien envoyer.
+- **Bilan d'une période**, en lecture seule, sans LLM : `python3 scripts/surveillance-bilan.py --heures 24`
+  (`--ecrire` l'enregistre aussi dans `var/reports/surveillance-bilan-AAAAMMJJ-HHMM.md`). Depuis la V0.20, une fenêtre
+  sans aucun passage n'est plus annoncée « 0 interruption » : les périodes sans mesure (début, fin, arrêt de la machine)
+  sont comptées comme interruptions, avec le taux de couverture, et un arrêt de la machine est distingué d'une panne du
+  collecteur.
+- Le minuteur **ponctuel** `fygo-surveillance-bilan.timer` (bilan unique du 24/11) a été **retiré** le 25/11 ; le bilan
+  se lance à la demande.
+- Retour arrière : `systemctl --user disable --now fygo-surveillance.timer` ; `var/surveillance.db*` peut être supprimé
+  sans effet sur le reste.
+
+## 11. Minuteurs et attente du réseau
+
+Minuteurs systemd **utilisateur** en service (`systemctl --user list-timers 'fygo-*'`) ; `Linger=yes` : ils tournent sans
+session ouverte et les passages manqués pendant un arrêt sont rattrapés au démarrage (`Persistent=true`).
+
+| Minuteur | Horaire | Rôle |
+|---|---|---|
+| `fygo-surveillance.timer` | toutes les 5 min | collecteur de la Surveillance |
+| `fygo-backup.timer` | 3 h 30 | sauvegarde de la base FYGO |
+| `fygo-intel-collect.timer` | 6 h 15 | veille IA : inventaire, collecte, analyse (sans GPU) |
+| `fygo-intel-synthesis.timer` | 7 h et 9 h | synthèse de la veille |
+| `fygo-observatoire.timer` | 7 h 40 (+ 0 à 10 min) | Observatoire IA, collecte des seules sections arrivées à échéance (`--dues`) |
+
+**Attente du réseau (V0.20).** Au démarrage, le rattrapage des minuteurs partait avant que le DNS soit prêt (25/11 : 16
+sources de veille sur 56 perdues). Les collectes planifiées (veille et Observatoire) passent désormais par
+`python3 -m fygo.reseau --delai 300 -- COMMANDE` : la commande ne démarre qu'une fois un nom d'hôte résolu, au plus après
+300 s. Sans DNS, code de sortie 75 : systemd relance la collecte 10 min plus tard (`RestartForceExitStatus=75`), 3 essais
+au plus en 2 h, puis l'échec est visible dans la Surveillance. Seule une résolution de nom est faite ; aucune donnée n'est
+envoyée.
+
+```bash
+systemctl --user list-timers 'fygo-*'
+journalctl --user -u fygo-observatoire --since today --no-pager
+```
+
+## 12. Observatoire IA
+
+Page http://127.0.0.1:8090/observatoire. Collecte quotidienne automatique (minuteur ci-dessus) ; données dans
+`var/intel.db`. Commandes :
+
+```sh
+python3 -m fygo intel observatoire --resume
+python3 -m fygo intel observatoire --controle
+python3 -m fygo intel observatoire --audit
+```
+
+- `--resume` : état et résumé sans collecter ; `--controle` : cohérence et provenance ; `--audit` : qualité chiffrée des
+  données ; `--pistes` et `--recommandations` : propositions explicables pour FYGO, **sans action** ;
+  `python3 -m fygo intel sources` : audit des sources.
+- Collecte manuelle : `python3 -m fygo intel observatoire --dues` (sections arrivées à échéance seulement) ; une collecte
+  où tout échoue sort avec le code 1 (état « échec »).
+- Limite connue : le classement LMArena « coding » échoue par délai dépassé depuis le 23/11 (site arena.ai protégé par
+  Cloudflare) ; les liens vers arena.ai sont corrigés depuis la fusion `v020-obs` du 25/11.
+
+## 13. Serveur de modèles : réglage `ubatch`
+
+`[llm_server] ubatch = 2048` est **activé en production depuis le 25/11** (accord du propriétaire) : taille des lots
+physiques de llama-server pour la lecture de l'invite. Mesuré en production : lecture de l'invite −8,8 % (gpt-oss-20b) et
+−24 % (qwen3.6), génération inchangée, VRAM +0,5 à +0,6 Gio par modèle (docs/V020-UBATCH-MEMOIRE.md). Retour arrière :
+commenter la ligne dans `fygo.toml`, puis :
+
+```bash
+systemctl --user restart fygo-llm
+```
+
+## 14. Options désactivées (état au 25/11/2026)
+
+Présentes dans le code, **non activées** ; chacune attend une décision du propriétaire :
+
+| Option | Où | État |
+|---|---|---|
+| Palier 5 de l'Assistant (rc2, rc3) | variables `FYGO_CHAT_*` de fygo-chat-adapter | absent : palier 4 en service ; rc2 et rc3 non recommandés (critère des refus injustifiés non rempli, docs/V020-ASSISTANT-JEU9.md) |
+| Outils de données dans le chat | `[chat] outils_donnees` | absent = désactivé ; non recommandé |
+| Mémoire de conversation | `FYGO_CHAT_MEMORY` | absente ; non recommandée |
+| Identité web | `identity = "off"` | désactivée |
+| Livrable de mission « à relire » si un chiffre est introuvable dans les sources | `claims_blocking = false` | désactivé (chiffre seulement signalé) |
+| Confirmation du plan des missions | `[missions] plan_confirmation` | absent = désactivé |
+| Liens externes dans les réponses | `[chat] liens_externes` | absent = désactivé |
+| Authentification de l'interface | `[ui] auth` | absent = désactivé |
+| Retouche d'images depuis le chat | `[creative.edit] chat = false` | désactivée |
+| Notifications ntfy de la Surveillance | `fygo/surveillance` | préparées, inactives |
+| Plusieurs comptes | docs/MULTI-UTILISATEURS.md | préparé, non activé |

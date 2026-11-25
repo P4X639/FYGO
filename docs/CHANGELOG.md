@@ -130,7 +130,7 @@ Périmètre et état réel de chaque fonction : docs/V0.2.md. Rien de la V0.1 n'
   réindexation parallèle de `fygo-docs` ; préparation de J3 (scénarios, correctifs des outils de données) ; Surveillance
   « inconnu » sur données insuffisantes ; `fygo.garder_chaud` (non installé).
 
-## 0.19 — 2026-11-24 (candidate `v019-rc2`, NON fusionnée ; rapport : NIGHT_REPORT_12H.md, bilan chiffré : docs/V019-EFFICACITE.json)
+## 0.19 — 2026-11-24 (`v019-rc2` fusionnée sur `main` le 24/11, palier 1 ; non publiée ; rapport : NIGHT_REPORT_12H.md, bilan chiffré : docs/V019-EFFICACITE.json)
 
 - Surveillance : nature de chaque information (réelle, déduite, ancienne, indisponible), date de mesure, lien contrôle →
   courbe de l'historique, incidents récurrents sur 7 jours, faux positifs probables, onglet « Efficacité » ; renvois des

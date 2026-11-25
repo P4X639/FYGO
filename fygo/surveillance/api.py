@@ -139,8 +139,17 @@ class View:
         ctl = self.controls()
         inc = self.incidents("ouvert")
         worst = max((ORDER[i["niveau"]] for i in inc), default=0)
+        # V0.20 (résilience) : une ABSENCE de données n'est jamais un état sain. Passage récent mais contrôles absents, ou
+        # majoritairement non mesurés / non rafraîchis (section du collecteur en échec, bus systemd injoignable au démarrage…)
+        # → « inconnu », sauf incident critique ouvert, qui reste affiché comme tel.
+        measured = sum(1 for c in ctl if c["nature"] in ("réelle", "déduite"))
+        motif = ""
         if fr["perimee"]:
-            glob = "inconnu"
+            glob, motif = "inconnu", fr["etat"]
+        elif not ctl or measured * 2 < len(ctl):
+            glob = "critique" if worst == 3 else "inconnu"
+            motif = (f"couverture insuffisante : {measured} contrôle(s) mesuré(s) au dernier passage sur {len(ctl)}"
+                     if ctl else "aucun contrôle enregistré")
         else:
             glob = {3: "critique", 2: "avertissement"}.get(worst, "ok")
         svc = self.state("vue:services") or {}
@@ -151,7 +160,7 @@ class View:
         coll = [c for c in ctl if (c["controle"].startswith("minuteur:") or c["controle"] == "observatoire:derniere_collecte")
                 and c["etat"] in ("avertissement", "critique")]
         runs = self.db.rows("SELECT ts, duree_s, cpu_s, rss_kio, ecritures, anomalies FROM runs ORDER BY id DESC LIMIT 12")
-        return {"etat_global": glob, "fraicheur": fr, "services_actifs": up, "services_indisponibles": down,
+        return {"etat_global": glob, "motif_etat": motif, "fraicheur": fr, "services_actifs": up, "services_indisponibles": down,
                 "incidents_ouverts": inc, "dernieres_anomalies": anomalies, "ressources_critiques": res_crit,
                 "collectes_en_echec": coll, "version": self.state("vue:version"),
                 "ressources": (self.state("vue:ressources") or {}).get("mesures"),

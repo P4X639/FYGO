@@ -1,0 +1,290 @@
+{
+ "version": 1,
+ "date": "2026-11-25",
+ "note": "Jeu INDÉPENDANT n° fygo-docs-20 (mission V0.20, chantier B) : 20 questions sur l'utilisation et l'administration de FYGO, surtout V0.13 à V0.20 ; clés vérifiées par programme dans les extraits oracles de la NOUVELLE indexation de fygo-docs (evals/construire_fygo_docs_20.py) ; gelé avant toute mesure.",
+ "questions": [
+  {
+   "id": "d-01",
+   "cat": "surveillance",
+   "q": "À quelle fréquence le collecteur de la Surveillance de FYGO relève-t-il l'état de la machine ?",
+   "attendu": "repondre",
+   "keys": [
+    "5 min"
+   ],
+   "oracle": [
+    15367
+   ],
+   "doc": "GUIDE.md",
+   "base": "fygo-docs"
+  },
+  {
+   "id": "d-02",
+   "cat": "surveillance",
+   "q": "Dans quel fichier de données la Surveillance de FYGO enregistre-t-elle ses mesures ?",
+   "attendu": "repondre",
+   "keys": [
+    "surveillance.db"
+   ],
+   "oracle": [
+    15367
+   ],
+   "doc": "GUIDE.md",
+   "base": "fygo-docs"
+  },
+  {
+   "id": "d-03",
+   "cat": "surveillance",
+   "q": "Quel onglet de la page Surveillance affiche le bilan chiffré des chantiers de la V0.19 ?",
+   "attendu": "repondre",
+   "keys": [
+    "Efficacité"
+   ],
+   "oracle": [
+    15367
+   ],
+   "doc": "GUIDE.md",
+   "base": "fygo-docs"
+  },
+  {
+   "id": "d-04",
+   "cat": "surveillance",
+   "q": "Les notifications ntfy de la Surveillance sont-elles en service actuellement ?",
+   "attendu": "repondre",
+   "keys": [
+    "ntfy",
+    "désactiv|inactiv"
+   ],
+   "oracle": [
+    15368
+   ],
+   "doc": "GUIDE.md",
+   "base": "fygo-docs"
+  },
+  {
+   "id": "d-05",
+   "cat": "surveillance",
+   "q": "Quel script produit le bilan d'observation de la surveillance sur les dernières 24 heures ?",
+   "attendu": "repondre",
+   "keys": [
+    "surveillance-bilan.py"
+   ],
+   "oracle": [
+    15395
+   ],
+   "doc": "FAQ.md",
+   "base": "fygo-docs"
+  },
+  {
+   "id": "d-06",
+   "cat": "surveillance",
+   "q": "Depuis la V0.20, comment le bilan de surveillance compte-t-il une fenêtre où aucun passage n'a eu lieu ?",
+   "attendu": "repondre",
+   "keys": [
+    "interruption"
+   ],
+   "oracle": [
+    15395
+   ],
+   "doc": "FAQ.md",
+   "base": "fygo-docs"
+  },
+  {
+   "id": "d-07",
+   "cat": "surveillance",
+   "q": "Quel minuteur ponctuel lié au bilan de surveillance a été retiré le 25/11 ?",
+   "attendu": "repondre",
+   "keys": [
+    "fygo-surveillance-bilan"
+   ],
+   "oracle": [
+    15130
+   ],
+   "doc": "ADMINISTRATION.md",
+   "base": "fygo-docs"
+  },
+  {
+   "id": "d-08",
+   "cat": "observatoire",
+   "q": "À quelle heure l'Observatoire IA fait-il sa collecte automatique quotidienne ?",
+   "attendu": "repondre",
+   "keys": [
+    "7 h 40"
+   ],
+   "oracle": [
+    15369
+   ],
+   "doc": "GUIDE.md",
+   "base": "fygo-docs"
+  },
+  {
+   "id": "d-09",
+   "cat": "observatoire",
+   "q": "Quelle option de « fygo intel observatoire » affiche l'état et le résumé sans lancer de collecte ?",
+   "attendu": "repondre",
+   "keys": [
+    "--resume"
+   ],
+   "oracle": [
+    15369
+   ],
+   "doc": "GUIDE.md",
+   "base": "fygo-docs"
+  },
+  {
+   "id": "d-10",
+   "cat": "observatoire",
+   "q": "Quel onglet de l'Observatoire IA propose des pistes pour la feuille de route de FYGO, et installe-t-il quelque chose ?",
+   "attendu": "repondre",
+   "keys": [
+    "Pistes FYGO"
+   ],
+   "oracle": [
+    15369
+   ],
+   "doc": "GUIDE.md",
+   "base": "fygo-docs"
+  },
+  {
+   "id": "d-11",
+   "cat": "reseau",
+   "q": "Combien de secondes au plus les collectes planifiées attendent-elles la résolution DNS après le démarrage de la machine ?",
+   "attendu": "repondre",
+   "keys": [
+    "300"
+   ],
+   "oracle": [
+    15397
+   ],
+   "doc": "FAQ.md",
+   "base": "fygo-docs"
+  },
+  {
+   "id": "d-12",
+   "cat": "reseau",
+   "q": "Quel code de sortie signale l'absence de DNS avant une collecte planifiée, et après quel délai systemd relance-t-il la collecte ?",
+   "attendu": "repondre",
+   "keys": [
+    "75",
+    "10 min"
+   ],
+   "oracle": [
+    15132
+   ],
+   "doc": "ADMINISTRATION.md",
+   "base": "fygo-docs"
+  },
+  {
+   "id": "d-13",
+   "cat": "performances",
+   "q": "Quelle valeur du réglage ubatch du serveur de modèles est en production depuis le 25 novembre ?",
+   "attendu": "repondre",
+   "keys": [
+    "2048"
+   ],
+   "oracle": [
+    15400
+   ],
+   "doc": "FAQ.md",
+   "base": "fygo-docs"
+  },
+  {
+   "id": "d-14",
+   "cat": "performances",
+   "q": "De combien la lecture de l'invite de qwen3.6 a-t-elle été accélérée par ubatch = 2048 en production ?",
+   "attendu": "repondre",
+   "keys": [
+    "24"
+   ],
+   "oracle": [
+    15368
+   ],
+   "doc": "GUIDE.md",
+   "base": "fygo-docs"
+  },
+  {
+   "id": "d-15",
+   "cat": "missions",
+   "q": "Depuis la V0.19, à quelle condition une mission est-elle déclarée « terminée » ?",
+   "attendu": "repondre",
+   "keys": [
+    "critères de sortie"
+   ],
+   "oracle": [
+    15370
+   ],
+   "doc": "GUIDE.md",
+   "base": "fygo-docs"
+  },
+  {
+   "id": "d-16",
+   "cat": "missions",
+   "q": "Comment FYGO affiche-t-il une mission dont le processus est vivant mais n'écrit plus rien ?",
+   "attendu": "repondre",
+   "keys": [
+    "bloquée"
+   ],
+   "oracle": [
+    15370
+   ],
+   "doc": "GUIDE.md",
+   "base": "fygo-docs"
+  },
+  {
+   "id": "d-17",
+   "cat": "desactive",
+   "q": "Quel palier de FYGO Assistant est en service, puisque le palier 5 n'est pas activé ?",
+   "attendu": "repondre",
+   "keys": [
+    "palier 4"
+   ],
+   "oracle": [
+    15376
+   ],
+   "doc": "GUIDE.md",
+   "base": "fygo-docs"
+  },
+  {
+   "id": "d-18",
+   "cat": "desactive",
+   "q": "Quelle est la valeur du réglage identity, qui contrôle l'identité web dans fygo.toml ?",
+   "attendu": "repondre",
+   "keys": [
+    "off"
+   ],
+   "oracle": [
+    15376
+   ],
+   "doc": "GUIDE.md",
+   "base": "fygo-docs"
+  },
+  {
+   "id": "d-19",
+   "cat": "version",
+   "q": "Comment FYGO détermine-t-il la version « en production » affichée sur le portail ?",
+   "attendu": "repondre",
+   "keys": [
+    "étiquette",
+    "chargé"
+   ],
+   "oracle": [
+    15366
+   ],
+   "doc": "GUIDE.md",
+   "base": "fygo-docs"
+  },
+  {
+   "id": "d-20",
+   "cat": "administration",
+   "q": "Quelle commande systemctl liste les minuteurs de FYGO ?",
+   "attendu": "repondre",
+   "keys": [
+    "list-timers"
+   ],
+   "oracle": [
+    15131
+   ],
+   "doc": "ADMINISTRATION.md",
+   "base": "fygo-docs"
+  }
+ ]
+}

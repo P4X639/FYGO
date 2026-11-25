@@ -47,7 +47,7 @@ def main(jeu: str, rep: str):
     st = F.RO(F.DB)
     S = V.load_set(jeu)
     out = {"jeu": jeu, "configurations": {}, "questions": {}}
-    for cfg in ("prod", "rc", "rc2"):
+    for cfg in ("prod", "rc", "rc2", "rc3", "rc4"):
         runs = sorted(Path(rep).glob(f"{cfg}-?.json"))
         agg = {"passages": [r.stem for r in runs]}
         per = []

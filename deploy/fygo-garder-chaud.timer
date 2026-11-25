@@ -1,0 +1,10 @@
+# V0.20 (J2) — PROPOSITION, NON INSTALLÉE (voir fygo-garder-chaud.service).
+[Unit]
+Description=FYGO OS — garder le modèle chargé : toutes les 10 min (la plage d'heures est lue dans fygo.toml)
+
+[Timer]
+OnCalendar=*-*-* *:00/10:00
+AccuracySec=30s
+
+[Install]
+WantedBy=timers.target

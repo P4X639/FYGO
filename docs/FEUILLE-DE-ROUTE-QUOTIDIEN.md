@@ -21,6 +21,22 @@ Définition de « exploitable au quotidien » (critère final, J6) : **14 jours 
 avec au moins 5 conversations et 1 mission par semaine, **sans intervention technique** de l'agent, et un taux de
 satisfaction déclaré (pouce haut / bas dans Open WebUI) ≥ 80 %.
 
+## État au 25/11/2026, fin de la mission V0.20 (mesuré)
+
+| Jalon | Critère | État mesuré | Atteint ? |
+|---|---|---|---|
+| J1 | Assistant ≥ 30/40 justes, ≤ 2 refus injustifiés, 0 vide, 0 absence inventée, p95 ≤ prod + 5 s (jeu gelé) | rc4 sur le jeu 10 : 35/40, refus 2 et 1, 0 vide, 0 absence inventée ; **p95 +13 s** | non (critère 6) |
+| J1 | fygo-docs : ≥ 16/20 justes avec renvoi | nouvelle indexation (base parallèle) : 16/20 avec renvoi pertinent, 9/20 en notation stricte ; ancienne : 1/20 | partiel, bascule non faite |
+| J1 | Réindexation de fygo-docs à chaque fusion | outil incrémental et réversible prêt (`fygo/kbswap.py`) ; non automatisé | non |
+| J2 | Premier jeton ≤ 2,3 s sur une invite RAG de 5 000 jetons | `ubatch = 2048` en production : 2 329 ms pour 5 493 jetons (≈ 2,1 s pour 5 000) | **oui** (7 jours d'observation à faire) |
+| J2 | Réveil ≤ 1 s aux heures d'usage | `fygo.garder_chaud` prêt, non installé | non |
+| J2 | n-grammes : +10 % de débit, justesse inchangée | voir docs/V020-ASSISTANT-JEU10.md § 7 | voir le rapport |
+| J2 | Médiane ≤ 12 s, p95 ≤ 30 s | rc3 : 12,0 / 37,2 s ; rc4 : 13,2 / 44,7 s ; prod : 14,2 / 31,7 s | non |
+| J3 | Documents depuis le chat | 5 types, 10/10 justes en essai ; le dépôt reste dans le portail | préparé |
+| J3 | Outils de données dans le chat | 4/10 en essai réel (le modèle choisit mal l'outil) | non |
+| J3 | Recherche web dans le chat | absente (missions seulement) | non |
+| J4 à J6 | — | non commencés | non |
+
 ## J1 — Un Assistant juste (P0)
 
 | Travail | Critère d'acceptation mesurable |

@@ -10,7 +10,7 @@ Version 0.5.0 — état détaillé dans [HANDOVER.md](HANDOVER.md).
 ## Démarrage
 
 Prérequis : Python ≥ 3.11 (aucun paquet à installer), llama.cpp précompilé dans
-`~/upstream`, modèles GGUF dans `~/models` (voir [docs/PACKAGES.md](docs/PACKAGES.md)).
+`~/upstream`, modèles GGUF dans `~/models` (voir [docs/INSTALLATIONS.md](docs/INSTALLATIONS.md)).
 
 ```bash
 cd ~/workspace/fygo-os

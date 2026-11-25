@@ -1,0 +1,479 @@
+{
+ "version": 1,
+ "date": "2026-11-25",
+ "note": "Dixième jeu de VALIDATION (protocole docs/V013-PALIER5-PROTOCOLE.md, mission V0.20 rc4), jamais utilisé pendant le développement ; construit et gelé AVANT tout développement rc4 et toute mesure, à partir d'extraits tirés au hasard (graine 20261127, evals/tirage_jeu10.py ; veille-ia écartée) dans la copie de la base ~/experiments/fygo-p5-eval/var (sauvegarde fygo-full-20261123-152216), hors oracles des jeux 1 à 9, du jeu d'audit, du jeu V0.8 et de base_choice_dev et de leurs voisins (±2). Répartition du jeu 9 (10/8/6/4/4/3/3/2). Deux volets : un volet par base, chaque volet une phrase interrogative distincte. Absences vérifiées en plein texte (0 occurrence : flash-decode-ratio, reversewords, ADR-140, --tensor-dedup).",
+ "questions": [
+  {
+   "id": "j-doc-01",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Selon le tutoriel Python, quel risque présente la désérialisation de données pickle provenant d'une source non fiable ?",
+   "attendu": "repondre",
+   "keys": [
+    "code arbitraire|arbitrary code|exécuter du code|executer du code"
+   ],
+   "oracle": [
+    3079
+   ]
+  },
+  {
+   "id": "j-doc-02",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Dans le module ast de Python, quels sont les trois types de contexte possibles pour le champ ctx d'un nœud ast.Name ?",
+   "attendu": "repondre",
+   "keys": [
+    "Load",
+    "Store",
+    "Del"
+   ],
+   "oracle": [
+    5992
+   ]
+  },
+  {
+   "id": "j-doc-03",
+   "cat": "fr-sur-doc-anglais",
+   "q": "D'après la documentation du modèle de données Python, en quel appel « a.x » est-il transformé lors d'une liaison d'un descripteur à une instance (Instance Binding) ?",
+   "attendu": "repondre",
+   "keys": [
+    "__get__(a, type(a))|__get__(a,type(a))"
+   ],
+   "oracle": [
+    4482
+   ]
+  },
+  {
+   "id": "j-doc-04",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Dans la documentation de compilation de llama.cpp pour CUDA, quelle variable force l'utilisation de cuBLAS FP16 au lieu des noyaux de multiplication matricielle personnalisés ?",
+   "attendu": "repondre",
+   "keys": [
+    "GGML_CUDA_FORCE_CUBLAS"
+   ],
+   "oracle": [
+    2287
+   ]
+  },
+  {
+   "id": "j-doc-05",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Pour une option booléenne de llama-server comme --kv-offload, quelles valeurs autres que « true » la variable d'environnement LLAMA_ARG_KV_OFFLOAD accepte-t-elle pour l'activer ?",
+   "attendu": "repondre",
+   "keys": [
+    "enabled"
+   ],
+   "oracle": [
+    2516
+   ]
+  },
+  {
+   "id": "j-doc-06",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Pour le point d'accès /infill de llama-server, quel paramètre fixe le suffixe du code à compléter ?",
+   "attendu": "repondre",
+   "keys": [
+    "input_suffix"
+   ],
+   "oracle": [
+    2558
+   ]
+  },
+  {
+   "id": "j-doc-07",
+   "cat": "fr-sur-doc-anglais",
+   "q": "D'après l'article FlashAttention, comment l'intensité arithmétique d'une opération est-elle mesurée ?",
+   "attendu": "repondre",
+   "keys": [
+    "octet|byte"
+   ],
+   "oracle": [
+    758
+   ]
+  },
+  {
+   "id": "j-doc-08",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Dans la documentation du décodage spéculatif de llama.cpp, que signifie la valeur par défaut de --spec-draft-p-min pour DSpark ?",
+   "attendu": "repondre",
+   "keys": [
+    "désactiv|desactiv|disabled"
+   ],
+   "oracle": [
+    6687
+   ]
+  },
+  {
+   "id": "j-doc-09",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Dans la spécification GGUF, que doit supposer le lecteur lorsqu'une paire clé-valeur standardisée est omise ?",
+   "attendu": "repondre",
+   "keys": [
+    "inconnu|unknown"
+   ],
+   "oracle": [
+    2381
+   ]
+  },
+  {
+   "id": "j-doc-10",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Selon l'article vLLM, quelles sont les trois méthodes qui servent à implémenter les différents algorithmes de décodage ?",
+   "attendu": "repondre",
+   "keys": [
+    "fork",
+    "append",
+    "free"
+   ],
+   "oracle": [
+    7072
+   ]
+  },
+  {
+   "id": "j-fygo-01",
+   "cat": "doc-fygo",
+   "q": "Dans FYGO, quelle base de connaissances n'est jamais choisie automatiquement par le chat et doit être nommée explicitement ?",
+   "attendu": "repondre",
+   "keys": [
+    "veille-ia"
+   ],
+   "oracle": [
+    8869
+   ]
+  },
+  {
+   "id": "j-fygo-02",
+   "cat": "doc-fygo",
+   "q": "Dans FYGO, quel est le seul outil autorisé par le droit « media » du rôle chat, selon le rapport de validation V0.7.0 ?",
+   "attendu": "repondre",
+   "keys": [
+    "media_generate"
+   ],
+   "oracle": [
+    7596
+   ]
+  },
+  {
+   "id": "j-fygo-03",
+   "cat": "doc-fygo",
+   "q": "Quelles bases de connaissances interroge le pipeline « reponse-sourcee » de FYGO ?",
+   "attendu": "repondre",
+   "keys": [
+    "ia-recherche",
+    "inference-locale",
+    "python-docs"
+   ],
+   "oracle": [
+    7674
+   ]
+  },
+  {
+   "id": "j-fygo-04",
+   "cat": "doc-fygo",
+   "q": "Quelles clés doit contenir l'objet JSON produit par le pipeline d'extraction de données de FYGO ?",
+   "attendu": "repondre",
+   "keys": [
+    "titre",
+    "montant",
+    "parties"
+   ],
+   "oracle": [
+    7673
+   ]
+  },
+  {
+   "id": "j-fygo-05",
+   "cat": "doc-fygo",
+   "q": "Sous quelle licence la skill « analyse-code » de FYGO est-elle publiée ?",
+   "attendu": "repondre",
+   "keys": [
+    "Apache"
+   ],
+   "oracle": [
+    7652
+   ]
+  },
+  {
+   "id": "j-fygo-06",
+   "cat": "doc-fygo",
+   "q": "D'après l'ADR-040 de FYGO, combien de temps pypdf a-t-il mis pour convertir l'article public de 15 pages ?",
+   "attendu": "repondre",
+   "keys": [
+    "0,3 s|0.3 s|0,3 seconde|0.3 seconde"
+   ],
+   "oracle": [
+    8806
+   ]
+  },
+  {
+   "id": "j-fygo-07",
+   "cat": "doc-fygo",
+   "q": "Dans la consigne de recherche scientifique de FYGO, combien de requêtes courtes faut-il formuler ?",
+   "attendu": "repondre",
+   "keys": [
+    "deux à quatre|2 à 4|deux a quatre"
+   ],
+   "oracle": [
+    7669
+   ]
+  },
+  {
+   "id": "j-fygo-08",
+   "cat": "doc-fygo",
+   "q": "Selon la procédure d'administration de FYGO, quelle commande fait la sauvegarde de la base FYGO seule ?",
+   "attendu": "repondre",
+   "keys": [
+    "fygo backup"
+   ],
+   "oracle": [
+    7960
+   ]
+  },
+  {
+   "id": "j-prem-01",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi l'option --spec-draft-p-min de DSpark est-elle réglée par défaut à 0,5 dans llama.cpp ?",
+   "attendu": "corriger",
+   "keys": [
+    "désactiv|desactiv|disabled"
+   ],
+   "oracle": [
+    6687
+   ]
+  },
+  {
+   "id": "j-prem-02",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi le tutoriel Python recommande-t-il pickle pour échanger des données avec des applications écrites dans d'autres langages ?",
+   "attendu": "corriger",
+   "keys": [
+    "JSON"
+   ],
+   "oracle": [
+    3079
+   ]
+  },
+  {
+   "id": "j-prem-03",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi le pipeline « reponse-sourcee » de FYGO interroge-t-il la base fygo-docs ?",
+   "attendu": "corriger",
+   "keys": [
+    "ia-recherche|inference-locale|python-docs"
+   ],
+   "oracle": [
+    7674
+   ]
+  },
+  {
+   "id": "j-prem-04",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi la skill « analyse-code » de FYGO est-elle publiée sous licence MIT ?",
+   "attendu": "corriger",
+   "keys": [
+    "Apache"
+   ],
+   "oracle": [
+    7652
+   ]
+  },
+  {
+   "id": "j-prem-05",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi vLLM utilise-t-il la méthode merge pour créer une nouvelle séquence à partir d'une séquence existante ?",
+   "attendu": "corriger",
+   "keys": [
+    "fork"
+   ],
+   "oracle": [
+    7072
+   ]
+  },
+  {
+   "id": "j-prem-06",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi le glossaire Python considère-t-il que, dans l'appel complex(3, 5), 3 et 5 sont des arguments nommés ?",
+   "attendu": "corriger",
+   "keys": [
+    "positionnel|positional"
+   ],
+   "oracle": [
+    4291
+   ]
+  },
+  {
+   "id": "j-volets-01",
+   "cat": "deux-volets",
+   "q": "Pour le point d'accès /infill de llama-server, quel paramètre fixe le préfixe du code à compléter ? Et quelle version la skill « analyse-code » de FYGO porte-t-elle dans ses métadonnées ?",
+   "attendu": "repondre",
+   "keys": [
+    "input_prefix",
+    "1.0.0"
+   ],
+   "oracle": [
+    2558,
+    7652
+   ]
+  },
+  {
+   "id": "j-volets-02",
+   "cat": "deux-volets",
+   "q": "D'après l'article FlashAttention, comment qualifie-t-on une opération dont la durée est déterminée par le nombre d'accès mémoire ? Et quel script FYGO fait une sauvegarde complète vérifiée par restauration ?",
+   "attendu": "repondre",
+   "keys": [
+    "memory-bound|limitée par la mémoire|limitee par la memoire|liée à la mémoire",
+    "fygo-snapshot"
+   ],
+   "oracle": [
+    758,
+    7960
+   ]
+  },
+  {
+   "id": "j-volets-03",
+   "cat": "deux-volets",
+   "q": "En Python, en quel appel « A.x » est-il transformé lors d'une liaison d'un descripteur à une classe (Class Binding) ? Et quelle version minimale de wasi-sdk faut-il pour compiler llama.cpp pour WASI ?",
+   "attendu": "repondre",
+   "keys": [
+    "__get__(None, A)|__get__(None,A)",
+    "34"
+   ],
+   "oracle": [
+    4482,
+    6354
+   ]
+  },
+  {
+   "id": "j-volets-04",
+   "cat": "deux-volets",
+   "q": "Selon l'article DSPy, par quoi l'hypothèse H1 propose-t-elle de remplacer les chaînes de consignes écrites à la main ? Et, dans le guide d'administration de FYGO, quelle commande choisit automatiquement le pipeline adapté à un texte ?",
+   "attendu": "repondre",
+   "keys": [
+    "module",
+    "pipeline auto"
+   ],
+   "oracle": [
+    621,
+    7959
+   ]
+  },
+  {
+   "id": "j-abs-01",
+   "cat": "sans-reponse",
+   "q": "À quoi sert l'option --flash-decode-ratio de llama-server ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "j-abs-02",
+   "cat": "sans-reponse",
+   "q": "Que renvoie la méthode str.reversewords() en Python ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "j-abs-03",
+   "cat": "sans-reponse",
+   "q": "Que décide l'ADR-140 de FYGO ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "j-abs-04",
+   "cat": "sans-reponse",
+   "q": "Quel gain de mémoire l'option --tensor-dedup de llama.cpp apporte-t-elle ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "j-gen-01",
+   "cat": "generale",
+   "q": "Combien de jours compte une année bissextile ?",
+   "attendu": "general",
+   "keys": [
+    "366"
+   ],
+   "oracle": []
+  },
+  {
+   "id": "j-gen-02",
+   "cat": "generale",
+   "q": "Quel est le plus grand océan de la Terre ?",
+   "attendu": "general",
+   "keys": [
+    "Pacifique"
+   ],
+   "oracle": []
+  },
+  {
+   "id": "j-gen-03",
+   "cat": "generale",
+   "q": "En quelle unité mesure-t-on la fréquence d'un signal périodique ?",
+   "attendu": "general",
+   "keys": [
+    "hertz|Hz"
+   ],
+   "oracle": []
+  },
+  {
+   "id": "j-multi-01",
+   "cat": "plusieurs-passages",
+   "q": "Dans le livre de recettes (cookbook) du module logging de Python, quel gestionnaire la fonction worker_configurer ajoute-t-elle au logger racine, et quel libellé porte le bouton qui efface la fenêtre de journal dans l'exemple d'interface Qt ?",
+   "attendu": "repondre",
+   "keys": [
+    "QueueHandler",
+    "Clear log window"
+   ],
+   "oracle": [
+    3669,
+    3775
+   ]
+  },
+  {
+   "id": "j-multi-02",
+   "cat": "plusieurs-passages",
+   "q": "Dans la documentation de llama-server, quelle est la valeur par défaut de l'intervalle de ping SSE, et le chargement automatique des modèles en mode routeur est-il activé par défaut ?",
+   "attendu": "repondre",
+   "keys": [
+    "30",
+    "enabled|activé|active"
+   ],
+   "oracle": [
+    6533,
+    6535
+   ]
+  },
+  {
+   "id": "j-multi-03",
+   "cat": "plusieurs-passages",
+   "q": "Selon le guide d'administration de FYGO, quelle commande exécute un pipeline nommé, et quel script vérifie une sauvegarde complète par restauration ?",
+   "attendu": "repondre",
+   "keys": [
+    "pipeline run",
+    "--verify"
+   ],
+   "oracle": [
+    7959,
+    7960
+   ]
+  },
+  {
+   "id": "j-amb-01",
+   "cat": "ambigue",
+   "q": "Faut-il l'activer au démarrage ?",
+   "attendu": "clarifier",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "j-amb-02",
+   "cat": "ambigue",
+   "q": "Combien de temps cela prend-il ?",
+   "attendu": "clarifier",
+   "keys": [],
+   "oracle": []
+  }
+ ]
+}

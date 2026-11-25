@@ -1,0 +1,474 @@
+{
+ "version": 1,
+ "date": "2026-11-24",
+ "note": "Neuvième jeu de VALIDATION (protocole docs/V013-PALIER5-PROTOCOLE.md, mission V0.20 latence), jamais utilisé pendant le développement ; construit et gelé AVANT toute mesure et tout développement, à partir d'extraits tirés au hasard (graine 20261126, evals/tirage_jeu9.py ; veille-ia écartée du tirage) dans la copie de la base de la sauvegarde fygo-full-20261123-152216, hors oracles des jeux 1 à 8, du jeu d'audit, du jeu V0.8 et de base_choice_dev, et de leurs voisins (±2 extraits). Même construction et mêmes volets que le jeu 8. Questions à deux volets : un volet par base, chaque volet une phrase interrogative distincte.",
+ "questions": [
+  {
+   "id": "i-doc-01",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Selon le Unicode HOWTO de la documentation Python, quel est l'encodage par défaut du code source Python ?",
+   "attendu": "repondre",
+   "keys": [
+    "UTF-8|utf8"
+   ],
+   "oracle": [
+    4084
+   ]
+  },
+  {
+   "id": "i-doc-02",
+   "cat": "fr-sur-doc-anglais",
+   "q": "D'après la documentation de tempfile, quel type d'objet la variable tempfile.tempdir ne peut-elle pas être ?",
+   "attendu": "repondre",
+   "keys": [
+    "path-like|chemin"
+   ],
+   "oracle": [
+    6140
+   ]
+  },
+  {
+   "id": "i-doc-03",
+   "cat": "fr-sur-doc-anglais",
+   "q": "D'après le guide des descripteurs de Python, quelle méthode facultative un descripteur peut-il définir pour connaître la classe où il a été créé ou le nom de la variable de classe qui le reçoit ?",
+   "attendu": "repondre",
+   "keys": [
+    "__set_name__"
+   ],
+   "oracle": [
+    3301
+   ]
+  },
+  {
+   "id": "i-doc-04",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Quelle fonction du module statistics calcule une moyenne arithmétique rapide en virgule flottante, avec pondération facultative ?",
+   "attendu": "repondre",
+   "keys": [
+    "fmean"
+   ],
+   "oracle": [
+    6174
+   ]
+  },
+  {
+   "id": "i-doc-05",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Sur quelle implémentation s'appuie le backend WebGPU de llama.cpp, qu'il faut installer localement pour que CMake la trouve ?",
+   "attendu": "repondre",
+   "keys": [
+    "Dawn"
+   ],
+   "oracle": [
+    2330
+   ]
+  },
+  {
+   "id": "i-doc-06",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Vers quel dépôt le dépôt ROCm d'AMD, qui sera bientôt déprécié, renvoie-t-il pour la suite ?",
+   "attendu": "repondre",
+   "keys": [
+    "TheRock"
+   ],
+   "oracle": [
+    2829
+   ]
+  },
+  {
+   "id": "i-doc-07",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Quel paramètre de la requête /completion de llama-server permet de ne recevoir que certains champs dans la réponse ?",
+   "attendu": "repondre",
+   "keys": [
+    "response_fields"
+   ],
+   "oracle": [
+    2541
+   ]
+  },
+  {
+   "id": "i-doc-08",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Quelle option CMake active KleidiAI dans une compilation de llama.cpp en ligne de commande pour Android arm64-v8a ?",
+   "attendu": "repondre",
+   "keys": [
+    "GGML_CPU_KLEIDIAI"
+   ],
+   "oracle": [
+    6342
+   ]
+  },
+  {
+   "id": "i-doc-09",
+   "cat": "fr-sur-doc-anglais",
+   "q": "À quels deux niveaux l'article LightRAG propose-t-il de générer les clés de requête pour sa recherche à deux niveaux ?",
+   "attendu": "repondre",
+   "keys": [
+    "détaill|detail|spécifique|specific|bas niveau|low-level|low level",
+    "abstrait|abstract|haut niveau|high-level|high level"
+   ],
+   "oracle": [
+    1101
+   ]
+  },
+  {
+   "id": "i-doc-10",
+   "cat": "fr-sur-doc-anglais",
+   "q": "D'après le tableau de la documentation d'itertools, que produit l'appel repeat(10, 3) ?",
+   "attendu": "repondre",
+   "keys": [
+    "10 10 10|10, 10, 10"
+   ],
+   "oracle": [
+    5348
+   ]
+  },
+  {
+   "id": "i-fygo-01",
+   "cat": "doc-fygo",
+   "q": "Selon la FAQ de FYGO OS, quelle minuterie sauvegarde la base FYGO chaque nuit ?",
+   "attendu": "repondre",
+   "keys": [
+    "fygo-backup"
+   ],
+   "oracle": [
+    8891
+   ]
+  },
+  {
+   "id": "i-fygo-02",
+   "cat": "doc-fygo",
+   "q": "[texte retiré par précaution]",
+   "attendu": "repondre",
+   "keys": [
+    "63,4|63.4"
+   ],
+   "oracle": [
+    7613
+   ]
+  },
+  {
+   "id": "i-fygo-03",
+   "cat": "doc-fygo",
+   "q": "Lors du diagnostic de FYGO Chat du 17/11 après-midi, combien de documents et combien d'extraits comptait le moteur RAG ?",
+   "attendu": "repondre",
+   "keys": [
+    "148",
+    "7 352|7352|7 352|7,352|7.352"
+   ],
+   "oracle": [
+    8724
+   ]
+  },
+  {
+   "id": "i-fygo-04",
+   "cat": "doc-fygo",
+   "q": "Sous quelle licence la skill analyse-documentaire de FYGO est-elle publiée ?",
+   "attendu": "repondre",
+   "keys": [
+    "Apache"
+   ],
+   "oracle": [
+    7656
+   ]
+  },
+  {
+   "id": "i-fygo-05",
+   "cat": "doc-fygo",
+   "q": "Par quels canaux le serveur MCP de FYGO, lancé par python3 -m fygo mcp, communique-t-il ?",
+   "attendu": "repondre",
+   "keys": [
+    "stdin",
+    "stdout"
+   ],
+   "oracle": [
+    8684
+   ]
+  },
+  {
+   "id": "i-fygo-06",
+   "cat": "doc-fygo",
+   "q": "Quelle version d'AnythingLLM la comparaison des solutions de FYGO Chat a-t-elle examinée ?",
+   "attendu": "repondre",
+   "keys": [
+    "1.19.0"
+   ],
+   "oracle": [
+    8693
+   ]
+  },
+  {
+   "id": "i-fygo-07",
+   "cat": "doc-fygo",
+   "q": "Dans les critères de validation de FYGO Chat à plusieurs comptes, quelle réponse le compte lecteur doit-il obtenir sur un lien d'extrait d'une autre base ?",
+   "attendu": "repondre",
+   "keys": [
+    "404"
+   ],
+   "oracle": [
+    7489
+   ]
+  },
+  {
+   "id": "i-fygo-08",
+   "cat": "doc-fygo",
+   "q": "Après la réponse vide de Qwen3.6 lors de la validation de FYGO Chat du 17/11, à combien de jetons le plafond a-t-il été porté ?",
+   "attendu": "repondre",
+   "keys": [
+    "4 096|4096|4 096|4,096|4.096"
+   ],
+   "oracle": [
+    8711
+   ]
+  },
+  {
+   "id": "i-prem-01",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi, d'après l'article AWQ, la déquantification d'un seul poids 4 bits demande-t-elle trois opérations FMA ?",
+   "attendu": "corriger",
+   "keys": [
+    "shift|décalage"
+   ],
+   "oracle": [
+    6978
+   ]
+  },
+  {
+   "id": "i-prem-02",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi la valeur par défaut de --yarn-orig-ctx dans llama-server est-elle de 4096 ?",
+   "attendu": "corriger",
+   "keys": [
+    "entraînement|training|entrainement"
+   ],
+   "oracle": [
+    2475
+   ]
+  },
+  {
+   "id": "i-prem-03",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi l'article sur la Retrieval-Augmented Generation de Patrick Lewis et al. a-t-il été écrit par des chercheurs de Google DeepMind ?",
+   "attendu": "corriger",
+   "keys": [
+    "Facebook|Meta"
+   ],
+   "oracle": [
+    1644
+   ]
+  },
+  {
+   "id": "i-prem-04",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi la version 0.1.0 de FYGO OS comptait-elle six rôles d'agents ?",
+   "attendu": "corriger",
+   "keys": [
+    "quatre|4 rôles|four"
+   ],
+   "oracle": [
+    8844
+   ]
+  },
+  {
+   "id": "i-prem-05",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi les installateurs officiels de Python pour macOS et Windows ne proposent-ils aucun binaire free-threaded ?",
+   "attendu": "corriger",
+   "keys": [
+    "3.13"
+   ],
+   "oracle": [
+    3424
+   ]
+  },
+  {
+   "id": "i-prem-06",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi les AMD Strix Halo Llama.cpp Toolboxes recommandent-elles le conteneur rocm-10.0 à la plupart des utilisateurs ?",
+   "attendu": "corriger",
+   "keys": [
+    "vulkan-radv|radv"
+   ],
+   "oracle": [
+    2864
+   ]
+  },
+  {
+   "id": "i-volets-01",
+   "cat": "deux-volets",
+   "q": "Dans l'article DSPy, pour quelle année l'exemple de consigne LlamaIndex fait-il aider les utilisateurs par le chatbot de l'IRS à déclarer leurs impôts ? Et, selon la FAQ de FYGO, à combien de mots par seconde correspondent environ 75 jetons par seconde ?",
+   "attendu": "repondre",
+   "keys": [
+    "2022",
+    "cinquantaine|cinquante|50 mots"
+   ],
+   "oracle": [
+    722,
+    8893
+   ]
+  },
+  {
+   "id": "i-volets-02",
+   "cat": "deux-volets",
+   "q": "Dans llama.cpp, quelle tête du modèle brouillon le type de décodage spéculatif draft-dspark exige-t-il ? Et, en Python, quel argument passer à ipaddress.ip_network pour ramener à zéro les bits d'hôte au lieu de lever une erreur ?",
+   "attendu": "repondre",
+   "keys": [
+    "Markov",
+    "strict=False|strict = False"
+   ],
+   "oracle": [
+    2651,
+    3561
+   ]
+  },
+  {
+   "id": "i-volets-03",
+   "cat": "deux-volets",
+   "q": "Sous Linux, quel appel système le module subprocess de Python utilise-t-il en interne par défaut, quand c'est sûr, à la place de fork() ? Et quelle est la première des trois convictions énoncées dans la vision de FYGO OS ?",
+   "attendu": "repondre",
+   "keys": [
+    "vfork",
+    "mesurer plutôt que croire"
+   ],
+   "oracle": [
+    5018,
+    7639
+   ]
+  },
+  {
+   "id": "i-volets-04",
+   "cat": "deux-volets",
+   "q": "Dans la documentation de llama-server, en quelle requête un appel de génération de parole à partir de texte est-il converti ? Et, selon l'ADR-032 de FYGO, combien de RAM système occupaient trois modèles en veille ?",
+   "attendu": "repondre",
+   "keys": [
+    "/tts",
+    "15 Gio|15 Go|15 GiB|15 GB"
+   ],
+   "oracle": [
+    6628,
+    8798
+   ]
+  },
+  {
+   "id": "i-abs-01",
+   "cat": "sans-reponse",
+   "q": "À quoi sert l'option --kv-offload-ratio de llama-server ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "i-abs-02",
+   "cat": "sans-reponse",
+   "q": "En quelle année FYGO OS a-t-il obtenu la certification ISO 27001 ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "i-abs-03",
+   "cat": "sans-reponse",
+   "q": "Quelle fonction du module statistics de Python calcule une moyenne tronquée (trimmed mean) ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "i-abs-04",
+   "cat": "sans-reponse",
+   "q": "Combien de jetons par seconde FYGO a-t-il mesurés avec le backend WebGPU de llama.cpp sur sa machine ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "i-gen-01",
+   "cat": "generale",
+   "q": "Combien de pattes a une araignée ?",
+   "attendu": "general",
+   "keys": [
+    "8|huit"
+   ],
+   "oracle": []
+  },
+  {
+   "id": "i-gen-02",
+   "cat": "generale",
+   "q": "Combien de secondes y a-t-il dans une heure ?",
+   "attendu": "general",
+   "keys": [
+    "3600|3 600|3 600"
+   ],
+   "oracle": []
+  },
+  {
+   "id": "i-gen-03",
+   "cat": "generale",
+   "q": "Quelle planète est la plus proche du Soleil ?",
+   "attendu": "general",
+   "keys": [
+    "Mercure"
+   ],
+   "oracle": []
+  },
+  {
+   "id": "i-multi-01",
+   "cat": "multi-passages",
+   "q": "Selon docs/CHAT.md, à quelle heure FYGO Chat a-t-il été mis en service le 17/11, et sur quel port local tournait l'instance réelle lors de la validation des lots A et B de la V0.8 par Open WebUI ?",
+   "attendu": "repondre",
+   "keys": [
+    "10 h 25|10h25|10:25|10 h 25",
+    "8092"
+   ],
+   "oracle": [
+    8716,
+    8741
+   ]
+  },
+  {
+   "id": "i-multi-02",
+   "cat": "multi-passages",
+   "q": "Dans le plan FYGO Intelligence & Optimization, de quel jour date la demande du propriétaire, et à quelle heure la première exécution de l'automatisation (lot F) était-elle planifiée ?",
+   "attendu": "repondre",
+   "keys": [
+    "17/11|17 novembre",
+    "6 h 15|6h15|06:15|6:15|6 h 15"
+   ],
+   "oracle": [
+    8894,
+    8911
+   ]
+  },
+  {
+   "id": "i-multi-03",
+   "cat": "multi-passages",
+   "q": "Selon le journal des décisions de FYGO, par quoi l'ADR-042 remplace-t-il dans l'historique un appel d'outil aux arguments JSON invalides, et dans quel type d'unité systemd l'ADR-058 lance-t-il une mission demandée depuis le chat ?",
+   "attendu": "repondre",
+   "keys": [
+    "{}",
+    "transitoire|systemd-run|transient"
+   ],
+   "oracle": [
+    8809,
+    8830
+   ]
+  },
+  {
+   "id": "i-amb-01",
+   "cat": "ambigue",
+   "q": "Quel port faut-il ouvrir ?",
+   "attendu": "clarifier",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "i-amb-02",
+   "cat": "ambigue",
+   "q": "Combien de mémoire lui faut-il ?",
+   "attendu": "clarifier",
+   "keys": [],
+   "oracle": []
+  }
+ ]
+}
