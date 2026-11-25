@@ -1,11 +1,18 @@
 [Unit]
+StartLimitIntervalSec=2h
+StartLimitBurst=3
 Description=FYGO OS — veille Intelligence & Optimization : inventaire, collecte, analyse (sans GPU) ; n'installe rien
 
 [Service]
 Type=oneshot
 WorkingDirectory=%h/workspace/fygo-os
 ExecStartPre=/usr/bin/python3 -c "import sys; sys.path.insert(0, '.'); from fygo.system import System; from fygo.intel.core import Intel; Intel(System()).mark_stale()"
-ExecStart=/usr/bin/python3 -m fygo intel run --trigger minuterie --phases inventaire collecte analyse
+# V0.20 : attendre la résolution DNS (au plus 300 s) avant la collecte ; au boot, le rattrapage des minuteurs
+# partait avant le réseau (25/11 : 16 sources sur 56 perdues). Sans DNS : code 75, relance 10 min plus tard, 3 essais
+# au plus en 2 h, puis échec visible (Surveillance). Les autres codes de sortie de la collecte sont conservés.
+ExecStart=/usr/bin/python3 -m fygo.reseau --delai 300 -- /usr/bin/python3 -m fygo intel run --trigger minuterie --phases inventaire collecte analyse
+RestartForceExitStatus=75
+RestartSec=10min
 Nice=10
 CPUQuota=100%
 MemoryMax=2G
