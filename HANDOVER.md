@@ -1064,3 +1064,18 @@ mission.
 - **fygo-watch** : l'unité corrigée (attente DNS) est installée ; l'ancienne est dans `~/backups/units-avant-v021/`.
   Son minuteur était et **reste désactivé**. L'activer est une décision distincte du propriétaire.
 - Test `garder_chaud` adapté à l'unité installée (c2bea91).
+
+### Mission V0.21 INTERROMPUE (25/11, vers 23 h 50) : limite d'usage Claude atteinte
+
+- **Fait :** section 1 complète (ci-dessus).
+- **Chantiers A à E :** commencés dans les clones ~/experiments/fygo-v021-rc5, -chat et -outils (branches v021-*). Les trois
+  sous-agents ont été arrêtés en cours de travail.
+- **Bancs GPU :** des bancs lancés par les sous-agents peuvent encore tourner jusqu'à leur fin (verrou
+  ~/experiments/.gpu-bench.lock). Leurs ports d'essai (8094, 8097, 8098) sont à contrôler et à arrêter.
+- **Reprise :**
+  1. Lire l'état des clones (`git log`, rapports partiels dans docs/V021-*) et vérifier que le jeu n° 11 est gelé
+     (commit seul) **avant** de reprendre rc5.
+  2. Contrôler et arrêter les ports d'essai.
+  3. Relancer la suite complète sur main : après c2bea91, seul le test garder_chaud était en cause.
+  4. Relancer release-check.
+- La notification ntfy de fin de mission n'a pas été envoyée : la mission n'est pas terminée.
