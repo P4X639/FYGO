@@ -116,3 +116,22 @@ class TestEnabled(ChatDataCase):
         self.assertGreater(out["troncature"]["lignes_totales"], 3)
         out = T._data_query(a, {"fichier": str(VENTES), "operation": "lignes"}, "")
         self.assertLessEqual(len(out), T.DATA_OUT_CHARS)
+
+
+class TestArgumentsDuModeleJ3(ChatDataCase):
+    """J3 (25/11, essai réel) : gpt-oss-20b envoie « top » en texte et trie sur la forme de l'agrégat (« somme:X:desc »)."""
+    def setUp(self):
+        super().setUp()
+        self.enable()
+
+    def test_tri_forme_agregat_et_top_texte(self):
+        self.assertEqual(T._sort_spec("somme:unites:desc"), "somme(unites):desc")
+        self.assertEqual(T._sort_spec("moyenne:prix"), "moyenne(prix)")
+        self.assertEqual(T._sort_spec("region desc"), "region:desc")
+        self.assertEqual(T._sort_spec("-region"), "region:desc")
+        a = self.adapter.assistant
+        out = json.loads(T._data_query(a, {"fichier": str(VENTES), "operation": "groupby", "by": ["region"], "agg": ["somme:unites"],
+                                           "tri": ["somme:unites:desc"], "top": "1"}, ""))
+        self.assertEqual(len(out["resultat"]["lignes"]), 1)
+        with self.assertRaises(ValueError):
+            T._data_query(a, {"fichier": str(VENTES), "operation": "lignes", "top": "beaucoup"}, "")
