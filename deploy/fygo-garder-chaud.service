@@ -1,0 +1,14 @@
+# V0.20 (J2) — PROPOSITION, NON INSTALLÉE. Activation : décision du propriétaire (docs/V020-ASSISTANT-JEU10.md, « Garder chaud ») :
+# [llm_server.garder_charge] actif = true dans fygo.toml, copie des deux unités dans ~/.config/systemd/user, enable --now du .timer.
+[Unit]
+Description=FYGO OS — garder le modèle de l'Assistant chargé aux heures d'usage (une requête d'un jeton, boucle locale)
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/workspace/fygo-os
+ExecStart=/usr/bin/python3 -m fygo.garder_chaud
+Nice=10
+CPUQuota=10%
+MemoryMax=128M
+TimeoutStartSec=2min
+NoNewPrivileges=yes
