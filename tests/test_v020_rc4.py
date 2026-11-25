@@ -91,3 +91,12 @@ class TestFlow(ExpCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestAbstentionV2(unittest.TestCase):
+    def test_formes_manquees_par_not_found(self):
+        for t in ("Je n’ai trouvé aucune trace du fichier dans l’inventaire.",
+                  "Je ne peux pas accéder à la base « fygo-creative ».",
+                  "Il n’y a aucune mention explicite d’une requête TTS."):
+            self.assertTrue(X.abstention_v2(t), t)
+        self.assertFalse(X.abstention_v2("Le port par défaut est 8080 [alpha · a.md #1/1]."))

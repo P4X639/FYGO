@@ -443,6 +443,17 @@ def base_hint() -> bool:
     return os.environ.get("FYGO_CHAT_BASE_HINT") == "1"
 
 
+# Abstentions manquées par NOT_FOUND sur le jeu de développement dev_rc4 (« Je n'ai trouvé aucune trace… », « Je ne peux pas
+# accéder à la base… », « …aucune mention explicite… ») : détection élargie, utilisée SEULEMENT pour déclencher la
+# revérification v2 (NOT_FOUND, qui pilote P3 et P4, est inchangé).
+ABST_V2 = re.compile(r"aucune (?:trace|mention|information|donnée|indication|référence)|n['’]ai trouvé aucun|"
+                     r"ne (?:peux|pouvons) pas (?:accéder|répondre|trouver)|ne dispose pas|introuvable", re.I)
+
+
+def abstention_v2(text: str) -> bool:
+    return bool(NOT_FOUND.search(text) or ABST_V2.search(text))
+
+
 def recheck_v2() -> bool:
     return os.environ.get("FYGO_CHAT_RECHECK_V2") == "1"
 
@@ -812,7 +823,7 @@ class AssistantExp(Assistant):
             report = None
             if final and "p3" in fx:
                 final = fix_cites(final, self._doc_kb, st.get("received"))
-            if recheck_v2() and final and not error and NOT_FOUND.search(final):
+            if recheck_v2() and final and not error and abstention_v2(final):
                 final, how = self._recheck2(st, question, messages, final, how, model)   # V0.20 rc4 : remplace A2
             elif abstain_recheck() and final and not error and NOT_FOUND.search(final) and not st["other_tools"]:
                 final, how = self._recheck(st, question, messages, final, how, model)   # A2 : avant P3, qui vérifie la reprise
