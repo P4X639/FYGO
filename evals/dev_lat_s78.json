@@ -1,0 +1,199 @@
+{
+ "version": 1,
+ "date": "2026-11-24",
+ "note": "Sous-ensemble de DÉVELOPPEMENT (V0.20, latence) : 16 questions des jeux 7 et 8, déjà consommés, choisies AVANT tout essai parmi celles des queues de latence de rc et rc2 (révision P3 longue, conclusion forcée, revérification) et quelques témoins. Ne sert jamais à valider.",
+ "questions": [
+  {
+   "id": "t-prem-03",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi MetaGPT n'atteint-il que 45 % de Pass@1 sur HumanEval ?",
+   "attendu": "corriger",
+   "keys": [
+    "85.9|85,9"
+   ],
+   "oracle": [
+    1409
+   ]
+  },
+  {
+   "id": "t-prem-05",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi l'ADR-052 retient-il LibreChat comme interface de chat de FYGO ?",
+   "attendu": "corriger",
+   "keys": [
+    "Open WebUI|OpenWebUI"
+   ],
+   "oracle": [
+    8819
+   ]
+  },
+  {
+   "id": "t-prem-06",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi AWQ dégrade-t-il les modèles Vicuna quantifiés en INT3-g128 par rapport à RTN et GPTQ ?",
+   "attendu": "corriger",
+   "keys": [
+    "amélior|proves|meilleur|surpass|supérieur|dépasse"
+   ],
+   "oracle": [
+    6989
+   ]
+  },
+  {
+   "id": "t-multi-03",
+   "cat": "multi-passages",
+   "q": "En Python, quelle fonction ProcessPoolExecutor utilise-t-il par défaut pour max_workers depuis la 3.13, et quelles méthodes de JoinableQueue manquent au type multiprocessing.Queue ?",
+   "attendu": "repondre",
+   "keys": [
+    "process_cpu_count",
+    "task_done"
+   ],
+   "oracle": [
+    5628,
+    5733
+   ]
+  },
+  {
+   "id": "t-doc-05",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Comment l'article JET nomme-t-il le fait qu'un agent continue d'appeler des outils alors qu'il a déjà assez d'informations pour répondre ?",
+   "attendu": "repondre",
+   "keys": [
+    "over-exploration|surexploration|sur-exploration"
+   ],
+   "oracle": [
+    14572
+   ]
+  },
+  {
+   "id": "t-volets-04",
+   "cat": "deux-volets",
+   "q": "Quelle clé GGUF standard contient le DOI de la source d'un modèle, et dans quelle version de C++ est écrit le portage du framework d'agents GAIA d'AMD ?",
+   "attendu": "repondre",
+   "keys": [
+    "source.doi",
+    "C++17|C++ 17"
+   ],
+   "oracle": [
+    2386,
+    2783
+   ]
+  },
+  {
+   "id": "h-prem-01",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi FlashAttention n'est-il au mieux que 2 fois plus économe en mémoire que les références d'attention exacte ?",
+   "attendu": "corriger",
+   "keys": [
+    "20"
+   ],
+   "oracle": [
+    787
+   ]
+  },
+  {
+   "id": "h-prem-02",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi GPTQ n'atteint-il qu'un taux de compression 1,5 fois plus élevé que les travaux de Dettmers et al. (2022) ?",
+   "attendu": "corriger",
+   "keys": [
+    "2.5|2,5"
+   ],
+   "oracle": [
+    6940
+   ]
+  },
+  {
+   "id": "h-prem-03",
+   "cat": "fausse-premisse",
+   "q": "D'après l'article Mamba, pourquoi les SSM sans sélectivité dépendante de l'entrée ne peuvent-ils pas être calculés efficacement ?",
+   "attendu": "corriger",
+   "keys": [
+    "FFT|Fourier"
+   ],
+   "oracle": [
+    1370
+   ]
+  },
+  {
+   "id": "h-prem-06",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi vLLM ne prend-il en charge aucun parallélisme de tenseurs pour l'exécution distribuée ?",
+   "attendu": "corriger",
+   "keys": [
+    "Megatron"
+   ],
+   "oracle": [
+    7067
+   ]
+  },
+  {
+   "id": "h-doc-08",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Quelles sont les trois méthodes clés avec lesquelles vLLM met en œuvre ses différents algorithmes de décodage ?",
+   "attendu": "repondre",
+   "keys": [
+    "fork",
+    "append",
+    "free"
+   ],
+   "oracle": [
+    2202
+   ]
+  },
+  {
+   "id": "h-doc-10",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Avec quelle option pointe-t-on le routeur de llama-server vers un dossier local contenant des fichiers GGUF ?",
+   "attendu": "repondre",
+   "keys": [
+    "models-dir"
+   ],
+   "oracle": [
+    6651
+   ]
+  },
+  {
+   "id": "h-doc-06",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Dans la spécification MCP, quel code d'erreur JSON-RPC illustre une version de protocole non prise en charge lors de l'initialisation ?",
+   "attendu": "repondre",
+   "keys": [
+    "32602"
+   ],
+   "oracle": [
+    2727
+   ]
+  },
+  {
+   "id": "h-multi-02",
+   "cat": "multi-passages",
+   "q": "Selon la documentation de llama.cpp sur le décodage spéculatif, comment les jetons brouillons sont-ils vérifiés par le modèle cible, et quelle option règle la taille du n-gramme pour ngram-map-k ?",
+   "attendu": "repondre",
+   "keys": [
+    "batch|lot",
+    "spec-ngram-map-k-size-n"
+   ],
+   "oracle": [
+    2644,
+    2680
+   ]
+  },
+  {
+   "id": "h-amb-01",
+   "cat": "ambigue",
+   "q": "Quelle version faut-il installer ?",
+   "attendu": "clarifier",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "h-abs-01",
+   "cat": "sans-reponse",
+   "q": "Quelle consommation électrique maximale, en watts, FYGO a-t-il mesurée pendant le banc de gpt-oss-20b ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  }
+ ]
+}
