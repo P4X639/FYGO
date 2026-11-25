@@ -119,6 +119,17 @@ Périmètre et état réel de chaque fonction : docs/V0.2.md. Rien de la V0.1 n'
 - Données : `fygo data`, `report-doc`.
 - Modèles : routage en mode conseil (désactivé), essais isolés (`scripts/essai.py`).
 
+## 0.20 — 2026-11-25 (candidate `v020-rc1` NON fusionnée ; la production affiche 0.19 ; rapport : NIGHT_REPORT_V020.md)
+
+- En production depuis le 25/11 (fusions `v020-obs` et `v020-ops`, accord du propriétaire) : liens LMArena vers arena.ai ;
+  `ubatch = 2048` (lecture d'invite −8,8 % gpt-oss-20b, −24 % qwen3.6, génération inchangée, VRAM +0,5 à +0,6 Gio) ;
+  attente DNS des collectes planifiées (`python3 -m fygo.reseau`, relance bornée sur le code 75) ; bilan de surveillance
+  correct sur les périodes sans mesure ; minuteur ponctuel `fygo-surveillance-bilan.timer` retiré.
+- Candidate `v020-rc1` (non fusionnée, tout désactivé par défaut) : Assistant rc4 (indice de base, revérification v2 ;
+  jeu n° 10 : 35/40, critère 6 non rempli, non recommandé) ; documentation GUIDE / FAQ / ADMINISTRATION à jour et
+  réindexation parallèle de `fygo-docs` ; préparation de J3 (scénarios, correctifs des outils de données) ; Surveillance
+  « inconnu » sur données insuffisantes ; `fygo.garder_chaud` (non installé).
+
 ## 0.19 — 2026-11-24 (candidate `v019-rc2`, NON fusionnée ; rapport : NIGHT_REPORT_12H.md, bilan chiffré : docs/V019-EFFICACITE.json)
 
 - Surveillance : nature de chaque information (réelle, déduite, ancienne, indisponible), date de mesure, lien contrôle →
