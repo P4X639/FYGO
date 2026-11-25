@@ -1,13 +1,20 @@
 # V0.13, révisée V0.15 — INSTALLÉE le 22/11/2026 à 23 h 25 (palier 2, accord du propriétaire) : copie dans ~/.config/systemd/user,
 # enable --now du .timer. Retour arrière : docs/V015-PALIER2.md § 4.
 [Unit]
+StartLimitIntervalSec=2h
+StartLimitBurst=3
 Description=FYGO OS — Observatoire IA : collecte déterministe (GitHub, modèles, benchmarks, tarifs), sans LLM ni GPU ; n'installe rien
 
 [Service]
 Type=oneshot
 WorkingDirectory=%h/workspace/fygo-os
 # V0.15 : --dues = seulement les sections arrivées à échéance (github, modèles, tarifs : 1 j ; benchmarks : 7 j).
-ExecStart=/usr/bin/python3 -m fygo intel observatoire --dues
+# V0.20 : attendre la résolution DNS (au plus 300 s) avant la collecte ; au boot, le rattrapage des minuteurs
+# partait avant le réseau (25/11 : 16 sources sur 56 perdues). Sans DNS : code 75, relance 10 min plus tard, 3 essais
+# au plus en 2 h, puis échec visible (Surveillance). Les autres codes de sortie de la collecte sont conservés.
+ExecStart=/usr/bin/python3 -m fygo.reseau --delai 300 -- /usr/bin/python3 -m fygo intel observatoire --dues
+RestartForceExitStatus=75
+RestartSec=10min
 Nice=10
 CPUQuota=50%
 MemoryMax=512M

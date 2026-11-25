@@ -36,6 +36,39 @@ def d(ts):
     return time.strftime("%d/%m %H:%M", time.localtime(ts)) if ts else "—"
 
 
+def trous(runs, since, now, iv):
+    """V0.20 : écarts > 1,5 intervalle entre passages, Y COMPRIS les bords (début de période → premier passage, dernier
+    passage → maintenant) ; une période sans aucun passage est un seul trou couvrant toute la période."""
+    ts = [r["ts"] for r in runs]
+    if not ts:
+        return [(since, now)]
+    bornes = [since] + ts + [now]
+    return [(bornes[i - 1], bornes[i]) for i in range(1, len(bornes)) if bornes[i] - bornes[i - 1] > 1.5 * iv]
+
+
+def demarrages():
+    """Démarrages de la machine connus du journal : [(premier, dernier)] en secondes, du plus ancien au plus récent."""
+    try:
+        out = subprocess.run(["journalctl", "--list-boots", "-o", "json", "--no-pager"], capture_output=True, text=True,
+                             timeout=10).stdout
+        return [(b["first_entry"] / 1e6, b["last_entry"] / 1e6) for b in json.loads(out or "[]")]
+    except Exception:
+        return []
+
+
+def nature_trou(a, b, boots, premier=None):
+    """Interruption volontaire ou incident : un trou qui contient la fin d'un démarrage et le début du suivant est un
+    arrêt de la machine (attendu, pas un incident) ; sinon le collecteur s'est arrêté machine allumée (à examiner)."""
+    if premier is not None and b <= premier + 1:
+        return "surveillance pas encore en service (avant son tout premier passage)"
+    for (f0, l0), (f1, _l1) in zip(boots, boots[1:]):
+        if l0 < f1 and a <= f1 + 600 and b >= l0 - 600:
+            return f"machine arrêtée du {d(l0)} au {d(f1)} (interruption attendue, pas un incident)"
+    if boots and not any(f <= a <= l + 600 for f, l in boots):
+        return "nature inconnue (journal des démarrages incomplet)"
+    return "**collecteur interrompu machine allumée — à examiner**"
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--heures", type=float, default=24)
@@ -60,19 +93,24 @@ def main():
     runs = [dict(r) for r in c.execute("SELECT * FROM runs WHERE ts >= ? ORDER BY ts", (since,))]
     first = runs[0]["ts"] if runs else None
     expected = int((now - (max(since, first) if first else since)) // iv) + (1 if first else 0)
-    gaps = [(runs[i - 1]["ts"], runs[i]["ts"]) for i in range(1, len(runs)) if runs[i]["ts"] - runs[i - 1]["ts"] > 1.5 * iv]
-    if runs and now - runs[-1]["ts"] > 1.5 * iv:
-        gaps.append((runs[-1]["ts"], now))
-    missing = sum(int((b - a_) // iv) - 1 for a_, b in gaps) if gaps else 0
+    gaps = trous(runs, since, now, iv)
+    missing = sum(max(0, int((b - a_) // iv) - 1) for a_, b in gaps) if gaps else 0
+    boots = demarrages()
+    premier = c.execute("SELECT MIN(ts) FROM runs").fetchone()[0]
+    couverture = 1 - sum(b - a_ for a_, b in gaps) / max(1.0, now - since)
     sd = subprocess.run(["systemctl", "--user", "show", "fygo-surveillance.service", "-p", "Result,NRestarts,ExecMainStatus"],
                         capture_output=True, text=True).stdout.strip().replace("\n", ", ")
     failed = subprocess.run(["journalctl", "--user", "-u", "fygo-surveillance", "--since", f"@{int(since)}", "--no-pager", "-q",
                              "--grep", "Failed with result|status=[1-9]"], capture_output=True, text=True).stdout.strip().splitlines()
     L += ["## 1. Passages du collecteur", "",
           f"- Passages enregistrés : **{len(runs)}** ; attendus depuis le premier ≈ {expected} (un toutes les {iv // 60} min).",
-          f"- Interruptions (écart > {1.5 * iv / 60:.1f} min) : **{len(gaps)}**, soit ≈ {missing} passage(s) manquant(s)."]
+          f"- Interruptions (écart > {1.5 * iv / 60:.1f} min, bords de la période compris) : **{len(gaps)}**, soit ≈ {missing} "
+          f"passage(s) manquant(s) ; couverture de la période : **{round(100 * couverture)} %**."]
     for a_, b in gaps[:20]:
-        L.append(f"  - {d(a_)} → {d(b)} ({round((b - a_) / 60)} min)")
+        L.append(f"  - {d(a_)} → {d(b)} ({round((b - a_) / 60)} min) — {nature_trou(a_, b, boots, premier)}")
+    if couverture < 0.9:
+        L.append(f"- **Période insuffisamment couverte ({round(100 * couverture)} %)** : l'absence d'incident ou de mesure sur les "
+                 "parties non couvertes ne signifie PAS que le système était sain ; aucune conclusion sur ces parties.")
     L += [f"- Échecs systemd dans la période : {len(failed)} ; état actuel du service : {sd or 'inconnu'}.",
           f"- Horloge : {sum(1 for r in runs if r['note'] and 'horloge' in r['note'])} note(s) ; voir le contrôle `horloge:recul`.", ""]
     if runs:
@@ -145,7 +183,8 @@ def main():
                               ("ressources.disque_libre_gio", S["disque_libre_avert_gio"], "min", "disque libre")):
         v = series(m)
         if not v:
-            sugg.append(f"{lab} : aucune mesure sur la période (capteur absent ?).")
+            sugg.append(f"{lab} : aucune mesure sur la période — " + ("aucun passage du collecteur (période non couverte), "
+                        "aucune conclusion possible." if not runs else "capteur absent ou en échec ?"))
             continue
         x = min(v) if sens == "min" else max(v)
         crossed = sum(1 for y in v if (y < lim if sens == "min" else y > lim))
