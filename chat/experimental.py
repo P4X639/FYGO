@@ -458,6 +458,37 @@ def recheck_v2() -> bool:
     return os.environ.get("FYGO_CHAT_RECHECK_V2") == "1"
 
 
+# V0.21 rc5 (docs/V021-ASSISTANT-RC5.md) — décomposition du p95 de rc4 sur le jeu 10 (evals/decomp_latence.py) :
+# dans la queue (≥ p90), 12,3 s de revérification v2 (acceptée 0 fois sur 27, développement et jeu 10 : coût sans gain),
+# 13,4 s d'appels après la dernière recherche (conclusion forcée en effort par défaut, jusqu'à 31 s), 7 s de tours de
+# reformulation, et des tours isolés emballés (3 141 à 4 096 jetons de raisonnement, 45 à 61 s).
+#  - FYGO_CHAT_FAST_CONCLUDE=1 : conclusion forcée (premier essai) en effort « low », 2 048 jetons au plus ;
+#  - FYGO_CHAT_DEADLINE=1 : budget de bout en bout. Plafond de 2 048 jetons par tour d'outil (un tour tronqué sans appel
+#    d'outil part en conclusion forcée) ; passé le délai du parcours, plus d'outil : conclusion directe. Parcours rapide
+#    (question à un volet) : 18 s ; parcours approfondi (deux volets ou plus) : 26 s.
+FAST_CONCLUDE_TOKENS = 2048
+TURN_TOKENS = 2048
+DEADLINE_SIMPLE_S = 18.0
+DEADLINE_COMPLEX_S = 26.0
+
+
+def fast_conclude() -> bool:
+    return os.environ.get("FYGO_CHAT_FAST_CONCLUDE") == "1"
+
+
+def deadline() -> bool:
+    return os.environ.get("FYGO_CHAT_DEADLINE") == "1"
+
+
+def parcours(question: str) -> str:
+    """« approfondi » si la question a plusieurs volets interrogatifs, sinon « rapide »."""
+    return "approfondi" if len(volets(question)) > 1 else "rapide"
+
+
+def deadline_s(question: str) -> float:
+    return DEADLINE_COMPLEX_S if parcours(question) == "approfondi" else DEADLINE_SIMPLE_S
+
+
 def volets(question: str) -> list[str]:
     """Phrases interrogatives de la question (au plus 3) ; la question entière si elle n'en a qu'une."""
     parts = [p.strip() for p in re.findall(r"[^?]+\?", question) if len(p.strip()) >= 12]
@@ -769,9 +800,15 @@ class AssistantExp(Assistant):
         t0 = time.time()
         final, error, how = "", None, "modèle"
         try:
+            limit = deadline_s(question) if deadline() else None
             for step in range(ROUNDS if "p1" in fx else MAX_STEPS):
+                if limit is not None and step and time.time() - t0 > limit:     # rc5 : budget de bout en bout épuisé
+                    self.s.store.event("chat_deadline", {"parcours": parcours(question), "step": step,
+                                                         "s": round(time.time() - t0, 1)}, actor=ROLE)
+                    break
                 try:
-                    r = self.s.brain.chat("agent", messages, tools=tools, model=model, actor="chat-assistant", max_tokens=4096)
+                    r = self.s.brain.chat("agent", messages, tools=tools, model=model, actor="chat-assistant",
+                                          max_tokens=TURN_TOKENS if limit is not None else 4096)
                 except Exception as e:
                     error = f"{type(e).__name__}: {str(e)[:200]}"
                     self.s.store.event("chat_error", {"stage": "model", "model": model, "error": error, "after_actions": len(actions)}, actor=ROLE)
@@ -807,9 +844,10 @@ class AssistantExp(Assistant):
                         r = self.s.brain.chat("agent", conclusion_messages(messages, CONCLUDE), tools=None, model=model,
                                               actor="chat-assistant", max_tokens=4096, extra=RETRY_EXTRA)
                     else:
+                        fast = {"max_tokens": FAST_CONCLUDE_TOKENS, "extra": RETRY_EXTRA} if fast_conclude() else {"max_tokens": 4096}
                         r = self.s.brain.chat("agent", conclusion_messages(messages, CONCLUDE) if flat_conclusion() else
                                               messages + [{"role": "user", "content": CONCLUDE}], tools=None, model=model,
-                                              actor="chat-assistant", max_tokens=4096)
+                                              actor="chat-assistant", **fast)
                 except Exception as e:
                     error = f"{type(e).__name__}: {str(e)[:200]}"
                     self.s.store.event("chat_error", {"stage": "conclusion", "model": model, "error": error}, actor=ROLE)
