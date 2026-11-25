@@ -970,3 +970,43 @@ Arrêt réel : 24/11 à 13 h 38 (dernier passage de surveillance à 13 h 36). Bo
 
 **Reste à décider** : la section « En attente du propriétaire (24/11) » ci-dessus est inchangée. À y ajouter : retirer le
 minuteur ponctuel `fygo-surveillance-bilan.timer`, son passage étant fait.
+
+## Mission V0.20 « efficacité et usage quotidien », 25/11 (20 h 05 →) — changements de PRODUCTION autorisés
+
+Autorisations du propriétaire (25/11) appliquées sur main :
+
+1. **Fusion de `v020-obs`, palier 1** : 36bbc47, liens LMArena.
+   - Sauvegarde ~/backups/fygo-full-20261125-201158, vérifiée 14/14.
+   - Étiquette de retour : `prod-avant-v020obs`.
+   - Suite sur le clone : 1 022 tests OK. Seul fygo-ui a été redémarré ; routes 200 ; `code_non_charge` vide.
+2. **`ubatch = 2048`** (8cc3cd9), avec redémarrage de fygo-llm. Mesure avant / après sur le routeur de production, invite
+   d'environ 5 500 jetons, 3 mesures après échauffement (`docs/mesures-v020/ubprod*.json` sur la branche `v020`) :
+
+   | Modèle | Lecture de l'invite | Génération | VRAM du modèle |
+   |---|---|---|---|
+   | gpt-oss-20b | 2 554 → 2 329 ms (−8,8 %) | 72,7 → 74,7 t/s | 12,38 → 12,97 Gio |
+   | qwen3.6-35b-a3b | 3 981 → 3 013 ms (−24 %) | 60,4 → 60,3 t/s | 21,69 → 22,17 Gio |
+
+   - Températures : GPU 80 °C au plus, sans baisse de fréquence (2 823 et 2 806 MHz médians en charge).
+   - Aucune régression : réglage gardé.
+   - Retour arrière : recommenter la ligne dans fygo.toml, puis `systemctl --user restart fygo-llm`. Le préréglage
+     précédent est dans ~/backups/llama-preset-gpu-avant-ub2048.ini.
+3. **Correctifs d'exploitation, fusion de `v020-ops`** (82c08e5, étiquette de retour `prod-avant-v020ops`) :
+   - **Attente du DNS** : `fygo.reseau` enveloppe la collecte de la veille et celle de l'Observatoire. Délai maximal
+     300 s ; sans DNS, code 75, puis relance 10 min plus tard (`RestartForceExitStatus=75`), 3 essais au plus en 2 h,
+     puis échec visible. Les autres codes de sortie sont conservés.
+     - Vérifié sur une unité jetable : 3 relances bornées sur l'échec DNS, aucune sur un vrai échec (code 3 conservé).
+     - Constat : systemd 259 ne relance pas une unité sur l'échec d'un `ExecStartPre`, d'où le lanceur `--exec`.
+     - Passage réel de fygo-observatoire avec la nouvelle unité : succès.
+   - **Bilan de surveillance** :
+     - les bords de la période comptent comme des trous, et une période sans passage forme un trou entier ;
+     - le bilan affiche la couverture de la période et un avertissement en dessous de 90 % ;
+     - chaque trou est qualifié par le journal des démarrages : « machine arrêtée (attendu, pas un incident) »,
+       « collecteur interrompu machine allumée — à examiner » ou « surveillance pas encore en service ».
+   - **`fygo-surveillance-bilan.timer` retiré** : désactivé et supprimé, copie dans ~/backups/units-avant-v020ops/. Le
+     service reste lançable à la main. La surveillance permanente (5 min) n'est pas touchée : 5 minuteurs actifs.
+   - Unités installées : fygo-intel-collect.service et fygo-observatoire.service (les anciennes sont copiées au même
+     endroit).
+
+Développement de la mission (branche `v020` du clone ~/experiments/fygo-v020, non fusionnée) : voir le rapport final de
+mission.

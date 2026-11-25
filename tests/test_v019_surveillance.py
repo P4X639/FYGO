@@ -132,7 +132,9 @@ class Ubatch(unittest.TestCase):
         c = Config()
         with tempfile.TemporaryDirectory() as d, mock.patch.object(type(c), "data_dir", new=Path(d), create=True):
             orig = c.get
-            base = compute.write_preset(c, "gpu").read_text()
+            # V0.20 : ubatch = 2048 est activé en production depuis le 25/11 ; le test ne dépend plus de fygo.toml
+            with mock.patch.object(c, "get", lambda k, dflt=None: 0 if k == "llm_server.ubatch" else orig(k, dflt)):
+                base = compute.write_preset(c, "gpu").read_text()
             self.assertNotIn("ubatch-size", base)                       # défaut : préréglage de production inchangé
             with mock.patch.object(c, "get", lambda k, dflt=None: 2048 if k == "llm_server.ubatch" else orig(k, dflt)):
                 new = compute.write_preset(c, "gpu").read_text()
