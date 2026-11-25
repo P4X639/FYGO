@@ -119,7 +119,17 @@ Périmètre et état réel de chaque fonction : docs/V0.2.md. Rien de la V0.1 n'
 - Données : `fygo data`, `report-doc`.
 - Modèles : routage en mode conseil (désactivé), essais isolés (`scripts/essai.py`).
 
-## 0.19 — 2026-11-24 (candidate `v019-rc2`, NON fusionnée ; rapport : NIGHT_REPORT_12H.md, bilan chiffré : docs/V019-EFFICACITE.json)
+## 0.20 — 2026-11-25 (en cours ; aucune étiquette `v020-rc` ; la production affiche encore 0.19)
+
+- En production depuis le 25/11 (fusions `v020-obs` et `v020-ops`, accord du propriétaire) : liens LMArena vers arena.ai ;
+  `ubatch = 2048` sur le serveur de modèles (lecture d'invite −8,8 % gpt-oss-20b, −24 % qwen3.6, génération inchangée,
+  VRAM +0,5 à +0,6 Gio) ; attente DNS des collectes planifiées (`python3 -m fygo.reseau`, relance bornée sur le code 75) ;
+  bilan de surveillance correct sur les périodes sans mesure ; minuteur ponctuel `fygo-surveillance-bilan.timer` retiré.
+- Sur la branche `v020`, non fusionné : jeu de validation n° 9 et variante rc3 de l'Assistant (`FYGO_CHAT_FAST_REVISE`),
+  non recommandée en l'état (docs/V020-ASSISTANT-JEU9.md) ; documentation utilisateur mise à jour (GUIDE, FAQ,
+  ADMINISTRATION) et réindexation parallèle de `fygo-docs` avec bascule atomique (docs/V020-FYGO-DOCS.md).
+
+## 0.19 — 2026-11-24 (`v019-rc2` fusionnée sur `main` le 24/11, palier 1 ; non publiée ; rapport : NIGHT_REPORT_12H.md, bilan chiffré : docs/V019-EFFICACITE.json)
 
 - Surveillance : nature de chaque information (réelle, déduite, ancienne, indisponible), date de mesure, lien contrôle →
   courbe de l'historique, incidents récurrents sur 7 jours, faux positifs probables, onglet « Efficacité » ; renvois des

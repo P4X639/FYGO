@@ -73,7 +73,8 @@ on la nomme (`@veille-ia`). Son contenu est public et non vérifié (docs/INTELL
 
 Ouvrir le dashboard (état des services) ou lancer `python3 -m fygo doctor`. Un service se redémarre avec
 `systemctl --user restart fygo-ui` (dashboard), `fygo-llm` (modèles) ou `fygo-chat-adapter` (chat). Journaux :
-`journalctl --user -u NOM -n 50` (docs/ADMINISTRATION.md, section 8).
+`journalctl --user -u NOM -n 50`. La page Surveillance (http://127.0.0.1:8090/surveillance) montre l'état des services,
+les incidents ouverts et l'historique (docs/ADMINISTRATION.md, sections 8 et 10).
 
 ### Comment revenir en arrière après une modification ?
 
@@ -94,3 +95,59 @@ Un **jeton** est un morceau de mot : les modèles lisent et écrivent par jetons
 cinquantaine de mots par seconde). Un **embedding** est une représentation numérique du sens d'un texte, qui permet de
 retrouver des passages proches par le sens et non seulement par les mots. Le **reranking** (reclassement) est une
 seconde passe qui réordonne les passages trouvés par pertinence.
+
+### Quelle version de FYGO est en service ?
+
+`python3 -m fygo version`, le bandeau du portail ou la page « À propos » : « FYGO OS 0.19 en production (v019-rc2) ·
+dernière version publiée 0.7.0 · commit en service … ». La version en production est la dernière étiquette `vNNN-rcN`
+contenue dans le commit **chargé** par l'interface ; la version publiée est la dernière étiquette `vX.Y.Z`. Les étiquettes
+Git sont la seule source de vérité depuis la V0.16 (docs/ADMINISTRATION.md, section 8).
+
+### Comment savoir si FYGO fonctionne bien en ce moment ?
+
+Ouvrir la page **Surveillance** (http://127.0.0.1:8090/surveillance) : un collecteur sans modèle de langage relève toutes
+les 5 minutes les services, les ressources, les modèles, le RAG, l'Observatoire, les missions, la sécurité et les
+sauvegardes. Chaque valeur indique sa nature (réelle, déduite, ancienne, indisponible) ; les incidents ont trois niveaux
+et se referment seuls. Les notifications ntfy sont **désactivées** : les alertes ne sont visibles que dans l'interface
+(docs/ADMINISTRATION.md, section 10).
+
+### Pourquoi la Surveillance montre-t-elle un trou dans l'historique ?
+
+Parce qu'aucune mesure n'a été prise pendant cette période, le plus souvent parce que la machine était arrêtée. FYGO
+affiche ces périodes comme des trous, jamais comme des valeurs à zéro. Le bilan
+`python3 scripts/surveillance-bilan.py --heures 24` les compte comme interruptions (depuis la V0.20) et distingue un arrêt
+de la machine d'une panne du collecteur.
+
+### À quoi sert l'Observatoire IA ?
+
+À suivre chaque jour l'état de l'art de l'IA à partir de sources publiques : projets GitHub émergents, évolutions de dix
+assistants, classements (SWE-bench, LMArena…), tarifs, et des « Pistes FYGO » pour la feuille de route. La collecte
+automatique a lieu vers 7 h 40 ; chaque chiffre garde sa source et sa date, et rien n'est installé automatiquement
+(http://127.0.0.1:8090/observatoire ; docs/ADMINISTRATION.md, section 12).
+
+### Pourquoi la veille du matin a-t-elle perdu des sources après un redémarrage ?
+
+Avant la V0.20, les collectes rattrapées au démarrage partaient avant que le réseau soit prêt (25/11 : 16 sources sur 56
+en échec de résolution DNS). Depuis, la veille et l'Observatoire attendent la résolution DNS jusqu'à 300 s
+(`python3 -m fygo.reseau`) ; sans réseau, la collecte est relancée 10 min plus tard, 3 fois au plus en 2 h, puis l'échec
+apparaît dans la Surveillance (docs/ADMINISTRATION.md, section 11).
+
+### Une mission marquée « terminée » a-t-elle vraiment tout fait ?
+
+Depuis la V0.19, oui pour ce qui est vérifiable : une mission n'est « terminée » que si ses critères de sortie sont
+satisfaits (plan, étapes, contrôles, relecture, livrables annoncés présents et non vides). Sinon elle échoue, avec le
+motif. Un second lancement du même objectif est refusé tant que le premier tourne, et une mission vivante mais muette trop
+longtemps est affichée « bloquée » (docs/V019-MISSIONS-FIABILITE.md).
+
+### Quelles fonctions existent mais ne sont pas activées ?
+
+Le palier 5 de FYGO Assistant (non recommandé en l'état), les outils de données dans le chat, la mémoire de conversation,
+l'identité web et les comptes multiples, la retouche d'images depuis le chat, la confirmation du plan des missions et les
+notifications de la Surveillance. Leur activation revient au propriétaire (liste et réglages : docs/ADMINISTRATION.md,
+section 14).
+
+### Qu'a changé le réglage « ubatch = 2048 » ?
+
+Activé le 25/11 sur le serveur de modèles, il accélère la lecture des longues invites (−8,8 % pour gpt-oss-20b, −24 % pour
+qwen3.6, mesuré en production) sans changer la vitesse de génération, pour 0,5 à 0,6 Gio de mémoire graphique en plus par
+modèle. Retour arrière : commenter la ligne dans `fygo.toml` et redémarrer fygo-llm (docs/ADMINISTRATION.md, section 13).
