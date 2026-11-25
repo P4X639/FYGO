@@ -952,7 +952,8 @@ Arrêt réel : 24/11 à 13 h 38 (dernier passage de surveillance à 13 h 36). Bo
 - bilan de 24 h automatique vide : sa fenêtre tombait entièrement pendant l'arrêt. Le vrai bilan, en lecture seule
   (`--heures 53`), couvre la période avant l'arrêt : 244 passages, 3 incidents « fraîcheur Observatoire » résolus (la
   collecte manquée du 23/11, déjà expliquée), 0 critique, 0 faux positif ;
-- gpt-oss-20b et embed sont chargés par la synthèse de rattrapage, puis mis en veille.
+- gpt-oss-20b et embed sont chargés par la synthèse de rattrapage. Leur mise en veille est attendue après 900 s ; à
+  20 h 03, ils étaient inactifs depuis 12 min. **Non encore constatée.**
 
 **Anomalies réelles, mineures :**
 
