@@ -278,8 +278,8 @@ BENCHMARKS = [
     {"id": "livecodebench", "nom": "LiveCodeBench", "organisme": "UC Berkeley / MIT / Cornell", "url": "https://livecodebench.github.io/leaderboard.html",
      "methodologie": "https://arxiv.org/abs/2403.07974", "acces": "fichier JSON du site (performances_generation.json), format non documenté",
      "collecte": False, "raison": "analyseur non écrit en V0.13 (format non documenté) ; lien direct seulement", "usages": ["code"]},
-    {"id": "lmarena", "nom": "LMArena", "organisme": "LMArena", "url": "https://lmarena.ai/leaderboard",
-     "methodologie": "https://lmarena.ai/how-it-works", "donnees": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+    {"id": "lmarena", "nom": "LMArena", "organisme": "LMArena", "url": "https://arena.ai/leaderboard",
+     "methodologie": "https://arena.ai/how-it-works", "donnees": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
      "acces": "jeu de données public Hugging Face lmarena-ai/leaderboard-dataset (API datasets-server), publié par LMArena",
      "collecte": True, "usages": ["préférence humaine", "code (préférence humaine)", "maths (préférence humaine)",
                                   "requêtes difficiles (préférence humaine)", "vision", "développement web"],
@@ -317,6 +317,19 @@ RESUME_METHODO = {
     "local": "Bancs FYGO (fygo intel bench) : débit de génération médian mesuré sur la machine locale, conditions enregistrées.",
 }
 LMA_DS = "lmarena-ai/leaderboard-dataset"
+# Adresses publiques des classements LMArena (devenu arena.ai), vérifiées le 24/11/2026 dans Firefox et dans
+# https://arena.ai/sitemap.xml : l'ancienne forme /leaderboard/{text|vision|webdev} redirige vers le tableau général,
+# jamais vers la catégorie ; les catégories prennent un tiret (hard-prompts) et non un souligné.
+LMA_SECTIONS = {"text": "chat/text", "vision": "chat/vision", "webdev": "code/webdev"}
+
+
+def lmarena_link(board: str) -> str:
+    """Lien direct vers le classement LMArena d'un tableau « catégorie/clé » (overall = tableau général)."""
+    cat, _, key = (board or "").partition("/")
+    base = LMA_SECTIONS.get(cat)
+    if not base:
+        return "https://arena.ai/leaderboard"
+    return f"https://arena.ai/leaderboard/{base}" + ("" if key in ("", "overall") else "/" + key.replace("_", "-"))
 LMA_BOARDS = {"préférence humaine": ("text", "overall"), "code (préférence humaine)": ("text", "coding"),
               "maths (préférence humaine)": ("text", "math"), "requêtes difficiles (préférence humaine)": ("text", "hard_prompts"),
               "vision": ("vision", "overall"), "développement web": ("webdev", "overall")}
@@ -1009,7 +1022,7 @@ class Observatoire:
                          "score": round(float(r["rating"]), 1), "intervalle": [_num(r.get("rating_lower")), _num(r.get("rating_upper"))],
                          "votes": _num(r.get("vote_count")), "rang": _num(r.get("rank")), "unite": "score Elo (Bradley-Terry) de préférence humaine",
                          "date": clean(str(r.get("leaderboard_publish_date") or ""), 12), "verifie_par_source": True,
-                         "poids_ouverts": bool(lic) and lic.lower() != "proprietary", "site": "https://lmarena.ai/leaderboard"}
+                         "poids_ouverts": bool(lic) and lic.lower() != "proprietary", "site": "https://arena.ai/leaderboard"}
                     res = self.put("benchmarks", f"lma:{config}/{cat}:{model}", d, source="LMArena — jeu de données public",
                                    url=f"https://huggingface.co/datasets/{LMA_DS}", confidence=CONF_HIGH, published=d["date"],
                                    version=d["date"], tracked={k: d[k] for k in ("score", "rang", "date")})
@@ -1080,7 +1093,7 @@ class Observatoire:
                     x["entrant"] = len(pubs) > 1 and pubs[0] < (x.get("date") or "")
         meta = next(b for b in BENCHMARKS if b["id"] == bench)
         meth = self.history("benchmarks", f"methodo:{bench}:{board}")
-        lien = {"lmarena": f"https://lmarena.ai/leaderboard/{board.split('/')[0]}"}.get(bench, meta["url"])
+        lien = lmarena_link(board) if bench == "lmarena" else meta["url"]
         return {"usage": usage, "dimension": DIMENSIONS.get(usage), "benchmark": meta["nom"], "tableau": board,
                 "publication": max((r.get("date") or "" for r in rows), default="") or None, "unite": rows[0]["unite"] if rows else meta.get("unite"),
                 "methodologie": meta["methodologie"], "lien": meta["url"], "reserves": meta.get("reserves", ""),
