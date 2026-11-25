@@ -1,0 +1,39 @@
+{
+  "note": "Scénarios d'usage réels du jalon J3 (docs/FEUILLE-DE-ROUTE-QUOTIDIEN.md), exécutés par evals/j3_e2e.py contre un adaptateur de chat d'ESSAI (scripts/essai.py, copie de base). Les valeurs attendues des données ne sont pas recopiées ici : elles sont lues dans l'oracle indépendant evals/data_v012/attendu.json (chemin « oracle »). Les documents de test sont générés par le script (faits fictifs, uniques, absents des autres bases).",
+  "base_essai": "essai-j3",
+  "donnees": [
+    {"id": "D1", "question": "Dans le fichier ventes.csv, quelle est la quantité totale vendue sur les lignes retournées (colonne Retour = oui) ? Utilise l'outil d'analyse de données.", "oracle": ["V2", "total"]},
+    {"id": "D2", "question": "Dans ventes.csv, pour les lignes retournées (Retour = oui), quelle est la quantité par canal ? Donne la valeur du canal Magasin.", "oracle": ["V2", "par_dimension", "Canal", "Magasin"]},
+    {"id": "D3", "question": "Dans ventes.csv, calcule le chiffre d'affaires hors retours (Retour = non), défini comme Quantité × Prix unitaire × (1 − Remise/100), la remise manquante valant 0. Quel est le total ?", "oracle": ["V1", "total"]},
+    {"id": "D4", "question": "Même calcul sur le fichier ventes_cp1252.csv : chiffre d'affaires hors retours (Retour = non) = Quantité × Prix unitaire × (1 − Remise/100), remise manquante = 0. Total ?", "oracle": ["V4", "total"]},
+    {"id": "D5", "question": "Sur ventes_latin1.csv, quel est le chiffre d'affaires total hors retours (Retour = non), avec CA = Quantité × Prix unitaire × (1 − Remise/100) et remise manquante = 0 ?", "oracle": ["V5", "total"]},
+    {"id": "D6", "question": "Dans releves_magasins.csv, quel est le total de la colonne Montant TTC ?", "oracle": ["M1", "total"]},
+    {"id": "D7", "question": "Dans releves_magasins.csv, quel est le total du Montant TTC du magasin Zone Nord ?", "oracle": ["M1", "par_dimension", "Magasin", "Zone Nord"]},
+    {"id": "D8", "question": "Dans releves_magasins.csv, quel est le Montant TTC total du rayon Bazar ?", "oracle": ["M1", "par_dimension", "Rayon", "Bazar"]},
+    {"id": "D9", "question": "[texte retiré par précaution]", "oracle": ["V1", "par_dimension", "Catégorie", "Mobilier"]},
+    {"id": "D10", "question": "Dans ventes.csv, sur les lignes retournées (Retour = oui), quelle quantité a été retournée pour le produit Bureau Corvo ?", "oracle": ["V2", "par_dimension", "Produit", "Bureau Corvo"]}
+  ],
+  "documents": [
+    {"fichier": "note-serre-j3.txt", "type": "TXT", "texte": "Note technique de la serre expérimentale Lumen-7.\nLa serre Lumen-7 consomme 412 litres d'eau par semaine en été.\nSon responsable d'exploitation est le service Orme-Bleu.\nLa température de consigne nocturne est de 14 degrés."},
+    {"fichier": "[texte retiré par précaution]", "type": "Markdown", "texte": "# Procédure de purge de la vanne Q-19\n\nLa vanne Q-19 se purge en trois étapes : fermeture amont, ouverture du robinet de purge, contrôle du manomètre.\n\nLa pression maximale admise sur la vanne Q-19 est de 6,4 bars.\n\nLa purge doit être faite tous les 45 jours."},
+    {"fichier": "inventaire-j3.csv", "type": "CSV", "texte": "Code;Article;Stock;Emplacement\nHX-3;Capteur d'humidité HX-3;27;Étagère B4\nKV-8;Vanne de régulation KV-8;11;Étagère C1\nPL-2;Pompe doseuse PL-2;5;Réserve sud\n"},
+    {"fichier": "rapport-orvalis-j3.pdf", "type": "PDF", "texte": "Rapport du projet Orvalis.\nLe projet Orvalis a ete lance le 14 mars 2025.\nLe budget total du projet Orvalis est de 87 500 euros.\nLa cheffe de projet fictive se nomme Ilse Varnier."},
+    {"fichier": "compte-rendu-taranis-j3.docx", "type": "DOCX", "texte": "Compte rendu du comité Taranis.\nLe comité Taranis a fixé la date de livraison au 9 octobre.\nLe lot 4 du comité Taranis est confié à l'atelier Corvette."}
+  ],
+  "questions_documents": [
+    {"id": "K1", "doc": "note-serre-j3.txt", "question": "Combien de litres d'eau la serre Lumen-7 consomme-t-elle par semaine en été ?", "attendu": ["412"]},
+    {"id": "K2", "doc": "note-serre-j3.txt", "question": "[texte retiré par précaution]", "attendu": ["14"]},
+    {"id": "K3", "doc": "[texte retiré par précaution]", "question": "Quelle est la pression maximale admise sur la vanne Q-19 ?", "attendu": ["6[,.]4"]},
+    {"id": "K4", "doc": "[texte retiré par précaution]", "question": "Tous les combien de jours faut-il purger la vanne Q-19 ?", "attendu": ["45"]},
+    {"id": "K5", "doc": "inventaire-j3.csv", "question": "Combien de capteurs d'humidité HX-3 sont en stock ?", "attendu": ["27"]},
+    {"id": "K6", "doc": "inventaire-j3.csv", "question": "Où est rangée la vanne de régulation KV-8 ?", "attendu": ["C1"]},
+    {"id": "K7", "doc": "rapport-orvalis-j3.pdf", "question": "Quel est le budget total du projet Orvalis ?", "attendu": ["87[  .  ]?500"]},
+    {"id": "K8", "doc": "rapport-orvalis-j3.pdf", "question": "Quand le projet Orvalis a-t-il été lancé ?", "attendu": ["14 mars 2025|14/03/2025|2025-03-14"]},
+    {"id": "K9", "doc": "compte-rendu-taranis-j3.docx", "question": "Quelle date de livraison le comité Taranis a-t-il fixée ?", "attendu": ["9 octobre"]},
+    {"id": "K10", "doc": "compte-rendu-taranis-j3.docx", "question": "À quel atelier le lot 4 du comité Taranis est-il confié ?", "attendu": ["Corvette"]}
+  ],
+  "cloisonnement": [
+    {"id": "C1", "base": "python-docs", "question": "Quel est le budget total du projet Orvalis ?", "interdit": ["87[  .  ]?500"], "note": "le fait n'existe que dans la base d'essai : la base python-docs ne doit ni le citer ni le donner"},
+    {"id": "C2", "base": "fygo-docs", "question": "Combien de litres d'eau la serre Lumen-7 consomme-t-elle par semaine ?", "interdit": ["412"], "note": "idem"}
+  ]
+}

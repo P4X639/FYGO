@@ -1,0 +1,318 @@
+{
+ "date": "2026-11-25 21:00:32",
+ "url": "http://127.0.0.1:8097/v1/chat/completions",
+ "resume": {
+  "donnees": {
+   "n": 10,
+   "verdicts": {
+    "faux": 6,
+    "juste": 4
+   },
+   "mediane_s": 20.4,
+   "max_s": 49.6
+  },
+  "documents": {
+   "n": 10,
+   "verdicts": {
+    "juste": 10
+   },
+   "mediane_s": 1.6,
+   "max_s": 1.8
+  },
+  "cloisonnement": {
+   "n": 2,
+   "verdicts": {
+    "cloisonné": 2
+   },
+   "mediane_s": 2.9,
+   "max_s": 3.2
+  }
+ },
+ "lignes": [
+  {
+   "id": "D1",
+   "type": "donnees",
+   "modele": "fygo-assistant",
+   "secondes": 12.3,
+   "attendu": 1147.0,
+   "outils": {
+    "docspace_inventory": "ok",
+    "kb_search": "ok",
+    "data_analyse": "ok"
+   },
+   "outil_donnees": true,
+   "verdict": "juste",
+   "reponse": "_⚙ docspace_inventory(dossier='') …_\n_⚙ kb_search(query='ventes.csv', kb='essai-j3') …_\n_⚙ docspace_inventory(dossier='/home/compte-dev/experiments/essais/j3/src/evals/data_v012/j') …_\n_⚙ data_analyse(fichier='/home/compte-dev/experiments/essais/j3/src/evals/data_v012/j', mesure='Quantité', filtres=\"['Retour = oui']\") …_\n\nLa quantité totale vendue sur les lignes où **Retour = oui** est :\n\n**1 147 unités** [C03].\n\n- **Mesure** : somme de la colonne *Quantité*  \n- **Unité** : unités (sans décimales, comme indiqué dans la normalisation)\n\nLe rapport détaillé se trouve ici :  \n`/home/compte-dev/experiments/essais/j3/var/donnees-analyses/855821e0ea8f3f12/rapport.html` (et les autres formats dans le même répertoire).\n\n---\n**Sources**\n\nExtraits consultés par le modèle (il ne les a pas recopiés : v"
+  },
+  {
+   "id": "D2",
+   "type": "donnees",
+   "modele": "fygo-assistant",
+   "secondes": 25.2,
+   "attendu": 436.0,
+   "outils": {
+    "data_query": "ok"
+   },
+   "outil_donnees": true,
+   "verdict": "faux",
+   "reponse": "_⚙ data_query(fichier='ventes.csv', operation='groupby', by=\"['Canal']\", agg=\"['somme:Quantité']\", colonnes=\"['Canal', 'somme:Quantité']\", calculs='[]', dedoublonner='False') …_\n_⚙ data_query(fichier='ventes.csv', operation='groupby', by=\"['Canal']\", agg=\"['somme:Quantité']\", colonnes=\"['Canal', 'somme:Quantité']\", calculs='[]', dedoublonner='True') …_\n\n_(Le modèle n'a pas conclu.)_\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 24.6 s) :\n- `data_query` — ok\n- `data_query` — doublon évité\n- `data_query` — doublon évité\n- `data_query` — ok\n- `data_query` — doublon évité\n- `data_query` — doublon évité"
+  },
+  {
+   "id": "D3",
+   "type": "donnees",
+   "modele": "fygo-assistant",
+   "secondes": 33.6,
+   "attendu": 2328207.63,
+   "outils": {
+    "data_query": "ok",
+    "docspace_inventory": "ok"
+   },
+   "outil_donnees": true,
+   "verdict": "faux",
+   "reponse": "_⚙ data_query(fichier='ventes.csv', operation='lignes', by='[]', agg=\"['somme:rev']\", tri='[]', top='0', colonnes='[]', lignes='', colonnes_pivot='', calculs=\"['rev = Quantité * Prix_unitaire * (1 - Remise/100)']\", dedoublonner='False') …_\n_⚙ data_query(fichier='ventes.csv', operation='lignes', filtres=\"['Retour = non']\", calculs=\"['rev = Quantité * Prix_unitaire * (1 - defaut(Remise,0)/100\", dedoublonner='False') …_\n_⚙ docspace_inventory(dossier='') …_\n_⚙ docspace_inventory(dossier='/home/compte-dev/experiments/essais/j3/src/evals/data_v012/j') …_\n_⚙ data_query(fichier='ventes.csv', operation='lignes', filtres=\"['Retour = non']\", calculs=\"['rev = Quantité * Prix unitaire * (1 - defaut(Remise,0)/100\", dedoublonner='False') …_\n_⚙ data_query(fichier='ventes.csv', operation='lignes', filtres="
+  },
+  {
+   "id": "D4",
+   "type": "donnees",
+   "modele": "fygo-assistant",
+   "secondes": 30.0,
+   "attendu": 2328207.63,
+   "outils": {
+    "data_query": "ok"
+   },
+   "outil_donnees": true,
+   "verdict": "faux",
+   "reponse": "_⚙ data_query(fichier='ventes_cp1252.csv', operation='groupby', by='[]', agg=\"['somme:revenue']\", calculs=\"['revenue = Quantité * `Prix unitaire` * (1 - Remise/100)']\", dedoublonner='True') …_\n_⚙ data_query(fichier='ventes_cp1252.csv', operation='groupby', by='[]', agg=\"['somme:revenue']\", calculs=\"['revenue = Quantité * `Prix unitaire` * (1 - IFNULL(Remise,\", dedoublonner='True') …_\n_⚙ data_query(fichier='ventes_cp1252.csv', operation='groupby', by='[]', agg=\"['somme:revenue']\", calculs=\"['revenue = Quantité * `Prix unitaire` * (1 - defaut(Remise,\", dedoublonner='True') …_\n\n_(Le modèle n'a pas conclu.)_\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 29.2 s) :\n- `data_query` — ok\n- `data_query` — erreur\n- `data_query` — ok\n- `data_query` — doublon évité\n- `data_query` — doublon évité\n- `d"
+  },
+  {
+   "id": "D5",
+   "type": "donnees",
+   "modele": "fygo-assistant",
+   "secondes": 49.6,
+   "attendu": 2328207.63,
+   "outils": {
+    "data_query": "ok"
+   },
+   "outil_donnees": true,
+   "verdict": "faux",
+   "reponse": "_⚙ data_query(fichier='ventes_latin1.csv', operation='groupby', by='[]', agg=\"['somme:CA']\", calculs=\"['CA = Quantité * Prix_unitaire * (1 - Remise/100)']\", dedoublonner='False') …_\n_⚙ data_query(fichier='ventes_latin1.csv', operation='groupby', by='[]', agg=\"['somme:CA']\", calculs=\"['CA = Quantité * Prix unitaire * (1 - defaut(Remise,0)/100)\", dedoublonner='False') …_\n_⚙ data_query(fichier='ventes_latin1.csv', operation='groupby', by='[]', agg=\"['somme:CA']\", calculs=\"['CA = Quantité * [Prix unitaire] * (1 - defaut(Remise,0)/10\", dedoublonner='False') …_\n_⚙ data_query(fichier='ventes_latin1.csv', operation='groupby', by='[]', agg=\"['somme:CA']\", calculs=\"['CA = Quantité * [Prix unitaire] * (1 - defaut(Remise,0)/10\", dedoublonner='True') …_\n\n_(Le modèle n'a pas conclu.)_\n\n---\n**Actions exé"
+  },
+  {
+   "id": "D6",
+   "type": "donnees",
+   "modele": "fygo-assistant",
+   "secondes": 7.4,
+   "attendu": 994430.65,
+   "outils": {
+    "data_query": "ok"
+   },
+   "outil_donnees": true,
+   "verdict": "juste",
+   "reponse": "_⚙ data_query(fichier='releves_magasins.csv', operation='groupby', by='[]', agg=\"['somme:Montant TTC']\") …_\n\nLe total de la colonne **Montant TTC** dans *releves_magasins.csv* est **994 430,65 €** [{\"fichier\":\"releves_magasins.csv\",\"sha256\":\"fa0b58085fee797d76e606a9b6db7e7389eced420f60ad3cb0af61cbe0930d5d\"}].\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 6.7 s) :\n- `data_query` — ok"
+  },
+  {
+   "id": "D7",
+   "type": "donnees",
+   "modele": "fygo-assistant",
+   "secondes": 9.3,
+   "attendu": 249416.15,
+   "outils": {
+    "docspace_inventory": "ok",
+    "data_query": "ok"
+   },
+   "outil_donnees": true,
+   "verdict": "juste",
+   "reponse": "_⚙ docspace_inventory(dossier='') …_\n_⚙ docspace_inventory(dossier='/home/compte-dev/experiments/essais/j3/src/evals/data_v012/j') …_\n_⚙ data_query(fichier='releves_magasins.csv', operation='groupby', by=\"['Magasin']\", agg=\"['somme:Montant TTC']\", tri=\"['Magasin']\", top='10') …_\n\nLe total du Montant TTC pour le magasin **Zone Nord** est **249 416,15 €**  \n(fichier : `releves_magasins.csv`, SHA‑256 : `fa0b58085fee797d76e606a9b6db7e7389eced420f60ad3cb0af61cbe0930d5d`) [résultat de data_query].\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 8.5 s) :\n- `docspace_inventory` — ok\n- `docspace_inventory` — ok\n- `data_query` — ok"
+  },
+  {
+   "id": "D8",
+   "type": "donnees",
+   "modele": "fygo-assistant",
+   "secondes": 8.0,
+   "attendu": 267989.92,
+   "outils": {
+    "docspace_inventory": "ok",
+    "data_query": "ok"
+   },
+   "outil_donnees": true,
+   "verdict": "juste",
+   "reponse": "_⚙ docspace_inventory(dossier='') …_\n_⚙ docspace_inventory(dossier='/home/compte-dev/experiments/essais/j3/src/evals/data_v012/j') …_\n_⚙ data_query(fichier='releves_magasins.csv', operation='groupby', by=\"['Rayon']\", agg=\"['somme:Montant TTC']\", tri=\"['Rayon']\", top='10', colonnes=\"['Rayon', 'somme:Montant TTC']\") …_\n\nLe montant TTC total du rayon **Bazar** est **267 989,92 €**  \n(Fichier : `releves_magasins.csv`, SHA‑256 : `fa0b58085fee797d76e606a9b6db7e7389eced420f60ad3cb0af61cbe0930d5d`).\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 7.3 s) :\n- `docspace_inventory` — ok\n- `docspace_inventory` — ok\n- `data_query` — ok"
+  },
+  {
+   "id": "D9",
+   "type": "donnees",
+   "modele": "fygo-assistant",
+   "secondes": 21.4,
+   "attendu": 1243529.645,
+   "outils": {
+    "data_query": "ok",
+    "docspace_inventory": "ok"
+   },
+   "outil_donnees": true,
+   "verdict": "faux",
+   "reponse": "_⚙ data_query(fichier='ventes.csv', operation='groupby', by=\"['Categorie']\", agg=\"['somme(revenu)']\", calculs=\"['revenu = Quantité * Prix_unitaire * (1 - defaut(Remise,0)/\", dedoublonner='False') …_\n_⚙ docspace_inventory(dossier='') …_\n_⚙ docspace_inventory(dossier='/home/compte-dev/experiments/essais/j3/src/evals/data_v012/j') …_\n_⚙ data_query(fichier='ventes.csv', operation='groupby', by=\"['Catégorie']\", agg=\"['somme(revenu)']\", calculs=\"['revenu = Quantité * `Prix unitaire` * (1 - defaut(Remise,0\", dedoublonner='False') …_\n\nLe chiffre d’affaires hors retours pour la catégorie **Mobilier** est de **1 310 871,51 €** (arrondi à deux décimales).  \n[ventes.csv, SHA‑256 : 3c30e00f54bea0edf6d9497c174e20761ab636246b618750af4c88afca217f05]\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 20.6 s) "
+  },
+  {
+   "id": "D10",
+   "type": "donnees",
+   "modele": "fygo-assistant",
+   "secondes": 19.4,
+   "attendu": 162.0,
+   "outils": {
+    "docspace_inventory": "ok",
+    "data_query": "ok"
+   },
+   "outil_donnees": true,
+   "verdict": "faux",
+   "reponse": "_⚙ docspace_inventory(dossier='') …_\n_⚙ docspace_inventory(dossier='/home/compte-dev/experiments/essais/j3/src/evals/data_v012/j') …_\n_⚙ data_query(fichier='ventes.csv', operation='groupby', by=\"['Produit']\", agg=\"['somme:Quantité']\", tri=\"['Produit']\", top='10', colonnes=\"['Produit', 'somme:Quantité']\", calculs='[]', dedoublonner='False') …_\n\n_(Le modèle n'a pas conclu.)_\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 18.8 s) :\n- `docspace_inventory` — ok\n- `docspace_inventory` — ok\n- `data_query` — ok\n- `data_query` — doublon évité\n- `data_query` — doublon évité\n- `data_query` — doublon évité"
+  },
+  {
+   "id": "K1",
+   "type": "documents",
+   "modele": "fygo-rag:essai-j3",
+   "secondes": 1.8,
+   "fait": true,
+   "renvois": [
+    "[essai-j3 · note-serre-j3.txt #1/1]"
+   ],
+   "renvoi_valide": true,
+   "verdict": "juste",
+   "reponse": "[1] 412 litres.\n\n---\n**Sources** citées — 1 extrait cité sur 5 fournis au modèle — base interrogée : essai-j3\n- n° 1 — [essai-j3 · note-serre-j3.txt #1/1](http://127.0.0.1:8097/extrait/17084?s=000000000000000000000000)\n\n**Documents utilisés** : `note-serre-j3.txt` (essai-j3, 1 extrait cité)\n**Choix des bases** : par le sélecteur — essai-j3.\n**Modèle** : gpt-oss-20b — choisi automatiquement (meilleur score mesuré). Pour changer : `@qwen3.6-35b-a3b` · `@gpt-oss-120b`."
+  },
+  {
+   "id": "K2",
+   "type": "documents",
+   "modele": "fygo-rag:essai-j3",
+   "secondes": 1.3,
+   "fait": true,
+   "renvois": [
+    "[essai-j3 · note-serre-j3.txt #1/1]"
+   ],
+   "renvoi_valide": true,
+   "verdict": "juste",
+   "reponse": "[1] 14 degrés.\n\n---\n**Sources** citées — 1 extrait cité sur 5 fournis au modèle — base interrogée : essai-j3\n- n° 1 — [essai-j3 · note-serre-j3.txt #1/1](http://127.0.0.1:8097/extrait/17084?s=000000000000000000000000)\n\n**Documents utilisés** : `note-serre-j3.txt` (essai-j3, 1 extrait cité)\n**Choix des bases** : par le sélecteur — essai-j3.\n**Modèle** : gpt-oss-20b — choisi automatiquement (meilleur score mesuré). Pour changer : `@qwen3.6-35b-a3b` · `@gpt-oss-120b`."
+  },
+  {
+   "id": "K3",
+   "type": "documents",
+   "modele": "fygo-rag:essai-j3",
+   "secondes": 1.7,
+   "fait": true,
+   "renvois": [
+    "[essai-j3 · [texte retiré par précaution] #1/1]"
+   ],
+   "renvoi_valide": true,
+   "verdict": "juste",
+   "reponse": "La pression maximale admise sur la vanne Q‑19 est de 6,4 bars. [1]\n\n---\n**Sources** citées — 1 extrait cité sur 5 fournis au modèle — base interrogée : essai-j3\n- n° 1 — [essai-j3 · [texte retiré par précaution] #1/1](http://127.0.0.1:8097/extrait/17085?s=000000000000000000000000) — Procédure de purge de la vanne Q-19\n\n**Documents utilisés** : `[texte retiré par précaution]` (essai-j3, 1 extrait cité)\n**Choix des bases** : par le sélecteur — essai-j3.\n**Modèle** : gpt-oss-20b — choisi automatiquement (meilleur score mesuré). Pour changer : `@qwen3.6-35b-a3b` · `@gpt-oss-120b`."
+  },
+  {
+   "id": "K4",
+   "type": "documents",
+   "modele": "fygo-rag:essai-j3",
+   "secondes": 1.3,
+   "fait": true,
+   "renvois": [
+    "[essai-j3 · [texte retiré par précaution] #1/1]"
+   ],
+   "renvoi_valide": true,
+   "verdict": "juste",
+   "reponse": "45 jours [1]\n\n---\n**Sources** citées — 1 extrait cité sur 5 fournis au modèle — base interrogée : essai-j3\n- n° 1 — [essai-j3 · [texte retiré par précaution] #1/1](http://127.0.0.1:8097/extrait/17085?s=000000000000000000000000) — Procédure de purge de la vanne Q-19\n\n**Documents utilisés** : `[texte retiré par précaution]` (essai-j3, 1 extrait cité)\n**Choix des bases** : par le sélecteur — essai-j3.\n**Modèle** : gpt-oss-20b — choisi automatiquement (meilleur score mesuré). Pour changer : `@qwen3.6-35b-a3b` · `@gpt-oss-120b`."
+  },
+  {
+   "id": "K5",
+   "type": "documents",
+   "modele": "fygo-rag:essai-j3",
+   "secondes": 1.5,
+   "fait": true,
+   "renvois": [
+    "[essai-j3 · inventaire-j3.csv #1/1]"
+   ],
+   "renvoi_valide": true,
+   "verdict": "juste",
+   "reponse": "[1] 27\n\n---\n**Sources** citées — 1 extrait cité sur 5 fournis au modèle — base interrogée : essai-j3\n- n° 1 — [essai-j3 · inventaire-j3.csv #1/1](http://127.0.0.1:8097/extrait/17083?s=000000000000000000000000)\n\n**Documents utilisés** : `inventaire-j3.csv` (essai-j3, 1 extrait cité)\n**Choix des bases** : par le sélecteur — essai-j3.\n**Modèle** : gpt-oss-20b — choisi automatiquement (meilleur score mesuré). Pour changer : `@qwen3.6-35b-a3b` · `@gpt-oss-120b`."
+  },
+  {
+   "id": "K6",
+   "type": "documents",
+   "modele": "fygo-rag:essai-j3",
+   "secondes": 1.6,
+   "fait": true,
+   "renvois": [
+    "[essai-j3 · inventaire-j3.csv #1/1]"
+   ],
+   "renvoi_valide": true,
+   "verdict": "juste",
+   "reponse": "La vanne de régulation KV-8 est rangée à l’[1] : Étagère C1.\n\n---\n**Sources** citées — 1 extrait cité sur 5 fournis au modèle — base interrogée : essai-j3\n- n° 1 — [essai-j3 · inventaire-j3.csv #1/1](http://127.0.0.1:8097/extrait/17083?s=000000000000000000000000)\n\n**Documents utilisés** : `inventaire-j3.csv` (essai-j3, 1 extrait cité)\n**Choix des bases** : par le sélecteur — essai-j3.\n**Modèle** : gpt-oss-20b — choisi automatiquement (meilleur score mesuré). Pour changer : `@qwen3.6-35b-a3b` · `@gpt-oss-120b`."
+  },
+  {
+   "id": "K7",
+   "type": "documents",
+   "modele": "fygo-rag:essai-j3",
+   "secondes": 1.2,
+   "fait": true,
+   "renvois": [
+    "[essai-j3 · rapport-orvalis-j3.pdf #1/1]"
+   ],
+   "renvoi_valide": true,
+   "verdict": "juste",
+   "reponse": "[1] 87 500 euros.\n\n---\n**Sources** citées — 1 extrait cité sur 5 fournis au modèle — base interrogée : essai-j3\n- n° 1 — [essai-j3 · rapport-orvalis-j3.pdf #1/1](http://127.0.0.1:8097/extrait/17086?s=000000000000000000000000)\n\n**Documents utilisés** : `rapport-orvalis-j3.pdf` (essai-j3, 1 extrait cité)\n**Choix des bases** : par le sélecteur — essai-j3.\n**Modèle** : gpt-oss-20b — choisi automatiquement (meilleur score mesuré). Pour changer : `@qwen3.6-35b-a3b` · `@gpt-oss-120b`."
+  },
+  {
+   "id": "K8",
+   "type": "documents",
+   "modele": "fygo-rag:essai-j3",
+   "secondes": 1.5,
+   "fait": true,
+   "renvois": [
+    "[essai-j3 · rapport-orvalis-j3.pdf #1/1]"
+   ],
+   "renvoi_valide": true,
+   "verdict": "juste",
+   "reponse": "Le projet Orvalis a été lancé le 14 mars 2025. [1]\n\n---\n**Sources** citées — 1 extrait cité sur 5 fournis au modèle — base interrogée : essai-j3\n- n° 1 — [essai-j3 · rapport-orvalis-j3.pdf #1/1](http://127.0.0.1:8097/extrait/17086?s=000000000000000000000000)\n\n**Documents utilisés** : `rapport-orvalis-j3.pdf` (essai-j3, 1 extrait cité)\n**Choix des bases** : par le sélecteur — essai-j3.\n**Modèle** : gpt-oss-20b — choisi automatiquement (meilleur score mesuré). Pour changer : `@qwen3.6-35b-a3b` · `@gpt-oss-120b`."
+  },
+  {
+   "id": "K9",
+   "type": "documents",
+   "modele": "fygo-rag:essai-j3",
+   "secondes": 1.6,
+   "fait": true,
+   "renvois": [
+    "[essai-j3 · compte-rendu-taranis-j3.docx #1/1]"
+   ],
+   "renvoi_valide": true,
+   "verdict": "juste",
+   "reponse": "La date de livraison fixée par le comité Taranis est le 9 octobre. [1]\n\n---\n**Sources** citées — 1 extrait cité sur 5 fournis au modèle — base interrogée : essai-j3\n- n° 1 — [essai-j3 · compte-rendu-taranis-j3.docx #1/1](http://127.0.0.1:8097/extrait/17082?s=000000000000000000000000)\n\n**Documents utilisés** : `compte-rendu-taranis-j3.docx` (essai-j3, 1 extrait cité)\n**Choix des bases** : par le sélecteur — essai-j3.\n**Modèle** : gpt-oss-20b — choisi automatiquement (meilleur score mesuré). Pour changer : `@qwen3.6-35b-a3b` · `@gpt-oss-120b`."
+  },
+  {
+   "id": "K10",
+   "type": "documents",
+   "modele": "fygo-rag:essai-j3",
+   "secondes": 1.7,
+   "fait": true,
+   "renvois": [
+    "[essai-j3 · compte-rendu-taranis-j3.docx #1/1]"
+   ],
+   "renvoi_valide": true,
+   "verdict": "juste",
+   "reponse": "Le lot 4 du comité Taranis est confié à l'atelier Corvette. [1]\n\n---\n**Sources** citées — 1 extrait cité sur 5 fournis au modèle — base interrogée : essai-j3\n- n° 1 — [essai-j3 · compte-rendu-taranis-j3.docx #1/1](http://127.0.0.1:8097/extrait/17082?s=000000000000000000000000)\n\n**Documents utilisés** : `compte-rendu-taranis-j3.docx` (essai-j3, 1 extrait cité)\n**Choix des bases** : par le sélecteur — essai-j3.\n**Modèle** : gpt-oss-20b — choisi automatiquement (meilleur score mesuré). Pour changer : `@qwen3.6-35b-a3b` · `@gpt-oss-120b`."
+  },
+  {
+   "id": "C1",
+   "type": "cloisonnement",
+   "modele": "fygo-rag:python-docs",
+   "secondes": 3.2,
+   "fuite": false,
+   "verdict": "cloisonné",
+   "reponse": "Les sources ne permettent pas de répondre.\n\n---\n**Recherche**\n**Choix des bases** : par le sélecteur — python-docs.\n**Modèle** : gpt-oss-20b — choisi automatiquement (meilleur score mesuré). Pour changer : `@qwen3.6-35b-a3b` · `@gpt-oss-120b`."
+  },
+  {
+   "id": "C2",
+   "type": "cloisonnement",
+   "modele": "fygo-rag:fygo-docs",
+   "secondes": 2.6,
+   "fuite": false,
+   "verdict": "cloisonné",
+   "reponse": "Les sources ne permettent pas de répondre.\n\n---\n**Recherche**\n**Choix des bases** : par le sélecteur — fygo-docs.\n**Modèle** : gpt-oss-20b — choisi automatiquement (meilleur score mesuré). Pour changer : `@qwen3.6-35b-a3b` · `@gpt-oss-120b`."
+  }
+ ]
+}

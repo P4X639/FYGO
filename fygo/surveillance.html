@@ -153,6 +153,7 @@ async function vue() {
   const res = o.ressources || {};
   return [
     card(null, el("div", {class: "global"}, el("span", {class: "big n-" + o.etat_global}, "État global : " + (LABELS[o.etat_global] || o.etat_global)),
+      o.motif_etat ? el("span", {class: "mut"}, o.motif_etat) : null,
       el("span", {class: "mut"}, `dernière vérification ${date(o.fraicheur.dernier_passage)} (il y a ${dur(o.fraicheur.anciennete_s)}) · ${o.controles.total} contrôles : ${o.controles.ok} normaux, ${o.controles.avertissement} avertissements, ${o.controles.critique} critiques, ${o.controles.inconnu} inconnus`)),
       o.version ? el("p", {class: "small mut"}, "Version servie : " + (o.version.label || "—")) : null),
     el("div", {class: "grid"}, tile("Services actifs", `${o.services_actifs.length} / ${o.services_actifs.length + o.services_indisponibles.length}`, o.services_indisponibles.length ? "critique" : "ok"),

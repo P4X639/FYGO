@@ -1,7 +1,14 @@
 [Unit]
 Description=FYGO OS — veille planifiée (versions, dépôts, modèles) ; n'installe rien
+# V0.20 (résilience) : comme la collecte Intel, cette unité interroge le réseau (api.github.com, huggingface.co) et son
+# minuteur est rattrapé au démarrage (Persistent=true), souvent avant le DNS : attente bornée par fygo.reseau, puis relance
+# bornée sur le code 75 (3 essais en 2 h au plus), puis échec visible pour la Surveillance.
+StartLimitIntervalSec=2h
+StartLimitBurst=3
 
 [Service]
 Type=oneshot
 WorkingDirectory=%h/workspace/fygo-os
-ExecStart=/usr/bin/python3 -m fygo watch
+ExecStart=/usr/bin/python3 -m fygo.reseau --delai 300 --hote api.github.com --hote huggingface.co -- /usr/bin/python3 -m fygo watch
+RestartForceExitStatus=75
+RestartSec=10min

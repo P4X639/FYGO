@@ -570,6 +570,8 @@ def _data_query_raw(a, args, convo):
     if kind is None:
         raise ValueError("operation : groupby, lignes, pivot ou anomalies")
     top = args.get("top")
+    if isinstance(top, str) and top.strip().isdigit():      # J3 (25/11) : gpt-oss envoie les nombres en texte (« '1' »)
+        top = int(top.strip())
     if top is not None and (not isinstance(top, int) or isinstance(top, bool) or not 1 <= top <= 1000):
         raise ValueError("top : entier de 1 à 1000")
     op = {"type": kind, "fichier": _data_file(a, args.get("fichier")), "feuille": args.get("feuille") or None,
@@ -658,11 +660,19 @@ def _expr_brackets(expr: str, names: list[str]) -> str:
 def _sort_spec(v: str) -> str:
     """« X desc » / « X DESC » / « -X » → « X:desc » (forme attendue)."""
     import re as _re
+    from fygo.dataset import AGGS
     v = str(v).strip()
     m = _re.fullmatch(r"(.+?)\s+(asc|desc)", v, _re.I)
     if m:
-        return f"{m.group(1)}:{m.group(2).lower()}"
-    return v[1:] + ":desc" if v.startswith("-") and len(v) > 1 else v
+        v = f"{m.group(1)}:{m.group(2).lower()}"
+    elif v.startswith("-") and len(v) > 1:
+        v = v[1:] + ":desc"
+    # J3 (25/11) : le tri reprend la forme de l'agrégat (« somme:Quantité:desc ») alors que la colonne produite s'appelle
+    # « somme(Quantité) » : réécrit dans la forme produite (sens d'origine conservé, rien d'autre n'est deviné)
+    m = _re.fullmatch(r"(" + "|".join(AGGS) + r"):(.+?)(?::(asc|desc))?", v, _re.I)
+    if m:
+        v = f"{m.group(1).lower()}({m.group(2)})" + (f":{m.group(3).lower()}" if m.group(3) else "")
+    return v
 
 
 def _data_columns(a, args) -> list[str]:
