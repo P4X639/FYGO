@@ -1010,3 +1010,25 @@ Autorisations du propriétaire (25/11) appliquées sur main :
 
 Développement de la mission (branche `v020` du clone ~/experiments/fygo-v020, non fusionnée) : voir le rapport final de
 mission.
+
+### Fin de mission V0.20 (25/11, 22 h 45) — candidate `v020-rc1`, NON fusionnée
+
+- Branche `v020` (dd04b90) rapatriée sans fusion. Clones : ~/experiments/fygo-v020, -integ, -docs et -j3.
+- Rapport : `git show v020-rc1:NIGHT_REPORT_V020.md`. Assistant : `git show v020-rc1:docs/V020-ASSISTANT-JEU10.md`.
+- **Assistant** : rc4 sur le jeu 10 donne 35/40, 2 et 1 refus injustifiés, 0 vide, 0 absence inventée, mais un p95 de
+  44,7 s contre 31,7 s en prod. Critère 6 non rempli : **non recommandé**. Le palier 4 reste en production.
+- **n-grammes** : génération +3,6 %, non retenu.
+- **fygo-docs** : la nouvelle indexation, prête dans une base parallèle, donne 16/20 justes avec renvoi pertinent contre
+  1/20 pour l'ancienne. Bascule non faite.
+- **J3** : documents 10/10 en essai ; outils de données 4/10 (déconseillés) ; pas de recherche web dans le chat.
+- **Résilience** : la Surveillance affiche « inconnu » si les données sont insuffisantes (sur la branche). SQLite tient
+  60/60 SIGKILL sur copies.
+
+#### En attente du propriétaire (25/11), par ordre d'intérêt
+
+1. Fusion de `v020-rc1`, palier 1 : redémarrage de fygo-ui et de fygo-chat-adapter.
+2. Bascule de fygo-docs vers la nouvelle indexation.
+3. Installation de fygo-garder-chaud et de l'unité fygo-watch corrigée.
+4. Chantier suivant de l'Assistant : budget de bout en bout de la revérification, indice de base précoce, jeu n° 11.
+5. J3 : dépôt de documents depuis le chat ; recherche web dans le chat.
+6. Restent ouverts du 24/11 : identité par compte, téléchargements, OCR.
