@@ -1,0 +1,51 @@
+{
+ "mission": "V0.22, sous-agent A+G",
+ "date": "2026-11-26",
+ "jeu_12": {
+  "sha256": {"valeur": "295aba54749d5b25f696c07a6c4e05340484a707f38590ddc61d1d7d98f7e2ae", "nature": "mesuré"},
+  "passages": {"valeur": 2, "nature": "mesuré"},
+  "prod_palier4": {
+   "justes_sur_40": {"valeur": 13, "par_passage": [12, 14], "nature": "mesuré"},
+   "fausses": {"valeur": 4, "nature": "mesuré"},
+   "vides": {"valeur": 8, "nature": "mesuré"},
+   "refus_injustifies": {"valeur": 2.5, "par_passage": [2, 3], "nature": "mesuré"},
+   "absences_inventees": {"valeur": 0.5, "nature": "mesuré"},
+   "renvois_justificatifs": {"valeur": 6.5, "nature": "mesuré"},
+   "latence_mediane_s": {"valeur": 11.1, "nature": "mesuré"},
+   "latence_p95_s": {"valeur": 29.2, "nature": "mesuré"}
+  },
+  "rc5": {
+   "justes_sur_40": {"valeur": 35, "par_passage": [35, 35], "nature": "mesuré"},
+   "fausses": {"valeur": 0.5, "nature": "mesuré"},
+   "vides": {"valeur": 0, "nature": "mesuré"},
+   "refus_injustifies": {"valeur": 1, "par_passage": [1, 1], "nature": "mesuré"},
+   "absences_inventees": {"valeur": 0, "nature": "mesuré"},
+   "abstentions_justes_sur_4": {"par_passage": [4, 4], "nature": "mesuré"},
+   "renvois_justificatifs": {"valeur": 26, "nature": "mesuré"},
+   "latence_mediane_s": {"valeur": 9.1, "nature": "mesuré"},
+   "latence_p95_s": {"valeur": 25.4, "nature": "mesuré"}
+  },
+  "comparaison_prod_rc5": {"ecart_justes": 22.0, "ic95": [16.5, 27.5], "mcnemar_p": "< 0,001", "regressions": 2, "nature": "mesuré"},
+  "criteres_remplis": {"valeur": "8/8 (critère 7 tout juste : 2 régressions)", "nature": "mesuré"}
+ },
+ "scenarios_quotidiens": {
+  "palier4_v021_essai": {"justes": "27/32", "nature": "mesuré (V0.21, après relecture)"},
+  "rc5_essai_config_production": {"justes": "31/32", "justes_auto": "27/32", "latence_mediane_s": 6.9, "latence_max_s": 38.1, "nature": "mesuré (après relecture)"},
+  "rc5_production_reelle": {"justes": "22/24 + 1 partiel", "justes_auto": "21/24", "latence_mediane_s": 9.7, "latence_max_s": 41.3, "nature": "mesuré (après relecture)"},
+  "mission_M1_essai": {"valeur": "lancée après « oui », terminée en 12 min, statut needs_review (terminée, non validée)", "nature": "mesuré"}
+ },
+ "ressources": {
+  "premier_fragment_20b_chaud_s": {"valeur": 0.04, "nature": "mesuré"},
+  "premier_fragment_20b_froid_s": {"valeur": 6.3, "nature": "mesuré"},
+  "vram_20b_gio": {"valeur": 12.0, "nature": "mesuré"},
+  "puissance_repos_20b_charge_w": {"valeur": 6.9, "nature": "mesuré (amdgpu power1_average)"},
+  "puissance_repos_20b_decharge_w": {"valeur": 7.1, "nature": "mesuré (amdgpu power1_average)"},
+  "puissance_cpu_paquet": {"valeur": null, "nature": "non mesuré (RAPL illisible sans privilège)"},
+  "chargement_qwen36_s": {"valeur": 12.0, "vram_gio": 21.2, "nature": "mesuré"},
+  "chargement_120b_s": {"valeur": 41.7, "vram_apres_gio": 82.2, "decharges": ["gpt-oss-20b", "embed"], "nature": "mesuré"},
+  "retour_20b_apres_120b_s": {"valeur": 7.0, "nature": "mesuré"},
+  "garder_chaud_sollicitations": {"valeur": 29, "mediane_s": 0.14, "max_s": 1.57, "evitees_banc": 20, "nature": "mesuré (journal)"},
+  "thermique_max": {"gpu_c": 87, "cpu_c": 93.8, "w": 133, "nature": "mesuré (jeu 12)"},
+  "ubatch_2048_stabilite": {"valeur": "0 OOM, 0 assert, 0 HTTP 5xx, 0 redémarrage sur ~20 h", "nature": "mesuré (journal fygo-llm)"}
+ }
+}
