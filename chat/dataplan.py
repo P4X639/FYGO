@@ -671,7 +671,7 @@ def schema_json(sch: Schema) -> dict:
                 "periode": {"type": "object", "additionalProperties": False, "properties": {
                     "colonne": {"enum": sch.dates() or ["(aucune)"]}, "sorte": {"enum": ["annee", "trimestre", "mois"]},
                     "valeur": {"type": "string", "maxLength": 10}}},
-                "regroupement": {"enum": sch.textes() + ["(aucun)"]},
+                "regroupement": {"enum": ["(aucun)"] + [c for c in sch.textes() if c in sch.valeurs]},
                 "ordre": {"enum": ["desc", "asc"]},
                 "top": {"type": "integer", "minimum": 0, "maximum": 50},
                 "motif": {"type": "string", "maxLength": 200}}}
@@ -684,7 +684,7 @@ def consigne_schema(sch: Schema, fichier: str) -> str:
             "Règles : chaque condition de la demande devient un filtre (valeur exacte du fichier) ; année / trimestre (AAAA-T1) / "
             "mois (AAAA-MM) vont dans « periode » ; dates de filtre au format AAAA-MM-JJ ; « formule » (si mesure = « (formule) ») "
             "s'écrit avec les noms de colonnes entre crochets, opérateurs + - * / et defaut([X], 0) pour une valeur manquante "
-            "valant 0 ; « le plus / le moins » → regroupement + ordre + top ; « liste les N … » → operation lignes ; "
+            "valant 0 ; regroupement = « (aucun) » et top = 0 SAUF si l'on demande quel groupe arrive en tête (« quel X … le plus / le moins » → regroupement X, ordre, top) ou un total « par X » ; « liste les N … » → operation lignes ; "
             "si la demande est impossible avec ce fichier → operation impossible et motif.")
 
 
@@ -750,7 +750,7 @@ def depuis_schema(obj: dict, path: str, sch: Schema) -> Plan | Refus:
         spec, label = f"{ag}:{mes}", f"{ag}({mes})"
     args = {"fichier": path, "operation": "groupby", "agg": [spec], **({"filtres": filtres} if filtres else {}), **common}
     by = obj.get("regroupement")
-    if by in sch.textes():
+    if by in sch.textes() and by in sch.valeurs:
         args.update(by=[by], tri=[f"{label}:{obj.get('ordre') or 'desc'}"])
         if obj.get("top"):
             args["top"] = int(obj["top"])
