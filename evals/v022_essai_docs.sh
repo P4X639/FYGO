@@ -32,7 +32,18 @@ case "$1" in
     cd $D; python3 scripts/essai.py creer $N --ref v022-docs --depot $D --port $AP --copie-base | tail -1
     python3 -c "import secrets;print(secrets.token_urlsafe(18))" > $E/var/owui-admin-pass; chmod 600 $E/var/owui-admin-pass
     sed 's#^url = "http://127.0.0.1:8888"#url = "http://127.0.0.1:8087"#' $E/fygo.toml > $E/fygo-faux.toml
-    adapter; owui; touch $E/var/owui-pret; echo "prêt $(cat $E/essai.json | python3 -c 'import json,sys;print(json.load(sys.stdin).get("commit"))')";;
+    adapter; owui; touch $E/var/owui-pret
+    python3 - "$OP" "$E/var/owui-admin-pass" <<'PY'
+import json, sys, urllib.request
+port, pw = sys.argv[1], open(sys.argv[2]).read().strip()
+def h(m, u, t=None, d=None):
+    r = urllib.request.Request(f"http://127.0.0.1:{port}{u}", json.dumps(d).encode() if d else None,
+                               {"Content-Type": "application/json", **({"Authorization": "Bearer " + t} if t else {})}, method=m)
+    return json.load(urllib.request.urlopen(r))
+t = h("POST", "/api/v1/auths/signin", d={"email": "essai-a@fygo.local", "password": pw})["token"]
+print("compte B :", h("POST", "/api/v1/auths/add", t, {"name": "Essai B", "email": "essai-b@fygo.local", "password": pw, "role": "user"})["role"])
+PY
+    echo "prêt $(cat $E/essai.json | python3 -c 'import json,sys;print(json.load(sys.stdin).get("commit"))')";;
   relancer)   # après un commit sur v022-docs : nouvelle extraction de code, données Open WebUI conservées
     systemctl --user stop fygo-essai-$N-adapter 2>/dev/null || true
     git -C $E/src fetch -q $D v022-docs && git -C $E/src checkout -q --detach FETCH_HEAD; adapter; echo "adaptateur sur $(git -C $E/src log --oneline -1)";;
