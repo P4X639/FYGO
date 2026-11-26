@@ -1119,3 +1119,33 @@ Sauvegarde fygo-full-20261126-104310 vérifiée 14/14. Chaque composant se retir
 5. **fygo-watch.timer activé** (chaque jour à 6 h 15, délai aléatoire de 10 min, attente DNS).
    - Passage mesuré : 25 s, 0 erreur, n'installe rien.
    - Retour : `systemctl --user disable --now fygo-watch.timer`.
+
+### Fin de mission V0.22 (26/11, vers 17 h 30) — candidate `v022-rc1`, NON fusionnée
+
+- Rapport : NIGHT_REPORT_V022.md. Guide d'usage : docs/DEMARRAGE-RAPIDE.md. Bilan dans l'onglet Efficacité :
+  docs/V022-EFFICACITE.json.
+- **En production** (section 1 ci-dessus) : rc5, documents joints, web sur demande, fygo-watch.
+  - Jeu n° 12 : rc5 35/40, 0 vide, p95 25,4 s, 8 critères.
+  - Usage quotidien : 31/32 en essai, 22/24 sur la production réelle.
+- **Candidate `v022-rc1`** (1 150 tests OK) : correctifs de défauts **réels** de la production.
+  - Missions : données collées perdues puis inventées par les agents.
+  - 10 commandes qui écrivaient sur `--help` ou en consultation.
+  - Erreur 500 sur deux dépôts dans la même seconde.
+  - Renvois sans page ni section.
+  - Lecture par lien physique.
+  - Parcours documentaire : 19/20. Outils de données « mixte » : 97,8 %, désactivés.
+- **Sécurité :** avec `[chat] identity = "off"`, tout compte Open WebUI est le propriétaire pour FYGO. Aujourd'hui, un seul
+  compte et inscriptions fermées : **ne créer aucun second compte avant l'identité jwt (J5-b)**.
+- **Mesures GPU :** les missions lancées depuis le chat tournent hors du verrou GPU. Avant une mesure, vérifier qu'aucune
+  `fygo-mission-*` ne tourne.
+- **Clones :** `~/experiments/fygo-v022-{valid,docs,outils2,missions,integ}`. Essai conservé : `~/experiments/essais/v022o`
+  (outils). Un essai ancien (`v010`) occupe le port 8099 : il est à examiner.
+
+#### En attente du propriétaire (26/11)
+
+1. **Fusion de `v022-rc1`** (palier 1, recommandée rapidement : elle corrige des défauts réels).
+2. Outils de données « mixte », après confirmation sur un jeu neuf.
+3. XLSX et PPTX (`documents_office`) ; OCR (RapidOCR déjà présent, à développer).
+4. J5 : architecture A, puis B (identité jwt).
+5. Durcissement des unités systemd (proposition dans docs/V022-SECURITE.md).
+6. Missions : outil git en lecture seule pour l'analyse de dépôt ; filtre de sortie qui refuse « fygo ».

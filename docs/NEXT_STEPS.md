@@ -1,4 +1,4 @@
-# NEXT_STEPS — mis à jour le 2026-11-26 vers 4 h (mission V0.21 terminée, candidate `v021-rc1` non fusionnée)
+# NEXT_STEPS — mis à jour le 2026-11-26 vers 17 h 30 (mission V0.22 terminée, candidate `v022-rc1` non fusionnée)
 
 ## Propriétaire (décisions, par ordre d'intérêt)
 1. ~~Fusionner la branche `v08`~~ : fait le 19/11 à 16 h 21 (validation 10/10, docs/MISE-EN-SERVICE.md).
@@ -11,6 +11,10 @@
 5. Réindexation sur base parallèle pour la récupération contextuelle (piste 4).
 
 ## Prochain agent (dans l'ordre)
+000000000000000000. **Mission V0.22 terminée (26/11)** — HANDOVER « Fin de mission V0.22 », NIGHT_REPORT_V022.md :
+   - décisions : fusion de v022-rc1 (recommandée), outils de données, XLSX et PPTX, J5, durcissement des unités ;
+   - observer : rc5 en usage réel, documents et web, fygo-watch (6 h 15), garder chaud ;
+   - suite technique : jeu neuf pour la garde des chiffres, outil git en lecture seule, OCR, J5-a.
 00000000000000000. **Mission V0.21 terminée (26/11)** — HANDOVER « Fin de mission V0.21 », `git show v021-rc1:NIGHT_REPORT_V021.md` :
    - décisions du propriétaire : fusion de v021-rc1, palier 5 rc5, documents et web dans le chat, minuteur fygo-watch ;
    - observer pendant 7 jours le garder chaud (VRAM, refus d'admission) et fygo-docs basculé ;

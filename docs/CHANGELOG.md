@@ -119,6 +119,17 @@ Périmètre et état réel de chaque fonction : docs/V0.2.md. Rien de la V0.1 n'
 - Données : `fygo data`, `report-doc`.
 - Modèles : routage en mode conseil (désactivé), essais isolés (`scripts/essai.py`).
 
+## 0.22 — 2026-11-26 (candidate `v022-rc1` NON fusionnée ; rapport : NIGHT_REPORT_V022.md)
+
+- En production depuis le 26/11 (accord du propriétaire) : fusion de `v021-rc1` ; Assistant palier 5 rc5 (jeu n° 12 :
+  35/40, 0 vide, p95 25,4 s, 8 critères) ; documents joints dans le chat avec l'extracteur FYGO pour Open WebUI ; recherche
+  web sur demande explicite ; `fygo-watch.timer` activé ; drop-ins versionnés dans `deploy/dropins/`.
+- Candidate `v022-rc1` (non fusionnée) : parcours documentaire (pages et sections dans les renvois, questions de suite,
+  suppression, messages lisibles, XLSX et PPTX sur option) ; outils de données « mixte » (55 scénarios : bon outil 100 %,
+  bout en bout 97,8 %, désactivés) ; missions — données collées jointes et contrôle « entrées » (chiffres inventés
+  corrigés) ; garde `--help` sur tous les points d'entrée (368 commandes auditées) ; refus des liens physiques ; étude J5 ;
+  guide docs/DEMARRAGE-RAPIDE.md ; bilan V0.22 dans l'onglet Efficacité.
+
 ## 0.21 — 2026-11-26 (`v021-rc1` fusionnée sur `main` le 26/11, palier 1, accord du propriétaire ; rapport : NIGHT_REPORT_V021.md)
 
 - En production depuis le 25/11 (accord du propriétaire) : fusion de `v020-rc1` ; bascule de `fygo-docs` vers la nouvelle
