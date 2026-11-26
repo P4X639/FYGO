@@ -1,0 +1,357 @@
+{
+ "titre": "Mission V0.22 (26/11/2026) — mise en service et convergence fonctionnelle",
+ "date": "2026-11-26",
+ "note": "Mesures relevées pendant la mission sur la machine réelle (production, instances d'essai, copies de base). Chaque valeur porte sa nature. Détails : NIGHT_REPORT_V022.md.",
+ "chantiers": [
+  {
+   "id": "A",
+   "nom": "Assistant rc5 au palier 5 — jeu indépendant n° 12 (40 questions, 2 passages)",
+   "deploiement": "en production",
+   "synthese": "rc5 activé le 26/11 (accord du propriétaire). Confirmé sur le jeu 12 : 8 critères remplis (le 7e juste : 2 régressions sur un passage chacune).",
+   "mesures": [
+    {
+     "nom": "Réponses justes /40",
+     "avant": {
+      "valeur": 13,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 35,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "gain": "+22 (IC 95 % [16,5 ; 27,5], p < 0,001)",
+     "commentaire": "avant = palier 4, après = rc5"
+    },
+    {
+     "nom": "Réponses vides /40",
+     "avant": {
+      "valeur": 8,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 0,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "gain": "",
+     "commentaire": ""
+    },
+    {
+     "nom": "Refus injustifiés par passage",
+     "avant": {
+      "valeur": 2.5,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 1,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "gain": "",
+     "commentaire": ""
+    },
+    {
+     "nom": "Absences inventées",
+     "avant": {
+      "valeur": 0.5,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 0,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "gain": "",
+     "commentaire": ""
+    },
+    {
+     "nom": "Latence médiane",
+     "avant": {
+      "valeur": 11.1,
+      "unite": "s",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 9.1,
+      "unite": "s",
+      "nature": "mesuré"
+     },
+     "gain": "",
+     "commentaire": ""
+    },
+    {
+     "nom": "Latence p95",
+     "avant": {
+      "valeur": 29.2,
+      "unite": "s",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 25.4,
+      "unite": "s",
+      "nature": "mesuré"
+     },
+     "gain": "",
+     "commentaire": ""
+    },
+    {
+     "nom": "Scénarios quotidiens réussis /32",
+     "avant": {
+      "valeur": 27,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 31,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "gain": "+4",
+     "commentaire": "essai configuré comme la production ; avant = palier 4 (V0.21)"
+    }
+   ]
+  },
+  {
+   "id": "B",
+   "nom": "Documents joints dans le chat — parcours utilisateur (20 scénarios réels)",
+   "deploiement": "candidat",
+   "synthese": "Documents joints activés en production le 26/11 ; les améliorations (pages et sections dans les renvois, questions de suite, suppression, messages d'erreur) sont sur la candidate v022-rc1.",
+   "mesures": [
+    {
+     "nom": "Parcours réussis /20",
+     "avant": {
+      "valeur": 15,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 19,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "gain": "+4",
+     "commentaire": "avant = code de production, après = candidate"
+    },
+    {
+     "nom": "Latence maximale d'un parcours",
+     "avant": {
+      "valeur": 34.6,
+      "unite": "s",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 5.9,
+      "unite": "s",
+      "nature": "mesuré"
+     },
+     "gain": "",
+     "commentaire": ""
+    },
+    {
+     "nom": "Cloisonnement en identité jwt /7",
+     "avant": null,
+     "apres": {
+      "valeur": 7,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "gain": "",
+     "commentaire": "non activé en production"
+    }
+   ]
+  },
+  {
+   "id": "C",
+   "nom": "Outils de données — 55 scénarios gelés",
+   "deploiement": "non livré",
+   "synthese": "Stratégie « mixte » (arguments par règles, modèle en repli, validation). Objectifs atteints ; zéro chiffre inventé à confirmer sur un jeu neuf (garde corrigée après lecture). Désactivé en production.",
+   "mesures": [
+    {
+     "nom": "Bon outil",
+     "avant": null,
+     "apres": {
+      "valeur": 100,
+      "unite": "%",
+      "nature": "mesuré"
+     },
+     "gain": "",
+     "commentaire": "avant : V0.21, 19/20 au mieux sur un autre jeu"
+    },
+    {
+     "nom": "Bout en bout",
+     "avant": {
+      "valeur": 21.7,
+      "unite": "%",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 97.8,
+      "unite": "%",
+      "nature": "mesuré"
+     },
+     "gain": "",
+     "commentaire": "avant = arguments par le modèle"
+    },
+    {
+     "nom": "Latence médiane",
+     "avant": {
+      "valeur": 17.9,
+      "unite": "s",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 0.1,
+      "unite": "s",
+      "nature": "mesuré"
+     },
+     "gain": "",
+     "commentaire": ""
+    }
+   ]
+  },
+  {
+   "id": "D",
+   "nom": "Missions délégables (J4) — 10 missions réelles depuis le chat",
+   "deploiement": "candidat",
+   "synthese": "10 terminées, 8 réellement réussies (critères gelés). Défaut grave corrigé sur la candidate : données collées perdues puis inventées par les agents.",
+   "mesures": [
+    {
+     "nom": "Missions réellement réussies /10",
+     "avant": null,
+     "apres": {
+      "valeur": 8,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "gain": "",
+     "commentaire": ""
+    },
+    {
+     "nom": "Missions terminées /10",
+     "avant": null,
+     "apres": {
+      "valeur": 10,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "gain": "",
+     "commentaire": ""
+    }
+   ]
+  },
+  {
+   "id": "F",
+   "nom": "Sécurité — audit des commandes (368 commandes, prison en lecture seule)",
+   "deploiement": "candidat",
+   "synthese": "--help et consultations : 10 écritures et 36 exécutions sur --help corrigées ; 3 écritures voulues restent. Aucun secret dans les journaux.",
+   "mesures": [
+    {
+     "nom": "Commandes qui écrivent sans le vouloir",
+     "avant": {
+      "valeur": 10,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 0,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "gain": "",
+     "commentaire": ""
+    },
+    {
+     "nom": "Secrets trouvés dans les journaux",
+     "avant": {
+      "valeur": 0,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 0,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "gain": "",
+     "commentaire": ""
+    }
+   ]
+  },
+  {
+   "id": "G",
+   "nom": "Ressources — garder chaud, changements de modèle, ubatch 2048",
+   "deploiement": "en production",
+   "synthese": "Le maintien de gpt-oss-20b n'empêche pas le chargement de gpt-oss-120b ; aucune instabilité de ubatch en 20 h.",
+   "mesures": [
+    {
+     "nom": "Premier fragment gpt-oss-20b",
+     "avant": {
+      "valeur": 6.3,
+      "unite": "s",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 0.04,
+      "unite": "s",
+      "nature": "mesuré"
+     },
+     "gain": "",
+     "commentaire": "avant = à froid, après = à chaud"
+    },
+    {
+     "nom": "Puissance GPU au repos",
+     "avant": {
+      "valeur": 7.1,
+      "unite": "W",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 6.9,
+      "unite": "W",
+      "nature": "mesuré"
+     },
+     "gain": "",
+     "commentaire": "déchargé contre chargé : pas d'écart mesurable"
+    },
+    {
+     "nom": "Chargement gpt-oss-120b",
+     "avant": null,
+     "apres": {
+      "valeur": 41.7,
+      "unite": "s",
+      "nature": "mesuré"
+     },
+     "gain": "",
+     "commentaire": "VRAM 82,2 Gio"
+    },
+    {
+     "nom": "Erreurs liées à ubatch 2048 (≈ 20 h)",
+     "avant": null,
+     "apres": {
+      "valeur": 0,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "gain": "",
+     "commentaire": ""
+    },
+    {
+     "nom": "Température GPU maximale",
+     "avant": null,
+     "apres": {
+      "valeur": 87,
+      "unite": "°C",
+      "nature": "mesuré"
+     },
+     "gain": "",
+     "commentaire": ""
+    }
+   ]
+  }
+ ]
+}

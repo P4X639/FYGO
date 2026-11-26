@@ -21,6 +21,17 @@ Définition de « exploitable au quotidien » (critère final, J6) : **14 jours 
 avec au moins 5 conversations et 1 mission par semaine, **sans intervention technique** de l'agent, et un taux de
 satisfaction déclaré (pouce haut / bas dans Open WebUI) ≥ 80 %.
 
+## État au 26/11/2026, fin de la mission V0.22 (mesuré)
+
+| Jalon | État mesuré | Atteint ? |
+|---|---|---|
+| J1 Assistant juste | rc5 en production ; jeu 12 : 35/40, 0 vide, 0 absence inventée, 8 critères | **oui, en production** |
+| J2 Assistant rapide | médiane 9,1 s, p95 25,4 s (jeu 12) ; réveil 0,04 s | **oui, en production** |
+| J3 Tâches courantes | documents et web en production ; parcours 19/20 sur la candidate ; outils de données 97,8 % (désactivés) | partiel (accord pour les outils) |
+| J4 Missions délégables | 8/10 réellement réussies ; défaut de données inventées corrigé sur la candidate | engagé |
+| J5 Porte d'entrée et identité | étude : 4 architectures, recommandation A puis B | étudié |
+| J6 | — | non commencé |
+
 ## État au 26/11/2026, fin de la mission V0.21 (mesuré ; candidate `v021-rc1` non fusionnée)
 
 | Jalon | Critère | État mesuré | Atteint ? |

@@ -30,6 +30,8 @@ Le modèle sélectionné par défaut dans le chat est **fygo-assistant** : c'est
    l'ajout dans le portail, page **Import**.
 
 Non pris en charge aujourd'hui : XLSX, PPTX, PDF numérisés (pas d'OCR). Voir docs/V022-DOCUMENTS.md.
+Après fusion de la candidate v022-rc1 : renvois avec page ou section, questions de suite sur le même document,
+« supprime mes documents » pour effacer tout de suite les fichiers temporaires.
 
 ## 4. Chercher sur le web
 
@@ -53,7 +55,8 @@ Non pris en charge aujourd'hui : XLSX, PPTX, PDF numérisés (pas d'OCR). Voir d
 ## 7. Ce qui reste désactivé
 
 - Outils d'analyse de fichiers de données dans le chat : pas assez fiables, en attente de l'accord du propriétaire.
-- Comptes multiples avec cloisonnement par compte (jalon J5).
+- Comptes multiples avec cloisonnement par compte (jalon J5). **Ne créez pas de second compte Open WebUI** avant
+  l'identité par compte : aujourd'hui, tout compte est traité comme le propriétaire.
 - Génération d'images.
 
 ## 8. En cas de problème
