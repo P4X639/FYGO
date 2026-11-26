@@ -91,3 +91,18 @@ class TestNormalisationArguments(unittest.TestCase):
         from chat.tools import _declare_norm
         self.assertIn("expressions_normalisees", j.loads(_declare_norm('{"a": 1}', {"mesure": ["x"]})))
         self.assertEqual(_declare_norm('{"a": 1}', {}), '{"a": 1}')
+
+
+class TestLancementMissionConfig(unittest.TestCase):
+    def test_fygo_config_transmis(self):
+        from chat.assistant import Assistant
+        seen = {}
+
+        def run(cmd, **kw):
+            seen["cmd"] = cmd
+            return mock.Mock(returncode=0, stdout="", stderr="")
+        a = Assistant.__new__(Assistant)
+        with mock.patch.dict(os.environ, {"FYGO_CONFIG": "/x/essai/fygo.toml", "FYGO_CHAT_MISSIONS": "systemd"}), \
+                mock.patch("chat.assistant.subprocess.run", run), mock.patch("chat.assistant.shutil.which", lambda n: "/usr/bin/systemd-run"):
+            a._launch(["run", "x"], "P-1")
+        self.assertIn("--setenv=FYGO_CONFIG=/x/essai/fygo.toml", seen["cmd"])

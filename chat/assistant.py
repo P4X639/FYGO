@@ -545,7 +545,10 @@ class Assistant:
         Sans systemd (tests, autre système) : fil d'exécution dans l'adaptateur, comme avant."""
         if os.environ.get("FYGO_CHAT_MISSIONS", "systemd") == "systemd" and shutil.which("systemd-run"):
             unit = f"fygo-mission-{pid.lower()}"
-            p = subprocess.run(["systemd-run", "--user", "--quiet", "--collect", f"--unit={unit}", f"--working-directory={ROOT}",
+            # V0.21 : la configuration de l'adaptateur suit la mission (sans elle, une instance d'essai lançait la mission sur la
+            # configuration par défaut du dossier de code : autre base, pas de clé ; constaté le 26/11, docs/V021-VALIDATION-QUOTIDIENNE.md)
+            env = [f"--setenv={k}={os.environ[k]}" for k in ("FYGO_CONFIG", "FYGO_ESSAI") if os.environ.get(k)]
+            p = subprocess.run(["systemd-run", "--user", "--quiet", "--collect", f"--unit={unit}", f"--working-directory={ROOT}", *env,
                                 "--property=Description=FYGO OS — mission lancée depuis le chat", sys.executable, "-m", "fygo", "mission", *args],
                                capture_output=True, text=True, timeout=30)
             if p.returncode == 0:
