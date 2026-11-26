@@ -726,6 +726,71 @@ def _name_expressions(args: dict, names: list[str], analyse: bool, changed: dict
     return dict(args), args
 
 
+_OPS = {"×": "*", "·": "*", "÷": "/", "−": "-", "–": "-"}
+_ALIAS = re.compile(r"\b(?:IFNULL|COALESCE|ISNULL|NVL)\s*\(", re.I)
+
+
+def _normalise_ops(args: dict) -> tuple[dict, dict]:
+    """V0.21 (chantier D) : notations du modèle ramenées à la grammaire des expressions, AVANT le premier essai :
+    opérateurs typographiques (× − ÷), alias SQL de `defaut` (IFNULL, COALESCE, ISNULL, NVL) ; une mesure calculée sans nom
+    (« a * b ») reçoit le nom « valeur ». Le sens n'est jamais changé ; la réécriture est déclarée dans le résultat."""
+    out, changed = dict(args), {}
+    for k in ("mesure", "calculs", "filtres"):
+        if out.get(k) is None:
+            continue
+        one = isinstance(out[k], str) and k == "mesure"
+        vals = [out[k]] if one else _strs(out[k], k)
+        new = []
+        for v in vals:
+            w = _ALIAS.sub("defaut(", "".join(_OPS.get(c, c) for c in str(v)))
+            if k == "mesure" and "=" not in w and re.search(r"[*/+()]|\s-\s", w):
+                w = "valeur = " + w
+            new.append(w)
+        if new != vals:
+            changed[k] = new
+            out[k] = new[0] if one else new
+    return out, changed
+
+
+def _declare_norm(r, norm: dict):
+    if not norm or not isinstance(r, str):
+        return r
+    try:
+        d = json.loads(r)
+        if isinstance(d, dict):
+            d["expressions_normalisees"] = norm
+            return json.dumps(d, ensure_ascii=False)
+    except ValueError:
+        pass
+    return r + "\n(expressions normalisées : " + json.dumps(norm, ensure_ascii=False) + ")"
+
+
+def _fold(x: str) -> str:
+    import unicodedata
+    return "".join(c for c in unicodedata.normalize("NFD", x) if unicodedata.category(c) != "Mn").casefold().replace("_", " ").strip()
+
+
+def _columns_fold(new: dict, names, changed: dict) -> None:
+    """Colonnes des filtres et des dimensions écrites sans accent ni majuscule : ramenées au nom exact s'il est unique."""
+    by = {}
+    for n in names:
+        by.setdefault(_fold(n), []).append(n)
+    exact = lambda c: by.get(_fold(c), [None])[0] if len(by.get(_fold(c), [])) == 1 and c not in names else None
+    if new.get("dimensions") is not None:
+        dims = _strs(new["dimensions"], "dimensions")
+        out = [exact(d) or d for d in dims]
+        if out != dims:
+            new["dimensions"] = changed["dimensions"] = out
+    if new.get("filtres") is not None:
+        fs, out = _strs(new["filtres"], "filtres"), []
+        for f in fs:
+            m = re.match(r"\s*\[?([^\]=<>!]+?)\]?\s*(=|!=|<=|>=|<|>|contient|commence_par|vide|non_vide)(.*)$", f)
+            col = exact(m.group(1).strip()) if m else None
+            out.append(f"{col} {m.group(2)}{m.group(3)}" if col else f)
+        if out != fs:
+            new["filtres"] = changed["filtres"] = out
+
+
 def _tolerant(a, args: dict, fn, convo):
     """Un seul nouvel essai, après une erreur d'expression : colonnes encadrées, tri normalisé. La réécriture est
     DÉCLARÉE dans le résultat (« expressions_reecrites »), jamais silencieuse."""
@@ -733,8 +798,9 @@ def _tolerant(a, args: dict, fn, convo):
     args = dict(args)
     if args.get("tri") is not None:
         args["tri"] = [_sort_spec(x) for x in _strs(args.get("tri"), "tri", 5)]
+    args, norm = _normalise_ops(args)                     # V0.21 : × − IFNULL… (mesuré : 7 erreurs sur 20 demandes)
     try:
-        return fn(a, args, convo)
+        return _declare_norm(fn(a, args, convo), norm)
     except (DataError, ValueError) as e:
         msg = str(e)
         if "caractère non autorisé" not in msg and "colonne inconnue" not in msg:
@@ -753,15 +819,16 @@ def _tolerant(a, args: dict, fn, convo):
             if out != vals:
                 changed[k] = out
                 new[k] = out[0] if k == "mesure" else out
+        _columns_fold(new, names, changed)              # V0.21 : « region » → « Région » (accents et casse), déclaré
         if not changed:
             raise
         r = fn(a, new, convo)
         try:
             d = json.loads(r)
             d["expressions_reecrites"] = changed
-            return json.dumps(d, ensure_ascii=False)
+            return _declare_norm(json.dumps(d, ensure_ascii=False), norm)
         except Exception:
-            return r
+            return _declare_norm(r, norm)
 
 
 def _data_query(a, args, convo):

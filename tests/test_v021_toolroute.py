@@ -62,3 +62,32 @@ class TestToolRoute(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestNormalisationArguments(unittest.TestCase):
+    """V0.21 : notations du modèle relevées sur le jeu outils_v021 (× −, IFNULL / COALESCE, colonne sans accent)."""
+
+    def test_operateurs_et_alias(self):
+        from chat.tools import _normalise_ops
+        out, ch = _normalise_ops({"mesure": "CA = Quantité × Prix − IFNULL(Remise, 0)", "filtres": ["Retour = non"]})
+        self.assertEqual(out["mesure"], "CA = Quantité * Prix - defaut(Remise, 0)")
+        self.assertIn("mesure", ch)
+        self.assertNotIn("filtres", ch)
+
+    def test_mesure_sans_nom(self):
+        from chat.tools import _normalise_ops
+        self.assertEqual(_normalise_ops({"mesure": "Quantité * Prix"})[0]["mesure"], "valeur = Quantité * Prix")
+        self.assertEqual(_normalise_ops({"mesure": "Montant TTC"})[0]["mesure"], "Montant TTC")
+
+    def test_colonnes_sans_accent(self):
+        from chat.tools import _columns_fold
+        new, ch = {"filtres": ["region = Grand Est", "Retour = non"], "dimensions": ["categorie"]}, {}
+        _columns_fold(new, ["Région", "Catégorie", "Retour"], ch)
+        self.assertEqual(new["filtres"], ["Région = Grand Est", "Retour = non"])
+        self.assertEqual(new["dimensions"], ["Catégorie"])
+
+    def test_declare(self):
+        import json as j
+        from chat.tools import _declare_norm
+        self.assertIn("expressions_normalisees", j.loads(_declare_norm('{"a": 1}', {"mesure": ["x"]})))
+        self.assertEqual(_declare_norm('{"a": 1}', {}), '{"a": 1}')
