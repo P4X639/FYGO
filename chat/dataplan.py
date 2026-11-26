@@ -539,7 +539,9 @@ NUM = re.compile(r"(?<![\w.,])-?\d{1,3}(?:[   ]\d{3})+(?:[.,]\d+)?|-?\d+(?:[.,
 
 
 def nombres(text: str) -> list[float]:
-    text = re.sub(r"\[C\d+\]|\b[0-9a-f]{12,64}\b|[\w.-]+\.(?:csv|tsv|xlsx|json|jsonl|html|md|svg|pdf)\b|SHA-256", " ", text)
+    text = re.sub(r"(?i)SHA\W?(?:256|1)\b|`[^`]*`|(?:~|\.{1,2})?/[\w./~-]+|https?://\S+|\b\d{4}-\d{2}-\d{2}(?:[ T]\d{2}:\d{2}(?::\d{2})?)?\b|\b\d{1,2}/\d{1,2}/\d{4}\b|\b\d{4}-T[1-4]\b|"
+                  r"\b\d{4}-\d{2}\b|\b\d{1,2}:\d{2}(?::\d{2})?\b|gpt-oss-\d+b|qwen[\w.-]*|\bP[1-3]\b|ISO 8601|UTF-8|SHA-256", " ", text)
+    text = re.sub(r"\[C\d+\]|\b[0-9a-f]{12,64}\b|[\w.-]+\.(?:csv|tsv|xlsx|json|jsonl|html|md|svg|pdf)\b", " ", text)
     text = re.sub(r"\bINT-\d+|\bCMD-\d{4}-\d+|\bT\d{7}\b", " ", text)
     out = []
     for m in NUM.finditer(text):
@@ -576,7 +578,13 @@ def inventes(reponse: str, sorties: list[str], question: str) -> list[float]:
         except ValueError:
             ok += nombres(s)
     bad = []
-    for n in nombres(reponse.split("\n\n---\n**Actions")[0]):
+    body = reponse.split("\n\n---\n")[0]                     # corps de la réponse : sans sources, actions ni pied
+    body = "\n".join(l for l in body.splitlines() if not l.lstrip().startswith("_⚙"))    # lignes d'action (arguments)
+    if body.lstrip().startswith("Je ne peux pas calculer cela de façon fiable"):          # refus composé par FYGO
+        return []
+    for n in nombres(body):
+        if float(n).is_integer() and 1990 <= n <= 2100:             # années (dates de la question ou des résultats)
+            continue
         if float(n).is_integer() and 0 <= n <= 12:
             continue
         if any(abs(n - v) <= 0.006 or float(n).is_integer() and abs(n - v) <= 0.5 or abs(n - v) <= 0.051

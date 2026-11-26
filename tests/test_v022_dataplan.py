@@ -123,6 +123,13 @@ class TestDataPlan(unittest.TestCase):
                              "filtres": [], "regroupement": "(aucun)", "ordre": "desc", "top": 0}, self.path, self.sch)
         self.assertIsInstance(p, P.Refus)                              # aucune formule hors de la grammaire fermée
 
+    def test_garde_nombres_hors_donnees(self):
+        # dates, heures, URL, chemins, empreintes et nom du modèle ne comptent pas comme chiffres inventés ; un total si
+        rep = ("Du 2023-03-01 au 31/03/2023 (gpt-oss-20b), voir `~/x/v022/f.csv` et http://127.0.0.1:8093/e/17193 : "
+               "total **23 091**.\n\n---\n**Sources** 17 et 42")
+        self.assertEqual(P.inventes(rep, ["somme = 23 091"], "total en mars 2023"), [])
+        self.assertEqual(P.inventes(rep, ["somme = 22 000"], "total en mars 2023"), [23091.0])
+
     def test_chemin_hors_racines(self):
         from fygo.dataset import Denied
         with self.assertRaises(Denied):
