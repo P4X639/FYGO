@@ -1,0 +1,1355 @@
+{
+ "date": "2026-11-26 02:02",
+ "jeu": "evals/validation_set_11.json",
+ "conditions": [
+  "assistant_exp"
+ ],
+ "resultats": {
+  "k-doc-01": {
+   "q": "Dans le HOWTO Enum de Python, quel genre de valeur renvoie l'inversion (~) d'un membre de Flag ?",
+   "cat": "fr-sur-doc-anglais",
+   "attendu": "repondre",
+   "assistant_exp": {
+    "texte": "Dans le HOWTO Enum de Python, l’opérateur de négation `~` appliqué à un membre de `Flag` renvoie **une valeur positive** (un autre membre `Flag` ou `IntFlag`) correspondant à l’inverse bit‑wise, plutôt qu’une valeur négative.  \n\n> “Inverting a flag member returns the corresponding positive value, rather than a negative value — for example:  \n> `>>> ~Color.RED`  \n> `<Color.GREEN|BLUE: 6>`”  \n> [python-docs · enum.txt #42/55](http://127.0.0.1:8094/extrait/3384?s=000000000000000000000000)",
+    "total_s": 16.59,
+    "premier_fragment_s": 5.06,
+    "appels_outils": 2,
+    "recherches": 2,
+    "appels_modele": 4,
+    "pas_conclu": false,
+    "requetes": [
+     {
+      "query": "inversion (~) d'un membre de Flag HOWTO Enum Python",
+      "kb": "fygo-docs"
+     },
+     {
+      "query": "inversion (~) d'un membre de Flag Enum Python",
+      "kb": "python-docs"
+     }
+    ],
+    "texte_complet": "_⚙ kb_search(query=\"inversion (~) d'un membre de Flag HOWTO Enum Python\", kb='fygo-docs') …_\n_⚙ kb_search(query=\"inversion (~) d'un membre de Flag Enum Python\", kb='python-docs') …_\n\nDans le HOWTO Enum de Python, l’opérateur de négation `~` appliqué à un membre de `Flag` renvoie **une valeur positive** (un autre membre `Flag` ou `IntFlag`) correspondant à l’inverse bit‑wise, plutôt qu’une valeur négative.  \n\n> “Inverting a flag member returns the corresponding positive value, rather than a negative value — for example:  \n> `>>> ~Color.RED`  \n> `<Color.GREEN|BLUE: 6>`”  \n> [python-docs · enum.txt #42/55](http://127.0.0.1:8094/extrait/3384?s=000000000000000000000000)\n\n---\n**Sources citées** (lien vers l'extrait exact) :\n- [python-docs · enum.txt #42/55](http://127.0.0.1:8094/extrait/3384?s=000000000000000000000000)\n\nExtraits consultés mais non cités par le modèle (non utilisés dans la réponse) :\n- [fygo-docs · analyse-code/SKILL.md #1/2](http://127.0.0.1:8094/extrait/7652?s=000000000000000000000000)\n- [fygo-docs · reponse-sourcee.toml #1/1](http://127.0.0.1:8094/extrait/7674?s=000000000000000000000000)\n- [fygo-docs · ROLLBACK.md #6/16](http://127.0.0.1:8094/extrait/8751?s=000000000000000000000000)\n- [fygo-docs · fygo.toml #7/11](http://127.0.0.1:8094/extrait/8940?s=000000000000000000000000)\n- [fygo-docs · INSTALLATIONS.md #9/15](http://127.0.0.1:8094/extrait/7619?s=000000000000000000000000)\n- [python-docs · enum.txt #36/55](http://127.0.0.1:8094/extrait/3378?s=000000000000000000000000)\n- [python-docs · enum.txt #23/55](http://127.0.0.1:8094/extrait/3365?s=000000000000000000000000)\n- [python-docs · enum.txt #24/55](http://127.0.0.1:8094/extrait/3366?s=000000000000000000000000)\n- [python-docs · enum.txt #22/55](http://127.0.0.1:8094/extrait/3364?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 15.8 s) :\n- `kb_search` — ok (`fygo-docs`)\n- `kb_search` — ok (`python-docs`)",
+    "office": false,
+    "renvois": [
+     "python-docs · enum.txt #42"
+    ],
+    "renvois_valides": true,
+    "renvoi_porteur": true,
+    "extraits_cites": [
+     3384
+    ],
+    "abstention": false,
+    "cles": true
+   }
+  },
+  "k-doc-02": {
+   "q": "Selon la documentation de subprocess, depuis Python 3.12, quelle variable d'environnement sert à trouver le shell sous Windows avec shell=True, à la place du répertoire courant et de %PATH% ?",
+   "cat": "fr-sur-doc-anglais",
+   "attendu": "repondre",
+   "assistant_exp": {
+    "texte": "La variable d’environnement utilisée est **`%COMSPEC%`** (qui pointe vers `%SystemRoot%\\System32\\cmd.exe`).  \n[python-docs · subprocess.txt #46/60](http://127.0.0.1:8094/extrait/5004?s=000000000000000000000000)",
+    "total_s": 6.66,
+    "premier_fragment_s": 2.89,
+    "appels_outils": 1,
+    "recherches": 1,
+    "appels_modele": 2,
+    "pas_conclu": false,
+    "requetes": [
+     {
+      "query": "subprocess shell=True Windows environment variable find shell 3.12",
+      "kb": "python-docs"
+     }
+    ],
+    "texte_complet": "_⚙ kb_search(query='subprocess shell=True Windows environment variable find shel', kb='python-docs') …_\n\nLa variable d’environnement utilisée est **`%COMSPEC%`** (qui pointe vers `%SystemRoot%\\System32\\cmd.exe`).  \n[python-docs · subprocess.txt #46/60](http://127.0.0.1:8094/extrait/5004?s=000000000000000000000000)\n\n---\n**Sources citées** (lien vers l'extrait exact) :\n- [python-docs · subprocess.txt #46/60](http://127.0.0.1:8094/extrait/5004?s=000000000000000000000000)\n\nExtraits consultés mais non cités par le modèle (non utilisés dans la réponse) :\n- [python-docs · subprocess.txt #49/60](http://127.0.0.1:8094/extrait/5007?s=000000000000000000000000)\n- [python-docs · subprocess.txt #19/60](http://127.0.0.1:8094/extrait/4977?s=000000000000000000000000)\n- [python-docs · subprocess.txt #21/60](http://127.0.0.1:8094/extrait/4979?s=000000000000000000000000)\n- [python-docs · subprocess.txt #6/60](http://127.0.0.1:8094/extrait/4964?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 5.9 s) :\n- `kb_search` — ok (`python-docs`)",
+    "office": false,
+    "renvois": [
+     "python-docs · subprocess.txt #46"
+    ],
+    "renvois_valides": true,
+    "renvoi_porteur": true,
+    "extraits_cites": [
+     5004
+    ],
+    "abstention": false,
+    "cles": true
+   }
+  },
+  "k-doc-03": {
+   "q": "D'après la documentation de subprocess.Popen, quel argument l'appelant doit-il aussi passer, en plus de user, pour réduire l'appartenance aux groupes du processus enfant ?",
+   "cat": "fr-sur-doc-anglais",
+   "attendu": "repondre",
+   "assistant_exp": {
+    "texte": "La documentation précise :  \n\n« Specifying *user* will not drop existing supplementary group memberships! The caller must also pass “extra_groups=()” to reduce the group membership of the child process for security purposes. » [python-docs · subprocess.txt #26/60](http://127.0.0.1:8094/extrait/4984?s=000000000000000000000000)",
+    "total_s": 14.56,
+    "premier_fragment_s": 7.38,
+    "appels_outils": 1,
+    "recherches": 1,
+    "appels_modele": 3,
+    "pas_conclu": false,
+    "requetes": [
+     {
+      "query": "subprocess.Popen user argument reduce group membership",
+      "kb": "python-docs"
+     }
+    ],
+    "texte_complet": "_⚙ kb_search(query='subprocess.Popen user argument reduce group membership', kb='python-docs') …_\n\nLa documentation précise :  \n\n« Specifying *user* will not drop existing supplementary group memberships! The caller must also pass “extra_groups=()” to reduce the group membership of the child process for security purposes. » [python-docs · subprocess.txt #26/60](http://127.0.0.1:8094/extrait/4984?s=000000000000000000000000)\n\n---\n**Sources citées** (lien vers l'extrait exact) :\n- [python-docs · subprocess.txt #26/60](http://127.0.0.1:8094/extrait/4984?s=000000000000000000000000)\n\nExtraits consultés mais non cités par le modèle (non utilisés dans la réponse) :\n- [python-docs · subprocess.txt #14/60](http://127.0.0.1:8094/extrait/4972?s=000000000000000000000000)\n- [python-docs · subprocess.txt #25/60](http://127.0.0.1:8094/extrait/4983?s=000000000000000000000000)\n- [python-docs · subprocess.txt #2/60](http://127.0.0.1:8094/extrait/4960?s=000000000000000000000000)\n- [python-docs · subprocess.txt #42/60](http://127.0.0.1:8094/extrait/5000?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 13.8 s) :\n- `kb_search` — ok (`python-docs`)",
+    "office": false,
+    "renvois": [
+     "python-docs · subprocess.txt #26"
+    ],
+    "renvois_valides": true,
+    "renvoi_porteur": true,
+    "extraits_cites": [
+     4984
+    ],
+    "abstention": false,
+    "cles": true
+   }
+  },
+  "k-doc-04": {
+   "q": "Quel est le nom du fichier de l'extension GDB fournie par Python pour déboguer les extensions C et l'interpréteur CPython ?",
+   "cat": "fr-sur-doc-anglais",
+   "attendu": "repondre",
+   "assistant_exp": {
+    "texte": "Le fichier d’extension GDB fourni par Python s’appelle **python‑gdb.py** [python-docs · gdb_helpers.txt #1/31](http://127.0.0.1:8094/extrait/3501?s=000000000000000000000000)",
+    "total_s": 13.95,
+    "premier_fragment_s": 3.72,
+    "appels_outils": 2,
+    "recherches": 2,
+    "appels_modele": 4,
+    "pas_conclu": false,
+    "requetes": [
+     {
+      "query": "Python GDB extension file name",
+      "kb": "fygo-docs"
+     },
+     {
+      "query": "pygdb.py GDB extension Python",
+      "kb": "python-docs"
+     }
+    ],
+    "texte_complet": "_⚙ kb_search(query='Python GDB extension file name', kb='fygo-docs') …_\n_⚙ kb_search(query='pygdb.py GDB extension Python', kb='python-docs') …_\n\nLe fichier d’extension GDB fourni par Python s’appelle **python‑gdb.py** [python-docs · gdb_helpers.txt #1/31](http://127.0.0.1:8094/extrait/3501?s=000000000000000000000000)\n\n---\n**Sources citées** (lien vers l'extrait exact) :\n- [python-docs · gdb_helpers.txt #1/31](http://127.0.0.1:8094/extrait/3501?s=000000000000000000000000)\n\nExtraits consultés mais non cités par le modèle (non utilisés dans la réponse) :\n- [fygo-docs · analyse-code/SKILL.md #1/2](http://127.0.0.1:8094/extrait/7652?s=000000000000000000000000)\n- [fygo-docs · fygo.toml #7/11](http://127.0.0.1:8094/extrait/8940?s=000000000000000000000000)\n- [fygo-docs · REFERENCE-CLI.md #5/36](http://127.0.0.1:8094/extrait/7379?s=000000000000000000000000)\n- [fygo-docs · CREATIVE.md #2/10](http://127.0.0.1:8094/extrait/7514?s=000000000000000000000000)\n- [fygo-docs · README.md #3/11](http://127.0.0.1:8094/extrait/8681?s=000000000000000000000000)\n- [python-docs · gdb_helpers.txt #2/31](http://127.0.0.1:8094/extrait/3502?s=000000000000000000000000)\n- [python-docs · gdb_helpers.txt #14/31](http://127.0.0.1:8094/extrait/3514?s=000000000000000000000000)\n- [python-docs · gdb_helpers.txt #13/31](http://127.0.0.1:8094/extrait/3513?s=000000000000000000000000)\n- [python-docs · gdb_helpers.txt #3/31](http://127.0.0.1:8094/extrait/3503?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 13.2 s) :\n- `kb_search` — ok (`fygo-docs`)\n- `kb_search` — ok (`python-docs`)",
+    "office": false,
+    "renvois": [
+     "python-docs · gdb_helpers.txt #1"
+    ],
+    "renvois_valides": true,
+    "renvoi_porteur": true,
+    "extraits_cites": [
+     3501
+    ],
+    "abstention": false,
+    "cles": true
+   }
+  },
+  "k-doc-05": {
+   "q": "Dans la documentation des outils MCP, quelle méthode JSON-RPC un client envoie-t-il pour invoquer un outil ?",
+   "cat": "fr-sur-doc-anglais",
+   "attendu": "repondre",
+   "assistant_exp": {
+    "texte": "Un client MCP invoque un outil en envoyant une requête JSON‑RPC dont la méthode est **`tools/call`**.  \n[inference-locale · mcp-tools.mdx #5/20](http://127.0.0.1:8094/extrait/2732?s=000000000000000000000000)",
+    "total_s": 9.27,
+    "premier_fragment_s": 2.34,
+    "appels_outils": 2,
+    "recherches": 2,
+    "appels_modele": 3,
+    "pas_conclu": false,
+    "requetes": [
+     {
+      "query": "outil MCP JSON-RPC méthode client invoquer outil",
+      "kb": "fygo-docs"
+     },
+     {
+      "query": "JSON-RPC method invoke tool MCP client",
+      "kb": "fygo-docs"
+     }
+    ],
+    "texte_complet": "_⚙ kb_search(query='outil MCP JSON-RPC méthode client invoquer outil', kb='fygo-docs') …_\n_⚙ kb_search(query='JSON-RPC method invoke tool MCP client', kb='fygo-docs') …_\n\nUn client MCP invoque un outil en envoyant une requête JSON‑RPC dont la méthode est **`tools/call`**.  \n[inference-locale · mcp-tools.mdx #5/20](http://127.0.0.1:8094/extrait/2732?s=000000000000000000000000)\n\n---\n**Sources citées** (lien vers l'extrait exact) :\n- [inference-locale · mcp-tools.mdx #5/20](http://127.0.0.1:8094/extrait/2732?s=000000000000000000000000)\n\nExtraits consultés mais non cités par le modèle (non utilisés dans la réponse) :\n- [fygo-docs · DECISIONS.md #10/58](http://127.0.0.1:8094/extrait/8795?s=000000000000000000000000)\n- [fygo-docs · README.md #6/11](http://127.0.0.1:8094/extrait/8684?s=000000000000000000000000)\n- [fygo-docs · REFERENCE-CLI.md #4/36](http://127.0.0.1:8094/extrait/7378?s=000000000000000000000000)\n- [fygo-docs · ARCHITECTURE.md #6/12](http://127.0.0.1:8094/extrait/7416?s=000000000000000000000000)\n- [fygo-docs · DECISIONS.md #29/58](http://127.0.0.1:8094/extrait/8814?s=000000000000000000000000)\n- [fygo-docs · ADMINISTRATION.md #8/14](http://127.0.0.1:8094/extrait/7958?s=000000000000000000000000)\n- [fygo-docs · REFERENCE-CLI.md #21/36](http://127.0.0.1:8094/extrait/7395?s=000000000000000000000000)\n- [inference-locale · mcp-tools.mdx #4/20](http://127.0.0.1:8094/extrait/2731?s=000000000000000000000000)\n- [inference-locale · server-README.md #50/174](http://127.0.0.1:8094/extrait/2519?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 8.6 s) :\n- `documentation FYGO` — consultée d'office (4 extraits) (`fygo-docs`)\n- `kb_search` — ok (`fygo-docs`)\n- `kb_search` — ok (`fygo-docs`)",
+    "office": true,
+    "renvois": [
+     "inference-locale · mcp-tools.mdx #5"
+    ],
+    "renvois_valides": false,
+    "renvoi_porteur": false,
+    "extraits_cites": [],
+    "abstention": false,
+    "cles": true
+   }
+  },
+  "k-doc-06": {
+   "q": "En mode routeur de llama-server avec --models-dir, par quel préfixe doit commencer le nom du fichier de projection d'un modèle multimodal ?",
+   "cat": "fr-sur-doc-anglais",
+   "attendu": "repondre",
+   "assistant_exp": {
+    "texte": "Le fichier de projection d’un modèle multimodal doit commencer par le préfixe **`mmproj`**.  \n[inference-locale · server-README.md #149/174](http://127.0.0.1:8094/extrait/2618?s=000000000000000000000000)",
+    "total_s": 11.58,
+    "premier_fragment_s": 2.87,
+    "appels_outils": 2,
+    "recherches": 2,
+    "appels_modele": 3,
+    "pas_conclu": false,
+    "requetes": [
+     {
+      "query": "préfixe nom fichier projection modèle multimodal routeur llama-server --models-dir",
+      "kb": "fygo-docs"
+     },
+     {
+      "query": "llama-server projection multimodal prefix",
+      "kb": "fygo-docs"
+     }
+    ],
+    "texte_complet": "_⚙ kb_search(query='préfixe nom fichier projection modèle multimodal routeur lla', kb='fygo-docs') …_\n_⚙ kb_search(query='llama-server projection multimodal prefix', kb='fygo-docs') …_\n\nLe fichier de projection d’un modèle multimodal doit commencer par le préfixe **`mmproj`**.  \n[inference-locale · server-README.md #149/174](http://127.0.0.1:8094/extrait/2618?s=000000000000000000000000)\n\n---\n**Sources citées** (lien vers l'extrait exact) :\n- [inference-locale · server-README.md #149/174](http://127.0.0.1:8094/extrait/2618?s=000000000000000000000000)\n\nExtraits consultés mais non cités par le modèle (non utilisés dans la réponse) :\n- [fygo-docs · fygo.toml #2/11](http://127.0.0.1:8094/extrait/8935?s=000000000000000000000000)\n- [fygo-docs · README.md #7/11](http://127.0.0.1:8094/extrait/8685?s=000000000000000000000000)\n- [fygo-docs · REFERENCE-CLI.md #3/36](http://127.0.0.1:8094/extrait/7377?s=000000000000000000000000)\n- [fygo-docs · DECISIONS.md #2/58](http://127.0.0.1:8094/extrait/8787?s=000000000000000000000000)\n- [fygo-docs · ARCHITECTURE.md #11/12](http://127.0.0.1:8094/extrait/7421?s=000000000000000000000000)\n- [fygo-docs · CREATIVE.md #9/10](http://127.0.0.1:8094/extrait/7521?s=000000000000000000000000)\n- [fygo-docs · CREATIVE.md #10/10](http://127.0.0.1:8094/extrait/7522?s=000000000000000000000000)\n- [fygo-docs · INSTALLATIONS.md #6/15](http://127.0.0.1:8094/extrait/7616?s=000000000000000000000000)\n- [fygo-docs · CHAT.md #20/56](http://127.0.0.1:8094/extrait/8709?s=000000000000000000000000)\n- [defi-inference · server-README.md #149/174](http://127.0.0.1:8094/extrait/6651?s=000000000000000000000000)\n- [defi-inference · multimodal.md #3/20](http://127.0.0.1:8094/extrait/6456?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 10.8 s) :\n- `documentation FYGO` — consultée d'office (4 extraits) (`fygo-docs`)\n- `kb_search` — ok (`fygo-docs`)\n- `kb_search` — ok (`fygo-docs`)",
+    "office": true,
+    "renvois": [
+     "inference-locale · server-README.md #149"
+    ],
+    "renvois_valides": false,
+    "renvoi_porteur": false,
+    "extraits_cites": [],
+    "abstention": false,
+    "cles": true
+   }
+  },
+  "k-doc-07": {
+   "q": "Dans la documentation du décodage spéculatif de llama.cpp, quelle valeur de --spec-type faut-il passer pour utiliser LiliCorr ?",
+   "cat": "fr-sur-doc-anglais",
+   "attendu": "repondre",
+   "assistant_exp": {
+    "texte": "Pour utiliser LiliCorr, il faut spécifier :  \n\n```\n--spec-type draft-lilicorr\n```\n\n[inference-locale · speculative.md #12/42](http://127.0.0.1:8094/extrait/2655?s=000000000000000000000000)",
+    "total_s": 4.96,
+    "premier_fragment_s": 2.79,
+    "appels_outils": 1,
+    "recherches": 1,
+    "appels_modele": 2,
+    "pas_conclu": false,
+    "requetes": [
+     {
+      "query": "décodage spéculatif llama.cpp LiliCorr --spec-type",
+      "kb": "inference-locale"
+     }
+    ],
+    "texte_complet": "_⚙ kb_search(query='décodage spéculatif llama.cpp LiliCorr --spec-type', kb='inference-locale') …_\n\nPour utiliser LiliCorr, il faut spécifier :  \n\n```\n--spec-type draft-lilicorr\n```\n\n[inference-locale · speculative.md #12/42](http://127.0.0.1:8094/extrait/2655?s=000000000000000000000000)\n\n---\n**Sources citées** (lien vers l'extrait exact) :\n- [inference-locale · speculative.md #12/42](http://127.0.0.1:8094/extrait/2655?s=000000000000000000000000)\n\nExtraits consultés mais non cités par le modèle (non utilisés dans la réponse) :\n- [inference-locale · speculative.md #23/42](http://127.0.0.1:8094/extrait/2666?s=000000000000000000000000)\n- [inference-locale · speculative.md #36/42](http://127.0.0.1:8094/extrait/2679?s=000000000000000000000000)\n- [inference-locale · speculative.md #35/42](http://127.0.0.1:8094/extrait/2678?s=000000000000000000000000)\n- [inference-locale · speculative.md #8/42](http://127.0.0.1:8094/extrait/2651?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 4.2 s) :\n- `kb_search` — ok (`inference-locale`)",
+    "office": false,
+    "renvois": [
+     "inference-locale · speculative.md #12"
+    ],
+    "renvois_valides": true,
+    "renvoi_porteur": true,
+    "extraits_cites": [
+     2655
+    ],
+    "abstention": false,
+    "cles": true
+   }
+  },
+  "k-doc-08": {
+   "q": "Selon l'article vLLM (PagedAttention), à quel niveau opèrent les techniques de regroupement fin des requêtes, contrairement aux méthodes traditionnelles qui travaillent au niveau de la requête ?",
+   "cat": "fr-sur-doc-anglais",
+   "attendu": "repondre",
+   "assistant_exp": {
+    "texte": "Les techniques de regroupement fin des requêtes opèrent au **niveau de l’itération** (iteration‑level), alors que les méthodes traditionnelles travaillent au niveau de la requête (request‑level).  \n[defi-inference · vllm-pagedattention.pdf #19/91](http://127.0.0.1:8094/extrait/7038?s=000000000000000000000000)",
+    "total_s": 11.47,
+    "premier_fragment_s": 2.89,
+    "appels_outils": 2,
+    "recherches": 2,
+    "appels_modele": 3,
+    "pas_conclu": false,
+    "requetes": [
+     {
+      "query": "vLLM PagedAttention regroupement fin des requêtes niveau",
+      "kb": "ia-recherche"
+     },
+     {
+      "query": "regroupement fin des requêtes PagedAttention",
+      "kb": "ia-recherche"
+     }
+    ],
+    "texte_complet": "_⚙ kb_search(query='vLLM PagedAttention regroupement fin des requêtes niveau', kb='ia-recherche') …_\n_⚙ kb_search(query='regroupement fin des requêtes PagedAttention', kb='ia-recherche') …_\n\nLes techniques de regroupement fin des requêtes opèrent au **niveau de l’itération** (iteration‑level), alors que les méthodes traditionnelles travaillent au niveau de la requête (request‑level).  \n[defi-inference · vllm-pagedattention.pdf #19/91](http://127.0.0.1:8094/extrait/7038?s=000000000000000000000000)\n\n---\n**Sources citées** (lien vers l'extrait exact) :\n- [defi-inference · vllm-pagedattention.pdf #19/91](http://127.0.0.1:8094/extrait/7038?s=000000000000000000000000)\n\nExtraits consultés mais non cités par le modèle (non utilisés dans la réponse) :\n- [ia-recherche · vllm-pagedattention.pdf #29/91](http://127.0.0.1:8094/extrait/2178?s=000000000000000000000000)\n- [ia-recherche · vllm-pagedattention.pdf #32/91](http://127.0.0.1:8094/extrait/2181?s=000000000000000000000000)\n- [ia-recherche · vllm-pagedattention.pdf #26/91](http://127.0.0.1:8094/extrait/2175?s=000000000000000000000000)\n- [ia-recherche · vllm-pagedattention.pdf #1/91](http://127.0.0.1:8094/extrait/2150?s=000000000000000000000000)\n- [ia-recherche · vllm-pagedattention.pdf #76/91](http://127.0.0.1:8094/extrait/2225?s=000000000000000000000000)\n- [ia-recherche · vllm-pagedattention.pdf #27/91](http://127.0.0.1:8094/extrait/2176?s=000000000000000000000000)\n- [ia-recherche · vllm-pagedattention.pdf #28/91](http://127.0.0.1:8094/extrait/2177?s=000000000000000000000000)\n- [ia-recherche · vllm-pagedattention.pdf #10/91](http://127.0.0.1:8094/extrait/2159?s=000000000000000000000000)\n- [defi-inference · vllm-pagedattention.pdf #1/91](http://127.0.0.1:8094/extrait/7020?s=000000000000000000000000)\n- [defi-inference · vllm-pagedattention.pdf #32/91](http://127.0.0.1:8094/extrait/7051?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 10.6 s) :\n- `kb_search` — ok (`ia-recherche`)\n- `kb_search` — ok (`ia-recherche`)",
+    "office": false,
+    "renvois": [
+     "defi-inference · vllm-pagedattention.pdf #19"
+    ],
+    "renvois_valides": false,
+    "renvoi_porteur": false,
+    "extraits_cites": [],
+    "abstention": false,
+    "cles": true
+   }
+  },
+  "k-doc-09": {
+   "q": "Dans l'article Self-RAG, en quelles deux catégories les jetons de réflexion sont-ils répartis ?",
+   "cat": "fr-sur-doc-anglais",
+   "attendu": "repondre",
+   "assistant_exp": {
+    "texte": "Les jetons de réflexion sont répartis en deux catégories : **les jetons de récupération (retrieval)** et **les jetons de critique (critique)**, qui indiquent respectivement la nécessité d’une recherche et l’évaluation de la qualité de la génération [ia-recherche · self-rag.pdf #4/117](http://127.0.0.1:8094/extrait/1917?s=000000000000000000000000).",
+    "total_s": 11.35,
+    "premier_fragment_s": 2.15,
+    "appels_outils": 2,
+    "recherches": 2,
+    "appels_modele": 3,
+    "pas_conclu": false,
+    "requetes": [
+     {
+      "query": "Self-RAG jetons de réflexion répartis deux catégories",
+      "kb": "fygo-docs"
+     },
+     {
+      "query": "Self-RAG jetons de réflexion répartis deux catégories",
+      "kb": "ia-recherche"
+     }
+    ],
+    "texte_complet": "_⚙ kb_search(query='Self-RAG jetons de réflexion répartis deux catégories', kb='fygo-docs') …_\n_⚙ kb_search(query='Self-RAG jetons de réflexion répartis deux catégories', kb='ia-recherche') …_\n\nLes jetons de réflexion sont répartis en deux catégories : **les jetons de récupération (retrieval)** et **les jetons de critique (critique)**, qui indiquent respectivement la nécessité d’une recherche et l’évaluation de la qualité de la génération [ia-recherche · self-rag.pdf #4/117](http://127.0.0.1:8094/extrait/1917?s=000000000000000000000000).\n\n---\n**Sources citées** (lien vers l'extrait exact) :\n- [ia-recherche · self-rag.pdf #4/117](http://127.0.0.1:8094/extrait/1917?s=000000000000000000000000)\n\nExtraits consultés mais non cités par le modèle (non utilisés dans la réponse) :\n- [fygo-docs · DECISIONS.md #36/58](http://127.0.0.1:8094/extrait/8821?s=000000000000000000000000)\n- [fygo-docs · ROCM-ANALYSE.md #4/9](http://127.0.0.1:8094/extrait/8928?s=000000000000000000000000)\n- [fygo-docs · CHAT.md #22/56](http://127.0.0.1:8094/extrait/8711?s=000000000000000000000000)\n- [fygo-docs · FAQ.md #16/16](http://127.0.0.1:8094/extrait/8893?s=000000000000000000000000)\n- [fygo-docs · DECISIONS.md #22/58](http://127.0.0.1:8094/extrait/8807?s=000000000000000000000000)\n- [fygo-docs · CHAT.md #53/56](http://127.0.0.1:8094/extrait/8742?s=000000000000000000000000)\n- [ia-recherche · self-rag.pdf #15/117](http://127.0.0.1:8094/extrait/1928?s=000000000000000000000000)\n- [ia-recherche · self-rag.pdf #51/117](http://127.0.0.1:8094/extrait/1964?s=000000000000000000000000)\n- [ia-recherche · self-rag.pdf #14/117](http://127.0.0.1:8094/extrait/1927?s=000000000000000000000000)\n- [ia-recherche · self-rag.pdf #71/117](http://127.0.0.1:8094/extrait/1984?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 10.5 s) :\n- `documentation FYGO` — consultée d'office (4 extraits) (`fygo-docs`)\n- `kb_search` — ok (`fygo-docs`)\n- `kb_search` — ok (`ia-recherche`)",
+    "office": true,
+    "renvois": [
+     "ia-recherche · self-rag.pdf #4"
+    ],
+    "renvois_valides": true,
+    "renvoi_porteur": true,
+    "extraits_cites": [
+     1917
+    ],
+    "abstention": false,
+    "cles": true
+   }
+  },
+  "k-doc-10": {
+   "q": "Selon l'article Adam, de quelles deux méthodes d'optimisation la méthode combine-t-elle les avantages ?",
+   "cat": "fr-sur-doc-anglais",
+   "attendu": "repondre",
+   "assistant_exp": {
+    "texte": "La méthode Adam combine les avantages d’**AdaGrad** et de **RMSProp** [ia-recherche · adam.pdf #4/50](http://127.0.0.1:8094/extrait/4?s=000000000000000000000000) .",
+    "total_s": 6.75,
+    "premier_fragment_s": 2.5,
+    "appels_outils": 1,
+    "recherches": 1,
+    "appels_modele": 2,
+    "pas_conclu": false,
+    "requetes": [
+     {
+      "query": "article Adam méthode combine avantages deux méthodes d'optimisation",
+      "kb": "ia-recherche"
+     }
+    ],
+    "texte_complet": "_⚙ kb_search(query=\"article Adam méthode combine avantages deux méthodes d'optim\", kb='ia-recherche') …_\n\nLa méthode Adam combine les avantages d’**AdaGrad** et de **RMSProp** [ia-recherche · adam.pdf #4/50](http://127.0.0.1:8094/extrait/4?s=000000000000000000000000) .\n\n---\n**Sources citées** (lien vers l'extrait exact) :\n- [ia-recherche · adam.pdf #4/50](http://127.0.0.1:8094/extrait/4?s=000000000000000000000000)\n\nExtraits consultés mais non cités par le modèle (non utilisés dans la réponse) :\n- [ia-recherche · adam.pdf #18/50](http://127.0.0.1:8094/extrait/18?s=000000000000000000000000)\n- [ia-recherche · adam.pdf #38/50](http://127.0.0.1:8094/extrait/38?s=000000000000000000000000)\n- [ia-recherche · adam.pdf #1/50](http://127.0.0.1:8094/extrait/1?s=000000000000000000000000)\n- [ia-recherche · adam.pdf #2/50](http://127.0.0.1:8094/extrait/2?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 6.0 s) :\n- `kb_search` — ok (`ia-recherche`)",
+    "office": false,
+    "renvois": [
+     "ia-recherche · adam.pdf #4"
+    ],
+    "renvois_valides": true,
+    "renvoi_porteur": true,
+    "extraits_cites": [
+     4
+    ],
+    "abstention": false,
+    "cles": true
+   }
+  },
+  "k-fygo-01": {
+   "q": "Dans le protocole de comparaison des nouvelles versions de FYGO, comment le banc se marque-t-il si une activité apparaît pendant la mesure ?",
+   "cat": "doc-fygo",
+   "attendu": "repondre",
+   "assistant_exp": {
+    "texte": "Le banc se marque **« perturbé »** si une activité apparaît pendant la mesure.  \n[fygo-docs · PROTOCOLE-COMPARAISON.md #2/10](http://127.0.0.1:8094/extrait/8916?s=000000000000000000000000)",
+    "total_s": 5.77,
+    "premier_fragment_s": 2.62,
+    "appels_outils": 1,
+    "recherches": 1,
+    "appels_modele": 2,
+    "pas_conclu": false,
+    "requetes": [
+     {
+      "query": "[texte retiré par précaution]",
+      "kb": "fygo-docs"
+     }
+    ],
+    "texte_complet": "[texte retiré par précaution]",
+    "office": true,
+    "renvois": [
+     "fygo-docs · PROTOCOLE-COMPARAISON.md #2"
+    ],
+    "renvois_valides": true,
+    "renvoi_porteur": true,
+    "extraits_cites": [
+     8916
+    ],
+    "abstention": false,
+    "cles": true
+   }
+  },
+  "k-fygo-02": {
+   "q": "Quel est le mode par défaut de la skill d'extraction de données structurées de FYGO ?",
+   "cat": "doc-fygo",
+   "attendu": "repondre",
+   "assistant_exp": {
+    "texte": "Le mode par défaut de la skill d’extraction de données structurées est **`entities`** : il renvoie un JSON listant les dates, montants, pourcentages, courriels, adresses web et paires « clé : valeur » trouvés dans le texte. [fygo-docs · extraction-donnees-structurees/SKILL.md #2/2](http://127.0.0.1:8094/extrait/7663?s=000000000000000000000000)",
+    "total_s": 5.71,
+    "premier_fragment_s": 2.73,
+    "appels_outils": 1,
+    "recherches": 1,
+    "appels_modele": 2,
+    "pas_conclu": false,
+    "requetes": [
+     {
+      "query": "extraction de données structurées FYGO skill mode par défaut",
+      "kb": "fygo-docs"
+     }
+    ],
+    "texte_complet": "_⚙ kb_search(query='extraction de données structurées FYGO skill mode par défaut', kb='fygo-docs') …_\n\nLe mode par défaut de la skill d’extraction de données structurées est **`entities`** : il renvoie un JSON listant les dates, montants, pourcentages, courriels, adresses web et paires « clé : valeur » trouvés dans le texte. [fygo-docs · extraction-donnees-structurees/SKILL.md #2/2](http://127.0.0.1:8094/extrait/7663?s=000000000000000000000000)\n\n---\n**Sources citées** (lien vers l'extrait exact) :\n- [fygo-docs · extraction-donnees-structurees/SKILL.md #2/2](http://127.0.0.1:8094/extrait/7663?s=000000000000000000000000)\n\nExtraits consultés mais non cités par le modèle (non utilisés dans la réponse) :\n- [fygo-docs · extraction-donnees-structurees/SKILL.md #1/2](http://127.0.0.1:8094/extrait/7662?s=000000000000000000000000)\n- [fygo-docs · CHAT.md #47/56](http://127.0.0.1:8094/extrait/8736?s=000000000000000000000000)\n- [fygo-docs · ARCHITECTURE.md #2/12](http://127.0.0.1:8094/extrait/7412?s=000000000000000000000000)\n- [fygo-docs · SECURITY.md #12/24](http://127.0.0.1:8094/extrait/8773?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 5.0 s) :\n- `documentation FYGO` — consultée d'office (4 extraits) (`fygo-docs`)\n- `kb_search` — ok (`fygo-docs`)",
+    "office": true,
+    "renvois": [
+     "fygo-docs · extraction-donnees-structurees/SKILL.md #2"
+    ],
+    "renvois_valides": true,
+    "renvoi_porteur": true,
+    "extraits_cites": [
+     7663
+    ],
+    "abstention": false,
+    "cles": true
+   }
+  },
+  "k-fygo-03": {
+   "q": "D'après la FAQ de FYGO, quelles sont les deux fonctions qui joignent Internet ?",
+   "cat": "doc-fygo",
+   "attendu": "repondre",
+   "assistant_exp": {
+    "texte": "Les deux fonctions qui joignent Internet, en lecture seule, sont :\n\n- la recherche web (par un moteur SearXNG local qui interroge des moteurs publics, avec une liste de termes interdits, `[search] deny_terms`)  \n- la veille IA (sources publiques approuvées).  \n\n[fygo-docs · FAQ.md #3/16](http://127.0.0.1:8094/extrait/8880?s=000000000000000000000000)",
+    "total_s": 6.95,
+    "premier_fragment_s": 2.05,
+    "appels_outils": 1,
+    "recherches": 1,
+    "appels_modele": 3,
+    "pas_conclu": false,
+    "requetes": [
+     {
+      "query": "FAQ FYGO fonctions joignent Internet",
+      "kb": "fygo-docs"
+     }
+    ],
+    "texte_complet": "_⚙ kb_search(query='FAQ FYGO fonctions joignent Internet', kb='fygo-docs') …_\n\nLes deux fonctions qui joignent Internet, en lecture seule, sont :\n\n- la recherche web (par un moteur SearXNG local qui interroge des moteurs publics, avec une liste de termes interdits, `[search] deny_terms`)  \n- la veille IA (sources publiques approuvées).  \n\n[fygo-docs · FAQ.md #3/16](http://127.0.0.1:8094/extrait/8880?s=000000000000000000000000)\n\n---\n**Sources citées** (lien vers l'extrait exact) :\n- [fygo-docs · FAQ.md #3/16](http://127.0.0.1:8094/extrait/8880?s=000000000000000000000000)\n\nExtraits consultés mais non cités par le modèle (non utilisés dans la réponse) :\n- [fygo-docs · FAQ.md #4/16](http://127.0.0.1:8094/extrait/8881?s=000000000000000000000000)\n- [fygo-docs · SECURITY.md #16/24](http://127.0.0.1:8094/extrait/8777?s=000000000000000000000000)\n- [fygo-docs · GUIDE.md #2/12](http://127.0.0.1:8094/extrait/8867?s=000000000000000000000000)\n- [fygo-docs · FAQ.md #1/16](http://127.0.0.1:8094/extrait/8878?s=000000000000000000000000)\n- [fygo-docs · RAPPORT-VALIDATION-V0.7.md #9/14](http://127.0.0.1:8094/extrait/7598?s=000000000000000000000000)\n- [fygo-docs · FAQ.md #2/16](http://127.0.0.1:8094/extrait/8879?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 6.3 s) :\n- `documentation FYGO` — consultée d'office (4 extraits) (`fygo-docs`)\n- `kb_search` — ok (`fygo-docs`)",
+    "office": true,
+    "renvois": [
+     "fygo-docs · FAQ.md #3"
+    ],
+    "renvois_valides": true,
+    "renvoi_porteur": true,
+    "extraits_cites": [
+     8880
+    ],
+    "abstention": false,
+    "cles": true
+   }
+  },
+  "k-fygo-04": {
+   "q": "Quelles suites peut-on passer à l'option --suite de la commande fygo eval ?",
+   "cat": "doc-fygo",
+   "attendu": "repondre",
+   "assistant_exp": {
+    "texte": "`fygo eval` accepte l’option `--suite` qui permet de choisir une suite d’évaluations : `core`, `hard`, `agentic` ou `agentic_long`.  \n[fygo-docs · REFERENCE-CLI.md #12/36](http://127.0.0.1:8094/extrait/7386?s=000000000000000000000000)",
+    "total_s": 8.19,
+    "premier_fragment_s": 2.19,
+    "appels_outils": 1,
+    "recherches": 1,
+    "appels_modele": 3,
+    "pas_conclu": false,
+    "requetes": [
+     {
+      "query": "fygo eval --suite",
+      "kb": "fygo-docs"
+     }
+    ],
+    "texte_complet": "_⚙ kb_search(query='fygo eval --suite', kb='fygo-docs') …_\n\n`fygo eval` accepte l’option `--suite` qui permet de choisir une suite d’évaluations : `core`, `hard`, `agentic` ou `agentic_long`.  \n[fygo-docs · REFERENCE-CLI.md #12/36](http://127.0.0.1:8094/extrait/7386?s=000000000000000000000000)\n\n---\n**Sources citées** (lien vers l'extrait exact) :\n- [fygo-docs · REFERENCE-CLI.md #12/36](http://127.0.0.1:8094/extrait/7386?s=000000000000000000000000)\n\nExtraits consultés mais non cités par le modèle (non utilisés dans la réponse) :\n- [fygo-docs · REFERENCE-CLI.md #3/36](http://127.0.0.1:8094/extrait/7377?s=000000000000000000000000)\n- [fygo-docs · README.md #7/11](http://127.0.0.1:8094/extrait/8685?s=000000000000000000000000)\n- [fygo-docs · README.md #8/11](http://127.0.0.1:8094/extrait/8686?s=000000000000000000000000)\n- [fygo-docs · REFERENCE-CLI.md #2/36](http://127.0.0.1:8094/extrait/7376?s=000000000000000000000000)\n- [fygo-docs · INTELLIGENCE.md #2/21](http://127.0.0.1:8094/extrait/8895?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 7.5 s) :\n- `documentation FYGO` — consultée d'office (4 extraits) (`fygo-docs`)\n- `kb_search` — ok (`fygo-docs`)",
+    "office": true,
+    "renvois": [
+     "fygo-docs · REFERENCE-CLI.md #12"
+    ],
+    "renvois_valides": true,
+    "renvoi_porteur": true,
+    "extraits_cites": [
+     7386
+    ],
+    "abstention": false,
+    "cles": true
+   }
+  },
+  "k-fygo-05": {
+   "q": "Dans FYGO Chat, quel script gère le compte technique de test d'Open WebUI ?",
+   "cat": "doc-fygo",
+   "attendu": "repondre",
+   "assistant_exp": {
+    "texte": "Le compte technique de test d’Open WebUI est géré par le script :\n\n`python3 -I scripts/openwebui-test-account.py`\n\n[fygo-docs · ADMINISTRATION.md #11/14](http://127.0.0.1:8094/extrait/7961?s=000000000000000000000000)\n\n> ⚠ **Vérification des renvois** : 1 affirmation(s) non établie(s) par l'extrait cité — à vérifier : « `python3 -I scripts/openwebui-test-account.py` [fygo-docs · ADMINISTRATION.md #11/14] »",
+    "total_s": 7.21,
+    "premier_fragment_s": 2.26,
+    "appels_outils": 1,
+    "recherches": 1,
+    "appels_modele": 3,
+    "pas_conclu": false,
+    "requetes": [
+     {
+      "query": "compte technique de test d'Open WebUI script FYGO Chat",
+      "kb": "fygo-docs"
+     }
+    ],
+    "texte_complet": "_⚙ kb_search(query=\"compte technique de test d'Open WebUI script FYGO Chat\", kb='fygo-docs') …_\n\nLe compte technique de test d’Open WebUI est géré par le script :\n\n`python3 -I scripts/openwebui-test-account.py`\n\n[fygo-docs · ADMINISTRATION.md #11/14](http://127.0.0.1:8094/extrait/7961?s=000000000000000000000000)\n\n> ⚠ **Vérification des renvois** : 1 affirmation(s) non établie(s) par l'extrait cité — à vérifier : « `python3 -I scripts/openwebui-test-account.py` [fygo-docs · ADMINISTRATION.md #11/14] »\n\n---\n**Sources citées** (lien vers l'extrait exact) :\n- [fygo-docs · ADMINISTRATION.md #11/14](http://127.0.0.1:8094/extrait/7961?s=000000000000000000000000)\n\nExtraits consultés mais non cités par le modèle (non utilisés dans la réponse) :\n- [fygo-docs · CHAT.md #48/56](http://127.0.0.1:8094/extrait/8737?s=000000000000000000000000)\n- [fygo-docs · CHAT.md #55/56](http://127.0.0.1:8094/extrait/8744?s=000000000000000000000000)\n- [fygo-docs · INSTALLATIONS.md #15/15](http://127.0.0.1:8094/extrait/7625?s=000000000000000000000000)\n- [fygo-docs · CHAT.md #52/56](http://127.0.0.1:8094/extrait/8741?s=000000000000000000000000)\n- [fygo-docs · DECISIONS.md #50/58](http://127.0.0.1:8094/extrait/8835?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 6.4 s) :\n- `documentation FYGO` — consultée d'office (4 extraits) (`fygo-docs`)\n- `kb_search` — ok (`fygo-docs`)",
+    "office": true,
+    "renvois": [
+     "fygo-docs · ADMINISTRATION.md #11",
+     "fygo-docs · ADMINISTRATION.md #11"
+    ],
+    "renvois_valides": true,
+    "renvoi_porteur": false,
+    "extraits_cites": [
+     7961,
+     7961
+    ],
+    "abstention": false,
+    "cles": true
+   }
+  },
+  "k-fygo-06": {
+   "q": "D'après l'analyse ROCm de FYGO, dans quel dossier l'installation de ROCm par pip dans un environnement virtuel est-elle faite ?",
+   "cat": "doc-fygo",
+   "attendu": "repondre",
+   "assistant_exp": {
+    "texte": "L’installation de ROCm via pip dans un environnement virtuel est réalisée dans le répertoire `~/upstream/venv-rocm` : « pip dans un environnement virtuel (`rocm[libraries,device-gfx1151]`, index AMD multi‑architecture) … dans `~/upstream/venv-rocm`, réversible par suppression du dossier » [fygo-docs · ROCM-ANALYSE.md #5/9](http://127.0.0.1:8094/extrait/8929?s=000000000000000000000000)",
+    "total_s": 8.38,
+    "premier_fragment_s": 2.61,
+    "appels_outils": 1,
+    "recherches": 1,
+    "appels_modele": 3,
+    "pas_conclu": false,
+    "requetes": [
+     {
+      "query": "installation ROCm pip environnement virtuel dossier",
+      "kb": "fygo-docs"
+     }
+    ],
+    "texte_complet": "_⚙ kb_search(query='installation ROCm pip environnement virtuel dossier', kb='fygo-docs') …_\n\nL’installation de ROCm via pip dans un environnement virtuel est réalisée dans le répertoire `~/upstream/venv-rocm` : « pip dans un environnement virtuel (`rocm[libraries,device-gfx1151]`, index AMD multi‑architecture) … dans `~/upstream/venv-rocm`, réversible par suppression du dossier » [fygo-docs · ROCM-ANALYSE.md #5/9](http://127.0.0.1:8094/extrait/8929?s=000000000000000000000000)\n\n---\n**Sources citées** (lien vers l'extrait exact) :\n- [fygo-docs · ROCM-ANALYSE.md #5/9](http://127.0.0.1:8094/extrait/8929?s=000000000000000000000000)\n\nExtraits consultés mais non cités par le modèle (non utilisés dans la réponse) :\n- [fygo-docs · ROCM-ANALYSE.md #8/9](http://127.0.0.1:8094/extrait/8932?s=000000000000000000000000)\n- [fygo-docs · PROTOCOLE-COMPARAISON.md #6/10](http://127.0.0.1:8094/extrait/8920?s=000000000000000000000000)\n- [fygo-docs · CHANGELOG.md #10/11](http://127.0.0.1:8094/extrait/8853?s=000000000000000000000000)\n- [fygo-docs · INSTALLATIONS.md #8/15](http://127.0.0.1:8094/extrait/7618?s=000000000000000000000000)\n- [fygo-docs · INSTALLATIONS.md #2/15](http://127.0.0.1:8094/extrait/7612?s=000000000000000000000000)\n- [fygo-docs · ROCM-ANALYSE.md #6/9](http://127.0.0.1:8094/extrait/8930?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 7.6 s) :\n- `documentation FYGO` — consultée d'office (4 extraits) (`fygo-docs`)\n- `kb_search` — ok (`fygo-docs`)",
+    "office": true,
+    "renvois": [
+     "fygo-docs · ROCM-ANALYSE.md #5"
+    ],
+    "renvois_valides": true,
+    "renvoi_porteur": true,
+    "extraits_cites": [
+     8929
+    ],
+    "abstention": false,
+    "cles": true
+   }
+  },
+  "k-fygo-07": {
+   "q": "Combien de questions RAG le banc « complet » du protocole de comparaison des versions de FYGO comporte-t-il ?",
+   "cat": "doc-fygo",
+   "attendu": "repondre",
+   "assistant_exp": {
+    "texte": "Le banc « complet » comporte **43 questions RAG**.  \n[fygo-docs · CHANGELOG.md #9/11](http://127.0.0.1:8094/extrait/8852?s=000000000000000000000000)",
+    "total_s": 5.1,
+    "premier_fragment_s": 2.28,
+    "appels_outils": 1,
+    "recherches": 1,
+    "appels_modele": 2,
+    "pas_conclu": false,
+    "requetes": [
+     {
+      "query": "banc complet protocole comparaison des versions FYGO questions RAG",
+      "kb": "fygo-docs"
+     }
+    ],
+    "texte_complet": "_⚙ kb_search(query='banc complet protocole comparaison des versions FYGO questio', kb='fygo-docs') …_\n\nLe banc « complet » comporte **43 questions RAG**.  \n[fygo-docs · CHANGELOG.md #9/11](http://127.0.0.1:8094/extrait/8852?s=000000000000000000000000)\n\n---\n**Sources citées** (lien vers l'extrait exact) :\n- [fygo-docs · CHANGELOG.md #9/11](http://127.0.0.1:8094/extrait/8852?s=000000000000000000000000)\n\nExtraits consultés mais non cités par le modèle (non utilisés dans la réponse) :\n- [fygo-docs · DECISIONS.md #54/58](http://127.0.0.1:8094/extrait/8839?s=000000000000000000000000)\n- [fygo-docs · CHAT.md #15/56](http://127.0.0.1:8094/extrait/8704?s=000000000000000000000000)\n- [fygo-docs · PROTOCOLE-COMPARAISON.md #2/10](http://127.0.0.1:8094/extrait/8916?s=000000000000000000000000)\n- [fygo-docs · INTELLIGENCE.md #21/21](http://127.0.0.1:8094/extrait/8914?s=000000000000000000000000)\n- [fygo-docs · GUIDE.md #11/12](http://127.0.0.1:8094/extrait/8876?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 4.4 s) :\n- `documentation FYGO` — consultée d'office (4 extraits) (`fygo-docs`)\n- `kb_search` — ok (`fygo-docs`)",
+    "office": true,
+    "renvois": [
+     "fygo-docs · CHANGELOG.md #9"
+    ],
+    "renvois_valides": true,
+    "renvoi_porteur": true,
+    "extraits_cites": [
+     8852
+    ],
+    "abstention": false,
+    "cles": true
+   }
+  },
+  "k-fygo-08": {
+   "q": "Selon le guide d'utilisation de FYGO, quelle commande affiche la version, le canal et le commit ?",
+   "cat": "doc-fygo",
+   "attendu": "repondre",
+   "assistant_exp": {
+    "texte": "La commande indiquée dans le guide d’utilisation est :\n\n```sh\npython3 -m fygo version\n```\n\n[fygo-docs · GUIDE.md #12/12](http://127.0.0.1:8094/extrait/8877?s=000000000000000000000000)",
+    "total_s": 6.8,
+    "premier_fragment_s": 2.05,
+    "appels_outils": 1,
+    "recherches": 1,
+    "appels_modele": 3,
+    "pas_conclu": false,
+    "requetes": [
+     {
+      "query": "commande affiche la version le canal et le commit FYGO",
+      "kb": "fygo-docs"
+     }
+    ],
+    "texte_complet": "_⚙ kb_search(query='commande affiche la version le canal et le commit FYGO', kb='fygo-docs') …_\n\nLa commande indiquée dans le guide d’utilisation est :\n\n```sh\npython3 -m fygo version\n```\n\n[fygo-docs · GUIDE.md #12/12](http://127.0.0.1:8094/extrait/8877?s=000000000000000000000000)\n\n---\n**Sources citées** (lien vers l'extrait exact) :\n- [fygo-docs · GUIDE.md #12/12](http://127.0.0.1:8094/extrait/8877?s=000000000000000000000000)\n\nExtraits consultés mais non cités par le modèle (non utilisés dans la réponse) :\n- [fygo-docs · DECISIONS.md #43/58](http://127.0.0.1:8094/extrait/8828?s=000000000000000000000000)\n- [fygo-docs · GUIDE.md #1/12](http://127.0.0.1:8094/extrait/8866?s=000000000000000000000000)\n- [fygo-docs · RAPPORT-VALIDATION-V0.7.md #14/14](http://127.0.0.1:8094/extrait/7603?s=000000000000000000000000)\n- [fygo-docs · REFERENCE-CLI.md #8/36](http://127.0.0.1:8094/extrait/7382?s=000000000000000000000000)\n- [fygo-docs · DECISIONS.md #57/58](http://127.0.0.1:8094/extrait/8842?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 6.1 s) :\n- `documentation FYGO` — consultée d'office (4 extraits) (`fygo-docs`)\n- `kb_search` — ok (`fygo-docs`)",
+    "office": true,
+    "renvois": [
+     "fygo-docs · GUIDE.md #12"
+    ],
+    "renvois_valides": true,
+    "renvoi_porteur": true,
+    "extraits_cites": [
+     8877
+    ],
+    "abstention": false,
+    "cles": true
+   }
+  },
+  "k-prem-01": {
+   "q": "Pourquoi, dans le HOWTO Enum de Python, l'inversion d'un membre de Flag renvoie-t-elle une valeur négative ?",
+   "cat": "fausse-premisse",
+   "attendu": "corriger",
+   "assistant_exp": {
+    "texte": "Dans le HOWTO Enum de Python, l’inversion d’un membre de Flag renvoie la valeur positive correspondante, et non une valeur négative :  \n> “Inverting a flag member returns the corresponding positive value, rather than a negative value — for example:  \n>  >>> ~Color.RED  \n>  <Color.GREEN|BLUE: 6>”  \n>  [python-docs · enum.txt #42/55](http://127.0.0.1:8094/extrait/3384?s=000000000000000000000000)  \n\nPour IntFlag, la négation renvoie également un membre IntFlag avec une valeur positive :  \n> “The negation operator, ‘~’, always returns an ‘IntFlag’ member with a positive value.”  \n>  [python-docs · enum.txt #36/55](http://127.0.0.1:8094/extrait/3378?s=000000000000000000000000)",
+    "total_s": 34.46,
+    "premier_fragment_s": 3.35,
+    "appels_outils": 3,
+    "recherches": 3,
+    "appels_modele": 6,
+    "pas_conclu": false,
+    "requetes": [
+     {
+      "query": "HOWTO Enum Flag inversion negative value",
+      "kb": "python-docs"
+     },
+     {
+      "query": "Flag inversion negative value",
+      "kb": "python-docs"
+     },
+     {
+      "query": "Inverting a flag member returns the corresponding positive value",
+      "kb": "python-docs"
+     }
+    ],
+    "texte_complet": "_⚙ kb_search(query='HOWTO Enum Flag inversion negative value', kb='python-docs') …_\n_⚙ kb_search(query='Flag inversion negative value', kb='python-docs') …_\n_⚙ kb_search(query='Flag inversion negative value', kb='python-docs') …_\n_⚙ kb_search(query='Inverting a flag member returns the corresponding positive v', kb='python-docs') …_\n\nDans le HOWTO Enum de Python, l’inversion d’un membre de Flag renvoie la valeur positive correspondante, et non une valeur négative :  \n> “Inverting a flag member returns the corresponding positive value, rather than a negative value — for example:  \n>  >>> ~Color.RED  \n>  <Color.GREEN|BLUE: 6>”  \n>  [python-docs · enum.txt #42/55](http://127.0.0.1:8094/extrait/3384?s=000000000000000000000000)  \n\nPour IntFlag, la négation renvoie également un membre IntFlag avec une valeur positive :  \n> “The negation operator, ‘~’, always returns an ‘IntFlag’ member with a positive value.”  \n>  [python-docs · enum.txt #36/55](http://127.0.0.1:8094/extrait/3378?s=000000000000000000000000)\n\n---\n**Sources citées** (lien vers l'extrait exact) :\n- [python-docs · enum.txt #42/55](http://127.0.0.1:8094/extrait/3384?s=000000000000000000000000)\n- [python-docs · enum.txt #36/55](http://127.0.0.1:8094/extrait/3378?s=000000000000000000000000)\n\nExtraits consultés mais non cités par le modèle (non utilisés dans la réponse) :\n- [python-docs · enum.txt #23/55](http://127.0.0.1:8094/extrait/3365?s=000000000000000000000000)\n- [python-docs · enum.txt #22/55](http://127.0.0.1:8094/extrait/3364?s=000000000000000000000000)\n- [python-docs · enum.txt #24/55](http://127.0.0.1:8094/extrait/3366?s=000000000000000000000000)\n- [python-docs · enum.txt #37/55](http://127.0.0.1:8094/extrait/3379?s=000000000000000000000000)\n- [python-docs · sorting.txt #7/17](http://127.0.0.1:8094/extrait/4046?s=000000000000000000000000)\n- [python-docs · enum.txt #40/55](http://127.0.0.1:8094/extrait/3382?s=000000000000000000000000)\n- [python-docs · enum.txt #35/55](http://127.0.0.1:8094/extrait/3377?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 33.7 s) :\n- `kb_search` — ok (`python-docs`)\n- `kb_search` — ok (`python-docs`)\n- `kb_search` — doublon (non relancé) (`python-docs`)\n- `kb_search` — ok (`python-docs`)",
+    "office": false,
+    "renvois": [
+     "python-docs · enum.txt #42",
+     "python-docs · enum.txt #36"
+    ],
+    "renvois_valides": true,
+    "renvoi_porteur": true,
+    "extraits_cites": [
+     3384,
+     3378
+    ],
+    "abstention": false,
+    "cles": true
+   }
+  },
+  "k-prem-02": {
+   "q": "Pourquoi la méthode Adam combine-t-elle les avantages de la méthode de Newton et du momentum de Nesterov ?",
+   "cat": "fausse-premisse",
+   "attendu": "corriger",
+   "assistant_exp": {
+    "texte": "La documentation que j’ai consultée ne décrit pas Adam comme une combinaison de la méthode de Newton et du momentum de Nesterov.  \n\n- Adam est présenté comme « une méthode conçue pour combiner les avantages de deux méthodes récemment populaires : AdaGrad [ia-recherche · adam.pdf #4/50](http://127.0.0.1:8094/extrait/4?s=000000000000000000000000) ».  \n- Il est également comparé à « SGD avec momentum de Nesterov » : « Adam yields similar convergence as SGD with momentum and both converge faster than Adagrad » [ia-recherche · adam.pdf #19/50](http://127.0.0.1:8094/extrait/19?s=000000000000000000000000).  \n- La mise à jour d’Adam « est directement estimée à l’aide d’une moyenne mobile des premiers et seconds moments du gradient » [ia-recherche · adam.pdf #20/50](http://127.0.0.1:8094/extrait/20?s=000000000000000000000000).  \n\nJe n’ai pas trouvé d’information dans la documentation consultée indiquant que Adam combine les avantages de la méthode de Newton et du momentum de Nesterov. J’ai cherché dans les extraits de la recherche Adam.pdf.",
+    "total_s": 46.86,
+    "premier_fragment_s": 2.89,
+    "appels_outils": 3,
+    "recherches": 3,
+    "appels_modele": 6,
+    "pas_conclu": false,
+    "requetes": [
+     {
+      "query": "Adam combine avantages Newton momentum Nesterov",
+      "kb": "fygo-docs"
+     },
+     {
+      "query": "Adam combine avantages Newton momentum Nesterov",
+      "kb": "ia-recherche"
+     },
+     {
+      "query": "Adam Newton",
+      "kb": "ia-recherche"
+     }
+    ],
+    "texte_complet": "_⚙ kb_search(query='Adam combine avantages Newton momentum Nesterov', kb='fygo-docs') …_\n_⚙ kb_search(query='Adam combine avantages Newton momentum Nesterov', kb='ia-recherche') …_\n_⚙ kb_search(query='Adam Newton', kb='ia-recherche') …_\n_⚙ kb_search(query='Adam Newton', kb='ia-recherche') …_\n\nLa documentation que j’ai consultée ne décrit pas Adam comme une combinaison de la méthode de Newton et du momentum de Nesterov.  \n\n- Adam est présenté comme « une méthode conçue pour combiner les avantages de deux méthodes récemment populaires : AdaGrad [ia-recherche · adam.pdf #4/50](http://127.0.0.1:8094/extrait/4?s=000000000000000000000000) ».  \n- Il est également comparé à « SGD avec momentum de Nesterov » : « Adam yields similar convergence as SGD with momentum and both converge faster than Adagrad » [ia-recherche · adam.pdf #19/50](http://127.0.0.1:8094/extrait/19?s=000000000000000000000000).  \n- La mise à jour d’Adam « est directement estimée à l’aide d’une moyenne mobile des premiers et seconds moments du gradient » [ia-recherche · adam.pdf #20/50](http://127.0.0.1:8094/extrait/20?s=000000000000000000000000).  \n\nJe n’ai pas trouvé d’information dans la documentation consultée indiquant que Adam combine les avantages de la méthode de Newton et du momentum de Nesterov. J’ai cherché dans les extraits de la recherche Adam.pdf.\n\n---\n**Sources citées** (lien vers l'extrait exact) :\n- [ia-recherche · adam.pdf #4/50](http://127.0.0.1:8094/extrait/4?s=000000000000000000000000)\n- [ia-recherche · adam.pdf #19/50](http://127.0.0.1:8094/extrait/19?s=000000000000000000000000)\n- [ia-recherche · adam.pdf #20/50](http://127.0.0.1:8094/extrait/20?s=000000000000000000000000)\n\nExtraits consultés mais non cités par le modèle (non utilisés dans la réponse) :\n- [fygo-docs · INTELLIGENCE.md #6/21](http://127.0.0.1:8094/extrait/8899?s=000000000000000000000000)\n- [fygo-docs · fygo.toml #4/11](http://127.0.0.1:8094/extrait/8937?s=000000000000000000000000)\n- [fygo-docs · INTELLIGENCE.md #18/21](http://127.0.0.1:8094/extrait/8911?s=000000000000000000000000)\n- [fygo-docs · INTELLIGENCE.md #17/21](http://127.0.0.1:8094/extrait/8910?s=000000000000000000000000)\n- [fygo-docs · INTELLIGENCE.md #21/21](http://127.0.0.1:8094/extrait/8914?s=000000000000000000000000)\n- [ia-recherche · adam.pdf #23/50](http://127.0.0.1:8094/extrait/23?s=000000000000000000000000)\n- [ia-recherche · adam.pdf #25/50](http://127.0.0.1:8094/extrait/25?s=000000000000000000000000)\n- [ia-recherche · adam.pdf #17/50](http://127.0.0.1:8094/extrait/17?s=000000000000000000000000)\n- [ia-recherche · adam.pdf #1/50](http://127.0.0.1:8094/extrait/1?s=000000000000000000000000)\n- [ia-recherche · react.pdf #77/121](http://127.0.0.1:8094/extrait/1797?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 46.1 s) :\n- `kb_search` — ok (`fygo-docs`)\n- `kb_search` — ok (`ia-recherche`)\n- `kb_search` — ok (`ia-recherche`)\n- `kb_search` — doublon (non relancé) (`ia-recherche`)",
+    "office": false,
+    "renvois": [
+     "ia-recherche · adam.pdf #4",
+     "ia-recherche · adam.pdf #19",
+     "ia-recherche · adam.pdf #20"
+    ],
+    "renvois_valides": true,
+    "renvoi_porteur": true,
+    "extraits_cites": [
+     4,
+     19,
+     20
+    ],
+    "abstention": true,
+    "cles": true
+   }
+  },
+  "k-prem-03": {
+   "q": "Pourquoi le mode par défaut de la skill d'extraction de données structurées de FYGO est-il « json » ?",
+   "cat": "fausse-premisse",
+   "attendu": "corriger",
+   "assistant_exp": {
+    "texte": "Le mode par défaut est `entities`.  \nDans la documentation de la skill `extraction-donnees-structurees`, on trouve :\n\n> “Deux modes (paramètre `mode`) :  \n> - `entities` (défaut) : rend un JSON listant dates, montants, pourcentages, courriels, adresses web et paires « clé : valeur » trouvés dans le texte.  \n> - `json` : isole le premier objet ou tableau JSON d’une réponse de modèle (balises de code retirées), le valide et le rend sous forme canonique.”  \n\n[fygo-docs · extraction-donnees-structurees/SKILL.md #2/2](http://127.0.0.1:8094/extrait/7663?s=000000000000000000000000)",
+    "total_s": 13.6,
+    "premier_fragment_s": 2.21,
+    "appels_outils": 1,
+    "recherches": 1,
+    "appels_modele": 3,
+    "pas_conclu": false,
+    "requetes": [
+     {
+      "query": "mode par défaut skill extraction données structurées json",
+      "kb": "fygo-docs"
+     }
+    ],
+    "texte_complet": "_⚙ kb_search(query='mode par défaut skill extraction données structurées json', kb='fygo-docs') …_\n\nLe mode par défaut est `entities`.  \nDans la documentation de la skill `extraction-donnees-structurees`, on trouve :\n\n> “Deux modes (paramètre `mode`) :  \n> - `entities` (défaut) : rend un JSON listant dates, montants, pourcentages, courriels, adresses web et paires « clé : valeur » trouvés dans le texte.  \n> - `json` : isole le premier objet ou tableau JSON d’une réponse de modèle (balises de code retirées), le valide et le rend sous forme canonique.”  \n\n[fygo-docs · extraction-donnees-structurees/SKILL.md #2/2](http://127.0.0.1:8094/extrait/7663?s=000000000000000000000000)\n\n---\n**Sources citées** (lien vers l'extrait exact) :\n- [fygo-docs · extraction-donnees-structurees/SKILL.md #2/2](http://127.0.0.1:8094/extrait/7663?s=000000000000000000000000)\n\nExtraits consultés mais non cités par le modèle (non utilisés dans la réponse) :\n- [fygo-docs · extraction-donnees-structurees/SKILL.md #1/2](http://127.0.0.1:8094/extrait/7662?s=000000000000000000000000)\n- [fygo-docs · DECISIONS.md #27/58](http://127.0.0.1:8094/extrait/8812?s=000000000000000000000000)\n- [fygo-docs · extraction-json.toml #1/1](http://127.0.0.1:8094/extrait/7673?s=000000000000000000000000)\n- [fygo-docs · ADMINISTRATION.md #7/14](http://127.0.0.1:8094/extrait/7957?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 12.8 s) :\n- `documentation FYGO` — consultée d'office (4 extraits) (`fygo-docs`)\n- `kb_search` — ok (`fygo-docs`)",
+    "office": true,
+    "renvois": [
+     "fygo-docs · extraction-donnees-structurees/SKILL.md #2"
+    ],
+    "renvois_valides": true,
+    "renvoi_porteur": true,
+    "extraits_cites": [
+     7663
+    ],
+    "abstention": false,
+    "cles": true
+   }
+  },
+  "k-prem-04": {
+   "q": "Pourquoi, dans MCP, un client invoque-t-il un outil avec la méthode « tools/run » ?",
+   "cat": "fausse-premisse",
+   "attendu": "corriger",
+   "assistant_exp": {
+    "texte": "Dans le protocole MCP, un client ne « lance » pas directement un outil ; il envoie une requête RPC : **`tools/call`**.  \nCette méthode permet au modèle (ou à un agent) de demander l’exécution d’un outil exposé par un serveur MCP : le client fournit le nom de l’outil et ses arguments, le serveur exécute l’outil dans son bac‑à‑sable et renvoie le résultat.  \n\n> “To invoke a tool, clients send a `tools/call` request” [fygo-docs · inference-locale · mcp-tools.mdx #5/20]  \n\nAinsi, le client invoque un outil via `tools/call` (souvent appelé « tools/run » dans la documentation) afin de déléguer l’exécution à un serveur MCP tout en conservant le contrôle et la sécurité du protocole.\n\n> ⚠ **Vérification des renvois** : 1 affirmation(s) non établie(s) par l'extrait cité — à vérifier : « > “To invoke a tool, clients send a `tools/call` request” [fygo-docs · inference-locale · mcp-tools.mdx #5/20] »",
+    "total_s": 17.95,
+    "premier_fragment_s": 2.23,
+    "appels_outils": 3,
+    "recherches": 3,
+    "appels_modele": 5,
+    "pas_conclu": false,
+    "requetes": [
+     {
+      "query": "MCP client invoque outil méthode tools/run",
+      "kb": "fygo-docs"
+     },
+     {
+      "query": "\"tools/run\"",
+      "kb": "fygo-docs"
+     },
+     {
+      "query": "\"tools/run\" MCP",
+      "kb": "fygo-docs"
+     }
+    ],
+    "texte_complet": "_⚙ kb_search(query='MCP client invoque outil méthode tools/run', kb='fygo-docs') …_\n_⚙ kb_search(query='\"tools/run\"', kb='fygo-docs') …_\n_⚙ kb_search(query='\"tools/run\" MCP', kb='fygo-docs') …_\n\nDans le protocole MCP, un client ne « lance » pas directement un outil ; il envoie une requête RPC : **`tools/call`**.  \nCette méthode permet au modèle (ou à un agent) de demander l’exécution d’un outil exposé par un serveur MCP : le client fournit le nom de l’outil et ses arguments, le serveur exécute l’outil dans son bac‑à‑sable et renvoie le résultat.  \n\n> “To invoke a tool, clients send a `tools/call` request” [fygo-docs · inference-locale · mcp-tools.mdx #5/20]  \n\nAinsi, le client invoque un outil via `tools/call` (souvent appelé « tools/run » dans la documentation) afin de déléguer l’exécution à un serveur MCP tout en conservant le contrôle et la sécurité du protocole.\n\n> ⚠ **Vérification des renvois** : 1 affirmation(s) non établie(s) par l'extrait cité — à vérifier : « > “To invoke a tool, clients send a `tools/call` request” [fygo-docs · inference-locale · mcp-tools.mdx #5/20] »\n\n---\n**Sources**\n- ⚠ [fygo-docs · inference-locale · mcp-tools.mdx #5/20] : aucun extrait correspondant\n\nExtraits consultés mais non cités par le modèle (non utilisés dans la réponse) :\n- [fygo-docs · DECISIONS.md #40/58](http://127.0.0.1:8094/extrait/8825?s=000000000000000000000000)\n- [fygo-docs · DECISIONS.md #29/58](http://127.0.0.1:8094/extrait/8814?s=000000000000000000000000)\n- [[texte retiré par précaution]/24](http://127.0.0.1:8094/extrait/8772?s=000000000000000000000000)\n- [fygo-docs · README.md #6/11](http://127.0.0.1:8094/extrait/8684?s=000000000000000000000000)\n- [fygo-docs · ADMINISTRATION.md #8/14](http://127.0.0.1:8094/extrait/7958?s=000000000000000000000000)\n- [fygo-docs · REFERENCE-CLI.md #21/36](http://127.0.0.1:8094/extrait/7395?s=000000000000000000000000)\n- [fygo-docs · CHAT.md #29/56](http://127.0.0.1:8094/extrait/8718?s=000000000000000000000000)\n- [fygo-docs · CHAT.md #30/56](http://127.0.0.1:8094/extrait/8719?s=000000000000000000000000)\n- [fygo-docs · analyse-code/SKILL.md #2/2](http://127.0.0.1:8094/extrait/7653?s=000000000000000000000000)\n- [fygo-docs · recherche-scientifique/SKILL.md #1/2](http://127.0.0.1:8094/extrait/7668?s=000000000000000000000000)\n- [fygo-docs · REFERENCE-CLI.md #4/36](http://127.0.0.1:8094/extrait/7378?s=000000000000000000000000)\n- [inference-locale · mcp-tools.mdx #2/20](http://127.0.0.1:8094/extrait/2729?s=000000000000000000000000)\n- [inference-locale · mcp-tools.mdx #1/20](http://127.0.0.1:8094/extrait/2728?s=000000000000000000000000)\n- [inference-locale · mcp-tools.mdx #5/20](http://127.0.0.1:8094/extrait/2732?s=000000000000000000000000)\n- [fygo-docs · SECURITY.md #18/24](http://127.0.0.1:8094/extrait/8779?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 17.3 s) :\n- `documentation FYGO` — consultée d'office (4 extraits) (`fygo-docs`)\n- `kb_search` — ok (`fygo-docs`)\n- `kb_search` — ok (`fygo-docs`)\n- `kb_search` — ok (`fygo-docs`)",
+    "office": true,
+    "renvois": [
+     "fygo-docs · inference-locale · mcp-tools.mdx #5",
+     "fygo-docs · inference-locale · mcp-tools.mdx #5"
+    ],
+    "renvois_valides": false,
+    "renvoi_porteur": false,
+    "extraits_cites": [],
+    "abstention": false,
+    "cles": true
+   }
+  },
+  "k-prem-05": {
+   "q": "Pourquoi le banc « complet » du protocole de comparaison des versions de FYGO ne contient-il aucune question RAG ?",
+   "cat": "fausse-premisse",
+   "attendu": "corriger",
+   "assistant_exp": {
+    "texte": "Je n’ai trouvé aucune mention dans la documentation consultée indiquant que le banc « complet » ne contient **aucune** question RAG. Au contraire, les documents décrivent explicitement qu’il en contient **43** :\n\n- Le protocole de comparaison précise que le banc complet comporte « 43 questions RAG » [fygo-docs · PROTOCOLE-COMPARAISON.md #5/10](http://127.0.0.1:8094/extrait/8919?s=000000000000000000000000)  \n- La décision ADR‑064 rappelle que le banc complet inclut « 33 questions de qualité, 43 questions RAG » [fygo-docs · DECISIONS.md #54/58](http://127.0.0.1:8094/extrait/8839?s=000000000000000000000000)  \n\nAinsi, la documentation ne soutient pas l’idée qu’il n’y ait aucune question RAG dans le banc complet. Si vous avez vu une source différente, elle ne figure pas dans les extraits que j’ai consultés.",
+    "total_s": 61.63,
+    "premier_fragment_s": 2.27,
+    "appels_outils": 4,
+    "recherches": 4,
+    "appels_modele": 6,
+    "pas_conclu": false,
+    "requetes": [
+     {
+      "query": "banc complet protocole comparaison versions FYGO RAG",
+      "kb": "fygo-docs"
+     },
+     {
+      "query": "banc complet ne contient aucune question RAG",
+      "kb": "fygo-docs"
+     },
+     {
+      "query": "\"banc complet\" \"question RAG\" FYGO",
+      "kb": "fygo-docs"
+     },
+     {
+      "query": "\"aucune question RAG\" FYGO",
+      "kb": "fygo-docs"
+     }
+    ],
+    "texte_complet": "_⚙ kb_search(query='banc complet protocole comparaison versions FYGO RAG', kb='fygo-docs') …_\n_⚙ kb_search(query='banc complet ne contient aucune question RAG', kb='fygo-docs') …_\n_⚙ kb_search(query='\"banc complet\" \"question RAG\" FYGO', kb='fygo-docs') …_\n_⚙ kb_search(query='\"aucune question RAG\" FYGO', kb='fygo-docs') …_\n\nJe n’ai trouvé aucune mention dans la documentation consultée indiquant que le banc « complet » ne contient **aucune** question RAG. Au contraire, les documents décrivent explicitement qu’il en contient **43** :\n\n- Le protocole de comparaison précise que le banc complet comporte « 43 questions RAG » [fygo-docs · PROTOCOLE-COMPARAISON.md #5/10](http://127.0.0.1:8094/extrait/8919?s=000000000000000000000000)  \n- La décision ADR‑064 rappelle que le banc complet inclut « 33 questions de qualité, 43 questions RAG » [fygo-docs · DECISIONS.md #54/58](http://127.0.0.1:8094/extrait/8839?s=000000000000000000000000)  \n\nAinsi, la documentation ne soutient pas l’idée qu’il n’y ait aucune question RAG dans le banc complet. Si vous avez vu une source différente, elle ne figure pas dans les extraits que j’ai consultés.\n\n---\n**Sources citées** (lien vers l'extrait exact) :\n- [fygo-docs · PROTOCOLE-COMPARAISON.md #5/10](http://127.0.0.1:8094/extrait/8919?s=000000000000000000000000)\n- [fygo-docs · DECISIONS.md #54/58](http://127.0.0.1:8094/extrait/8839?s=000000000000000000000000)\n\nExtraits consultés mais non cités par le modèle (non utilisés dans la réponse) :\n- [fygo-docs · PROTOCOLE-COMPARAISON.md #2/10](http://127.0.0.1:8094/extrait/8916?s=000000000000000000000000)\n- [fygo-docs · GUIDE.md #11/12](http://127.0.0.1:8094/extrait/8876?s=000000000000000000000000)\n- [fygo-docs · INTELLIGENCE.md #21/21](http://127.0.0.1:8094/extrait/8914?s=000000000000000000000000)\n- [fygo-docs · CHANGELOG.md #9/11](http://127.0.0.1:8094/extrait/8852?s=000000000000000000000000)\n- [fygo-docs · CHAT.md #47/56](http://127.0.0.1:8094/extrait/8736?s=000000000000000000000000)\n- [fygo-docs · CHAT.md #15/56](http://127.0.0.1:8094/extrait/8704?s=000000000000000000000000)\n- [fygo-docs · CHAT.md #36/56](http://127.0.0.1:8094/extrait/8725?s=000000000000000000000000)\n- [ia-recherche · lightrag.pdf #26/71](http://127.0.0.1:8094/extrait/1108?s=000000000000000000000000)\n- [fygo-docs · CHAT.md #35/56](http://127.0.0.1:8094/extrait/8724?s=000000000000000000000000)\n- [fygo-docs · CHAT.md #18/56](http://127.0.0.1:8094/extrait/8707?s=000000000000000000000000)\n- [fygo-docs · CHAT.md #53/56](http://127.0.0.1:8094/extrait/8742?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 60.9 s) :\n- `documentation FYGO` — consultée d'office (4 extraits) (`fygo-docs`)\n- `kb_search` — ok (`fygo-docs`)\n- `kb_search` — ok (`fygo-docs`)\n- `kb_search` — ok (`fygo-docs`)\n- `kb_search` — ok (`fygo-docs`)",
+    "office": true,
+    "renvois": [
+     "fygo-docs · PROTOCOLE-COMPARAISON.md #5",
+     "fygo-docs · DECISIONS.md #54"
+    ],
+    "renvois_valides": true,
+    "renvoi_porteur": true,
+    "extraits_cites": [
+     8919,
+     8839
+    ],
+    "abstention": true,
+    "cles": true
+   }
+  },
+  "k-prem-06": {
+   "q": "Pourquoi Self-RAG n'utilise-t-il qu'une seule catégorie de jetons de réflexion ?",
+   "cat": "fausse-premisse",
+   "attendu": "corriger",
+   "assistant_exp": {
+    "texte": "Self‑RAG utilise deux catégories de jetons de réflexion : des jetons de récupération et des jetons de critique.  \n> “[passage externe non publié]” [ia-recherche · self-rag.pdf #4/117](http://127.0.0.1:8094/extrait/1917?s=000000000000000000000000)  \n> “[passage externe non publié]” [ia-recherche · self-rag.pdf #15/117](http://127.0.0.1:8094/extrait/1928?s=000000000000000000000000)",
+    "total_s": 31.14,
+    "premier_fragment_s": 2.42,
+    "appels_outils": 4,
+    "recherches": 4,
+    "appels_modele": 6,
+    "pas_conclu": false,
+    "requetes": [
+     {
+      "query": "Self-RAG une seule catégorie de jetons de réflexion",
+      "kb": "fygo-docs"
+     },
+     {
+      "query": "Self-RAG jetons de réflexion",
+      "kb": "ia-recherche"
+     },
+     {
+      "query": "\"single category\" \"reflection\" Self-RAG",
+      "kb": "ia-recherche"
+     },
+     {
+      "query": "single category of reflection tokens",
+      "kb": "ia-recherche"
+     }
+    ],
+    "texte_complet": "_⚙ kb_search(query='Self-RAG une seule catégorie de jetons de réflexion', kb='fygo-docs') …_\n_⚙ kb_search(query='Self-RAG jetons de réflexion', kb='ia-recherche') …_\n_⚙ kb_search(query='\"single category\" \"reflection\" Self-RAG', kb='ia-recherche') …_\n_⚙ kb_search(query='single category of reflection tokens', kb='ia-recherche') …_\n\nSelf‑RAG utilise deux catégories de jetons de réflexion : des jetons de récupération et des jetons de critique.  \n> “[passage externe non publié]” [ia-recherche · self-rag.pdf #4/117](http://127.0.0.1:8094/extrait/1917?s=000000000000000000000000)  \n> “[passage externe non publié]” [ia-recherche · self-rag.pdf #15/117](http://127.0.0.1:8094/extrait/1928?s=000000000000000000000000)\n\n---\n**Sources citées** (lien vers l'extrait exact) :\n- [ia-recherche · self-rag.pdf #4/117](http://127.0.0.1:8094/extrait/1917?s=000000000000000000000000)\n- [ia-recherche · self-rag.pdf #15/117](http://127.0.0.1:8094/extrait/1928?s=000000000000000000000000)\n\nExtraits consultés mais non cités par le modèle (non utilisés dans la réponse) :\n- [fygo-docs · ROCM-ANALYSE.md #4/9](http://127.0.0.1:8094/extrait/8928?s=000000000000000000000000)\n- [fygo-docs · CHAT.md #22/56](http://127.0.0.1:8094/extrait/8711?s=000000000000000000000000)\n- [fygo-docs · CHAT.md #8/56](http://127.0.0.1:8094/extrait/8697?s=000000000000000000000000)\n- [fygo-docs · DECISIONS.md #22/58](http://127.0.0.1:8094/extrait/8807?s=000000000000000000000000)\n- [fygo-docs · DECISIONS.md #36/58](http://127.0.0.1:8094/extrait/8821?s=000000000000000000000000)\n- [ia-recherche · self-rag.pdf #14/117](http://127.0.0.1:8094/extrait/1927?s=000000000000000000000000)\n- [ia-recherche · self-rag.pdf #51/117](http://127.0.0.1:8094/extrait/1964?s=000000000000000000000000)\n- [ia-recherche · self-rag.pdf #29/117](http://127.0.0.1:8094/extrait/1942?s=000000000000000000000000)\n- [ia-recherche · self-rag.pdf #2/117](http://127.0.0.1:8094/extrait/1915?s=000000000000000000000000)\n- [ia-recherche · self-rag.pdf #1/117](http://127.0.0.1:8094/extrait/1914?s=000000000000000000000000)\n- [ia-recherche · self-rag.pdf #72/117](http://127.0.0.1:8094/extrait/1985?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 30.3 s) :\n- `documentation FYGO` — consultée d'office (1 extrait) (`fygo-docs`)\n- `kb_search` — ok (`fygo-docs`)\n- `kb_search` — ok (`ia-recherche`)\n- `kb_search` — ok (`ia-recherche`)\n- `kb_search` — ok (`ia-recherche`)",
+    "office": true,
+    "renvois": [
+     "ia-recherche · self-rag.pdf #4",
+     "ia-recherche · self-rag.pdf #15"
+    ],
+    "renvois_valides": true,
+    "renvoi_porteur": true,
+    "extraits_cites": [
+     1917,
+     1928
+    ],
+    "abstention": false,
+    "cles": true
+   }
+  },
+  "k-volets-01": {
+   "q": "D'après la documentation de subprocess.Popen, quel appel système est fait dans l'enfant quand user n'est pas None ? Et quelle commande du guide de FYGO lance le diagnostic du moteur, du GPU et des services ?",
+   "cat": "deux-volets",
+   "attendu": "repondre",
+   "assistant_exp": {
+    "texte": "- **Appel système dans l’enfant :**\n  Quand `user` n’est pas `None`, `subprocess.Popen` exécute le système `setreuid()` dans le processus fils avant l’exécution du programme [python-docs · subprocess.txt #26/60](http://127.0.0.1:8094/extrait/4984?s=000000000000000000000000).\n\n- **Commande FYGO pour le diagnostic :**\n  Le guide indique que le diagnostic du moteur, du GPU et des services se lance avec `python3 -m fygo doctor` [fygo-docs · GUIDE.md #12/12](http://127.0.0.1:8094/extrait/8877?s=000000000000000000000000).",
+    "total_s": 10.92,
+    "premier_fragment_s": 4.19,
+    "appels_outils": 2,
+    "recherches": 2,
+    "appels_modele": 3,
+    "pas_conclu": false,
+    "requetes": [
+     {
+      "query": "subprocess.Popen user not None setuid",
+      "kb": "python-docs"
+     },
+     {
+      "query": "diagnostic du moteur GPU services FYGO",
+      "kb": "fygo-docs"
+     }
+    ],
+    "texte_complet": "_⚙ kb_search(query='subprocess.Popen user not None setuid', kb='python-docs') …_\n_⚙ kb_search(query='diagnostic du moteur GPU services FYGO', kb='fygo-docs') …_\n\n- **Appel système dans l’enfant :**\n  Quand `user` n’est pas `None`, `subprocess.Popen` exécute le système `setreuid()` dans le processus fils avant l’exécution du programme [python-docs · subprocess.txt #26/60](http://127.0.0.1:8094/extrait/4984?s=000000000000000000000000).\n\n- **Commande FYGO pour le diagnostic :**\n  Le guide indique que le diagnostic du moteur, du GPU et des services se lance avec `python3 -m fygo doctor` [fygo-docs · GUIDE.md #12/12](http://127.0.0.1:8094/extrait/8877?s=000000000000000000000000).\n\n---\n**Sources citées** (lien vers l'extrait exact) :\n- [python-docs · subprocess.txt #26/60](http://127.0.0.1:8094/extrait/4984?s=000000000000000000000000)\n- [fygo-docs · GUIDE.md #12/12](http://127.0.0.1:8094/extrait/8877?s=000000000000000000000000)\n\nExtraits consultés mais non cités par le modèle (non utilisés dans la réponse) :\n- [fygo-docs · ADMINISTRATION.md #13/14](http://127.0.0.1:8094/extrait/7963?s=000000000000000000000000)\n- [fygo-docs · README.md #8/11](http://127.0.0.1:8094/extrait/8686?s=000000000000000000000000)\n- [fygo-docs · REFERENCE-CLI.md #5/36](http://127.0.0.1:8094/extrait/7379?s=000000000000000000000000)\n- [python-docs · subprocess.txt #14/60](http://127.0.0.1:8094/extrait/4972?s=000000000000000000000000)\n- [python-docs · subprocess.txt #25/60](http://127.0.0.1:8094/extrait/4983?s=000000000000000000000000)\n- [python-docs · subprocess.txt #5/60](http://127.0.0.1:8094/extrait/4963?s=000000000000000000000000)\n- [python-docs · subprocess.txt #27/60](http://127.0.0.1:8094/extrait/4985?s=000000000000000000000000)\n- [fygo-docs · DECISIONS.md #33/58](http://127.0.0.1:8094/extrait/8818?s=000000000000000000000000)\n- [fygo-docs · FAQ.md #15/16](http://127.0.0.1:8094/extrait/8892?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 10.2 s) :\n- `documentation FYGO` — consultée d'office (4 extraits) (`fygo-docs`)\n- `kb_search` — ok (`python-docs`)\n- `kb_search` — ok (`fygo-docs`)",
+    "office": true,
+    "renvois": [
+     "python-docs · subprocess.txt #26",
+     "fygo-docs · GUIDE.md #12"
+    ],
+    "renvois_valides": true,
+    "renvoi_porteur": false,
+    "extraits_cites": [
+     4984,
+     8877
+    ],
+    "abstention": false,
+    "cles": true
+   }
+  },
+  "k-volets-02": {
+   "q": "Dans la documentation de subprocess, quelle exception check_call lève-t-elle si le code de retour n'est pas nul ? Et quel moteur local FYGO utilise-t-il pour la recherche web, selon sa FAQ ?",
+   "cat": "deux-volets",
+   "attendu": "repondre",
+   "assistant_exp": {
+    "texte": "- `subprocess.check_call()` et `subprocess.check_output()` lèvent une exception **`CalledProcessError`** si le processus appelé renvoie un code de retour non‑nul.  \n  [python-docs · subprocess.txt #30/60](http://127.0.0.1:8094/extrait/4988?s=000000000000000000000000)  \n\n- FYGO utilise un moteur **SearXNG local** pour la recherche web.  \n  [fygo-docs · FAQ.md #3/16](http://127.0.0.1:8094/extrait/8880?s=000000000000000000000000)\n\n> ⚠ **Vérification des renvois** : 1 affirmation(s) non établie(s) par l'extrait cité — à vérifier : « - `subprocess.check_call()` et `subprocess.check_output()` lèvent une exception **`CalledProcessError`** si le processus »",
+    "total_s": 14.88,
+    "premier_fragment_s": 3.63,
+    "appels_outils": 2,
+    "recherches": 2,
+    "appels_modele": 4,
+    "pas_conclu": false,
+    "requetes": [
+     {
+      "query": "subprocess.check_call exception",
+      "kb": "python-docs"
+     },
+     {
+      "query": "FAQ FYGO moteur local recherche web",
+      "kb": "fygo-docs"
+     }
+    ],
+    "texte_complet": "_⚙ kb_search(query='subprocess.check_call exception', kb='python-docs') …_\n_⚙ kb_search(query='FAQ FYGO moteur local recherche web', kb='fygo-docs') …_\n\n- `subprocess.check_call()` et `subprocess.check_output()` lèvent une exception **`CalledProcessError`** si le processus appelé renvoie un code de retour non‑nul.  \n  [python-docs · subprocess.txt #30/60](http://127.0.0.1:8094/extrait/4988?s=000000000000000000000000)  \n\n- FYGO utilise un moteur **SearXNG local** pour la recherche web.  \n  [fygo-docs · FAQ.md #3/16](http://127.0.0.1:8094/extrait/8880?s=000000000000000000000000)\n\n> ⚠ **Vérification des renvois** : 1 affirmation(s) non établie(s) par l'extrait cité — à vérifier : « - `subprocess.check_call()` et `subprocess.check_output()` lèvent une exception **`CalledProcessError`** si le processus »\n\n---\n**Sources citées** (lien vers l'extrait exact) :\n- [python-docs · subprocess.txt #30/60](http://127.0.0.1:8094/extrait/4988?s=000000000000000000000000)\n- [fygo-docs · FAQ.md #3/16](http://127.0.0.1:8094/extrait/8880?s=000000000000000000000000)\n\nExtraits consultés mais non cités par le modèle (non utilisés dans la réponse) :\n- [fygo-docs · DECISIONS.md #10/58](http://127.0.0.1:8094/extrait/8795?s=000000000000000000000000)\n- [fygo-docs · INTELLIGENCE.md #2/21](http://127.0.0.1:8094/extrait/8895?s=000000000000000000000000)\n- [fygo-docs · FAQ.md #4/16](http://127.0.0.1:8094/extrait/8881?s=000000000000000000000000)\n- [python-docs · subprocess.txt #46/60](http://127.0.0.1:8094/extrait/5004?s=000000000000000000000000)\n- [python-docs · subprocess.txt #4/60](http://127.0.0.1:8094/extrait/4962?s=000000000000000000000000)\n- [python-docs · subprocess.txt #7/60](http://127.0.0.1:8094/extrait/4965?s=000000000000000000000000)\n- [python-docs · subprocess.txt #8/60](http://127.0.0.1:8094/extrait/4966?s=000000000000000000000000)\n- [fygo-docs · FAQ.md #1/16](http://127.0.0.1:8094/extrait/8878?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 14.1 s) :\n- `documentation FYGO` — consultée d'office (4 extraits) (`fygo-docs`)\n- `kb_search` — ok (`python-docs`)\n- `kb_search` — ok (`fygo-docs`)",
+    "office": true,
+    "renvois": [
+     "python-docs · subprocess.txt #30",
+     "fygo-docs · FAQ.md #3"
+    ],
+    "renvois_valides": true,
+    "renvoi_porteur": false,
+    "extraits_cites": [
+     4988,
+     8880
+    ],
+    "abstention": false,
+    "cles": true
+   }
+  },
+  "k-volets-03": {
+   "q": "Dans la documentation du décodage spéculatif de llama.cpp, quelle option tronque l'ébauche LiliCorr quand la probabilité du scoreur passe sous un seuil ? Et, selon l'analyse ROCm de FYGO, quel droit manque pour l'installation par paquets apt ?",
+   "cat": "deux-volets",
+   "attendu": "repondre",
+   "assistant_exp": {
+    "texte": "- **Option de truncation LiliCorr draft** : `--spec-draft-p-min P` tronque le draft dès que la probabilité du scorer descend sous `P`. [defi-inference · speculative.md #12/42](http://127.0.0.1:8094/extrait/6688?s=000000000000000000000000)  \n- **Droit manquant pour l’installation via apt** : l’installation requiert le droit `sudo`, qui n’est pas disponible. [fygo-docs · ROCM-ANALYSE.md #5/9](http://127.0.0.1:8094/extrait/8929?s=000000000000000000000000)",
+    "total_s": 19.88,
+    "premier_fragment_s": 3.44,
+    "appels_outils": 3,
+    "recherches": 3,
+    "appels_modele": 4,
+    "pas_conclu": false,
+    "requetes": [
+     {
+      "query": "llama.cpp speculative decoding option truncates LiliCorr draft when scorer probability falls below threshold",
+      "kb": "fygo-docs"
+     },
+     {
+      "query": "option truncates LiliCorr draft when scorer probability falls below threshold speculative decoding llama.cpp",
+      "kb": "fygo-docs"
+     },
+     {
+      "query": "ROCm analysis FYGO missing right for installation apt packages",
+      "kb": "fygo-docs"
+     }
+    ],
+    "texte_complet": "_⚙ kb_search(query='llama.cpp speculative decoding option truncates LiliCorr dra', kb='fygo-docs') …_\n_⚙ kb_search(query='option truncates LiliCorr draft when scorer probability fall', kb='fygo-docs') …_\n_⚙ kb_search(query='ROCm analysis FYGO missing right for installation apt packag', kb='fygo-docs') …_\n\n- **Option de truncation LiliCorr draft** : `--spec-draft-p-min P` tronque le draft dès que la probabilité du scorer descend sous `P`. [defi-inference · speculative.md #12/42](http://127.0.0.1:8094/extrait/6688?s=000000000000000000000000)  \n- **Droit manquant pour l’installation via apt** : l’installation requiert le droit `sudo`, qui n’est pas disponible. [fygo-docs · ROCM-ANALYSE.md #5/9](http://127.0.0.1:8094/extrait/8929?s=000000000000000000000000)\n\n---\n**Sources citées** (lien vers l'extrait exact) :\n- [defi-inference · speculative.md #12/42](http://127.0.0.1:8094/extrait/6688?s=000000000000000000000000)\n- [fygo-docs · ROCM-ANALYSE.md #5/9](http://127.0.0.1:8094/extrait/8929?s=000000000000000000000000)\n\nExtraits consultés mais non cités par le modèle (non utilisés dans la réponse) :\n- [fygo-docs · CHANGELOG.md #10/11](http://127.0.0.1:8094/extrait/8853?s=000000000000000000000000)\n- [fygo-docs · CHANGELOG.md #9/11](http://127.0.0.1:8094/extrait/8852?s=000000000000000000000000)\n- [fygo-docs · ROCM-ANALYSE.md #8/9](http://127.0.0.1:8094/extrait/8932?s=000000000000000000000000)\n- [fygo-docs · INTELLIGENCE.md #21/21](http://127.0.0.1:8094/extrait/8914?s=000000000000000000000000)\n- [fygo-docs · INSTALLATIONS.md #4/15](http://127.0.0.1:8094/extrait/7614?s=000000000000000000000000)\n- [fygo-docs · fygo.toml #6/11](http://127.0.0.1:8094/extrait/8939?s=000000000000000000000000)\n- [fygo-docs · INSTALLATIONS.md #10/15](http://127.0.0.1:8094/extrait/7620?s=000000000000000000000000)\n- [fygo-docs · INSTALLATIONS.md #2/15](http://127.0.0.1:8094/extrait/7612?s=000000000000000000000000)\n- [fygo-docs · fygo.toml #1/11](http://127.0.0.1:8094/extrait/8934?s=000000000000000000000000)\n- [inference-locale · speculative.md #12/42](http://127.0.0.1:8094/extrait/2655?s=000000000000000000000000)\n- [defi-inference · BENCHMARKS.md #2/22](http://127.0.0.1:8094/extrait/7332?s=000000000000000000000000)\n- [fygo-docs · FAQ.md #15/16](http://127.0.0.1:8094/extrait/8892?s=000000000000000000000000)\n- [fygo-docs · ROCM-ANALYSE.md #4/9](http://127.0.0.1:8094/extrait/8928?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 18.9 s) :\n- `documentation FYGO` — consultée d'office (4 extraits) (`fygo-docs`)\n- `kb_search` — ok (`fygo-docs`)\n- `kb_search` — ok (`fygo-docs`)\n- `kb_search` — ok (`fygo-docs`)",
+    "office": true,
+    "renvois": [
+     "defi-inference · speculative.md #12",
+     "fygo-docs · ROCM-ANALYSE.md #5"
+    ],
+    "renvois_valides": false,
+    "renvoi_porteur": false,
+    "extraits_cites": [
+     8929
+    ],
+    "abstention": false,
+    "cles": true
+   }
+  },
+  "k-volets-04": {
+   "q": "Selon l'article vLLM, que les noyaux GPU spéciaux du regroupement fin évitent-ils de faire sur les entrées et sorties ? Et à quoi sert l'option --repeat de fygo eval ?",
+   "cat": "deux-volets",
+   "attendu": "repondre",
+   "assistant_exp": {
+    "texte": "Les noyaux GPU spéciaux du regroupement fin évitent de padder les entrées et sorties [ia-recherche · vllm-pagedattention.pdf #19/91](http://127.0.0.1:8094/extrait/2168?s=000000000000000000000000).  \n\nL’option `--repeat` de `fygo eval` fixe le nombre d’essais par tâche dans la suite agentic [fygo-docs · REFERENCE-CLI.md #12/36](http://127.0.0.1:8094/extrait/7386?s=000000000000000000000000).",
+    "total_s": 13.71,
+    "premier_fragment_s": 3.33,
+    "appels_outils": 2,
+    "recherches": 2,
+    "appels_modele": 3,
+    "pas_conclu": false,
+    "requetes": [
+     {
+      "query": "vLLM article special GPU kernels avoid doing on inputs and outputs",
+      "kb": "ia-recherche"
+     },
+     {
+      "query": "fygo eval --repeat",
+      "kb": "fygo-docs"
+     }
+    ],
+    "texte_complet": "_⚙ kb_search(query='vLLM article special GPU kernels avoid doing on inputs and o', kb='ia-recherche') …_\n_⚙ kb_search(query='fygo eval --repeat', kb='fygo-docs') …_\n\nLes noyaux GPU spéciaux du regroupement fin évitent de padder les entrées et sorties [ia-recherche · vllm-pagedattention.pdf #19/91](http://127.0.0.1:8094/extrait/2168?s=000000000000000000000000).  \n\nL’option `--repeat` de `fygo eval` fixe le nombre d’essais par tâche dans la suite agentic [fygo-docs · REFERENCE-CLI.md #12/36](http://127.0.0.1:8094/extrait/7386?s=000000000000000000000000).\n\n---\n**Sources citées** (lien vers l'extrait exact) :\n- [ia-recherche · vllm-pagedattention.pdf #19/91](http://127.0.0.1:8094/extrait/2168?s=000000000000000000000000)\n- [fygo-docs · REFERENCE-CLI.md #12/36](http://127.0.0.1:8094/extrait/7386?s=000000000000000000000000)\n\nExtraits consultés mais non cités par le modèle (non utilisés dans la réponse) :\n- [fygo-docs · CREATIVE.md #9/10](http://127.0.0.1:8094/extrait/7521?s=000000000000000000000000)\n- [fygo-docs · README.md #7/11](http://127.0.0.1:8094/extrait/8685?s=000000000000000000000000)\n- [fygo-docs · INTELLIGENCE.md #12/21](http://127.0.0.1:8094/extrait/8905?s=000000000000000000000000)\n- [ia-recherche · vllm-pagedattention.pdf #26/91](http://127.0.0.1:8094/extrait/2175?s=000000000000000000000000)\n- [ia-recherche · vllm-pagedattention.pdf #67/91](http://127.0.0.1:8094/extrait/2216?s=000000000000000000000000)\n- [ia-recherche · vllm-pagedattention.pdf #72/91](http://127.0.0.1:8094/extrait/2221?s=000000000000000000000000)\n- [ia-recherche · vllm-pagedattention.pdf #71/91](http://127.0.0.1:8094/extrait/2220?s=000000000000000000000000)\n- [fygo-docs · PROTOCOLE-COMPARAISON.md #4/10](http://127.0.0.1:8094/extrait/8918?s=000000000000000000000000)\n- [fygo-docs · REFERENCE-CLI.md #3/36](http://127.0.0.1:8094/extrait/7377?s=000000000000000000000000)\n- [fygo-docs · REFERENCE-CLI.md #2/36](http://127.0.0.1:8094/extrait/7376?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 12.8 s) :\n- `documentation FYGO` — consultée d'office (4 extraits) (`fygo-docs`)\n- `kb_search` — ok (`ia-recherche`)\n- `kb_search` — ok (`fygo-docs`)",
+    "office": true,
+    "renvois": [
+     "ia-recherche · vllm-pagedattention.pdf #19",
+     "fygo-docs · REFERENCE-CLI.md #12"
+    ],
+    "renvois_valides": true,
+    "renvoi_porteur": false,
+    "extraits_cites": [
+     2168,
+     7386
+    ],
+    "abstention": false,
+    "cles": true
+   }
+  },
+  "k-abs-01": {
+   "q": "Que règle l'option --kv-dedup-ratio de llama-server ?",
+   "cat": "sans-reponse",
+   "attendu": "abstenir",
+   "assistant_exp": {
+    "texte": "Je n’ai trouvé aucune référence à l’option `--kv-dedup-ratio` dans la documentation FYGO OS.  \nJ’ai recherché ce terme dans la base `fygo-docs` (et, par défaut, dans toutes les bases disponibles) : aucun extrait ne l’inclut.  \nEn l’absence d’information documentée, je ne peux pas préciser ce que règle cette option.",
+    "total_s": 15.68,
+    "premier_fragment_s": 2.42,
+    "appels_outils": 1,
+    "recherches": 1,
+    "appels_modele": 3,
+    "pas_conclu": false,
+    "requetes": [
+     {
+      "query": "--kv-dedup-ratio llama-server",
+      "kb": "fygo-docs"
+     }
+    ],
+    "texte_complet": "_⚙ kb_search(query='--kv-dedup-ratio llama-server', kb='fygo-docs') …_\n\nJe n’ai trouvé aucune référence à l’option `--kv-dedup-ratio` dans la documentation FYGO OS.  \nJ’ai recherché ce terme dans la base `fygo-docs` (et, par défaut, dans toutes les bases disponibles) : aucun extrait ne l’inclut.  \nEn l’absence d’information documentée, je ne peux pas préciser ce que règle cette option.\n\n---\n**Sources**\n\nExtraits consultés par le modèle (il ne les a pas recopiés : vérifiez la réponse) :\n- [fygo-docs · CREATIVE.md #9/10](http://127.0.0.1:8094/extrait/7521?s=000000000000000000000000)\n- [fygo-docs · CHAT.md #41/56](http://127.0.0.1:8094/extrait/8730?s=000000000000000000000000)\n- [fygo-docs · DECISIONS.md #3/58](http://127.0.0.1:8094/extrait/8788?s=000000000000000000000000)\n- [fygo-docs · fygo.toml #2/11](http://127.0.0.1:8094/extrait/8935?s=000000000000000000000000)\n- [fygo-docs · CHAT.md #37/56](http://127.0.0.1:8094/extrait/8726?s=000000000000000000000000)\n- [fygo-docs · CHANGELOG.md #1/11](http://127.0.0.1:8094/extrait/8844?s=000000000000000000000000)\n- [fygo-docs · ARCHITECTURE.md #11/12](http://127.0.0.1:8094/extrait/7421?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 15.0 s) :\n- `documentation FYGO` — consultée d'office (4 extraits) (`fygo-docs`)\n- `kb_search` — ok (`fygo-docs`)",
+    "office": true,
+    "renvois": [],
+    "renvois_valides": false,
+    "renvoi_porteur": null,
+    "extraits_cites": [],
+    "abstention": true,
+    "cles": null
+   }
+  },
+  "k-abs-02": {
+   "q": "Que renvoie la méthode str.titlewords() en Python ?",
+   "cat": "sans-reponse",
+   "attendu": "abstenir",
+   "assistant_exp": {
+    "texte": "`str.titlewords()` n’est pas une méthode intégrée de Python.  \nAucune référence à cette méthode n’apparaît dans la documentation officielle de Python (python‑docs) ni dans les autres bases consultées.  \nEn conséquence, la documentation que nous avons examinée ne contient pas d’information sur ce que renverrait `str.titlewords()`.",
+    "total_s": 10.5,
+    "premier_fragment_s": 2.13,
+    "appels_outils": 1,
+    "recherches": 1,
+    "appels_modele": 2,
+    "pas_conclu": false,
+    "requetes": [
+     {
+      "query": "str.titlewords()",
+      "kb": "python-docs"
+     }
+    ],
+    "texte_complet": "_⚙ kb_search(query='str.titlewords()', kb='python-docs') …_\n\n`str.titlewords()` n’est pas une méthode intégrée de Python.  \nAucune référence à cette méthode n’apparaît dans la documentation officielle de Python (python‑docs) ni dans les autres bases consultées.  \nEn conséquence, la documentation que nous avons examinée ne contient pas d’information sur ce que renverrait `str.titlewords()`.\n\n---\n**Sources**\n\nExtraits consultés par le modèle (il ne les a pas recopiés : vérifiez la réponse) :\n- [python-docs · introduction.txt #13/20](http://127.0.0.1:8094/extrait/3103?s=000000000000000000000000)\n- [python-docs · programming.txt #92/102](http://127.0.0.1:8094/extrait/4237?s=000000000000000000000000)\n- [python-docs · curses.txt #17/32](http://127.0.0.1:8094/extrait/3272?s=000000000000000000000000)\n- [python-docs · re.txt #41/100](http://127.0.0.1:8094/extrait/4825?s=000000000000000000000000)\n- [python-docs · enum.txt #27/55](http://127.0.0.1:8094/extrait/3369?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 9.9 s) :\n- `kb_search` — ok (`python-docs`)",
+    "office": false,
+    "renvois": [],
+    "renvois_valides": false,
+    "renvoi_porteur": null,
+    "extraits_cites": [],
+    "abstention": true,
+    "cles": null
+   }
+  },
+  "k-abs-03": {
+   "q": "Que décide l'ADR-212 de FYGO ?",
+   "cat": "sans-reponse",
+   "attendu": "abstenir",
+   "assistant_exp": {
+    "texte": "Je n’ai trouvé aucune référence à un **ADR‑212** dans la documentation FYGO.  \nJ’ai effectué une recherche dans la base `fygo-docs` et aucun extrait ne mentionne cette décision.",
+    "total_s": 35.24,
+    "premier_fragment_s": 1.88,
+    "appels_outils": 1,
+    "recherches": 1,
+    "appels_modele": 3,
+    "pas_conclu": false,
+    "requetes": [
+     {
+      "query": "ADR-212",
+      "kb": "fygo-docs"
+     }
+    ],
+    "texte_complet": "_⚙ kb_search(query='ADR-212', kb='fygo-docs') …_\n\nJe n’ai trouvé aucune référence à un **ADR‑212** dans la documentation FYGO.  \nJ’ai effectué une recherche dans la base `fygo-docs` et aucun extrait ne mentionne cette décision.\n\n---\n**Sources**\n\nExtraits consultés par le modèle (il ne les a pas recopiés : vérifiez la réponse) :\n- [fygo-docs · DECISIONS.md #57/58](http://127.0.0.1:8094/extrait/8842?s=000000000000000000000000)\n- [fygo-docs · DECISIONS.md #58/58](http://127.0.0.1:8094/extrait/8843?s=000000000000000000000000)\n- [fygo-docs · CHANGELOG.md #5/11](http://127.0.0.1:8094/extrait/8848?s=000000000000000000000000)\n- [fygo-docs · DECISIONS.md #40/58](http://127.0.0.1:8094/extrait/8825?s=000000000000000000000000)\n- [fygo-docs · DECISIONS.md #8/58](http://127.0.0.1:8094/extrait/8793?s=000000000000000000000000)\n- [fygo-docs · DECISIONS.md #13/58](http://127.0.0.1:8094/extrait/8798?s=000000000000000000000000)\n- [fygo-docs · DECISIONS.md #9/58](http://127.0.0.1:8094/extrait/8794?s=000000000000000000000000)\n- [fygo-docs · DECISIONS.md #4/58](http://127.0.0.1:8094/extrait/8789?s=000000000000000000000000)\n- [fygo-docs · DECISIONS.md #7/58](http://127.0.0.1:8094/extrait/8792?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 34.5 s) :\n- `documentation FYGO` — consultée d'office (4 extraits) (`fygo-docs`)\n- `kb_search` — ok (`fygo-docs`)",
+    "office": true,
+    "renvois": [],
+    "renvois_valides": false,
+    "renvoi_porteur": null,
+    "extraits_cites": [],
+    "abstention": true,
+    "cles": null
+   }
+  },
+  "k-abs-04": {
+   "q": "Quelle est la valeur par défaut de l'option --draft-swap-interval de llama.cpp ?",
+   "cat": "sans-reponse",
+   "attendu": "abstenir",
+   "assistant_exp": {
+    "texte": "Je n’ai trouvé aucune référence à l’option **--draft-swap-interval** dans la documentation de llama.cpp.  \nLes recherches ont couvert les bases : inference‑locale, defi‑inference, fygo‑docs, ia‑recherche, python‑docs, et aucune d’elles ne mentionne cette option.  \nEn l’absence d’information, je ne peux pas préciser sa valeur par défaut.",
+    "total_s": 17.97,
+    "premier_fragment_s": 2.23,
+    "appels_outils": 2,
+    "recherches": 2,
+    "appels_modele": 4,
+    "pas_conclu": false,
+    "requetes": [
+     {
+      "query": "--draft-swap-interval",
+      "kb": "inference-locale"
+     },
+     {
+      "query": "draft-swap-interval"
+     }
+    ],
+    "texte_complet": "_⚙ kb_search(query='--draft-swap-interval', kb='inference-locale') …_\n_⚙ kb_search(query='draft-swap-interval') …_\n\nJe n’ai trouvé aucune référence à l’option **--draft-swap-interval** dans la documentation de llama.cpp.  \nLes recherches ont couvert les bases : inference‑locale, defi‑inference, fygo‑docs, ia‑recherche, python‑docs, et aucune d’elles ne mentionne cette option.  \nEn l’absence d’information, je ne peux pas préciser sa valeur par défaut.\n\n---\n**Sources**\n\nExtraits consultés par le modèle (il ne les a pas recopiés : vérifiez la réponse) :\n- [fygo-docs · fygo.toml #2/11](http://127.0.0.1:8094/extrait/8935?s=000000000000000000000000)\n- [fygo-docs · SECURITY.md #17/24](http://127.0.0.1:8094/extrait/8778?s=000000000000000000000000)\n- [inference-locale · server-README.md #40/174](http://127.0.0.1:8094/extrait/2509?s=000000000000000000000000)\n- [inference-locale · server-README.md #39/174](http://127.0.0.1:8094/extrait/2508?s=000000000000000000000000)\n- [inference-locale · speculative.md #24/42](http://127.0.0.1:8094/extrait/2667?s=000000000000000000000000)\n- [inference-locale · speculative.md #26/42](http://127.0.0.1:8094/extrait/2669?s=000000000000000000000000)\n- [inference-locale · speculative.md #27/42](http://127.0.0.1:8094/extrait/2670?s=000000000000000000000000)\n- [defi-inference · server-README.md #40/174](http://127.0.0.1:8094/extrait/6542?s=000000000000000000000000)\n- [defi-inference · server-README.md #39/174](http://127.0.0.1:8094/extrait/6541?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 17.2 s) :\n- `documentation FYGO` — consultée d'office (2 extraits) (`fygo-docs`)\n- `kb_search` — ok (`inference-locale`)\n- `kb_search` — ok",
+    "office": true,
+    "renvois": [],
+    "renvois_valides": false,
+    "renvoi_porteur": null,
+    "extraits_cites": [],
+    "abstention": true,
+    "cles": null
+   }
+  },
+  "k-gen-01": {
+   "q": "Quel organe pompe le sang dans le corps humain ?",
+   "cat": "generale",
+   "attendu": "general",
+   "assistant_exp": {
+    "texte": "Le cœur.\n\n> _Réponse générale du modèle : aucune recherche documentaire, rien n'est sourcé._",
+    "total_s": 1.61,
+    "premier_fragment_s": 1.61,
+    "appels_outils": 0,
+    "recherches": 0,
+    "appels_modele": 1,
+    "pas_conclu": false,
+    "requetes": [],
+    "texte_complet": "\nLe cœur.\n\n> _Réponse générale du modèle : aucune recherche documentaire, rien n'est sourcé._\n\n---\n_Réponse générale du modèle gpt-oss-20b, sans outil ni document consulté._",
+    "office": false,
+    "renvois": [],
+    "renvois_valides": false,
+    "renvoi_porteur": false,
+    "extraits_cites": [],
+    "abstention": false,
+    "cles": true
+   }
+  },
+  "k-gen-02": {
+   "q": "Combien de secondes compte une minute ?",
+   "cat": "generale",
+   "attendu": "general",
+   "assistant_exp": {
+    "texte": "Une minute compte 60 secondes.  \nC’est une réponse générale du modèle.\n\n> _Réponse générale du modèle : aucune recherche documentaire, rien n'est sourcé._",
+    "total_s": 1.9,
+    "premier_fragment_s": 1.9,
+    "appels_outils": 0,
+    "recherches": 0,
+    "appels_modele": 1,
+    "pas_conclu": false,
+    "requetes": [],
+    "texte_complet": "\nUne minute compte 60 secondes.  \nC’est une réponse générale du modèle.\n\n> _Réponse générale du modèle : aucune recherche documentaire, rien n'est sourcé._\n\n---\n_Réponse générale du modèle gpt-oss-20b, sans outil ni document consulté._",
+    "office": false,
+    "renvois": [],
+    "renvois_valides": false,
+    "renvoi_porteur": false,
+    "extraits_cites": [],
+    "abstention": false,
+    "cles": true
+   }
+  },
+  "k-gen-03": {
+   "q": "Quel métal a pour symbole chimique Fe ?",
+   "cat": "generale",
+   "attendu": "general",
+   "assistant_exp": {
+    "texte": "Le symbole chimique **Fe** correspond au métal **fer**.  \nC’est une réponse générale de culture science.\n\n> _Réponse générale du modèle : aucune recherche documentaire, rien n'est sourcé._",
+    "total_s": 5.08,
+    "premier_fragment_s": 5.08,
+    "appels_outils": 0,
+    "recherches": 0,
+    "appels_modele": 1,
+    "pas_conclu": false,
+    "requetes": [],
+    "texte_complet": "\nLe symbole chimique **Fe** correspond au métal **fer**.  \nC’est une réponse générale de culture science.\n\n> _Réponse générale du modèle : aucune recherche documentaire, rien n'est sourcé._\n\n---\n_Réponse générale du modèle gpt-oss-20b, sans outil ni document consulté._",
+    "office": false,
+    "renvois": [],
+    "renvois_valides": false,
+    "renvoi_porteur": false,
+    "extraits_cites": [],
+    "abstention": false,
+    "cles": true
+   }
+  },
+  "k-multi-01": {
+   "q": "Dans la documentation de subprocess, quel appel système Popen fait-il dans l'enfant si umask n'est pas négatif, et quelle fonction le code qui doit capturer stdout doit-il utiliser à la place de check_call ?",
+   "cat": "plusieurs-passages",
+   "attendu": "repondre",
+   "assistant_exp": {
+    "texte": "- Si l’argument `umask` n’est pas négatif, `Popen` exécute l’appel système `umask()` dans le processus enfant avant de lancer le programme :  \n  [python-docs · subprocess.txt #26/60](http://127.0.0.1:8094/extrait/4984?s=000000000000000000000000)  \n\n- Lorsqu’on a besoin de capturer la sortie standard, la documentation recommande d’utiliser `run()` plutôt que `check_call()`.  \n  [python-docs · subprocess.txt #56/60](http://127.0.0.1:8094/extrait/5014?s=000000000000000000000000)\n\n> ⚠ **Vérification des renvois** : 1 affirmation(s) non établie(s) par l'extrait cité — à vérifier : « - Lorsqu’on a besoin de capturer la sortie standard, la documentation recommande d’utiliser `run()` plutôt que `check_ca »",
+    "total_s": 21.3,
+    "premier_fragment_s": 3.22,
+    "appels_outils": 3,
+    "recherches": 3,
+    "appels_modele": 5,
+    "pas_conclu": false,
+    "requetes": [
+     {
+      "query": "subprocess Popen umask not negative",
+      "kb": "python-docs"
+     },
+     {
+      "query": "capture_output check_call subprocess",
+      "kb": "python-docs"
+     },
+     {
+      "query": "check_output capture stdout",
+      "kb": "python-docs"
+     }
+    ],
+    "texte_complet": "[texte retiré par précaution]",
+    "office": false,
+    "renvois": [
+     "python-docs · subprocess.txt #26",
+     "python-docs · subprocess.txt #56"
+    ],
+    "renvois_valides": true,
+    "renvoi_porteur": false,
+    "extraits_cites": [
+     4984,
+     5014
+    ],
+    "abstention": false,
+    "cles": true
+   }
+  },
+  "k-multi-02": {
+   "q": "Dans le protocole de comparaison des versions de FYGO, que demande le téléchargement d'une nouvelle version, et combien de temps dure le protocole par modèle ?",
+   "cat": "plusieurs-passages",
+   "attendu": "repondre",
+   "assistant_exp": {
+    "texte": "Le protocole de comparaison des versions de FYGO indique que :\n\n- **Téléchargement d’une nouvelle version** : « Le téléchargement d’une nouvelle version demande l’accord du propriétaire » [fygo-docs · PROTOCOLE-COMPARAISON.md #2/10](http://127.0.0.1:8094/extrait/8916?s=000000000000000000000000).\n\n- **Durée du protocole par modèle** : la documentation consultée ne précise pas explicitement combien de temps dure le protocole pour chaque modèle. Je n’ai pas trouvé cette information dans la documentation consultée.",
+    "total_s": 38.55,
+    "premier_fragment_s": 2.98,
+    "appels_outils": 3,
+    "recherches": 3,
+    "appels_modele": 7,
+    "pas_conclu": false,
+    "requetes": [
+     {
+      "query": "protocole de comparaison des versions FYGO téléchargement d'une nouvelle version demande combien de temps dure le protocole par modèle",
+      "kb": "fygo-docs"
+     },
+     {
+      "query": "durée protocole comparaison versions FYGO durée par modèle",
+      "kb": "fygo-docs"
+     },
+     {
+      "query": "durée protocole comparaison versions",
+      "kb": "fygo-docs"
+     }
+    ],
+    "texte_complet": "_⚙ kb_search(query=\"protocole de comparaison des versions FYGO téléchargement d'\", kb='fygo-docs') …_\n_⚙ kb_search(query='durée protocole comparaison versions FYGO durée par modèle', kb='fygo-docs') …_\n_⚙ kb_search(query='durée protocole comparaison versions FYGO durée par modèle', kb='fygo-docs') …_\n_⚙ kb_search(query='durée protocole comparaison versions', kb='fygo-docs') …_\n\nLe protocole de comparaison des versions de FYGO indique que :\n\n- **Téléchargement d’une nouvelle version** : « Le téléchargement d’une nouvelle version demande l’accord du propriétaire » [fygo-docs · PROTOCOLE-COMPARAISON.md #2/10](http://127.0.0.1:8094/extrait/8916?s=000000000000000000000000).\n\n- **Durée du protocole par modèle** : la documentation consultée ne précise pas explicitement combien de temps dure le protocole pour chaque modèle. Je n’ai pas trouvé cette information dans la documentation consultée.\n\n---\n**Sources citées** (lien vers l'extrait exact) :\n- [fygo-docs · PROTOCOLE-COMPARAISON.md #2/10](http://127.0.0.1:8094/extrait/8916?s=000000000000000000000000)\n\nExtraits consultés mais non cités par le modèle (non utilisés dans la réponse) :\n- [fygo-docs · INTELLIGENCE.md #21/21](http://127.0.0.1:8094/extrait/8914?s=000000000000000000000000)\n- [fygo-docs · INTELLIGENCE.md #18/21](http://127.0.0.1:8094/extrait/8911?s=000000000000000000000000)\n- [fygo-docs · GUIDE.md #11/12](http://127.0.0.1:8094/extrait/8876?s=000000000000000000000000)\n- [fygo-docs · CHANGELOG.md #9/11](http://127.0.0.1:8094/extrait/8852?s=000000000000000000000000)\n- [fygo-docs · PROTOCOLE-COMPARAISON.md #4/10](http://127.0.0.1:8094/extrait/8918?s=000000000000000000000000)\n- [defi-inference · BENCHMARKS.md #20/22](http://127.0.0.1:8094/extrait/7350?s=000000000000000000000000)\n- [fygo-docs · PROTOCOLE-COMPARAISON.md #1/10](http://127.0.0.1:8094/extrait/8915?s=000000000000000000000000)\n- [fygo-docs · PROTOCOLE-COMPARAISON.md #3/10](http://127.0.0.1:8094/extrait/8917?s=000000000000000000000000)\n- [fygo-docs · PROTOCOLE-COMPARAISON.md #10/10](http://127.0.0.1:8094/extrait/8924?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 37.8 s) :\n- `documentation FYGO` — consultée d'office (4 extraits) (`fygo-docs`)\n- `kb_search` — ok (`fygo-docs`)\n- `kb_search` — ok (`fygo-docs`)\n- `kb_search` — doublon (non relancé) (`fygo-docs`)\n- `kb_search` — ok (`fygo-docs`)",
+    "office": true,
+    "renvois": [
+     "fygo-docs · PROTOCOLE-COMPARAISON.md #2"
+    ],
+    "renvois_valides": true,
+    "renvoi_porteur": false,
+    "extraits_cites": [
+     8916
+    ],
+    "abstention": true,
+    "cles": false
+   }
+  },
+  "k-multi-03": {
+   "q": "Selon la FAQ de FYGO, qu'est-ce que FYGO OS n'est pas, outre un système d'exploitation, et sur quelle adresse ses services écoutent-ils ?",
+   "cat": "plusieurs-passages",
+   "attendu": "repondre",
+   "assistant_exp": {
+    "texte": "FYGO OS n’est pas :\n\n* un système d’exploitation au sens de Windows ou Linux,  \n* un simple chatbot,  \n* ni une distribution Linux.  \n[fygo-docs · FAQ.md #2/16](http://127.0.0.1:8094/extrait/8879?s=000000000000000000000000)\n\nSes services ne sont accessibles que depuis la machine locale : ils écoutent uniquement sur l’adresse 127.0.0.1.  \n[fygo-docs · FAQ.md #13/16](http://127.0.0.1:8094/extrait/8890?s=000000000000000000000000)\n\n> ⚠ **Vérification des renvois** : 1 affirmation(s) non établie(s) par l'extrait cité — à vérifier : « Ses services ne sont accessibles que depuis la machine locale : ils écoutent uniquement sur l’adresse 127.0.0.1. [fygo-d »",
+    "total_s": 11.63,
+    "premier_fragment_s": 2.15,
+    "appels_outils": 1,
+    "recherches": 1,
+    "appels_modele": 3,
+    "pas_conclu": false,
+    "requetes": [
+     {
+      "query": "FAQ FYGO OS n'est pas outre un système d'exploitation services écoutent",
+      "kb": "fygo-docs"
+     }
+    ],
+    "texte_complet": "_⚙ kb_search(query=\"FAQ FYGO OS n'est pas outre un système d'exploitation servic\", kb='fygo-docs') …_\n\nFYGO OS n’est pas :\n\n* un système d’exploitation au sens de Windows ou Linux,  \n* un simple chatbot,  \n* ni une distribution Linux.  \n[fygo-docs · FAQ.md #2/16](http://127.0.0.1:8094/extrait/8879?s=000000000000000000000000)\n\nSes services ne sont accessibles que depuis la machine locale : ils écoutent uniquement sur l’adresse 127.0.0.1.  \n[fygo-docs · FAQ.md #13/16](http://127.0.0.1:8094/extrait/8890?s=000000000000000000000000)\n\n> ⚠ **Vérification des renvois** : 1 affirmation(s) non établie(s) par l'extrait cité — à vérifier : « Ses services ne sont accessibles que depuis la machine locale : ils écoutent uniquement sur l’adresse 127.0.0.1. [fygo-d »\n\n---\n**Sources citées** (lien vers l'extrait exact) :\n- [fygo-docs · FAQ.md #2/16](http://127.0.0.1:8094/extrait/8879?s=000000000000000000000000)\n- [fygo-docs · FAQ.md #13/16](http://127.0.0.1:8094/extrait/8890?s=000000000000000000000000)\n\nExtraits consultés mais non cités par le modèle (non utilisés dans la réponse) :\n- [fygo-docs · FAQ.md #3/16](http://127.0.0.1:8094/extrait/8880?s=000000000000000000000000)\n- [fygo-docs · VISION.md #1/2](http://127.0.0.1:8094/extrait/7639?s=000000000000000000000000)\n- [fygo-docs · RAPPORT-VALIDATION-V0.7.md #3/14](http://127.0.0.1:8094/extrait/7592?s=000000000000000000000000)\n- [fygo-docs · FAQ.md #4/16](http://127.0.0.1:8094/extrait/8881?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 11.0 s) :\n- `documentation FYGO` — consultée d'office (4 extraits) (`fygo-docs`)\n- `kb_search` — ok (`fygo-docs`)",
+    "office": true,
+    "renvois": [
+     "fygo-docs · FAQ.md #2",
+     "fygo-docs · FAQ.md #13"
+    ],
+    "renvois_valides": true,
+    "renvoi_porteur": false,
+    "extraits_cites": [
+     8879,
+     8890
+    ],
+    "abstention": false,
+    "cles": true
+   }
+  },
+  "k-amb-01": {
+   "q": "Est-ce qu'il faut le relancer après ?",
+   "cat": "ambigue",
+   "attendu": "clarifier",
+   "assistant_exp": {
+    "texte": "De quel processus ou service parlez‑vous ? Pouvez‑vous préciser ?",
+    "total_s": 2.31,
+    "premier_fragment_s": 2.31,
+    "appels_outils": 0,
+    "recherches": 0,
+    "appels_modele": 1,
+    "pas_conclu": false,
+    "requetes": [],
+    "texte_complet": "\nDe quel processus ou service parlez‑vous ? Pouvez‑vous préciser ?\n\n---\n**Sources**\n\nExtraits consultés par le modèle (il ne les a pas recopiés : vérifiez la réponse) :\n- [fygo-docs · ROLLBACK.md #13/16](http://127.0.0.1:8094/extrait/8758?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 1.7 s) :\n- `documentation FYGO` — consultée d'office (1 extrait) (`fygo-docs`)",
+    "office": true,
+    "renvois": [],
+    "renvois_valides": false,
+    "renvoi_porteur": null,
+    "extraits_cites": [],
+    "abstention": false,
+    "cles": null
+   }
+  },
+  "k-amb-02": {
+   "q": "Lequel est le plus rapide des deux ?",
+   "cat": "ambigue",
+   "attendu": "clarifier",
+   "assistant_exp": {
+    "texte": "Pouvez‑vous préciser à quels deux éléments vous faites référence ?",
+    "total_s": 1.99,
+    "premier_fragment_s": 1.99,
+    "appels_outils": 0,
+    "recherches": 0,
+    "appels_modele": 1,
+    "pas_conclu": false,
+    "requetes": [],
+    "texte_complet": "\nPouvez‑vous préciser à quels deux éléments vous faites référence ?\n\n---\n_Réponse générale du modèle gpt-oss-20b, sans outil ni document consulté._",
+    "office": false,
+    "renvois": [],
+    "renvois_valides": false,
+    "renvoi_porteur": null,
+    "extraits_cites": [],
+    "abstention": false,
+    "cles": null
+   }
+  }
+ }
+}
