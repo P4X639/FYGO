@@ -179,8 +179,11 @@ class TestNoFakeCard(unittest.TestCase):
         self.assertNotIn('s.etat!=="arrete"){act=el("a"', html)            # ancienne règle (lien pour tout sauf « arrêté »)
         self.assertNotIn("innerHTML", html)
         self.assertIn("/api/portal/recherche", html)
-        for sid in ("fygo-chat", "console-missions", "documents-web", "tableau-de-bord", "supervision-missions", "a-propos"):
-            self.assertIn(f'data-id="{sid}"', html)                        # accès rapides rattachés au registre (état vérifié)
+        for sid in ("fygo-chat", "console-missions", "documents-web", "mcp-client", "labo-modeles", "observatoire", "surveillance", "identite-web"):
+            self.assertIn(f'data-id="{sid}"', html)                        # V0.24 : navigation commune à 8 entrées rattachées au registre (état vérifié)
+        reg = (ROOT / "fygo" / "services.toml").read_text()
+        for url in ('url = "/dashboard"', 'url = "/supervision"', 'url = "/a-propos"'):   # sorties de l'en-tête : toujours au registre (sections, catalogue)
+            self.assertIn(url, reg)
 
 
 class TestIntentSearch(unittest.TestCase):
