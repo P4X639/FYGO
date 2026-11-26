@@ -1097,3 +1097,25 @@ mission.
 3. Documents et recherche web dans le chat, avec la configuration d'Open WebUI.
 4. Minuteur fygo-watch.
 5. Piste « arguments déterministes » pour les outils de données.
+
+## Mission V0.22 (26/11, à partir de 10 h 43) — changements de PRODUCTION autorisés (section 1), dans l'ordre
+
+Sauvegarde fygo-full-20261126-104310 vérifiée 14/14. Chaque composant se retire SEUL, sans toucher aux autres.
+
+1. **Fusion `v021-rc1`** (palier 1) : 2b3161d, étiquette `prod-avant-v021`, 1 102 tests OK, routes 200, code chargé.
+   - Retour : `git reset --hard prod-avant-v021`, puis redémarrage de fygo-ui et de fygo-chat-adapter.
+2. **Palier 5, rc5** : `~/.config/systemd/user/fygo-chat-adapter.service.d/10-palier5-rc5.conf` (copie dans `deploy/dropins/`).
+   - Essai réel : réponse juste avec renvois fygo-docs, 14 s.
+   - Retour : `rm` de ce fichier, `daemon-reload`, `restart fygo-chat-adapter`. Le palier 4 revient.
+3. **Documents joints** : `fygo-chat-adapter.service.d/20-documents.conf` et `fygo-chat.service.d/20-documents.conf`
+   (`FYGO_CHAT_DOCS=1`). `scripts/openwebui.sh` ajoute alors l'extracteur externe (adaptateur, `PUT /process`), avec les
+   types txt, md, csv, pdf et docx, 20 Mio et 5 fichiers.
+   - Vérifié : PDF lu, `.exe` refusé (422), accès sans clé refusé (401). Variables présentes dans le conteneur.
+   - Retour : `rm` des deux fichiers, `daemon-reload`, `restart fygo-chat-adapter fygo-chat`. Copie du script :
+     `~/backups/openwebui.sh-avant-v022`.
+4. **Recherche web** : `fygo-chat-adapter.service.d/30-web.conf` (`FYGO_CHAT_WEB=1`).
+   - Vérifié : « /web … » fait une recherche avec sources datées (19,5 s). La même question sans « /web » reste locale.
+   - Retour : `rm` du fichier, `daemon-reload`, `restart fygo-chat-adapter`.
+5. **fygo-watch.timer activé** (chaque jour à 6 h 15, délai aléatoire de 10 min, attente DNS).
+   - Passage mesuré : 25 s, 0 erreur, n'installe rien.
+   - Retour : `systemctl --user disable --now fygo-watch.timer`.

@@ -61,6 +61,12 @@ EOF
       [ -f var/chat-identity-key ] || { echo "var/chat-identity-key absent : démarrer d'abord l'adaptateur avec [chat] identity = \"jwt\"" >&2; exit 1; }
       printf 'ENABLE_FORWARD_USER_INFO_HEADERS=true\nFORWARD_USER_INFO_HEADER_JWT_SECRET=%s\n' "$(cat var/chat-identity-key)" >> "$envfile"
     fi
+    # V0.22 (accord du propriétaire, 26/11) : pièces jointes lues par l'extracteur FYGO de l'adaptateur (PUT /process ; l'image
+    # slim n'extrait ni PDF ni DOCX). Activé par FYGO_CHAT_DOCS=1 dans l'environnement du service fygo-chat (drop-in).
+    if [ "${FYGO_CHAT_DOCS:-0}" = 1 ]; then
+      printf 'CONTENT_EXTRACTION_ENGINE=external\nEXTERNAL_DOCUMENT_LOADER_URL=http://127.0.0.1:%s\nEXTERNAL_DOCUMENT_LOADER_API_KEY=%s\nRAG_ALLOWED_FILE_EXTENSIONS=txt,md,csv,pdf,docx\nRAG_FILE_MAX_SIZE=20\nRAG_FILE_MAX_COUNT=5\n' \
+        "$ADAPTER_PORT" "$(cat var/chat-adapter-key)" >> "$envfile"
+    fi
     # pasta -T : le 127.0.0.1:$ADAPTER_PORT du conteneur rejoint celui de l'hôte, et rien d'autre de l'hôte.
     args=(--replace --name "$NAME" --network "pasta:-T,$ADAPTER_PORT" -p "127.0.0.1:$PORT:8080"
           --env-file "$envfile" -v "$DATA:/app/backend/data"
