@@ -72,11 +72,13 @@ def converter_available(cfg) -> bool:
     return bool(py) and os.path.exists(py)
 
 
-def isolated(script: str, path: Path, cfg, guardian=None, timeout: float = 180, what: str = "conversion") -> str:
+def isolated(script: str, path: Path, cfg, guardian=None, timeout: float = 180, what: str = "conversion",
+             python: str | None = None, memory_mb: int = 0) -> str:
     """Exécute `script` (code de FYGO, jamais celui du document) par l'interpréteur des convertisseurs, sur `path` monté en
-    lecture seule, sous bwrap sans réseau quand il est disponible. Retour : la sortie standard (non vide)."""
+    lecture seule, sous bwrap sans réseau quand il est disponible. Retour : la sortie standard (non vide).
+    V0.23 : `python` = autre interpréteur (OCR : venv-docling) ; `memory_mb` > 0 = plafond de mémoire virtuelle (RLIMIT_AS)."""
     path = Path(path).resolve()
-    py = os.path.expanduser(str(cfg.get("ingest.converter_python", "") or ""))
+    py = os.path.expanduser(str(python if python is not None else (cfg.get("ingest.converter_python", "") or "")))
     if not py or not os.path.exists(py):
         raise IngestError(f"format {path.suffix or '(sans extension)'} : convertisseur absent ([ingest] converter_python)")
     cmd = [py, "-I", "-c", script, str(path)]
@@ -84,7 +86,13 @@ def isolated(script: str, path: Path, cfg, guardian=None, timeout: float = 180, 
         venv = str(Path(py).parent.parent)
         cmd = guardian.bwrap_cmd() + ["--ro-bind", venv, venv, "--ro-bind", str(path), str(path)] + cmd
     try:
-        r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+        pre = None
+        if memory_mb > 0:
+            def pre():
+                import resource
+                lim = memory_mb * 2**20
+                resource.setrlimit(resource.RLIMIT_AS, (lim, lim))
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, preexec_fn=pre)
     except subprocess.TimeoutExpired:
         raise IngestError(f"{what} trop longue (> {timeout:.0f} s) : {path.name}") from None
     if r.returncode != 0 or not r.stdout.strip():

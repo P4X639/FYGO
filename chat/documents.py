@@ -35,6 +35,9 @@ from pathlib import Path
 
 ALLOWED = {".txt", ".md", ".markdown", ".csv", ".pdf", ".docx"}
 OFFICE = {".xlsx", ".pptx"}      # V0.22 : MarkItDown (openpyxl, python-pptx, MIT, déjà installés) ; [chat] documents_office = true
+IMAGES = {".png", ".jpg", ".jpeg", ".tif", ".tiff"}   # V0.23 (expérimental) : OCR RapidOCR ; [chat] documents_ocr = true
+OCR_PYTHON = "~/upstream/venv-docling/bin/python"     # RapidOCR 3.x + torch CPU + modèles PP-OCRv6, déjà installés
+OCR_MAX_PAGES, OCR_DPI, OCR_MEMORY_MB, OCR_LOW = 20, 200, 12288, 0.80
 HINT = {".xlsx": "exportez la feuille en CSV", ".xls": "exportez la feuille en CSV", ".pptx": "exportez la présentation en PDF",
         ".ppt": "exportez la présentation en PDF", ".doc": "enregistrez-le au format DOCX", ".odt": "enregistrez-le au format DOCX",
         ".html": "enregistrez la page en PDF ou collez le texte", ".htm": "enregistrez la page en PDF ou collez le texte"}
@@ -103,14 +106,45 @@ def split_sources(messages: list[dict]) -> tuple[list[dict], list[dict]]:
     return clean, docs
 
 
-def allowed_types(cfg=None) -> set[str]:
-    """Types acceptés : ALLOWED, plus XLSX et PPTX si `[chat] documents_office = true` (désactivé par défaut)."""
-    on = False
+def _flag(cfg, key: str) -> bool:
     try:
-        on = bool(cfg.get("chat.documents_office", False)) if cfg is not None else False
+        return bool(cfg.get(key, False)) if cfg is not None else False
     except Exception:
-        on = False
-    return ALLOWED | (OFFICE if on else set())
+        return False
+
+
+def ocr_on(cfg=None) -> bool:
+    """V0.23 : OCR expérimental des images et des PDF numérisés, `[chat] documents_ocr = true` (désactivé par défaut)."""
+    return _flag(cfg, "chat.documents_ocr")
+
+
+def allowed_types(cfg=None) -> set[str]:
+    """Types acceptés : ALLOWED, plus XLSX et PPTX si `[chat] documents_office = true`, plus les images si
+    `[chat] documents_ocr = true` (tous deux désactivés par défaut)."""
+    return ALLOWED | (OFFICE if _flag(cfg, "chat.documents_office") else set()) | (IMAGES if ocr_on(cfg) else set())
+
+
+def ocr(path: Path, cfg, guardian) -> tuple[str, dict]:
+    """V0.23 (expérimental) : texte d'une image ou d'un PDF numérisé, par RapidOCR isolé (bwrap, sans réseau, lecture seule,
+    plafond de mémoire, délai). Retour : texte avec marqueurs « [Page N] » et informations (pages, confiance, durée)."""
+    import json as _json
+    from fygo import ingest
+    code = (Path(__file__).with_name("ocr_rapid.py")).read_text()
+    pages = int(cfg.get("chat.ocr_max_pages", OCR_MAX_PAGES) or OCR_MAX_PAGES)
+    head = f"MAXP = {pages}\nDPI = {OCR_DPI}\n"
+    out = ingest.isolated(head + code, path, cfg, guardian, timeout=30 + 8 * pages, what="reconnaissance de caractères (OCR)",
+                          python=str(cfg.get("chat.ocr_python", OCR_PYTHON) or OCR_PYTHON),
+                          memory_mb=int(cfg.get("chat.ocr_memory_mb", OCR_MEMORY_MB) or OCR_MEMORY_MB))
+    d = _json.loads(out.strip().splitlines()[-1])
+    conf = [p["confiance"] for p in d["pages"] if p["texte"].strip()]
+    info = {"ocr": True, "pages": len(d["pages"]), "pages_document": d.get("pages_document"), "tronque": d.get("tronque"),
+            "confiance": round(sum(conf) / len(conf), 3) if conf else 0.0, "duree_s": d.get("duree_s")}
+    note = (f"(Texte obtenu par reconnaissance de caractères, OCR expérimental ; confiance moyenne {info['confiance']:.2f}"
+            + (" — FAIBLE : vérifiez les chiffres et les noms sur l'original" if info["confiance"] < OCR_LOW else "")
+            + (f" ; seules les {pages} premières pages sur {d['pages_document']} ont été lues" if d.get("tronque") else "")
+            + ")")
+    text = note + "\n\n" + "\n\n".join(f"[Page {p['page']}]\n{p['texte']}" for p in d["pages"])
+    return text, info
 
 
 def refusal(ext: str, cfg=None) -> str:
@@ -499,27 +533,41 @@ def extract(adapter, filename: str, data: bytes) -> dict:
         f = Path(d) / ("document" + ext)
         f.write_bytes(data)
         os.chmod(f, 0o600)
+        info = {}
         try:
-            if ext == ".pdf":           # V0.22 : marqueurs de page, pour des renvois « p. N »
+            if ext in IMAGES:           # V0.23 : OCR expérimental (accepté seulement si documents_ocr)
+                text, info = ocr(f, cfg, adapter.system.guardian)
+            elif ext == ".pdf":         # V0.22 : marqueurs de page, pour des renvois « p. N »
                 text = ingest.isolated(PDF_PAGES, f, cfg, adapter.system.guardian, timeout=120, what="lecture du PDF")
+                if len(PAGE.sub("", text).strip()) < 20 and ocr_on(cfg):     # PDF numérisé : pas de couche texte
+                    text, info = ocr(f, cfg, adapter.system.guardian)
             else:
                 text = ingest.convert(f, cfg, adapter.system.guardian, timeout=120)
         except Exception as e:
             msg = str(e)
-            if ext in (".pdf", ".docx", ".xlsx", ".pptx"):
+            if "OCR" in msg:
+                raise ValueError("lecture par OCR impossible (délai ou mémoire dépassés, ou image illisible) — "
+                                 "essayez un fichier plus court ou de meilleure qualité") from None
+            if ext in (".pdf", ".docx", ".xlsx", ".pptx") or ext in IMAGES:
                 raise ValueError(f"fichier {ext.lstrip('.').upper()} illisible (corrompu, protégé par mot de passe ou format "
                                  "inattendu) — ouvrez-le et réenregistrez-le, ou exportez-le en PDF") from None
             raise ValueError(msg[:200]) from None
     if ext == ".pptx":
         text = re.sub(r"<!--\s*Slide number:\s*(\d+)\s*-->", r"[Diapositive \1]", text)
-    body = PAGE.sub("", text) if ext == ".pdf" else text
+    body = PAGE.sub("", text) if (ext == ".pdf" or info) else text
+    if info and len(re.sub(r"^\(Texte obtenu.*$", "", body, flags=re.M).strip()) < 20:
+        raise ValueError("aucun texte reconnu par l'OCR (image vide, trop floue ou manuscrite)")
     if len(body.strip()) < 20:
         if ext == ".pdf":
             raise ValueError("PDF sans texte : probablement un document numérisé (images). La reconnaissance de caractères "
-                             "(OCR) n'est pas activée dans FYGO ; exportez un PDF contenant du texte ou collez le texte")
+                             "(OCR) n'est pas activée dans FYGO ([chat] documents_ocr) ; exportez un PDF contenant du texte "
+                             "ou collez le texte")
         raise ValueError("texte illisible ou vide")
-    adapter.system.store.event("chat_extraction", {"type": ext, "octets": len(data), "caracteres": len(text)}, actor="chat")
-    return {"page_content": text, "metadata": {"name": name, "source": name, "extracteur": "fygo.ingest"}}
+    adapter.system.store.event("chat_extraction", {"type": ext, "octets": len(data), "caracteres": len(text), **info}, actor="chat")
+    meta = {"name": name, "source": name, "extracteur": "rapidocr (OCR expérimental)" if info else "fygo.ingest"}
+    if info:
+        meta.update({k: info[k] for k in ("pages", "confiance")})
+    return {"page_content": text, "metadata": meta}
 
 
 def page(name: str, text: str) -> str:
