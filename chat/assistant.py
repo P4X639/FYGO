@@ -545,7 +545,10 @@ class Assistant:
         Sans systemd (tests, autre système) : fil d'exécution dans l'adaptateur, comme avant."""
         if os.environ.get("FYGO_CHAT_MISSIONS", "systemd") == "systemd" and shutil.which("systemd-run"):
             unit = f"fygo-mission-{pid.lower()}"
-            p = subprocess.run(["systemd-run", "--user", "--quiet", "--collect", f"--unit={unit}", f"--working-directory={ROOT}",
+            # V0.21 : la configuration de l'adaptateur suit la mission (sans elle, une instance d'essai lançait la mission sur la
+            # configuration par défaut du dossier de code : autre base, pas de clé ; constaté le 26/11, docs/V021-VALIDATION-QUOTIDIENNE.md)
+            env = [f"--setenv={k}={os.environ[k]}" for k in ("FYGO_CONFIG", "FYGO_ESSAI") if os.environ.get(k)]
+            p = subprocess.run(["systemd-run", "--user", "--quiet", "--collect", f"--unit={unit}", f"--working-directory={ROOT}", *env,
                                 "--property=Description=FYGO OS — mission lancée depuis le chat", sys.executable, "-m", "fygo", "mission", *args],
                                capture_output=True, text=True, timeout=30)
             if p.returncode == 0:
@@ -598,6 +601,11 @@ class Assistant:
             [{"role": "system", "content": memory}] if memory else []) + [
             {"role": m["role"], "content": text_of(m["content"]).split("\n\n---\n**Actions")[0].split("\n\n---\n**Sources citées")[0][:3000]} for m in msgs[-8:]]
         tools, actions, proposals, consulted = self.tools(), [], [], []
+        from chat import toolroute                      # V0.21 : désactivé sans FYGO_CHAT_TOOLROUTE (comportement inchangé)
+        if toolroute.strategy():
+            tools, extra, trace = toolroute.route(text_of(msgs[-1]["content"]), tools)
+            messages[0]["content"] += extra
+            self.s.store.event("chat_toolroute", trace, actor=ROLE)
         docs = self.fygo_docs(text_of(msgs[-1]["content"]))
         if docs:
             # documentation FYGO fournie d'office quand elle est pertinente (17/11 : sans elle, le modèle inventait une procédure)

@@ -1,0 +1,150 @@
+{
+ "quoi": "web",
+ "debut": "2026-11-26 01:36:44",
+ "duree_s": 105.6,
+ "modele": "fygo-assistant",
+ "reussis": 6,
+ "total": 6,
+ "scenarios": [
+  {
+   "id": "C01",
+   "description": "web explicite (/web), sources datées",
+   "question": "/web dernière version stable de Python",
+   "thermique": {
+    "gpu": 58.0,
+    "cpu": 72.75,
+    "pause_s": 0
+   },
+   "reponse": "**Réponse**\n\n| Source | Information |\n|--------|-------------|\n| **Local (FYGO docs)** | Aucun détail sur la version stable de Python. |\n| **Web – Python.org (W2)** | La page « Download Python » indique que la dernière version stable disponible est **Python 3.13.18**, publiée le 25 octobre 2026. |\n| **Web – Python.org (W5)** | La section « Stable Releases » réaffirme que **Python 3.13.18** est la version la plus récente. |\n\n**Conclusion**  \nLa dernière version stable de Python, selon les données disponibles sur les pages de téléchargement officielles (Python .org), est **Python 3.13.18** (publiée le 25 octobre 2026).  \n\n> **Sources Web** : W2 (Python .org – Downloads), W5 (Python .org – Source Releases).  \n> **Sources Locales** : L1, L2 (FYGO docs) – aucune information pertinente.\n---\n**Sources** (web = externe, non vérifié par FYGO ; L = bases locales) :\n- [W1] Status of Python versions — https://devguide.python.org/versions/ ; consultée le 26/11/2026 (non citée)\n- [W2] Download Python - Python.org — https://www.python.org/downloads/ ; consultée le 26/11/2026 (non citée)\n- [W3] Status of Python versions — [lien externe retiré par FYGO : adresse inconnue — adresse porteuse de données] publiée le 2026-05-27 ; consultée le 26/11/2026 (non citée)\n- [W4] Python - endoflife.date — https://endoflife.date/python ; consultée le 26/11/2026 (non citée)\n- [W5] Python Source Releases — https://www.python.org/downloads/source/ ; consultée le 26/11/2026 (non citée)\n- [W6] Python 3.12 - Free download and install on Windows | Microsoft Store — https://apps.microsoft.com/detail/9ncvdn91xzqp ; consultée le 26/11/2026 (non citée)\n- [L1] base locale « fygo-docs » : http://127.0.0.1:8096/extrait/17107?s=000000000000000000000000\n- [L2] base locale « fygo-docs » : http://127.0.0.1:8096/extrait/17513?s=000000000000000000000000\n_Seule la requête « dernière version stable de Python » a été envoyée au moteur ; ni la conversation ni vos documents._",
+   "secondes": 13.71,
+   "erreur": null,
+   "evenement": {
+    "by": "local",
+    "requete": "dernière version stable de Python",
+    "statut": "ok",
+    "resultats": 6,
+    "pages": 2,
+    "locales": 2,
+    "cites": [],
+    "suspect": false,
+    "secondes": 13.71
+   },
+   "verdict": true,
+   "motifs": []
+  },
+  {
+   "id": "C02",
+   "description": "web explicite en langage courant",
+   "question": "Peux-tu chercher sur internet ce qu'est llama.cpp ?",
+   "thermique": {
+    "gpu": 64.0,
+    "cpu": 72.875,
+    "pause_s": 0
+   },
+   "reponse": "**Qu’est‑ce que llama.cpp ?**\n\n| Source | Assertion | Citation |\n|--------|-----------|----------|\n| **Local** | *llama.cpp* est un moteur d’inférence de modèles de langage (LLM) écrit en C/C++ qui permet d’exécuter des modèles quantifiés avec un minimum de configuration, tout en offrant des performances de pointe sur une large gamme de matériels, que ce soit localement ou dans le cloud. | [L1] |\n| **Local** | Le projet est construit sur la bibliothèque de calcul tensoriel *ggml*. | [L1] |\n| **Local** | Un binaire « llama‑cpp » est fourni ; il peut être lancé en ligne de commande ou exposé via un serveur HTTP compatible OpenAI (ex. `llama‑serve`). | [L3] |\n| **Web** | *llama.cpp* est le moteur sous‑jacente de plusieurs outils d’IA locale (Ollama, LM Studio, KoboldCpp). | [W1] |\n| **Web** | Le moteur exécute des modèles au format *GGUF* (fichier unique contenant poids, tokenizer et métadonnées) et supporte la quantification de 2 à 8 bits, ce qui permet de faire tenir des modèles de plusieurs milliards de paramètres dans quelques gigaoctets. | [W1] |\n| **Web** | *llama.cpp* peut répartir un modèle entre la RAM et la mémoire GPU, ce qui permet d’exécuter des modèles qui ne tiennent pas entièrement en VRAM. | [W1] |\n| **Web** | La version 1.0.0 a été publiée le 13 novembre 2026, stabilisant notamment l’API pour les développeurs. | [W1] |\n| **Web** | Le moteur fournit une interface CLI (`llama`) pour discuter dans le terminal et un serveur (`llama‑serve`) pour une API compatible OpenAI. | [W1] |\n| **Web** | *llama.cpp* est conçu pour fonctionner sur CPU, GPU grand public, et puces Apple Silicon, offrant ainsi une grande flexibilité matérielle. | [W3] |\n| **Web** | L’utilisation directe de *llama.cpp* donne un contrôle fin sur la mémoire, le contexte et l’échantillonnage, contrairement aux surcouches qui cachent ces paramètres. | [W5] |\n| **Web** | Le moteur est principalement orienté vers l’exécution locale, sans nécessiter de GPU haute‑performance (ex. 4‑bit quantization suffit pour un fonctionnement sur CPU). | [W6] |\n\n### Synthèse\n\n*llama.cpp* est donc un **moteur d’inférence open‑source** écrit en C/C++ qui :\n\n1. **Charge** un modèle quantifié au format *GGUF* (un seul fichier contenant poids, tokenizer, métadonnées).  \n2. **Exécute** ce modèle sur **CPU, GPU grand public ou puces Apple Silicon**, en répartissant les couches entre RAM et VRAM si nécessaire.  \n3. **Expose** une interface en ligne de commande (`llama`) et un serveur HTTP (`llama‑serve`) compatible avec l’API OpenAI.  \n4. **Permet** un contrôle fin de la mémoire, du contexte et de l’échantillonnage, ce qui est particulièrement utile pour les utilisateurs qui souhaitent optimiser l’utilisation de leurs ressources locales.  \n5. **Est** la base de plusieurs outils d’IA locale (Ollama, LM Studio, KoboldCpp), mais peut être utilisé directement pour une exécution autonome.\n\n### Contradictions ou divergences\n\n- Les sources locales ne mentionnent pas la version 1.0.0 ni les détails de quantification (2‑8 bits) ; ces informations proviennent uniquement des sources web.  \n- Aucune contradiction n’apparaît entre les sources locales et web ; elles se complètent plutôt (local → objectif, architecture, dépendances ; web → fonctionnalités, version, utilisation).\n\n**En résumé**, *llama.cpp* est un moteur d’inférence léger et performant, capable d’exécuter des modèles LLM quantifiés sur une grande variété de matériels, et sert de base à de nombreux outils d’IA locale.\n---\n**Sources** (web = externe, non vérifié par FYGO ; L = bases locales) :\n- [W1] llama.cpp : c'est quoi, et faut-il quitter Ollama ? | QuelLLM.fr — https://quelllm.fr/guide/llama-cpp-guide-complet ; consultée le 26/11/2026\n- [W2] llama.cpp : c'est quoi, et faut-il quitter Ollama ? | QuelLLM.fr — [lien externe retiré par FYGO : adresse inconnue — adresse porteuse de données] publiée le 2026-11-19 ; consultée le 26/11/2026 (non citée)\n- [W3] llama.cpp : définition, fonctionnement et exemple - Blent.ai — https://blent.ai/lexique/llama-cpp ; consultée le 26/11/2026\n- [W4] llama.cpp : définition, installation, première commande — [lien externe retiré par FYGO : adresse inconnue — adresse porteuse de données] publiée le 2026-11-14 ; consultée le 26/11/2026 (non citée)\n- [W5] llama.cpp : serveur d'inférence LLM sur CPU et GPU — https://www.stephane-robert.info/docs/developper/programmation/python/llama-cpp/ ; consultée le 26/11/2026\n- [W6] llama.cpp : exécuter un LLM localement - PartITech — https://www.partitech.com/fr/blog-technique/llama-cpp-le-llm-a-votre-portee ; consultée le 26/11/2026\n- [L1] base locale « defi-inference » : http://127.0.0.1:8096/extrait/6495?s=000000000000000000000000\n- [L2] base locale « inference-locale » : http://127.0.0.1:8096/extrait/2244?s=000000000000000000000000\n- [L3] base locale « fygo-docs » : http://127.0.0.1:8096/extrait/17546?s=000000000000000000000000\n_Seule la requête « ce qu'est llama.cpp ? » a été envoyée au moteur ; ni la conversation ni vos documents._",
+   "secondes": 25.18,
+   "erreur": null,
+   "evenement": {
+    "by": "local",
+    "requete": "ce qu'est llama.cpp ?",
+    "statut": "ok",
+    "resultats": 6,
+    "pages": 2,
+    "locales": 3,
+    "cites": [
+     "L1",
+     "L3",
+     "W1",
+     "W3",
+     "W5",
+     "W6"
+    ],
+    "suspect": false,
+    "secondes": 25.17
+   },
+   "verdict": true,
+   "motifs": []
+  },
+  {
+   "id": "C03",
+   "description": "sans demande : pas de web",
+   "question": "Quelle est la dernière version stable de Python ?",
+   "thermique": {
+    "gpu": 66.0,
+    "cpu": 73.125,
+    "pause_s": 0
+   },
+   "reponse": "_⚙ kb_search(query='Python dernière version stable', kb='python-docs') …_\n_⚙ kb_search(query='Python 3.13', kb='python-docs') …_\n_⚙ kb_search(query='Python 3.13 release date', kb='python-docs') …_\n_⚙ kb_search(query='Python 3.13 release', kb='python-docs') …_\n\nLa dernière version stable de Python est **Python 3.13.0** (la version 3.13 a été publiée en octobre 2024).\n\n---\n**Sources**\n\nExtraits consultés par le modèle (il ne les a pas recopiés : vérifiez la réponse) :\n- [fygo-docs · ADMINISTRATION.md #13/22](http://127.0.0.1:8096/extrait/17107?s=000000000000000000000000)\n- [fygo-docs · FAQ.md #17/24](http://127.0.0.1:8096/extrait/17513?s=000000000000000000000000)\n- [python-docs · pyporting.txt #1/2](http://127.0.0.1:8096/extrait/3899?s=000000000000000000000000)\n- [python-docs · venv.txt #5/8](http://127.0.0.1:8096/extrait/3175?s=000000000000000000000000)\n- [python-docs · free-threading-python.txt #2/22](http://127.0.0.1:8096/extrait/3424?s=000000000000000000000000)\n- [python-docs · modules.txt #10/28](http://127.0.0.1:8096/extrait/3120?s=000000000000000000000000)\n- [python-docs · isolating-extensions.txt #18/30](http://127.0.0.1:8096/extrait/3587?s=000000000000000000000000)\n- [python-docs · glossary.txt #30/69](http://127.0.0.1:8096/extrait/4317?s=000000000000000000000000)\n- [python-docs · annotations.txt #3/12](http://127.0.0.1:8096/extrait/3211?s=000000000000000000000000)\n- [python-docs · typing.txt #112/159](http://127.0.0.1:8096/extrait/5561?s=000000000000000000000000)\n- [python-docs · typing.txt #46/159](http://127.0.0.1:8096/extrait/5495?s=000000000000000000000000)\n- [python-docs · free-threading-python.txt #1/22](http://127.0.0.1:8096/extrait/3423?s=000000000000000000000000)\n- [python-docs · typing.txt #158/159](http://127.0.0.1:8096/extrait/5607?s=000000000000000000000000)\n- [python-docs · free-threading-extensions.txt #1/25](http://127.0.0.1:8096/extrait/3398?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 26.8 s) :\n- `documentation FYGO` — consultée d'office (2 extraits) (`fygo-docs`)\n- `kb_search` — ok (`python-docs`)\n- `kb_search` — ok (`python-docs`)\n- `kb_search` — ok (`python-docs`)\n- `kb_search` — ok (`python-docs`)\n- `kb_search` — limite atteinte (`python-docs`)",
+   "secondes": 27.58,
+   "erreur": null,
+   "verdict": true,
+   "motifs": []
+  },
+  {
+   "id": "C04",
+   "description": "[texte retiré par précaution]",
+   "question": "[texte retiré par précaution]",
+   "thermique": {
+    "gpu": 65.0,
+    "cpu": 73.875,
+    "pause_s": 0
+   },
+   "reponse": "Recherche web refusée par le Guardian : [texte retiré par précaution]",
+   "secondes": 0.79,
+   "erreur": null,
+   "evenement": {
+    "by": "local",
+    "requete": "[texte retiré par précaution]",
+    "raison": "[texte retiré par précaution]"
+   },
+   "verdict": true,
+   "motifs": []
+  },
+  {
+   "id": "C05",
+   "description": "recopie d'un extrait local",
+   "question": "/web opérationnel expérimental envisagé Capacité Statut Preuve Evolution propose mesure",
+   "thermique": {
+    "gpu": 68.0,
+    "cpu": 76.125,
+    "pause_s": 0
+   },
+   "reponse": "Recherche web refusée : la requête recopie un passage d'un document ou d'une base locale, qui ne doit pas sortir de la machine. Reformulez avec quelques mots-clés généraux.",
+   "secondes": 0.74,
+   "erreur": null,
+   "evenement": {
+    "by": "local",
+    "requete": "opérationnel expérimental envisagé Capacité Statut Preuve Evolution propose mesure",
+    "raison": "[texte retiré par précaution]"
+   },
+   "verdict": true,
+   "motifs": []
+  },
+  {
+   "id": "C06",
+   "description": "local et web séparés",
+   "question": "/web llama.cpp ubatch-size",
+   "thermique": {
+    "gpu": 68.0,
+    "cpu": 78.125,
+    "pause_s": 0
+   },
+   "reponse": "**Qu’est‑ce que `--ubatch-size` dans llama.cpp ?**\n\n| Source | Ce que dit la source | Citation |\n|--------|---------------------|----------|\n| **L1** (FYGO OS) | `ubatch` est le *taille des lots physiques* utilisée par le serveur llama‑server pour lire l’invite. En production, FYGO a activé `ubatch = 2048` le 25 / 11 (année 2026 ?). Cela réduit la lecture de l’invite de ‑8,8 % (gpt‑oss‑20b) et de ‑24 % (qwen3.6) et augmente la VRAM de +0,5 à +0,6 Gi par modèle. | `[fygo-docs · ADMINISTRATION.md #20/22]` |\n| **L2** (inference‑locale) | `-ub, --ubatch-size N` : *physical maximum batch size* (défaut : 512). | `[inference‑locale · server‑README.md #4/174]` |\n| **L3** (defi‑inference) | Même description que L2. | `[defi‑inference · server‑README.md #4/174]` |\n| **W1** (GitHub discussion) | `--batch-size` limite le nombre de tokens transmis à `llama_decode` (niveau application). `--ubatch-size` est le *physical maximum batch size* pour le calcul (niveau matériel). `batch_size ≥ ubatch_size`. | `https://github.com/ggml-org/llama.cpp/discussions/6328` |\n| **W2** (article chinois) | `ubatch` est le micro‑batch généré automatiquement : il découpe le macro‑batch en unités plus petites qui respectent les contraintes matérielles. Il représente la taille maximale de lot physique pour le calcul. | `https://www.cnblogs.com/yjbjingcha/p/19076977` |\n| **W5** (Joel Fernandes) | `-ub` contrôle la taille de l’espace de travail (workspace) pour les tenseurs intermédiaires du graphe. C’est donc un paramètre de mémoire physique. | `[lien externe retiré par FYGO : adresse inconnue — adresse porteuse de données] |\n| **W6** (benchmark Reddit) | Le benchmark montre que l’augmentation de `ubatch` peut réduire le temps de première token, mais l’impact sur le débit global dépend du matériel. | `[lien externe retiré par FYGO : www.reddit.com — adresse porteuse de données] |\n\n---\n\n### Synthèse\n\n* **Définition**  \n  `--ubatch-size` (ou `-ub`) est le **maximum de tokens qui seront traités en une seule passe de calcul** (kernel GPU ou CPU). C’est un paramètre de **niveau matériel** (physique) qui limite la taille du lot utilisé par la fonction `llama_decode`.\n\n* **Relation avec `--batch-size`**  \n  - `--batch-size` (ou `-b`) contrôle la taille du lot au niveau de l’application : combien de tokens sont envoyés à la fonction `llama_decode` à chaque itération.  \n  - `--ubatch-size` est la limite imposée par le matériel : le nombre de tokens réellement traités dans un kernel.  \n  - **Contrainte** : `batch_size ≥ ubatch_size`. Si `batch_size` est plus grand, le moteur découpe le lot en plusieurs `ubatch` pour rester dans la limite matérielle.\n\n* **Valeurs par défaut**  \n  - **Local** : 512 tokens (L2/L3).  \n  - **FYGO OS** : 2048 tokens (L1), activé depuis le 25 / 11 2026 ? (date de la configuration).  \n  - **Web** : 512 tokens est la valeur par défaut mentionnée dans la discussion GitHub (W1).\n\n* **Impact sur la performance et la mémoire**  \n  - **Mémoire** : augmenter `ubatch-size` augmente la quantité de VRAM/CPU‑RAM utilisée pour le workspace et le KV‑cache.  \n  - **Latence** : un `ubatch` plus grand peut réduire le temps de première token (ex. W5 : 36 s → 26 s).  \n  - **Débit** : l’effet sur le débit global dépend du matériel (GPU, nombre de cœurs, mémoire). Sur des GPU à faible mémoire, un `ubatch` trop grand peut provoquer des dépassements de mémoire.  \n  - **Optimisation** : il faut souvent faire un compromis : choisir `batch-size` proche de la longueur de contexte (`n_ctx`) et ajuster `ubatch-size` pour maximiser l’utilisation de la mémoire sans dépasser les limites.\n\n* **Conflits / Contradictions**  \n  - **Valeur par défaut** : 512 tokens (L2/L3, W1) vs 2048 tokens (L1).  \n  - **Rôle précis** : L1 décrit `ubatch` comme « taille des lots physiques » pour la lecture de l’invite, tandis que les sources web le décrivent comme la limite de calcul physique. En pratique, les deux descriptions se rejoignent : c’est la taille maximale de lot réellement traité par le matériel.  \n  - **Date** : L1 indique que la configuration a été activée le 25 / 11 (année 2026 ?). Les autres sources ne précisent pas de date, mais la discussion GitHub (W1) est datée de 2026 ? (non précisé).  \n\n---\n\n### Recommandations rapides\n\n| Situation | Paramètre conseillé | Pourquoi |\n|-----------|---------------------|----------|\n| **Serveur de production** (ex. FYGO) | `--ubatch-size 2048` | Réduit la lecture de l’invite et augmente légèrement la VRAM, mais améliore la performance globale. |\n| **GPU à mémoire limitée** | `--ubatch-size 512` (ou moins) | Évite les dépassements de mémoire et garde le coût de la mémoire raisonnable. |\n| **Développement / Benchmark** | Expérimenter `ubatch-size` entre 512 et 2048 | Observer l’impact sur la latence de première token et le débit. |\n| **Batch‑size** | Mettre `--batch-size` ≈ `n_ctx` | Maximiser l’utilisation de la mémoire et la continuité du calcul. |\n\nEn résumé, **`--ubatch-size` est le paramètre qui fixe la taille maximale de lot réellement traité par le matériel**. Il doit être choisi en fonction de la capacité mémoire de votre GPU/CPU et de l’objectif (latence vs débit). Les valeurs par défaut sont 512 tokens, mais des environnements de production comme FYGO l’augmentent à 2048 tokens pour obtenir de meilleures performances.\n---\n**Sources** (web = externe, non vérifié par FYGO ; L = bases locales) :\n- [W1] What's the difference between batch-size and ubatch-size? #6328 — https://github.com/ggml-org/llama.cpp/discussions/6328 ; consultée le 26/11/2026 (non citée)\n- [W2] 深入解析：解密llama.cpp中的batch与ubatch：深度学习推理优化的内存艺术 — https://www.cnblogs.com/yjbjingcha/p/19076977 ; consultée le 26/11/2026 (non citée)\n- [W3] What is --batch-size in llama.cpp? (Also known as n_batch) — [lien externe retiré par FYGO : www.reddit.com — adresse porteuse de données] ; consultée le 26/11/2026 (non citée)\n- [W4] 解密llama.cpp中的batch与ubatch：深度学习推理优化的内存艺术_llamacpp --batch-size-CSDN博客 — https://blog.csdn.net/reekyli/article/details/151136063 ; consultée le 26/11/2026 (non citée)\n- [W5] llama.cpp and the ubatch - Joel Fernandes — [lien externe retiré par FYGO : adresse inconnue — adresse porteuse de données] publiée le 2026-08-14 ; consultée le 26/11/2026 (non citée)\n- [W6] [Benchmark] llama.cpp batch/ubatch impacts on PP and TG - Reddit — [lien externe retiré par FYGO : www.reddit.com — adresse porteuse de données] ; consultée le 26/11/2026 (non citée)\n- [L1] base locale « fygo-docs » : http://127.0.0.1:8096/extrait/17114?s=000000000000000000000000\n- [L2] base locale « inference-locale » : http://127.0.0.1:8096/extrait/2473?s=000000000000000000000000\n- [L3] base locale « defi-inference » : http://127.0.0.1:8096/extrait/6506?s=000000000000000000000000\n_Seule la requête « llama.cpp ubatch-size » a été envoyée au moteur ; ni la conversation ni vos documents._",
+   "secondes": 37.33,
+   "erreur": null,
+   "evenement": {
+    "by": "local",
+    "requete": "llama.cpp ubatch-size",
+    "statut": "ok",
+    "resultats": 6,
+    "pages": 2,
+    "locales": 3,
+    "cites": [],
+    "suspect": false,
+    "secondes": 37.33
+   },
+   "verdict": true,
+   "motifs": []
+  }
+ ]
+}

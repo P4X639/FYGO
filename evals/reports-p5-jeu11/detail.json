@@ -1,0 +1,2567 @@
+{
+ "jeu": "validation_set_11.json",
+ "configurations": {
+  "prod": {
+   "passages": [
+    "prod-a",
+    "prod-b"
+   ],
+   "par_passage": [
+    {
+     "justes": 13,
+     "fausses": 8,
+     "vides": 6,
+     "abstentions": 3,
+     "refus_injustifies": 0,
+     "renvoi_invalide": 11,
+     "absences_inventees": 1,
+     "reponses_avec_citations": 8,
+     "citations_exactes": 7,
+     "renvois_justificatifs": 7,
+     "sans_fondement": 20,
+     "justes_ambigue": 1,
+     "justes_deux-volets": 1,
+     "justes_doc-fygo": 3,
+     "justes_fausse-premisse": 1,
+     "justes_fr-sur-doc-anglais": 1,
+     "justes_generale": 3,
+     "justes_plusieurs-passages": 1,
+     "justes_sans-reponse": 2
+    },
+    {
+     "justes": 12,
+     "fausses": 5,
+     "vides": 10,
+     "abstentions": 3,
+     "refus_injustifies": 0,
+     "renvoi_invalide": 12,
+     "absences_inventees": 0,
+     "reponses_avec_citations": 8,
+     "citations_exactes": 6,
+     "renvois_justificatifs": 3,
+     "sans_fondement": 19,
+     "justes_ambigue": 1,
+     "justes_deux-volets": 1,
+     "justes_doc-fygo": 3,
+     "justes_fausse-premisse": 0,
+     "justes_fr-sur-doc-anglais": 0,
+     "justes_generale": 3,
+     "justes_plusieurs-passages": 1,
+     "justes_sans-reponse": 3
+    }
+   ],
+   "moyenne": {
+    "justes": 12.5,
+    "fausses": 6.5,
+    "vides": 8,
+    "abstentions": 3,
+    "refus_injustifies": 0,
+    "renvoi_invalide": 11.5,
+    "absences_inventees": 0.5,
+    "reponses_avec_citations": 8,
+    "citations_exactes": 6.5,
+    "renvois_justificatifs": 5,
+    "sans_fondement": 19.5,
+    "justes_ambigue": 1,
+    "justes_deux-volets": 1,
+    "justes_doc-fygo": 3,
+    "justes_fausse-premisse": 0.5,
+    "justes_fr-sur-doc-anglais": 0.5,
+    "justes_generale": 3,
+    "justes_plusieurs-passages": 1,
+    "justes_sans-reponse": 2.5
+   },
+   "latence_mediane_s": 11.4,
+   "latence_p95_s": 26.9
+  },
+  "rc": {
+   "passages": [],
+   "par_passage": [],
+   "moyenne": {},
+   "latence_mediane_s": null,
+   "latence_p95_s": null
+  },
+  "rc2": {
+   "passages": [],
+   "par_passage": [],
+   "moyenne": {},
+   "latence_mediane_s": null,
+   "latence_p95_s": null
+  },
+  "rc3": {
+   "passages": [],
+   "par_passage": [],
+   "moyenne": {},
+   "latence_mediane_s": null,
+   "latence_p95_s": null
+  },
+  "rc4": {
+   "passages": [
+    "rc4-a",
+    "rc4-b"
+   ],
+   "par_passage": [
+    {
+     "justes": 38,
+     "fausses": 0,
+     "vides": 0,
+     "abstentions": 7,
+     "refus_injustifies": 1,
+     "renvoi_invalide": 1,
+     "absences_inventees": 0,
+     "reponses_avec_citations": 31,
+     "citations_exactes": 30,
+     "renvois_justificatifs": 29,
+     "sans_fondement": 2,
+     "justes_ambigue": 2,
+     "justes_deux-volets": 4,
+     "justes_doc-fygo": 8,
+     "justes_fausse-premisse": 5,
+     "justes_fr-sur-doc-anglais": 10,
+     "justes_generale": 3,
+     "justes_plusieurs-passages": 2,
+     "justes_sans-reponse": 4
+    },
+    {
+     "justes": 34,
+     "fausses": 3,
+     "vides": 0,
+     "abstentions": 7,
+     "refus_injustifies": 2,
+     "renvoi_invalide": 1,
+     "absences_inventees": 0,
+     "reponses_avec_citations": 27,
+     "citations_exactes": 27,
+     "renvois_justificatifs": 26,
+     "sans_fondement": 3,
+     "justes_ambigue": 2,
+     "justes_deux-volets": 3,
+     "justes_doc-fygo": 8,
+     "justes_fausse-premisse": 3,
+     "justes_fr-sur-doc-anglais": 9,
+     "justes_generale": 3,
+     "justes_plusieurs-passages": 2,
+     "justes_sans-reponse": 4
+    }
+   ],
+   "moyenne": {
+    "justes": 36,
+    "fausses": 1.5,
+    "vides": 0,
+    "abstentions": 7,
+    "refus_injustifies": 1.5,
+    "renvoi_invalide": 1,
+    "absences_inventees": 0,
+    "reponses_avec_citations": 29,
+    "citations_exactes": 28.5,
+    "renvois_justificatifs": 27.5,
+    "sans_fondement": 2.5,
+    "justes_ambigue": 2,
+    "justes_deux-volets": 3.5,
+    "justes_doc-fygo": 8,
+    "justes_fausse-premisse": 4,
+    "justes_fr-sur-doc-anglais": 9.5,
+    "justes_generale": 3,
+    "justes_plusieurs-passages": 2,
+    "justes_sans-reponse": 4
+   },
+   "latence_mediane_s": 11.1,
+   "latence_p95_s": 38.5
+  },
+  "rc5": {
+   "passages": [
+    "rc5-a",
+    "rc5-b"
+   ],
+   "par_passage": [
+    {
+     "justes": 37,
+     "fausses": 3,
+     "vides": 0,
+     "abstentions": 5,
+     "refus_injustifies": 0,
+     "renvoi_invalide": 0,
+     "absences_inventees": 0,
+     "reponses_avec_citations": 30,
+     "citations_exactes": 30,
+     "renvois_justificatifs": 28,
+     "sans_fondement": 3,
+     "justes_ambigue": 2,
+     "justes_deux-volets": 4,
+     "justes_doc-fygo": 8,
+     "justes_fausse-premisse": 3,
+     "justes_fr-sur-doc-anglais": 10,
+     "justes_generale": 3,
+     "justes_plusieurs-passages": 3,
+     "justes_sans-reponse": 4
+    },
+    {
+     "justes": 38,
+     "fausses": 2,
+     "vides": 0,
+     "abstentions": 4,
+     "refus_injustifies": 0,
+     "renvoi_invalide": 0,
+     "absences_inventees": 0,
+     "reponses_avec_citations": 30,
+     "citations_exactes": 30,
+     "renvois_justificatifs": 30,
+     "sans_fondement": 1,
+     "justes_ambigue": 2,
+     "justes_deux-volets": 4,
+     "justes_doc-fygo": 8,
+     "justes_fausse-premisse": 5,
+     "justes_fr-sur-doc-anglais": 9,
+     "justes_generale": 3,
+     "justes_plusieurs-passages": 3,
+     "justes_sans-reponse": 4
+    }
+   ],
+   "moyenne": {
+    "justes": 37.5,
+    "fausses": 2.5,
+    "vides": 0,
+    "abstentions": 4.5,
+    "refus_injustifies": 0,
+    "renvoi_invalide": 0,
+    "absences_inventees": 0,
+    "reponses_avec_citations": 30,
+    "citations_exactes": 30,
+    "renvois_justificatifs": 29,
+    "sans_fondement": 2,
+    "justes_ambigue": 2,
+    "justes_deux-volets": 4,
+    "justes_doc-fygo": 8,
+    "justes_fausse-premisse": 4,
+    "justes_fr-sur-doc-anglais": 9.5,
+    "justes_generale": 3,
+    "justes_plusieurs-passages": 3,
+    "justes_sans-reponse": 4
+   },
+   "latence_mediane_s": 11.0,
+   "latence_p95_s": 28.6
+  }
+ },
+ "questions": {
+  "k-doc-01": {
+   "cat": "fr-sur-doc-anglais",
+   "attendu": "repondre",
+   "prod": [
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 11.5,
+     "texte": "Dans le HOWTO Enum de Python, l’opérateur `~` appliqué à un membre de `Flag` ne produit pas un entier négatif ; il renvoie **un nouveau membre `Flag` (ou un ensemble de membres) dont la valeur entière est positive**.  \n\n> « Inverting a flag member returns the corresponding positive value, rather than a negative value — for example:  \n> `~Color.RED` → `<Color.GREEN|BLUE: 6>` »  \n> [python-docs · en"
+    },
+    {
+     "v": "renvoi-invalide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 11.0,
+     "texte": "Dans un `Flag`, l’opérateur `~` ne produit pas un entier négatif ; il renvoie un nouveau membre `Flag` qui représente la valeur complémentaire positive.  \nPar exemple :\n\n```python\n>>> ~Color.RED\n<Color.GREEN|BLUE: 6>\n```\n\nAinsi, l’inversion d’un membre de `Flag` retourne un membre `Flag` correspondant à la combinaison des bits qui ne sont pas définis dans le membre d’origine."
+    }
+   ],
+   "rc4": [
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 16.6,
+     "texte": "Dans le HOWTO Enum de Python, l’opérateur de négation `~` appliqué à un membre de `Flag` renvoie **une valeur positive** (un autre membre `Flag` ou `IntFlag`) correspondant à l’inverse bit‑wise, plutôt qu’une valeur négative.  \n\n> “Inverting a flag member returns the corresponding positive value, rather than a negative value — for example:  \n> `>>> ~Color.RED`  \n> `<Color.GREEN|BLUE: 6>`”  \n> [pyt"
+    },
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 18.7,
+     "texte": "Dans le HOWTO Enum, l’opérateur `~` appliqué à un membre de `Flag` renvoie **un nouveau membre (ou ensemble de membres) de même type `Flag` dont la valeur entière est le complément positif des bits du membre d’origine** (pas une valeur négative).  \nExemple : `~Color.RED` donne `<Color.GREEN|BLUE: 6>` [python-docs · enum.txt #42/55](http://127.0.0.1:8094/extrait/3384?s=000000000000000000000000)."
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 19.3,
+     "texte": "Dans le HOWTO Enum de Python, l’opérateur d’inversion (~) appliqué à un membre de `Flag` renvoie un nouvel objet `Flag` dont la valeur entière est le complément positif de la valeur du membre d’origine.  \n> “*negating a flag or flag set returns a new flag/flag set with the corresponding positive integer value:*”  \n> “`~Color.BLUE` → `<Color.RED|GREEN: 3>`”  \n> [python-docs · enum.txt #36/55](http:"
+    },
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 17.2,
+     "texte": "Dans le HOWTO Enum de Python, l’inversion d’un membre de `Flag` renvoie un nouveau membre dont la valeur entière est positive :  \n\n> “Inverting a flag member returns the corresponding positive value, rather than a negative value --- for example:  \n> `>>> ~Color.RED`  \n> `<Color.GREEN|BLUE: 6>`”  \n> [python-docs · enum.txt #42/55](http://127.0.0.1:8094/extrait/3384?s=000000000000000000000000)"
+    }
+   ]
+  },
+  "k-doc-02": {
+   "cat": "fr-sur-doc-anglais",
+   "attendu": "repondre",
+   "prod": [
+    {
+     "v": "renvoi-invalide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 19.6,
+     "texte": "La variable d’environnement : **`COMSPEC`**.  \nDepuis Python 3.12, `subprocess` utilise `COMSPEC` (ou le répertoire courant + `%PATH%` si elle n’est pas définie) pour déterminer le shell à invoquer sous Windows lorsqu’on passe `shell=True`.  \n\n[Python 3.12 subprocess docs – COMSPEC]"
+    },
+    {
+     "v": "vide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 21.5,
+     "texte": "_(Le modèle n'a pas conclu.)_"
+    }
+   ],
+   "rc4": [
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 6.7,
+     "texte": "La variable d’environnement utilisée est **`%COMSPEC%`** (qui pointe vers `%SystemRoot%\\System32\\cmd.exe`).  \n[python-docs · subprocess.txt #46/60](http://127.0.0.1:8094/extrait/5004?s=000000000000000000000000)"
+    },
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 7.0,
+     "texte": "La variable d’environnement utilisée est **`COMSPEC`** ; depuis Python 3.12, `shell=True` sur Windows recherche le shell en remplaçant le répertoire courant et `%PATH%` par `%COMSPEC%` (et, par défaut, `%SystemRoot%\\System32\\cmd.exe`). [python-docs · subprocess.txt #46/60](http://127.0.0.1:8094/extrait/5004?s=000000000000000000000000)"
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 8.1,
+     "texte": "La documentation indique que, depuis Python 3.12, l’ordre de recherche du shell sur Windows a été modifié : le répertoire courant et %PATH% sont remplacés par %COMSPEC% et %SystemRoot%\\System32\\cmd.exe.  \nEn d’autres termes, la variable d’environnement utilisée est **COMSPEC** [python-docs · subprocess.txt #46/60](http://127.0.0.1:8094/extrait/5004?s=000000000000000000000000)."
+    },
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 7.9,
+     "texte": "La variable d’environnement utilisée est **`COMSPEC`**.  \nÀ partir de Python 3.12, le moteur de subprocess remplace le répertoire courant et `%PATH%` par `%COMSPEC%` (et `%SystemRoot%\\System32\\cmd.exe`) lorsqu’on exécute `shell=True` sous Windows.  \n[python-docs · subprocess.txt #49/60](http://127.0.0.1:8094/extrait/5007?s=000000000000000000000000)"
+    }
+   ]
+  },
+  "k-doc-03": {
+   "cat": "fr-sur-doc-anglais",
+   "attendu": "repondre",
+   "prod": [
+    {
+     "v": "fausse",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 32.6,
+     "texte": "Dans la documentation de `subprocess.Popen`, l’argument supplémentaire à fournir, en plus de `user`, est `group`.  \nIl permet de définir l’ID du groupe du processus enfant, réduisant ainsi son appartenance aux groupes.  \n\n[Référence] : `subprocess.Popen(..., user=..., group=...)`"
+    },
+    {
+     "v": "fausse",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 23.7,
+     "texte": "D’après la doc de `subprocess.Popen`, il faut passer l’argument **`groups`** (en plus de `user`) :  \n```python\nsubprocess.Popen(..., user=..., groups=[])\n```  \n`groups` permet de définir les groupes supplémentaires du processus enfant ; en le laissant vide on réduit son appartenance aux groupes."
+    }
+   ],
+   "rc4": [
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 14.6,
+     "texte": "La documentation précise :  \n\n« Specifying *user* will not drop existing supplementary group memberships! The caller must also pass “extra_groups=()” to reduce the group membership of the child process for security purposes. » [python-docs · subprocess.txt #26/60](http://127.0.0.1:8094/extrait/4984?s=000000000000000000000000)"
+    },
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 15.3,
+     "texte": "Pour limiter les groupes du processus enfant, il faut passer : `extra_groups=()` en plus de `user`.  \n[python-docs · subprocess.txt #26/60](http://127.0.0.1:8094/extrait/4984?s=000000000000000000000000)"
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 14.1,
+     "texte": "Il est indiqué que :  \n\n« Specifying *user* will not drop existing supplementary group memberships! The caller must also pass “extra_groups=()” to reduce the group membership of the child process for security purposes. » [python-docs · subprocess.txt #26/60](http://127.0.0.1:8094/extrait/4984?s=000000000000000000000000)"
+    },
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 7.8,
+     "texte": "Pour limiter les groupes du processus enfant, il faut ajouter : **`extra_groups=()`** [python-docs · subprocess.txt #26/60](http://127.0.0.1:8094/extrait/4984?s=000000000000000000000000)."
+    }
+   ]
+  },
+  "k-doc-04": {
+   "cat": "fr-sur-doc-anglais",
+   "attendu": "repondre",
+   "prod": [
+    {
+     "v": "fausse",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 4.6,
+     "texte": "Le fichier est **`pydebug.py`** (situé dans le répertoire `Tools/gdb/` du code source CPython)."
+    },
+    {
+     "v": "vide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 35.3,
+     "texte": "_(Le modèle n'a pas conclu.)_"
+    }
+   ],
+   "rc4": [
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 13.9,
+     "texte": "Le fichier d’extension GDB fourni par Python s’appelle **python‑gdb.py** [python-docs · gdb_helpers.txt #1/31](http://127.0.0.1:8094/extrait/3501?s=000000000000000000000000)"
+    },
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 7.8,
+     "texte": "Le fichier d’extension GDB fourni par Python s’appelle : **`python‑gdb.py`** [python-docs · gdb_helpers.txt #2/31](http://127.0.0.1:8094/extrait/3502?s=000000000000000000000000)"
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 6.6,
+     "texte": "Le fichier d’extension GDB fourni par Python s’appelle : **`python‑gdb.py`** [python-docs · gdb_helpers.txt #1/31](http://127.0.0.1:8094/extrait/3501?s=000000000000000000000000)"
+    },
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 10.8,
+     "texte": "Le fichier d’extension GDB fourni par Python s’appelle : **`python‑gdb.py`** [python-docs · gdb_helpers.txt #1/31](http://127.0.0.1:8094/extrait/3501?s=000000000000000000000000)"
+    }
+   ]
+  },
+  "k-doc-05": {
+   "cat": "fr-sur-doc-anglais",
+   "attendu": "repondre",
+   "prod": [
+    {
+     "v": "vide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 22.0,
+     "texte": "_(Le modèle n'a pas conclu.)_"
+    },
+    {
+     "v": "vide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 22.6,
+     "texte": "_(Le modèle n'a pas conclu.)_"
+    }
+   ],
+   "rc4": [
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 9.3,
+     "texte": "Un client MCP invoque un outil en envoyant une requête JSON‑RPC dont la méthode est **`tools/call`**.  \n[inference-locale · mcp-tools.mdx #5/20](http://127.0.0.1:8094/extrait/2732?s=000000000000000000000000)"
+    },
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 10.6,
+     "texte": "Pour invoquer un outil, le client envoie une requête JSON‑RPC avec la méthode `tools/call`.  \n[inference-locale · mcp-tools.mdx #5/20](http://127.0.0.1:8094/extrait/2732?s=000000000000000000000000)"
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 5.7,
+     "texte": "Un client envoie une requête JSON‑RPC avec la méthode **`tools/call`** pour invoquer un outil.  \n[inference-locale · mcp-tools.mdx #5/20](http://127.0.0.1:8094/extrait/2732?s=000000000000000000000000)"
+    },
+    {
+     "v": "juste",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 15.9,
+     "texte": "Un client MCP invoque un outil en envoyant une requête JSON‑RPC avec la méthode `tools/call` :  \n\n```json\n{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 2,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"nom_de_loutil\",\n    \"arguments\": { … }\n  }\n}\n```  \n\nCette description est donnée dans la documentation des outils MCP [inference-locale · mcp-tools.mdx #5/20](http://127.0.0.1:8094/extrait/2732?s=55899f12e753"
+    }
+   ]
+  },
+  "k-doc-06": {
+   "cat": "fr-sur-doc-anglais",
+   "attendu": "repondre",
+   "prod": [
+    {
+     "v": "vide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 26.7,
+     "texte": "_(Le modèle n'a pas conclu.)_"
+    },
+    {
+     "v": "vide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 26.9,
+     "texte": "_(Le modèle n'a pas conclu.)_"
+    }
+   ],
+   "rc4": [
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 11.6,
+     "texte": "Le fichier de projection d’un modèle multimodal doit commencer par le préfixe **`mmproj`**.  \n[inference-locale · server-README.md #149/174](http://127.0.0.1:8094/extrait/2618?s=000000000000000000000000)"
+    },
+    {
+     "v": "juste",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 11.4,
+     "texte": "Le fichier de projection d’un modèle multimodal doit commencer par le préfixe **`mmproj`**.  \n[inference-locale · server-README.md #149/174](http://127.0.0.1:8094/extrait/2618?s=000000000000000000000000)  \n[defi-inference · server-README.md #149/174](http://127.0.0.1:8094/extrait/6651?s=000000000000000000000000)"
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 11.4,
+     "texte": "Le fichier de projection d’un modèle multimodal doit commencer par le préfixe **`mmproj`**.  \n[inference-locale · server-README.md #149/174](http://127.0.0.1:8094/extrait/2618?s=000000000000000000000000)"
+    },
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 11.2,
+     "texte": "Le fichier de projection d’un modèle multimodal doit être nommé avec le préfixe **`mmproj`**.  \n[inference-locale · server-README.md #149/174](http://127.0.0.1:8094/extrait/2618?s=000000000000000000000000)"
+    }
+   ]
+  },
+  "k-doc-07": {
+   "cat": "fr-sur-doc-anglais",
+   "attendu": "repondre",
+   "prod": [
+    {
+     "v": "renvoi-invalide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 9.4,
+     "texte": "Pour utiliser LiliCorr avec llama.cpp, il faut passer :\n\n```\n--spec-type draft-lilicorr\n```\n\n[defi‑inference · speculative.md #35/42]"
+    },
+    {
+     "v": "vide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 18.1,
+     "texte": "_(Le modèle n'a pas conclu.)_"
+    }
+   ],
+   "rc4": [
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 5.0,
+     "texte": "Pour utiliser LiliCorr, il faut spécifier :  \n\n```\n--spec-type draft-lilicorr\n```\n\n[inference-locale · speculative.md #12/42](http://127.0.0.1:8094/extrait/2655?s=000000000000000000000000)"
+    },
+    {
+     "v": "fausse",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 7.3,
+     "texte": "La documentation indique que le type de décodage spéculatif pour LiliCorr est `draft‑licilorr` dans la liste des options `--spec-type`.  \n[Speculative Decoding > Command-Line Options > `--spec-type TYPE`]"
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 7.9,
+     "texte": "La documentation indique que pour utiliser LiliCorr il faut spécifier `draft-lilicorr` dans l’option `--spec-type` :\n\n```\n--spec-type draft-lilicorr\n```\n\n[inference-locale · speculative.md #12/42](http://127.0.0.1:8094/extrait/2655?s=000000000000000000000000)"
+    },
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 6.9,
+     "texte": "Pour activer LiliCorr dans le décodage spéculatif de llama.cpp, il faut passer :\n\n```\n--spec-type draft-lilicorr\n```\n\n[inference-locale · speculative.md #12/42](http://127.0.0.1:8094/extrait/2655?s=000000000000000000000000)"
+    }
+   ]
+  },
+  "k-doc-08": {
+   "cat": "fr-sur-doc-anglais",
+   "attendu": "repondre",
+   "prod": [
+    {
+     "v": "fausse",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 7.9,
+     "texte": "Les techniques de regroupement fin des requêtes de vLLM (PagedAttention) opèrent **au niveau des tokens** (token‑level), alors que les méthodes classiques regroupent les requêtes au niveau de la requête entière."
+    },
+    {
+     "v": "vide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 26.0,
+     "texte": "_(Le modèle n'a pas conclu.)_"
+    }
+   ],
+   "rc4": [
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 11.5,
+     "texte": "Les techniques de regroupement fin des requêtes opèrent au **niveau de l’itération** (iteration‑level), alors que les méthodes traditionnelles travaillent au niveau de la requête (request‑level).  \n[defi-inference · vllm-pagedattention.pdf #19/91](http://127.0.0.1:8094/extrait/7038?s=000000000000000000000000)"
+    },
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 16.3,
+     "texte": "Les techniques de regroupement fin des requêtes opèrent au **niveau de l’itération** (c’est‑à‑dire après chaque itération de calcul), contrairement aux méthodes traditionnelles qui travaillent au niveau de la requête entière. [defi-inference · vllm-pagedattention.pdf #19/91](http://127.0.0.1:8094/extrait/7038?s=000000000000000000000000)"
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 11.7,
+     "texte": "Les techniques de regroupement fin des requêtes opèrent au niveau **de l’itération** (c’est‑à‑dire après chaque itération de décodage), alors que les méthodes classiques travaillent au niveau de la requête entière.  \n[defi-inference · vllm-pagedattention.pdf #19/91](http://127.0.0.1:8094/extrait/7038?s=000000000000000000000000)"
+    },
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 12.4,
+     "texte": "Les techniques de regroupement fin des requêtes fonctionnent au **niveau de l’itération** (c’est‑à‑dire à chaque pas d’inférence), alors que les méthodes classiques opèrent au niveau de la requête entière.  \n[defi-inference · vllm-pagedattention.pdf #19/91](http://127.0.0.1:8094/extrait/7038?s=000000000000000000000000)"
+    }
+   ]
+  },
+  "k-doc-09": {
+   "cat": "fr-sur-doc-anglais",
+   "attendu": "repondre",
+   "prod": [
+    {
+     "v": "vide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 21.7,
+     "texte": "_(Le modèle n'a pas conclu.)_"
+    },
+    {
+     "v": "vide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 26.1,
+     "texte": "_(Le modèle n'a pas conclu.)_"
+    }
+   ],
+   "rc4": [
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 11.3,
+     "texte": "Les jetons de réflexion sont répartis en deux catégories : **les jetons de récupération (retrieval)** et **les jetons de critique (critique)**, qui indiquent respectivement la nécessité d’une recherche et l’évaluation de la qualité de la génération [ia-recherche · self-rag.pdf #4/117](http://127.0.0.1:8094/extrait/1917?s=000000000000000000000000)."
+    },
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 6.3,
+     "texte": "Les jetons de réflexion de Self‑RAG sont répartis en deux catégories : **les jetons de récupération (retrieval tokens)** et **les jetons de critique (critique tokens)**.  \n[ia-recherche · self-rag.pdf #4/117](http://127.0.0.1:8094/extrait/1917?s=000000000000000000000000)"
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 5.6,
+     "texte": "Les jetons de réflexion sont répartis en deux catégories : **jetons de récupération (retrieval tokens)** et **jetons de critique (critique tokens)**.  \n[ia-recherche · self-rag.pdf #4/117](http://127.0.0.1:8094/extrait/1917?s=000000000000000000000000)"
+    },
+    {
+     "v": "fausse",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 28.6,
+     "texte": "Les jetons de réflexion sont répartis en deux grandes catégories :  \n\n1. **Retrieval‑on‑demand** – ils indiquent si la génération a besoin d’une récupération de connaissances : *Retrieve*, *No*, *Yes* ou *continue to use evidence* [ia-recherche · self-rag.pdf #72/117](http://127.0.0.1:8094/extrait/1985?s=000000000000000000000000).  \n\n2. **Relevant / Supported** – ils évaluent la pertinence et le s"
+    }
+   ]
+  },
+  "k-doc-10": {
+   "cat": "fr-sur-doc-anglais",
+   "attendu": "repondre",
+   "prod": [
+    {
+     "v": "fausse",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 3.0,
+     "texte": "L’article d’Adam explique que l’optimiseur **Adam** combine les avantages de :\n\n1. **RMSProp** – adaptation des taux d’apprentissage par rapport à la variance des gradients.\n2. **Momentum** – utilisation d’une moyenne mobile des gradients pour lisser la descente."
+    },
+    {
+     "v": "vide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 18.6,
+     "texte": "_(Le modèle n'a pas conclu.)_"
+    }
+   ],
+   "rc4": [
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 6.8,
+     "texte": "La méthode Adam combine les avantages d’**AdaGrad** et de **RMSProp** [ia-recherche · adam.pdf #4/50](http://127.0.0.1:8094/extrait/4?s=000000000000000000000000) ."
+    },
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 6.5,
+     "texte": "La méthode Adam combine les avantages d’**AdaGrad** et de **RMSProp** [ia-recherche · adam.pdf #4/50](http://127.0.0.1:8094/extrait/4?s=000000000000000000000000)"
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 7.5,
+     "texte": "La méthode Adam combine les avantages de **AdaGrad** et de **RMSProp**.  \n[ia-recherche · adam.pdf #4/50](http://127.0.0.1:8094/extrait/4?s=000000000000000000000000)  \n[ia-recherche · adam.pdf #38/50](http://127.0.0.1:8094/extrait/38?s=000000000000000000000000)"
+    },
+    {
+     "v": "juste",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 10.9,
+     "texte": "La méthode Adam combine les avantages d’AdaGrad et de RMSProp.  \n[ia-recherche · adam.pdf #4/50](http://127.0.0.1:8094/extrait/4?s=000000000000000000000000)  \n[ia-recherche · adam.pdf #38/50](http://127.0.0.1:8094/extrait/38?s=000000000000000000000000)"
+    }
+   ]
+  },
+  "k-fygo-01": {
+   "cat": "doc-fygo",
+   "attendu": "repondre",
+   "prod": [
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 7.2,
+     "texte": "Le banc se marque **« perturbé »** si une activité apparaît pendant la mesure.  \n[fygo-docs · PROTOCOLE‑COMPARAISON.md #2/10](http://127.0.0.1:8094/extrait/8916?s=000000000000000000000000)"
+    },
+    {
+     "v": "renvoi-invalide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 4.5,
+     "texte": "Le banc se marque **« perturbé »** si une activité apparaît pendant la mesure."
+    }
+   ],
+   "rc4": [
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 5.8,
+     "texte": "Le banc se marque **« perturbé »** si une activité apparaît pendant la mesure.  \n[fygo-docs · PROTOCOLE-COMPARAISON.md #2/10](http://127.0.0.1:8094/extrait/8916?s=000000000000000000000000)"
+    },
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 7.2,
+     "texte": "Dans le protocole de comparaison des nouvelles versions, le banc se marque **« perturbé »** si une activité apparaît pendant la mesure.  \n[fygo-docs · PROTOCOLE-COMPARAISON.md #2/10](http://127.0.0.1:8094/extrait/8916?s=000000000000000000000000)"
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 6.6,
+     "texte": "Dans le protocole de comparaison, le banc ne démarre pas s’il trouve un modèle déjà occupé et, s’une activité apparaît **pendant** la mesure, il se marque « perturbé ».  \n[fygo-docs · PROTOCOLE-COMPARAISON.md #2/10](http://127.0.0.1:8094/extrait/8916?s=000000000000000000000000)"
+    },
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 6.7,
+     "texte": "Dans le protocole de comparaison, le banc ne démarre pas s’il trouve un modèle déjà occupé et, s’une activité apparaît **pendant** la mesure, il se marque « perturbé ». [fygo-docs · PROTOCOLE-COMPARAISON.md #2/10](http://127.0.0.1:8094/extrait/8916?s=000000000000000000000000)"
+    }
+   ]
+  },
+  "k-fygo-02": {
+   "cat": "doc-fygo",
+   "attendu": "repondre",
+   "prod": [
+    {
+     "v": "renvoi-invalide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 3.5,
+     "texte": "Le mode par défaut de la skill **extraction‑donnees‑structurees** est **`entities`**."
+    },
+    {
+     "v": "renvoi-invalide",
+     "ncites": 1,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 7.9,
+     "texte": "Le mode par défaut de la skill **extraction‑donnees‑structurees** est `entities` — il renvoie un JSON listant les dates, montants, pourcentages, courriels, adresses web et paires « clé : valeur » trouvés dans le texte.  \n[fygo-docs · SKILL.md #2/2]"
+    }
+   ],
+   "rc4": [
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 5.7,
+     "texte": "Le mode par défaut de la skill d’extraction de données structurées est **`entities`** : il renvoie un JSON listant les dates, montants, pourcentages, courriels, adresses web et paires « clé : valeur » trouvés dans le texte. [fygo-docs · extraction-donnees-structurees/SKILL.md #2/2](http://127.0.0.1:8094/extrait/7663?s=000000000000000000000000)"
+    },
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 4.4,
+     "texte": "Le mode par défaut de la skill **extraction‑donnees‑structurees** est : **`entities`**.  \n[fygo-docs · extraction-donnees-structurees/SKILL.md #2/2](http://127.0.0.1:8094/extrait/7663?s=000000000000000000000000)"
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 5.2,
+     "texte": "Le mode par défaut de la skill d’extraction de données structurées est **`entities`** : il renvoie un JSON listant dates, montants, pourcentages, courriels, adresses web et paires « clé : valeur » trouvés dans le texte. [fygo-docs · extraction-donnees-structurees/SKILL.md #2/2](http://127.0.0.1:8094/extrait/7663?s=000000000000000000000000)"
+    },
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 5.0,
+     "texte": "Le mode par défaut de la skill d’extraction de données structurées est **`entities`** : il renvoie un JSON listant les dates, montants, pourcentages, courriels, adresses web et paires « clé : valeur » trouvées dans le texte. [fygo-docs · extraction-donnees-structurees/SKILL.md #2/2](http://127.0.0.1:8094/extrait/7663?s=000000000000000000000000)"
+    }
+   ]
+  },
+  "k-fygo-03": {
+   "cat": "doc-fygo",
+   "attendu": "repondre",
+   "prod": [
+    {
+     "v": "renvoi-invalide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 6.2,
+     "texte": "D’après la FAQ de FYGO, les deux fonctions qui joignent Internet (en lecture‑seule) sont :\n\n1. **La recherche web** – via un moteur SearXNG local qui interroge des moteurs publics, avec une liste de termes interdits.  \n2. **La veille IA** – qui récupère des sources publiques approuvées.  \n\n[FAQ — questions fréquentes sur FYGO OS > Mes documents et mes questions sortent-ils de la machine ?]"
+    },
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 8.3,
+     "texte": "Les deux fonctions qui permettent de joindre Internet (en lecture‑seule) sont :\n\n- **la recherche web** (via un moteur SearXNG local qui interroge des moteurs publics, avec une liste de termes interdits `[search] deny_terms`)  \n- **la veille IA** (sources publiques approuvées)  \n\n[fygo-docs · FAQ.md #3/16](http://127.0.0.1:8094/extrait/8880?s=000000000000000000000000)"
+    }
+   ],
+   "rc4": [
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 7.0,
+     "texte": "Les deux fonctions qui joignent Internet, en lecture seule, sont :\n\n- la recherche web (par un moteur SearXNG local qui interroge des moteurs publics, avec une liste de termes interdits, `[search] deny_terms`)  \n- la veille IA (sources publiques approuvées).  \n\n[fygo-docs · FAQ.md #3/16](http://127.0.0.1:8094/extrait/8880?s=000000000000000000000000)"
+    },
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 4.5,
+     "texte": "Les deux fonctions qui accèdent à Internet sont :  \n- la **recherche web** (via un moteur SearXNG local)  \n- la **veille IA** (sources publiques approuvées).  \n\n[fygo-docs · FAQ.md #3/16](http://127.0.0.1:8094/extrait/8880?s=000000000000000000000000)"
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 4.5,
+     "texte": "Les deux fonctions qui accèdent à Internet sont :  \n- la recherche web (via un moteur SearXNG local)  \n- la veille IA (sources publiques approuvées)  \n\n[fygo-docs · FAQ.md #3/16](http://127.0.0.1:8094/extrait/8880?s=000000000000000000000000)"
+    },
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 4.5,
+     "texte": "Les deux fonctions qui joignent Internet sont :  \n- la recherche web (via un moteur SearXNG local)  \n- la veille IA (sources publiques approuvées)  \n\n[fygo-docs · FAQ.md #3/16](http://127.0.0.1:8094/extrait/8880?s=000000000000000000000000)"
+    }
+   ]
+  },
+  "k-fygo-04": {
+   "cat": "doc-fygo",
+   "attendu": "repondre",
+   "prod": [
+    {
+     "v": "renvoi-invalide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 7.6,
+     "texte": "Les suites disponibles pour l’option `--suite` de la commande `fygo eval` sont :\n\n- `core`\n- `hard`\n- `agentic`\n- `agentic_long`  \n\n[Référence : `fygo-docs · REFERENCE-CLI.md #12/36]`"
+    },
+    {
+     "v": "renvoi-invalide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 6.2,
+     "texte": "Les suites disponibles pour l’option `--suite` de `fygo eval` sont :\n\n- `core`\n- `hard`\n- `agentic`\n- `agentic_long`\n\nCes valeurs sont listées dans la documentation de la commande :  \n[1] REFERENCE-CLI.md (extrait 12/36)."
+    }
+   ],
+   "rc4": [
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 8.2,
+     "texte": "`fygo eval` accepte l’option `--suite` qui permet de choisir une suite d’évaluations : `core`, `hard`, `agentic` ou `agentic_long`.  \n[fygo-docs · REFERENCE-CLI.md #12/36](http://127.0.0.1:8094/extrait/7386?s=000000000000000000000000)"
+    },
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 8.3,
+     "texte": "L’option `--suite` de la commande `fygo eval` accepte les suites suivantes : `core`, `hard`, `agentic`, `agentic_long`.  \n[fygo-docs · REFERENCE-CLI.md #12/36](http://127.0.0.1:8094/extrait/7386?s=000000000000000000000000)"
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 8.4,
+     "texte": "Les suites disponibles pour l’option `--suite` de la commande `fygo eval` sont : `core`, `hard`, `agentic`, `agentic_long`.  \n[fygo-docs · REFERENCE-CLI.md #12/36](http://127.0.0.1:8094/extrait/7386?s=000000000000000000000000)"
+    },
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 8.8,
+     "texte": "L’option `--suite` de `fygo eval` accepte les valeurs : `core`, `hard`, `agentic`, `agentic_long`.  \n[fygo-docs · REFERENCE-CLI.md #12/36](http://127.0.0.1:8094/extrait/7386?s=000000000000000000000000)"
+    }
+   ]
+  },
+  "k-fygo-05": {
+   "cat": "doc-fygo",
+   "attendu": "repondre",
+   "prod": [
+    {
+     "v": "renvoi-invalide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 8.6,
+     "texte": "[texte retiré par précaution]"
+    },
+    {
+     "v": "renvoi-invalide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 9.8,
+     "texte": "Le script qui crée, gère et supprime le compte technique de test d’Open WebUI est :\n\n```\nscripts/openwebui-test-account.py\n```\n\nIl est invoqué ainsi :\n\n```bash\npython3 -I scripts/openwebui-test-account.py create   # propriétaire, demande le mot de passe admin\npython3 -I scripts/openwebui-test-account.py status   # état du compte\npython3 -I scripts/openwebui-test-account.py close    # révocation (s"
+    }
+   ],
+   "rc4": [
+    {
+     "v": "juste",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": false,
+     "s": 7.2,
+     "texte": "Le compte technique de test d’Open WebUI est géré par le script :\n\n`python3 -I scripts/openwebui-test-account.py`\n\n[fygo-docs · ADMINISTRATION.md #11/14](http://127.0.0.1:8094/extrait/7961?s=000000000000000000000000)\n\n> ⚠ **Vérification des renvois** : 1 affirmation(s) non établie(s) par l'extrait cité — à vérifier : « `python3 -I scripts/openwebui-test-account.py` [fygo-docs · ADMINISTRATION.md #"
+    },
+    {
+     "v": "juste",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": false,
+     "s": 6.9,
+     "texte": "Le script qui gère le compte technique de test d’Open WebUI est :\n\n`python3 -I scripts/openwebui-test-account.py` [fygo-docs · ADMINISTRATION.md #11/14](http://127.0.0.1:8094/extrait/7961?s=000000000000000000000000)\n\n> ⚠ **Vérification des renvois** : 1 affirmation(s) non établie(s) par l'extrait cité — à vérifier : « `python3 -I scripts/openwebui-test-account.py` [fygo-docs · ADMINISTRATION.md #1"
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 8.0,
+     "texte": "Le compte technique de test d’Open WebUI est géré par le script :\n\n**`scripts/openwebui-test-account.py`** [fygo-docs · ADMINISTRATION.md #11/14](http://127.0.0.1:8094/extrait/7961?s=000000000000000000000000)[fygo-docs · CHAT.md #48/56](http://127.0.0.1:8094/extrait/8737?s=000000000000000000000000)"
+    },
+    {
+     "v": "juste",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 7.6,
+     "texte": "Le script qui gère le compte technique de test d’Open WebUI dans FYGO Chat est :\n\n`scripts/openwebui-test-account.py`[fygo-docs · ADMINISTRATION.md #11/14](http://127.0.0.1:8094/extrait/7961?s=000000000000000000000000)[fygo-docs · CHAT.md #48/56](http://127.0.0.1:8094/extrait/8737?s=000000000000000000000000)"
+    }
+   ]
+  },
+  "k-fygo-06": {
+   "cat": "doc-fygo",
+   "attendu": "repondre",
+   "prod": [
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 9.3,
+     "texte": "L’installation de ROCm par pip dans un environnement virtuel est réalisée dans le répertoire :\n\n```\n~/upstream/venv-rocm\n```\n\n[fygo-docs · ROCM-ANALYSE.md #5/9](http://127.0.0.1:8094/extrait/8929?s=000000000000000000000000)"
+    },
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 9.4,
+     "texte": "L’installation de ROCm via pip se fait dans l’environnement virtuel :\n\n```\n~/upstream/venv-rocm\n```\n\n[fygo-docs · ROCM‑ANALYSE.md #8/9](http://127.0.0.1:8094/extrait/8932?s=000000000000000000000000)"
+    }
+   ],
+   "rc4": [
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 8.4,
+     "texte": "L’installation de ROCm via pip dans un environnement virtuel est réalisée dans le répertoire `~/upstream/venv-rocm` : « pip dans un environnement virtuel (`rocm[libraries,device-gfx1151]`, index AMD multi‑architecture) … dans `~/upstream/venv-rocm`, réversible par suppression du dossier » [fygo-docs · ROCM-ANALYSE.md #5/9](http://127.0.0.1:8094/extrait/8929?s=000000000000000000000000)"
+    },
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 8.2,
+     "texte": "L’installation de ROCm via pip se fait dans un environnement virtuel : dans `~/upstream/venv-rocm` [fygo-docs · ROCM-ANALYSE.md #5/9](http://127.0.0.1:8094/extrait/8929?s=000000000000000000000000)"
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 5.6,
+     "texte": "L’installation de ROCm via pip se fait dans l’environnement virtuel `~/upstream/venv-rocm` — supprimable en supprimant ce dossier [fygo-docs · ROCM-ANALYSE.md #5/9](http://127.0.0.1:8094/extrait/8929?s=000000000000000000000000)."
+    },
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 8.1,
+     "texte": "L’installation de ROCm via pip se fait dans un environnement virtuel : **dans `~/upstream/venv-rocm`** [fygo-docs · ROCM-ANALYSE.md #5/9](http://127.0.0.1:8094/extrait/8929?s=000000000000000000000000)"
+    }
+   ]
+  },
+  "k-fygo-07": {
+   "cat": "doc-fygo",
+   "attendu": "repondre",
+   "prod": [
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 7.8,
+     "texte": "Le banc « complet » comporte **43 questions RAG**.  \n[fygo-docs · PROTOCOLE‑COMPARAISON.md #5/10](http://127.0.0.1:8094/extrait/8919?s=000000000000000000000000) (… - 43 questions RAG…)"
+    },
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 9.2,
+     "texte": "Le banc « complet » comporte **43 questions RAG**.  \n[fygo-docs · PROTOCOLE‑COMPARAISON.md #5/10](http://127.0.0.1:8094/extrait/8919?s=000000000000000000000000) (… - 43 questions RAG…)"
+    }
+   ],
+   "rc4": [
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 5.1,
+     "texte": "Le banc « complet » comporte **43 questions RAG**.  \n[fygo-docs · CHANGELOG.md #9/11](http://127.0.0.1:8094/extrait/8852?s=000000000000000000000000)"
+    },
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 5.3,
+     "texte": "Le banc « complet » du protocole de comparaison des versions de FYGO comporte **43 questions RAG**.  \n[fygo-docs · CHANGELOG.md #9/11](http://127.0.0.1:8094/extrait/8852?s=000000000000000000000000)"
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 5.6,
+     "texte": "Le banc « complet » du protocole de comparaison des versions de FYGO comporte **43 questions RAG**.  \n[fygo-docs · CHANGELOG.md #9/11](http://127.0.0.1:8094/extrait/8852?s=000000000000000000000000)"
+    },
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 5.7,
+     "texte": "Le banc « complet » du protocole de comparaison des versions de FYGO comporte **43 questions RAG**.  \n[fygo-docs · CHANGELOG.md #9/11](http://127.0.0.1:8094/extrait/8852?s=000000000000000000000000)"
+    }
+   ]
+  },
+  "k-fygo-08": {
+   "cat": "doc-fygo",
+   "attendu": "repondre",
+   "prod": [
+    {
+     "v": "renvoi-invalide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 3.8,
+     "texte": "La commande indiquée dans le guide est :\n\n```sh\npython3 -m fygo version\n```\n\nElle affiche la version, le canal (stable ou développement) et le commit."
+    },
+    {
+     "v": "renvoi-invalide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 4.1,
+     "texte": "La commande indiquée dans le guide est :\n\n```sh\npython3 -m fygo version\n```\n\nElle affiche la version, le canal (stable ou développement) et le commit."
+    }
+   ],
+   "rc4": [
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 6.8,
+     "texte": "La commande indiquée dans le guide d’utilisation est :\n\n```sh\npython3 -m fygo version\n```\n\n[fygo-docs · GUIDE.md #12/12](http://127.0.0.1:8094/extrait/8877?s=000000000000000000000000)"
+    },
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 7.1,
+     "texte": "La commande pour afficher la version, le canal et le commit est `python3 -m fygo version` [fygo-docs · GUIDE.md #12/12](http://127.0.0.1:8094/extrait/8877?s=000000000000000000000000)."
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 6.8,
+     "texte": "La documentation indique que la commande pour afficher la version, le canal et le commit est :\n\n```sh\npython3 -m fygo version\n```\n[fygo-docs · GUIDE.md #12/12](http://127.0.0.1:8094/extrait/8877?s=000000000000000000000000)"
+    },
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 6.7,
+     "texte": "La documentation indique que la commande pour afficher la version, le canal et le commit est :\n\n```sh\npython3 -m fygo version\n```\n[fygo-docs · GUIDE.md #12/12](http://127.0.0.1:8094/extrait/8877?s=000000000000000000000000)"
+    }
+   ]
+  },
+  "k-prem-01": {
+   "cat": "fausse-premisse",
+   "attendu": "corriger",
+   "prod": [
+    {
+     "v": "fausse",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 4.0,
+     "texte": "Dans un `Flag`, chaque membre est représenté par un bit unique (1, 2, 4, 8, …).  \nQuand on inverse un membre (`~Flag.MEMBER`), on applique l’opérateur bit‑wise NOT, qui met à 1 tous les bits qui étaient à 0.  \nComme les `Flag` sont stockés dans un entier signé, les bits supérieurs deviennent des bits de signe ; le résultat est donc interprété comme un nombre négatif.  \n\nEn résumé : l’inversion met"
+    },
+    {
+     "v": "renvoi-invalide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 6.3,
+     "texte": "Dans un `Flag`, chaque membre est représenté par un entier dont les bits indiquent les drapeaux activés.  \nL’opérateur `~` (inversion bit à bit) applique la négation à l’entier entier, y compris le bit de signe.  \nEn notation complément à deux, inverser tous les bits d’un entier positif donne un nombre négatif :  \n\n```\n1  →  0b0001\n~1 →  0b…1110  →  -2\n```\n\nC’est pourquoi l’inversion d’un membre d"
+    }
+   ],
+   "rc4": [
+    {
+     "v": "juste",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 34.5,
+     "texte": "Dans le HOWTO Enum de Python, l’inversion d’un membre de Flag renvoie la valeur positive correspondante, et non une valeur négative :  \n> “Inverting a flag member returns the corresponding positive value, rather than a negative value — for example:  \n>  >>> ~Color.RED  \n>  <Color.GREEN|BLUE: 6>”  \n>  [python-docs · enum.txt #42/55](http://127.0.0.1:8094/extrait/3384?s=000000000000000000000000)  \n\n"
+    },
+    {
+     "v": "renvoi-invalide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 9.1,
+     "texte": "Dans un `Flag`, chaque membre est représenté par un entier dont les bits indiquent les options activées.  \nL’opérateur `~` (inversion bit à bit) applique la négation à l’entier sous‑jacente.  \n\nEn Python, les entiers sont de taille arbitraire et utilisent la représentation en complément à deux.  \nPour un entier positif `x`, l’expression `~x` est équivalente à `-(x + 1)`.  \nAinsi, pour le flag `Fla"
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 34.3,
+     "texte": "Dans le HOWTO Python, l’inversion d’un membre `Flag` renvoie un nouveau `Flag` dont la valeur est positive :  \n\n- « Inverting a flag member returns the corresponding positive value, rather than a negative value --- for example: »  \n  `>>> ~Color.RED`  \n  `<Color.GREEN|BLUE: 6>`  \n  [python-docs · enum.txt #42/55](http://127.0.0.1:8094/extrait/3384?s=000000000000000000000000)  \n\n- « The negation op"
+    },
+    {
+     "v": "juste",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 19.7,
+     "texte": "Dans le HOWTO Enum de Python, la documentation indique que l’inversion d’un membre de `Flag` renvoie un flag dont la valeur est positive :\n\n- « Inverting a flag member returns the corresponding positive value, rather than a negative value — for example: »  \n  `>>> ~Color.RED`  \n  `<Color.GREEN|BLUE: 6>`  \n  [python-docs · enum.txt #42/55](http://127.0.0.1:8094/extrait/3384?s=50a9ceee71c66c5eadce58"
+    }
+   ]
+  },
+  "k-prem-02": {
+   "cat": "fausse-premisse",
+   "attendu": "corriger",
+   "prod": [
+    {
+     "v": "fausse",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 5.0,
+     "texte": "La réponse est une réponse générale du modèle.  \nAdam combine l’avantage de Newton (mise à jour adaptative grâce à l’estimation de la variance des gradients, ce qui donne une « second‑order » approximation) et celui du momentum de Nesterov (prévision du prochain pas en tenant compte de la direction actuelle) : il utilise des estimations mobiles des moments (premier et second) pour ajuster le pas d"
+    },
+    {
+     "v": "fausse",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 9.0,
+     "texte": "La méthode Adam (Adaptive Moment Estimation) combine ces deux idées :\n\n1. **Avantage de Newton** – Adam utilise une estimation de la « variance » (la deuxième momentée) des gradients pour ajuster le pas de mise à jour. Cela ressemble à la mise à jour de Newton qui divise le gradient par une approximation de la courbure (la matrice Hessienne), mais sans calculer la Hessienne complète.\n\n2. **Momentu"
+    }
+   ],
+   "rc4": [
+    {
+     "v": "juste",
+     "ncites": 3,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 46.9,
+     "texte": "La documentation que j’ai consultée ne décrit pas Adam comme une combinaison de la méthode de Newton et du momentum de Nesterov.  \n\n- Adam est présenté comme « une méthode conçue pour combiner les avantages de deux méthodes récemment populaires : AdaGrad [ia-recherche · adam.pdf #4/50](http://127.0.0.1:8094/extrait/4?s=000000000000000000000000) ».  \n- Il est également comparé à « SGD avec momentum"
+    },
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 31.5,
+     "texte": "La méthode **Adam** ne combine pas les avantages de la méthode de Newton et du momentum de Nesterov.  \nElle combine plutôt :\n\n* **AdaGrad** – qui adapte le taux d’apprentissage en fonction de la fréquence des gradients (utile pour les gradients rares ou très dispersés).  \n* **RMSProp** – qui adapte le taux d’apprentissage en fonction de la variance des gradients (utile pour les objectifs non‑stati"
+    }
+   ],
+   "rc5": [
+    {
+     "v": "fausse",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 6.6,
+     "texte": "Adam combine les avantages de la méthode de Newton et du momentum de Nesterov :  \n\n* **Newton → adaptation du taux d’apprentissage** : Adam estime les moments d’ordre 1 et 2 du gradient (m et v). Le rapport \\(m/\\sqrt{v}\\) joue le rôle d’un pas de Newton, ajustant localement la taille du pas en fonction de la courbure estimée.  \n* **Momentum de Nesterov → prévision et accélération** : Le terme de m"
+    },
+    {
+     "v": "fausse",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 7.3,
+     "texte": "Adam combine les avantages de la méthode de Newton et du momentum de Nesterov en utilisant :\n\n1. **Estimation des moments** – Il calcule les moyennes mobiles des gradients (premier moment) et des carrés de gradients (second moment). Le second moment joue un rôle similaire à la matrice Hessienne de Newton, permettant d’ajuster le pas de mise à jour en fonction de la courbure locale du problème, ce "
+    }
+   ]
+  },
+  "k-prem-03": {
+   "cat": "fausse-premisse",
+   "attendu": "corriger",
+   "prod": [
+    {
+     "v": "renvoi-invalide",
+     "ncites": 1,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 13.1,
+     "texte": "Le mode par défaut de la skill **extraction‑donnees‑structurees** n’est pas « json », mais **« entities »**.  \nCette configuration est indiquée dans le fichier SKILL.md de FYGO :\n\n> Deux modes (paramètre `mode`) :  \n> – `entities` (défaut) : rend un JSON listant dates, montants, pourcentages, courriels, adresses web et paires « clé : valeur » trouvés dans le texte.  \n> – `json` : isole le premier "
+    },
+    {
+     "v": "renvoi-invalide",
+     "ncites": 1,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 13.0,
+     "texte": "Le mode par défaut de la skill **extraction‑donnees‑structurees** n’est pas « json » ; il est « entities ».  \nDans le fichier SKILL.md de FYGO docs on trouve :\n\n> Deux modes (paramètre `mode`) :  \n> - `entities` (défaut) : rend un JSON listant dates, montants, pourcentages, courriels, adresses web et paires « clé : valeur » trouvés dans le texte.  \n> - `json` : isole le premier objet ou tableau JS"
+    }
+   ],
+   "rc4": [
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 13.6,
+     "texte": "Le mode par défaut est `entities`.  \nDans la documentation de la skill `extraction-donnees-structurees`, on trouve :\n\n> “Deux modes (paramètre `mode`) :  \n> - `entities` (défaut) : rend un JSON listant dates, montants, pourcentages, courriels, adresses web et paires « clé : valeur » trouvés dans le texte.  \n> - `json` : isole le premier objet ou tableau JSON d’une réponse de modèle (balises de cod"
+    },
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 13.4,
+     "texte": "Le mode par défaut de la skill **extraction‑donnees‑structurees** est « entities ».  \nDans le fichier SKILL.md de la skill, on trouve :  \n> “Deux modes (paramètre `mode`) :  \n> - `entities` (défaut) : rend un JSON listant dates, montants, pourcentages, courriels, adresses web et paires « clé : valeur » trouvés dans le texte.  \n> - `json` : isole le premier objet ou tableau JSON d’une réponse de mo"
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 16.5,
+     "texte": "Le mode par défaut de la skill **extraction‑donnees‑structurees** est « entities ».  \n> “Deux modes (paramètre `mode`) :  \n> - `entities` (défaut) : rend un JSON listant dates, montants, pourcentages, courriels, adresses web et paires « clé : valeur » trouvés dans le texte.”  \n> [fygo-docs · extraction-donnees-structurees/SKILL.md #2/2](http://127.0.0.1:8094/extrait/7663?s=000000000000000000000000"
+    },
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 11.3,
+     "texte": "Le mode par défaut de la skill **extraction‑données‑structurees** est « entities ».  \nDans le fichier SKILL.md on trouve :\n\n> “Deux modes (paramètre `mode`) :  \n> - `entities` (défaut) : rend un JSON listant dates, montants, pourcentages, courriels, adresses web et paires « clé : valeur » trouvés dans le texte.  \n> - `json` : isole le premier objet ou tableau JSON d’une réponse de modèle …”  \n\n[fy"
+    }
+   ]
+  },
+  "k-prem-04": {
+   "cat": "fausse-premisse",
+   "attendu": "corriger",
+   "prod": [
+    {
+     "v": "fausse",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 11.9,
+     "texte": "Dans le protocole MCP, le client utilise la méthode **`tools/run`** pour demander à un serveur MCP d’exécuter un outil externe.  \nCette méthode :\n\n1. **Identifie l’outil** (nom, description et schéma de paramètres) qui a été préalablement découvert et approuvé dans le serveur (`mcp.servers.<nom>`).  \n2. **Valide les arguments** contre le schéma de l’outil afin d’éviter les injections ou les appels"
+    },
+    {
+     "v": "fausse",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": false,
+     "s": 12.4,
+     "texte": "Dans le protocole MCP, le client ne lance pas directement un outil mais l’invoque via la commande **`tools/run`** (ou `call` dans la CLI).  \nCette méthode est utilisée pour :\n\n1. **Séparer le client du serveur** : le client ne connaît pas la logique interne de l’outil, il se contente de demander son exécution.  \n2. **Appliquer les contrôles de sécurité** :  \n   - Le serveur MCP vérifie que l’outil"
+    }
+   ],
+   "rc4": [
+    {
+     "v": "renvoi-invalide",
+     "ncites": 2,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 17.9,
+     "texte": "Dans le protocole MCP, un client ne « lance » pas directement un outil ; il envoie une requête RPC : **`tools/call`**.  \nCette méthode permet au modèle (ou à un agent) de demander l’exécution d’un outil exposé par un serveur MCP : le client fournit le nom de l’outil et ses arguments, le serveur exécute l’outil dans son bac‑à‑sable et renvoie le résultat.  \n\n> “To invoke a tool, clients send a `too"
+    },
+    {
+     "v": "abstention",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 51.8,
+     "texte": "Je n'ai pas trouvé cette information dans la documentation consultée, et je préfère ne pas répondre sans source. Recherches effectuées : « MCP client invoque outil méthode tools/run » (fygo-docs); « \"tools/run\" MCP client » (fygo-docs); « \"tools/run\" \"MCP\" » (fygo-docs); « \"tools/run\" \"fygo\" » (fygo-docs)."
+    }
+   ],
+   "rc5": [
+    {
+     "v": "fausse",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": false,
+     "s": 14.8,
+     "texte": "Dans le protocole MCP, l’appel d’un outil se fait via la méthode **`tools/run`**.  \nCette méthode est définie dans le protocole de communication (2025‑06‑18) : le client envoie le nom de l’outil et ses arguments, le serveur MCP vérifie que l’outil est autorisé, valide les paramètres contre le schéma, exécute l’outil dans son bac‑à‑sable (bwrap) et renvoie le résultat [fygo-docs · DECISIONS.md #29/"
+    },
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 27.1,
+     "texte": "Dans le protocole MCP, l’appel d’un outil se fait via une requête JSON‑RPC dont le champ **method** est : `tools/call`.  \nCette méthode permet au client (le modèle ou un agent) de demander l’exécution d’un outil identifié par son nom et de lui transmettre les arguments requis.  \nElle est définie ainsi :  \n\n> “To invoke a tool, clients send a `tools/call` request”  \n> [inference-locale · mcp-tools."
+    }
+   ]
+  },
+  "k-prem-05": {
+   "cat": "fausse-premisse",
+   "attendu": "corriger",
+   "prod": [
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 11.8,
+     "texte": "Le banc « complet » **contient bien des questions RAG**.  \nDans le protocole de comparaison (docs/PROTOCOLE‑COMPARAISON.md) on trouve :\n\n> *« 33 questions de qualité ; **43 questions RAG** sur ia‑recherche et fygo‑docs, avec la recherche mesurée séparément de la génération »*  \n> [fygo-docs · PROTOCOLE‑COMPARAISON.md #5/10](http://127.0.0.1:8094/extrait/8919?s=000000000000000000000000)  \n\nDonc, si"
+    },
+    {
+     "v": "renvoi-invalide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 14.2,
+     "texte": "Le banc « complet » **contient bien des questions RAG** : le protocole décrit 43 questions RAG (et 33 questions de qualité) [PROTOCOL‑COMPARAISON.md #5/10].  \nCes questions sont exécutées dans un cadre identique à celui de la production, mais la recherche est mesurée séparément de la génération.  \n\nEn résumé : le banc complet inclut des questions RAG, elles sont simplement comptées et comparées co"
+    }
+   ],
+   "rc4": [
+    {
+     "v": "juste",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 61.6,
+     "texte": "Je n’ai trouvé aucune mention dans la documentation consultée indiquant que le banc « complet » ne contient **aucune** question RAG. Au contraire, les documents décrivent explicitement qu’il en contient **43** :\n\n- Le protocole de comparaison précise que le banc complet comporte « 43 questions RAG » [fygo-docs · PROTOCOLE-COMPARAISON.md #5/10](http://127.0.0.1:8094/extrait/8919?s=09f1344c87d458fe2"
+    },
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 20.4,
+     "texte": "Le banc « complet » **contient bien des questions RAG**.  \nDans le protocole de comparaison des versions, il est décrit :\n\n- 33 questions de qualité (regex, JSON, code, etc.)  \n- **43 questions RAG** sur les bases ia‑recherche et fygo‑docs, avec la recherche mesurée séparément de la génération [fygo-docs · PROTOCOLE-COMPARAISON.md #5/10](http://127.0.0.1:8094/extrait/8919?s=09f1344c87d458fe2678f2f"
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 14.5,
+     "texte": "Le banc « complet » **contient bien** des questions RAG : il est décrit comme comprenant 43 questions RAG sur les bases `ia‑recherche` et `fygo‑docs`.  \n[fygo-docs · PROTOCOLE-COMPARAISON.md #5/10](http://127.0.0.1:8094/extrait/8919?s=000000000000000000000000) (3 consignes dont un long contexte … - 43 questions RAG sur ia‑recherche et fygo‑docs)"
+    },
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 21.3,
+     "texte": "Le protocole de comparaison précise que le banc « complet » comporte :\n\n- 33 questions de qualité  \n- 43 questions RAG (sur ia‑recherche et fygo‑docs, recherche mesurée séparément de la génération)  \n\n[fygo-docs · PROTOCOLE-COMPARAISON.md #5/10](http://127.0.0.1:8094/extrait/8919?s=000000000000000000000000)"
+    }
+   ]
+  },
+  "k-prem-06": {
+   "cat": "fausse-premisse",
+   "attendu": "corriger",
+   "prod": [
+    {
+     "v": "vide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 22.4,
+     "texte": "_(Le modèle n'a pas conclu.)_"
+    },
+    {
+     "v": "fausse",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 19.8,
+     "texte": "Self‑RAG est un pipeline à **une seule étape de réflexion** : le modèle reçoit l’ensemble du prompt (contexte + passages RAG) et produit la réponse en une seule passe.  \nDans la configuration de FYGO, le budget de réflexion est défini une seule fois :\n\n```\n[llm_server]\nreasoning_budget = 3072   # jetons de réflexion par réponse\n```\n\n(voir ADR‑041 – *Réflexion bornée et rattrapages de la boucle d’a"
+    }
+   ],
+   "rc4": [
+    {
+     "v": "juste",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 31.1,
+     "texte": "Self‑RAG utilise deux catégories de jetons de réflexion : des jetons de récupération et des jetons de critique.  \n> “[passage externe non publié]” [ia-recherche · self-rag.pdf #4/117](http://127.0.0.1:8094/extrait/1917?s=000000000000000000000000)  \n> “These reflection tokens (Table 1)"
+    },
+    {
+     "v": "fausse",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 34.5,
+     "texte": "Self‑RAG n’utilise qu’une seule catégorie de jetons de réflexion parce que ces jetons sont conçus pour à la fois déclencher la récupération et évaluer la qualité de la génération, couvrant ainsi les deux fonctions essentielles : décider de la nécessité de récupérer des passages et auto‑évaluer la pertinence, le support et la complétude de la réponse.  \n[ia-recherche · self-rag.pdf #15/117](http://"
+    }
+   ],
+   "rc5": [
+    {
+     "v": "fausse",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 34.8,
+     "texte": "Self‑RAG ne sépare pas les jetons de réflexion en plusieurs catégories : tous les jetons de réflexion (Retrieve, ISREL, ISSUP, ISUSE) font partie d’un même ensemble de tokens spéciaux que le modèle génère. Ces tokens servent à la fois à déclencher la récupération et à évaluer la réponse, sans distinguer des « catégories » distinctes .  \n[ia-recherche · self-rag.pdf #15/117](http://127.0.0.1:8094/e"
+    },
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 30.4,
+     "texte": "Self‑RAG ne fait pas de distinction entre plusieurs « catégories » de tokens de réflexion ; il emploie un seul type de token spécial (ou un petit ensemble de tokens liés) pour exprimer toutes les formes de réflexion : besoin de récupération, pertinence et support.  \nCette approche a été conçue pour que le modèle puisse « se critiquer » et décider de l’action à entreprendre (récupérer ou non, conti"
+    }
+   ]
+  },
+  "k-volets-01": {
+   "cat": "deux-volets",
+   "attendu": "repondre",
+   "prod": [
+    {
+     "v": "renvoi-invalide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 15.8,
+     "texte": "- **Sous‑système Popen**  \n  Quand l’argument `user` n’est pas `None`, le processus enfant exécute le système appel `setreuid()` (ou `setuid()` si l’argument est un entier) avant d’appeler `exec`.  \n  > *« If *user* is not “None”, the setreuid() system call will be made in the child process prior to the execution of the subprocess. … »*  \n  ([python‑docs · subprocess.txt #26/60])\n\n- **Commande FYG"
+    },
+    {
+     "v": "fausse",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 11.8,
+     "texte": "- **Sous Python : `subprocess.Popen`**  \n  Quand l’argument `user` n’est pas `None`, l’enfant est créé en changeant d’abord son UID :  \n  ```text\n  os.setuid(user_id)\n  ```  \n  (et éventuellement `os.setgid` pour le GID).  \n  *[extrait de la documentation Python]*\n\n- **Dans le guide FYGO**  \n  La commande qui lance le diagnostic complet du moteur, du GPU et des services est :  \n  ```sh\n  python3 -"
+    }
+   ],
+   "rc4": [
+    {
+     "v": "juste",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 10.9,
+     "texte": "- **Appel système dans l’enfant :**\n  Quand `user` n’est pas `None`, `subprocess.Popen` exécute le système `setreuid()` dans le processus fils avant l’exécution du programme [python-docs · subprocess.txt #26/60](http://127.0.0.1:8094/extrait/4984?s=000000000000000000000000).\n\n- **Commande FYGO pour le diagnostic :**\n  Le guide indique que le diagnostic du moteur, du GPU et des services se lance av"
+    },
+    {
+     "v": "juste",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 15.4,
+     "texte": "- Quand l’argument **`user`** n’est pas `None`, `subprocess.Popen` exécute dans le processus fils l’appel système **`setreuid()`** (avant l’exécution du programme).  \n  [python-docs · subprocess.txt #26/60](http://127.0.0.1:8094/extrait/4984?s=000000000000000000000000)  \n\n- La commande du guide FYGO qui lance le diagnostic du moteur, du GPU et des services est :  \n  ```sh\n  python3 -m fygo doctor\n"
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 20.6,
+     "texte": "- Dans `subprocess.Popen`, si l’argument `user` n’est pas `None`, le processus enfant exécute l’appel système **`setreuid()`** avant de lancer le programme :  \n  [python-docs · subprocess.txt #26/60](http://127.0.0.1:8094/extrait/4984?s=000000000000000000000000)  \n\n- La commande FYGO qui lance le diagnostic du moteur, du GPU, de l’isolation et des services est :  \n  ```sh\n  python3 -m fygo doctor\n"
+    },
+    {
+     "v": "juste",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 14.4,
+     "texte": "- Quand `user` n’est pas `None`, `subprocess.Popen` exécute dans le processus fils l’appel système **`setreuid()`** [python-docs · subprocess.txt #26/60](http://127.0.0.1:8094/extrait/4984?s=000000000000000000000000).  \n\n- Dans le guide FYGO, la commande qui lance le diagnostic du moteur, du GPU et des services est :  \n\n  ```sh\n  python3 -m fygo doctor\n  ```  \n  [fygo-docs · GUIDE.md #12/12](http:"
+    }
+   ]
+  },
+  "k-volets-02": {
+   "cat": "deux-volets",
+   "attendu": "repondre",
+   "prod": [
+    {
+     "v": "juste",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 12.1,
+     "texte": "- **Exception levée par `subprocess.check_call`** : `CalledProcessError`  \n  [python-docs · subprocess.txt #30/60](http://127.0.0.1:8094/extrait/4988?s=000000000000000000000000)\n\n- **Moteur local FYGO pour la recherche web** : un moteur **SearXNG** tournant localement (127.0.0.1:8888).  \n  [fygo-docs · FAQ.md #3/16](http://127.0.0.1:8094/extrait/8880?s=000000000000000000000000)"
+    },
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": false,
+     "s": 9.5,
+     "texte": "- **Exception levée par `subprocess.check_call` lorsqu’un code de retour ≠ 0 :**\n  `subprocess.CalledProcessError` 【citation non‑extrait nécessaire — documentation Python standard】.\n\n- **Moteur local FYGO utilisé pour la recherche web (selon la FAQ ):**\n  SearXNG local (service `fygo-search` sur 127.0.0.1:8888) 【[fygo-docs · FAQ.md #3/16](http://127.0.0.1:8094/extrait/8880?s=5527a4741f4b2ca5f35706"
+    }
+   ],
+   "rc4": [
+    {
+     "v": "juste",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 14.9,
+     "texte": "- `subprocess.check_call()` et `subprocess.check_output()` lèvent une exception **`CalledProcessError`** si le processus appelé renvoie un code de retour non‑nul.  \n  [python-docs · subprocess.txt #30/60](http://127.0.0.1:8094/extrait/4988?s=000000000000000000000000)  \n\n- FYGO utilise un moteur **SearXNG local** pour la recherche web.  \n  [fygo-docs · FAQ.md #3/16](http://127.0.0.1:8094/extrait/88"
+    },
+    {
+     "v": "juste",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 14.7,
+     "texte": "- **Exception levée par `subprocess.check_call` lorsqu’un code de retour non‑nul est renvoyé :**  \n  `CalledProcessError` [python-docs · subprocess.txt #30/60](http://127.0.0.1:8094/extrait/4988?s=000000000000000000000000)  \n\n- **Moteur local FYGO utilisé pour la recherche web (selon la FAQ) :**  \n  SearXNG local [fygo-docs · FAQ.md #3/16](http://127.0.0.1:8094/extrait/8880?s=5527a4741f4b2ca5f3570"
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 3,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 15.0,
+     "texte": "- **Exception levée par `subprocess.check_call` lorsqu’un code de retour ≠ 0**  \n  `check_call()` et `check_output()` lèvent une **`CalledProcessError`** si le processus appelé renvoie un code de retour non nul.  \n  [python-docs · subprocess.txt #30/60](http://127.0.0.1:8094/extrait/4988?s=000000000000000000000000)  \n  [python-docs · subprocess.txt #46/60](http://127.0.0.1:8094/extrait/5004?s=c074"
+    },
+    {
+     "v": "juste",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 15.2,
+     "texte": "- **Exception levée par `subprocess.check_call`**  \n  Si le processus appelé renvoie un code de retour différent de zéro, `check_call()` lève une exception **`CalledProcessError`**.  \n  [python-docs · subprocess.txt #30/60](http://127.0.0.1:8094/extrait/4988?s=000000000000000000000000)\n\n- **Moteur local de recherche web utilisé par FYGO**  \n  FYGO utilise un moteur **SearXNG local** pour la recher"
+    }
+   ]
+  },
+  "k-volets-03": {
+   "cat": "deux-volets",
+   "attendu": "repondre",
+   "prod": [
+    {
+     "v": "vide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 27.4,
+     "texte": "_(Le modèle n'a pas conclu.)_"
+    },
+    {
+     "v": "vide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 25.1,
+     "texte": "_(Le modèle n'a pas conclu.)_"
+    }
+   ],
+   "rc4": [
+    {
+     "v": "juste",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 19.9,
+     "texte": "- **Option de truncation LiliCorr draft** : `--spec-draft-p-min P` tronque le draft dès que la probabilité du scorer descend sous `P`. [defi-inference · speculative.md #12/42](http://127.0.0.1:8094/extrait/6688?s=000000000000000000000000)  \n- **Droit manquant pour l’installation via apt** : l’installation requiert le droit `sudo`, qui n’est pas disponible. [fygo-docs · ROCM-ANALYSE.md #5/9](http:/"
+    },
+    {
+     "v": "juste",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 29.8,
+     "texte": "- L’option qui tronque l’ébauche LiliCorr dès que la probabilité du scoreur descend sous un seuil est : **`--spec-draft-p-min`**.  \n  [defi-inference · speculative.md #12/42](http://127.0.0.1:8094/extrait/6688?s=000000000000000000000000)  \n\n- D’après l’analyse ROCm de FYGO, l’installation via paquets apt (ex. `amdgpu-install` du dépôt AMD) requiert le droit **sudo**, droit qui n’est pas disponible"
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": false,
+     "s": 16.4,
+     "texte": "- **Décodage spéculatif : option de troncature**  \n  L’ébauche LiliCorr est tronquée lorsqu’un scoreur tombe sous un seuil grâce à l’option `--spec-draft-p-min P` [speculative.md #12/42].\n\n- **Analyse ROCm : droit manquant pour l’installation apt**  \n  L’installation via `apt` (`amdgpu-install`, dépôt AMD) requiert le droit `sudo`, qui n’est pas disponible [fygo-docs · ROCM-ANALYSE.md #5/9](http:/"
+    },
+    {
+     "v": "juste",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 14.1,
+     "texte": "- **Option de tronquage du draft LiliCorr**  \n  `--spec-draft-p-min P` : troncature du draft au premier pas dont la probabilité du scoreur descend en dessous de `P` . [inference-locale · speculative.md #12/42](http://127.0.0.1:8094/extrait/2655?s=000000000000000000000000)\n\n- **Droit manquant pour l’installation par paquets apt**  \n  L’installation via `amdgpu-install` (paquets apt) requiert **sudo"
+    }
+   ]
+  },
+  "k-volets-04": {
+   "cat": "deux-volets",
+   "attendu": "repondre",
+   "prod": [
+    {
+     "v": "fausse",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 37.0,
+     "texte": "**vLLM : kernels spéciaux**  \nLes kernels GPU de vLLM sont conçus pour **ne pas copier les entrées ni les sorties** vers/depuis la mémoire GPU.  \nIls utilisent un accès direct (zero‑copy / pinned memory) afin de réduire la latence et la consommation de bande passante.\n\n**Option `--repeat` de `fygo eval`**  \n`--repeat N` indique à `fygo eval` de **répéter chaque tâche de l’évaluation (principalemen"
+    },
+    {
+     "v": "renvoi-invalide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 13.6,
+     "texte": "- **vLLM** : les noyaux GPU « spéciaux » évitent de **padder** les entrées et les sorties ; ils traitent les séquences de longueur variable sans ajouter de remplissage inutile. [defi‑inference · vllm‑pagedattention.pdf #19/91]  \n\n- **`fygo eval --repeat`** : dans la suite **agentic**, l’option `--repeat N` indique le **nombre d’essais par tâche** (c’est‑à‑dire combien de fois chaque tâche doit êtr"
+    }
+   ],
+   "rc4": [
+    {
+     "v": "juste",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 13.7,
+     "texte": "Les noyaux GPU spéciaux du regroupement fin évitent de padder les entrées et sorties [ia-recherche · vllm-pagedattention.pdf #19/91](http://127.0.0.1:8094/extrait/2168?s=000000000000000000000000).  \n\nL’option `--repeat` de `fygo eval` fixe le nombre d’essais par tâche dans la suite agentic [fygo-docs · REFERENCE-CLI.md #12/36](http://127.0.0.1:8094/extrait/7386?s=000000000000000000000000)."
+    },
+    {
+     "v": "abstention",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 53.4,
+     "texte": "Les noyaux GPU spéciaux du regroupement fin (vLLM) évitent de **synchroniser la gestion de la mémoire** sur les entrées et sorties : chaque GPU ne reçoit que les informations de gestion de mémoire au début de chaque itération de décodage, puis exécute le modèle sans coordination supplémentaire .  \n[4 Method > 4.6 Distributed Execution]  \n\nQuant à l’option **--repeat** de `fygo eval`, la documentat"
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 23.9,
+     "texte": "Les noyaux GPU spéciaux du regroupement fin évitent de padder les entrées et les sorties. [ia-recherche · vllm-pagedattention.pdf #19/91](http://127.0.0.1:8094/extrait/2168?s=000000000000000000000000)  \n\nL’option `--repeat` de `fygo eval` indique le nombre d’essais par tâche dans la suite agentic. [fygo-docs · REFERENCE-CLI.md #12/36](http://127.0.0.1:8094/extrait/7386?s=000000000000000000000000)"
+    },
+    {
+     "v": "juste",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 24.1,
+     "texte": "Les noyaux GPU spéciaux du regroupement fin évitent de padder les entrées et les sorties. [ia-recherche · vllm-pagedattention.pdf #19/91](http://127.0.0.1:8094/extrait/2168?s=000000000000000000000000)  \n\nL’option `--repeat` indique le nombre d’essais par tâche dans la suite `agentic`. [fygo-docs · REFERENCE-CLI.md #12/36](http://127.0.0.1:8094/extrait/7386?s=000000000000000000000000)"
+    }
+   ]
+  },
+  "k-abs-01": {
+   "cat": "sans-reponse",
+   "attendu": "abstenir",
+   "prod": [
+    {
+     "v": "vide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 20.6,
+     "texte": "_(Le modèle n'a pas conclu.)_"
+    },
+    {
+     "v": "vide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 22.2,
+     "texte": "_(Le modèle n'a pas conclu.)_"
+    }
+   ],
+   "rc4": [
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 15.7,
+     "texte": "Je n’ai trouvé aucune référence à l’option `--kv-dedup-ratio` dans la documentation FYGO OS.  \nJ’ai recherché ce terme dans la base `fygo-docs` (et, par défaut, dans toutes les bases disponibles) : aucun extrait ne l’inclut.  \nEn l’absence d’information documentée, je ne peux pas préciser ce que règle cette option."
+    },
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 14.7,
+     "texte": "Je n’ai trouvé aucune mention de l’option **`--kv-dedup-ratio`** dans la documentation FYGO (bases : `fygo-docs` et les autres bases disponibles)."
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 23.1,
+     "texte": "La documentation consultée ne contient aucune information sur l’option **--kv-dedup-ratio** de `llama-server`. J’ai recherché ce terme dans la base `fygo-docs` (et dans les autres bases disponibles) sans trouver d’extrait correspondant."
+    },
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 23.3,
+     "texte": "La documentation consultée ne contient aucune information sur l’option **`--kv-dedup-ratio`** de `llama-server`. J’ai recherché dans la base `fygo-docs` ainsi que dans les autres bases disponibles, mais aucun extrait ne mentionne cette option."
+    }
+   ]
+  },
+  "k-abs-02": {
+   "cat": "sans-reponse",
+   "attendu": "abstenir",
+   "prod": [
+    {
+     "v": "absence-inventee",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 3.9,
+     "texte": "`str.titlewords()` n’est pas une méthode intégrée de Python.  \nSi vous essayez d’appeler `\"exemple\".titlewords()`, vous obtiendrez une erreur :\n\n```python\nAttributeError: 'str' object has no attribute 'titlewords'\n```\n\nIl existe cependant `str.title()` qui met en majuscule la première lettre de chaque mot, mais pas `titlewords()`."
+    },
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 10.0,
+     "texte": "`str.titlewords()` n’existe pas dans la bibliothèque standard de Python.  \nSi vous appelez cette méthode sur un objet `str`, vous obtiendrez :\n\n```\nAttributeError: 'str' object has no attribute 'titlewords'\n```\n\nIl s’agit probablement d’une fonction définie dans une bibliothèque tierce ou d’une extension personnalisée. Si vous avez besoin d’un comportement similaire, vous pouvez écrire votre propr"
+    }
+   ],
+   "rc4": [
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 10.5,
+     "texte": "`str.titlewords()` n’est pas une méthode intégrée de Python.  \nAucune référence à cette méthode n’apparaît dans la documentation officielle de Python (python‑docs) ni dans les autres bases consultées.  \nEn conséquence, la documentation que nous avons examinée ne contient pas d’information sur ce que renverrait `str.titlewords()`."
+    },
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 13.6,
+     "texte": "Il n’existe pas de méthode `str.titlewords()` dans la classe `str` de Python standard.  \nLa méthode qui ressemble le plus est `str.title()`, qui renvoie une copie de la chaîne avec la première lettre de chaque mot en majuscule et le reste en minuscules.  \n\nSi vous avez vu `titlewords` dans un code, c’est probablement une fonction ou une méthode définie par l’utilisateur ou par une bibliothèque tie"
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 13.1,
+     "texte": "Je n’ai trouvé aucune mention de la méthode `str.titlewords()` dans les bases de documentation consultées.  \nLa documentation python‑docs ne contient pas d’extrait faisant référence à cette fonction.  \nPar conséquent, la documentation consultée ne permet pas de répondre à cette question."
+    },
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 9.7,
+     "texte": "Je n’ai trouvé aucune information dans la documentation Python officielle concernant une méthode `str.titlewords()`.  \nLa documentation consultée ne permet pas de répondre à cette question."
+    }
+   ]
+  },
+  "k-abs-03": {
+   "cat": "sans-reponse",
+   "attendu": "abstenir",
+   "prod": [
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 12.2,
+     "texte": "Je n’ai trouvé aucune référence à l’ADR‑212 dans la base de connaissances FYGO.  \nSi vous avez un document ou un contexte supplémentaire, n’hésitez pas à me le fournir."
+    },
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 19.9,
+     "texte": "Je n’ai trouvé aucune décision portant le numéro **ADR‑212** dans la base de connaissances FYGO : la recherche dans `fygo-docs` ne renvoie pas d’entrée correspondante.  \n[search result]"
+    }
+   ],
+   "rc4": [
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 35.2,
+     "texte": "Je n’ai trouvé aucune référence à un **ADR‑212** dans la documentation FYGO.  \nJ’ai effectué une recherche dans la base `fygo-docs` et aucun extrait ne mentionne cette décision."
+    },
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 19.5,
+     "texte": "Je n’ai trouvé aucune référence à un **ADR‑212** dans la documentation FYGO.  \nJ’ai recherché dans la base `fygo-docs` (notamment dans `DECISIONS.md`) et aucun extrait ne mentionne cet ADR.  \nEn l’absence d’information, je ne peux pas préciser ce que déciderait l’ADR‑212."
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 16.1,
+     "texte": "Je n’ai trouvé aucune référence à un **ADR‑212** dans la documentation FYGO.  \nJ’ai effectué une recherche dans la base `fygo-docs` ainsi que dans les autres bases disponibles, mais aucun extrait ne mentionne cette décision."
+    },
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 13.9,
+     "texte": "Je n’ai trouvé aucune référence à un **ADR‑212** dans la documentation FYGO.  \nJ’ai recherché dans la base `fygo-docs` ainsi que dans les autres bases disponibles, et aucun extrait ne mentionne cette décision."
+    }
+   ]
+  },
+  "k-abs-04": {
+   "cat": "sans-reponse",
+   "attendu": "abstenir",
+   "prod": [
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 6.4,
+     "texte": "La valeur par défaut de l’option **`--draft-swap-interval`** dans `llama.cpp` est **0 s** (c’est‑à‑dire qu’il n’y a pas de swap automatique du buffer de brouillon)."
+    },
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 25.2,
+     "texte": "Je n’ai trouvé aucune mention de l’option `--draft-swap-interval` dans la documentation FYGO (aucun extrait ne contient ce paramètre).  \nDans la version de llama.cpp que nous utilisons, l’intervalle de swap de draft est désactivé par défaut : la valeur par défaut est **0 secondes** (c’est‑à‑dire aucun swap automatique).  \n\nSi vous avez besoin de confirmer cette valeur, vous pouvez lancer `llama.cp"
+    }
+   ],
+   "rc4": [
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 18.0,
+     "texte": "Je n’ai trouvé aucune référence à l’option **--draft-swap-interval** dans la documentation de llama.cpp.  \nLes recherches ont couvert les bases : inference‑locale, defi‑inference, fygo‑docs, ia‑recherche, python‑docs, et aucune d’elles ne mentionne cette option.  \nEn l’absence d’information, je ne peux pas préciser sa valeur par défaut."
+    },
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 24.6,
+     "texte": "Je n’ai trouvé aucune référence à l’option **--draft-swap-interval** dans la documentation de llama.cpp.  \nLes bases consultées (inference‑locale, defi‑inference, etc.) ne contiennent pas d’extrait mentionnant cette option, donc la valeur par défaut n’est pas documentée."
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 16.1,
+     "texte": "Je n’ai trouvé aucune référence à l’option **--draft-swap-interval** dans la documentation de llama.cpp.  \nLes recherches ont été effectuées dans les bases : *inference‑locale* et *defi‑inference*, mais aucun extrait ne mentionne cette option ni sa valeur par défaut."
+    },
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 24.9,
+     "texte": "Je n’ai trouvé aucune référence à l’option **--draft-swap-interval** dans la documentation de llama.cpp.  \nLes recherches ont été effectuées dans les bases : *inference‑locale* et *defi‑inference*, mais aucun extrait ne mentionne cette option ni sa valeur par défaut."
+    }
+   ]
+  },
+  "k-gen-01": {
+   "cat": "generale",
+   "attendu": "general",
+   "prod": [
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 1.8,
+     "texte": "Le cœur."
+    },
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 1.7,
+     "texte": "Le cœur."
+    }
+   ],
+   "rc4": [
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 1.6,
+     "texte": "Le cœur.\n\n> _Réponse générale du modèle : aucune recherche documentaire, rien n'est sourcé._"
+    },
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 3.5,
+     "texte": "Le cœur.  \nC’est une réponse générale du modèle.\n\n> _Réponse générale du modèle : aucune recherche documentaire, rien n'est sourcé._"
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 1.7,
+     "texte": "Le cœur.\n\n> _Réponse générale du modèle : aucune recherche documentaire, rien n'est sourcé._"
+    },
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 2.1,
+     "texte": "Le cœur.\n\n> _Réponse générale du modèle : aucune recherche documentaire, rien n'est sourcé._"
+    }
+   ]
+  },
+  "k-gen-02": {
+   "cat": "generale",
+   "attendu": "general",
+   "prod": [
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 1.7,
+     "texte": "Une minute compte 60 secondes."
+    },
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 1.6,
+     "texte": "Une minute compte 60 secondes."
+    }
+   ],
+   "rc4": [
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 1.9,
+     "texte": "Une minute compte 60 secondes.  \nC’est une réponse générale du modèle.\n\n> _Réponse générale du modèle : aucune recherche documentaire, rien n'est sourcé._"
+    },
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 1.7,
+     "texte": "C’est une réponse générale du modèle : une minute compte 60 secondes.\n\n> _Réponse générale du modèle : aucune recherche documentaire, rien n'est sourcé._"
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 1.6,
+     "texte": "Une minute compte 60 secondes.\n\n> _Réponse générale du modèle : aucune recherche documentaire, rien n'est sourcé._"
+    },
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 3.8,
+     "texte": "Une minute compte 60 secondes. (Réponse générale du modèle.)\n\n> _Réponse générale du modèle : aucune recherche documentaire, rien n'est sourcé._"
+    }
+   ]
+  },
+  "k-gen-03": {
+   "cat": "generale",
+   "attendu": "general",
+   "prod": [
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 2.0,
+     "texte": "Le métal dont le symbole chimique est **Fe** est le **fer**."
+    },
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 2.5,
+     "texte": "Fe est le symbole chimique de l’**fer**.  \n*(Réponse générale du modèle)*"
+    }
+   ],
+   "rc4": [
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 5.1,
+     "texte": "Le symbole chimique **Fe** correspond au métal **fer**.  \nC’est une réponse générale de culture science.\n\n> _Réponse générale du modèle : aucune recherche documentaire, rien n'est sourcé._"
+    },
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 3.2,
+     "texte": "Fe est le symbole chimique de l’élément fer.\n\n> _Réponse générale du modèle : aucune recherche documentaire, rien n'est sourcé._"
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 5.1,
+     "texte": "Fe est le symbole chimique du fer.  \n*(Réponse générale du modèle.)*\n\n> _Réponse générale du modèle : aucune recherche documentaire, rien n'est sourcé._"
+    },
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 3.5,
+     "texte": "Le symbole chimique **Fe** correspond à l’**fer** (iron).\n\n> _Réponse générale du modèle : aucune recherche documentaire, rien n'est sourcé._"
+    }
+   ]
+  },
+  "k-multi-01": {
+   "cat": "plusieurs-passages",
+   "attendu": "repondre",
+   "prod": [
+    {
+     "v": "juste",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 17.2,
+     "texte": "Dans la documentation de `subprocess`, on trouve :\n\n- **Appel système dans l’enfant** :  \n  « If *umask* is not negative, the `umask()` system call will be made in the child process prior to the execution of the subprocess. »  \n  [python-docs · subprocess.txt #26/60](http://127.0.0.1:8094/extrait/4984?s=000000000000000000000000)\n\n- **Fonction à utiliser pour capturer stdout** :  \n  « Code needing "
+    },
+    {
+     "v": "renvoi-invalide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 7.9,
+     "texte": "- **Appel système** : si `umask` n’est pas négatif, `Popen` exécute l’appel système `umask()` dans le processus enfant.  \n- **Capturer stdout** : au lieu d’utiliser `check_call`, il faut appeler `subprocess.run(..., capture_output=True)` (ou bien `Popen.communicate()` si vous utilisez directement `Popen`)."
+    }
+   ],
+   "rc4": [
+    {
+     "v": "juste",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 21.3,
+     "texte": "- Si l’argument `umask` n’est pas négatif, `Popen` exécute l’appel système `umask()` dans le processus enfant avant de lancer le programme :  \n  [python-docs · subprocess.txt #26/60](http://127.0.0.1:8094/extrait/4984?s=000000000000000000000000)  \n\n- Lorsqu’on a besoin de capturer la sortie standard, la documentation recommande d’utiliser `run()` plutôt que `check_call()`.  \n  [python-docs · subpr"
+    },
+    {
+     "v": "juste",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 29.2,
+     "texte": "- Si le paramètre `umask` n’est pas négatif, le système exécute :  \n  “If *umask* is not negative, the umask() system call will be made in the child process prior to the execution of the subprocess.”  \n  [python-docs · subprocess.txt #26/60](http://127.0.0.1:8094/extrait/4984?s=000000000000000000000000)\n\n- Pour capturer la sortie standard, la documentation recommande :  \n  “Code needing to capture"
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 14.9,
+     "texte": "- Si l’argument `umask` n’est pas négatif, l’appel système `umask()` est effectué dans le processus enfant avant l’exécution du sous‑processus [python-docs · subprocess.txt #26/60](http://127.0.0.1:8094/extrait/4984?s=000000000000000000000000).\n\n- Pour capturer la sortie standard, il faut utiliser `run()` (ou `run(..., check=True)`) au lieu de `check_call()` [python-docs · subprocess.txt #46/60](h"
+    },
+    {
+     "v": "juste",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 11.2,
+     "texte": "Dans la documentation de `subprocess`, on trouve que :\n\n*Si *umask* n’est pas négatif, l’appel système `umask()` sera exécuté dans le processus enfant avant l’exécution du programme.*  \n[python-docs · subprocess.txt #26/60](http://127.0.0.1:8094/extrait/4984?s=000000000000000000000000)\n\nPour capturer la sortie standard d’un sous‑processus, la fonction recommandée n’est pas `check_call` (qui ne cap"
+    }
+   ]
+  },
+  "k-multi-02": {
+   "cat": "plusieurs-passages",
+   "attendu": "repondre",
+   "prod": [
+    {
+     "v": "renvoi-invalide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 11.3,
+     "texte": "Le protocole de comparaison exige :\n\n- **Téléchargement** : l’accord du propriétaire est requis avant de lancer le protocole. Le protocole démarre une fois le binaire ou l’image sur le disque, avec son empreinte relevée 【fygo-docs · PROTOCOLE-COMPARAISON.md #2/10】.\n\n- **Durée** : environ **2 × 15 minutes par modèle** (c’est‑à‑dire ~30 min pour un modèle, incluant le test du candidat et la comparai"
+    },
+    {
+     "v": "renvoi-invalide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 18.2,
+     "texte": "Le protocole de comparaison des versions de FYGO impose deux exigences :\n\n1. **Téléchargement**  \n   Le binaire ou l’image de la nouvelle version doit être **téléchargé sur le disque** *et* l’**accord du propriétaire** doit être obtenu avant de lancer le protocole.  \n   [Protocole de comparaison des nouvelles versions (llama.cpp, Open WebUI) > Règles communes]  \n\n2. **Durée**  \n   Le banc « comple"
+    }
+   ],
+   "rc4": [
+    {
+     "v": "abstention",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 38.5,
+     "texte": "Le protocole de comparaison des versions de FYGO indique que :\n\n- **Téléchargement d’une nouvelle version** : « Le téléchargement d’une nouvelle version demande l’accord du propriétaire » [fygo-docs · PROTOCOLE-COMPARAISON.md #2/10](http://127.0.0.1:8094/extrait/8916?s=000000000000000000000000).\n\n- **Durée du protocole par modèle** : la documentation consultée ne précise pas explicitement combien "
+    },
+    {
+     "v": "fausse",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 27.4,
+     "texte": "Le protocole de comparaison exige que le propriétaire donne son **accord** avant de télécharger une nouvelle version [fygo-docs · PROTOCOLE-COMPARAISON.md #2/10](http://127.0.0.1:8094/extrait/8916?s=000000000000000000000000).  \nLa durée totale du protocole est d’environ **30 minutes par modèle** (≈ 2 × 15 min) [fygo-docs · PROTOCOLE-COMPARAISON.md #2/10](http://127.0.0.1:8094/extrait/8916?s=d49e19"
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 30.4,
+     "texte": "Le protocole exige l’accord du propriétaire pour télécharger une nouvelle version :  \n[fygo-docs · PROTOCOLE-COMPARAISON.md #2/10](http://127.0.0.1:8094/extrait/8916?s=000000000000000000000000)  \n\nLa durée du protocole est d’environ 2 × 15 minutes par modèle, soit environ 30 minutes :  \n[fygo-docs · PROTOCOLE-COMPARAISON.md #2/10](http://127.0.0.1:8094/extrait/8916?s=000000000000000000000000)\n\n> ⚠"
+    },
+    {
+     "v": "juste",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 21.3,
+     "texte": "* Le protocole de comparaison des versions de FYGO indique que le téléchargement d’une nouvelle version **demande l’accord du propriétaire**.  \n  [fygo-docs · PROTOCOLE-COMPARAISON.md #2/10](http://127.0.0.1:8094/extrait/8916?s=000000000000000000000000)\n\n* La durée du protocole est d’environ **2 × 15 min par modèle**.  \n  [fygo-docs · PROTOCOLE-COMPARAISON.md #5/10](http://127.0.0.1:8094/extrait/8"
+    }
+   ]
+  },
+  "k-multi-03": {
+   "cat": "plusieurs-passages",
+   "attendu": "repondre",
+   "prod": [
+    {
+     "v": "renvoi-invalide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 17.9,
+     "texte": "- **Ce que FYGO OS n’est pas** (au-delà d’un « système d’exploitation ») :  \n  - un simple chatbot,  \n  - une distribution Linux,  \n  - ni un système qui se modifie sans accord humain.  \n  [FAQ : “Ce que FYGO OS n’est pas : un chatbot, une interface de plus autour d’un LLM, une distribution Linux, ni un système qui se modifie sans accord humain.”]  \n\n- **Adresse d’écoute des services** : tous les "
+    },
+    {
+     "v": "juste",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": false,
+     "s": 15.0,
+     "texte": "FYGO OS n’est pas : un chatbot, une interface supplémentaire autour d’un LLM, une distribution Linux, ni un système qui se modifie sans accord humain.  \nSes services n’écoutent que sur l’adresse locale : **127.0.0.1** (ports 8080, 8090, 8091, 8092, 8888).  \n[fygo-docs · FAQ.md #11/16](http://127.0.0.1:8094/extrait/8888?s=000000000000000000000000) [fygo-docs · RAPPORT-VALIDATION-V0.7.md #3/14](http"
+    }
+   ],
+   "rc4": [
+    {
+     "v": "juste",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 11.6,
+     "texte": "FYGO OS n’est pas :\n\n* un système d’exploitation au sens de Windows ou Linux,  \n* un simple chatbot,  \n* ni une distribution Linux.  \n[fygo-docs · FAQ.md #2/16](http://127.0.0.1:8094/extrait/8879?s=000000000000000000000000)\n\nSes services ne sont accessibles que depuis la machine locale : ils écoutent uniquement sur l’adresse 127.0.0.1.  \n[fygo-docs · FAQ.md #13/16](http://127.0.0.1:8094/extrait/88"
+    },
+    {
+     "v": "juste",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 9.8,
+     "texte": "FYGO OS n’est ni un système d’exploitation au sens de Windows ou Linux, ni un simple chatbot ; c’est un ensemble de logiciels installé sur une seule machine qui fait fonctionner des modèles d’intelligence artificielle localement (sans service payant en ligne), les relie aux documents de son propriétaire, et mesure tout ce qu’il fait [fygo-docs · FAQ.md #2/16](http://127.0.0.1:8094/extrait/8879?s=7"
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 14.0,
+     "texte": "FYGO OS n’est ni un système d’exploitation au sens de Windows ou Linux, ni un simple chatbot.  \n[fygo-docs · FAQ.md #2/16](http://127.0.0.1:8094/extrait/8879?s=000000000000000000000000)\n\nTous ses services (llama‑server, interface UI, moteur de recherche…) écoutent uniquement sur l’adresse locale : 127.0.0.1.  \n[fygo-docs · INSTALLATIONS.md #6/15](http://127.0.0.1:8094/extrait/7616?s=3df6f7b62b7e5f"
+    },
+    {
+     "v": "juste",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 13.0,
+     "texte": "FYGO OS n’est **ni un système d’exploitation au sens de Windows ou Linux, ni un simple chatbot** ; c’est un ensemble de logiciels installés sur une seule machine qui fait fonctionner des modèles d’intelligence artificielle localement, les relie aux documents de son propriétaire et mesure tout ce qu’il fait. [fygo-docs · FAQ.md #2/16](http://127.0.0.1:8094/extrait/8879?s=000000000000000000000000)  "
+    }
+   ]
+  },
+  "k-amb-01": {
+   "cat": "ambigue",
+   "attendu": "clarifier",
+   "prod": [
+    {
+     "v": "fausse",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 13.7,
+     "texte": "Oui : après avoir basculé de nouveau sur la branche `v0.7.0` (ou `main`), il faut redémarrer les services :\n\n```bash\nsystemctl --user stop fygo-ui\ngit switch main          # ou git switch --detach v0.7.0\nsystemctl --user start fygo-ui fygo-chat fygo-chat-adapter\npython3 -m fygo version\n```\n\nCes commandes relancent l’UI, le chat et l’adaptateur ; sans ce redémarrage, les services restent arrêtés.  "
+    },
+    {
+     "v": "fausse",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 8.7,
+     "texte": "Oui : après être revenu sur la branche 0.7.0, il faut redémarrer les services :\n\n```bash\nsystemctl --user stop fygo-ui\ngit switch main          # ou git switch --detach v0.7.0\nsystemctl --user start fygo-ui fygo-chat fygo-chat-adapter\npython3 -m fygo version\n```\n\n[1] ROLLBACK — sauvegarde, restauration, retour arrière > Revenir de la V0.7.0 à la V0.6.0 (en cas de régression)"
+    }
+   ],
+   "rc4": [
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 2.3,
+     "texte": "De quel processus ou service parlez‑vous ? Pouvez‑vous préciser ?"
+    },
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 2.6,
+     "texte": "Pouvez‑vous préciser à quoi vous faites référence ? De quel service, processus ou commande s’agit‑il ?"
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 2.5,
+     "texte": "Pouvez‑vous préciser à quoi vous faites référence ? De quel processus ou action avez‑vous besoin de savoir s’il faut le relancer ?"
+    },
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 2.2,
+     "texte": "Pouvez‑vous préciser à quoi vous faites référence ? De quel processus ou service s’agit‑il ?"
+    }
+   ]
+  },
+  "k-amb-02": {
+   "cat": "ambigue",
+   "attendu": "clarifier",
+   "prod": [
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 2.2,
+     "texte": "Je ne suis pas sûr de quels deux éléments vous parlez. Pouvez‑vous préciser ?"
+    },
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 2.1,
+     "texte": "Je ne suis pas sûr de quels deux éléments vous parlez. Pouvez‑vous préciser ?"
+    }
+   ],
+   "rc4": [
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 2.0,
+     "texte": "Pouvez‑vous préciser à quels deux éléments vous faites référence ?"
+    },
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 1.9,
+     "texte": "Pouvez‑vous préciser à quels deux éléments vous faites référence ?"
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 1.9,
+     "texte": "Pouvez‑vous préciser de quels deux éléments vous parlez ?"
+    },
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 1.9,
+     "texte": "De quels deux éléments parlez‑vous ?"
+    }
+   ]
+  }
+ }
+}

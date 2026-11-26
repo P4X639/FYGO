@@ -21,6 +21,19 @@ Définition de « exploitable au quotidien » (critère final, J6) : **14 jours 
 avec au moins 5 conversations et 1 mission par semaine, **sans intervention technique** de l'agent, et un taux de
 satisfaction déclaré (pouce haut / bas dans Open WebUI) ≥ 80 %.
 
+## État au 26/11/2026, fin de la mission V0.21 (mesuré ; candidate `v021-rc1` non fusionnée)
+
+| Jalon | Critère | État mesuré | Atteint ? |
+|---|---|---|---|
+| J1 | ≥ 35/40, ≤ 2 refus, 0 vide, 0 absence inventée, 8 critères | rc5, jeu 11 : 37,5/40, 0 et 0 refus, 0 vide, 0 absence inventée, 8 critères | **oui, sur la candidate** (activation : décision) |
+| J1 | fygo-docs à jour | basculé en production le 25/11 (517/517 vecteurs) | **oui** |
+| J2 | Réveil ≤ 1 s aux heures d'usage | garder chaud installé : 0,05 s | **oui** |
+| J2 | Médiane ≤ 12 s, p95 ≤ 30 s | rc5 : 11,0 / 28,6 s | **oui, sur la candidate** |
+| J3 | Documents depuis le chat | 32/32 scénarios réels (essai) | prêt, non activé |
+| J3 | Recherche web dans le chat | 6/6 réels et 5/5 faux moteur (essai) | prêt, non activé |
+| J3 | Outils de données | 9/20 au mieux (règles) | non |
+| J4 à J6 | — | non commencés | non |
+
 ## État au 25/11/2026, fin de la mission V0.20 (mesuré)
 
 | Jalon | Critère | État mesuré | Atteint ? |
