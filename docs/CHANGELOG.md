@@ -119,7 +119,7 @@ Périmètre et état réel de chaque fonction : docs/V0.2.md. Rien de la V0.1 n'
 - Données : `fygo data`, `report-doc`.
 - Modèles : routage en mode conseil (désactivé), essais isolés (`scripts/essai.py`).
 
-## 0.21 — 2026-11-26 (candidate `v021-rc1` NON fusionnée ; rapport : NIGHT_REPORT_V021.md)
+## 0.21 — 2026-11-26 (`v021-rc1` fusionnée sur `main` le 26/11, palier 1, accord du propriétaire ; rapport : NIGHT_REPORT_V021.md)
 
 - En production depuis le 25/11 (accord du propriétaire) : fusion de `v020-rc1` ; bascule de `fygo-docs` vers la nouvelle
   indexation (517 extraits, tous vectorisés) ; maintien en mémoire de gpt-oss-20b de 8 h à 22 h (`fygo-garder-chaud.timer`,
