@@ -54,7 +54,8 @@ Après fusion de la candidate v022-rc1 : renvois avec page ou section, questions
 
 ## 7. Ce qui reste désactivé
 
-- Outils d'analyse de fichiers de données dans le chat : pas assez fiables, en attente de l'accord du propriétaire.
+- Outils d'analyse de fichiers de données dans le chat : prêts sur la candidate (97,8 % de bout en bout), en attente de
+  l'accord du propriétaire.
 - Comptes multiples avec cloisonnement par compte (jalon J5). **Ne créez pas de second compte Open WebUI** avant
   l'identité par compte : aujourd'hui, tout compte est traité comme le propriétaire.
 - Génération d'images.
