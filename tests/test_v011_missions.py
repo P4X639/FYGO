@@ -104,7 +104,9 @@ class TestClaimsInMissions(Base):
         def prepare(ws):
             (ws / "donnees").mkdir()
             (ws / "donnees" / "ventes.csv").write_text("mois;ca\njanvier;20000\nfévrier;28500\ntotal;48500\n")
-            return {"origine": "test", "fichiers": []}
+            # V0.22 : l'entrée est DÉCLARÉE dans le manifeste, comme le fait DocSpace.stage ; une entrée non déclarée est
+            # désormais refusée (contrôle « entrees », docs/V022-MISSIONS.md)
+            return {"origine": "test", "fichiers": [{"fichier": "ventes.csv", "sha256": "0" * 64}]}
         self.fake.responder = scripted(DEV, [tool_call("fs_write", {"path": "rapport.md", "content":
                                                                     "Total : 48 500 €, sur un objectif de 50 000 €."})])
         r = self.sys.orchestrator.run(GOAL + " Objectif annuel : 50000 €.", prepare=prepare)
