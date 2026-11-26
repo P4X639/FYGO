@@ -186,6 +186,8 @@ def make_server(system: System, host: str | None = None, port: int | None = None
     from .config import ROOT
     from .webauth import AuthError, WebAuth, is_json
     PUBLIC_API = ("/api/portal", "/api/version", "/api/session", "/api/discover", "/api/apropos")
+    SUPERVISION_API = ("/api/dashboard", "/api/surveillance", "/api/observatoire", "/api/intel/", "/api/report", "/api/experiments",
+                       "/api/evals", "/api/bench", "/api/status", "/api/labo", "/api/ressources")
     PAGES = {"/missions": "missions.html", "/import": "import.html", "/connexion": "connexion.html", "/labo": "labo.html"}
     MID = re.compile(r"^/api/missions/(\d{1,9})(/fichier|/reprise|/journal|/annuler|/reprendre|/suspendre|/approuver)?$")
     ref = {}
@@ -287,6 +289,10 @@ def make_server(system: System, host: str | None = None, port: int | None = None
             # objectifs, arguments et sorties d'outils de TOUTES les missions
             if sess is not None and u.path in ("/api/missions", "/api/events", "/api/missions/actives") and not sess.can("missions.tout_lire"):
                 raise AuthError(403, "permission « missions.tout_lire » absente du rôle " + sess.role)
+            # V0.24 : vues d'ensemble (tableau de bord, surveillance, observatoire, veille, bancs, journal d'activité) réservées à
+            # « supervision.lire » : elles agrègent les objectifs de mission et l'activité de TOUS les comptes
+            if sess is not None and u.path.startswith(SUPERVISION_API) and not sess.can("supervision.lire"):
+                raise AuthError(403, "permission « supervision.lire » absente du rôle " + sess.role)
             if u.path == "/api/session":
                 return self._send(200, auth.describe(self.headers))
             m = MID.match(u.path)
@@ -322,6 +328,8 @@ def make_server(system: System, host: str | None = None, port: int | None = None
                 j = jobs.get(jid)
                 if not j:
                     return self._send(404, {"error": "tâche inconnue"})
+                from .webauth import check_base
+                check_base(system.cfg, sess, j["base"])                    # V0.24 : tâche d'une base hors des droits → refus
                 done = system.store.rows("SELECT data FROM events WHERE kind='kb_import_file' AND ts>=? ORDER BY id", (j["debut"],))
                 return self._send(200, {**{k: v for k, v in j.items() if k != "resultat"}, "resultat": j["resultat"],
                                         "faits": [json.loads(r["data"]) for r in done if json.loads(r["data"]).get("kb") == j["base"]]})

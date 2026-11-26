@@ -698,7 +698,11 @@ def make_server(adapter: Adapter, host: str, port: int) -> ThreadingHTTPServer:
             try:
                 adapter._who.p = principal(adapter.system.cfg, self.headers, adapter.identity_secret)
             except IdentityError as e:
-                adapter.system.store.event("chat_identity_refused", {"reason": str(e)}, actor=ROLE)
+                ev = {"reason": str(e)}
+                if e.sub:                   # V0.24 : jeton authentique, compte refusé → ses sessions de portail tombent aussi
+                    from fygo.webauth import revoke_account
+                    ev |= {"by": e.sub[:36], "sessions_portail_revoquees": revoke_account(adapter.system.store, e.sub)}
+                adapter.system.store.event("chat_identity_refused", ev, actor=ROLE)
                 return self._send(403, {"error": {"message": str(e), "type": "identity"}})
             try:
                 return self._complete()

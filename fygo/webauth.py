@@ -16,11 +16,11 @@ from urllib.parse import urlsplit
 
 PERMISSIONS = {"missions.lire", "missions.tout_lire", "missions.proposer", "missions.annuler", "missions.reprendre", "missions.suspendre", "missions.approuver",
                "import.lire", "import.deposer",
-               "import.indexer", "veille.ecrire"}
+               "import.indexer", "veille.ecrire", "supervision.lire"}
 DEFAULT_ROLES = {
     "proprietaire": sorted(PERMISSIONS),
     "utilisateur": ["missions.lire", "missions.proposer", "import.lire", "import.deposer"],
-    "test": ["missions.lire", "missions.tout_lire", "import.lire"],
+    "test": ["missions.lire", "missions.tout_lire", "import.lire", "supervision.lire"],
 }
 CODE_TTL = 120
 COOKIE = "fygo_session"          # préfixe : le nom réel porte le port de l'instance (les cookies ne sont pas isolés par port)
@@ -75,6 +75,7 @@ class WebAuth:
         self.hosts = {f"127.0.0.1:{port}", f"localhost:{port}", f"[::1]:{port}"}
         self.origins = {f"http://{h}" for h in self.hosts}
         self.cookie_name = f"{COOKIE}_{port}"
+        self.cfg = cfg
 
     def set_cookie(self, token: str, ttl: int) -> str:
         return set_cookie(token, ttl, self.cookie_name)
@@ -145,7 +146,26 @@ class WebAuth:
         if not r or r[0]["revoked"] or r[0]["expires"] < time.time() or r[0]["role"] not in self.roles:
             return None
         r = r[0]
+        if not self._bridge_valid(r["label"]):
+            return None
         return self._session(r["id"], r["role"], r["label"], r["expires"], token)
+
+    def _bridge_valid(self, label: str) -> bool:
+        """V0.24 : une session ouverte par le pont du chat ne vaut que tant que l'identité par compte est active et que son rôle
+        de chat existe encore (rôle retiré de la configuration → session sans effet, dès le redémarrage du portail)."""
+        b = _parse_bridged(label)
+        if b is None:
+            return True
+        cfg = self.cfg
+        if str(cfg.get("chat.identity", "off") or "off") != "jwt":
+            return False
+        role = b[1]                 # propriétaire « chat », ou rôle « chat… » de [guardian.roles] explicite dans [knowledge.access]
+        if cfg.get(f"guardian.roles.{role}") is None:
+            return False
+        return role == "chat" or (role.startswith("chat") and role in (cfg.get("knowledge.access", {}) or {}))
+
+    def revoke_account(self, sub: str) -> int:
+        return revoke_account(self.store, sub)
 
     def revoke(self, sid: int | None = None) -> int:
         now = time.time()
@@ -202,14 +222,38 @@ class WebAuth:
                 "csrf": s.csrf if s else None, "expire": s.expires if s else None}
 
 
-def bridged(session) -> tuple[str, str] | None:
-    """V0.23 : (identifiant Open WebUI, rôle de chat) d'une session ouverte par le pont du chat (chat/bridge.py), étiquette
-    « compte:<sub>@<rôle> » posée par l'adaptateur après vérification du jeton d'Open WebUI. None sinon."""
-    lab = getattr(session, "label", "") or ""
+def _parse_bridged(lab: str) -> tuple[str, str] | None:
     if not lab.startswith("compte:") or "@" not in lab:
         return None
     sub, _, role = lab[len("compte:"):].partition("@")
     return (sub, role) if sub and role else None
+
+
+def bridged(session) -> tuple[str, str] | None:
+    """V0.23 : (identifiant Open WebUI, rôle de chat) d'une session ouverte par le pont du chat (chat/bridge.py), étiquette
+    « compte:<sub>@<rôle> » posée par l'adaptateur après vérification du jeton d'Open WebUI. None sinon."""
+    return _parse_bridged(getattr(session, "label", "") or "")
+
+
+def revoke_account(store, sub: str) -> int:
+    """V0.24 : révoque toutes les sessions de portail ouvertes par le pont pour ce compte Open WebUI (identifiant `sub`,
+    jamais le courriel). Appelé par `fygo ui-logout --compte SUB` et par l'adaptateur quand un compte perd son accès."""
+    import re
+    sub = re.sub(r"[^A-Za-z0-9._-]", "", sub or "")[:36]
+    if not sub:
+        return 0
+    with store.lock:
+        rows = store.rows("SELECT id, label FROM web_sessions WHERE revoked IS NULL") if _has_sessions(store) else []
+        ids = [r["id"] for r in rows if (_parse_bridged(r["label"]) or ("", ""))[0] == sub]
+        for i in ids:
+            store.execute("UPDATE web_sessions SET revoked=? WHERE id=?", (time.time(), i))
+    if ids:
+        store.event("ui_logout", {"compte": sub, "revoquees": len(ids)}, actor="webauth")
+    return len(ids)
+
+
+def _has_sessions(store) -> bool:
+    return bool(store.rows("SELECT name FROM sqlite_master WHERE type='table' AND name='web_sessions'"))
 
 
 def bases_of(cfg, session) -> set | None:

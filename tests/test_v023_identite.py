@@ -139,6 +139,8 @@ class TestPortalHttpPerAccount(WebBase):
     def setUp(self):
         super().setUp()
         self.sys.cfg.raw.setdefault("knowledge", {})["access"] = {"chat-lecteur": ["mienne"]}
+        self.sys.cfg.raw.setdefault("chat", {})["identity"] = "jwt"                 # V0.24 : le pont n'a d'effet qu'avec l'identité
+        self.sys.cfg.raw.setdefault("guardian", {}).setdefault("roles", {})["chat-lecteur"] = ["kb"]
         self.sys.knowledge.create("mienne", "base du compte")
         self.sys.knowledge.create("autre", "base d'un autre compte")
 
@@ -168,3 +170,64 @@ class TestPortalHttpPerAccount(WebBase):
         h = self.login("poste")
         st, out, _ = self.req("GET", "/api/import/bases", headers=h)
         self.assertEqual({b["name"] for b in out} >= {"mienne", "autre"}, True)
+
+
+class TestV024Revocation(BridgeCase):
+    """V0.24 : révocation à chaud des sessions du pont, journal sans courriel."""
+
+    def test_revoke_account_kills_only_that_account(self):
+        tb, sb = self.web.redeem(self.link("bob")[2])
+        ta, sa = self.web.redeem(self.link("alice")[2])
+        hdr = lambda t: {"Cookie": f"{self.web.cookie_name}={t}"}
+        self.assertIsNotNone(self.web.session(hdr(tb)))
+        self.assertEqual(self.web.revoke_account("id-bob"), 1)
+        self.assertIsNone(self.web.session(hdr(tb)))
+        self.assertIsNotNone(self.web.session(hdr(ta)))
+        self.assertEqual(self.web.revoke_account("id-%"), 0)                # aucun joker SQL
+
+    def test_account_removed_from_chat_revokes_its_portal_sessions(self):
+        tb, _ = self.web.redeem(self.link("bob")[2])
+        self.sys.cfg.raw["chat"]["users"].pop("bob@example.org")
+        self.assertEqual(self.as_("bob", "fygo-rag", ("user", "bonjour"))[0], 403)
+        self.assertIsNone(self.web.session({"Cookie": f"{self.web.cookie_name}={tb}"}))
+        ev = self.sys.store.rows("SELECT data FROM events WHERE kind='chat_identity_refused' ORDER BY id DESC LIMIT 1")[0]["data"]
+        self.assertIn("id-bob", ev)
+        self.assertNotIn("bob@example.org", ev)
+
+    def test_forged_token_revokes_nothing(self):
+        tb, _ = self.web.redeem(self.link("bob")[2])
+        self.assertEqual(self.as_("bob", "fygo-rag", ("user", "bonjour"), token=jwt("autre-secret", "id-bob", "bob@example.org"))[0], 403)
+        self.assertIsNotNone(self.web.session({"Cookie": f"{self.web.cookie_name}={tb}"}))
+
+    def test_bridged_session_dies_when_identity_or_role_disabled(self):
+        tb, _ = self.web.redeem(self.link("bob")[2])
+        h = {"Cookie": f"{self.web.cookie_name}={tb}"}
+        self.sys.cfg.raw["knowledge"]["access"].pop("chat-lecteur")              # rôle retiré de [knowledge.access]
+        self.assertIsNone(self.web.session(h))
+        self.sys.cfg.raw["knowledge"]["access"]["chat-lecteur"] = ["beta"]
+        self.assertIsNotNone(self.web.session(h))
+        self.sys.cfg.raw["chat"]["identity"] = "off"                              # retour arrière : plus aucune session du pont
+        self.assertIsNone(self.web.session(h))
+        code = self.web.new_code("utilisateur", "poste")                          # sessions de la ligne de commande : inchangées
+        t, _ = self.web.redeem(code)
+        self.assertIsNotNone(self.web.session({"Cookie": f"{self.web.cookie_name}={t}"}))
+
+    def test_bridge_label_cannot_be_injected_by_sub(self):
+        from chat.bridge import label_of
+        self.assertEqual(label_of("id@chat;x", "chat-lecteur"), "compte:idchatx@chat-lecteur")
+
+
+class TestV024Supervision(TestPortalHttpPerAccount):
+    def test_user_cannot_read_global_views(self):
+        h = self.login("compte:id-bob@chat-lecteur")
+        for path in ("/api/dashboard", "/api/surveillance", "/api/report", "/api/events", "/api/missions", "/api/status",
+                     "/api/bench", "/api/evals", "/api/experiments", "/api/observatoire/etat", "/api/intel/fiches"):
+            self.assertEqual(self.req("GET", path, headers=h)[0], 403, path)
+        self.assertEqual(self.req("GET", "/api/missions/liste", headers=h)[0], 200)
+
+    def test_owner_cli_session_reads_global_views(self):
+        code = self.auth.new_code("proprietaire", "poste")
+        st, out, hh = self.req("POST", "/api/session", {"code": code})
+        h = {"Cookie": hh["Set-Cookie"].split(";")[0]}
+        self.assertEqual(self.req("GET", "/api/status", headers=h)[0], 200)
+        self.assertEqual(self.req("GET", "/api/report", headers=h)[0], 200)

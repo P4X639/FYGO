@@ -55,7 +55,11 @@ ANONYMOUS = Principal(OWNER_ROLE)
 
 
 class IdentityError(PermissionError):
-    pass
+    """`sub` : identifiant Open WebUI quand le jeton est AUTHENTIQUE mais le compte refusé (compte retiré, rôle invalide) —
+    l'adaptateur révoque alors les sessions de portail de ce compte (V0.24). Vide si le jeton lui-même est refusé."""
+    def __init__(self, msg: str, sub: str = ""):
+        super().__init__(msg)
+        self.sub = sub
 
 
 def _b64(s: str) -> bytes:
@@ -135,8 +139,11 @@ def principal(cfg, headers, secret: str | None) -> Principal:
     users = {str(k).lower(): v for k, v in (cfg.get("chat.users", {}) or {}).items()}
     role = users.get(email) or str(cfg.get("chat.default_role", "") or "")
     if not role:
-        raise IdentityError("compte sans accès à FYGO (absent de [chat.users])")
-    check_role(cfg, role)
+        raise IdentityError("compte sans accès à FYGO (absent de [chat.users])", sub=str(p["sub"]))
+    try:
+        check_role(cfg, role)
+    except IdentityError as e:
+        raise IdentityError(str(e), sub=str(p["sub"]))
     return Principal(role=role, user=str(p["sub"]), email=email, owui_role=str(p.get("role") or ""))
 
 
