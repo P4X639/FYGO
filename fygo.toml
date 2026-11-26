@@ -196,6 +196,7 @@ max_output_bytes = 20000
 exec_timeout_s = 20
 allow_unsandboxed_exec = false    # exec refusé si bwrap n'est pas utilisable
 net_allow_hosts = ["api.github.com", "huggingface.co", "github.com", "raw.githubusercontent.com", "arxiv.org", "export.arxiv.org"]
+git_repos = { "demo-stock" = "~/experiments/demo-stock" }   # V0.23 : outil git_read (lecture seule, sans réseau) ; un dépôt n'est lisible que s'il figure ici
 
 [mcp.servers.time]                # serveur MCP de référence (MIT) : heure et fuseaux — sans réseau
 command = ["~/upstream/venv-mcp/bin/mcp-server-time", "--local-timezone", "Europe/Paris"]

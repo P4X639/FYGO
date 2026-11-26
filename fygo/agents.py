@@ -530,6 +530,8 @@ class Orchestrator:
             self.store.event("mission_data", {"origine": (man or {}).get("origine"), "fichiers": [
                 (f["fichier"], f["sha256"][:16]) for f in (man or {}).get("fichiers", [])][:50]}, mid)
         g = self.guardian.child(ws)
+        from .guardian import user_urls
+        g.user_urls = user_urls(goal)                   # V0.23 : adresses confirmées par l'utilisateur
         # avant le plan, seul le planificateur peut agir (et dans la limite des droits accordés au lancement)
         g.grant = {"roles": {"planner": sorted(self.guardian.configured("planner") & set(droits) if droits is not None
                                                else self.guardian.configured("planner"))},
@@ -1008,6 +1010,8 @@ class Orchestrator:
         done = {e["data"]["n"]: e["data"] for e in ev if e["kind"] == "step"}
         ws = Path(start.get("workspace") or self.guardian.cfg.workspace / f"mission-{mid}")
         g = self.guardian.child(ws)
+        from .guardian import user_urls
+        g.user_urls = user_urls(start.get("goal") or "")   # V0.23 : mêmes adresses confirmées à la reprise
         # V0.11 : la liste blanche de la mission est relue dans son journal ; le Guardian l'intersecte avec la configuration
         # COURANTE à chaque appel — une réduction des droits d'un rôle depuis la création s'applique à la reprise
         gr = next((e["data"] for e in ev if e["kind"] == "mission_grant"), None)

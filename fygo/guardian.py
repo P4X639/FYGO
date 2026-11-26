@@ -10,6 +10,7 @@ import ipaddress
 import json
 import os
 import re
+import shlex
 import shutil
 import socket
 import threading
@@ -101,6 +102,11 @@ TOOLS = {  # nom -> (risque, schéma)
                             {"path": S, "offset": {"type": "integer"}}, ["path"])),
     "fs_write": ("write", _fn("fs_write", "Écrit un fichier texte dans l'espace de travail (remplace le fichier ; append=true ajoute à la fin, pour écrire un long fichier en plusieurs appels).", {"path": S, "content": S, "append": {"type": "boolean"}}, ["path", "content"])),
     "fs_grep": ("read", _fn("fs_grep", "Cherche une expression régulière dans les fichiers texte de l'espace de travail (ou d'un sous-dossier). Retourne fichier:ligne: texte.", {"pattern": S, "path": S}, ["pattern"])),
+    "git_read": ("read", _fn("git_read", "Lit un dépôt Git AUTORISÉ, en lecture seule et sans réseau : log, show, diff, ls-files, grep "
+                             "ou blame. `repo` = nom d'un dépôt autorisé (la liste est rappelée en cas d'erreur) ; `args` = arguments "
+                             "(révisions, chemins, et seulement les options courantes : --oneline, -n 5, --stat, --name-only, -p, -i, -e…).",
+                             {"repo": S, "command": {"type": "string", "enum": ["log", "show", "diff", "ls-files", "grep", "blame"]},
+                              "args": {"type": "array", "items": S}}, ["repo", "command"])),
     "tests_run": ("exec", _fn("tests_run", "Lance la suite de tests du projet (commande fixée par la mission) et retourne la fin de sa sortie.", {}, [])),
     "fs_edit": ("write", _fn("fs_edit", "Modifie un fichier existant : remplace le passage `old` (texte exact, présent une seule fois) par `new`. À préférer à fs_write pour corriger quelques lignes.", {"path": S, "old": S, "new": S}, ["path", "old", "new"])),
     "py_run": ("exec", _fn("py_run", "Exécute du code Python isolé (sans réseau) dans l'espace de travail et retourne sa sortie.", {"code": S}, ["code"])),
@@ -156,6 +162,15 @@ _LEAKS = (
 )
 
 
+_URL = re.compile(r"https://[^\s<>\"'`)\]]+")
+
+
+def user_urls(text: str) -> set[str]:
+    """V0.23 : adresses https écrites telles quelles dans l'objectif d'une mission (confirmé par l'utilisateur avant
+    lancement). Ponctuation finale retirée."""
+    return {u.rstrip(".,;:!?»") for u in _URL.findall(text or "")}
+
+
 def leak_reason(text: str, deny_terms=()) -> str | None:
     """Raison de refuser l'envoi de `text` hors de la machine, ou None (directive V1.2 :
     aucune donnée personnelle, confidentielle ou sensible dans une requête publique).
@@ -192,6 +207,10 @@ class Guardian:
         self.ws.mkdir(parents=True, exist_ok=True)
         self._bwrap: bool | None = None
         self._found: set[str] = set()   # adresses retournées par web_search pendant cette session
+        # V0.23 : adresses données par l'utilisateur dans l'objectif. Elles échappent aux seuls termes réservés
+        # ([search] deny_terms : nom du projet, du propriétaire…), parce que c'est l'utilisateur qui choisit de les
+        # transmettre ; l'hôte reste soumis à net_allow_hosts et les autres motifs de fuite restent appliqués.
+        self.user_urls: set[str] = set()
         self._local = threading.local()   # rôle de l'appel en cours, par fil (étapes parallèles)
         self.skills = None             # catalogue de skills (fixé par System)
         self.creative = None           # génération multimédia locale (fixée par System)
@@ -232,6 +251,7 @@ class Guardian:
         tools = [schema for name, (risk, schema) in TOOLS.items()
                  if risk in ok and (name != "tests_run" or self.test_cmd)      # tests_run : missions sur dépôt seulement
                  and (name != "kb_search" or (self.knowledge is not None and self.kb_allowed(role)))
+                 and (name != "git_read" or bool(self.git_repos()))          # V0.23 : seulement si des dépôts sont autorisés
                  and (name != "media_generate" or (self.creative is not None and self.creative.enabled()))
                  # V0.10 : édition proposée aux agents seulement sur décision explicite ([creative.edit] agents = true)
                  and (name != "media_edit" or (self.creative is not None and self.creative.enabled()
@@ -584,12 +604,124 @@ class Guardian:
                 continue
         return "\n".join(hits) or "(aucune occurrence)"
 
+    # --- V0.23 : Git en lecture seule (dépôts autorisés seulement) -------------------------------------------------
+    GIT_COMMANDS = ("log", "show", "diff", "ls-files", "grep", "blame")
+    # options sans valeur, par sous-commande (tout le reste qui commence par « - » est refusé : --output, --ext-diff,
+    # --textconv, -O/--open-files-in-pager, --recurse-submodules, -c, --exec-path, --git-dir… n'y figurent jamais)
+    GIT_FLAGS = {
+        "log": {"--oneline", "--stat", "--shortstat", "--name-only", "--name-status", "-p", "--patch", "--no-merges",
+                "--merges", "--reverse", "--first-parent", "--graph", "--decorate", "--no-decorate", "--all"},
+        "show": {"--stat", "--shortstat", "--name-only", "--name-status", "-p", "--patch", "--oneline", "--no-patch", "-s"},
+        "diff": {"--stat", "--shortstat", "--name-only", "--name-status", "--cached", "--staged", "-w", "--numstat"},
+        "ls-files": {"--cached", "--deleted", "--modified", "--others", "--stage", "-s", "-c", "-d", "-m", "-o"},
+        "grep": {"-i", "-n", "-w", "-l", "-c", "-E", "-F", "--count", "--files-with-matches", "--ignore-case",
+                 "--line-number", "--word-regexp", "--extended-regexp", "--fixed-strings", "--cached"},
+        "blame": {"-w", "-s", "--porcelain", "-l"},
+    }
+    GIT_VALUE_FLAGS = {"-n": r"\d{1,4}", "--max-count": r"\d{1,4}", "-e": r".{1,200}", "-L": r"\d{1,6},\d{1,6}",
+                       "--since": r"[\w :.-]{1,40}", "--until": r"[\w :.-]{1,40}", "--author": r"[^\x00-\x1f]{1,80}",
+                       "--grep": r"[^\x00-\x1f]{1,120}", "-U": r"\d{1,2}", "--unified": r"\d{1,2}"}
+
+    def git_repos(self) -> dict[str, Path]:
+        """Dépôts autorisés : `[guardian] git_repos = { nom = "chemin" }` (vide par défaut = outil absent)."""
+        out = {}
+        for name, path in (self.cfg.get("guardian.git_repos", {}) or {}).items():
+            out[str(name)] = Path(os.path.expanduser(str(path)))
+        return out
+
+    def git_args(self, command: str, args) -> list[str]:
+        """Valide les arguments de git_read ; lève Denied sinon. Pur (testable sans dépôt)."""
+        if command not in self.GIT_COMMANDS:
+            raise Denied(f"commande git non autorisée : {command!r} (autorisées : {', '.join(self.GIT_COMMANDS)})")
+        if args is None:
+            args = []
+        if isinstance(args, str):
+            args = shlex.split(args)
+        if not isinstance(args, list) or len(args) > 16:
+            raise Denied("args : une liste de 16 éléments au plus")
+        out, i, after_sep = [], 0, False
+        while i < len(args):
+            a = str(args[i])
+            if len(a) > 200 or re.search(r"[\x00-\x1f\x7f]", a):
+                raise Denied("argument trop long ou caractère de contrôle")
+            if after_sep or not a.startswith("-"):
+                if not after_sep and a.startswith(":") and "(" in a and command != "grep":
+                    raise Denied("syntaxe magique de chemin refusée")
+                out.append(a)
+            elif a == "--":
+                after_sep = True
+                out.append(a)
+            elif a in self.GIT_FLAGS[command]:
+                out.append(a)
+            else:
+                key, eq, val = a.partition("=")
+                if key not in self.GIT_VALUE_FLAGS or (key == "-e" and command != "grep") or \
+                        (key in ("-L",) and command != "blame"):
+                    raise Denied(f"option git refusée : {a!r}")
+                if not eq:
+                    if i + 1 >= len(args):
+                        raise Denied(f"valeur manquante après {key}")
+                    i += 1
+                    val = str(args[i])
+                if not re.fullmatch(self.GIT_VALUE_FLAGS[key], val):
+                    raise Denied(f"valeur refusée pour {key} : {val!r}")
+                out += [key, val] if key in ("-n", "-e", "-L", "-U") else [f"{key}={val}"]
+            i += 1
+        return out
+
+    def _git_repo(self, repo: str) -> Path:
+        repos = self.git_repos()
+        if repo not in repos:
+            raise Denied(f"dépôt non autorisé : {repo!r} (autorisés : {', '.join(sorted(repos)) or 'aucun'})")
+        root = repos[repo]
+        if root.is_symlink() or not root.is_dir():
+            raise Denied("dépôt introuvable ou lien symbolique")
+        root = root.resolve()
+        git = root / ".git"
+        # .git doit être un vrai dossier : un fichier « gitdir: » (worktree, sous-module) pointerait hors du dépôt
+        if git.is_symlink() or not git.is_dir():
+            raise Denied("dépôt refusé : .git n'est pas un dossier ordinaire (worktree, sous-module ou lien)")
+        if (git / "objects" / "info" / "alternates").exists():
+            raise Denied("dépôt refusé : objets empruntés à un autre dépôt (alternates)")
+        return root
+
+    def _t_git_read(self, repo: str, command: str, args=None) -> str:
+        root = self._git_repo(repo)
+        argv = self.git_args(command, args)
+        neutral = ["-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null", "-c", "core.pager=cat",
+                   "-c", "diff.external=", "-c", "core.sshCommand=false", "-c", "protocol.allow=never",
+                   "-c", "safe.directory=/repo", "-c", "color.ui=false", "-c", "core.quotePath=false"]
+        # V0.23 : « blame » applique les filtres textconv du dépôt PAR DÉFAUT (constaté par le test du dépôt piégé)
+        extra = (["--no-ext-diff", "--no-textconv"] if command in ("log", "show", "diff")
+                 else ["--no-textconv"] if command in ("blame", "grep") else [])
+        full = ["/usr/bin/git", "--no-pager", "--no-replace-objects", "--no-optional-locks", "--literal-pathspecs",
+                *neutral, "-C", "/repo", command, *extra, *argv]
+        if self.bwrap_ok() or shutil.which("bwrap"):
+            cmd = ["bwrap", "--unshare-all", "--die-with-parent", "--new-session",
+                   "--ro-bind", "/usr", "/usr", "--symlink", "usr/bin", "/bin", "--symlink", "usr/lib", "/lib",
+                   "--symlink", "usr/lib64", "/lib64", "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp",
+                   "--ro-bind", str(root), "/repo", "--chdir", "/repo"] + full
+        elif self.cfg.get("guardian.allow_unsandboxed_exec", False) or os.environ.get("FYGO_ALLOW_UNSANDBOXED_EXEC") == "1":
+            cmd = [x if x != "/repo" else str(root) for x in full]
+            cmd = [x if x != "safe.directory=/repo" else f"safe.directory={root}" for x in cmd]
+        else:
+            raise Denied("exécution isolée indisponible (bwrap)")
+        env = {"PATH": "/usr/bin:/bin", "HOME": "/tmp", "LANG": "C.UTF-8", "GIT_CONFIG_NOSYSTEM": "1",
+               "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_TERMINAL_PROMPT": "0", "GIT_OPTIONAL_LOCKS": "0", "GIT_PAGER": "cat",
+               "PAGER": "cat", "GIT_NO_LAZY_FETCH": "1", "GIT_ALLOW_PROTOCOL": "", "GIT_ATTR_NOSYSTEM": "1"}
+        try:
+            p = subprocess.run(cmd, capture_output=True, text=True, timeout=30, env=env, errors="replace")
+        except subprocess.TimeoutExpired:
+            return "ERREUR: délai dépassé (30 s)"
+        out = re.sub(r"\x1b\[[0-9;]*[A-Za-z]", "", p.stdout + (p.stderr if p.returncode else ""))
+        return UNTRUSTED + f"[git {command} sur « {repo} », code {p.returncode}]\n" + (out or "(sortie vide)")
+
     def _t_py_run(self, code: str) -> str:
         rc, out = self.run_python(code)
         return f"[code retour {rc}]\n{out}"
 
-    def _outbound(self, text: str) -> None:
-        why = leak_reason(text, self.cfg.get("search.deny_terms", []) or [])
+    def _outbound(self, text: str, terms: bool = True) -> None:
+        why = leak_reason(text, (self.cfg.get("search.deny_terms", []) or []) if terms else ())
         if why:
             raise Denied(f"donnée à ne pas transmettre à l'extérieur ({why}) : reformule avec des mots-clés généraux")
 
@@ -628,8 +760,9 @@ class Guardian:
         if "@" in (u.netloc or "") or "\\" in url or re.search(r"[\x00-\x20\x7f]", url) or u.port not in (None, 443):
             raise Denied("adresse ambiguë refusée (identifiants, « \\ », blancs ou port non standard)")
         if url not in self._found:      # adresse composée par l'agent : chemin et paramètres sortent de la machine
-            self._outbound(urllib.parse.unquote(u.path + "?" + u.query))
-        req = urllib.request.Request(url, headers={"User-Agent": "fygo-os/0.1"})
+            self._outbound(urllib.parse.unquote(u.path + "?" + u.query), terms=url not in self.user_urls)
+        # V0.23 : agent générique — l'ancien « fygo-os/0.1 » transmettait à chaque site le terme que deny_terms protège
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; local-agent)"})
         with urllib.request.build_opener(_CheckedRedirect(allowed)).open(req, timeout=20) as r:
             raw = r.read(400_000).decode(errors="replace")
         return UNTRUSTED + self.extract(raw)
