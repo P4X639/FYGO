@@ -503,7 +503,10 @@ class Adapter:
     # --- V0.21 : documents joints et recherche web (désactivés par défaut : FYGO_CHAT_DOCS=1, FYGO_CHAT_WEB=1) ----------
     def special(self, body: dict) -> str | None:
         """Réponse complète du chemin documents ou web, ou None (chemin habituel). Aucun outil n'est proposé au modèle."""
-        from chat import documents, websearch
+        from chat import bridge, documents, websearch
+        users = [m for m in body.get("messages") or [] if isinstance(m, dict) and m.get("role") in ("user", "assistant")]
+        if users and users[-1].get("role") == "user" and bridge.wanted(documents.text_of(users[-1].get("content"))):
+            return bridge.answer(self, "")              # V0.23 : pont de connexion vers le portail (identité vérifiée)
         if not (documents.enabled() or websearch.enabled()):
             return None
 

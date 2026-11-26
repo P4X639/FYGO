@@ -202,6 +202,33 @@ class WebAuth:
                 "csrf": s.csrf if s else None, "expire": s.expires if s else None}
 
 
+def bridged(session) -> tuple[str, str] | None:
+    """V0.23 : (identifiant Open WebUI, rôle de chat) d'une session ouverte par le pont du chat (chat/bridge.py), étiquette
+    « compte:<sub>@<rôle> » posée par l'adaptateur après vérification du jeton d'Open WebUI. None sinon."""
+    lab = getattr(session, "label", "") or ""
+    if not lab.startswith("compte:") or "@" not in lab:
+        return None
+    sub, _, role = lab[len("compte:"):].partition("@")
+    return (sub, role) if sub and role else None
+
+
+def bases_of(cfg, session) -> set | None:
+    """Bases lisibles ou alimentables dans le portail par cette session : None = toutes (identité désactivée, propriétaire,
+    session de la ligne de commande) ; sinon celles du rôle de chat ([knowledge.access], explicite par construction)."""
+    if session is None or session.can("missions.tout_lire"):
+        return None
+    b = bridged(session)
+    if b is None:
+        return None
+    return set((cfg.get("knowledge.access", {}) or {}).get(b[1], []) or [])
+
+
+def check_base(cfg, session, base: str) -> None:
+    allowed = bases_of(cfg, session)
+    if allowed is not None and "*" not in allowed and base not in allowed:
+        raise AuthError(403, f"base « {base} » hors des droits de ce compte")
+
+
 def cookie(header: str, name: str) -> str | None:
     """Valeur du cookie `name` ; None s'il est absent ou présent plusieurs fois (cookie injecté depuis un autre port)."""
     found = [v for k, _, v in (part.strip().partition("=") for part in header.split(";")) if k == name]

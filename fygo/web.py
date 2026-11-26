@@ -328,11 +328,16 @@ def make_server(system: System, host: str | None = None, port: int | None = None
             if u.path == "/api/import/bases":
                 from .kbimport import KbImport
                 pend = KbImport(system).pending()
+                from .webauth import bases_of
+                allowed = bases_of(system.cfg, sess)                     # V0.23 : session d'un compte du chat → ses bases seulement
                 return self._send(200, [{**{k: b[k] for k in ("name", "description", "docs", "chunks", "embedded", "updated")},
-                                         "en_attente": pend.get(b["name"], 0)} for b in system.knowledge.list()])
+                                         "en_attente": pend.get(b["name"], 0)} for b in system.knowledge.list()
+                                        if allowed is None or "*" in allowed or b["name"] in allowed])
             if u.path == "/api/import/registre":                    # V0.12 : provenance, verdicts, indexation, contrôle qualité
                 from .kbimport import KbImport
                 base = q.get("base", [""])[0]
+                from .webauth import check_base
+                check_base(system.cfg, sess, base)
                 try:
                     system.knowledge.info(base)
                 except Exception as e:                              # base inconnue
@@ -340,6 +345,8 @@ def make_server(system: System, host: str | None = None, port: int | None = None
                 return self._send(200, KbImport(system).registry(base, int(q.get("limite", ["100"])[0] or 100)))
             if u.path in ("/api/import/analyse", "/api/import/documents"):
                 base = q.get("base", [""])[0]
+                from .webauth import check_base
+                check_base(system.cfg, sess, base)
                 try:
                     if u.path.endswith("/documents"):
                         system.knowledge.info(base)
@@ -471,6 +478,8 @@ def make_server(system: System, host: str | None = None, port: int | None = None
                 if n > MAX_BYTES:
                     raise AuthError(413, f"fichier trop gros (> {MAX_BYTES // 2**20} Mio)")
                 q = parse_qs(urlparse(self.path).query)
+                from .webauth import check_base
+                check_base(system.cfg, s, q.get("base", [""])[0])          # V0.23 : avant de lire le corps
                 data = self.rfile.read(n)
                 try:
                     return self._send(200, KbImport(system).deposit(q.get("base", [""])[0], q.get("nom", [""])[0], data,
@@ -506,6 +515,9 @@ def make_server(system: System, host: str | None = None, port: int | None = None
                 return self._send(202, {"tache": jid})
             if path == "/api/import/orienter":                     # V0.12 : proposition de base acceptée → boîte de l'autre base
                 s = auth.write(self.headers, "import.deposer")
+                from .webauth import check_base
+                check_base(system.cfg, s, str(body.get("base", "")))
+                check_base(system.cfg, s, str(body.get("vers", "")))
                 from .kbimport import KbImport
                 try:
                     return self._send(200, KbImport(system).redirect(str(body.get("base", "")), str(body.get("fichier", "")),
