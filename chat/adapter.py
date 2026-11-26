@@ -503,7 +503,10 @@ class Adapter:
     # --- V0.21 : documents joints et recherche web (désactivés par défaut : FYGO_CHAT_DOCS=1, FYGO_CHAT_WEB=1) ----------
     def special(self, body: dict) -> str | None:
         """Réponse complète du chemin documents ou web, ou None (chemin habituel). Aucun outil n'est proposé au modèle."""
-        from chat import documents, websearch
+        from chat import bridge, documents, websearch
+        users = [m for m in body.get("messages") or [] if isinstance(m, dict) and m.get("role") in ("user", "assistant")]
+        if users and users[-1].get("role") == "user" and bridge.wanted(documents.text_of(users[-1].get("content"))):
+            return bridge.answer(self, "")              # V0.23 : pont de connexion vers le portail (identité vérifiée)
         if not (documents.enabled() or websearch.enabled()):
             return None
 
@@ -695,7 +698,11 @@ def make_server(adapter: Adapter, host: str, port: int) -> ThreadingHTTPServer:
             try:
                 adapter._who.p = principal(adapter.system.cfg, self.headers, adapter.identity_secret)
             except IdentityError as e:
-                adapter.system.store.event("chat_identity_refused", {"reason": str(e)}, actor=ROLE)
+                ev = {"reason": str(e)}
+                if e.sub:                   # V0.24 : jeton authentique, compte refusé → ses sessions de portail tombent aussi
+                    from fygo.webauth import revoke_account
+                    ev |= {"by": e.sub[:36], "sessions_portail_revoquees": revoke_account(adapter.system.store, e.sub)}
+                adapter.system.store.event("chat_identity_refused", ev, actor=ROLE)
                 return self._send(403, {"error": {"message": str(e), "type": "identity"}})
             try:
                 return self._complete()
@@ -712,6 +719,10 @@ def make_server(adapter: Adapter, host: str, port: int) -> ThreadingHTTPServer:
                 agent = name == "fygo-assistant" or name.startswith("fygo-assistant/")
                 if not rag and not agent and not adapter.plain_allowed(name):
                     raise KeyError(name)          # jamais un modèle non exposé (fournisseur distant, même simulé)
+                if rag:                           # V0.24 : base de l'entrée du sélecteur hors droits → refus AVANT tout chemin
+                    refused = [k for k in adapter.parse_model(name)[0] if k not in adapter.allowed()]   # spécial (/portail, documents)
+                    if refused:
+                        raise PermissionError(f"base non autorisée ou inconnue : {', '.join(refused)}")
                 if body.get("stream"):
                     model, chunks = adapter.assistant_stream(body) if agent else adapter.rag_stream(body) if rag else gateway_stream(adapter.system, body)
                     # V0.10 : aucune image externe dans une réponse (exfiltration par chargement automatique, chat/outguard.py)

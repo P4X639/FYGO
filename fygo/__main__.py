@@ -154,6 +154,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("ui-sessions", help="sessions web : actives, expirées, révoquées")
     p = sub.add_parser("ui-logout", help="révoque une session web, ou toutes")
     p.add_argument("id", nargs="?", type=int)
+    p.add_argument("--compte", metavar="SUB", help="V0.24 : révoque les sessions ouvertes par le pont du chat pour ce compte Open WebUI (identifiant interne)")
     p.add_argument("--all", action="store_true")
     sub.add_parser("mcp", help="serveur MCP sur stdio (mémoire, missions, état, question routée)")
     sub.add_parser("watch", help="veille planifiée : versions des briques suivies, nouveaux dépôts et modèles ; rapport daté")
@@ -539,8 +540,11 @@ def main(argv: list[str] | None = None) -> int:
             for r in wa.sessions():
                 print(f"{r['id']:>4}  {r['etat']:<10} {r['role']:<13} {r['label'][:30]:<30} créée {r['creee']}  expire {r['expire']}")
         else:
+            if getattr(a, "compte", None):
+                print(f"{wa.revoke_account(a.compte)} session(s) du compte révoquée(s)")
+                return 0
             if a.id is None and not a.all:
-                raise SystemExit("préciser un numéro de session ou --all")
+                raise SystemExit("préciser un numéro de session, --compte SUB ou --all")
             print(f"{wa.revoke(None if a.all else a.id)} session(s) révoquée(s)")
     elif a.cmd == "ui":
         from .web import make_server

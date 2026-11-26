@@ -67,6 +67,15 @@ EOF
       printf 'CONTENT_EXTRACTION_ENGINE=external\nEXTERNAL_DOCUMENT_LOADER_URL=http://127.0.0.1:%s\nEXTERNAL_DOCUMENT_LOADER_API_KEY=%s\nRAG_ALLOWED_FILE_EXTENSIONS=txt,md,csv,pdf,docx%s\nRAG_FILE_MAX_SIZE=20\nRAG_FILE_MAX_COUNT=5\n' \
         "$ADAPTER_PORT" "$(cat var/chat-adapter-key)" "$( [ "${FYGO_CHAT_OFFICE:-0}" = 1 ] && echo ,xlsx,pptx )" >> "$envfile"
     fi
+    # V0.24 (interface candidate, désactivée par défaut) : bandeau de navigation commune vers le portail (mêmes huit entrées
+    # que la navigation du portail ; les états sont affichés par le portail). Activer : FYGO_CHAT_NAV=1.
+    if [ "${FYGO_CHAT_NAV:-0}" = 1 ]; then
+      UIP=${FYGO_UI_PORT:-8090}
+      printf 'WEBUI_BANNERS=%s\n' "$(sed "s/8090/$UIP/g" <<'JSON'
+[{"id":"fygo-nav","type":"info","title":"","dismissible":true,"timestamp":1764000000,"content":"**FYGO OS** · [Documents et bases](http://127.0.0.1:8090/import) · [Missions et agents](http://127.0.0.1:8090/missions) · [Outils et compétences](http://127.0.0.1:8090/#sec-outils) · [Modèles](http://127.0.0.1:8090/labo) · [Observatoire IA](http://127.0.0.1:8090/observatoire) · [Surveillance](http://127.0.0.1:8090/surveillance) · [Administration](http://127.0.0.1:8090/#sec-securite) · état de chaque fonction : [portail](http://127.0.0.1:8090/) · connexion personnelle au portail : écrire `/portail`"}]
+JSON
+)" >> "$envfile"
+    fi
     # pasta -T : le 127.0.0.1:$ADAPTER_PORT du conteneur rejoint celui de l'hôte, et rien d'autre de l'hôte.
     args=(--replace --name "$NAME" --network "pasta:-T,$ADAPTER_PORT" -p "127.0.0.1:$PORT:8080"
           --env-file "$envfile" -v "$DATA:/app/backend/data"
