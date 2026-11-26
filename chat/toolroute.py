@@ -22,7 +22,14 @@ from __future__ import annotations
 import os
 import re
 
-STRATEGIES = ("modele", "descriptions", "hybride", "regles")
+STRATEGIES = ("modele", "descriptions", "hybride", "regles", "deterministe", "schema", "validation", "mixte")
+# V0.22 (chantier C) : stratégies d'ARGUMENTS (chat/dataplan.py). Pour la liste d'outils proposée au modèle (repli, demande
+# ordinaire), elles se comportent comme « regles » ; le traitement d'une demande de données est dans Assistant.answer :
+# - deterministe : arguments construits par règles depuis la question et le schéma du fichier, réponse composée par FYGO ;
+# - schema       : le modèle remplit un objet JSON CONTRAINT (json_schema de llama-server, colonnes en énumération) ;
+# - validation   : le modèle appelle l'outil comme d'habitude, ses arguments sont validés et corrigés contre le schéma ;
+# - mixte        : règles d'abord, schéma contraint en repli si la demande est incomplète pour les règles ; validé partout.
+ARGUMENTS = ("deterministe", "schema", "validation", "mixte")
 DATA = ("data_analyse", "data_query", "data_profile")
 AIDE = ("docspace_inventory",)
 
@@ -71,11 +78,14 @@ def _name(t: dict) -> str:
 def route(question: str, tools: list[dict], strat: str | None = None) -> tuple[list[dict], str, dict]:
     """(outils à proposer, consigne système à ajouter, trace) — `tools` est la liste déjà autorisée pour ce compte."""
     strat = strategy() if strat is None else strat
+    trace_strat = strat
+    if strat in ARGUMENTS:
+        strat = "regles"
     names = [_name(t) for t in tools]
     if not strat or strat == "modele" or not any(n in DATA for n in names):
         return tools, "", {"strategie": strat or "aucune"}
     data = is_data_request(question)
-    trace = {"strategie": strat, "demande_donnees": data}
+    trace = {"strategie": trace_strat, "demande_donnees": data}
     if strat == "descriptions":
         return tools, (" " + CONSIGNE) if data else "", trace
     if not data:                                         # hybride et regles : pas d'outil de données hors demande de données

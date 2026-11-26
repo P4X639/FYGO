@@ -263,7 +263,8 @@ class Assistant:
                                    "user": self.a.who().tag}, None, ROLE)
             return out, verdict
         s.store.event("tool", {"tool": name, "risk": "chat", "verdict": {"ok": "ok", "refusé": "denied"}.get(verdict, "error"),
-                               "args": {k: str(v)[:300] for k, v in args.items()}, "output": out[:500]}, None, ROLE)
+                               "args": {k: str(v)[:300] for k, v in args.items()},
+                               "output": out[:20000] if os.environ.get("FYGO_CHAT_TOOLTRACE") == "1" else out[:500]}, None, ROLE)
         return out, verdict
 
     def execute_bounded(self, name: str, args: dict, convo: str) -> tuple[str, str]:
@@ -291,6 +292,106 @@ class Assistant:
             return (f"ERREUR: délai dépassé ({limit:.0f} s) pour {name} ; le résultat n'est pas disponible. Dis-le à l'utilisateur "
                     "sans inventer de résultat.", "erreur (délai)")
         return box["r"]
+
+    # --- V0.22 (chantier C) : outils de données à arguments déterministes — désactivé sans FYGO_CHAT_TOOLROUTE ----------
+    def _data_target(self, msgs):
+        """(chemin résolu, nom cité) du fichier de données de la demande (ou de la dernière demande qui en nommait un)."""
+        from chat import dataplan
+        from chat.adapter import text_of
+        from chat.tools import _data_file
+        for m in reversed([m for m in msgs if m["role"] == "user"][-4:]):
+            names = dataplan.FICHIER.findall(text_of(m["content"]))
+            if names:
+                return _data_file(self, names[0]), names[0]
+        return None, None
+
+    def data_validate(self, name: str, args: dict, question: str) -> dict:
+        from chat import dataplan
+        from chat.tools import _data_file, _data_limits, _data_roots
+        try:
+            path = _data_file(self, args.get("fichier"))
+            sch = dataplan.schema_de(path, _data_roots(self), _data_limits())
+            fixed, notes = dataplan.valider(name, args, question, sch, path)
+        except Exception as e:                                  # noqa: BLE001 — l'outil dira lui-même l'erreur
+            self.s.store.event("chat_data_validate", {"tool": name, "error": f"{type(e).__name__}: {str(e)[:200]}"}, actor=ROLE)
+            return args
+        self.s.store.event("chat_data_validate", {"tool": name, "notes": notes}, actor=ROLE)
+        return fixed
+
+    def data_direct(self, msgs, convo: str, model: str, strat: str):
+        """Demande de données traitée SANS que le modèle écrive les arguments ni les chiffres. Générateur : rend True si la
+        demande a été traitée (réponse donnée, y compris un refus motivé), False pour laisser la main au modèle."""
+        from chat import dataplan
+        from chat.adapter import text_of
+        from chat.tools import _data_limits, _data_roots
+        q = text_of(msgs[-1]["content"])
+        t0 = time.time()
+        actions = []
+        try:
+            path, cited = self._data_target(msgs)
+        except ValueError as e:                                  # nom ambigu (plusieurs fichiers) : on le dit
+            yield f"\n{e}"
+            return True
+        if not path:
+            return False
+
+        def finish(text: str, how: str):
+            self.s.store.event("chat_assistant", {"model": model if how != "deterministe" else "fygo-dataplan",
+                                                  "actions": [{"tool": n, "verdict": v} for n, _, v in actions],
+                                                  "seconds": round(time.time() - t0, 2), "proposals": [], "error": None,
+                                                  "user": self.a.who().tag, "convo": convo, "dataplan": how}, actor=ROLE)
+            lines = [f"- `{n}` — {v}" for n, _, v in actions]
+            return ("\n" + text + ("\n\n---\n**Actions exécutées** (FYGO, arguments " + how + f", {time.time() - t0:.1f} s) :\n"
+                                   + "\n".join(lines) if lines else ""))
+        try:
+            sch = dataplan.schema_de(path, _data_roots(self), _data_limits())
+        except Exception as e:                                   # noqa: BLE001 — hors périmètre, introuvable, illisible
+            kind = type(e).__name__
+            if path == cited and not os.path.isfile(path) or kind == "DataError" and "introuvable" in str(e):
+                why = "fichier introuvable dans l'espace documentaire"     # nom seul non trouvé sous les racines
+            elif kind == "Denied":
+                why = "fichier hors de l'espace documentaire autorisé"
+            else:
+                why = str(e)[:200]
+            msg = f"Je ne peux pas lire « {cited} » : {why}. Aucun chiffre n'est donné."
+            self.s.store.event("chat_dataplan", {"strategie": strat, "issue": "lecture", "erreur": kind}, actor=ROLE)
+            yield finish(msg, strat)
+            return True
+        p = dataplan.plan(q, path, sch) if strat in ("deterministe", "mixte") else dataplan.Refus("schéma demandé", "incomplet")
+        how = "deterministe"
+        if isinstance(p, dataplan.Refus) and p.sorte == "incomplet" and strat in ("schema", "mixte"):
+            how = "schema"
+            try:
+                r = self.s.brain.chat("agent", [{"role": "system", "content": dataplan.consigne_schema(sch, cited)},
+                                                {"role": "user", "content": q}], model=model, actor="chat-assistant",
+                                      max_tokens=2048, temperature=0.0,
+                                      extra={"response_format": {"type": "json_schema", "json_schema": {
+                                          "name": "operation", "strict": True, "schema": dataplan.schema_json(sch)}},
+                                             "chat_template_kwargs": {"reasoning_effort": "low"}})
+                obj = json.loads(r["content"] or "{}")
+                p = dataplan.depuis_schema(obj, path, sch)
+                self.s.store.event("chat_dataplan", {"strategie": strat, "issue": "schema", "objet": obj}, actor=ROLE)
+            except Exception as e:                               # noqa: BLE001 — sortie illisible : refus, jamais de chiffre
+                p = dataplan.Refus(f"traduction de la demande impossible ({type(e).__name__})", "incomplet")
+        if isinstance(p, dataplan.Refus):
+            self.s.store.event("chat_dataplan", {"strategie": strat, "issue": "refus", "sorte": p.sorte, "motif": p.motif[:300]}, actor=ROLE)
+            yield finish(f"Je ne peux pas calculer cela de façon fiable : {p.motif}. Aucun chiffre n'est donné ; reformulez en "
+                         f"nommant la colonne, le calcul (total, moyenne…) et les conditions.", how)
+            return True
+        yield f"_⚙ {p.outil}({', '.join(f'{k}={str(v)[:60]!r}' for k, v in p.args.items() if k != 'fichier')}) …_\n"
+        out, verdict = self.execute_bounded(p.outil, p.args, convo)
+        actions.append((p.outil, p.args, verdict))
+        self.s.store.event("chat_dataplan", {"strategie": strat, "issue": how, "outil": p.outil, "args": p.args,
+                                             "verdict": verdict}, actor=ROLE)
+        try:
+            unit = None
+            if p.args.get("agg") and ":" in p.args["agg"][0]:
+                unit = sch.unites.get(p.args["agg"][0].split(":", 1)[1])
+            text = dataplan.compose(p, out, unit if unit in ("kg", "€") else None)
+        except ValueError:
+            text = ("L'outil n'a pas rendu de résultat exploitable : " + out[:300] + " Aucun chiffre n'est donné.")
+        yield finish(text, how)
+        return True
 
     def mine(self, pid: str | None) -> bool:
         """Une proposition appartient-elle à l'utilisateur courant ? (sans identité : un seul utilisateur, « local »)"""
@@ -606,6 +707,11 @@ class Assistant:
             tools, extra, trace = toolroute.route(text_of(msgs[-1]["content"]), tools)
             messages[0]["content"] += extra
             self.s.store.event("chat_toolroute", trace, actor=ROLE)
+        if toolroute.strategy() in ("deterministe", "schema", "mixte") and toolroute.is_data_request(text_of(msgs[-1]["content"])) \
+                and any(t["function"]["name"] in toolroute.DATA for t in tools):
+            handled = yield from self.data_direct(msgs, convo, model, toolroute.strategy())
+            if handled:
+                return
         docs = self.fygo_docs(text_of(msgs[-1]["content"]))
         if docs:
             # documentation FYGO fournie d'office quand elle est pertinente (17/11 : sans elle, le modèle inventait une procédure)
@@ -667,6 +773,8 @@ class Assistant:
                     messages.append({"role": "tool", "tool_call_id": tc.get("id", ""), "content": out})
                     actions.append((name, args, verdict))
                     continue
+                if name in toolroute.DATA and toolroute.strategy() == "validation":
+                    args = self.data_validate(name, args, text_of(msgs[-1]["content"]))
                 yield f"_⚙ {name}({', '.join(f'{k}={str(v)[:60]!r}' for k, v in args.items() if k != 'text')}) …_\n"
                 out, verdict = self.execute_bounded(name, args, convo)
                 actions.append((name, args, verdict))
