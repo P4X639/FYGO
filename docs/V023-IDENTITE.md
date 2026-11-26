@@ -71,7 +71,7 @@ Rôles : `chat` = propriétaire (portail `proprietaire`) ; tout autre rôle `cha
 
 ## 4. Tests unitaires
 
-`tests/test_v023_identite.py` (19 tests, dont 7 nouveaux en V0.24) et `tests/test_chat_identity.py` : révocation par
+`tests/test_v023_identite.py` (20 tests, dont 7 nouveaux en V0.24) et `tests/test_chat_identity.py` : révocation par
 compte (pas de joker SQL), révocation automatique sur jeton authentique d'un compte retiré, aucune révocation sur jeton
 forgé, session du pont invalide si rôle retiré ou identité désactivée (sessions de la ligne de commande inchangées),
 étiquette non injectable, entrée de base interdite refusée avant `/portail`, vues d'ensemble refusées au rôle
