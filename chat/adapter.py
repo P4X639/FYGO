@@ -719,6 +719,10 @@ def make_server(adapter: Adapter, host: str, port: int) -> ThreadingHTTPServer:
                 agent = name == "fygo-assistant" or name.startswith("fygo-assistant/")
                 if not rag and not agent and not adapter.plain_allowed(name):
                     raise KeyError(name)          # jamais un modèle non exposé (fournisseur distant, même simulé)
+                if rag:                           # V0.24 : base de l'entrée du sélecteur hors droits → refus AVANT tout chemin
+                    refused = [k for k in adapter.parse_model(name)[0] if k not in adapter.allowed()]   # spécial (/portail, documents)
+                    if refused:
+                        raise PermissionError(f"base non autorisée ou inconnue : {', '.join(refused)}")
                 if body.get("stream"):
                     model, chunks = adapter.assistant_stream(body) if agent else adapter.rag_stream(body) if rag else gateway_stream(adapter.system, body)
                     # V0.10 : aucune image externe dans une réponse (exfiltration par chargement automatique, chat/outguard.py)

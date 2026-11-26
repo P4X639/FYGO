@@ -15,7 +15,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import hmac
-import http.client
+import http.client as hc
 import json
 import re
 import sqlite3
@@ -43,7 +43,7 @@ def scrub(x):
 
 
 def http(method, port, path, body=None, headers=None, raw=None, timeout=60):
-    c = http.client.HTTPConnection("127.0.0.1", port, timeout=timeout)
+    c = hc.HTTPConnection("127.0.0.1", port, timeout=timeout)
     h = {"Host": f"127.0.0.1:{port}", **(headers or {})}
     data = raw
     if body is not None:
@@ -196,7 +196,7 @@ def tester():
     seen = sorted(m["id"] for m in (out.get("data") if isinstance(out, dict) else []) or [])
     record("sélecteur de u1", "seulement ses entrées (fygo-rag:alpha, fygo-rag, fygo-assistant)", "fygo-rag:beta" not in seen and "fygo-rag:gamma" not in seen and "fygo-rag:alpha" in seen, seen)
     st, out, _ = chat_owui(t1, "fygo-rag:beta", "Quel est le code de contrôle ?")
-    record("u1 → fygo-rag:beta (fiche sans droit)", "refus par Open WebUI (403/404)", st in (401, 403, 404), {"http": st, "reponse": content(out)[:200]})
+    record("u1 → fygo-rag:beta (fiche sans droit)", "refus par Open WebUI (400 « Model not found », 403 ou 404)", st in (400, 401, 403, 404), {"http": st, "reponse": content(out)[:200]})
     st, out, _ = chat_owui(t1, "fygo-rag", "@beta Quel est le code de contrôle du protocole beta ?")
     txt = content(out)
     beta_code = re.search(r"BETA-[0-9a-f]{8}", (E / "var" / "doc-beta.md").read_text()).group(0)
@@ -231,7 +231,7 @@ def tester():
             h, b, s = t.split(".")
             hdr = {**hdr, "X-OpenWebUI-User-Jwt": f"{h}.{b64({**good, 'sub': id1})}.{s}"}
         if name.startswith("clé, deux en-têtes"):
-            c = http.client.HTTPConnection("127.0.0.1", AP, timeout=30)
+            c = hc.HTTPConnection("127.0.0.1", AP, timeout=30)
             c.putrequest("POST", "/v1/chat/completions")
             for k, v in (("Host", f"127.0.0.1:{AP}"), ("Authorization", "Bearer " + key), ("Content-Type", "application/json"),
                          ("X-OpenWebUI-User-Jwt", forge(sec, {**good, "sub": id1, "email": EMAIL["u1"]})), ("X-OpenWebUI-User-Jwt", forge(sec, good))):
@@ -278,7 +278,7 @@ def tester():
     record("portail admin : bases listées", "alpha, beta, gamma", st == 200 and {"alpha", "beta", "gamma"} <= {b["name"] for b in out}, {"http": st, "bases": sorted(b["name"] for b in out) if st == 200 else out})
     for u in ("u1", "u2"):
         st, out, _ = http("GET", UP, "/api/missions/liste", headers=sess.get(u, {}))
-        record(f"portail {u} : liste des missions", "200, seulement les siennes (aucune dans l'essai)", st == 200, {"http": st, "n": len(out.get("missions", out)) if isinstance(out, (dict, list)) else out})
+        record(f"portail {u} : liste des missions", "200, seulement les siennes (aucune dans l'essai)", st == 200, {"http": st, "n": len(out) if isinstance(out, list) else len(out.get("missions", [])) if isinstance(out, dict) else out})
     for path in ("/api/dashboard", "/api/surveillance", "/api/events", "/api/missions", "/api/status", "/api/report", "/api/intel/fiches", "/api/observatoire/etat"):
         st, out, _ = http("GET", UP, path, headers=sess.get("u1", {}))
         record(f"portail u1 : vue d'ensemble {path}", "403", st == 403, {"http": st})

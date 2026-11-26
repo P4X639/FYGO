@@ -212,6 +212,11 @@ class TestV024Revocation(BridgeCase):
         t, _ = self.web.redeem(code)
         self.assertIsNotNone(self.web.session({"Cookie": f"{self.web.cookie_name}={t}"}))
 
+    def test_forbidden_base_model_refused_before_special_paths(self):
+        code, text = self.as_("bob", "fygo-rag:alpha", ("user", "/portail"))
+        self.assertEqual(code, 403, text)
+        self.assertNotIn("connexion#code", text)
+
     def test_bridge_label_cannot_be_injected_by_sub(self):
         from chat.bridge import label_of
         self.assertEqual(label_of("id@chat;x", "chat-lecteur"), "compte:idchatx@chat-lecteur")
