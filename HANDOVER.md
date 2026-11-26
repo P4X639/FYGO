@@ -1149,3 +1149,23 @@ Sauvegarde fygo-full-20261126-104310 vérifiée 14/14. Chaque composant se retir
 4. J5 : architecture A, puis B (identité jwt).
 5. Durcissement des unités systemd (proposition dans docs/V022-SECURITE.md).
 6. Missions : outil git en lecture seule pour l'analyse de dépôt ; filtre de sortie qui refuse « fygo ».
+
+## Mission V0.23 (26/11, à partir de 16 h 29) — changements de PRODUCTION autorisés (section 2)
+
+Sauvegarde : fygo-full-20261126-162927, vérifiée 14/14.
+
+1. **Fusion de `v022-rc1`** (palier 1). Commit 84f655f, étiquette `prod-avant-v022`.
+   - Contrôles : 1 150 tests OK, fygo-ui et fygo-chat-adapter redémarrés, routes 200, code chargé ; rc5, documents et web
+     toujours actifs.
+   - Retour : `git reset --hard prod-avant-v022`, puis `restart fygo-ui fygo-chat-adapter`.
+   - **Anomalies rejouées :** audit de la ligne de commande sur le code fusionné (`evals/audit_cli.py`, clone
+     ~/experiments/fygo-v023-audit) : **369 commandes, 0 écriture** (10 avant les correctifs de la V0.22). Résultat :
+     ~/experiments/fygo-v023-audit-res.json. La mission M04 (chiffres inventés) est rejouée par le chantier C.
+2. **XLSX et PPTX** : `[chat] documents_office = true` (adaptateur), et drop-in `fygo-chat.service.d/25-office.conf`
+   (`FYGO_CHAT_OFFICE=1` : `openwebui.sh` ajoute `xlsx,pptx` aux extensions d'Open WebUI).
+   - Validé : extraction d'un tableur de 2 feuilles et d'une présentation de 2 diapositives. Réponse juste avec renvoi
+     « diapo » en 2 s. Extensions présentes dans le conteneur.
+   - Retour, indépendant pour chaque composant :
+     - adaptateur : `documents_office = false`, puis `restart fygo-chat-adapter` ;
+     - Open WebUI : `rm` du drop-in, `daemon-reload`, puis `restart fygo-chat`.
+   - Copies : `~/backups/fygo.toml-avant-office-20261126` et `~/backups/openwebui.sh-avant-office-20261126`.
