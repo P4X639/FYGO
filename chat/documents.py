@@ -425,8 +425,12 @@ def answer(adapter, body: dict, call) -> str | None:
             return None
     if forget:              # V0.22 : suppression explicite, immédiate, des textes temporaires de CE compte
         n = store.forget(user)
-        adapter.system.store.event("chat_documents", {"suppression": n, "by": who.tag}, actor="chat")
+        from chat import livrables                      # V0.24 : les fichiers produits pour ce compte aussi
+        nl = livrables.depot(adapter).forget(user) if livrables.enabled(cfg) else 0
+        adapter.system.store.event("chat_documents", {"suppression": n, "livrables": nl, "by": who.tag}, actor="chat")
         return (f"{n} document(s) temporaire(s) supprimé(s) de FYGO (textes et liens de renvoi). Rien n'avait été indexé.\n\n"
+                + (f"{nl} fichier(s) produit(s) par FYGO supprimé(s) ; leurs liens ne fonctionnent plus.\n\n" if nl else "")
+                + 
                 "_Le fichier reste attaché à cette conversation dans Open WebUI : pour qu'il ne soit plus renvoyé, retirez-le de "
                 "la conversation ou supprimez-le dans Espace de travail → Fichiers (ou ouvrez une nouvelle conversation)._")
     notes, keep = [], []

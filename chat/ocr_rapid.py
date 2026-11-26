@@ -121,4 +121,7 @@ def main(src: Path) -> dict:
 
 
 if __name__ == "__main__":
+    if sys.argv[1:2] in (["-h"], ["--help"], ["--version"]):         # aide sans aucun effet (audit V0.22)
+        print(__doc__)
+        sys.exit(0)
     print(json.dumps(main(Path(sys.argv[1])), ensure_ascii=False))
