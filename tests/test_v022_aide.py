@@ -97,3 +97,32 @@ class TestConsultationSansEcriture(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestDonneesDeMission(unittest.TestCase):
+    """V0.22 (J4) : les données collées dans la demande suivent la mission ; une entrée fabriquée par les agents bloque."""
+
+    def test_extraction_csv_et_bloc(self):
+        from chat.tools import donnees_collees
+        t = "Calcule.\n\nregion,mois,ventes\nNord,janvier,1200\nNord,février,1350\nSud,janvier,980\n\nfin"
+        self.assertEqual(donnees_collees(t), [{"nom": "donnees-1.csv", "contenu": "region,mois,ventes\nNord,janvier,1200\nNord,février,1350\nSud,janvier,980\n"}])
+        self.assertEqual(donnees_collees("```json\n{\"a\": 1}\n```")[0]["nom"], "donnees-1.json")
+        self.assertEqual(donnees_collees("Une phrase, avec, des virgules."), [])
+
+    def test_entree_fabriquee_bloque(self):
+        from fygo import checks
+        from fygo.store import Store
+        with tempfile.TemporaryDirectory() as d:
+            st = Store(Path(d) / "s.db")
+            mid = st.mission_create("Analyse les données fournies et écris ventes.md")
+            ws = Path(d) / "ws"
+            (ws / "donnees").mkdir(parents=True)
+            (ws / "donnees" / "ventes.csv").write_text("a,b\n1,2\n")
+            (ws / "ventes.md").write_text("# Ventes\n\n| a | b |\n|---|---|\n| 1 | 2 |\n")
+            r = checks.check("Analyse les données fournies et écris ventes.md", ws, st, mission_id=mid, claims_blocking=False)
+            ent = [c for c in r["checks"] if c["check"] == "entrees"]
+            self.assertTrue(ent and all(c["ok"] is False and c["blocking"] for c in ent), r["checks"])
+            self.assertFalse(r["ok"])
+            st.event("mission_data", {"origine": "x", "fichiers": [["ventes.csv", "0" * 16]]}, mid)
+            r2 = checks.check("Analyse les données fournies et écris ventes.md", ws, st, mission_id=mid, claims_blocking=False)
+            self.assertFalse([c for c in r2["checks"] if c["check"] == "entrees"], r2["checks"])

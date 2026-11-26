@@ -404,8 +404,16 @@ class Assistant:
             # comme une option par `fygo mission` : reprise de la mission d'un autre compte, sans contrôle d'appartenance.
             # Un compte qui n'est pas le propriétaire transmet ses bases : la mission ne lit jamais plus que lui.
             bases = [] if self.owner() else [f"--bases={','.join(self.a.allowed()) or '-'}"]
+            donnees = []
+            if data.get("donnees") and not resume:          # V0.22 : données collées dans la demande → donnees/ (manifeste SHA-256)
+                d = self.s.cfg.data_dir / "docspace" / "chat" / pid
+                d.mkdir(parents=True, exist_ok=True)
+                for x in data["donnees"][:10]:
+                    name = __import__("pathlib").Path(str(x.get("nom", "donnees.txt"))).name
+                    (d / name).write_text(str(x.get("contenu", "")))
+                donnees = [f"--data={d}"]
             unit, how = self._launch(["--resume", str(int(resume))] if resume else
-                                     [*bases, f"--lance-par=chat:{self.a.who().tag}", "--", goal], pid)
+                                     [*bases, *donnees, f"--lance-par=chat:{self.a.who().tag}", "--", goal], pid)
             mid = resume
             for _ in range(0 if resume else 100):
                 row = self.s.store.rows("SELECT id FROM missions WHERE id > ? AND goal=? ORDER BY id LIMIT 1", (before, goal))
@@ -587,6 +595,7 @@ class Assistant:
         msgs = [m for m in body.get("messages") or [] if m.get("role") in ("user", "assistant")]
         if not msgs or msgs[-1]["role"] != "user":
             raise ValueError("question manquante")
+        self.user_text = text_of(msgs[-1].get("content"))   # V0.22 : données collées dans la demande, jointes telles quelles à la mission
         done = self.confirmation(msgs, str(body.get("chat_id") or ""))
         if done:
             yield done
