@@ -119,6 +119,18 @@ Périmètre et état réel de chaque fonction : docs/V0.2.md. Rien de la V0.1 n'
 - Données : `fygo data`, `report-doc`.
 - Modèles : routage en mode conseil (désactivé), essais isolés (`scripts/essai.py`).
 
+## 0.21 — 2026-11-26 (candidate `v021-rc1` NON fusionnée ; rapport : NIGHT_REPORT_V021.md)
+
+- En production depuis le 25/11 (accord du propriétaire) : fusion de `v020-rc1` ; bascule de `fygo-docs` vers la nouvelle
+  indexation (517 extraits, tous vectorisés) ; maintien en mémoire de gpt-oss-20b de 8 h à 22 h (`fygo-garder-chaud.timer`,
+  premier fragment 6,2 s → 0,05 s, VRAM +12 Gio) ; unité `fygo-watch` corrigée installée (minuteur toujours désactivé) ;
+  `kb-fygo-docs.py` n'écrit plus rien sans option explicite.
+- Candidate `v021-rc1` (non fusionnée, tout désactivé par défaut) : Assistant rc5 (`FYGO_CHAT_FAST_CONCLUDE`,
+  `FYGO_CHAT_DEADLINE`) — jeu n° 11 : 37,5/40, 0 refus injustifié, médiane 11,0 s, p95 28,6 s, 8 critères remplis ;
+  documents joints et recherche web depuis le chat (`FYGO_CHAT_DOCS`, `FYGO_CHAT_WEB`, 43/43 scénarios réels) ;
+  présélection des outils de données (`FYGO_CHAT_TOOLROUTE`, 9/20 au mieux, non recommandée) ; mission lancée depuis le chat
+  héritant de `FYGO_CONFIG` ; test instable de confirmation de mission corrigé.
+
 ## 0.20 — 2026-11-25 (`v020-rc1` fusionnée sur `main` le 25/11, palier 1, accord du propriétaire ; non publiée ; rapport : NIGHT_REPORT_V020.md)
 
 - En production depuis le 25/11 (fusions `v020-obs` et `v020-ops`, accord du propriétaire) : liens LMArena vers arena.ai ;

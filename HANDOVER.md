@@ -1065,7 +1065,7 @@ mission.
   Son minuteur était et **reste désactivé**. L'activer est une décision distincte du propriétaire.
 - Test `garder_chaud` adapté à l'unité installée (c2bea91).
 
-### Mission V0.21 INTERROMPUE (25/11, vers 23 h 50) : limite d'usage Claude atteinte
+### Mission V0.21 interrompue de 23 h 50 à 0 h 52 (limite d'usage Claude), puis reprise et terminée — section historique
 
 - **Fait :** section 1 complète (ci-dessus).
 - **Chantiers A à E :** commencés dans les clones ~/experiments/fygo-v021-rc5, -chat et -outils (branches v021-*). Les trois
@@ -1079,3 +1079,21 @@ mission.
   3. Relancer la suite complète sur main : après c2bea91, seul le test garder_chaud était en cause.
   4. Relancer release-check.
 - La notification ntfy de fin de mission n'a pas été envoyée : la mission n'est pas terminée.
+
+### Fin de mission V0.21 (26/11, vers 4 h) — candidate `v021-rc1`, NON fusionnée
+
+- Rapport : `git show v021-rc1:NIGHT_REPORT_V021.md`. Branche `v021` (00b1e73) : 1 102 tests OK.
+- **rc5 (jeu n° 11 gelé, SHA 7419eddd…)** : 37,5/40, 0 refus injustifié, 0 vide, 0 absence inventée, médiane 11,0 s, p95
+  28,6 s. **8 critères remplis.** Recommandé pour le palier 5, sur accord explicite.
+- **Documents et web dans le chat** : 32/32 et 11/11 scénarios réels en essai. Prêts, désactivés.
+- **Outils de données** : 9/20 au mieux. Non recommandés.
+- **Usage quotidien** sur la production actuelle : 27/32.
+- Essais nettoyés (ports 8086, 8087, 8094, 8096, 8097 et 8098 libres). Clones : ~/experiments/fygo-v021-{rc5,chat,outils,integ}.
+
+#### En attente du propriétaire (26/11)
+
+1. Fusion de `v021-rc1` (palier 1).
+2. Palier 5 avec rc5.
+3. Documents et recherche web dans le chat, avec la configuration d'Open WebUI.
+4. Minuteur fygo-watch.
+5. Piste « arguments déterministes » pour les outils de données.

@@ -1,4 +1,4 @@
-# NEXT_STEPS — mis à jour le 2026-11-25 à 22 h 45 (mission V0.20 terminée, candidate `v020-rc1` non fusionnée) ; avant : 2026-11-25 à 20 h 05 (reprise après redémarrage : contrôle complet, HANDOVER « Reprise après redémarrage, 25/11 ») ; avant : 2026-11-24 à 12 h 35 (arrêt programmé de la machine ; reprise : HANDOVER « Arrêt programmé ») ; avant : 12 h 20 (V0.19 fusionnée ; jeu 9 : rc2 et rc3 non recommandés, critère 5) ; avant : 2026-11-24 à 1 h 40 (mission de 12 h : V0.19 candidate `v019-rc2` non fusionnée) ; avant : 2026-11-23 à 15 h 20 (V0.17 fusionnée ; V0.18 candidate `v018-rc1` non fusionnée) ; avant : 2026-11-23 (V0.16 fusionnée, palier 2 de l'Observatoire activé, V0.17 candidate `v017-rc1` non fusionnée) ; avant : 2026-11-21 à 4 h (mission V0.12, `v012-rc1`) ; avant : 2026-11-20 à 14 h 20 (V0.10 fusionnée, palier 1) ; avant : 13 h 45 (mission V0.10, release candidate `v010-rc1` ; NIGHT_REPORT_V010.md sur la branche v010)
+# NEXT_STEPS — mis à jour le 2026-11-26 vers 4 h (mission V0.21 terminée, candidate `v021-rc1` non fusionnée)
 
 ## Propriétaire (décisions, par ordre d'intérêt)
 1. ~~Fusionner la branche `v08`~~ : fait le 19/11 à 16 h 21 (validation 10/10, docs/MISE-EN-SERVICE.md).
@@ -11,6 +11,10 @@
 5. Réindexation sur base parallèle pour la récupération contextuelle (piste 4).
 
 ## Prochain agent (dans l'ordre)
+00000000000000000. **Mission V0.21 terminée (26/11)** — HANDOVER « Fin de mission V0.21 », `git show v021-rc1:NIGHT_REPORT_V021.md` :
+   - décisions du propriétaire : fusion de v021-rc1, palier 5 rc5, documents et web dans le chat, minuteur fygo-watch ;
+   - observer pendant 7 jours le garder chaud (VRAM, refus d'admission) et fygo-docs basculé ;
+   - suite : outils de données (arguments déterministes), choix automatique de base, J4.
 0000000000000000. **Mission V0.20 terminée (25/11, 22 h 45)** — HANDOVER « Fin de mission V0.20 », `git show v020-rc1:NIGHT_REPORT_V020.md` :
    - décisions du propriétaire : fusion de v020-rc1, bascule de fygo-docs, garder chaud, chantier suivant de l'Assistant (p95), J3 ;
    - observer pendant 7 jours `ubatch = 2048` (refus d'admission, VRAM) et les collectes du matin (attente DNS) ;
