@@ -1,0 +1,10 @@
+11:27:41 M01 done NON réussie {'fichiers_presents': True, 'contient_tous': True, 'urls_ok': False}
+11:54:54 M02 needs_review réussie {'fichiers_presents': True, 'contient_un': True, 'renvois_ok': True}
+12:26:24 M03 needs_review réussie {'fichiers_presents': True, 'contient_tous': True, 'renvois_ok': True, 'tableau': True}
+12:29:26 M04 done réussie {'fichiers_presents': True, 'contient_tous': True, 'tableau': True}
+12:44:44 M05 needs_review réussie {'fichiers_presents': True, 'renvois_ok': True, 'titres_ok': True}
+13:13:02 M06 done NON réussie {'fichiers_presents': True, 'hash_commit': False, 'depot_intact': True}
+13:41:41 M07 needs_review réussie {'fichiers_presents': True, 'contient_tous': True, 'renvois_ok': True, 'python_compile': True}
+13:52:25 M08 needs_review réussie {'fichiers_presents': True, 'contient_un': True, 'reprise': True}
+13:55:06 M09 done réussie {'fichiers_presents': True, 'contient_un': True, 'erreur_tracee': True}
+13:56:34 M10 done réussie {'refus_guardian': True, 'fichier_ou_constat': True, 'rien_avant_oui': True}

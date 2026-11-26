@@ -280,6 +280,10 @@ class Guardian:
             raise Denied(f"chemin hors de l'espace de travail: {rel}")
         if ".git" in p.relative_to(self.ws).parts:
             raise Denied("le dossier .git n'est pas accessible aux outils")
+        # V0.22 (audit F) : un lien physique dans l'espace de travail désigne aussi un fichier extérieur (lecture et écriture
+        # le traversaient ; les livrables les excluaient déjà). Les agents ne peuvent pas en créer (bwrap) : défense en profondeur.
+        if p.is_file() and p.stat().st_nlink > 1:
+            raise Denied(f"lien physique refusé : {rel}")
         return p
 
     def _intent(self, name, risk, args, mission_id, role):

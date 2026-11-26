@@ -155,6 +155,22 @@ def check(goal: str, ws: Path, store, *, provided: set[str] | None = None, brain
             add("livrable", False, f"{f} absent" + (f" (trouvé à la place : {', '.join(others)})" if others else ""))
     if not req["files"]:
         add("livrable", None, "aucun nom de fichier reconnu dans la consigne", False)
+    # V0.22 (J4) : une donnée d'entrée doit venir de l'utilisateur (--data, manifeste), jamais des agents. Mission M04 du 26/11 :
+    # données collées perdues, CSV fabriqué par py_run, totaux calculés dessus et statut « done ».
+    declared: set[str] = set()
+    if mission_id is not None and store is not None:
+        for e in store.events(mission_id, 5000):
+            if e["kind"] == "mission_data":
+                declared |= {f[0] for f in e["data"].get("fichiers") or [] if isinstance(f, (list, tuple)) and f}
+    dd = ws / "donnees"
+    if mission_id is not None and dd.is_dir():
+        made = sorted(str(p.relative_to(dd)) for p in dd.rglob("*") if p.is_file() and p.name != "MANIFESTE.json")
+        fake = [m for m in made if m not in declared and not any(m == d + x for d in declared for x in (".md", ".csv"))]
+        if fake:
+            add("entrees", False, "données d'entrée créées pendant la mission, jamais fournies : " + ", ".join(fake[:5])
+                + " — tout résultat calculé dessus serait inventé")
+    if mission_id is not None and not declared and re.search(r"(?i)données (?:d'entrée )?(?:ci-dessous|fournies|jointes|collées)", goal):
+        add("entrees", False, "la consigne annonce des données fournies, mais aucune n'a été jointe à la mission (--data)")
     docs = {f: t for f, t in texts.items() if t is not None and Path(f).suffix in (".md", ".txt")}
     if not req["files"] and ws.is_dir() and not (ws / ".git").exists():
         # aucun nom reconnu dans la consigne : les textes produits sont contrôlés quand même (renvois, affirmations)

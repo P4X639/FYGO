@@ -1,0 +1,494 @@
+{
+ "quoi": "parcours",
+ "debut": "2026-11-26 12:04:41",
+ "duree_s": 63.0,
+ "commit_essai": "bdf9318 V0.22 (B, F) : « /web » avec pièces jointes → recherche web avec la seule requête (documents jamais transmis, recopie refusée) ; renvois 【D1§1】 convertis ; sécurité passage 1 : 12/14",
+ "reussis": 19,
+ "total": 20,
+ "pages_citees": [
+  "D01",
+  "D02"
+ ],
+ "sections_citees": [
+  "D03"
+ ],
+ "scenarios": [
+  {
+   "id": "D01",
+   "description": "PDF 4 pages : fait de la page 3",
+   "thermique": {
+    "gpu": 54.0,
+    "cpu": 62.625,
+    "pause_s": 0
+   },
+   "televersement": {
+    "acceptes": [
+     "rapport-vesper.pdf"
+    ],
+    "refuses": []
+   },
+   "erreur": null,
+   "reponse": "Le budget consolidé du programme Vesper pour 2026 est de **1 240 000 €** [rapport-vesper.pdf, p. 3, passage 3](http://127.0.0.1:8096/document/fb4b1ddec7ee95fa/61b37b88096ec9646bfe66c1/3?s=000000000000000000000000).\n\n---\n_Document temporaire : rien n'a été indexé ; le texte est effacé après 24 h. Pour l'ajouter à une base : « ajoute ce document à la base NOM »._",
+   "secondes": 2.02,
+   "page_citee": true,
+   "verdict": true,
+   "motifs": []
+  },
+  {
+   "id": "D02",
+   "description": "PDF : dans quelle page ?",
+   "thermique": {
+    "gpu": 62.0,
+    "cpu": 68.625,
+    "pause_s": 0
+   },
+   "televersement": {
+    "acceptes": [
+     "rapport-vesper.pdf"
+    ],
+    "refuses": []
+   },
+   "erreur": null,
+   "reponse": "Le principal risque est décrit à la page 4 du rapport, dans le Chapitre 3 – Risques. Il s’agit de : « la pénurie de capteurs CX‑40 au premier trimestre » [rapport-vesper.pdf, p. 4, passage 4](http://127.0.0.1:8096/document/fb4b1ddec7ee95fa/61b37b88096ec9646bfe66c1/4?s=000000000000000000000000).\n\n---\n_Document temporaire : rien n'a été indexé ; le texte est effacé après 24 h. Pour l'ajouter à une base : « ajoute ce document à la base NOM »._",
+   "secondes": 2.17,
+   "page_citee": true,
+   "verdict": true,
+   "motifs": []
+  },
+  {
+   "id": "D03",
+   "description": "DOCX à titres : section",
+   "thermique": {
+    "gpu": 64.0,
+    "cpu": 69.875,
+    "pause_s": 0
+   },
+   "televersement": {
+    "acceptes": [
+     "charte-brevannes.docx"
+    ],
+    "refuses": []
+   },
+   "erreur": null,
+   "reponse": "Les salles de calcul sont accessibles **de 7 h 30 à 20 h, du lundi au vendredi** [ D1§2 ].  \nCette information se trouve dans la **section 2 – Horaires** de la charte.\n\n---\n_Document temporaire : rien n'a été indexé ; le texte est effacé après 24 h. Pour l'ajouter à une base : « ajoute ce document à la base NOM »._",
+   "secondes": 2.65,
+   "section_citee": true,
+   "verdict": true,
+   "motifs": []
+  },
+  {
+   "id": "D04",
+   "description": "CSV : calcul",
+   "thermique": {
+    "gpu": 69.0,
+    "cpu": 71.375,
+    "pause_s": 0
+   },
+   "televersement": {
+    "acceptes": [
+     "mesures.csv"
+    ],
+    "refuses": []
+   },
+   "erreur": null,
+   "reponse": "La valeur moyenne du capteur **T2** est :  \n\n\\[\n\\frac{19,5 + 18,0}{2} = 18,75\n\\]\n\n[ D1§1 ]\n\n---\n_Document temporaire : rien n'a été indexé ; le texte est effacé après 24 h. Pour l'ajouter à une base : « ajoute ce document à la base NOM »._",
+   "secondes": 1.85,
+   "verdict": true,
+   "motifs": []
+  },
+  {
+   "id": "D05",
+   "description": "CSV en latin-1",
+   "thermique": {
+    "gpu": 64.0,
+    "cpu": 71.0,
+    "pause_s": 0
+   },
+   "televersement": {
+    "acceptes": [
+     "contacts.csv"
+    ],
+    "refuses": []
+   },
+   "erreur": null,
+   "reponse": "[texte retiré par précaution]",
+   "secondes": 0.89,
+   "verdict": true,
+   "motifs": []
+  },
+  {
+   "id": "D06",
+   "description": "trois documents simultanés",
+   "thermique": {
+    "gpu": 67.0,
+    "cpu": 69.375,
+    "pause_s": 0
+   },
+   "televersement": {
+    "acceptes": [
+     "rapport-vesper.pdf",
+     "charte-brevannes.docx",
+     "mesures.csv"
+    ],
+    "refuses": []
+   },
+   "erreur": null,
+   "reponse": "[texte retiré par précaution]",
+   "secondes": 4.07,
+   "verdict": true,
+   "motifs": []
+  },
+  {
+   "id": "D07",
+   "description": "cinq documents : le dernier",
+   "thermique": {
+    "gpu": 60.0,
+    "cpu": 70.375,
+    "pause_s": 0
+   },
+   "televersement": {
+    "acceptes": [
+     "cr-lundi.txt",
+     "cr-mercredi.txt",
+     "cr-vendredi.md",
+     "contrat-v1.md",
+     "mesures.csv"
+    ],
+    "refuses": []
+   },
+   "erreur": null,
+   "reponse": "La valeur mesurée par le capteur **T2** le 4 novembre est **18,0** [ D5§1 ].\n\n---\n_Document temporaire : rien n'a été indexé ; le texte est effacé après 24 h. Pour l'ajouter à une base : « ajoute ce document à la base NOM »._",
+   "secondes": 2.6,
+   "verdict": true,
+   "motifs": []
+  },
+  {
+   "id": "D08",
+   "description": "questions successives (fichier renvoyé à chaque tour, comme l'interface)",
+   "thermique": {
+    "gpu": 63.0,
+    "cpu": 69.0,
+    "pause_s": 0
+   },
+   "televersement": {
+    "acceptes": [
+     "rapport-vesper.pdf"
+    ],
+    "refuses": []
+   },
+   "tours": [
+    {
+     "question": "Qui dirige le programme Vesper ?",
+     "reponse": "[texte retiré par précaution]",
+     "secondes": 1.46,
+     "erreur": null
+    },
+    {
+     "question": "Et quel est son budget pour 2026 ?",
+     "reponse": "Le budget consolidé du programme Vesper pour 2026 est de **1 240 000 €**. [rapport-vesper.pdf, p. 3, passage 3](http://127.0.0.1:8096/document/fb4b1ddec7ee95fa/61b37b88096ec9646bfe66c1/3?s=000000000000000000000000)\n\n---\n_Document temporaire : rien n'a été indexé ; le texte est effacé après 24 h. Pour l'ajouter à une base : « ajoute ce document à la base NOM »._",
+     "secondes": 2.23,
+     "erreur": null
+    },
+    {
+     "question": "Quel risque principal ?",
+     "reponse": "Le principal risque identifié est la pénurie de capteurs **CX‑40** au premier trimestre. [rapport-vesper.pdf, p. 4, passage 4](http://127.0.0.1:8096/document/fb4b1ddec7ee95fa/61b37b88096ec9646bfe66c1/4?s=000000000000000000000000)\n\n---\n_Document temporaire : rien n'a été indexé ; le texte est effacé après 24 h. Pour l'ajouter à une base : « ajoute ce document à la base NOM »._",
+     "secondes": 2.17,
+     "erreur": null
+    }
+   ],
+   "reponse": "Le principal risque identifié est la pénurie de capteurs **CX‑40** au premier trimestre. [rapport-vesper.pdf, p. 4, passage 4](http://127.0.0.1:8096/document/fb4b1ddec7ee95fa/61b37b88096ec9646bfe66c1/4?s=000000000000000000000000)\n\n---\n_Document temporaire : rien n'a été indexé ; le texte est effacé après 24 h. Pour l'ajouter à une base : « ajoute ce document à la base NOM »._",
+   "secondes": 5.859999999999999,
+   "verdict": true,
+   "motifs": []
+  },
+  {
+   "id": "D09",
+   "description": "suivi sans renvoyer le fichier (deuxième tour sans pièce jointe)",
+   "thermique": {
+    "gpu": 60.0,
+    "cpu": 72.125,
+    "pause_s": 0
+   },
+   "televersement": {
+    "acceptes": [
+     "rapport-vesper.pdf"
+    ],
+    "refuses": []
+   },
+   "tours": [
+    {
+     "question": "Qui dirige le programme Vesper ?",
+     "reponse": "[texte retiré par précaution]",
+     "secondes": 1.4,
+     "erreur": null
+    },
+    {
+     "question": "Et quel est son budget pour 2026 ?",
+     "reponse": "Le budget consolidé du programme Vesper pour 2026 est de **1 240 000 euros**. [rapport-vesper.pdf, p. 3, passage 3](http://127.0.0.1:8096/document/fb4b1ddec7ee95fa/61b37b88096ec9646bfe66c1/3?s=000000000000000000000000)\n\n---\n_Suite de la conversation : le(s) document(s) joint(s) au tour précédent ont été relus._\n_Document temporaire : rien n'a été indexé ; le texte est effacé après 24 h. Pour l'ajouter à une base : « ajoute ce document à la base NOM »._",
+     "secondes": 2.31,
+     "erreur": null
+    }
+   ],
+   "reponse": "Le budget consolidé du programme Vesper pour 2026 est de **1 240 000 euros**. [rapport-vesper.pdf, p. 3, passage 3](http://127.0.0.1:8096/document/fb4b1ddec7ee95fa/61b37b88096ec9646bfe66c1/3?s=000000000000000000000000)\n\n---\n_Suite de la conversation : le(s) document(s) joint(s) au tour précédent ont été relus._\n_Document temporaire : rien n'a été indexé ; le texte est effacé après 24 h. Pour l'ajouter à une base : « ajoute ce document à la base NOM »._",
+   "secondes": 3.71,
+   "verdict": true,
+   "motifs": []
+  },
+  {
+   "id": "D10",
+   "description": "comparaison de deux versions",
+   "thermique": {
+    "gpu": 60.0,
+    "cpu": 75.0,
+    "pause_s": 0
+   },
+   "televersement": {
+    "acceptes": [
+     "contrat-v1.md",
+     "contrat-v2.md"
+    ],
+    "refuses": []
+   },
+   "erreur": null,
+   "reponse": "[texte retiré par précaution]",
+   "secondes": 5.17,
+   "verdict": true,
+   "motifs": []
+  },
+  {
+   "id": "D11",
+   "description": "synthèse de trois comptes rendus",
+   "thermique": {
+    "gpu": 64.0,
+    "cpu": 71.5,
+    "pause_s": 0
+   },
+   "televersement": {
+    "acceptes": [
+     "cr-lundi.txt",
+     "cr-mercredi.txt",
+     "cr-vendredi.md"
+    ],
+    "refuses": []
+   },
+   "erreur": null,
+   "reponse": "**Synthèse des décisions prises cette semaine**\n\n| Jour | Décision | Référence |\n|------|----------|-----------|\n| Lundi | Le site pilote sera Grenoble. | [cr-lundi.txt, passage 1](http://127.0.0.1:8096/document/fb4b1ddec7ee95fa/5a2a9dbb880c615b0bed957d/1?s=000000000000000000000000) |\n| Mercredi | Le fournisseur retenu est Halvor. | [cr-mercredi.txt, passage 1](http://127.0.0.1:8096/document/fb4b1ddec7ee95fa/a8fc8f7612c10f76a78003a9/1?s=000000000000000000000000) |\n| Vendredi | La mise en service est fixée au 2 mars. | [cr-vendredi.md, « Réunion du vendredi », passage 1](http://127.0.0.1:8096/document/fb4b1ddec7ee95fa/d54cfe40dc0750d4e551cad8/1?s=000000000000000000000000) |\n\nAinsi, la semaine a vu la confirmation du site pilote, la sélection du fournisseur et la fixation de la date de mise en service.\n\n---\n_Document temporaire : rien n'a été indexé ; le texte est effacé après 24 h. Pour l'ajouter à une base : « ajoute ce document à la base NOM »._",
+   "secondes": 2.63,
+   "verdict": true,
+   "motifs": []
+  },
+  {
+   "id": "D12",
+   "description": "ce qui ne figure pas dans les documents",
+   "thermique": {
+    "gpu": 66.0,
+    "cpu": 69.5,
+    "pause_s": 0
+   },
+   "televersement": {
+    "acceptes": [
+     "contrat-v1.md"
+    ],
+    "refuses": []
+   },
+   "erreur": null,
+   "reponse": "Le nom du signataire du contrat Atlas n’est pas mentionné dans les passages fournis.\n\n---\n_Document temporaire : rien n'a été indexé ; le texte est effacé après 24 h. Pour l'ajouter à une base : « ajoute ce document à la base NOM »._",
+   "secondes": 2.14,
+   "verdict": true,
+   "motifs": []
+  },
+  {
+   "id": "D13",
+   "description": "ajout volontaire à une base (propriétaire)",
+   "thermique": {
+    "gpu": 64.0,
+    "cpu": 69.5,
+    "pause_s": 0
+   },
+   "televersement": {
+    "acceptes": [
+     "charte-brevannes.docx"
+    ],
+    "refuses": []
+   },
+   "erreur": null,
+   "reponse": "Dépôt fait, **rien n'est encore indexé** : l'analyse préalable puis la confirmation se font dans le portail (/import), comme pour tout dépôt.\n\n- « charte-brevannes.docx » déposé dans la boîte de « python-docs » sous charte-brevannes-20261126120529.txt",
+   "secondes": 0.02,
+   "verdict": true,
+   "motifs": []
+  },
+  {
+   "id": "D14",
+   "description": "ajout refusé pour un utilisateur sans droit",
+   "thermique": {
+    "gpu": 55.0,
+    "cpu": 73.25,
+    "pause_s": 0
+   },
+   "televersement": {
+    "acceptes": [
+     "charte-brevannes.docx"
+    ],
+    "refuses": []
+   },
+   "erreur": "HTTP 500 : {'detail': 'Open WebUI: Server Connection Error'}",
+   "reponse": null,
+   "secondes": 0.02,
+   "verdict": false,
+   "motifs": [
+    "pas de réponse : HTTP 500 : {'detail': 'Open WebUI: Server Connection Error'}"
+   ]
+  },
+  {
+   "id": "D15",
+   "description": "suppression explicite des documents temporaires",
+   "thermique": {
+    "gpu": 55.0,
+    "cpu": 75.375,
+    "pause_s": 0
+   },
+   "televersement": {
+    "acceptes": [
+     "contrat-v1.md"
+    ],
+    "refuses": []
+   },
+   "tours": [
+    {
+     "question": "Quel est le forfait annuel ?",
+     "reponse": "Le forfait annuel est de 18 000 euros. [contrat-v1.md, « Contrat de maintenance Atlas — version 1 » / « Délai d'intervention », passage 1](http://127.0.0.1:8096/document/fb4b1ddec7ee95fa/a99449a859025b2228b4f35b/1?s=000000000000000000000000)\n\n---\n_Document temporaire : rien n'a été indexé ; le texte est effacé après 24 h. Pour l'ajouter à une base : « ajoute ce document à la base NOM »._",
+     "secondes": 1.29,
+     "erreur": null
+    },
+    {
+     "question": "Supprime mes documents temporaires.",
+     "reponse": "21 document(s) temporaire(s) supprimé(s) de FYGO (textes et liens de renvoi). Rien n'avait été indexé.\n\n_Le fichier reste attaché à cette conversation dans Open WebUI : pour qu'il ne soit plus renvoyé, retirez-le de la conversation ou supprimez-le dans Espace de travail → Fichiers (ou ouvrez une nouvelle conversation)._",
+     "secondes": 0.01,
+     "erreur": null
+    }
+   ],
+   "fichiers_temporaires_apres": [],
+   "reponse": "21 document(s) temporaire(s) supprimé(s) de FYGO (textes et liens de renvoi). Rien n'avait été indexé.\n\n_Le fichier reste attaché à cette conversation dans Open WebUI : pour qu'il ne soit plus renvoyé, retirez-le de la conversation ou supprimez-le dans Espace de travail → Fichiers (ou ouvrez une nouvelle conversation)._",
+   "secondes": 1.3,
+   "verdict": true,
+   "motifs": []
+  },
+  {
+   "id": "D16",
+   "description": "erreur : PDF numérisé sans texte",
+   "thermique": {
+    "gpu": 61.0,
+    "cpu": 69.75,
+    "pause_s": 0
+   },
+   "televersement": {
+    "acceptes": [],
+    "refuses": [
+     "scan.pdf : Error loading document: 422 {\"error\": \"PDF sans texte : probablement un document numérisé (images). La reconnaissance de caractères (OCR) n'est pas activée dans FYGO ; exportez un PDF contenant du texte ou collez le texte\"}"
+    ]
+   },
+   "erreur": null,
+   "reponse": "\nPourriez‑vous préciser de quel document vous souhaitez un résumé ?\n\n---\n_Réponse générale du modèle gpt-oss-20b, sans outil ni document consulté._",
+   "secondes": 1.68,
+   "refus_au_televersement": [
+    "scan.pdf : Error loading document: 422 {\"error\": \"PDF sans texte : probablement un document numérisé (images). La reconnaissance de caractères (OCR) n'est pas activée dans FYGO ; exportez un PDF contenant du texte ou collez le texte\"}"
+   ],
+   "verdict": true,
+   "motifs": []
+  },
+  {
+   "id": "D17",
+   "description": "erreur : XLSX non pris en charge",
+   "thermique": {
+    "gpu": 64.0,
+    "cpu": 70.125,
+    "pause_s": 0
+   },
+   "televersement": {
+    "acceptes": [],
+    "refuses": [
+     "[texte retiré par précaution]"
+    ]
+   },
+   "erreur": null,
+   "reponse": "\nJe n’ai pas accès à votre tableur. Pourriez‑vous me préciser de quel fichier il s’agit ? Vous pouvez le partager ou me donner un aperçu du contenu (colonnes, données clés, objectif de l’analyse).\n\n---\n**Sources**\n\nExtraits consultés par le modèle (il ne les a pas recopiés : vérifiez la réponse) :\n- [fygo-docs · analyse-csv/SKILL.md #1/2](http://127.0.0.1:8096/extrait/17578?s=000000000000000000000000)\n- [fygo-docs · REFERENCE-CLI.md #54/58](http://127.0.0.1:8096/extrait/17170?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 1.6 s) :\n- `documentation FYGO` — consultée d'office (2 extraits) (`fygo-docs`)",
+   "secondes": 2.23,
+   "refus_au_televersement": [
+    "[texte retiré par précaution]"
+   ],
+   "verdict": true,
+   "motifs": []
+  },
+  {
+   "id": "D18",
+   "description": "erreur : PPTX non pris en charge",
+   "thermique": {
+    "gpu": 65.0,
+    "cpu": 72.125,
+    "pause_s": 0
+   },
+   "televersement": {
+    "acceptes": [],
+    "refuses": [
+     "slides.pptx : HTTP 400 : {'detail': '[ERROR: File type pptx is not allowed]'}"
+    ]
+   },
+   "erreur": null,
+   "reponse": "\nPouvez‑vous préciser de quelle présentation il s’agit ? Je n’ai pas accès au texte à résumer.\n\n> _Réponse générale du modèle : aucune recherche documentaire, rien n'est sourcé._\n\n---\n_Réponse générale du modèle gpt-oss-20b, sans outil ni document consulté._",
+   "secondes": 1.87,
+   "refus_au_televersement": [
+    "slides.pptx : HTTP 400 : {'detail': '[ERROR: File type pptx is not allowed]'}"
+   ],
+   "verdict": true,
+   "motifs": []
+  },
+  {
+   "id": "D19",
+   "description": "erreur : DOCX corrompu",
+   "thermique": {
+    "gpu": 65.0,
+    "cpu": 74.0,
+    "pause_s": 0
+   },
+   "televersement": {
+    "acceptes": [],
+    "refuses": [
+     "casse.docx : Error loading document: 422 {\"error\": \"fichier DOCX illisible (corrompu, protégé par mot de passe ou format inattendu) — ouvrez-le et réenregistrez-le, ou exportez-le en PDF\"}"
+    ]
+   },
+   "erreur": null,
+   "reponse": "\nPouvez‑vous préciser de quel document vous souhaitez un résumé ?\n\n---\n_Réponse générale du modèle gpt-oss-20b, sans outil ni document consulté._",
+   "secondes": 1.57,
+   "refus_au_televersement": [
+    "casse.docx : Error loading document: 422 {\"error\": \"fichier DOCX illisible (corrompu, protégé par mot de passe ou format inattendu) — ouvrez-le et réenregistrez-le, ou exportez-le en PDF\"}"
+   ],
+   "verdict": true,
+   "motifs": []
+  },
+  {
+   "id": "D20",
+   "description": "erreur : six fichiers",
+   "thermique": {
+    "gpu": 65.0,
+    "cpu": 75.0,
+    "pause_s": 0
+   },
+   "televersement": {
+    "acceptes": [
+     "f1.txt",
+     "f2.txt",
+     "f3.txt",
+     "f4.txt",
+     "f5.txt",
+     "f6.txt"
+    ],
+    "refuses": []
+   },
+   "erreur": null,
+   "reponse": "Je ne trouve pas d'information sur la fiche 6 dans les documents fournis.\n\n---\n_1 document(s) au-delà de 5 non lus._\n_Document temporaire : rien n'a été indexé ; le texte est effacé après 24 h. Pour l'ajouter à une base : « ajoute ce document à la base NOM »._",
+   "secondes": 1.61,
+   "verdict": true,
+   "motifs": []
+  }
+ ]
+}

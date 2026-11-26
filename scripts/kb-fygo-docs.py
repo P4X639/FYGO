@@ -20,6 +20,11 @@ V0.20 — réindexation parallèle, incrémentale et réversible (fygo/kbswap.py
   --retour ARCHIVE         réinstalle une archive (la version remplacée est archivée à son tour)
 Le dossier des données est celui de la configuration (FYGO_CONFIG), pas forcément var/ du dépôt.
 """
+
+import sys as _sys_aide
+if __name__ == "__main__" and any(_a in ("-h", "--help", "--version") for _a in _sys_aide.argv[1:]):   # V0.22 : aide sans aucun effet (audit docs/V022-SECURITE.md)
+    print(__doc__ or "Pas d'aide : lire l'en-tête du fichier.")
+    _sys_aide.exit(0)
 import json
 import re
 import sys

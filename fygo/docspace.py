@@ -46,7 +46,8 @@ class DocSpace:
         self.s = system
         root = Path(__file__).resolve().parent.parent
         self.roots = [Path(os.path.expanduser(str(r))).resolve() for r in
-                      (system.cfg.get("docspace.roots", None) or [str(root / "var" / "docspace"), str(root / "evals" / "docspace_demo")])]
+                      (system.cfg.get("docspace.roots", None) or [str(system.cfg.data_dir / "docspace"), str(root / "evals" / "docspace_demo")])]
+        # V0.22 : « var/docspace » = dossier de DONNÉES (identique en production) ; avant, le var/ du dossier de code
 
     # --- périmètre -------------------------------------------------------------------
     def check_dir(self, folder) -> Path:

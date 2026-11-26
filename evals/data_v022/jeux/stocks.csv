@@ -1,0 +1,1404 @@
+Date;Entrepôt;Article;Famille;Mouvement;Quantité;Poids;Valeur
+01/01/2025;Nantes;Palette bois;Emballage;entrée;11;242,0 kg;104,50 €
+01/01/2025;Lyon;Tube PVC;Profilés;sortie;59;123,9 kg;460,20 €
+01/01/2025;Marseille;Carton double;Emballage;entrée;21;37,8 kg;50,40 €
+01/01/2025;Nantes;Charnière acier;Quincaillerie;sortie;20;18,0 kg;130,00 €
+02/01/2025;Lille;Tube PVC;Profilés;sortie;42;88,2 kg;327,60 €
+02/01/2025;Lyon;Film étirable;Emballage;entrée;18;57,6 kg;252,00 €
+03/01/2025;Lyon;Film étirable;Emballage;entrée;29;92,8 kg;406,00 €
+03/01/2025;Lille;Tube PVC;Profilés;entrée;47;98,7 kg;366,60 €
+04/01/2025;Lyon;Tube PVC;Profilés;entrée;60;126,0 kg;468,00 €
+04/01/2025;Marseille;Rail alu;Profilés;entrée;28;126,0 kg;868,00 €
+04/01/2025;Lyon;Tube PVC;Profilés;entrée;23;48,3 kg;179,40 €
+05/01/2025;Lyon;Vis inox;Quincaillerie;entrée;41;16,4 kg;738,00 €
+05/01/2025;Marseille;Charnière acier;Quincaillerie;sortie;10;9,0 kg;65,00 €
+05/01/2025;Marseille;Carton double;Emballage;sortie;34;61,2 kg;
+05/01/2025;Lyon;Carton double;Emballage;entrée;6;10,8 kg;14,40 €
+05/01/2025;Lyon;Carton double;Emballage;sortie;29;52,2 kg;69,60 €
+05/01/2025;Lille;Cornière acier;Profilés;entrée;7;42,0 kg;171,50 €
+06/01/2025;Marseille;Palette bois;Emballage;sortie;19;418,0 kg;180,50 €
+06/01/2025;Nantes;Film étirable;Emballage;entrée;56;179,2 kg;784,00 €
+06/01/2025;Nantes;Palette bois;Emballage;entrée;41;902,0 kg;389,50 €
+06/01/2025;Lille;Tube PVC;Profilés;sortie;56;117,6 kg;436,80 €
+06/01/2025;Marseille;Film étirable;Emballage;entrée;41;131,2 kg;574,00 €
+07/01/2025;Lille;Carton double;Emballage;entrée;59;106,2 kg;141,60 €
+07/01/2025;Lille;Vis inox;Quincaillerie;entrée;50;20,0 kg;900,00 €
+08/01/2025;Lille;Carton double;Emballage;entrée;53;95,4 kg;127,20 €
+08/01/2025;Marseille;Vis inox;Quincaillerie;entrée;52;20,8 kg;936,00 €
+08/01/2025;Marseille;Carton double;Emballage;entrée;35;63,0 kg;84,00 €
+08/01/2025;Marseille;Cornière acier;Profilés;sortie;37;222,0 kg;906,50 €
+09/01/2025;Lyon;Rail alu;Profilés;entrée;19;85,5 kg;589,00 €
+09/01/2025;Nantes;Vis inox;Quincaillerie;entrée;31;12,4 kg;558,00 €
+09/01/2025;Nantes;Film étirable;Emballage;sortie;28;89,6 kg;392,00 €
+09/01/2025;Nantes;Charnière acier;Quincaillerie;entrée;55;49,5 kg;357,50 €
+09/01/2025;Marseille;Carton double;Emballage;entrée;33;59,4 kg;79,20 €
+09/01/2025;Marseille;Tube PVC;Profilés;entrée;39;81,9 kg;304,20 €
+10/01/2025;Nantes;Vis inox;Quincaillerie;sortie;47;18,8 kg;
+10/01/2025;Marseille;Vis inox;Quincaillerie;sortie;2;0,8 kg;36,00 €
+10/01/2025;Nantes;Carton double;Emballage;sortie;27;48,6 kg;64,80 €
+10/01/2025;Lyon;Rail alu;Profilés;sortie;22;99,0 kg;682,00 €
+10/01/2025;Lyon;Cornière acier;Profilés;sortie;39;234,0 kg;955,50 €
+10/01/2025;Marseille;Cornière acier;Profilés;entrée;4;24,0 kg;98,00 €
+11/01/2025;Lyon;Vis inox;Quincaillerie;sortie;6;2,4 kg;108,00 €
+11/01/2025;Nantes;Palette bois;Emballage;entrée;33;726,0 kg;
+11/01/2025;Lyon;Rail alu;Profilés;entrée;45;202,5 kg;1 395,00 €
+11/01/2025;Lille;Tube PVC;Profilés;entrée;12;25,2 kg;93,60 €
+11/01/2025;Nantes;Carton double;Emballage;sortie;37;66,6 kg;88,80 €
+11/01/2025;Nantes;Charnière acier;Quincaillerie;entrée;11;9,9 kg;71,50 €
+12/01/2025;Lyon;Carton double;Emballage;sortie;51;91,8 kg;122,40 €
+12/01/2025;Nantes;Film étirable;Emballage;entrée;4;12,8 kg;56,00 €
+13/01/2025;Lille;Tube PVC;Profilés;sortie;41;86,1 kg;319,80 €
+13/01/2025;Nantes;Tube PVC;Profilés;sortie;11;23,1 kg;85,80 €
+13/01/2025;Lille;Carton double;Emballage;entrée;NA;54,0 kg;72,00 €
+13/01/2025;Nantes;Rail alu;Profilés;sortie;37;166,5 kg;1 147,00 €
+13/01/2025;Lille;Tube PVC;Profilés;sortie;8;16,8 kg;62,40 €
+13/01/2025;Lille;Cornière acier;Profilés;sortie;49;294,0 kg;1 200,50 €
+13/01/2025;Nantes;Charnière acier;Quincaillerie;sortie;42;37,8 kg;273,00 €
+14/01/2025;Nantes;Charnière acier;Quincaillerie;entrée;54;48,6 kg;351,00 €
+14/01/2025;Marseille;Carton double;Emballage;sortie;37;66,6 kg;88,80 €
+14/01/2025;Nantes;Rail alu;Profilés;sortie;40;180,0 kg;1 240,00 €
+14/01/2025;Lille;Palette bois;Emballage;sortie;36;792,0 kg;342,00 €
+14/01/2025;Marseille;Vis inox;Quincaillerie;entrée;59;23,6 kg;1 062,00 €
+14/01/2025;Nantes;Palette bois;Emballage;sortie;43;946,0 kg;
+14/01/2025;Marseille;Cornière acier;Profilés;entrée;54;324,0 kg;1 323,00 €
+15/01/2025;Nantes;Charnière acier;Quincaillerie;entrée;29;26,1 kg;188,50 €
+15/01/2025;Lille;Tube PVC;Profilés;entrée;14;29,4 kg;109,20 €
+15/01/2025;Lyon;Cornière acier;Profilés;entrée;37;222,0 kg;906,50 €
+15/01/2025;Nantes;Cornière acier;Profilés;entrée;14;84,0 kg;343,00 €
+16/01/2025;Lille;Charnière acier;Quincaillerie;sortie;16;14,4 kg;104,00 €
+17/01/2025;Marseille;Charnière acier;Quincaillerie;entrée;25;22,5 kg;162,50 €
+17/01/2025;Lille;Rail alu;Profilés;entrée;6;27,0 kg;186,00 €
+17/01/2025;Marseille;Palette bois;Emballage;entrée;28;616,0 kg;266,00 €
+17/01/2025;Lyon;Film étirable;Emballage;sortie;6;19,2 kg;84,00 €
+17/01/2025;Nantes;Charnière acier;Quincaillerie;sortie;59;53,1 kg;383,50 €
+18/01/2025;Marseille;Rail alu;Profilés;sortie;14;63,0 kg;434,00 €
+18/01/2025;Lyon;Cornière acier;Profilés;sortie;30;180,0 kg;735,00 €
+18/01/2025;Lille;Vis inox;Quincaillerie;entrée;18;7,2 kg;324,00 €
+18/01/2025;Marseille;Charnière acier;Quincaillerie;entrée;51;45,9 kg;
+19/01/2025;Lille;Vis inox;Quincaillerie;entrée;29;11,6 kg;522,00 €
+20/01/2025;Lyon;Palette bois;Emballage;sortie;30;660,0 kg;285,00 €
+20/01/2025;Marseille;Cornière acier;Profilés;sortie;34;204,0 kg;833,00 €
+20/01/2025;Lille;Cornière acier;Profilés;sortie;44;264,0 kg;1 078,00 €
+20/01/2025;Nantes;Rail alu;Profilés;sortie;40;180,0 kg;1 240,00 €
+20/01/2025;Marseille;Carton double;Emballage;entrée;54;97,2 kg;129,60 €
+21/01/2025;Lyon;Rail alu;Profilés;entrée;49;220,5 kg;1 519,00 €
+21/01/2025;Nantes;Film étirable;Emballage;entrée;32;102,4 kg;448,00 €
+21/01/2025;Lille;Vis inox;Quincaillerie;entrée;54;21,6 kg;972,00 €
+21/01/2025;Marseille;Cornière acier;Profilés;entrée;3;18,0 kg;73,50 €
+21/01/2025;Marseille;Carton double;Emballage;sortie;25;45,0 kg;60,00 €
+22/01/2025;Marseille;Palette bois;Emballage;entrée;24;528,0 kg;228,00 €
+22/01/2025;Marseille;Tube PVC;Profilés;sortie;29;60,9 kg;226,20 €
+22/01/2025;Marseille;Rail alu;Profilés;entrée;34;153,0 kg;1 054,00 €
+22/01/2025;Marseille;Rail alu;Profilés;sortie;13;58,5 kg;403,00 €
+22/01/2025;Marseille;Carton double;Emballage;entrée;23;41,4 kg;55,20 €
+23/01/2025;Lyon;Charnière acier;Quincaillerie;sortie;33;29,7 kg;214,50 €
+23/01/2025;Marseille;Carton double;Emballage;sortie;58;104,4 kg;139,20 €
+23/01/2025;Lille;Rail alu;Profilés;entrée;58;261,0 kg;1 798,00 €
+23/01/2025;Lyon;Film étirable;Emballage;entrée;39;124,8 kg;546,00 €
+23/01/2025;Marseille;Charnière acier;Quincaillerie;sortie;3;2,7 kg;
+23/01/2025;Nantes;Charnière acier;Quincaillerie;entrée;36;32,4 kg;234,00 €
+23/01/2025;Marseille;Carton double;Emballage;entrée;26;46,8 kg;62,40 €
+24/01/2025;Lyon;Vis inox;Quincaillerie;entrée;25;10,0 kg;450,00 €
+25/01/2025;Marseille;Charnière acier;Quincaillerie;sortie;30;27,0 kg;195,00 €
+25/01/2025;Lyon;Palette bois;Emballage;sortie;52;1 144,0 kg;494,00 €
+25/01/2025;Lille;Palette bois;Emballage;sortie;18;396,0 kg;171,00 €
+26/01/2025;Nantes;Carton double;Emballage;entrée;8;14,4 kg;19,20 €
+26/01/2025;Marseille;Film étirable;Emballage;entrée;37;118,4 kg;518,00 €
+26/01/2025;Lyon;Carton double;Emballage;entrée;24;43,2 kg;
+26/01/2025;Lyon;Film étirable;Emballage;sortie;33;105,6 kg;462,00 €
+27/01/2025;Lille;Film étirable;Emballage;sortie;15;48,0 kg;210,00 €
+27/01/2025;Lyon;Carton double;Emballage;entrée;59;106,2 kg;141,60 €
+27/01/2025;Nantes;Carton double;Emballage;sortie;23;41,4 kg;55,20 €
+27/01/2025;Lille;Film étirable;Emballage;sortie;4;12,8 kg;56,00 €
+28/01/2025;Nantes;Tube PVC;Profilés;entrée;NA;79,8 kg;296,40 €
+28/01/2025;Lyon;Palette bois;Emballage;sortie;15;330,0 kg;142,50 €
+28/01/2025;Marseille;Carton double;Emballage;entrée;16;28,8 kg;38,40 €
+28/01/2025;Marseille;Tube PVC;Profilés;entrée;42;88,2 kg;327,60 €
+28/01/2025;Lyon;Cornière acier;Profilés;entrée;35;210,0 kg;857,50 €
+29/01/2025;Nantes;Film étirable;Emballage;sortie;50;160,0 kg;700,00 €
+29/01/2025;Lyon;Film étirable;Emballage;entrée;50;160,0 kg;700,00 €
+30/01/2025;Lille;Rail alu;Profilés;sortie;56;252,0 kg;1 736,00 €
+30/01/2025;Nantes;Rail alu;Profilés;sortie;12;54,0 kg;372,00 €
+30/01/2025;Marseille;Vis inox;Quincaillerie;entrée;21;8,4 kg;378,00 €
+30/01/2025;Lyon;Film étirable;Emballage;sortie;46;147,2 kg;644,00 €
+30/01/2025;Lille;Carton double;Emballage;entrée;NA;93,6 kg;124,80 €
+30/01/2025;Lyon;Cornière acier;Profilés;entrée;30;180,0 kg;735,00 €
+30/01/2025;Lyon;Cornière acier;Profilés;entrée;39;234,0 kg;955,50 €
+31/01/2025;Marseille;Vis inox;Quincaillerie;entrée;40;16,0 kg;720,00 €
+01/02/2025;Lyon;Film étirable;Emballage;entrée;11;35,2 kg;154,00 €
+02/02/2025;Marseille;Rail alu;Profilés;sortie;4;18,0 kg;124,00 €
+02/02/2025;Lyon;Cornière acier;Profilés;sortie;55;330,0 kg;1 347,50 €
+03/02/2025;Nantes;Carton double;Emballage;entrée;8;14,4 kg;19,20 €
+03/02/2025;Lyon;Vis inox;Quincaillerie;entrée;27;10,8 kg;
+03/02/2025;Nantes;Rail alu;Profilés;sortie;13;58,5 kg;403,00 €
+03/02/2025;Nantes;Film étirable;Emballage;entrée;54;172,8 kg;756,00 €
+05/02/2025;Lille;Cornière acier;Profilés;entrée;25;150,0 kg;612,50 €
+06/02/2025;Nantes;Film étirable;Emballage;entrée;18;57,6 kg;252,00 €
+06/02/2025;Lyon;Rail alu;Profilés;entrée;3;13,5 kg;93,00 €
+06/02/2025;Nantes;Cornière acier;Profilés;sortie;55;330,0 kg;1 347,50 €
+06/02/2025;Lyon;Tube PVC;Profilés;sortie;2;4,2 kg;15,60 €
+07/02/2025;Nantes;Carton double;Emballage;entrée;35;63,0 kg;84,00 €
+07/02/2025;Lille;Palette bois;Emballage;entrée;32;704,0 kg;304,00 €
+07/02/2025;Marseille;Palette bois;Emballage;sortie;51;1 122,0 kg;484,50 €
+07/02/2025;Lyon;Carton double;Emballage;sortie;28;50,4 kg;67,20 €
+08/02/2025;Marseille;Rail alu;Profilés;entrée;16;72,0 kg;496,00 €
+08/02/2025;Nantes;Cornière acier;Profilés;entrée;2;12,0 kg;49,00 €
+08/02/2025;Lille;Film étirable;Emballage;sortie;32;102,4 kg;448,00 €
+09/02/2025;Nantes;Cornière acier;Profilés;sortie;49;294,0 kg;1 200,50 €
+09/02/2025;Lille;Rail alu;Profilés;entrée;59;265,5 kg;1 829,00 €
+09/02/2025;Lyon;Palette bois;Emballage;sortie;15;330,0 kg;142,50 €
+09/02/2025;Marseille;Cornière acier;Profilés;sortie;20;120,0 kg;490,00 €
+09/02/2025;Lille;Carton double;Emballage;sortie;39;70,2 kg;93,60 €
+09/02/2025;Nantes;Charnière acier;Quincaillerie;entrée;56;50,4 kg;364,00 €
+09/02/2025;Nantes;Palette bois;Emballage;sortie;23;506,0 kg;218,50 €
+10/02/2025;Lyon;Palette bois;Emballage;entrée;19;418,0 kg;180,50 €
+11/02/2025;Lille;Rail alu;Profilés;entrée;40;180,0 kg;1 240,00 €
+11/02/2025;Lyon;Carton double;Emballage;sortie;45;81,0 kg;108,00 €
+11/02/2025;Lyon;Charnière acier;Quincaillerie;entrée;57;51,3 kg;
+11/02/2025;Lyon;Tube PVC;Profilés;sortie;43;90,3 kg;335,40 €
+11/02/2025;Nantes;Tube PVC;Profilés;sortie;8;16,8 kg;62,40 €
+11/02/2025;Lyon;Tube PVC;Profilés;sortie;38;79,8 kg;296,40 €
+12/02/2025;Nantes;Carton double;Emballage;entrée;9;16,2 kg;21,60 €
+13/02/2025;Lyon;Cornière acier;Profilés;entrée;58;348,0 kg;1 421,00 €
+13/02/2025;Nantes;Film étirable;Emballage;entrée;60;192,0 kg;840,00 €
+13/02/2025;Marseille;Cornière acier;Profilés;sortie;51;306,0 kg;
+13/02/2025;Lille;Tube PVC;Profilés;entrée;23;48,3 kg;179,40 €
+13/02/2025;Nantes;Cornière acier;Profilés;sortie;36;216,0 kg;882,00 €
+14/02/2025;Marseille;Carton double;Emballage;sortie;37;66,6 kg;88,80 €
+14/02/2025;Marseille;Vis inox;Quincaillerie;entrée;17;6,8 kg;306,00 €
+14/02/2025;Lyon;Vis inox;Quincaillerie;entrée;26;10,4 kg;468,00 €
+14/02/2025;Nantes;Charnière acier;Quincaillerie;entrée;47;42,3 kg;305,50 €
+14/02/2025;Lyon;Carton double;Emballage;sortie;60;108,0 kg;144,00 €
+14/02/2025;Lille;Carton double;Emballage;entrée;57;102,6 kg;136,80 €
+14/02/2025;Lille;Carton double;Emballage;entrée;34;61,2 kg;81,60 €
+15/02/2025;Nantes;Cornière acier;Profilés;entrée;23;138,0 kg;563,50 €
+15/02/2025;Lyon;Film étirable;Emballage;entrée;19;60,8 kg;266,00 €
+15/02/2025;Lyon;Vis inox;Quincaillerie;sortie;10;4,0 kg;180,00 €
+15/02/2025;Nantes;Rail alu;Profilés;sortie;43;193,5 kg;1 333,00 €
+16/02/2025;Marseille;Rail alu;Profilés;sortie;7;31,5 kg;217,00 €
+16/02/2025;Marseille;Tube PVC;Profilés;sortie;26;54,6 kg;202,80 €
+16/02/2025;Marseille;Palette bois;Emballage;sortie;33;726,0 kg;313,50 €
+16/02/2025;Marseille;Film étirable;Emballage;sortie;24;76,8 kg;336,00 €
+16/02/2025;Marseille;Film étirable;Emballage;sortie;60;192,0 kg;840,00 €
+16/02/2025;Lyon;Tube PVC;Profilés;entrée;25;52,5 kg;195,00 €
+16/02/2025;Nantes;Vis inox;Quincaillerie;entrée;55;22,0 kg;990,00 €
+18/02/2025;Nantes;Film étirable;Emballage;entrée;NA;166,4 kg;728,00 €
+18/02/2025;Lille;Charnière acier;Quincaillerie;sortie;44;39,6 kg;286,00 €
+18/02/2025;Marseille;Vis inox;Quincaillerie;sortie;34;13,6 kg;612,00 €
+18/02/2025;Nantes;Rail alu;Profilés;sortie;51;229,5 kg;1 581,00 €
+19/02/2025;Marseille;Charnière acier;Quincaillerie;entrée;14;12,6 kg;91,00 €
+19/02/2025;Marseille;Carton double;Emballage;entrée;45;81,0 kg;108,00 €
+19/02/2025;Nantes;Film étirable;Emballage;entrée;2;6,4 kg;28,00 €
+19/02/2025;Marseille;Carton double;Emballage;entrée;35;63,0 kg;84,00 €
+19/02/2025;Marseille;Film étirable;Emballage;sortie;58;185,6 kg;812,00 €
+19/02/2025;Lyon;Palette bois;Emballage;entrée;50;1 100,0 kg;475,00 €
+20/02/2025;Marseille;Rail alu;Profilés;sortie;58;261,0 kg;1 798,00 €
+20/02/2025;Lyon;Vis inox;Quincaillerie;entrée;19;7,6 kg;342,00 €
+20/02/2025;Nantes;Tube PVC;Profilés;entrée;10;21,0 kg;78,00 €
+21/02/2025;Lyon;Palette bois;Emballage;entrée;32;704,0 kg;304,00 €
+21/02/2025;Marseille;Palette bois;Emballage;sortie;45;990,0 kg;
+21/02/2025;Marseille;Carton double;Emballage;sortie;35;63,0 kg;84,00 €
+22/02/2025;Nantes;Charnière acier;Quincaillerie;entrée;22;19,8 kg;143,00 €
+22/02/2025;Lyon;Cornière acier;Profilés;entrée;52;312,0 kg;1 274,00 €
+22/02/2025;Nantes;Palette bois;Emballage;entrée;23;506,0 kg;
+22/02/2025;Lyon;Palette bois;Emballage;entrée;15;330,0 kg;142,50 €
+23/02/2025;Lyon;Rail alu;Profilés;entrée;59;265,5 kg;1 829,00 €
+24/02/2025;Marseille;Rail alu;Profilés;sortie;21;94,5 kg;651,00 €
+24/02/2025;Marseille;Palette bois;Emballage;entrée;57;1 254,0 kg;541,50 €
+24/02/2025;Lille;Tube PVC;Profilés;sortie;51;107,1 kg;397,80 €
+24/02/2025;Lyon;Carton double;Emballage;sortie;28;50,4 kg;67,20 €
+24/02/2025;Marseille;Charnière acier;Quincaillerie;entrée;38;34,2 kg;247,00 €
+24/02/2025;Lyon;Film étirable;Emballage;sortie;41;131,2 kg;574,00 €
+25/02/2025;Lille;Carton double;Emballage;sortie;43;77,4 kg;103,20 €
+25/02/2025;Nantes;Tube PVC;Profilés;entrée;56;117,6 kg;436,80 €
+25/02/2025;Marseille;Vis inox;Quincaillerie;entrée;19;7,6 kg;342,00 €
+25/02/2025;Lille;Film étirable;Emballage;sortie;15;48,0 kg;210,00 €
+25/02/2025;Marseille;Cornière acier;Profilés;sortie;34;204,0 kg;833,00 €
+26/02/2025;Lyon;Rail alu;Profilés;sortie;NA;40,5 kg;279,00 €
+26/02/2025;Lille;Rail alu;Profilés;entrée;35;157,5 kg;1 085,00 €
+26/02/2025;Lyon;Rail alu;Profilés;entrée;16;72,0 kg;496,00 €
+26/02/2025;Lille;Cornière acier;Profilés;sortie;39;234,0 kg;955,50 €
+27/02/2025;Nantes;Film étirable;Emballage;entrée;40;128,0 kg;560,00 €
+27/02/2025;Nantes;Tube PVC;Profilés;sortie;24;50,4 kg;187,20 €
+27/02/2025;Lille;Charnière acier;Quincaillerie;entrée;31;27,9 kg;201,50 €
+27/02/2025;Marseille;Rail alu;Profilés;entrée;39;175,5 kg;1 209,00 €
+28/02/2025;Nantes;Vis inox;Quincaillerie;sortie;10;4,0 kg;
+28/02/2025;Nantes;Vis inox;Quincaillerie;sortie;37;14,8 kg;666,00 €
+01/03/2025;Marseille;Carton double;Emballage;entrée;42;75,6 kg;100,80 €
+01/03/2025;Lille;Film étirable;Emballage;entrée;25;80,0 kg;350,00 €
+02/03/2025;Lille;Carton double;Emballage;entrée;45;81,0 kg;108,00 €
+02/03/2025;Marseille;Vis inox;Quincaillerie;entrée;34;13,6 kg;612,00 €
+03/03/2025;Marseille;Tube PVC;Profilés;entrée;55;115,5 kg;429,00 €
+03/03/2025;Lyon;Tube PVC;Profilés;entrée;33;69,3 kg;257,40 €
+03/03/2025;Marseille;Palette bois;Emballage;sortie;37;814,0 kg;351,50 €
+03/03/2025;Nantes;Rail alu;Profilés;sortie;17;76,5 kg;527,00 €
+03/03/2025;Lille;Palette bois;Emballage;entrée;2;44,0 kg;19,00 €
+03/03/2025;Lyon;Palette bois;Emballage;entrée;1;22,0 kg;9,50 €
+03/03/2025;Lille;Film étirable;Emballage;entrée;46;147,2 kg;644,00 €
+03/03/2025;Marseille;Tube PVC;Profilés;sortie;15;31,5 kg;117,00 €
+04/03/2025;Lille;Charnière acier;Quincaillerie;sortie;37;33,3 kg;240,50 €
+04/03/2025;Lille;Film étirable;Emballage;entrée;54;172,8 kg;756,00 €
+04/03/2025;Lille;Vis inox;Quincaillerie;entrée;7;2,8 kg;126,00 €
+06/03/2025;Marseille;Film étirable;Emballage;entrée;46;147,2 kg;644,00 €
+06/03/2025;Marseille;Charnière acier;Quincaillerie;entrée;43;38,7 kg;279,50 €
+06/03/2025;Nantes;Tube PVC;Profilés;sortie;43;90,3 kg;335,40 €
+07/03/2025;Marseille;Cornière acier;Profilés;entrée;23;138,0 kg;563,50 €
+07/03/2025;Nantes;Rail alu;Profilés;sortie;50;225,0 kg;1 550,00 €
+07/03/2025;Marseille;Rail alu;Profilés;sortie;53;238,5 kg;1 643,00 €
+07/03/2025;Lyon;Charnière acier;Quincaillerie;sortie;54;48,6 kg;351,00 €
+07/03/2025;Lille;Rail alu;Profilés;sortie;29;130,5 kg;899,00 €
+08/03/2025;Marseille;Film étirable;Emballage;sortie;17;54,4 kg;238,00 €
+08/03/2025;Lille;Rail alu;Profilés;sortie;13;58,5 kg;403,00 €
+09/03/2025;Lyon;Rail alu;Profilés;sortie;17;76,5 kg;527,00 €
+09/03/2025;Lyon;Film étirable;Emballage;entrée;35;112,0 kg;490,00 €
+10/03/2025;Lille;Vis inox;Quincaillerie;sortie;22;8,8 kg;396,00 €
+10/03/2025;Marseille;Cornière acier;Profilés;sortie;21;126,0 kg;514,50 €
+10/03/2025;Lille;Tube PVC;Profilés;entrée;57;119,7 kg;444,60 €
+11/03/2025;Nantes;Rail alu;Profilés;entrée;11;49,5 kg;341,00 €
+11/03/2025;Lyon;Palette bois;Emballage;sortie;23;506,0 kg;218,50 €
+12/03/2025;Lyon;Cornière acier;Profilés;sortie;15;90,0 kg;367,50 €
+12/03/2025;Lyon;Charnière acier;Quincaillerie;entrée;21;18,9 kg;136,50 €
+12/03/2025;Marseille;Tube PVC;Profilés;sortie;44;92,4 kg;343,20 €
+13/03/2025;Marseille;Rail alu;Profilés;sortie;19;85,5 kg;589,00 €
+13/03/2025;Lille;Palette bois;Emballage;entrée;28;616,0 kg;266,00 €
+14/03/2025;Lille;Film étirable;Emballage;sortie;38;121,6 kg;532,00 €
+15/03/2025;Marseille;Palette bois;Emballage;entrée;59;1 298,0 kg;560,50 €
+15/03/2025;Lyon;Tube PVC;Profilés;sortie;17;35,7 kg;132,60 €
+15/03/2025;Nantes;Cornière acier;Profilés;sortie;13;78,0 kg;318,50 €
+15/03/2025;Lyon;Charnière acier;Quincaillerie;sortie;2;1,8 kg;13,00 €
+16/03/2025;Lyon;Tube PVC;Profilés;entrée;29;60,9 kg;226,20 €
+16/03/2025;Lille;Rail alu;Profilés;entrée;6;27,0 kg;186,00 €
+16/03/2025;Lille;Palette bois;Emballage;entrée;56;1 232,0 kg;532,00 €
+17/03/2025;Nantes;Tube PVC;Profilés;entrée;42;88,2 kg;327,60 €
+17/03/2025;Lyon;Film étirable;Emballage;sortie;37;118,4 kg;518,00 €
+18/03/2025;Nantes;Cornière acier;Profilés;entrée;23;138,0 kg;563,50 €
+18/03/2025;Lille;Carton double;Emballage;sortie;33;59,4 kg;79,20 €
+18/03/2025;Lyon;Carton double;Emballage;entrée;28;50,4 kg;67,20 €
+18/03/2025;Nantes;Charnière acier;Quincaillerie;entrée;14;12,6 kg;91,00 €
+19/03/2025;Lille;Tube PVC;Profilés;sortie;17;35,7 kg;132,60 €
+19/03/2025;Marseille;Vis inox;Quincaillerie;entrée;9;3,6 kg;162,00 €
+19/03/2025;Nantes;Tube PVC;Profilés;entrée;32;67,2 kg;249,60 €
+19/03/2025;Lille;Palette bois;Emballage;entrée;30;660,0 kg;
+20/03/2025;Lille;Charnière acier;Quincaillerie;entrée;2;1,8 kg;13,00 €
+20/03/2025;Lyon;Tube PVC;Profilés;entrée;41;86,1 kg;319,80 €
+20/03/2025;Nantes;Tube PVC;Profilés;entrée;60;126,0 kg;468,00 €
+20/03/2025;Lille;Charnière acier;Quincaillerie;entrée;8;7,2 kg;52,00 €
+21/03/2025;Lille;Palette bois;Emballage;sortie;30;660,0 kg;285,00 €
+21/03/2025;Lyon;Carton double;Emballage;entrée;58;104,4 kg;139,20 €
+21/03/2025;Nantes;Film étirable;Emballage;sortie;15;48,0 kg;210,00 €
+21/03/2025;Nantes;Cornière acier;Profilés;entrée;NA;150,0 kg;612,50 €
+21/03/2025;Marseille;Charnière acier;Quincaillerie;entrée;5;4,5 kg;32,50 €
+21/03/2025;Lyon;Vis inox;Quincaillerie;entrée;9;3,6 kg;162,00 €
+21/03/2025;Lille;Charnière acier;Quincaillerie;sortie;6;5,4 kg;39,00 €
+21/03/2025;Marseille;Tube PVC;Profilés;entrée;16;33,6 kg;124,80 €
+21/03/2025;Lille;Vis inox;Quincaillerie;sortie;3;1,2 kg;54,00 €
+22/03/2025;Nantes;Cornière acier;Profilés;entrée;2;12,0 kg;49,00 €
+22/03/2025;Lille;Film étirable;Emballage;sortie;32;102,4 kg;448,00 €
+22/03/2025;Nantes;Rail alu;Profilés;entrée;3;13,5 kg;93,00 €
+22/03/2025;Nantes;Cornière acier;Profilés;sortie;7;42,0 kg;171,50 €
+22/03/2025;Nantes;Palette bois;Emballage;entrée;3;66,0 kg;28,50 €
+23/03/2025;Lille;Carton double;Emballage;sortie;58;104,4 kg;139,20 €
+23/03/2025;Marseille;Palette bois;Emballage;entrée;53;1 166,0 kg;503,50 €
+23/03/2025;Nantes;Vis inox;Quincaillerie;entrée;21;8,4 kg;378,00 €
+23/03/2025;Marseille;Rail alu;Profilés;sortie;59;265,5 kg;1 829,00 €
+23/03/2025;Lille;Cornière acier;Profilés;entrée;59;354,0 kg;1 445,50 €
+24/03/2025;Lyon;Palette bois;Emballage;sortie;55;1 210,0 kg;522,50 €
+24/03/2025;Lille;Rail alu;Profilés;sortie;6;27,0 kg;186,00 €
+24/03/2025;Lille;Carton double;Emballage;entrée;13;23,4 kg;31,20 €
+24/03/2025;Nantes;Charnière acier;Quincaillerie;entrée;NA;9,9 kg;71,50 €
+24/03/2025;Marseille;Tube PVC;Profilés;entrée;18;37,8 kg;140,40 €
+24/03/2025;Lyon;Rail alu;Profilés;sortie;37;166,5 kg;1 147,00 €
+26/03/2025;Nantes;Carton double;Emballage;sortie;7;12,6 kg;16,80 €
+27/03/2025;Lille;Palette bois;Emballage;sortie;48;1 056,0 kg;456,00 €
+27/03/2025;Marseille;Carton double;Emballage;entrée;1;1,8 kg;2,40 €
+27/03/2025;Nantes;Vis inox;Quincaillerie;entrée;26;10,4 kg;468,00 €
+28/03/2025;Marseille;Cornière acier;Profilés;entrée;53;318,0 kg;1 298,50 €
+28/03/2025;Lyon;Tube PVC;Profilés;entrée;44;92,4 kg;343,20 €
+29/03/2025;Lyon;Charnière acier;Quincaillerie;sortie;9;8,1 kg;58,50 €
+29/03/2025;Marseille;Cornière acier;Profilés;entrée;19;114,0 kg;465,50 €
+29/03/2025;Lyon;Rail alu;Profilés;sortie;26;117,0 kg;806,00 €
+29/03/2025;Nantes;Carton double;Emballage;sortie;26;46,8 kg;62,40 €
+29/03/2025;Lyon;Vis inox;Quincaillerie;entrée;36;14,4 kg;648,00 €
+29/03/2025;Marseille;Vis inox;Quincaillerie;sortie;29;11,6 kg;522,00 €
+29/03/2025;Lyon;Vis inox;Quincaillerie;entrée;21;8,4 kg;378,00 €
+29/03/2025;Nantes;Carton double;Emballage;entrée;45;81,0 kg;108,00 €
+29/03/2025;Nantes;Carton double;Emballage;sortie;13;23,4 kg;31,20 €
+29/03/2025;Lille;Film étirable;Emballage;entrée;23;73,6 kg;322,00 €
+29/03/2025;Lyon;Tube PVC;Profilés;entrée;31;65,1 kg;241,80 €
+30/03/2025;Marseille;Vis inox;Quincaillerie;sortie;15;6,0 kg;270,00 €
+30/03/2025;Lille;Charnière acier;Quincaillerie;entrée;2;1,8 kg;13,00 €
+30/03/2025;Lille;Cornière acier;Profilés;entrée;12;72,0 kg;294,00 €
+30/03/2025;Lille;Tube PVC;Profilés;entrée;42;88,2 kg;327,60 €
+31/03/2025;Lyon;Carton double;Emballage;sortie;58;104,4 kg;139,20 €
+31/03/2025;Lille;Rail alu;Profilés;entrée;20;90,0 kg;620,00 €
+31/03/2025;Marseille;Rail alu;Profilés;entrée;58;261,0 kg;1 798,00 €
+31/03/2025;Nantes;Rail alu;Profilés;sortie;15;67,5 kg;465,00 €
+31/03/2025;Lyon;Palette bois;Emballage;sortie;27;594,0 kg;256,50 €
+01/04/2025;Marseille;Charnière acier;Quincaillerie;entrée;5;4,5 kg;32,50 €
+01/04/2025;Lyon;Vis inox;Quincaillerie;sortie;51;20,4 kg;918,00 €
+01/04/2025;Nantes;Charnière acier;Quincaillerie;sortie;10;9,0 kg;
+01/04/2025;Nantes;Tube PVC;Profilés;sortie;11;23,1 kg;85,80 €
+01/04/2025;Nantes;Tube PVC;Profilés;entrée;17;35,7 kg;132,60 €
+01/04/2025;Lyon;Palette bois;Emballage;entrée;25;550,0 kg;237,50 €
+02/04/2025;Marseille;Cornière acier;Profilés;sortie;59;354,0 kg;1 445,50 €
+02/04/2025;Nantes;Rail alu;Profilés;entrée;51;229,5 kg;1 581,00 €
+03/04/2025;Lyon;Palette bois;Emballage;entrée;42;924,0 kg;399,00 €
+03/04/2025;Nantes;Palette bois;Emballage;sortie;52;1 144,0 kg;494,00 €
+03/04/2025;Marseille;Vis inox;Quincaillerie;entrée;18;7,2 kg;324,00 €
+03/04/2025;Lyon;Cornière acier;Profilés;sortie;44;264,0 kg;1 078,00 €
+03/04/2025;Nantes;Charnière acier;Quincaillerie;sortie;55;49,5 kg;357,50 €
+03/04/2025;Marseille;Charnière acier;Quincaillerie;entrée;9;8,1 kg;58,50 €
+03/04/2025;Lyon;Tube PVC;Profilés;entrée;24;50,4 kg;187,20 €
+03/04/2025;Lille;Rail alu;Profilés;sortie;39;175,5 kg;1 209,00 €
+04/04/2025;Lille;Rail alu;Profilés;sortie;35;157,5 kg;1 085,00 €
+05/04/2025;Lille;Film étirable;Emballage;sortie;29;92,8 kg;406,00 €
+05/04/2025;Marseille;Tube PVC;Profilés;entrée;59;123,9 kg;460,20 €
+05/04/2025;Lyon;Palette bois;Emballage;entrée;20;440,0 kg;190,00 €
+05/04/2025;Lille;Tube PVC;Profilés;sortie;27;56,7 kg;210,60 €
+05/04/2025;Lille;Rail alu;Profilés;sortie;21;94,5 kg;651,00 €
+05/04/2025;Lyon;Charnière acier;Quincaillerie;sortie;55;49,5 kg;357,50 €
+06/04/2025;Marseille;Vis inox;Quincaillerie;sortie;14;5,6 kg;252,00 €
+06/04/2025;Lyon;Carton double;Emballage;sortie;9;16,2 kg;21,60 €
+06/04/2025;Marseille;Rail alu;Profilés;sortie;48;216,0 kg;
+07/04/2025;Nantes;Rail alu;Profilés;entrée;46;207,0 kg;1 426,00 €
+07/04/2025;Lyon;Rail alu;Profilés;entrée;29;130,5 kg;899,00 €
+07/04/2025;Lyon;Rail alu;Profilés;entrée;59;265,5 kg;1 829,00 €
+07/04/2025;Lille;Film étirable;Emballage;entrée;34;108,8 kg;
+07/04/2025;Lille;Palette bois;Emballage;sortie;47;1 034,0 kg;446,50 €
+07/04/2025;Marseille;Carton double;Emballage;sortie;34;61,2 kg;81,60 €
+07/04/2025;Lille;Film étirable;Emballage;entrée;37;118,4 kg;518,00 €
+08/04/2025;Marseille;Film étirable;Emballage;sortie;46;147,2 kg;644,00 €
+08/04/2025;Marseille;Cornière acier;Profilés;entrée;25;150,0 kg;612,50 €
+08/04/2025;Lille;Palette bois;Emballage;entrée;50;1 100,0 kg;475,00 €
+09/04/2025;Nantes;Cornière acier;Profilés;sortie;5;30,0 kg;122,50 €
+09/04/2025;Marseille;Film étirable;Emballage;sortie;1;3,2 kg;14,00 €
+09/04/2025;Marseille;Film étirable;Emballage;sortie;17;54,4 kg;238,00 €
+09/04/2025;Nantes;Charnière acier;Quincaillerie;entrée;16;14,4 kg;104,00 €
+10/04/2025;Lyon;Rail alu;Profilés;entrée;15;67,5 kg;465,00 €
+10/04/2025;Lyon;Tube PVC;Profilés;sortie;42;88,2 kg;327,60 €
+11/04/2025;Lille;Carton double;Emballage;entrée;29;52,2 kg;69,60 €
+11/04/2025;Lille;Charnière acier;Quincaillerie;entrée;20;18,0 kg;130,00 €
+11/04/2025;Lyon;Palette bois;Emballage;sortie;24;528,0 kg;228,00 €
+11/04/2025;Lille;Carton double;Emballage;entrée;29;52,2 kg;69,60 €
+12/04/2025;Lyon;Palette bois;Emballage;sortie;38;836,0 kg;361,00 €
+12/04/2025;Marseille;Rail alu;Profilés;entrée;20;90,0 kg;620,00 €
+12/04/2025;Lille;Charnière acier;Quincaillerie;entrée;54;48,6 kg;
+13/04/2025;Marseille;Carton double;Emballage;sortie;2;3,6 kg;4,80 €
+13/04/2025;Marseille;Rail alu;Profilés;sortie;13;58,5 kg;403,00 €
+13/04/2025;Marseille;Cornière acier;Profilés;sortie;8;48,0 kg;196,00 €
+13/04/2025;Nantes;Vis inox;Quincaillerie;sortie;37;14,8 kg;666,00 €
+13/04/2025;Lyon;Film étirable;Emballage;entrée;55;176,0 kg;770,00 €
+13/04/2025;Marseille;Rail alu;Profilés;sortie;50;225,0 kg;1 550,00 €
+13/04/2025;Nantes;Vis inox;Quincaillerie;entrée;35;14,0 kg;630,00 €
+13/04/2025;Nantes;Tube PVC;Profilés;entrée;54;113,4 kg;421,20 €
+14/04/2025;Marseille;Carton double;Emballage;sortie;22;39,6 kg;52,80 €
+14/04/2025;Lille;Cornière acier;Profilés;entrée;16;96,0 kg;392,00 €
+14/04/2025;Lille;Cornière acier;Profilés;entrée;16;96,0 kg;392,00 €
+14/04/2025;Marseille;Carton double;Emballage;entrée;24;43,2 kg;57,60 €
+14/04/2025;Lille;Vis inox;Quincaillerie;sortie;2;0,8 kg;36,00 €
+14/04/2025;Lille;Carton double;Emballage;sortie;15;27,0 kg;36,00 €
+14/04/2025;Nantes;Charnière acier;Quincaillerie;sortie;38;34,2 kg;247,00 €
+15/04/2025;Lyon;Cornière acier;Profilés;sortie;30;180,0 kg;735,00 €
+15/04/2025;Lille;Cornière acier;Profilés;entrée;47;282,0 kg;
+15/04/2025;Lyon;Vis inox;Quincaillerie;entrée;43;17,2 kg;774,00 €
+15/04/2025;Marseille;Tube PVC;Profilés;sortie;34;71,4 kg;265,20 €
+15/04/2025;Lyon;Rail alu;Profilés;entrée;39;175,5 kg;1 209,00 €
+15/04/2025;Lille;Film étirable;Emballage;sortie;45;144,0 kg;630,00 €
+16/04/2025;Nantes;Film étirable;Emballage;entrée;29;92,8 kg;406,00 €
+16/04/2025;Marseille;Vis inox;Quincaillerie;entrée;12;4,8 kg;216,00 €
+16/04/2025;Lyon;Palette bois;Emballage;sortie;37;814,0 kg;351,50 €
+16/04/2025;Lille;Charnière acier;Quincaillerie;entrée;49;44,1 kg;318,50 €
+16/04/2025;Marseille;Carton double;Emballage;entrée;35;63,0 kg;84,00 €
+16/04/2025;Lille;Palette bois;Emballage;sortie;32;704,0 kg;304,00 €
+16/04/2025;Lyon;Palette bois;Emballage;entrée;22;484,0 kg;209,00 €
+17/04/2025;Marseille;Palette bois;Emballage;sortie;40;880,0 kg;380,00 €
+17/04/2025;Lyon;Cornière acier;Profilés;entrée;51;306,0 kg;1 249,50 €
+17/04/2025;Marseille;Vis inox;Quincaillerie;entrée;56;22,4 kg;
+17/04/2025;Marseille;Carton double;Emballage;entrée;24;43,2 kg;57,60 €
+18/04/2025;Nantes;Palette bois;Emballage;entrée;25;550,0 kg;237,50 €
+18/04/2025;Marseille;Vis inox;Quincaillerie;sortie;60;24,0 kg;1 080,00 €
+18/04/2025;Lyon;Vis inox;Quincaillerie;sortie;23;9,2 kg;414,00 €
+19/04/2025;Lyon;Carton double;Emballage;entrée;2;3,6 kg;4,80 €
+19/04/2025;Nantes;Film étirable;Emballage;entrée;5;16,0 kg;70,00 €
+19/04/2025;Marseille;Charnière acier;Quincaillerie;entrée;28;25,2 kg;182,00 €
+19/04/2025;Lille;Film étirable;Emballage;entrée;28;89,6 kg;392,00 €
+19/04/2025;Marseille;Carton double;Emballage;entrée;44;79,2 kg;105,60 €
+19/04/2025;Marseille;Tube PVC;Profilés;entrée;60;126,0 kg;468,00 €
+19/04/2025;Lyon;Carton double;Emballage;sortie;26;46,8 kg;62,40 €
+20/04/2025;Marseille;Charnière acier;Quincaillerie;entrée;10;9,0 kg;65,00 €
+20/04/2025;Nantes;Cornière acier;Profilés;entrée;10;60,0 kg;245,00 €
+20/04/2025;Lyon;Palette bois;Emballage;entrée;47;1 034,0 kg;446,50 €
+20/04/2025;Nantes;Tube PVC;Profilés;entrée;5;10,5 kg;
+20/04/2025;Marseille;Cornière acier;Profilés;entrée;NA;72,0 kg;294,00 €
+20/04/2025;Lyon;Tube PVC;Profilés;sortie;48;100,8 kg;374,40 €
+20/04/2025;Marseille;Rail alu;Profilés;entrée;42;189,0 kg;1 302,00 €
+20/04/2025;Nantes;Carton double;Emballage;entrée;32;57,6 kg;76,80 €
+20/04/2025;Marseille;Cornière acier;Profilés;sortie;3;18,0 kg;73,50 €
+21/04/2025;Lille;Carton double;Emballage;entrée;17;30,6 kg;40,80 €
+21/04/2025;Marseille;Vis inox;Quincaillerie;entrée;32;12,8 kg;576,00 €
+22/04/2025;Nantes;Carton double;Emballage;entrée;21;37,8 kg;50,40 €
+22/04/2025;Nantes;Rail alu;Profilés;entrée;9;40,5 kg;279,00 €
+23/04/2025;Lille;Rail alu;Profilés;sortie;36;162,0 kg;1 116,00 €
+23/04/2025;Nantes;Tube PVC;Profilés;sortie;7;14,7 kg;54,60 €
+23/04/2025;Lyon;Tube PVC;Profilés;sortie;50;105,0 kg;390,00 €
+23/04/2025;Lyon;Tube PVC;Profilés;entrée;35;73,5 kg;273,00 €
+23/04/2025;Marseille;Rail alu;Profilés;entrée;49;220,5 kg;1 519,00 €
+24/04/2025;Lyon;Carton double;Emballage;entrée;49;88,2 kg;117,60 €
+24/04/2025;Lyon;Palette bois;Emballage;entrée;28;616,0 kg;266,00 €
+25/04/2025;Nantes;Film étirable;Emballage;entrée;18;57,6 kg;252,00 €
+25/04/2025;Lyon;Palette bois;Emballage;entrée;54;1 188,0 kg;513,00 €
+25/04/2025;Nantes;Cornière acier;Profilés;sortie;30;180,0 kg;735,00 €
+26/04/2025;Nantes;Carton double;Emballage;entrée;16;28,8 kg;38,40 €
+26/04/2025;Lyon;Carton double;Emballage;entrée;21;37,8 kg;50,40 €
+26/04/2025;Lyon;Vis inox;Quincaillerie;entrée;24;9,6 kg;432,00 €
+26/04/2025;Nantes;Cornière acier;Profilés;entrée;28;168,0 kg;686,00 €
+27/04/2025;Lille;Carton double;Emballage;entrée;42;75,6 kg;100,80 €
+28/04/2025;Marseille;Palette bois;Emballage;entrée;47;1 034,0 kg;446,50 €
+28/04/2025;Lyon;Film étirable;Emballage;entrée;40;128,0 kg;560,00 €
+28/04/2025;Nantes;Charnière acier;Quincaillerie;sortie;6;5,4 kg;39,00 €
+28/04/2025;Marseille;Carton double;Emballage;sortie;5;9,0 kg;12,00 €
+28/04/2025;Nantes;Vis inox;Quincaillerie;entrée;17;6,8 kg;306,00 €
+29/04/2025;Marseille;Charnière acier;Quincaillerie;sortie;39;35,1 kg;253,50 €
+29/04/2025;Lyon;Rail alu;Profilés;sortie;15;67,5 kg;465,00 €
+29/04/2025;Marseille;Film étirable;Emballage;entrée;59;188,8 kg;826,00 €
+29/04/2025;Nantes;Rail alu;Profilés;sortie;59;265,5 kg;1 829,00 €
+29/04/2025;Lille;Cornière acier;Profilés;entrée;13;78,0 kg;318,50 €
+29/04/2025;Nantes;Film étirable;Emballage;sortie;3;9,6 kg;42,00 €
+30/04/2025;Nantes;Cornière acier;Profilés;sortie;7;42,0 kg;171,50 €
+30/04/2025;Lyon;Carton double;Emballage;sortie;45;81,0 kg;108,00 €
+30/04/2025;Lyon;Film étirable;Emballage;entrée;44;140,8 kg;616,00 €
+30/04/2025;Lille;Cornière acier;Profilés;entrée;23;138,0 kg;563,50 €
+30/04/2025;Lyon;Carton double;Emballage;entrée;30;54,0 kg;72,00 €
+30/04/2025;Lyon;Carton double;Emballage;sortie;11;19,8 kg;26,40 €
+01/05/2025;Nantes;Tube PVC;Profilés;sortie;36;75,6 kg;280,80 €
+01/05/2025;Marseille;Tube PVC;Profilés;sortie;46;96,6 kg;358,80 €
+01/05/2025;Lille;Cornière acier;Profilés;sortie;10;60,0 kg;245,00 €
+01/05/2025;Lille;Cornière acier;Profilés;entrée;23;138,0 kg;563,50 €
+02/05/2025;Nantes;Tube PVC;Profilés;entrée;1;2,1 kg;7,80 €
+02/05/2025;Lille;Rail alu;Profilés;sortie;25;112,5 kg;775,00 €
+02/05/2025;Lyon;Vis inox;Quincaillerie;sortie;6;2,4 kg;108,00 €
+02/05/2025;Lyon;Tube PVC;Profilés;entrée;48;100,8 kg;374,40 €
+02/05/2025;Lille;Rail alu;Profilés;sortie;46;207,0 kg;1 426,00 €
+03/05/2025;Marseille;Vis inox;Quincaillerie;entrée;22;8,8 kg;396,00 €
+03/05/2025;Marseille;Carton double;Emballage;sortie;46;82,8 kg;110,40 €
+03/05/2025;Lyon;Vis inox;Quincaillerie;entrée;2;0,8 kg;36,00 €
+03/05/2025;Nantes;Cornière acier;Profilés;entrée;2;12,0 kg;49,00 €
+03/05/2025;Nantes;Cornière acier;Profilés;entrée;14;84,0 kg;343,00 €
+03/05/2025;Lyon;Carton double;Emballage;sortie;52;93,6 kg;124,80 €
+04/05/2025;Lyon;Charnière acier;Quincaillerie;sortie;1;0,9 kg;6,50 €
+04/05/2025;Marseille;Palette bois;Emballage;entrée;12;264,0 kg;114,00 €
+04/05/2025;Lyon;Charnière acier;Quincaillerie;entrée;20;18,0 kg;130,00 €
+04/05/2025;Marseille;Carton double;Emballage;entrée;40;72,0 kg;96,00 €
+04/05/2025;Lyon;Film étirable;Emballage;sortie;36;115,2 kg;504,00 €
+04/05/2025;Lyon;Palette bois;Emballage;sortie;53;1 166,0 kg;503,50 €
+05/05/2025;Marseille;Carton double;Emballage;sortie;33;59,4 kg;79,20 €
+05/05/2025;Lille;Vis inox;Quincaillerie;entrée;18;7,2 kg;324,00 €
+05/05/2025;Lyon;Film étirable;Emballage;entrée;54;172,8 kg;756,00 €
+05/05/2025;Lyon;Palette bois;Emballage;entrée;35;770,0 kg;332,50 €
+06/05/2025;Lille;Charnière acier;Quincaillerie;sortie;46;41,4 kg;299,00 €
+06/05/2025;Lyon;Carton double;Emballage;entrée;55;99,0 kg;132,00 €
+06/05/2025;Marseille;Vis inox;Quincaillerie;sortie;40;16,0 kg;720,00 €
+06/05/2025;Nantes;Palette bois;Emballage;entrée;4;88,0 kg;38,00 €
+07/05/2025;Lyon;Rail alu;Profilés;sortie;32;144,0 kg;992,00 €
+07/05/2025;Lille;Palette bois;Emballage;entrée;4;88,0 kg;38,00 €
+07/05/2025;Lyon;Carton double;Emballage;sortie;46;82,8 kg;110,40 €
+07/05/2025;Marseille;Tube PVC;Profilés;entrée;23;48,3 kg;179,40 €
+07/05/2025;Lyon;Rail alu;Profilés;entrée;7;31,5 kg;217,00 €
+07/05/2025;Lille;Tube PVC;Profilés;sortie;9;18,9 kg;70,20 €
+08/05/2025;Lille;Charnière acier;Quincaillerie;sortie;24;21,6 kg;156,00 €
+08/05/2025;Nantes;Carton double;Emballage;sortie;30;54,0 kg;72,00 €
+08/05/2025;Lille;Cornière acier;Profilés;entrée;23;138,0 kg;563,50 €
+08/05/2025;Nantes;Film étirable;Emballage;entrée;36;115,2 kg;504,00 €
+09/05/2025;Lille;Carton double;Emballage;entrée;15;27,0 kg;36,00 €
+10/05/2025;Lyon;Cornière acier;Profilés;entrée;5;30,0 kg;122,50 €
+10/05/2025;Marseille;Rail alu;Profilés;sortie;45;202,5 kg;1 395,00 €
+10/05/2025;Lille;Charnière acier;Quincaillerie;sortie;43;38,7 kg;279,50 €
+10/05/2025;Marseille;Tube PVC;Profilés;entrée;59;123,9 kg;460,20 €
+11/05/2025;Nantes;Carton double;Emballage;sortie;8;14,4 kg;19,20 €
+11/05/2025;Marseille;Rail alu;Profilés;entrée;52;234,0 kg;1 612,00 €
+11/05/2025;Lyon;Palette bois;Emballage;sortie;21;462,0 kg;199,50 €
+12/05/2025;Lille;Cornière acier;Profilés;entrée;46;276,0 kg;1 127,00 €
+12/05/2025;Marseille;Palette bois;Emballage;entrée;4;88,0 kg;38,00 €
+13/05/2025;Lyon;Charnière acier;Quincaillerie;entrée;43;38,7 kg;279,50 €
+13/05/2025;Nantes;Charnière acier;Quincaillerie;entrée;51;45,9 kg;331,50 €
+13/05/2025;Nantes;Cornière acier;Profilés;entrée;20;120,0 kg;490,00 €
+13/05/2025;Marseille;Film étirable;Emballage;entrée;48;153,6 kg;672,00 €
+14/05/2025;Nantes;Rail alu;Profilés;sortie;58;261,0 kg;1 798,00 €
+14/05/2025;Lille;Carton double;Emballage;entrée;41;73,8 kg;98,40 €
+14/05/2025;Lyon;Tube PVC;Profilés;sortie;11;23,1 kg;85,80 €
+14/05/2025;Lille;Charnière acier;Quincaillerie;entrée;29;26,1 kg;188,50 €
+14/05/2025;Marseille;Film étirable;Emballage;sortie;42;134,4 kg;588,00 €
+15/05/2025;Nantes;Tube PVC;Profilés;entrée;20;42,0 kg;156,00 €
+15/05/2025;Lyon;Carton double;Emballage;sortie;55;99,0 kg;132,00 €
+15/05/2025;Nantes;Charnière acier;Quincaillerie;entrée;31;27,9 kg;201,50 €
+15/05/2025;Nantes;Vis inox;Quincaillerie;sortie;13;5,2 kg;234,00 €
+16/05/2025;Marseille;Rail alu;Profilés;entrée;13;58,5 kg;403,00 €
+17/05/2025;Marseille;Vis inox;Quincaillerie;entrée;32;12,8 kg;576,00 €
+17/05/2025;Lille;Palette bois;Emballage;sortie;41;902,0 kg;389,50 €
+17/05/2025;Lyon;Charnière acier;Quincaillerie;sortie;42;37,8 kg;273,00 €
+17/05/2025;Nantes;Cornière acier;Profilés;entrée;10;60,0 kg;245,00 €
+17/05/2025;Nantes;Palette bois;Emballage;entrée;1;22,0 kg;9,50 €
+17/05/2025;Lille;Tube PVC;Profilés;sortie;48;100,8 kg;374,40 €
+18/05/2025;Lyon;Cornière acier;Profilés;entrée;26;156,0 kg;637,00 €
+18/05/2025;Lyon;Cornière acier;Profilés;sortie;35;210,0 kg;857,50 €
+18/05/2025;Lille;Film étirable;Emballage;sortie;52;166,4 kg;728,00 €
+18/05/2025;Lyon;Tube PVC;Profilés;entrée;23;48,3 kg;179,40 €
+18/05/2025;Marseille;Film étirable;Emballage;sortie;31;99,2 kg;434,00 €
+18/05/2025;Marseille;Rail alu;Profilés;entrée;2;9,0 kg;62,00 €
+18/05/2025;Lille;Tube PVC;Profilés;entrée;48;100,8 kg;374,40 €
+19/05/2025;Lille;Vis inox;Quincaillerie;entrée;52;20,8 kg;936,00 €
+19/05/2025;Lille;Film étirable;Emballage;entrée;51;163,2 kg;
+19/05/2025;Nantes;Tube PVC;Profilés;entrée;2;4,2 kg;15,60 €
+19/05/2025;Lille;Rail alu;Profilés;entrée;46;207,0 kg;1 426,00 €
+19/05/2025;Marseille;Vis inox;Quincaillerie;entrée;54;21,6 kg;972,00 €
+19/05/2025;Lille;Charnière acier;Quincaillerie;entrée;20;18,0 kg;130,00 €
+20/05/2025;Marseille;Carton double;Emballage;sortie;26;46,8 kg;62,40 €
+20/05/2025;Nantes;Rail alu;Profilés;entrée;13;58,5 kg;403,00 €
+20/05/2025;Lille;Palette bois;Emballage;entrée;36;792,0 kg;342,00 €
+20/05/2025;Lille;Carton double;Emballage;entrée;56;100,8 kg;134,40 €
+20/05/2025;Lyon;Vis inox;Quincaillerie;sortie;32;12,8 kg;576,00 €
+20/05/2025;Lyon;Film étirable;Emballage;entrée;27;86,4 kg;378,00 €
+21/05/2025;Marseille;Vis inox;Quincaillerie;sortie;53;21,2 kg;954,00 €
+21/05/2025;Nantes;Tube PVC;Profilés;sortie;25;52,5 kg;195,00 €
+21/05/2025;Lille;Rail alu;Profilés;entrée;38;171,0 kg;1 178,00 €
+21/05/2025;Marseille;Charnière acier;Quincaillerie;entrée;5;4,5 kg;32,50 €
+22/05/2025;Nantes;Rail alu;Profilés;sortie;57;256,5 kg;1 767,00 €
+22/05/2025;Nantes;Vis inox;Quincaillerie;sortie;25;10,0 kg;450,00 €
+22/05/2025;Lyon;Charnière acier;Quincaillerie;sortie;5;4,5 kg;32,50 €
+22/05/2025;Lyon;Rail alu;Profilés;entrée;11;49,5 kg;341,00 €
+23/05/2025;Marseille;Rail alu;Profilés;entrée;1;4,5 kg;31,00 €
+23/05/2025;Lille;Vis inox;Quincaillerie;entrée;34;13,6 kg;612,00 €
+23/05/2025;Marseille;Vis inox;Quincaillerie;sortie;19;7,6 kg;342,00 €
+24/05/2025;Marseille;Charnière acier;Quincaillerie;entrée;35;31,5 kg;227,50 €
+24/05/2025;Marseille;Rail alu;Profilés;entrée;50;225,0 kg;1 550,00 €
+24/05/2025;Nantes;Rail alu;Profilés;sortie;35;157,5 kg;1 085,00 €
+24/05/2025;Nantes;Cornière acier;Profilés;entrée;46;276,0 kg;1 127,00 €
+24/05/2025;Marseille;Carton double;Emballage;sortie;47;84,6 kg;112,80 €
+24/05/2025;Lyon;Cornière acier;Profilés;entrée;31;186,0 kg;759,50 €
+25/05/2025;Nantes;Charnière acier;Quincaillerie;entrée;35;31,5 kg;227,50 €
+25/05/2025;Lyon;Cornière acier;Profilés;entrée;18;108,0 kg;441,00 €
+25/05/2025;Nantes;Palette bois;Emballage;sortie;58;1 276,0 kg;551,00 €
+25/05/2025;Lille;Vis inox;Quincaillerie;entrée;59;23,6 kg;1 062,00 €
+25/05/2025;Lille;Tube PVC;Profilés;sortie;57;119,7 kg;
+26/05/2025;Lyon;Cornière acier;Profilés;sortie;30;180,0 kg;735,00 €
+26/05/2025;Lyon;Palette bois;Emballage;sortie;51;1 122,0 kg;484,50 €
+27/05/2025;Lille;Cornière acier;Profilés;entrée;17;102,0 kg;416,50 €
+27/05/2025;Marseille;Charnière acier;Quincaillerie;entrée;23;20,7 kg;149,50 €
+28/05/2025;Lille;Palette bois;Emballage;entrée;56;1 232,0 kg;532,00 €
+28/05/2025;Lyon;Cornière acier;Profilés;entrée;22;132,0 kg;539,00 €
+28/05/2025;Lyon;Film étirable;Emballage;entrée;35;112,0 kg;490,00 €
+28/05/2025;Lyon;Rail alu;Profilés;sortie;4;18,0 kg;124,00 €
+29/05/2025;Lille;Cornière acier;Profilés;entrée;3;18,0 kg;73,50 €
+29/05/2025;Nantes;Vis inox;Quincaillerie;sortie;60;24,0 kg;1 080,00 €
+29/05/2025;Lille;Tube PVC;Profilés;entrée;19;39,9 kg;148,20 €
+30/05/2025;Marseille;Film étirable;Emballage;sortie;32;102,4 kg;448,00 €
+30/05/2025;Nantes;Film étirable;Emballage;entrée;53;169,6 kg;742,00 €
+30/05/2025;Lille;Tube PVC;Profilés;entrée;NA;100,8 kg;374,40 €
+30/05/2025;Nantes;Film étirable;Emballage;entrée;37;118,4 kg;518,00 €
+30/05/2025;Nantes;Cornière acier;Profilés;entrée;58;348,0 kg;1 421,00 €
+31/05/2025;Nantes;Vis inox;Quincaillerie;sortie;23;9,2 kg;414,00 €
+31/05/2025;Lyon;Carton double;Emballage;sortie;23;41,4 kg;55,20 €
+31/05/2025;Marseille;Carton double;Emballage;sortie;50;90,0 kg;120,00 €
+31/05/2025;Lille;Rail alu;Profilés;entrée;19;85,5 kg;589,00 €
+31/05/2025;Lyon;Cornière acier;Profilés;entrée;43;258,0 kg;1 053,50 €
+01/06/2025;Marseille;Vis inox;Quincaillerie;entrée;53;21,2 kg;954,00 €
+01/06/2025;Marseille;Cornière acier;Profilés;sortie;54;324,0 kg;1 323,00 €
+01/06/2025;Lille;Rail alu;Profilés;entrée;7;31,5 kg;
+02/06/2025;Lyon;Vis inox;Quincaillerie;entrée;6;2,4 kg;108,00 €
+02/06/2025;Marseille;Cornière acier;Profilés;sortie;60;360,0 kg;1 470,00 €
+03/06/2025;Lille;Cornière acier;Profilés;sortie;20;120,0 kg;490,00 €
+03/06/2025;Lyon;Carton double;Emballage;sortie;24;43,2 kg;57,60 €
+04/06/2025;Marseille;Rail alu;Profilés;entrée;17;76,5 kg;527,00 €
+04/06/2025;Lyon;Carton double;Emballage;sortie;3;5,4 kg;7,20 €
+04/06/2025;Lille;Charnière acier;Quincaillerie;sortie;16;14,4 kg;104,00 €
+04/06/2025;Lyon;Charnière acier;Quincaillerie;sortie;1;0,9 kg;6,50 €
+04/06/2025;Marseille;Tube PVC;Profilés;entrée;55;115,5 kg;429,00 €
+04/06/2025;Lille;Cornière acier;Profilés;sortie;37;222,0 kg;906,50 €
+04/06/2025;Nantes;Rail alu;Profilés;entrée;46;207,0 kg;1 426,00 €
+05/06/2025;Lyon;Rail alu;Profilés;entrée;28;126,0 kg;868,00 €
+05/06/2025;Lille;Charnière acier;Quincaillerie;sortie;50;45,0 kg;325,00 €
+05/06/2025;Lille;Tube PVC;Profilés;sortie;59;123,9 kg;460,20 €
+06/06/2025;Nantes;Film étirable;Emballage;entrée;14;44,8 kg;196,00 €
+07/06/2025;Nantes;Palette bois;Emballage;entrée;1;22,0 kg;9,50 €
+08/06/2025;Marseille;Film étirable;Emballage;entrée;10;32,0 kg;140,00 €
+08/06/2025;Marseille;Rail alu;Profilés;sortie;34;153,0 kg;1 054,00 €
+08/06/2025;Nantes;Rail alu;Profilés;sortie;39;175,5 kg;1 209,00 €
+09/06/2025;Lille;Film étirable;Emballage;sortie;52;166,4 kg;728,00 €
+09/06/2025;Lyon;Film étirable;Emballage;sortie;5;16,0 kg;70,00 €
+09/06/2025;Lyon;Charnière acier;Quincaillerie;sortie;10;9,0 kg;65,00 €
+09/06/2025;Marseille;Rail alu;Profilés;sortie;40;180,0 kg;1 240,00 €
+10/06/2025;Lille;Carton double;Emballage;sortie;40;72,0 kg;96,00 €
+11/06/2025;Marseille;Cornière acier;Profilés;entrée;36;216,0 kg;882,00 €
+11/06/2025;Lyon;Rail alu;Profilés;sortie;1;4,5 kg;31,00 €
+11/06/2025;Lille;Cornière acier;Profilés;entrée;2;12,0 kg;49,00 €
+11/06/2025;Lille;Film étirable;Emballage;entrée;53;169,6 kg;742,00 €
+12/06/2025;Marseille;Vis inox;Quincaillerie;entrée;4;1,6 kg;72,00 €
+12/06/2025;Nantes;Film étirable;Emballage;entrée;4;12,8 kg;56,00 €
+12/06/2025;Marseille;Palette bois;Emballage;sortie;21;462,0 kg;199,50 €
+13/06/2025;Lille;Carton double;Emballage;sortie;52;93,6 kg;124,80 €
+13/06/2025;Lyon;Tube PVC;Profilés;entrée;18;37,8 kg;140,40 €
+13/06/2025;Lyon;Charnière acier;Quincaillerie;entrée;59;53,1 kg;383,50 €
+14/06/2025;Marseille;Rail alu;Profilés;sortie;1;4,5 kg;31,00 €
+14/06/2025;Nantes;Charnière acier;Quincaillerie;entrée;54;48,6 kg;351,00 €
+14/06/2025;Lille;Carton double;Emballage;sortie;4;7,2 kg;9,60 €
+14/06/2025;Marseille;Rail alu;Profilés;entrée;10;45,0 kg;310,00 €
+14/06/2025;Lyon;Cornière acier;Profilés;sortie;56;336,0 kg;1 372,00 €
+14/06/2025;Lille;Rail alu;Profilés;sortie;36;162,0 kg;1 116,00 €
+15/06/2025;Lyon;Cornière acier;Profilés;sortie;59;354,0 kg;1 445,50 €
+15/06/2025;Nantes;Charnière acier;Quincaillerie;entrée;5;4,5 kg;32,50 €
+15/06/2025;Marseille;Cornière acier;Profilés;entrée;27;162,0 kg;661,50 €
+15/06/2025;Marseille;Rail alu;Profilés;entrée;52;234,0 kg;1 612,00 €
+15/06/2025;Marseille;Cornière acier;Profilés;entrée;NA;90,0 kg;367,50 €
+15/06/2025;Lille;Charnière acier;Quincaillerie;entrée;33;29,7 kg;214,50 €
+16/06/2025;Lille;Cornière acier;Profilés;sortie;13;78,0 kg;318,50 €
+16/06/2025;Lyon;Film étirable;Emballage;entrée;31;99,2 kg;434,00 €
+17/06/2025;Lyon;Film étirable;Emballage;sortie;53;169,6 kg;742,00 €
+17/06/2025;Nantes;Charnière acier;Quincaillerie;entrée;38;34,2 kg;247,00 €
+17/06/2025;Lille;Rail alu;Profilés;entrée;38;171,0 kg;1 178,00 €
+17/06/2025;Marseille;Cornière acier;Profilés;entrée;60;360,0 kg;1 470,00 €
+18/06/2025;Marseille;Charnière acier;Quincaillerie;entrée;56;50,4 kg;364,00 €
+18/06/2025;Nantes;Carton double;Emballage;entrée;40;72,0 kg;96,00 €
+18/06/2025;Lyon;Tube PVC;Profilés;sortie;36;75,6 kg;280,80 €
+18/06/2025;Lille;Vis inox;Quincaillerie;entrée;28;11,2 kg;504,00 €
+19/06/2025;Nantes;Film étirable;Emballage;sortie;15;48,0 kg;210,00 €
+19/06/2025;Nantes;Cornière acier;Profilés;entrée;55;330,0 kg;1 347,50 €
+19/06/2025;Lyon;Palette bois;Emballage;entrée;46;1 012,0 kg;437,00 €
+19/06/2025;Marseille;Tube PVC;Profilés;sortie;28;58,8 kg;218,40 €
+20/06/2025;Nantes;Tube PVC;Profilés;sortie;26;54,6 kg;202,80 €
+20/06/2025;Marseille;Carton double;Emballage;sortie;50;90,0 kg;120,00 €
+20/06/2025;Lyon;Vis inox;Quincaillerie;entrée;4;1,6 kg;72,00 €
+20/06/2025;Marseille;Vis inox;Quincaillerie;entrée;42;16,8 kg;756,00 €
+22/06/2025;Lyon;Tube PVC;Profilés;sortie;56;117,6 kg;436,80 €
+22/06/2025;Nantes;Charnière acier;Quincaillerie;entrée;57;51,3 kg;370,50 €
+22/06/2025;Lyon;Charnière acier;Quincaillerie;entrée;40;36,0 kg;260,00 €
+22/06/2025;Nantes;Film étirable;Emballage;sortie;32;102,4 kg;448,00 €
+23/06/2025;Marseille;Palette bois;Emballage;sortie;16;352,0 kg;152,00 €
+23/06/2025;Lille;Charnière acier;Quincaillerie;sortie;39;35,1 kg;253,50 €
+23/06/2025;Nantes;Rail alu;Profilés;entrée;27;121,5 kg;837,00 €
+23/06/2025;Lyon;Rail alu;Profilés;sortie;49;220,5 kg;1 519,00 €
+24/06/2025;Lille;Vis inox;Quincaillerie;sortie;24;9,6 kg;432,00 €
+24/06/2025;Marseille;Film étirable;Emballage;entrée;30;96,0 kg;420,00 €
+24/06/2025;Nantes;Cornière acier;Profilés;sortie;23;138,0 kg;563,50 €
+25/06/2025;Nantes;Vis inox;Quincaillerie;sortie;19;7,6 kg;342,00 €
+25/06/2025;Nantes;Film étirable;Emballage;sortie;29;92,8 kg;406,00 €
+25/06/2025;Lille;Palette bois;Emballage;entrée;1;22,0 kg;9,50 €
+26/06/2025;Marseille;Rail alu;Profilés;entrée;20;90,0 kg;620,00 €
+26/06/2025;Marseille;Rail alu;Profilés;sortie;50;225,0 kg;1 550,00 €
+26/06/2025;Lille;Rail alu;Profilés;entrée;8;36,0 kg;248,00 €
+26/06/2025;Lyon;Tube PVC;Profilés;entrée;55;115,5 kg;429,00 €
+26/06/2025;Nantes;Rail alu;Profilés;entrée;39;175,5 kg;1 209,00 €
+27/06/2025;Lyon;Charnière acier;Quincaillerie;entrée;20;18,0 kg;130,00 €
+27/06/2025;Lille;Carton double;Emballage;entrée;60;108,0 kg;144,00 €
+27/06/2025;Nantes;Vis inox;Quincaillerie;sortie;48;19,2 kg;864,00 €
+28/06/2025;Marseille;Rail alu;Profilés;entrée;5;22,5 kg;155,00 €
+28/06/2025;Marseille;Cornière acier;Profilés;entrée;15;90,0 kg;367,50 €
+28/06/2025;Lyon;Palette bois;Emballage;sortie;26;572,0 kg;247,00 €
+29/06/2025;Lyon;Rail alu;Profilés;sortie;22;99,0 kg;682,00 €
+29/06/2025;Nantes;Cornière acier;Profilés;entrée;29;174,0 kg;710,50 €
+30/06/2025;Lyon;Carton double;Emballage;entrée;29;52,2 kg;69,60 €
+30/06/2025;Lille;Tube PVC;Profilés;sortie;28;58,8 kg;218,40 €
+30/06/2025;Marseille;Vis inox;Quincaillerie;entrée;14;5,6 kg;252,00 €
+01/07/2025;Lille;Charnière acier;Quincaillerie;sortie;42;37,8 kg;273,00 €
+01/07/2025;Lille;Film étirable;Emballage;entrée;46;147,2 kg;644,00 €
+01/07/2025;Nantes;Tube PVC;Profilés;sortie;26;54,6 kg;202,80 €
+01/07/2025;Marseille;Cornière acier;Profilés;entrée;NA;138,0 kg;563,50 €
+01/07/2025;Lyon;Film étirable;Emballage;entrée;36;115,2 kg;504,00 €
+01/07/2025;Lyon;Palette bois;Emballage;entrée;5;110,0 kg;47,50 €
+02/07/2025;Nantes;Vis inox;Quincaillerie;sortie;57;22,8 kg;1 026,00 €
+02/07/2025;Lyon;Charnière acier;Quincaillerie;sortie;21;18,9 kg;136,50 €
+02/07/2025;Lille;Rail alu;Profilés;sortie;34;153,0 kg;1 054,00 €
+03/07/2025;Lyon;Vis inox;Quincaillerie;sortie;39;15,6 kg;702,00 €
+03/07/2025;Nantes;Rail alu;Profilés;entrée;NA;211,5 kg;
+03/07/2025;Lille;Palette bois;Emballage;entrée;13;286,0 kg;123,50 €
+03/07/2025;Lille;Rail alu;Profilés;entrée;25;112,5 kg;775,00 €
+04/07/2025;Lille;Film étirable;Emballage;sortie;57;182,4 kg;798,00 €
+04/07/2025;Lille;Palette bois;Emballage;entrée;19;418,0 kg;180,50 €
+04/07/2025;Lille;Rail alu;Profilés;sortie;26;117,0 kg;806,00 €
+05/07/2025;Marseille;Palette bois;Emballage;entrée;6;132,0 kg;57,00 €
+06/07/2025;Lyon;Tube PVC;Profilés;entrée;48;100,8 kg;374,40 €
+06/07/2025;Marseille;Vis inox;Quincaillerie;entrée;38;15,2 kg;684,00 €
+06/07/2025;Lille;Cornière acier;Profilés;sortie;41;246,0 kg;1 004,50 €
+06/07/2025;Nantes;Palette bois;Emballage;entrée;32;704,0 kg;304,00 €
+06/07/2025;Nantes;Film étirable;Emballage;entrée;60;192,0 kg;840,00 €
+06/07/2025;Nantes;Vis inox;Quincaillerie;entrée;31;12,4 kg;558,00 €
+06/07/2025;Marseille;Tube PVC;Profilés;entrée;25;52,5 kg;195,00 €
+07/07/2025;Nantes;Palette bois;Emballage;entrée;2;44,0 kg;19,00 €
+07/07/2025;Nantes;Carton double;Emballage;sortie;16;28,8 kg;38,40 €
+08/07/2025;Lyon;Palette bois;Emballage;entrée;41;902,0 kg;389,50 €
+08/07/2025;Marseille;Film étirable;Emballage;entrée;18;57,6 kg;252,00 €
+08/07/2025;Lille;Cornière acier;Profilés;sortie;13;78,0 kg;318,50 €
+08/07/2025;Nantes;Palette bois;Emballage;sortie;35;770,0 kg;332,50 €
+08/07/2025;Marseille;Rail alu;Profilés;sortie;39;175,5 kg;1 209,00 €
+09/07/2025;Marseille;Carton double;Emballage;sortie;19;34,2 kg;45,60 €
+09/07/2025;Nantes;Carton double;Emballage;sortie;NA;61,2 kg;81,60 €
+09/07/2025;Lille;Carton double;Emballage;entrée;20;36,0 kg;48,00 €
+09/07/2025;Lille;Film étirable;Emballage;entrée;31;99,2 kg;434,00 €
+09/07/2025;Nantes;Charnière acier;Quincaillerie;sortie;51;45,9 kg;331,50 €
+09/07/2025;Lille;Film étirable;Emballage;sortie;30;96,0 kg;420,00 €
+10/07/2025;Marseille;Charnière acier;Quincaillerie;entrée;31;27,9 kg;201,50 €
+10/07/2025;Lyon;Carton double;Emballage;entrée;32;57,6 kg;76,80 €
+10/07/2025;Lyon;Vis inox;Quincaillerie;entrée;9;3,6 kg;162,00 €
+11/07/2025;Lyon;Vis inox;Quincaillerie;sortie;15;6,0 kg;
+11/07/2025;Lille;Carton double;Emballage;sortie;24;43,2 kg;57,60 €
+11/07/2025;Lille;Tube PVC;Profilés;entrée;46;96,6 kg;358,80 €
+12/07/2025;Nantes;Carton double;Emballage;entrée;3;5,4 kg;7,20 €
+13/07/2025;Lille;Tube PVC;Profilés;sortie;32;67,2 kg;249,60 €
+13/07/2025;Lille;Rail alu;Profilés;entrée;31;139,5 kg;961,00 €
+14/07/2025;Marseille;Palette bois;Emballage;sortie;40;880,0 kg;380,00 €
+14/07/2025;Lille;Tube PVC;Profilés;entrée;42;88,2 kg;327,60 €
+14/07/2025;Nantes;Cornière acier;Profilés;entrée;1;6,0 kg;24,50 €
+14/07/2025;Marseille;Tube PVC;Profilés;entrée;1;2,1 kg;7,80 €
+14/07/2025;Marseille;Cornière acier;Profilés;entrée;27;162,0 kg;661,50 €
+14/07/2025;Lille;Rail alu;Profilés;sortie;28;126,0 kg;868,00 €
+14/07/2025;Marseille;Carton double;Emballage;entrée;40;72,0 kg;96,00 €
+14/07/2025;Marseille;Film étirable;Emballage;sortie;24;76,8 kg;336,00 €
+15/07/2025;Nantes;Vis inox;Quincaillerie;entrée;35;14,0 kg;630,00 €
+15/07/2025;Nantes;Palette bois;Emballage;entrée;46;1 012,0 kg;437,00 €
+15/07/2025;Marseille;Film étirable;Emballage;sortie;49;156,8 kg;686,00 €
+15/07/2025;Lyon;Rail alu;Profilés;entrée;39;175,5 kg;1 209,00 €
+16/07/2025;Marseille;Charnière acier;Quincaillerie;sortie;3;2,7 kg;
+16/07/2025;Lille;Charnière acier;Quincaillerie;entrée;28;25,2 kg;182,00 €
+17/07/2025;Marseille;Rail alu;Profilés;entrée;12;54,0 kg;372,00 €
+17/07/2025;Marseille;Film étirable;Emballage;sortie;51;163,2 kg;714,00 €
+17/07/2025;Marseille;Vis inox;Quincaillerie;entrée;1;0,4 kg;18,00 €
+17/07/2025;Nantes;Cornière acier;Profilés;entrée;51;306,0 kg;1 249,50 €
+18/07/2025;Lille;Film étirable;Emballage;sortie;36;115,2 kg;504,00 €
+18/07/2025;Nantes;Film étirable;Emballage;sortie;21;67,2 kg;294,00 €
+18/07/2025;Marseille;Charnière acier;Quincaillerie;entrée;34;30,6 kg;221,00 €
+19/07/2025;Lyon;Cornière acier;Profilés;entrée;16;96,0 kg;392,00 €
+19/07/2025;Marseille;Palette bois;Emballage;sortie;9;198,0 kg;85,50 €
+19/07/2025;Nantes;Cornière acier;Profilés;sortie;35;210,0 kg;857,50 €
+19/07/2025;Nantes;Film étirable;Emballage;sortie;20;64,0 kg;280,00 €
+20/07/2025;Lille;Rail alu;Profilés;entrée;12;54,0 kg;372,00 €
+20/07/2025;Lyon;Cornière acier;Profilés;entrée;41;246,0 kg;1 004,50 €
+20/07/2025;Marseille;Film étirable;Emballage;sortie;55;176,0 kg;770,00 €
+20/07/2025;Nantes;Palette bois;Emballage;entrée;49;1 078,0 kg;465,50 €
+20/07/2025;Lyon;Charnière acier;Quincaillerie;entrée;58;52,2 kg;377,00 €
+20/07/2025;Lyon;Rail alu;Profilés;entrée;52;234,0 kg;1 612,00 €
+20/07/2025;Lyon;Charnière acier;Quincaillerie;entrée;16;14,4 kg;104,00 €
+20/07/2025;Nantes;Charnière acier;Quincaillerie;entrée;37;33,3 kg;240,50 €
+20/07/2025;Lyon;Rail alu;Profilés;entrée;33;148,5 kg;1 023,00 €
+21/07/2025;Marseille;Tube PVC;Profilés;entrée;48;100,8 kg;374,40 €
+21/07/2025;Lyon;Film étirable;Emballage;entrée;36;115,2 kg;504,00 €
+21/07/2025;Nantes;Vis inox;Quincaillerie;entrée;44;17,6 kg;792,00 €
+21/07/2025;Marseille;Cornière acier;Profilés;sortie;54;324,0 kg;1 323,00 €
+22/07/2025;Marseille;Film étirable;Emballage;sortie;44;140,8 kg;616,00 €
+22/07/2025;Nantes;Tube PVC;Profilés;entrée;17;35,7 kg;132,60 €
+22/07/2025;Nantes;Vis inox;Quincaillerie;entrée;26;10,4 kg;468,00 €
+23/07/2025;Lille;Palette bois;Emballage;entrée;28;616,0 kg;266,00 €
+23/07/2025;Lyon;Cornière acier;Profilés;entrée;55;330,0 kg;1 347,50 €
+23/07/2025;Nantes;Film étirable;Emballage;sortie;34;108,8 kg;476,00 €
+23/07/2025;Nantes;Palette bois;Emballage;entrée;57;1 254,0 kg;541,50 €
+23/07/2025;Lyon;Charnière acier;Quincaillerie;entrée;20;18,0 kg;130,00 €
+23/07/2025;Lille;Film étirable;Emballage;entrée;39;124,8 kg;546,00 €
+24/07/2025;Marseille;Film étirable;Emballage;entrée;30;96,0 kg;
+24/07/2025;Lyon;Tube PVC;Profilés;sortie;42;88,2 kg;327,60 €
+24/07/2025;Nantes;Palette bois;Emballage;entrée;20;440,0 kg;190,00 €
+24/07/2025;Marseille;Tube PVC;Profilés;entrée;2;4,2 kg;15,60 €
+25/07/2025;Lille;Film étirable;Emballage;sortie;27;86,4 kg;378,00 €
+25/07/2025;Lille;Film étirable;Emballage;entrée;52;166,4 kg;728,00 €
+25/07/2025;Marseille;Rail alu;Profilés;entrée;9;40,5 kg;279,00 €
+25/07/2025;Lille;Vis inox;Quincaillerie;sortie;36;14,4 kg;648,00 €
+25/07/2025;Lyon;Cornière acier;Profilés;entrée;19;114,0 kg;
+26/07/2025;Lyon;Palette bois;Emballage;entrée;44;968,0 kg;418,00 €
+26/07/2025;Lyon;Cornière acier;Profilés;entrée;41;246,0 kg;1 004,50 €
+26/07/2025;Lille;Charnière acier;Quincaillerie;entrée;59;53,1 kg;383,50 €
+26/07/2025;Nantes;Palette bois;Emballage;entrée;23;506,0 kg;218,50 €
+26/07/2025;Marseille;Charnière acier;Quincaillerie;entrée;30;27,0 kg;
+26/07/2025;Lille;Charnière acier;Quincaillerie;entrée;12;10,8 kg;78,00 €
+26/07/2025;Marseille;Tube PVC;Profilés;sortie;6;12,6 kg;46,80 €
+26/07/2025;Marseille;Tube PVC;Profilés;sortie;3;6,3 kg;23,40 €
+27/07/2025;Nantes;Charnière acier;Quincaillerie;entrée;1;0,9 kg;6,50 €
+27/07/2025;Lyon;Tube PVC;Profilés;entrée;19;39,9 kg;148,20 €
+27/07/2025;Marseille;Charnière acier;Quincaillerie;entrée;NA;25,2 kg;182,00 €
+27/07/2025;Lille;Vis inox;Quincaillerie;entrée;44;17,6 kg;792,00 €
+27/07/2025;Lille;Film étirable;Emballage;entrée;54;172,8 kg;756,00 €
+28/07/2025;Nantes;Vis inox;Quincaillerie;sortie;7;2,8 kg;126,00 €
+28/07/2025;Nantes;Cornière acier;Profilés;entrée;39;234,0 kg;955,50 €
+28/07/2025;Nantes;Charnière acier;Quincaillerie;entrée;14;12,6 kg;91,00 €
+28/07/2025;Nantes;Film étirable;Emballage;entrée;43;137,6 kg;602,00 €
+28/07/2025;Lille;Tube PVC;Profilés;entrée;50;105,0 kg;390,00 €
+29/07/2025;Marseille;Charnière acier;Quincaillerie;entrée;31;27,9 kg;201,50 €
+29/07/2025;Nantes;Tube PVC;Profilés;sortie;10;21,0 kg;78,00 €
+29/07/2025;Lille;Charnière acier;Quincaillerie;sortie;38;34,2 kg;247,00 €
+29/07/2025;Marseille;Tube PVC;Profilés;entrée;43;90,3 kg;335,40 €
+30/07/2025;Lyon;Carton double;Emballage;sortie;46;82,8 kg;110,40 €
+30/07/2025;Nantes;Rail alu;Profilés;entrée;43;193,5 kg;1 333,00 €
+30/07/2025;Nantes;Vis inox;Quincaillerie;entrée;47;18,8 kg;846,00 €
+30/07/2025;Lille;Palette bois;Emballage;sortie;55;1 210,0 kg;522,50 €
+30/07/2025;Nantes;Rail alu;Profilés;entrée;17;76,5 kg;527,00 €
+30/07/2025;Lille;Charnière acier;Quincaillerie;entrée;10;9,0 kg;65,00 €
+30/07/2025;Lyon;Palette bois;Emballage;sortie;19;418,0 kg;180,50 €
+31/07/2025;Lyon;Palette bois;Emballage;entrée;44;968,0 kg;418,00 €
+31/07/2025;Nantes;Cornière acier;Profilés;sortie;4;24,0 kg;98,00 €
+31/07/2025;Marseille;Vis inox;Quincaillerie;entrée;38;15,2 kg;684,00 €
+31/07/2025;Nantes;Tube PVC;Profilés;sortie;1;2,1 kg;7,80 €
+01/08/2025;Marseille;Rail alu;Profilés;entrée;51;229,5 kg;1 581,00 €
+01/08/2025;Lyon;Film étirable;Emballage;entrée;56;179,2 kg;
+01/08/2025;Lille;Rail alu;Profilés;entrée;33;148,5 kg;1 023,00 €
+01/08/2025;Lille;Cornière acier;Profilés;entrée;41;246,0 kg;1 004,50 €
+01/08/2025;Lille;Rail alu;Profilés;sortie;10;45,0 kg;310,00 €
+01/08/2025;Lille;Charnière acier;Quincaillerie;entrée;28;25,2 kg;182,00 €
+02/08/2025;Lille;Charnière acier;Quincaillerie;entrée;26;23,4 kg;169,00 €
+02/08/2025;Marseille;Carton double;Emballage;sortie;38;68,4 kg;91,20 €
+02/08/2025;Lille;Cornière acier;Profilés;sortie;16;96,0 kg;392,00 €
+03/08/2025;Lyon;Rail alu;Profilés;entrée;59;265,5 kg;1 829,00 €
+04/08/2025;Marseille;Cornière acier;Profilés;entrée;27;162,0 kg;661,50 €
+04/08/2025;Lyon;Vis inox;Quincaillerie;sortie;48;19,2 kg;864,00 €
+04/08/2025;Lille;Cornière acier;Profilés;entrée;17;102,0 kg;416,50 €
+04/08/2025;Lille;Rail alu;Profilés;entrée;3;13,5 kg;93,00 €
+04/08/2025;Lyon;Palette bois;Emballage;entrée;6;132,0 kg;57,00 €
+05/08/2025;Lille;Vis inox;Quincaillerie;sortie;59;23,6 kg;1 062,00 €
+05/08/2025;Lyon;Palette bois;Emballage;sortie;50;1 100,0 kg;475,00 €
+05/08/2025;Marseille;Film étirable;Emballage;sortie;6;19,2 kg;84,00 €
+05/08/2025;Lille;Palette bois;Emballage;entrée;60;1 320,0 kg;570,00 €
+05/08/2025;Lyon;Film étirable;Emballage;sortie;25;80,0 kg;350,00 €
+06/08/2025;Nantes;Charnière acier;Quincaillerie;sortie;35;31,5 kg;227,50 €
+06/08/2025;Lyon;Rail alu;Profilés;entrée;58;261,0 kg;1 798,00 €
+06/08/2025;Lille;Vis inox;Quincaillerie;entrée;23;9,2 kg;414,00 €
+06/08/2025;Marseille;Cornière acier;Profilés;sortie;31;186,0 kg;759,50 €
+07/08/2025;Nantes;Film étirable;Emballage;sortie;19;60,8 kg;266,00 €
+07/08/2025;Marseille;Cornière acier;Profilés;entrée;36;216,0 kg;882,00 €
+08/08/2025;Lyon;Charnière acier;Quincaillerie;sortie;37;33,3 kg;240,50 €
+08/08/2025;Nantes;Tube PVC;Profilés;entrée;7;14,7 kg;54,60 €
+08/08/2025;Marseille;Tube PVC;Profilés;sortie;10;21,0 kg;78,00 €
+09/08/2025;Marseille;Rail alu;Profilés;sortie;9;40,5 kg;279,00 €
+09/08/2025;Nantes;Carton double;Emballage;entrée;36;64,8 kg;86,40 €
+09/08/2025;Lille;Palette bois;Emballage;entrée;46;1 012,0 kg;437,00 €
+10/08/2025;Lille;Tube PVC;Profilés;sortie;31;65,1 kg;241,80 €
+10/08/2025;Lille;Film étirable;Emballage;sortie;NA;169,6 kg;742,00 €
+10/08/2025;Lyon;Palette bois;Emballage;entrée;35;770,0 kg;332,50 €
+10/08/2025;Lyon;Palette bois;Emballage;entrée;54;1 188,0 kg;513,00 €
+11/08/2025;Lyon;Palette bois;Emballage;sortie;19;418,0 kg;180,50 €
+11/08/2025;Nantes;Tube PVC;Profilés;sortie;52;109,2 kg;405,60 €
+11/08/2025;Nantes;Palette bois;Emballage;sortie;33;726,0 kg;313,50 €
+11/08/2025;Marseille;Tube PVC;Profilés;sortie;17;35,7 kg;132,60 €
+11/08/2025;Nantes;Charnière acier;Quincaillerie;sortie;23;20,7 kg;149,50 €
+12/08/2025;Lyon;Cornière acier;Profilés;entrée;42;252,0 kg;1 029,00 €
+13/08/2025;Marseille;Palette bois;Emballage;sortie;14;308,0 kg;133,00 €
+13/08/2025;Marseille;Tube PVC;Profilés;entrée;31;65,1 kg;241,80 €
+13/08/2025;Marseille;Vis inox;Quincaillerie;sortie;42;16,8 kg;756,00 €
+14/08/2025;Lyon;Film étirable;Emballage;entrée;33;105,6 kg;462,00 €
+14/08/2025;Marseille;Palette bois;Emballage;sortie;56;1 232,0 kg;532,00 €
+14/08/2025;Lille;Vis inox;Quincaillerie;sortie;33;13,2 kg;594,00 €
+14/08/2025;Lille;Tube PVC;Profilés;entrée;27;56,7 kg;210,60 €
+14/08/2025;Lille;Carton double;Emballage;entrée;56;100,8 kg;134,40 €
+15/08/2025;Nantes;Rail alu;Profilés;entrée;34;153,0 kg;1 054,00 €
+15/08/2025;Lyon;Film étirable;Emballage;sortie;8;25,6 kg;112,00 €
+15/08/2025;Marseille;Vis inox;Quincaillerie;sortie;17;6,8 kg;306,00 €
+16/08/2025;Lyon;Charnière acier;Quincaillerie;entrée;23;20,7 kg;149,50 €
+16/08/2025;Lille;Tube PVC;Profilés;entrée;17;35,7 kg;132,60 €
+16/08/2025;Lille;Carton double;Emballage;entrée;39;70,2 kg;93,60 €
+16/08/2025;Marseille;Vis inox;Quincaillerie;sortie;49;19,6 kg;882,00 €
+16/08/2025;Nantes;Tube PVC;Profilés;entrée;47;98,7 kg;366,60 €
+17/08/2025;Lille;Cornière acier;Profilés;sortie;60;360,0 kg;1 470,00 €
+17/08/2025;Nantes;Rail alu;Profilés;sortie;27;121,5 kg;837,00 €
+17/08/2025;Lille;Cornière acier;Profilés;sortie;12;72,0 kg;294,00 €
+17/08/2025;Lyon;Palette bois;Emballage;sortie;48;1 056,0 kg;456,00 €
+17/08/2025;Nantes;Palette bois;Emballage;sortie;44;968,0 kg;418,00 €
+17/08/2025;Lille;Palette bois;Emballage;entrée;34;748,0 kg;323,00 €
+18/08/2025;Lyon;Carton double;Emballage;entrée;50;90,0 kg;
+18/08/2025;Lille;Cornière acier;Profilés;entrée;53;318,0 kg;1 298,50 €
+18/08/2025;Marseille;Tube PVC;Profilés;sortie;17;35,7 kg;132,60 €
+18/08/2025;Marseille;Vis inox;Quincaillerie;entrée;49;19,6 kg;882,00 €
+18/08/2025;Lille;Tube PVC;Profilés;entrée;23;48,3 kg;
+18/08/2025;Lille;Charnière acier;Quincaillerie;sortie;34;30,6 kg;221,00 €
+19/08/2025;Lille;Cornière acier;Profilés;sortie;50;300,0 kg;1 225,00 €
+19/08/2025;Nantes;Vis inox;Quincaillerie;sortie;7;2,8 kg;126,00 €
+20/08/2025;Lille;Palette bois;Emballage;sortie;3;66,0 kg;28,50 €
+20/08/2025;Lyon;Palette bois;Emballage;sortie;59;1 298,0 kg;560,50 €
+20/08/2025;Lille;Vis inox;Quincaillerie;sortie;54;21,6 kg;972,00 €
+21/08/2025;Nantes;Palette bois;Emballage;entrée;53;1 166,0 kg;503,50 €
+21/08/2025;Marseille;Charnière acier;Quincaillerie;sortie;39;35,1 kg;253,50 €
+21/08/2025;Lille;Film étirable;Emballage;sortie;38;121,6 kg;532,00 €
+21/08/2025;Nantes;Charnière acier;Quincaillerie;sortie;48;43,2 kg;312,00 €
+21/08/2025;Lille;Cornière acier;Profilés;entrée;55;330,0 kg;1 347,50 €
+21/08/2025;Lille;Tube PVC;Profilés;entrée;14;29,4 kg;109,20 €
+22/08/2025;Lille;Palette bois;Emballage;sortie;56;1 232,0 kg;532,00 €
+22/08/2025;Lyon;Charnière acier;Quincaillerie;entrée;2;1,8 kg;13,00 €
+22/08/2025;Marseille;Palette bois;Emballage;entrée;11;242,0 kg;104,50 €
+22/08/2025;Marseille;Charnière acier;Quincaillerie;sortie;17;15,3 kg;110,50 €
+22/08/2025;Lyon;Palette bois;Emballage;sortie;30;660,0 kg;285,00 €
+22/08/2025;Lyon;Palette bois;Emballage;entrée;30;660,0 kg;285,00 €
+22/08/2025;Lille;Charnière acier;Quincaillerie;entrée;53;47,7 kg;344,50 €
+22/08/2025;Lyon;Rail alu;Profilés;sortie;13;58,5 kg;403,00 €
+23/08/2025;Lille;Film étirable;Emballage;sortie;38;121,6 kg;532,00 €
+23/08/2025;Lille;Charnière acier;Quincaillerie;sortie;37;33,3 kg;240,50 €
+23/08/2025;Marseille;Charnière acier;Quincaillerie;entrée;22;19,8 kg;143,00 €
+23/08/2025;Marseille;Palette bois;Emballage;sortie;60;1 320,0 kg;570,00 €
+23/08/2025;Lille;Rail alu;Profilés;entrée;36;162,0 kg;1 116,00 €
+23/08/2025;Nantes;Cornière acier;Profilés;sortie;35;210,0 kg;857,50 €
+24/08/2025;Nantes;Rail alu;Profilés;sortie;56;252,0 kg;1 736,00 €
+24/08/2025;Nantes;Film étirable;Emballage;sortie;30;96,0 kg;420,00 €
+24/08/2025;Lille;Cornière acier;Profilés;sortie;43;258,0 kg;1 053,50 €
+24/08/2025;Nantes;Rail alu;Profilés;entrée;26;117,0 kg;806,00 €
+24/08/2025;Lille;Rail alu;Profilés;entrée;7;31,5 kg;217,00 €
+24/08/2025;Marseille;Rail alu;Profilés;entrée;16;72,0 kg;496,00 €
+25/08/2025;Nantes;Charnière acier;Quincaillerie;sortie;10;9,0 kg;65,00 €
+25/08/2025;Lyon;Charnière acier;Quincaillerie;entrée;22;19,8 kg;143,00 €
+25/08/2025;Lyon;Charnière acier;Quincaillerie;entrée;38;34,2 kg;247,00 €
+25/08/2025;Lille;Palette bois;Emballage;entrée;60;1 320,0 kg;570,00 €
+26/08/2025;Nantes;Tube PVC;Profilés;sortie;37;77,7 kg;288,60 €
+26/08/2025;Lille;Rail alu;Profilés;sortie;57;256,5 kg;1 767,00 €
+26/08/2025;Nantes;Rail alu;Profilés;sortie;25;112,5 kg;775,00 €
+26/08/2025;Marseille;Palette bois;Emballage;entrée;57;1 254,0 kg;
+26/08/2025;Lille;Film étirable;Emballage;sortie;47;150,4 kg;658,00 €
+26/08/2025;Marseille;Carton double;Emballage;entrée;29;52,2 kg;69,60 €
+27/08/2025;Lille;Vis inox;Quincaillerie;sortie;33;13,2 kg;594,00 €
+27/08/2025;Lyon;Charnière acier;Quincaillerie;sortie;45;40,5 kg;292,50 €
+27/08/2025;Lille;Film étirable;Emballage;sortie;55;176,0 kg;770,00 €
+28/08/2025;Lyon;Tube PVC;Profilés;sortie;45;94,5 kg;351,00 €
+28/08/2025;Lyon;Palette bois;Emballage;sortie;59;1 298,0 kg;560,50 €
+28/08/2025;Lyon;Palette bois;Emballage;sortie;22;484,0 kg;209,00 €
+29/08/2025;Lyon;Charnière acier;Quincaillerie;sortie;6;5,4 kg;39,00 €
+29/08/2025;Lyon;Tube PVC;Profilés;entrée;53;111,3 kg;413,40 €
+29/08/2025;Marseille;Film étirable;Emballage;sortie;6;19,2 kg;84,00 €
+30/08/2025;Nantes;Film étirable;Emballage;sortie;22;70,4 kg;308,00 €
+31/08/2025;Lyon;Film étirable;Emballage;sortie;11;35,2 kg;154,00 €
+31/08/2025;Lille;Tube PVC;Profilés;sortie;57;119,7 kg;444,60 €
+31/08/2025;Lyon;Carton double;Emballage;sortie;15;27,0 kg;36,00 €
+01/09/2025;Marseille;Palette bois;Emballage;sortie;6;132,0 kg;57,00 €
+01/09/2025;Nantes;Tube PVC;Profilés;sortie;19;39,9 kg;148,20 €
+02/09/2025;Marseille;Carton double;Emballage;sortie;55;99,0 kg;132,00 €
+02/09/2025;Nantes;Palette bois;Emballage;entrée;23;506,0 kg;218,50 €
+02/09/2025;Lyon;Rail alu;Profilés;sortie;42;189,0 kg;1 302,00 €
+02/09/2025;Nantes;Tube PVC;Profilés;sortie;44;92,4 kg;343,20 €
+03/09/2025;Marseille;Charnière acier;Quincaillerie;sortie;49;44,1 kg;318,50 €
+03/09/2025;Marseille;Charnière acier;Quincaillerie;sortie;13;11,7 kg;84,50 €
+03/09/2025;Lille;Film étirable;Emballage;entrée;33;105,6 kg;462,00 €
+03/09/2025;Nantes;Tube PVC;Profilés;entrée;19;39,9 kg;148,20 €
+03/09/2025;Nantes;Palette bois;Emballage;entrée;35;770,0 kg;332,50 €
+03/09/2025;Marseille;Rail alu;Profilés;entrée;39;175,5 kg;1 209,00 €
+04/09/2025;Marseille;Tube PVC;Profilés;entrée;30;63,0 kg;234,00 €
+04/09/2025;Lille;Palette bois;Emballage;sortie;11;242,0 kg;104,50 €
+05/09/2025;Lyon;Carton double;Emballage;sortie;13;23,4 kg;31,20 €
+05/09/2025;Lille;Cornière acier;Profilés;entrée;27;162,0 kg;661,50 €
+05/09/2025;Marseille;Charnière acier;Quincaillerie;entrée;37;33,3 kg;240,50 €
+05/09/2025;Lyon;Rail alu;Profilés;sortie;26;117,0 kg;806,00 €
+05/09/2025;Lyon;Charnière acier;Quincaillerie;entrée;11;9,9 kg;71,50 €
+05/09/2025;Lyon;Palette bois;Emballage;entrée;21;462,0 kg;199,50 €
+06/09/2025;Lille;Cornière acier;Profilés;sortie;39;234,0 kg;955,50 €
+06/09/2025;Lyon;Carton double;Emballage;entrée;22;39,6 kg;52,80 €
+06/09/2025;Marseille;Vis inox;Quincaillerie;entrée;54;21,6 kg;972,00 €
+06/09/2025;Lyon;Carton double;Emballage;sortie;10;18,0 kg;24,00 €
+06/09/2025;Lyon;Film étirable;Emballage;entrée;5;16,0 kg;70,00 €
+06/09/2025;Lille;Charnière acier;Quincaillerie;sortie;28;25,2 kg;182,00 €
+06/09/2025;Lille;Charnière acier;Quincaillerie;entrée;35;31,5 kg;227,50 €
+06/09/2025;Lille;Carton double;Emballage;entrée;32;57,6 kg;76,80 €
+07/09/2025;Marseille;Cornière acier;Profilés;entrée;31;186,0 kg;759,50 €
+07/09/2025;Marseille;Rail alu;Profilés;entrée;19;85,5 kg;589,00 €
+07/09/2025;Lyon;Charnière acier;Quincaillerie;entrée;52;46,8 kg;338,00 €
+07/09/2025;Nantes;Vis inox;Quincaillerie;sortie;53;21,2 kg;954,00 €
+07/09/2025;Marseille;Tube PVC;Profilés;entrée;35;73,5 kg;273,00 €
+07/09/2025;Lyon;Charnière acier;Quincaillerie;sortie;33;29,7 kg;214,50 €
+07/09/2025;Lille;Tube PVC;Profilés;entrée;12;25,2 kg;93,60 €
+07/09/2025;Lyon;Tube PVC;Profilés;entrée;14;29,4 kg;109,20 €
+08/09/2025;Lyon;Rail alu;Profilés;entrée;16;72,0 kg;496,00 €
+08/09/2025;Marseille;Charnière acier;Quincaillerie;sortie;26;23,4 kg;
+08/09/2025;Nantes;Carton double;Emballage;sortie;23;41,4 kg;55,20 €
+08/09/2025;Nantes;Film étirable;Emballage;sortie;54;172,8 kg;756,00 €
+08/09/2025;Nantes;Carton double;Emballage;sortie;2;3,6 kg;4,80 €
+09/09/2025;Nantes;Charnière acier;Quincaillerie;entrée;52;46,8 kg;338,00 €
+09/09/2025;Nantes;Palette bois;Emballage;entrée;20;440,0 kg;190,00 €
+09/09/2025;Lyon;Charnière acier;Quincaillerie;entrée;27;24,3 kg;175,50 €
+09/09/2025;Lyon;Rail alu;Profilés;entrée;35;157,5 kg;1 085,00 €
+09/09/2025;Lyon;Palette bois;Emballage;entrée;26;572,0 kg;247,00 €
+09/09/2025;Lille;Tube PVC;Profilés;sortie;10;21,0 kg;78,00 €
+10/09/2025;Lille;Rail alu;Profilés;sortie;12;54,0 kg;372,00 €
+10/09/2025;Lille;Rail alu;Profilés;entrée;47;211,5 kg;1 457,00 €
+10/09/2025;Nantes;Cornière acier;Profilés;entrée;4;24,0 kg;98,00 €
+10/09/2025;Marseille;Palette bois;Emballage;entrée;31;682,0 kg;294,50 €
+10/09/2025;Marseille;Rail alu;Profilés;entrée;47;211,5 kg;1 457,00 €
+11/09/2025;Marseille;Palette bois;Emballage;entrée;6;132,0 kg;57,00 €
+11/09/2025;Lille;Film étirable;Emballage;entrée;34;108,8 kg;476,00 €
+12/09/2025;Marseille;Palette bois;Emballage;sortie;14;308,0 kg;133,00 €
+12/09/2025;Lille;Rail alu;Profilés;entrée;14;63,0 kg;434,00 €
+12/09/2025;Nantes;Tube PVC;Profilés;entrée;NA;126,0 kg;468,00 €
+12/09/2025;Nantes;Vis inox;Quincaillerie;sortie;26;10,4 kg;468,00 €
+13/09/2025;Lyon;Cornière acier;Profilés;sortie;37;222,0 kg;906,50 €
+13/09/2025;Marseille;Carton double;Emballage;entrée;NA;7,2 kg;9,60 €
+13/09/2025;Nantes;Film étirable;Emballage;sortie;46;147,2 kg;644,00 €
+13/09/2025;Marseille;Vis inox;Quincaillerie;sortie;49;19,6 kg;882,00 €
+13/09/2025;Lyon;Carton double;Emballage;sortie;25;45,0 kg;60,00 €
+14/09/2025;Marseille;Charnière acier;Quincaillerie;entrée;8;7,2 kg;52,00 €
+14/09/2025;Marseille;Tube PVC;Profilés;sortie;36;75,6 kg;280,80 €
+14/09/2025;Marseille;Rail alu;Profilés;sortie;4;18,0 kg;124,00 €
+14/09/2025;Lille;Vis inox;Quincaillerie;sortie;38;15,2 kg;684,00 €
+15/09/2025;Lille;Charnière acier;Quincaillerie;entrée;4;3,6 kg;26,00 €
+15/09/2025;Lille;Vis inox;Quincaillerie;entrée;36;14,4 kg;
+15/09/2025;Lille;Charnière acier;Quincaillerie;sortie;31;27,9 kg;
+15/09/2025;Lille;Carton double;Emballage;entrée;53;95,4 kg;127,20 €
+15/09/2025;Lille;Palette bois;Emballage;entrée;27;594,0 kg;256,50 €
+15/09/2025;Nantes;Palette bois;Emballage;entrée;45;990,0 kg;427,50 €
+16/09/2025;Lyon;Rail alu;Profilés;sortie;50;225,0 kg;1 550,00 €
+16/09/2025;Lille;Tube PVC;Profilés;sortie;33;69,3 kg;257,40 €
+16/09/2025;Nantes;Palette bois;Emballage;sortie;48;1 056,0 kg;456,00 €
+16/09/2025;Marseille;Carton double;Emballage;sortie;17;30,6 kg;40,80 €
+17/09/2025;Lille;Carton double;Emballage;entrée;46;82,8 kg;110,40 €
+17/09/2025;Lyon;Rail alu;Profilés;sortie;11;49,5 kg;341,00 €
+17/09/2025;Lyon;Tube PVC;Profilés;sortie;55;115,5 kg;429,00 €
+17/09/2025;Marseille;Rail alu;Profilés;entrée;42;189,0 kg;1 302,00 €
+17/09/2025;Lille;Film étirable;Emballage;entrée;12;38,4 kg;168,00 €
+18/09/2025;Marseille;Carton double;Emballage;entrée;27;48,6 kg;64,80 €
+18/09/2025;Lyon;Cornière acier;Profilés;sortie;39;234,0 kg;955,50 €
+18/09/2025;Lille;Cornière acier;Profilés;sortie;18;108,0 kg;441,00 €
+19/09/2025;Lille;Film étirable;Emballage;entrée;20;64,0 kg;280,00 €
+19/09/2025;Lille;Vis inox;Quincaillerie;entrée;3;1,2 kg;54,00 €
+19/09/2025;Marseille;Cornière acier;Profilés;sortie;29;174,0 kg;
+19/09/2025;Lille;Film étirable;Emballage;sortie;4;12,8 kg;56,00 €
+19/09/2025;Lille;Film étirable;Emballage;entrée;57;182,4 kg;798,00 €
+20/09/2025;Lille;Tube PVC;Profilés;entrée;27;56,7 kg;210,60 €
+20/09/2025;Nantes;Palette bois;Emballage;sortie;56;1 232,0 kg;532,00 €
+20/09/2025;Lille;Vis inox;Quincaillerie;sortie;8;3,2 kg;144,00 €
+21/09/2025;Nantes;Vis inox;Quincaillerie;entrée;50;20,0 kg;900,00 €
+22/09/2025;Lille;Tube PVC;Profilés;entrée;10;21,0 kg;78,00 €
+22/09/2025;Lyon;Tube PVC;Profilés;sortie;49;102,9 kg;382,20 €
+22/09/2025;Lyon;Charnière acier;Quincaillerie;sortie;45;40,5 kg;292,50 €
+22/09/2025;Nantes;Film étirable;Emballage;entrée;42;134,4 kg;588,00 €
+23/09/2025;Lyon;Vis inox;Quincaillerie;entrée;45;18,0 kg;810,00 €
+23/09/2025;Lille;Carton double;Emballage;sortie;2;3,6 kg;
+23/09/2025;Lyon;Charnière acier;Quincaillerie;entrée;37;33,3 kg;240,50 €
+23/09/2025;Lille;Rail alu;Profilés;entrée;14;63,0 kg;434,00 €
+24/09/2025;Lille;Vis inox;Quincaillerie;entrée;58;23,2 kg;1 044,00 €
+24/09/2025;Lille;Rail alu;Profilés;entrée;20;90,0 kg;620,00 €
+25/09/2025;Lille;Film étirable;Emballage;entrée;50;160,0 kg;700,00 €
+25/09/2025;Nantes;Carton double;Emballage;sortie;54;97,2 kg;129,60 €
+25/09/2025;Lille;Tube PVC;Profilés;entrée;47;98,7 kg;366,60 €
+26/09/2025;Lyon;Film étirable;Emballage;entrée;29;92,8 kg;406,00 €
+26/09/2025;Nantes;Palette bois;Emballage;sortie;51;1 122,0 kg;484,50 €
+27/09/2025;Lyon;Cornière acier;Profilés;sortie;9;54,0 kg;220,50 €
+27/09/2025;Marseille;Tube PVC;Profilés;sortie;13;27,3 kg;101,40 €
+27/09/2025;Nantes;Charnière acier;Quincaillerie;sortie;9;8,1 kg;58,50 €
+27/09/2025;Marseille;Cornière acier;Profilés;entrée;54;324,0 kg;1 323,00 €
+27/09/2025;Nantes;Palette bois;Emballage;entrée;29;638,0 kg;275,50 €
+27/09/2025;Nantes;Tube PVC;Profilés;entrée;27;56,7 kg;210,60 €
+28/09/2025;Lyon;Vis inox;Quincaillerie;sortie;48;19,2 kg;864,00 €
+28/09/2025;Marseille;Carton double;Emballage;entrée;25;45,0 kg;60,00 €
+28/09/2025;Marseille;Carton double;Emballage;entrée;31;55,8 kg;74,40 €
+29/09/2025;Marseille;Tube PVC;Profilés;sortie;34;71,4 kg;265,20 €
+29/09/2025;Marseille;Rail alu;Profilés;sortie;51;229,5 kg;1 581,00 €
+30/09/2025;Marseille;Film étirable;Emballage;entrée;34;108,8 kg;476,00 €
+30/09/2025;Marseille;Vis inox;Quincaillerie;entrée;15;6,0 kg;270,00 €
+30/09/2025;Lyon;Vis inox;Quincaillerie;entrée;43;17,2 kg;774,00 €
+30/09/2025;Nantes;Palette bois;Emballage;entrée;28;616,0 kg;266,00 €
+30/09/2025;Lille;Charnière acier;Quincaillerie;sortie;15;13,5 kg;97,50 €
+30/09/2025;Lille;Rail alu;Profilés;entrée;17;76,5 kg;527,00 €
+01/10/2025;Nantes;Cornière acier;Profilés;entrée;28;168,0 kg;686,00 €
+01/10/2025;Lille;Tube PVC;Profilés;sortie;21;44,1 kg;163,80 €
+01/10/2025;Lille;Palette bois;Emballage;entrée;16;352,0 kg;152,00 €
+02/10/2025;Nantes;Charnière acier;Quincaillerie;sortie;22;19,8 kg;143,00 €
+02/10/2025;Lille;Film étirable;Emballage;entrée;25;80,0 kg;350,00 €
+02/10/2025;Nantes;Film étirable;Emballage;sortie;54;172,8 kg;756,00 €
+03/10/2025;Lyon;Palette bois;Emballage;sortie;18;396,0 kg;171,00 €
+03/10/2025;Marseille;Carton double;Emballage;sortie;56;100,8 kg;134,40 €
+04/10/2025;Nantes;Film étirable;Emballage;sortie;57;182,4 kg;798,00 €
+04/10/2025;Lyon;Cornière acier;Profilés;entrée;49;294,0 kg;1 200,50 €
+04/10/2025;Nantes;Cornière acier;Profilés;sortie;22;132,0 kg;539,00 €
+05/10/2025;Lyon;Tube PVC;Profilés;sortie;18;37,8 kg;140,40 €
+05/10/2025;Marseille;Rail alu;Profilés;entrée;45;202,5 kg;1 395,00 €
+05/10/2025;Lille;Charnière acier;Quincaillerie;sortie;48;43,2 kg;312,00 €
+05/10/2025;Nantes;Carton double;Emballage;sortie;49;88,2 kg;117,60 €
+06/10/2025;Nantes;Vis inox;Quincaillerie;entrée;18;7,2 kg;324,00 €
+06/10/2025;Nantes;Palette bois;Emballage;sortie;57;1 254,0 kg;541,50 €
+06/10/2025;Marseille;Charnière acier;Quincaillerie;sortie;38;34,2 kg;247,00 €
+07/10/2025;Lyon;Film étirable;Emballage;entrée;36;115,2 kg;504,00 €
+07/10/2025;Nantes;Rail alu;Profilés;sortie;14;63,0 kg;434,00 €
+08/10/2025;Lille;Charnière acier;Quincaillerie;entrée;5;4,5 kg;32,50 €
+08/10/2025;Lyon;Palette bois;Emballage;entrée;23;506,0 kg;218,50 €
+09/10/2025;Marseille;Carton double;Emballage;entrée;12;21,6 kg;28,80 €
+09/10/2025;Marseille;Rail alu;Profilés;sortie;1;4,5 kg;31,00 €
+09/10/2025;Lille;Tube PVC;Profilés;entrée;7;14,7 kg;54,60 €
+10/10/2025;Marseille;Charnière acier;Quincaillerie;sortie;1;0,9 kg;6,50 €
+10/10/2025;Nantes;Tube PVC;Profilés;sortie;37;77,7 kg;288,60 €
+10/10/2025;Lyon;Rail alu;Profilés;entrée;16;72,0 kg;496,00 €
+10/10/2025;Marseille;Vis inox;Quincaillerie;sortie;54;21,6 kg;972,00 €
+11/10/2025;Marseille;Tube PVC;Profilés;sortie;4;8,4 kg;
+11/10/2025;Lille;Film étirable;Emballage;sortie;8;25,6 kg;112,00 €
+11/10/2025;Lyon;Carton double;Emballage;sortie;45;81,0 kg;108,00 €
+11/10/2025;Lyon;Tube PVC;Profilés;entrée;47;98,7 kg;366,60 €
+11/10/2025;Lille;Tube PVC;Profilés;sortie;1;2,1 kg;7,80 €
+12/10/2025;Nantes;Cornière acier;Profilés;entrée;29;174,0 kg;710,50 €
+12/10/2025;Lyon;Rail alu;Profilés;sortie;4;18,0 kg;124,00 €
+12/10/2025;Nantes;Rail alu;Profilés;entrée;55;247,5 kg;1 705,00 €
+12/10/2025;Marseille;Palette bois;Emballage;sortie;7;154,0 kg;66,50 €
+12/10/2025;Marseille;Tube PVC;Profilés;entrée;43;90,3 kg;335,40 €
+12/10/2025;Lille;Rail alu;Profilés;sortie;8;36,0 kg;248,00 €
+13/10/2025;Lille;Rail alu;Profilés;sortie;54;243,0 kg;1 674,00 €
+13/10/2025;Nantes;Film étirable;Emballage;sortie;1;3,2 kg;14,00 €
+13/10/2025;Lille;Palette bois;Emballage;entrée;47;1 034,0 kg;446,50 €
+14/10/2025;Marseille;Tube PVC;Profilés;sortie;NA;12,6 kg;46,80 €
+15/10/2025;Lyon;Film étirable;Emballage;sortie;12;38,4 kg;168,00 €
+15/10/2025;Lille;Charnière acier;Quincaillerie;entrée;32;28,8 kg;208,00 €
+15/10/2025;Lille;Rail alu;Profilés;entrée;13;58,5 kg;403,00 €
+15/10/2025;Nantes;Carton double;Emballage;entrée;15;27,0 kg;36,00 €
+15/10/2025;Marseille;Film étirable;Emballage;entrée;34;108,8 kg;476,00 €
+15/10/2025;Lyon;Film étirable;Emballage;sortie;12;38,4 kg;168,00 €
+16/10/2025;Nantes;Rail alu;Profilés;entrée;54;243,0 kg;1 674,00 €
+16/10/2025;Lille;Palette bois;Emballage;sortie;28;616,0 kg;266,00 €
+16/10/2025;Lille;Palette bois;Emballage;entrée;50;1 100,0 kg;475,00 €
+16/10/2025;Marseille;Rail alu;Profilés;sortie;54;243,0 kg;1 674,00 €
+16/10/2025;Lyon;Carton double;Emballage;sortie;1;1,8 kg;2,40 €
+16/10/2025;Marseille;Cornière acier;Profilés;sortie;13;78,0 kg;318,50 €
+16/10/2025;Nantes;Charnière acier;Quincaillerie;sortie;19;17,1 kg;123,50 €
+17/10/2025;Nantes;Rail alu;Profilés;entrée;41;184,5 kg;1 271,00 €
+17/10/2025;Lille;Charnière acier;Quincaillerie;sortie;50;45,0 kg;325,00 €
+18/10/2025;Lyon;Charnière acier;Quincaillerie;entrée;34;30,6 kg;221,00 €
+18/10/2025;Lille;Tube PVC;Profilés;sortie;17;35,7 kg;132,60 €
+19/10/2025;Marseille;Film étirable;Emballage;sortie;33;105,6 kg;462,00 €
+19/10/2025;Lille;Carton double;Emballage;entrée;50;90,0 kg;120,00 €
+19/10/2025;Lille;Carton double;Emballage;sortie;4;7,2 kg;9,60 €
+19/10/2025;Lyon;Film étirable;Emballage;entrée;3;9,6 kg;42,00 €
+19/10/2025;Marseille;Rail alu;Profilés;entrée;4;18,0 kg;124,00 €
+20/10/2025;Nantes;Vis inox;Quincaillerie;entrée;43;17,2 kg;774,00 €
+20/10/2025;Marseille;Vis inox;Quincaillerie;entrée;NA;1,2 kg;54,00 €
+21/10/2025;Lille;Carton double;Emballage;entrée;39;70,2 kg;93,60 €
+21/10/2025;Marseille;Tube PVC;Profilés;entrée;38;79,8 kg;296,40 €
+21/10/2025;Marseille;Charnière acier;Quincaillerie;sortie;2;1,8 kg;13,00 €
+21/10/2025;Lyon;Tube PVC;Profilés;sortie;44;92,4 kg;343,20 €
+21/10/2025;Marseille;Tube PVC;Profilés;sortie;39;81,9 kg;304,20 €
+21/10/2025;Lyon;Charnière acier;Quincaillerie;sortie;23;20,7 kg;149,50 €
+21/10/2025;Nantes;Tube PVC;Profilés;entrée;16;33,6 kg;124,80 €
+21/10/2025;Lyon;Carton double;Emballage;sortie;40;72,0 kg;96,00 €
+22/10/2025;Marseille;Charnière acier;Quincaillerie;sortie;2;1,8 kg;13,00 €
+23/10/2025;Marseille;Vis inox;Quincaillerie;sortie;19;7,6 kg;342,00 €
+23/10/2025;Marseille;Carton double;Emballage;entrée;30;54,0 kg;72,00 €
+23/10/2025;Nantes;Tube PVC;Profilés;entrée;44;92,4 kg;343,20 €
+23/10/2025;Marseille;Tube PVC;Profilés;sortie;57;119,7 kg;444,60 €
+23/10/2025;Lille;Carton double;Emballage;entrée;2;3,6 kg;4,80 €
+23/10/2025;Lyon;Cornière acier;Profilés;sortie;11;66,0 kg;269,50 €
+23/10/2025;Nantes;Cornière acier;Profilés;entrée;8;48,0 kg;196,00 €
+23/10/2025;Lille;Tube PVC;Profilés;sortie;48;100,8 kg;
+24/10/2025;Lille;Rail alu;Profilés;entrée;59;265,5 kg;
+24/10/2025;Lille;Vis inox;Quincaillerie;sortie;31;12,4 kg;558,00 €
+24/10/2025;Marseille;Charnière acier;Quincaillerie;entrée;32;28,8 kg;208,00 €
+24/10/2025;Lille;Carton double;Emballage;sortie;8;14,4 kg;19,20 €
+25/10/2025;Lille;Vis inox;Quincaillerie;sortie;14;5,6 kg;252,00 €
+25/10/2025;Lille;Vis inox;Quincaillerie;sortie;60;24,0 kg;1 080,00 €
+25/10/2025;Marseille;Cornière acier;Profilés;entrée;8;48,0 kg;196,00 €
+26/10/2025;Lille;Rail alu;Profilés;sortie;18;81,0 kg;558,00 €
+26/10/2025;Nantes;Film étirable;Emballage;sortie;28;89,6 kg;392,00 €
+26/10/2025;Marseille;Rail alu;Profilés;entrée;57;256,5 kg;1 767,00 €
+26/10/2025;Lille;Cornière acier;Profilés;entrée;37;222,0 kg;906,50 €
+27/10/2025;Lyon;Rail alu;Profilés;entrée;8;36,0 kg;248,00 €
+27/10/2025;Lille;Vis inox;Quincaillerie;entrée;20;8,0 kg;360,00 €
+29/10/2025;Lyon;Palette bois;Emballage;sortie;34;748,0 kg;323,00 €
+29/10/2025;Nantes;Film étirable;Emballage;sortie;6;19,2 kg;84,00 €
+29/10/2025;Lille;Palette bois;Emballage;entrée;58;1 276,0 kg;551,00 €
+30/10/2025;Marseille;Tube PVC;Profilés;entrée;8;16,8 kg;62,40 €
+30/10/2025;Marseille;Rail alu;Profilés;sortie;48;216,0 kg;1 488,00 €
+30/10/2025;Lyon;Charnière acier;Quincaillerie;sortie;33;29,7 kg;214,50 €
+30/10/2025;Marseille;Tube PVC;Profilés;sortie;6;12,6 kg;46,80 €
+31/10/2025;Lille;Vis inox;Quincaillerie;entrée;30;12,0 kg;540,00 €
+31/10/2025;Nantes;Rail alu;Profilés;sortie;24;108,0 kg;744,00 €
+31/10/2025;Lille;Palette bois;Emballage;sortie;45;990,0 kg;427,50 €
+31/10/2025;Marseille;Palette bois;Emballage;entrée;54;1 188,0 kg;513,00 €
+31/10/2025;Lyon;Charnière acier;Quincaillerie;sortie;31;27,9 kg;201,50 €
+31/10/2025;Nantes;Charnière acier;Quincaillerie;sortie;57;51,3 kg;370,50 €
+31/10/2025;Nantes;Vis inox;Quincaillerie;sortie;2;0,8 kg;36,00 €
+31/10/2025;Marseille;Carton double;Emballage;sortie;NA;32,4 kg;43,20 €
+31/10/2025;Marseille;Palette bois;Emballage;sortie;42;924,0 kg;399,00 €
+31/10/2025;Nantes;Tube PVC;Profilés;sortie;23;48,3 kg;179,40 €
+01/11/2025;Lyon;Charnière acier;Quincaillerie;sortie;58;52,2 kg;377,00 €
+01/11/2025;Lille;Vis inox;Quincaillerie;sortie;48;19,2 kg;864,00 €
+01/11/2025;Nantes;Palette bois;Emballage;entrée;14;308,0 kg;133,00 €
+01/11/2025;Lyon;Palette bois;Emballage;entrée;21;462,0 kg;
+01/11/2025;Marseille;Tube PVC;Profilés;sortie;NA;6,3 kg;23,40 €
+01/11/2025;Lille;Tube PVC;Profilés;entrée;11;23,1 kg;85,80 €
+02/11/2025;Lille;Tube PVC;Profilés;entrée;48;100,8 kg;374,40 €
+02/11/2025;Nantes;Rail alu;Profilés;sortie;13;58,5 kg;403,00 €
+02/11/2025;Marseille;Cornière acier;Profilés;entrée;52;312,0 kg;1 274,00 €
+03/11/2025;Lille;Cornière acier;Profilés;entrée;41;246,0 kg;1 004,50 €
+03/11/2025;Lyon;Cornière acier;Profilés;entrée;50;300,0 kg;1 225,00 €
+03/11/2025;Marseille;Vis inox;Quincaillerie;sortie;51;20,4 kg;918,00 €
+04/11/2025;Marseille;Rail alu;Profilés;sortie;51;229,5 kg;1 581,00 €
+04/11/2025;Lyon;Tube PVC;Profilés;entrée;48;100,8 kg;374,40 €
+05/11/2025;Nantes;Vis inox;Quincaillerie;entrée;57;22,8 kg;1 026,00 €
+05/11/2025;Lyon;Film étirable;Emballage;sortie;24;76,8 kg;336,00 €
+06/11/2025;Marseille;Cornière acier;Profilés;sortie;42;252,0 kg;1 029,00 €
+06/11/2025;Lyon;Film étirable;Emballage;entrée;20;64,0 kg;280,00 €
+07/11/2025;Lille;Vis inox;Quincaillerie;entrée;12;4,8 kg;216,00 €
+07/11/2025;Lyon;Cornière acier;Profilés;entrée;28;168,0 kg;686,00 €
+07/11/2025;Nantes;Vis inox;Quincaillerie;entrée;13;5,2 kg;234,00 €
+07/11/2025;Lyon;Rail alu;Profilés;sortie;7;31,5 kg;217,00 €
+07/11/2025;Lyon;Film étirable;Emballage;sortie;34;108,8 kg;476,00 €
+07/11/2025;Marseille;Palette bois;Emballage;sortie;16;352,0 kg;152,00 €
+08/11/2025;Lyon;Rail alu;Profilés;entrée;26;117,0 kg;806,00 €
+08/11/2025;Lille;Vis inox;Quincaillerie;entrée;6;2,4 kg;108,00 €
+08/11/2025;Marseille;Tube PVC;Profilés;entrée;3;6,3 kg;23,40 €
+08/11/2025;Lille;Vis inox;Quincaillerie;entrée;16;6,4 kg;288,00 €
+08/11/2025;Lille;Tube PVC;Profilés;sortie;14;29,4 kg;109,20 €
+09/11/2025;Marseille;Tube PVC;Profilés;entrée;11;23,1 kg;85,80 €
+09/11/2025;Lyon;Tube PVC;Profilés;entrée;44;92,4 kg;343,20 €
+09/11/2025;Lyon;Cornière acier;Profilés;entrée;9;54,0 kg;220,50 €
+10/11/2025;Marseille;Rail alu;Profilés;entrée;49;220,5 kg;1 519,00 €
+11/11/2025;Nantes;Tube PVC;Profilés;entrée;34;71,4 kg;265,20 €
+12/11/2025;Marseille;Charnière acier;Quincaillerie;sortie;21;18,9 kg;136,50 €
+12/11/2025;Lyon;Carton double;Emballage;entrée;6;10,8 kg;14,40 €
+12/11/2025;Lille;Cornière acier;Profilés;sortie;44;264,0 kg;1 078,00 €
+12/11/2025;Lyon;Vis inox;Quincaillerie;sortie;5;2,0 kg;90,00 €
+13/11/2025;Lille;Palette bois;Emballage;sortie;54;1 188,0 kg;513,00 €
+13/11/2025;Marseille;Vis inox;Quincaillerie;sortie;25;10,0 kg;
+13/11/2025;Lyon;Palette bois;Emballage;sortie;41;902,0 kg;389,50 €
+13/11/2025;Lyon;Rail alu;Profilés;sortie;19;85,5 kg;589,00 €
+13/11/2025;Marseille;Carton double;Emballage;sortie;13;23,4 kg;31,20 €
+13/11/2025;Lyon;Film étirable;Emballage;sortie;49;156,8 kg;686,00 €
+13/11/2025;Lyon;Carton double;Emballage;sortie;7;12,6 kg;16,80 €
+14/11/2025;Nantes;Vis inox;Quincaillerie;entrée;39;15,6 kg;702,00 €
+14/11/2025;Lille;Cornière acier;Profilés;entrée;17;102,0 kg;416,50 €
+15/11/2025;Nantes;Vis inox;Quincaillerie;entrée;54;21,6 kg;972,00 €
+16/11/2025;Nantes;Cornière acier;Profilés;sortie;28;168,0 kg;686,00 €
+16/11/2025;Lille;Film étirable;Emballage;sortie;32;102,4 kg;448,00 €
+16/11/2025;Nantes;Rail alu;Profilés;entrée;36;162,0 kg;1 116,00 €
+16/11/2025;Lille;Rail alu;Profilés;sortie;2;9,0 kg;62,00 €
+16/11/2025;Lille;Rail alu;Profilés;entrée;23;103,5 kg;713,00 €
+16/11/2025;Lille;Cornière acier;Profilés;entrée;34;204,0 kg;833,00 €
+16/11/2025;Lille;Carton double;Emballage;entrée;42;75,6 kg;100,80 €
+16/11/2025;Marseille;Carton double;Emballage;entrée;6;10,8 kg;14,40 €
+17/11/2025;Lyon;Palette bois;Emballage;entrée;54;1 188,0 kg;513,00 €
+17/11/2025;Lille;Charnière acier;Quincaillerie;sortie;10;9,0 kg;65,00 €
+17/11/2025;Lille;Charnière acier;Quincaillerie;entrée;58;52,2 kg;377,00 €
+17/11/2025;Marseille;Film étirable;Emballage;entrée;7;22,4 kg;98,00 €
+17/11/2025;Lille;Charnière acier;Quincaillerie;sortie;10;9,0 kg;65,00 €
+17/11/2025;Lille;Charnière acier;Quincaillerie;sortie;10;9,0 kg;65,00 €
+18/11/2025;Lille;Carton double;Emballage;entrée;24;43,2 kg;57,60 €
+18/11/2025;Lyon;Cornière acier;Profilés;entrée;46;276,0 kg;1 127,00 €
+20/11/2025;Nantes;Film étirable;Emballage;entrée;47;150,4 kg;658,00 €
+20/11/2025;Lille;Vis inox;Quincaillerie;entrée;13;5,2 kg;234,00 €
+22/11/2025;Lille;Rail alu;Profilés;entrée;21;94,5 kg;651,00 €
+22/11/2025;Lille;Film étirable;Emballage;sortie;23;73,6 kg;322,00 €
+22/11/2025;Nantes;Vis inox;Quincaillerie;entrée;17;6,8 kg;306,00 €
+22/11/2025;Lille;Film étirable;Emballage;sortie;30;96,0 kg;420,00 €
+23/11/2025;Lille;Rail alu;Profilés;entrée;8;36,0 kg;248,00 €
+23/11/2025;Nantes;Rail alu;Profilés;sortie;31;139,5 kg;961,00 €
+23/11/2025;Lyon;Tube PVC;Profilés;sortie;5;10,5 kg;39,00 €
+23/11/2025;Lille;Palette bois;Emballage;entrée;54;1 188,0 kg;513,00 €
+23/11/2025;Nantes;Rail alu;Profilés;sortie;33;148,5 kg;1 023,00 €
+24/11/2025;Marseille;Rail alu;Profilés;entrée;30;135,0 kg;930,00 €
+24/11/2025;Lille;Charnière acier;Quincaillerie;entrée;14;12,6 kg;91,00 €
+24/11/2025;Lyon;Tube PVC;Profilés;sortie;14;29,4 kg;109,20 €
+24/11/2025;Nantes;Charnière acier;Quincaillerie;entrée;23;20,7 kg;149,50 €
+24/11/2025;Lyon;Vis inox;Quincaillerie;sortie;36;14,4 kg;648,00 €
+24/11/2025;Nantes;Carton double;Emballage;sortie;29;52,2 kg;69,60 €
+24/11/2025;Lille;Tube PVC;Profilés;sortie;60;126,0 kg;468,00 €
+25/11/2025;Marseille;Film étirable;Emballage;entrée;6;19,2 kg;84,00 €
+25/11/2025;Nantes;Tube PVC;Profilés;entrée;4;8,4 kg;31,20 €
+25/11/2025;Lyon;Tube PVC;Profilés;sortie;47;98,7 kg;366,60 €
+26/11/2025;Nantes;Rail alu;Profilés;entrée;20;90,0 kg;620,00 €
+26/11/2025;Nantes;Rail alu;Profilés;sortie;NA;18,0 kg;124,00 €
+26/11/2025;Lyon;Cornière acier;Profilés;sortie;57;342,0 kg;1 396,50 €
+27/11/2025;Lille;Vis inox;Quincaillerie;entrée;37;14,8 kg;666,00 €
+28/11/2025;Lyon;Palette bois;Emballage;entrée;26;572,0 kg;247,00 €
+28/11/2025;Lyon;Carton double;Emballage;entrée;60;108,0 kg;144,00 €
+29/11/2025;Lyon;Rail alu;Profilés;sortie;33;148,5 kg;1 023,00 €
+29/11/2025;Nantes;Rail alu;Profilés;sortie;7;31,5 kg;217,00 €
+29/11/2025;Lille;Tube PVC;Profilés;sortie;NA;88,2 kg;327,60 €
+30/11/2025;Lyon;Charnière acier;Quincaillerie;entrée;42;37,8 kg;273,00 €
+30/11/2025;Lille;Rail alu;Profilés;sortie;53;238,5 kg;1 643,00 €
+30/11/2025;Marseille;Carton double;Emballage;sortie;5;9,0 kg;12,00 €
+30/11/2025;Lyon;Tube PVC;Profilés;sortie;34;71,4 kg;265,20 €
+01/12/2025;Marseille;Tube PVC;Profilés;sortie;24;50,4 kg;187,20 €
+01/12/2025;Lille;Charnière acier;Quincaillerie;entrée;53;47,7 kg;
+01/12/2025;Lyon;Film étirable;Emballage;entrée;56;179,2 kg;784,00 €
+01/12/2025;Marseille;Vis inox;Quincaillerie;entrée;47;18,8 kg;846,00 €
+01/12/2025;Lyon;Tube PVC;Profilés;sortie;29;60,9 kg;226,20 €
+02/12/2025;Lyon;Carton double;Emballage;sortie;4;7,2 kg;9,60 €
+02/12/2025;Lille;Palette bois;Emballage;entrée;44;968,0 kg;418,00 €
+02/12/2025;Nantes;Carton double;Emballage;entrée;46;82,8 kg;110,40 €
+03/12/2025;Lille;Palette bois;Emballage;entrée;44;968,0 kg;418,00 €
+03/12/2025;Lyon;Film étirable;Emballage;entrée;46;147,2 kg;644,00 €
+03/12/2025;Lille;Tube PVC;Profilés;entrée;54;113,4 kg;421,20 €
+04/12/2025;Marseille;Vis inox;Quincaillerie;entrée;38;15,2 kg;684,00 €
+04/12/2025;Lille;Charnière acier;Quincaillerie;entrée;11;9,9 kg;71,50 €
+04/12/2025;Nantes;Film étirable;Emballage;entrée;43;137,6 kg;602,00 €
+04/12/2025;Nantes;Rail alu;Profilés;entrée;58;261,0 kg;1 798,00 €
+05/12/2025;Lille;Palette bois;Emballage;sortie;54;1 188,0 kg;513,00 €
+05/12/2025;Lyon;Palette bois;Emballage;sortie;13;286,0 kg;123,50 €
+06/12/2025;Lille;Carton double;Emballage;sortie;43;77,4 kg;103,20 €
+06/12/2025;Lyon;Tube PVC;Profilés;sortie;36;75,6 kg;280,80 €
+06/12/2025;Lille;Cornière acier;Profilés;entrée;25;150,0 kg;612,50 €
+07/12/2025;Nantes;Rail alu;Profilés;entrée;54;243,0 kg;1 674,00 €
+07/12/2025;Nantes;Carton double;Emballage;sortie;55;99,0 kg;132,00 €
+07/12/2025;Marseille;Vis inox;Quincaillerie;sortie;22;8,8 kg;396,00 €
+08/12/2025;Lyon;Charnière acier;Quincaillerie;sortie;59;53,1 kg;383,50 €
+08/12/2025;Marseille;Carton double;Emballage;entrée;27;48,6 kg;64,80 €
+09/12/2025;Lille;Palette bois;Emballage;sortie;18;396,0 kg;171,00 €
+09/12/2025;Marseille;Charnière acier;Quincaillerie;sortie;44;39,6 kg;286,00 €
+09/12/2025;Marseille;Carton double;Emballage;entrée;2;3,6 kg;4,80 €
+09/12/2025;Marseille;Charnière acier;Quincaillerie;sortie;47;42,3 kg;305,50 €
+09/12/2025;Marseille;Film étirable;Emballage;entrée;60;192,0 kg;840,00 €
+10/12/2025;Lyon;Rail alu;Profilés;sortie;54;243,0 kg;1 674,00 €
+10/12/2025;Lille;Tube PVC;Profilés;sortie;60;126,0 kg;468,00 €
+10/12/2025;Marseille;Carton double;Emballage;entrée;10;18,0 kg;24,00 €
+10/12/2025;Lille;Charnière acier;Quincaillerie;entrée;29;26,1 kg;188,50 €
+10/12/2025;Lille;Film étirable;Emballage;entrée;37;118,4 kg;518,00 €
+12/12/2025;Marseille;Vis inox;Quincaillerie;sortie;58;23,2 kg;1 044,00 €
+12/12/2025;Nantes;Palette bois;Emballage;entrée;30;660,0 kg;285,00 €
+12/12/2025;Nantes;Carton double;Emballage;sortie;39;70,2 kg;93,60 €
+13/12/2025;Marseille;Vis inox;Quincaillerie;entrée;47;18,8 kg;846,00 €
+13/12/2025;Lyon;Film étirable;Emballage;entrée;2;6,4 kg;28,00 €
+13/12/2025;Lille;Carton double;Emballage;entrée;35;63,0 kg;84,00 €
+14/12/2025;Lyon;Palette bois;Emballage;entrée;46;1 012,0 kg;437,00 €
+14/12/2025;Nantes;Tube PVC;Profilés;sortie;NA;14,7 kg;54,60 €
+14/12/2025;Nantes;Film étirable;Emballage;sortie;20;64,0 kg;280,00 €
+14/12/2025;Nantes;Film étirable;Emballage;sortie;20;64,0 kg;280,00 €
+14/12/2025;Lyon;Cornière acier;Profilés;sortie;30;180,0 kg;735,00 €
+15/12/2025;Marseille;Charnière acier;Quincaillerie;entrée;51;45,9 kg;331,50 €
+15/12/2025;Nantes;Carton double;Emballage;sortie;48;86,4 kg;115,20 €
+16/12/2025;Lille;Tube PVC;Profilés;sortie;49;102,9 kg;382,20 €
+16/12/2025;Lille;Palette bois;Emballage;entrée;35;770,0 kg;332,50 €
+17/12/2025;Nantes;Charnière acier;Quincaillerie;sortie;34;30,6 kg;221,00 €
+17/12/2025;Lille;Palette bois;Emballage;entrée;14;308,0 kg;133,00 €
+17/12/2025;Lyon;Charnière acier;Quincaillerie;entrée;8;7,2 kg;
+17/12/2025;Lille;Vis inox;Quincaillerie;entrée;19;7,6 kg;342,00 €
+17/12/2025;Lyon;Cornière acier;Profilés;sortie;5;30,0 kg;122,50 €
+17/12/2025;Nantes;Palette bois;Emballage;sortie;59;1 298,0 kg;560,50 €
+17/12/2025;Lille;Vis inox;Quincaillerie;sortie;38;15,2 kg;684,00 €
+18/12/2025;Lille;Film étirable;Emballage;entrée;19;60,8 kg;266,00 €
+18/12/2025;Marseille;Vis inox;Quincaillerie;sortie;1;0,4 kg;18,00 €
+18/12/2025;Marseille;Vis inox;Quincaillerie;entrée;20;8,0 kg;360,00 €
+18/12/2025;Lyon;Charnière acier;Quincaillerie;entrée;38;34,2 kg;247,00 €
+18/12/2025;Lille;Cornière acier;Profilés;entrée;44;264,0 kg;1 078,00 €
+18/12/2025;Lille;Carton double;Emballage;sortie;54;97,2 kg;129,60 €
+18/12/2025;Nantes;Rail alu;Profilés;entrée;16;72,0 kg;496,00 €
+19/12/2025;Lyon;Palette bois;Emballage;entrée;59;1 298,0 kg;560,50 €
+19/12/2025;Lille;Cornière acier;Profilés;entrée;9;54,0 kg;220,50 €
+20/12/2025;Marseille;Palette bois;Emballage;entrée;10;220,0 kg;95,00 €
+21/12/2025;Nantes;Charnière acier;Quincaillerie;entrée;30;27,0 kg;195,00 €
+21/12/2025;Marseille;Charnière acier;Quincaillerie;entrée;57;51,3 kg;370,50 €
+22/12/2025;Lyon;Film étirable;Emballage;sortie;42;134,4 kg;
+22/12/2025;Lyon;Palette bois;Emballage;entrée;49;1 078,0 kg;465,50 €
+22/12/2025;Nantes;Carton double;Emballage;sortie;57;102,6 kg;136,80 €
+23/12/2025;Lille;Charnière acier;Quincaillerie;entrée;48;43,2 kg;
+23/12/2025;Marseille;Charnière acier;Quincaillerie;sortie;50;45,0 kg;325,00 €
+23/12/2025;Lyon;Tube PVC;Profilés;sortie;32;67,2 kg;249,60 €
+23/12/2025;Marseille;Palette bois;Emballage;entrée;56;1 232,0 kg;532,00 €
+24/12/2025;Marseille;Rail alu;Profilés;entrée;12;54,0 kg;372,00 €
+24/12/2025;Marseille;Tube PVC;Profilés;entrée;32;67,2 kg;249,60 €
+24/12/2025;Nantes;Tube PVC;Profilés;sortie;30;63,0 kg;234,00 €
+24/12/2025;Lille;Charnière acier;Quincaillerie;sortie;47;42,3 kg;305,50 €
+24/12/2025;Lyon;Carton double;Emballage;entrée;54;97,2 kg;129,60 €
+25/12/2025;Nantes;Palette bois;Emballage;sortie;21;462,0 kg;199,50 €
+25/12/2025;Marseille;Rail alu;Profilés;entrée;20;90,0 kg;620,00 €
+25/12/2025;Marseille;Tube PVC;Profilés;entrée;23;48,3 kg;179,40 €
+25/12/2025;Nantes;Vis inox;Quincaillerie;entrée;6;2,4 kg;
+26/12/2025;Nantes;Vis inox;Quincaillerie;entrée;53;21,2 kg;954,00 €
+26/12/2025;Nantes;Film étirable;Emballage;sortie;40;128,0 kg;560,00 €
+26/12/2025;Lille;Vis inox;Quincaillerie;sortie;42;16,8 kg;756,00 €
+27/12/2025;Marseille;Film étirable;Emballage;sortie;31;99,2 kg;434,00 €
+28/12/2025;Lyon;Cornière acier;Profilés;entrée;27;162,0 kg;661,50 €
+28/12/2025;Marseille;Charnière acier;Quincaillerie;entrée;15;13,5 kg;97,50 €
+28/12/2025;Lille;Carton double;Emballage;sortie;25;45,0 kg;60,00 €
+28/12/2025;Lille;Tube PVC;Profilés;entrée;55;115,5 kg;
+28/12/2025;Lyon;Cornière acier;Profilés;entrée;8;48,0 kg;196,00 €
+29/12/2025;Nantes;Cornière acier;Profilés;sortie;36;216,0 kg;882,00 €
+30/12/2025;Lyon;Cornière acier;Profilés;sortie;11;66,0 kg;269,50 €
+30/12/2025;Lyon;Vis inox;Quincaillerie;sortie;34;13,6 kg;612,00 €
+30/12/2025;Marseille;Film étirable;Emballage;entrée;36;115,2 kg;504,00 €
+30/12/2025;Nantes;Rail alu;Profilés;entrée;51;229,5 kg;1 581,00 €
+30/12/2025;Lyon;Charnière acier;Quincaillerie;entrée;32;28,8 kg;208,00 €
+30/12/2025;Lille;Tube PVC;Profilés;sortie;3;6,3 kg;23,40 €
+30/12/2025;Lyon;Rail alu;Profilés;sortie;14;63,0 kg;434,00 €
+31/12/2025;Marseille;Tube PVC;Profilés;entrée;34;71,4 kg;265,20 €
+31/12/2025;Marseille;Cornière acier;Profilés;entrée;24;144,0 kg;588,00 €
+31/12/2025;Nantes;Carton double;Emballage;entrée;8;14,4 kg;19,20 €
+31/12/2025;Marseille;Film étirable;Emballage;entrée;58;185,6 kg;812,00 €

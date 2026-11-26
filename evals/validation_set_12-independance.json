@@ -1,0 +1,52 @@
+{
+ "jeu": "validation_set_12.json",
+ "questions": 40,
+ "comparees_a": 444,
+ "refusees": [],
+ "signalees": [
+  {
+   "id": "l-abs-01",
+   "motif": "similarité 0.60 avec validation_set_11.json:k-abs-01"
+  },
+  {
+   "id": "l-abs-03",
+   "motif": "similarité 0.50 avec validation_set_10.json:j-abs-03"
+  },
+  {
+   "id": "l-abs-03",
+   "motif": "similarité 0.50 avec validation_set_11.json:k-abs-03"
+  },
+  {
+   "id": "l-abs-04",
+   "motif": "similarité 0.71 avec validation_set_11.json:k-abs-04"
+  },
+  {
+   "id": "l-abs-04",
+   "motif": "similarité 0.71 avec validation_set_4.json:y-abs-02"
+  },
+  {
+   "id": "l-abs-04",
+   "motif": "similarité 0.50 avec validation_set_4.json:y-amb-02"
+  },
+  {
+   "id": "l-abs-04",
+   "motif": "similarité 0.56 avec validation_set_6.json:s-doc-01"
+  },
+  {
+   "id": "l-abs-04",
+   "motif": "similarité 0.62 avec validation_set_7.json:t-abs-04"
+  },
+  {
+   "id": "l-abs-04",
+   "motif": "similarité 0.50 avec audit_set.json:amb-02"
+  },
+  {
+   "id": "l-gen-01",
+   "motif": "similarité 0.50 avec validation_set_4.json:y-gen-02"
+  },
+  {
+   "id": "l-gen-02",
+   "motif": "similarité 0.75 avec validation_set_9.json:i-gen-01"
+  }
+ ]
+}

@@ -1,5 +1,10 @@
 """Vérification réelle des pages Veille IA, Innovations, Optimisation dans Firefox (sans tête), sur le service en place.
 Toute modification faite par le test (statut d'un élément) est remise dans son état d'origine."""
+
+import sys as _sys_aide
+if __name__ == "__main__" and any(_a in ("-h", "--help", "--version") for _a in _sys_aide.argv[1:]):   # V0.22 : aide sans aucun effet (audit docs/V022-SECURITE.md)
+    print(__doc__ or "Pas d'aide : lire l'en-tête du fichier.")
+    _sys_aide.exit(0)
 import json, sys, time, urllib.parse, urllib.request
 from selenium import webdriver
 from selenium.webdriver.firefox.options import Options

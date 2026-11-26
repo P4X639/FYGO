@@ -6,6 +6,11 @@ dans la même instance donne la durée de chargement (horloge interne de l'insta
 « unload: stopping model instance name=Y » juste avant un chargement est une éviction (Y libéré pour charger X).
 Usage : python3 scripts/charge-modeles.py [--depuis "2026-11-14"] [--json]   (hors bac à sable : journalctl --user)
 """
+
+import sys as _sys_aide
+if __name__ == "__main__" and any(_a in ("-h", "--help", "--version") for _a in _sys_aide.argv[1:]):   # V0.22 : aide sans aucun effet (audit docs/V022-SECURITE.md)
+    print(__doc__ or "Pas d'aide : lire l'en-tête du fichier.")
+    _sys_aide.exit(0)
 import collections
 import json
 import re

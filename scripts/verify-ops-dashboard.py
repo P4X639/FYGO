@@ -1,5 +1,10 @@
 """Vérification réelle de la section « Exploitation » du dashboard dans Firefox sans tête (lecture seule).
 Usage : python3 scripts/verify-ops-dashboard.py [BASE] [capture.png] — BASE par défaut : instance d'essai 127.0.0.1:8099."""
+
+import sys as _sys_aide
+if __name__ == "__main__" and any(_a in ("-h", "--help", "--version") for _a in _sys_aide.argv[1:]):   # V0.22 : aide sans aucun effet (audit docs/V022-SECURITE.md)
+    print(__doc__ or "Pas d'aide : lire l'en-tête du fichier.")
+    _sys_aide.exit(0)
 import sys, time
 from selenium import webdriver
 from selenium.webdriver.firefox.options import Options

@@ -7,6 +7,11 @@ Vérifie ensuite : source intacte (empreinte), v0 en lecture seule, sortie nouve
 
     flock ~/experiments/.gpu-bench.lock python3 scripts/creative-edit-guardian-trial.py var/creative/mouton.png
 """
+
+import sys as _sys_aide
+if __name__ == "__main__" and any(_a in ("-h", "--help", "--version") for _a in _sys_aide.argv[1:]):   # V0.22 : aide sans aucun effet (audit docs/V022-SECURITE.md)
+    print(__doc__ or "Pas d'aide : lire l'en-tête du fichier.")
+    _sys_aide.exit(0)
 import hashlib
 import json
 import shutil

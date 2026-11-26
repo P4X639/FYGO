@@ -13,6 +13,11 @@ Déroulé :
   6. contrôle indépendant du résultat : chiffre d'affaires recalculé ici à partir du CSV et comparé à resultats.json.
 Usage (hors bac à sable, fygo-llm actif) : python3 scripts/demo-mission-e2e.py > var/reports/jour19-demo-e2e.json
 """
+
+import sys as _sys_aide
+if __name__ == "__main__" and any(_a in ("-h", "--help", "--version") for _a in _sys_aide.argv[1:]):   # V0.22 : aide sans aucun effet (audit docs/V022-SECURITE.md)
+    print(__doc__ or "Pas d'aide : lire l'en-tête du fichier.")
+    _sys_aide.exit(0)
 import csv
 import json
 import os

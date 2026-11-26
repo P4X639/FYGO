@@ -1,0 +1,4 @@
+attente verrou 11:21:17
+verrou obtenu 11:27:41
+json_schema 2.0 s stop '{"operation":"agregat","agregat":"somme","mesure":"Quantité","filtres":[{"colonne":"Retour","operateur":"=","valeur":"oui"},{"colonne":"Canal","operateur":"=","valeur":"Web"}],"regroupement": "N° commande","ordre":"desc","top":1}'
+sans_contrainte 1.1 s stop '{"operation":"aggregate","filters":[{"field":"Retour","operator":"=","value":"oui"},{"field":"Canal","operator":"=","value":"Web"}],"aggregate":{"field":"Quantité","function":"sum"}}'

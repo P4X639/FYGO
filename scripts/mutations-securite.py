@@ -1,8 +1,26 @@
 #!/usr/bin/env python3
 """Mutations ciblées (docs/SECURITE-ADVERSARIALE.md §5) : neutralise un contrôle à la fois dans une COPIE du dépôt et vérifie
 que tests/test_securite_adversariale.py échoue. Usage : depuis un clone jetable — python3 scripts/mutations-securite.py SORTIE.json"""
-import json, subprocess, sys, re
+import json, signal, subprocess, sys, re
 from pathlib import Path
+
+# V0.22 (audit « aucune écriture ») : `--help` lançait les mutations EN PLACE (fichier de sortie « --help ») ; tuée en cours
+# (délai, SIGTERM), elle pouvait laisser un contrôle de sécurité neutralisé dans le code. Désormais : un seul argument qui
+# n'est pas une option, jamais dans le dépôt de production, et restauration garantie sur SIGTERM / SIGINT / SIGHUP.
+ROOT = Path(__file__).resolve().parent.parent
+if len(sys.argv) != 2 or sys.argv[1].startswith("-"):
+    print(__doc__)
+    sys.exit(0 if sys.argv[1:2] in (["-h"], ["--help"]) else 2)
+if ROOT == (Path.home() / "workspace" / "fygo-os").resolve() or Path.cwd().resolve() != ROOT:
+    sys.exit("refus : à lancer depuis la racine d'un clone jetable, jamais dans ~/workspace/fygo-os")
+
+
+def _stop(signum, frame):
+    raise SystemExit(128 + signum)                   # déclenche le « finally » qui restaure le fichier muté
+
+
+for _sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
+    signal.signal(_sig, _stop)
 M = [
  ("M1 Host hors boucle locale", "fygo/webauth.py", 'if (headers.get("Host") or "").lower() not in self.hosts:', 'if False:'),
  ("M2 Origin étrangère", "fygo/webauth.py", 'if o is not None and o.lower() not in self.origins:', 'if False:'),

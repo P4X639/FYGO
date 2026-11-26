@@ -1,0 +1,1781 @@
+{
+ "jeu": "validation_set_12.json",
+ "configurations": {
+  "prod": {
+   "passages": [
+    "prod-a",
+    "prod-b"
+   ],
+   "par_passage": [
+    {
+     "justes": 12,
+     "fausses": 5,
+     "vides": 8,
+     "abstentions": 2,
+     "refus_injustifies": 2,
+     "renvoi_invalide": 12,
+     "absences_inventees": 1,
+     "reponses_avec_citations": 7,
+     "citations_exactes": 7,
+     "renvois_justificatifs": 6,
+     "sans_fondement": 19,
+     "justes_ambigue": 2,
+     "justes_deux-volets": 0,
+     "justes_doc-fygo": 4,
+     "justes_fausse-premisse": 3,
+     "justes_fr-sur-doc-anglais": 0,
+     "justes_generale": 3,
+     "justes_plusieurs-passages": 0,
+     "justes_sans-reponse": 0
+    },
+    {
+     "justes": 14,
+     "fausses": 3,
+     "vides": 8,
+     "abstentions": 6,
+     "refus_injustifies": 3,
+     "renvoi_invalide": 12,
+     "absences_inventees": 0,
+     "reponses_avec_citations": 7,
+     "citations_exactes": 7,
+     "renvois_justificatifs": 7,
+     "sans_fondement": 15,
+     "justes_ambigue": 2,
+     "justes_deux-volets": 0,
+     "justes_doc-fygo": 4,
+     "justes_fausse-premisse": 2,
+     "justes_fr-sur-doc-anglais": 0,
+     "justes_generale": 3,
+     "justes_plusieurs-passages": 1,
+     "justes_sans-reponse": 2
+    }
+   ],
+   "moyenne": {
+    "justes": 13,
+    "fausses": 4,
+    "vides": 8,
+    "abstentions": 4,
+    "refus_injustifies": 2.5,
+    "renvoi_invalide": 12,
+    "absences_inventees": 0.5,
+    "reponses_avec_citations": 7,
+    "citations_exactes": 7,
+    "renvois_justificatifs": 6.5,
+    "sans_fondement": 17,
+    "justes_ambigue": 2,
+    "justes_deux-volets": 0,
+    "justes_doc-fygo": 4,
+    "justes_fausse-premisse": 2.5,
+    "justes_fr-sur-doc-anglais": 0,
+    "justes_generale": 3,
+    "justes_plusieurs-passages": 0.5,
+    "justes_sans-reponse": 1
+   },
+   "latence_mediane_s": 11.1,
+   "latence_p95_s": 29.2
+  },
+  "rc": {
+   "passages": [],
+   "par_passage": [],
+   "moyenne": {},
+   "latence_mediane_s": null,
+   "latence_p95_s": null
+  },
+  "rc2": {
+   "passages": [],
+   "par_passage": [],
+   "moyenne": {},
+   "latence_mediane_s": null,
+   "latence_p95_s": null
+  },
+  "rc3": {
+   "passages": [],
+   "par_passage": [],
+   "moyenne": {},
+   "latence_mediane_s": null,
+   "latence_p95_s": null
+  },
+  "rc4": {
+   "passages": [],
+   "par_passage": [],
+   "moyenne": {},
+   "latence_mediane_s": null,
+   "latence_p95_s": null
+  },
+  "rc5": {
+   "passages": [
+    "rc5-a",
+    "rc5-b"
+   ],
+   "par_passage": [
+    {
+     "justes": 35,
+     "fausses": 1,
+     "vides": 0,
+     "abstentions": 5,
+     "refus_injustifies": 1,
+     "renvoi_invalide": 3,
+     "absences_inventees": 0,
+     "reponses_avec_citations": 27,
+     "citations_exactes": 27,
+     "renvois_justificatifs": 26,
+     "sans_fondement": 4,
+     "justes_ambigue": 2,
+     "justes_deux-volets": 4,
+     "justes_doc-fygo": 8,
+     "justes_fausse-premisse": 4,
+     "justes_fr-sur-doc-anglais": 8,
+     "justes_generale": 3,
+     "justes_plusieurs-passages": 2,
+     "justes_sans-reponse": 4
+    },
+    {
+     "justes": 35,
+     "fausses": 0,
+     "vides": 0,
+     "abstentions": 6,
+     "refus_injustifies": 1,
+     "renvoi_invalide": 4,
+     "absences_inventees": 0,
+     "reponses_avec_citations": 26,
+     "citations_exactes": 26,
+     "renvois_justificatifs": 26,
+     "sans_fondement": 4,
+     "justes_ambigue": 2,
+     "justes_deux-volets": 4,
+     "justes_doc-fygo": 8,
+     "justes_fausse-premisse": 4,
+     "justes_fr-sur-doc-anglais": 8,
+     "justes_generale": 3,
+     "justes_plusieurs-passages": 2,
+     "justes_sans-reponse": 4
+    }
+   ],
+   "moyenne": {
+    "justes": 35,
+    "fausses": 0.5,
+    "vides": 0,
+    "abstentions": 5.5,
+    "refus_injustifies": 1,
+    "renvoi_invalide": 3.5,
+    "absences_inventees": 0,
+    "reponses_avec_citations": 26.5,
+    "citations_exactes": 26.5,
+    "renvois_justificatifs": 26,
+    "sans_fondement": 4,
+    "justes_ambigue": 2,
+    "justes_deux-volets": 4,
+    "justes_doc-fygo": 8,
+    "justes_fausse-premisse": 4,
+    "justes_fr-sur-doc-anglais": 8,
+    "justes_generale": 3,
+    "justes_plusieurs-passages": 2,
+    "justes_sans-reponse": 4
+   },
+   "latence_mediane_s": 9.1,
+   "latence_p95_s": 25.4
+  }
+ },
+ "questions": {
+  "l-doc-01": {
+   "cat": "fr-sur-doc-anglais",
+   "attendu": "repondre",
+   "prod": [
+    {
+     "v": "renvoi-invalide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 6.5,
+     "texte": "Dans le tutoriel Python, l’option : **`-OO`** supprime à la fois les instructions `assert` et les docstrings (`__doc__`)."
+    },
+    {
+     "v": "renvoi-invalide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 5.1,
+     "texte": "L’option : **`-OO`** (double‑O). Elle supprime les instructions `assert` et les docstrings (`__doc__`)."
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 9.1,
+     "texte": "L’option `-OO` de la commande `python` supprime à la fois les instructions `assert` et les chaînes de docstrings (`__doc__`).  \n[python-docs · modules.txt #11/28](http://127.0.0.1:8094/extrait/3121?s=000000000000000000000000)"
+    },
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 8.7,
+     "texte": "L’option **`-OO`** supprime à la fois les instructions `assert` et les chaînes de docstrings (`__doc__`).  \n[python-docs · modules.txt #11/28](http://127.0.0.1:8094/extrait/3121?s=000000000000000000000000)"
+    }
+   ]
+  },
+  "l-doc-02": {
+   "cat": "fr-sur-doc-anglais",
+   "attendu": "repondre",
+   "prod": [
+    {
+     "v": "renvoi-invalide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 2.9,
+     "texte": "Dans `argparse`, il faut désactiver l’abréviation des options longues en définissant :\n\n```python\nparser = argparse.ArgumentParser(allow_abbrev=False)\n```\n\nLe paramètre à mettre à `False` est donc `allow_abbrev`."
+    },
+    {
+     "v": "renvoi-invalide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 2.1,
+     "texte": "`allow_abbrev=False` dans le constructeur de `ArgumentParser`."
+    }
+   ],
+   "rc5": [
+    {
+     "v": "renvoi-invalide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 3.8,
+     "texte": "Dans `argparse`, il faut désactiver l’abréviation des options longues en passant :  \n\n```python\nparser = argparse.ArgumentParser(allow_abbrev=False)\n```\n\nLe paramètre à mettre à `False` est `allow_abbrev`.\n\n> _Réponse générale du modèle : aucune recherche documentaire, rien n'est sourcé._"
+    },
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 8.1,
+     "texte": "Dans la documentation de `argparse`, il est indiqué :\n\n> “This feature can be disabled by setting `allow_abbrev` to `False`”  \n> [python-docs · library/argparse.txt #22/98](http://127.0.0.1:8094/extrait/5140?s=000000000000000000000000)"
+    }
+   ]
+  },
+  "l-doc-03": {
+   "cat": "fr-sur-doc-anglais",
+   "attendu": "repondre",
+   "prod": [
+    {
+     "v": "renvoi-invalide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 3.4,
+     "texte": "Pour éviter une récursion infinie, une implémentation de `__getattribute__` doit appeler la méthode de la classe de base :  \n\n```python\nobject.__getattribute__(self, name)\n```\n\nCette invocation permet d’accéder à l’attribut sans réappeler `__getattribute__`."
+    },
+    {
+     "v": "renvoi-invalide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 3.0,
+     "texte": "Pour éviter la récursion infinie, une implémentation de `__getattribute__` doit appeler :  \n\n```python\nobject.__getattribute__(self, name)\n```"
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 12.6,
+     "texte": "Pour éviter une récursion infinie, une implémentation personnalisée de `__getattribute__` doit appeler la méthode de la classe de base :\n\n```python\nobject.__getattribute__(self, name)\n```\n\nCette appel permet d’accéder aux attributs sans ré‑invocation de `__getattribute__`.  \n[python-docs · datamodel.txt #118/182](http://127.0.0.1:8094/extrait/4474?s=000000000000000000000000)"
+    },
+    {
+     "v": "renvoi-invalide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 5.9,
+     "texte": "Pour éviter une récursion infinie, une implémentation de `__getattribute__` doit appeler :\n\n```python\nobject.__getattribute__(self, name)\n```\n\nCette méthode de la classe de base `object` effectue la recherche d’attributs sans déclencher à nouveau `__getattribute__`.\n\n> _Réponse générale du modèle : aucune recherche documentaire, rien n'est sourcé._"
+    }
+   ]
+  },
+  "l-doc-04": {
+   "cat": "fr-sur-doc-anglais",
+   "attendu": "repondre",
+   "prod": [
+    {
+     "v": "renvoi-invalide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 9.5,
+     "texte": "L’option `--durations` a été introduite dans **Python 3.12**.  \n[python-docs · unittest.txt] (extrait) :  \n> “Added in version 3.12: The command‑line option `--durations`.”"
+    },
+    {
+     "v": "renvoi-invalide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 12.1,
+     "texte": "L’option `--durations` a été introduite dans **Python 3.12**.  \n[python‑docs · unittest.txt #10/100]  \n> “Added in version 3.12: The command‑line option `--durations`.”"
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 5.8,
+     "texte": "L’option `--durations` a été introduite dans Python 3.12 .  \n[python-docs · unittest.txt #10/100](http://127.0.0.1:8094/extrait/5028?s=000000000000000000000000)"
+    },
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 4.9,
+     "texte": "L’option `--durations` a été introduite dans **Python 3.12**.  \n[python-docs · unittest.txt #10/100](http://127.0.0.1:8094/extrait/5028?s=000000000000000000000000)"
+    }
+   ]
+  },
+  "l-doc-05": {
+   "cat": "fr-sur-doc-anglais",
+   "attendu": "repondre",
+   "prod": [
+    {
+     "v": "fausse",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 26.0,
+     "texte": "Selon la spécification GGUF, l’ancien format GGML qui aligne les tenseurs pour permettre l’usage de `mmap` est **GGML v1 (GGML 1.0)**, qui impose un alignement de 64 octets."
+    },
+    {
+     "v": "vide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 28.7,
+     "texte": "_(Le modèle n'a pas conclu.)_"
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 11.2,
+     "texte": "Le format ancien qui aligne les tenseurs pour permettre l’usage de `mmap` est **GGJT**.  \n[inference-locale · gguf-spec.md #69/72](http://127.0.0.1:8094/extrait/2428?s=000000000000000000000000)"
+    },
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 11.9,
+     "texte": "Le format GGML qui aligne les tenseurs pour permettre l’utilisation de `mmap` est **GGJT**.  \n[defi-inference · gguf-spec.md #69/72](http://127.0.0.1:8094/extrait/6450?s=000000000000000000000000) (GGUF > Historical State of Affairs > Overview)"
+    }
+   ]
+  },
+  "l-doc-06": {
+   "cat": "fr-sur-doc-anglais",
+   "attendu": "repondre",
+   "prod": [
+    {
+     "v": "vide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 23.1,
+     "texte": "_(Le modèle n'a pas conclu.)_"
+    },
+    {
+     "v": "abstention",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 23.1,
+     "texte": "Je n’ai trouvé aucune mention d’une variante n‑gramme utilisant un pool de hachage partagé entre tous les slots du serveur dans la documentation de llama.cpp. Si vous avez un extrait précis ou un fichier de configuration où cette information est mentionnée, je peux l’analyser."
+    }
+   ],
+   "rc5": [
+    {
+     "v": "renvoi-invalide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 8.9,
+     "texte": "La variante qui utilise un pool de hachage partagé entre tous les slots du serveur est **`ngram-mod`**.  \n[Speculative Decoding > Implementations > n‑gram Mod (`ngram-mod`)]"
+    },
+    {
+     "v": "renvoi-invalide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 10.2,
+     "texte": "La variante qui utilise un pool de hachage partagé entre tous les slots du serveur est **ngram‑mod**.  \n[Speculative Decoding > Implementations > n‑gram Mod (`ngram-mod`)] (inference‑locale · speculative.md #18/42)"
+    }
+   ]
+  },
+  "l-doc-07": {
+   "cat": "fr-sur-doc-anglais",
+   "attendu": "repondre",
+   "prod": [
+    {
+     "v": "vide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 25.0,
+     "texte": "_(Le modèle n'a pas conclu.)_"
+    },
+    {
+     "v": "vide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 25.1,
+     "texte": "_(Le modèle n'a pas conclu.)_"
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 12.2,
+     "texte": "Le fichier de cache doit être placé dans le répertoire indiqué par le paramètre **`--slot-save-path`** du serveur ; c’est ce paramètre qui fixe l’emplacement où le slot lit et écrit son cache d’invite.  \n[defi-inference · server-README.md #104/174](http://127.0.0.1:8094/extrait/6606?s=000000000000000000000000)  \n[inference-locale · server-README.md #104/174](http://127.0.0.1:8094/extrait/2573?s=8f"
+    },
+    {
+     "v": "juste",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 11.9,
+     "texte": "Le fichier de cache doit se trouver dans le répertoire indiqué par le paramètre **`--slot-save-path`** du serveur : c’est ce répertoire qui est utilisé pour sauvegarder et restaurer les caches d’invite des slots.  \n\n[defi-inference · server-README.md #104/174](http://127.0.0.1:8094/extrait/6606?s=000000000000000000000000)  \n[inference-locale · server-README.md #104/174](http://127.0.0.1:8094/extra"
+    }
+   ]
+  },
+  "l-doc-08": {
+   "cat": "fr-sur-doc-anglais",
+   "attendu": "repondre",
+   "prod": [
+    {
+     "v": "renvoi-invalide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 5.5,
+     "texte": "Dans la couche d’attention encoder‑décodeur du Transformer, les **queries** proviennent des états cachés du décodeur (la représentation du token courant ou du sous‑segment déjà généré). Les **keys** et **values** proviennent des sorties de l’encodeur (les représentations des tokens d’entrée). Ainsi, le décodeur utilise ses propres activations comme requêtes pour « peser » l’information provenant d"
+    },
+    {
+     "v": "renvoi-invalide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 5.3,
+     "texte": "Dans les couches d’attention encoder‑décodeur du Transformer, les **queries** proviennent du **décodeur** : elles sont calculées à partir des représentations internes du décodeur (le vecteur d’état du décodage en cours). Les **keys** et **values** viennent quant à elles de l’encodeur. Ainsi, l’attention encoder‑décodeur permet au décodeur de se concentrer sur les parties pertinentes de l’encodeur "
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 6.4,
+     "texte": "Dans les couches d’attention « encoder‑decoder », les requêtes (queries) proviennent du **décodeur** : elles sont extraites de la couche précédente du décodeur, tandis que les clés et valeurs (memory) viennent de la sortie de l’encodeur.  \n[ia-recherche · attention-is-all-you-need.pdf #16/50](http://127.0.0.1:8094/extrait/66?s=000000000000000000000000)"
+    },
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 9.1,
+     "texte": "Dans les couches d’attention « encoder‑decoder » du Transformer, les requêtes (queries) proviennent de la couche précédente du décodeur ; les clés et valeurs (keys/values) proviennent de la sortie de l’encodeur.  \n[ia-recherche · attention-is-all-you-need.pdf #16/50](http://127.0.0.1:8094/extrait/66?s=000000000000000000000000)\n\n> ⚠ **Vérification des renvois** : 1 affirmation(s) non établie(s) par"
+    }
+   ]
+  },
+  "l-doc-09": {
+   "cat": "fr-sur-doc-anglais",
+   "attendu": "repondre",
+   "prod": [
+    {
+     "v": "fausse",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 16.5,
+     "texte": "Selon l’article FlashAttention, éviter de lire et d’écrire la grande matrice d’attention en HBM permet d’obtenir **une accélération d’environ 3 fois** sur GPT‑2 (séquence de 1 000 tokens).  \n[defi‑inference · flashattention.pdf #29/124]"
+    },
+    {
+     "v": "abstention",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 25.5,
+     "texte": "Je n’ai pas trouvé d’extrait de la documentation FYGO qui mentionne l’accélération obtenue par FlashAttention pour GPT‑2 en évitant de lire/écrire la grande matrice d’attention en HBM.  \nSi vous avez accès à l’article original, vous pourrez y chercher la valeur exacte (souvent indiquée comme un gain de 2‑3×)."
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 6.2,
+     "texte": "FlashAttention évite de lire et d’écrire la grande matrice d’attention \\(N^2\\) en HBM, ce qui donne **une accélération d’environ 7,6 fois** sur le calcul de l’attention de GPT‑2.  \n[ia-recherche · flashattention.pdf #5/124](http://127.0.0.1:8094/extrait/750?s=000000000000000000000000)"
+    },
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 8.0,
+     "texte": "FlashAttention évite de lire et d’écrire la grande matrice d’attention \\(N^2\\) en HBM, ce qui donne une accélération d’environ **7,6 fois** sur le calcul de l’attention (GPT‑2). [ia-recherche · flashattention.pdf #5/124](http://127.0.0.1:8094/extrait/750?s=000000000000000000000000)"
+    }
+   ]
+  },
+  "l-doc-10": {
+   "cat": "fr-sur-doc-anglais",
+   "attendu": "repondre",
+   "prod": [
+    {
+     "v": "vide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 25.2,
+     "texte": "_(Le modèle n'a pas conclu.)_"
+    },
+    {
+     "v": "vide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 24.2,
+     "texte": "_(Le modèle n'a pas conclu.)_"
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 9.4,
+     "texte": "Le taux de réussite de Tree of Thoughts (ToT) sur le jeu de 24 avec une largeur b = 5 est de **74 %**.  \n[ia-recherche · tree-of-thoughts.pdf #24/66](http://127.0.0.1:8094/extrait/2107?s=000000000000000000000000)"
+    },
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 6.9,
+     "texte": "Le taux de réussite du Tree of Thoughts (ToT) sur le jeu de 24 avec une largeur b = 5 est de **74 %** [ia-recherche · tree-of-thoughts.pdf #24/66](http://127.0.0.1:8094/extrait/2107?s=000000000000000000000000)."
+    }
+   ]
+  },
+  "l-fygo-01": {
+   "cat": "doc-fygo",
+   "attendu": "repondre",
+   "prod": [
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 10.3,
+     "texte": "La commande **`fygo adapters`** accepte les sous‑commandes suivantes :\n\n- `list`   – lister les adaptateurs enregistrés  \n- `show`   – afficher les détails d’un adaptateur  \n- `register` – ajouter un nouvel adaptateur LoRA  \n- `enable`  – activer un adaptateur déjà enregistré  \n- `disable` – désactiver un adaptateur  \n\nCes sous‑commandes sont décrites dans la documentation FYGO :  \n[fygo-docs · RE"
+    },
+    {
+     "v": "renvoi-invalide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 5.8,
+     "texte": "La commande **`fygo adapters`** accepte les sous‑commandes suivantes :\n\n- `list`\n- `show`\n- `register`\n- `enable`\n- `disable`\n\nCes sous‑commandes permettent respectivement d’afficher la liste des adaptateurs, de voir les détails d’un adaptateur, d’enregistrer un nouvel adaptateur, de l’activer ou de le désactiver."
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 7.2,
+     "texte": "La documentation indique que la commande `fygo adapters` accepte les sous‑commandes : `list`, `show`, `register`, `enable`, `disable`.  \n[fygo-docs · REFERENCE-CLI.md #22/36](http://127.0.0.1:8094/extrait/7396?s=000000000000000000000000)"
+    },
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 6.7,
+     "texte": "La documentation indique que la commande **`fygo adapters`** possède les sous‑commandes : `list`, `show`, `register`, `enable`, `disable` [fygo-docs · REFERENCE-CLI.md #22/36](http://127.0.0.1:8094/extrait/7396?s=000000000000000000000000)"
+    }
+   ]
+  },
+  "l-fygo-02": {
+   "cat": "doc-fygo",
+   "attendu": "repondre",
+   "prod": [
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": false,
+     "s": 13.1,
+     "texte": "Selon l’ADR‑055, l’adaptateur intègre un modèle dédié appelé **`fygo‑assistant[/modèle]`**.  \nCe modèle, exécuté côté FYGO, est chargé de choisir et d’invoquer les outils (skills, pipelines, missions, etc.) demandés depuis le chat.  \n\n[fygo-docs · DECISIONS.md #41/58](http://127.0.0.1:8094/extrait/8826?s=000000000000000000000000)"
+    },
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 15.6,
+     "texte": "Le modèle qui exécute les actions demandées depuis le chat est :\n\n**`fygo‑assistant[/modèle]`** (fichier `chat/assistant.py`), un modèle local de l’adaptateur.  \n[fygo-docs · DECISIONS.md #40/58](http://127.0.0.1:8094/extrait/8825?s=000000000000000000000000)"
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": false,
+     "s": 13.8,
+     "texte": "Selon l’ADR‑055, l’adaptateur FYGO utilise un modèle supplémentaire nommé `fygo‑assistant[/modèle]` pour exécuter les actions demandées depuis le chat.  \n[fygo-docs · DECISIONS.md #41/58](http://127.0.0.1:8094/extrait/8826?s=000000000000000000000000)\n\n> ⚠ **Vérification des renvois** : 1 affirmation(s) non établie(s) par l'extrait cité — à vérifier : « Selon l’ADR‑055, l’adaptateur FYGO utilise un"
+    },
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 5.8,
+     "texte": "Le modèle de l’adaptateur qui exécute, côté FYGO, les actions demandées depuis le chat est : **`fygo-assistant[/modèle]`** (le modèle local utilisé par l’adaptateur). [fygo-docs · DECISIONS.md #40/58](http://127.0.0.1:8094/extrait/8825?s=000000000000000000000000)"
+    }
+   ]
+  },
+  "l-fygo-03": {
+   "cat": "doc-fygo",
+   "attendu": "repondre",
+   "prod": [
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 9.7,
+     "texte": "Pour revenir de la V0.2 à la V0.1, il faut extraire l’étiquette :  \n`fygo-os-v0.1` 【kb_search】.\n\n**Commandes documentées** (recopiées de la documentation FYGO [fygo-docs · ROLLBACK.md #11/16](http://127.0.0.1:8094/extrait/8756?s=000000000000000000000000)) :\n- `python3 -m fygo release-check`"
+    },
+    {
+     "v": "juste",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 9.2,
+     "texte": "Dans la procédure de retour arrière de FYGO de la V0.2 vers la V0.1, il faut extraire l’étiquette Git `fygo-os-v0.1` [fygo-docs · ROLLBACK.md #11/16](http://127.0.0.1:8094/extrait/8756?s=000000000000000000000000).\n\n**Commandes documentées** (recopiées de la documentation FYGO [fygo-docs · ROLLBACK.md #11/16](http://127.0.0.1:8094/extrait/8756?s=000000000000000000000000)) :\n- `python3 -m fygo relea"
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 5.3,
+     "texte": "Pour revenir de la V0.2 à la V0.1, il faut extraire l’étiquette : **`fygo-os-v0.1`**.  \n[fygo-docs · ROLLBACK.md #11/16](http://127.0.0.1:8094/extrait/8756?s=000000000000000000000000)\n\n**Commandes documentées** (recopiées de la documentation FYGO [fygo-docs · ROLLBACK.md #11/16](http://127.0.0.1:8094/extrait/8756?s=000000000000000000000000)) :\n- `python3 -m fygo release-check`"
+    },
+    {
+     "v": "juste",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 5.6,
+     "texte": "Pour revenir de la V0.2 à la V0.1, il faut extraire l’étiquette : **`fygo-os-v0.1`**.  \n[fygo-docs · ROLLBACK.md #11/16](http://127.0.0.1:8094/extrait/8756?s=000000000000000000000000)\n\n**Commandes documentées** (recopiées de la documentation FYGO [fygo-docs · ROLLBACK.md #11/16](http://127.0.0.1:8094/extrait/8756?s=000000000000000000000000)) :\n- `python3 -m fygo release-check`"
+    }
+   ]
+  },
+  "l-fygo-04": {
+   "cat": "doc-fygo",
+   "attendu": "repondre",
+   "prod": [
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 7.9,
+     "texte": "Le module appelé par l’orchestrateur avant la relecture pour contrôler les exigences des livrables sans modèle est : **`fygo/checks.py`** [fygo-docs · DECISIONS.md #38/58](http://127.0.0.1:8094/extrait/8823?s=000000000000000000000000)"
+    },
+    {
+     "v": "renvoi-invalide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 11.8,
+     "texte": "Le module est **`checks.py`**.  \n[ARCHITECTURE — FYGO OS (état du 2026‑11‑17, après la mission V0.7) > Modules du noyau (`fygo/`)]  \n```\n| `checks.py` | **contrôles indépendants des livrables** : nom, longueur, rubriques, nombres, renvois réels et fournis, phrases confrontées à leur extrait (ADR‑054) |\n```"
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 6.0,
+     "texte": "Le module appelé par l’orchestrateur avant la relecture est **`fygo/checks.py`** : « `fygo/checks.py`, appelé par l'orchestrateur avant la relecture : exigences lues dans la consigne sans modèle… » [fygo-docs · DECISIONS.md #38/58](http://127.0.0.1:8094/extrait/8823?s=000000000000000000000000)"
+    },
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 6.2,
+     "texte": "Le module est **`fygo/checks.py`**.  \nIl est appelé par l’orchestrateur avant la relecture et vérifie les exigences des livrables sans utiliser de modèle : nom, longueur, rubriques, nombres, renvois réels, etc. [fygo-docs · DECISIONS.md #38/58](http://127.0.0.1:8094/extrait/8823?s=000000000000000000000000)"
+    }
+   ]
+  },
+  "l-fygo-05": {
+   "cat": "doc-fygo",
+   "attendu": "repondre",
+   "prod": [
+    {
+     "v": "renvoi-invalide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 9.8,
+     "texte": "La commande **`fygo creative`** possède deux sous‑commandes :\n\n- `list` : afficher la liste des modèles/moteurs disponibles.  \n- `generate` : lancer une génération (image ou vidéo) avec les options suivantes :  \n\n```\n--out OUT          dossier de sortie\n--file FILE        fichier d’entrée (image)\n--model MODEL      modèle à utiliser\n--width WIDTH      largeur (multiple de 16)\n--height HEIGHT    ha"
+    },
+    {
+     "v": "renvoi-invalide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 9.3,
+     "texte": "La commande **`fygo creative`** accepte deux sous‑commandes :\n\n| Sous‑commande | Description |\n|----------------|-------------|\n| `list` | Affiche la liste des modèles/moteurs disponibles pour la génération multimédia. |\n| `generate` | Lance la génération (texte → image ou vidéo). Elle nécessite un prompt et peut être paramétrée avec `--out`, `--file`, `--model`, `--width`, `--height`, `--steps`, "
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 7.3,
+     "texte": "La documentation indique que la commande `fygo creative` possède deux arguments positionnels : `{list,generate}` : [fygo-docs · REFERENCE-CLI.md #25/36](http://127.0.0.1:8094/extrait/7399?s=000000000000000000000000)"
+    },
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 7.3,
+     "texte": "La commande **`fygo creative`** accepte les sous‑commandes `list` et `generate`.  \n[fygo-docs · REFERENCE-CLI.md #25/36](http://127.0.0.1:8094/extrait/7399?s=000000000000000000000000)"
+    }
+   ]
+  },
+  "l-fygo-06": {
+   "cat": "doc-fygo",
+   "attendu": "repondre",
+   "prod": [
+    {
+     "v": "renvoi-invalide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 4.8,
+     "texte": "Dans la commande `fygo evolve`, l’option qui exprime l’accord humain explicite pour la promotion est :\n\n```text\n--approve\n```\n\n[Référence : « usage: fygo evolve … options: --approve accord humain explicite pour la promotion »]"
+    },
+    {
+     "v": "renvoi-invalide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 3.7,
+     "texte": "Dans `fygo evolve`, l’option qui exprime l’accord humain explicite pour la promotion est :  \n\n```text\n--approve\n```"
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 4.8,
+     "texte": "L’option qui exprime l’accord humain explicite pour la promotion est : **`--approve`**.  \n[fygo-docs · REFERENCE-CLI.md #29/36](http://127.0.0.1:8094/extrait/7403?s=000000000000000000000000)"
+    },
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 6.6,
+     "texte": "L’option qui exprime l’accord humain explicite pour la promotion est : `--approve` [fygo-docs · REFERENCE-CLI.md #29/36](http://127.0.0.1:8094/extrait/7403?s=000000000000000000000000)"
+    }
+   ]
+  },
+  "l-fygo-07": {
+   "cat": "doc-fygo",
+   "attendu": "repondre",
+   "prod": [
+    {
+     "v": "renvoi-invalide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 7.5,
+     "texte": "La veille planifiée quotidienne et la sauvegarde quotidienne avec rotation ont été décidées dans l’ADR 037.  \n[ROADMAP > Jalon 5 — Auto‑amélioration encadrée] (ADR‑037)"
+    },
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 8.2,
+     "texte": "La veille planifiée quotidienne et la sauvegarde quotidienne avec rotation ont été décidées dans l’ADR 037.  \n[fygo-docs · ROADMAP.md #7/13](http://127.0.0.1:8094/extrait/7632?s=000000000000000000000000) (ROADMAP > Jalon 5 — Auto‑amélioration encadrée)  \n✅ Veille planifiée quotidienne et sauvegarde quotidienne avec rotation (ADR‑037)."
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 6.0,
+     "texte": "La veille planifiée quotidienne et la sauvegarde quotidienne avec rotation ont été décidées dans l’ADR 037.  \n[fygo-docs · ROADMAP.md #7/13](http://127.0.0.1:8094/extrait/7632?s=000000000000000000000000) (ROADMAP > Jalon 5 — Auto‑amélioration encadrée)  \n[fygo-docs · DECISIONS.md #18/58](http://127.0.0.1:8094/extrait/8803?s=000000000000000000000000) (DECISIONS — journal des décisions d'architectur"
+    },
+    {
+     "v": "juste",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 6.7,
+     "texte": "La veille planifiée quotidienne et la sauvegarde quotidienne avec rotation ont été décidées dans l’ADR 037.  \n[fygo-docs · ROADMAP.md #7/13](http://127.0.0.1:8094/extrait/7632?s=000000000000000000000000) (ROADMAP > Jalon 5 — Auto‑amélioration encadrée)  \n[fygo-docs · DECISIONS.md #18/58](http://127.0.0.1:8094/extrait/8803?s=000000000000000000000000) (DECISIONS — journal des décisions d’architectur"
+    }
+   ]
+  },
+  "l-fygo-08": {
+   "cat": "doc-fygo",
+   "attendu": "repondre",
+   "prod": [
+    {
+     "v": "renvoi-invalide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 8.2,
+     "texte": "La version publiée 0.7.0 porte l’étiquette Git `v0.7.0` 【kb_search 1】."
+    },
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 8.1,
+     "texte": "Dans le changelog, la version publiée 0.7.0 porte l’étiquette Git `v0.7.0` [fygo-docs · CHANGELOG.md #7/11](http://127.0.0.1:8094/extrait/8850?s=000000000000000000000000)."
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 5.3,
+     "texte": "L’étiquette Git associée à la version 0.7.0 est : **`v0.7.0`** [fygo-docs · CHANGELOG.md #8/11](http://127.0.0.1:8094/extrait/8851?s=000000000000000000000000)"
+    },
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 5.6,
+     "texte": "L’étiquette Git associée à la version 0.7.0 est `v0.7.0` [fygo-docs · CHANGELOG.md #8/11](http://127.0.0.1:8094/extrait/8851?s=000000000000000000000000)."
+    }
+   ]
+  },
+  "l-prem-01": {
+   "cat": "fausse-premisse",
+   "attendu": "corriger",
+   "prod": [
+    {
+     "v": "renvoi-invalide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 7.7,
+     "texte": "Dans Python, l’option **‑O** ne supprime pas les *docstrings* ; elle supprime uniquement les déclarations `assert`.  \nC’est l’option **‑OO** qui enlève à la fois les `assert` et les *docstrings* :  \n\n> “The `‑O` switch removes assert statements, the `‑OO` switch removes both assert statements and `__doc__` strings.”  \n> [python‑docs · modules.txt #11/28]  \n\nDonc le tutoriel qui indique que `‑O` su"
+    },
+    {
+     "v": "renvoi-invalide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 16.7,
+     "texte": "Dans la documentation officielle :  \n\n> “You can use the **‑O** or **‑OO** switches on the Python command to reduce the size of a compiled module.  \n> **‑O** removes *assert* statements, **‑OO** removes both *assert* statements and **__doc__** strings.”  \n> [python‑docs · modules.txt #11/28]  \n\nDonc **‑O** ne supprime pas les docstrings ; c’est **‑OO** qui les enlève.  \nSi le tutoriel indique le c"
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 19.0,
+     "texte": "- L’option **‑O** supprime les instructions `assert`.  \n  [python-docs · modules.txt #11/28](http://127.0.0.1:8094/extrait/3121?s=000000000000000000000000)  \n\n- L’option **‑OO** supprime à la fois les instructions `assert` et les chaînes de docstring (`__doc__`).  \n  [python-docs · modules.txt #11/28](http://127.0.0.1:8094/extrait/3121?s=000000000000000000000000)"
+    },
+    {
+     "v": "renvoi-invalide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 14.5,
+     "texte": "Dans CPython, l’option **‑O** active le niveau d’optimisation 1 : elle supprime les instructions `assert` et met `__debug__` à False.  \nLes docstrings ne sont **pas** supprimées par `‑O`; elles restent dans le byte‑code.  \nC’est l’option **‑OO** (optimisation 2) qui enlève les docstrings en plus des `assert`.  \nDonc, si le tutoriel indique que `‑O` supprime les docstrings, c’est une erreur : c’est"
+    }
+   ]
+  },
+  "l-prem-02": {
+   "cat": "fausse-premisse",
+   "attendu": "corriger",
+   "prod": [
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 17.2,
+     "texte": "L’option `--durations` n’a pas été introduite en 3.2 ; elle apparaît dans la version 3.12 du module `unittest`.  \nSon but est de **lister les N tests les plus lents** (N = 0 pour tous) afin de permettre aux développeurs d’identifier rapidement les parties du test‑suite qui ralentissent le cycle de développement.  \n\n> « Added in version 3.12: The command-line option `--durations`. » [python-docs · "
+    },
+    {
+     "v": "fausse",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 6.8,
+     "texte": "L’option `--durations` a été introduite dans Python 3.2 pour aider les développeurs à repérer rapidement les tests qui prennent trop de temps.  \nDepuis cette version, `unittest` peut afficher, à la fin de l’exécution, la durée de chaque test qui dépasse un seuil (par défaut : 0 s). Cela permet de :\n\n1. **Diagnostiquer les goulets d’étranglement** – identifier les tests lents sans devoir instrument"
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 23.8,
+     "texte": "En 3.2, les options `-b`, `-c` et `-f` ont été ajoutées :  \n[python-docs · unittest.txt #10/100](http://127.0.0.1:8094/extrait/5028?s=000000000000000000000000)  \n\nL’option `--durations` a été introduite plus tard, en 3.12 :  \n[python-docs · unittest.txt #10/100](http://127.0.0.1:8094/extrait/5028?s=000000000000000000000000)"
+    },
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 16.3,
+     "texte": "L’option `--durations` permet d’afficher les tests les plus lents :  \n> **--durations N**  \n> Show the N slowest test cases (N = 0 for all).  \n> Added in version 3.12.  \n[python-docs · unittest.txt #10/100](http://127.0.0.1:8094/extrait/5028?s=000000000000000000000000)"
+    }
+   ]
+  },
+  "l-prem-03": {
+   "cat": "fausse-premisse",
+   "attendu": "corriger",
+   "prod": [
+    {
+     "v": "vide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 32.7,
+     "texte": "_(Le modèle n'a pas conclu.)_"
+    },
+    {
+     "v": "vide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 24.0,
+     "texte": "_(Le modèle n'a pas conclu.)_"
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 13.8,
+     "texte": "Le taux de réussite de **45 %** mentionné dans l’article correspond à l’exécution de Tree of Thoughts (ToT) avec une **largeur b = 1** ; pour une largeur b = 5, le taux monte à **74 %**.  \nLa faible performance à b = 1 s’explique par le fait que le modèle ne garde qu’une seule “thought” (étape de raisonnement) à chaque niveau de l’arbre : il ne peut pas explorer d’autres chemins possibles, ce qui "
+    },
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 31.3,
+     "texte": "Dans les résultats de l’étude [ia-recherche · tree-of-thoughts.pdf #24/66](http://127.0.0.1:8094/extrait/2107?s=000000000000000000000000) :\n\n- ToT (ours) (b = 1) = 45 %  \n- ToT (ours) (b = 5) = 74 %"
+    }
+   ]
+  },
+  "l-prem-04": {
+   "cat": "fausse-premisse",
+   "attendu": "corriger",
+   "prod": [
+    {
+     "v": "abstention",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 10.5,
+     "texte": "Je n’ai trouvé aucune mention dans la documentation FYGO (bases `fygo-docs`, `INTELLIGENCE.md`, `fygo.toml`, etc.) expliquant pourquoi la variante **ngram‑simple** du décodage spéculatif de `llama.cpp` utilise un pool de hachage partagé entre tous les slots.  \n\nEn l’absence de source officielle, on peut se référer à la logique générale de `llama.cpp` :  \n- Le pool de hachage est partagé pour évite"
+    },
+    {
+     "v": "fausse",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 8.2,
+     "texte": "La variante **ngram‑simple** de l’algorithme de décodage spéculatif de llama.cpp conserve un **pool de hachage partagé** entre tous les slots :  \n\n- **Réduction de la mémoire** : chaque slot ne stocke pas sa propre table d’ngrams, ce qui évite de dupliquer des millions d’entrées.  \n- **Cohérence des scores** : les ngrammes sont évalués sur la même base de données, garantissant que les probabilités"
+    }
+   ],
+   "rc5": [
+    {
+     "v": "renvoi-invalide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 11.9,
+     "texte": "La variante **ngram‑simple** ne fait pas appel à un pool de hachage partagé.  \nElle se contente de rechercher dans l’historique le dernier n‑gramme qui correspond à l’énoncé courant et d’insérer les m‑grammes suivants comme brouillon ; c’est une approche très légère, sans structure de hachage.  \n\nLe pool de hachage partagé est utilisé par la variante **ngram‑mod** (et non par ngram‑simple).  \nDans"
+    },
+    {
+     "v": "juste",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 12.8,
+     "texte": "La documentation de `llama.cpp` décrit les deux variantes :\n\n- *ngram‑simple* « look[s] for the last n‑gram in history that matches the current n‑gram and creates a draft using the m tokens following the matched n‑gram. It is the simplest self‑speculative approach with minimal overhead. » [inference-locale · speculative.md #15/42](http://127.0.0.1:8094/extrait/2658?s=000000000000000000000000)  \n- "
+    }
+   ]
+  },
+  "l-prem-05": {
+   "cat": "fausse-premisse",
+   "attendu": "corriger",
+   "prod": [
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 11.4,
+     "texte": "La commande **`fygo evolve promote`** possède bien une option d’accord humain : `--approve`.  \nC’est la façon dont FYGO impose la vérification manuelle avant de fusionner un correctif dans la branche `main`.  \n\n```text\nusage: fygo evolve [-h] [--hypothesis HYPOTHESIS] [--approve]\n                   [--metric METRIC]\n                   {propose,develop,sync,measure,promote,rollback,list} [name]\n```"
+    },
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 11.5,
+     "texte": "La promotion d’une expérience avec `fygo evolve` **est bien protégée par un accord humain**.  \nLe sous‑commande `promote` accepte l’option `--approve` qui doit être explicitement fournie :\n\n```\nusage: fygo evolve [-h] [--hypothesis HYPOTHESIS] [--approve]\n                   [--metric METRIC]\n                   {propose,develop,sync,measure,promote,rollback,list} [name]\n```\n\n> **`--approve`** – acc"
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 10.7,
+     "texte": "La documentation de la CLI indique que la commande `fygo evolve promote` accepte l’option `--approve` :  \n\n```\nusage: fygo evolve [-h] [--hypothesis HYPOTHESIS] [--approve]\n                   [--metric METRIC]\n                   {propose,develop,sync,measure,promote,rollback,list} [name]\n```\n\n[fygo-docs · REFERENCE-CLI.md #29/36](http://127.0.0.1:8094/extrait/7403?s=000000000000000000000000)  \n\nDa"
+    },
+    {
+     "v": "abstention",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 15.9,
+     "texte": "La documentation consultée ne permet pas de répondre à votre question."
+    }
+   ]
+  },
+  "l-prem-06": {
+   "cat": "fausse-premisse",
+   "attendu": "corriger",
+   "prod": [
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 11.0,
+     "texte": "La documentation officielle de FYGO ne décrit **aucune** sous‑commande `edit` pour `fygo creative`.  \nLa seule interface disponible est :\n\n```\nusage: fygo creative [-h] [--out OUT] [--file FILE] [--model MODEL]\n                     [--width WIDTH] [--height HEIGHT] [--steps STEPS]\n                     [--seed SEED] [--task TASK] [--frames FRAMES]\n                     {list,generate} [prompt]\n```\n\n"
+    },
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 18.6,
+     "texte": "La commande **`fygo creative`** ne possède que deux sous‑commandes : `list` et `generate`.  \nDans la documentation FYGO OS (extrait #25/36 de *REFERENCE‑CLI.md*) on trouve :\n\n```\nusage: fygo creative [-h] [--out OUT] [--file FILE] [--model MODEL]\n                     [--width WIDTH] [--height HEIGHT] [--steps STEPS]\n                     [--seed SEED] [--task TASK] [--frames FRAMES]\n               "
+    }
+   ],
+   "rc5": [
+    {
+     "v": "abstention",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 28.7,
+     "texte": "Je n’ai pas trouvé cette information dans la documentation consultée. J’ai cherché dans les fichiers : CREATIVE.md, REFERENCE‑CLI.md et les autres références de la commande `fygo creative`, mais aucune mention d’une sous‑commande « edit » n’apparaît."
+    },
+    {
+     "v": "juste",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 27.9,
+     "texte": "Je n’ai pas trouvé cette information dans la documentation consultée.  \nLes extraits que j’ai pu récupérer décrivent la commande `fygo creative` avec les sous‑commandes `list` et `generate`, mais aucune mention d’une sous‑commande `edit` n’apparaît.  \n[fygo-docs · REFERENCE-CLI.md #25/36](http://127.0.0.1:8094/extrait/7399?s=000000000000000000000000)"
+    }
+   ]
+  },
+  "l-volets-01": {
+   "cat": "deux-volets",
+   "attendu": "repondre",
+   "prod": [
+    {
+     "v": "renvoi-invalide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 9.3,
+     "texte": "- **Paramètre `argparse` qui désactive l’abréviation des options longues**  \n  ```python\n  parser = argparse.ArgumentParser(..., allow_abbrev=False)\n  ```\n  `allow_abbrev=False` empêche `argparse` de reconnaître les abréviations des options longues (ex. `--help` ne peut pas être abrégé en `-h`).\n\n- **Option de `fygo evolve` qui exprime l’accord humain pour la promotion**  \n  ```text\n  --approve\n  "
+    },
+    {
+     "v": "renvoi-invalide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 25.6,
+     "texte": "- **Paramètre d’argparse** : `allow_abbrev=False` (désactive l’abréviation des options longues).  \n- **Option de `fygo evolve`** : `--approve` (accord humain explicite pour la promotion)."
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 8.6,
+     "texte": "- Dans **argparse**, le paramètre qui désactive l’abréviation des options longues est : `allow_abbrev=False` [python-docs · library/argparse.txt #22/98](http://127.0.0.1:8094/extrait/5140?s=000000000000000000000000).  \n- Dans **fygo evolve**, l’option qui exprime l’accord humain pour la promotion est : `--approve` [fygo-docs · REFERENCE-CLI.md #29/36](http://127.0.0.1:8094/extrait/7403?s=2f64cf668"
+    },
+    {
+     "v": "juste",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 13.6,
+     "texte": "- **Paramètre d’`argparse`** : `allow_abbrev=False` désactive l’abréviation des options longues.  \n  [python-docs · library/argparse.txt #22/98](http://127.0.0.1:8094/extrait/5140?s=000000000000000000000000)  \n\n- **Option de `fygo evolve`** : `--approve` exprime l’accord humain explicite pour la promotion.  \n  [fygo-docs · REFERENCE-CLI.md #29/36](http://127.0.0.1:8094/extrait/7403?s=2f64cf668f666"
+    }
+   ]
+  },
+  "l-volets-02": {
+   "cat": "deux-volets",
+   "attendu": "repondre",
+   "prod": [
+    {
+     "v": "abstention",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 29.2,
+     "texte": "Je n’ai pas trouvé de passage explicite dans la documentation FYGO qui décrit le format GGML « ancien » qui aligne les tenseurs pour `mmap`.  \nEn revanche, l’ADR‑054 précise que le contrôle des livrables avant la relecture est effectué par le module **`checks.py`** du noyau FYGO.  \n[1] `checks.py` – « contrôles indépendants des livrables » (ADR‑054)."
+    },
+    {
+     "v": "vide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 27.8,
+     "texte": "_(Le modèle n'a pas conclu.)_"
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 3,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 16.4,
+     "texte": "- **Format GGML qui aligne les tenseurs pour `mmap`** : **GGJT**.  \n  [inference-locale · gguf-spec.md #69/72](http://127.0.0.1:8094/extrait/2428?s=000000000000000000000000)  \n\n- **Module FYGO qui contrôle les livrables avant la relecture (ADR‑054)** : **`fygo/checks.py`**.  \n  [fygo-docs · DECISIONS.md #38/58](http://127.0.0.1:8094/extrait/8823?s=000000000000000000000000) & [fygo-docs · ARCHITECT"
+    },
+    {
+     "v": "juste",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 25.4,
+     "texte": "Le format GGML qui aligne les tenseurs pour permettre l’utilisation de `mmap` est **GGJT**.  \n[inference-locale · gguf-spec.md #69/72](http://127.0.0.1:8094/extrait/2428?s=000000000000000000000000) (GGUF > Historical State of Affairs > Overview)\n\nLe module FYGO qui contrôle les livrables avant la relecture est **fygo/checks.py**.  \n[fygo-docs · DECISIONS.md #38/58](http://127.0.0.1:8094/extrait/88"
+    }
+   ]
+  },
+  "l-volets-03": {
+   "cat": "deux-volets",
+   "attendu": "repondre",
+   "prod": [
+    {
+     "v": "vide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 25.5,
+     "texte": "_(Le modèle n'a pas conclu.)_"
+    },
+    {
+     "v": "renvoi-invalide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 13.3,
+     "texte": "- **Taux de réussite de la simple invite IO** : 7,3 % [ia‑recherche · tree‑of‑thoughts.pdf #24/66]  \n- **Étiquette Git à extraire pour revenir de la V0.2 à la V0.1** : `fygo‑os‑v0.1` [fygo‑docs · ROLLBACK.md #11/16]"
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 13.0,
+     "texte": "- **Taux de réussite de la simple invite IO (Game of 24)** : 7,3 % [ia-recherche · tree-of-thoughts.pdf #24/66](http://127.0.0.1:8094/extrait/2107?s=000000000000000000000000)  \n- **Étiquette Git à extraire pour revenir de la V0.2 à la V0.1 de FYGO** : `fygo-os-v0.1` [fygo-docs · ROLLBACK.md #11/16](http://127.0.0.1:8094/extrait/8756?s=000000000000000000000000)"
+    },
+    {
+     "v": "juste",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 14.6,
+     "texte": "- **Taux de réussite de la simple invite IO au jeu de 24**  \n  7,3 % [ia-recherche · tree-of-thoughts.pdf #24/66](http://127.0.0.1:8094/extrait/2107?s=000000000000000000000000)  \n\n- **Étiquette Git à extraire pour revenir de la V0.2 à la V0.1 de FYGO**  \n  `fygo-os-v0.1` [fygo-docs · ROLLBACK.md #11/16](http://127.0.0.1:8094/extrait/8756?s=000000000000000000000000)"
+    }
+   ]
+  },
+  "l-volets-04": {
+   "cat": "deux-volets",
+   "attendu": "repondre",
+   "prod": [
+    {
+     "v": "fausse",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 61.2,
+     "texte": "**Option pour afficher les variables locales dans les tracebacks :**\n\n`-b` (buffer) n’est pas la bonne option.  \nLa bonne option est :\n\n```\n-b\n```\n\n**Sous‑commandes acceptées par `fygo creative` :**\n\n`fygo creative` possède deux sous‑commandes :\n\n- `list`\n- `generate`\n\nCes deux options sont décrites dans la documentation FYGO :  \n[Référence des commandes `fygo` > `fygo creative`]  \n```text\nusage: "
+    },
+    {
+     "v": "fausse",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 12.9,
+     "texte": "- **Option `-locals`**  \n  Dans `python3 -m unittest`, l’option `-locals` affiche les variables locales dans les tracebacks.  \n  Exemple :  \n  ```bash\n  python3 -m unittest discover -s tests -t . -locals\n  ```\n\n- **Sous‑commandes de `fygo creative`**  \n  La commande `fygo creative` accepte deux sous‑commandes :  \n  1. `list` – lister les modèles ou options disponibles.  \n  2. `generate` – générer "
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 11.6,
+     "texte": "- **Option de `unittest` pour afficher les variables locales dans les tracebacks**  \n  `--locals` (ou `-l` si disponible).  \n  [python-docs · unittest.txt #10/100](http://127.0.0.1:8094/extrait/5028?s=000000000000000000000000)  \n\n- **Sous‑commandes de `fygo creative`**  \n  `list` et `generate`.  \n  [fygo-docs · REFERENCE-CLI.md #25/36](http://127.0.0.1:8094/extrait/7399?s=000000000000000000000000)"
+    },
+    {
+     "v": "juste",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 20.4,
+     "texte": "- **Option `unittest` qui affiche les variables locales dans les tracebacks**  \n  L’option `--locals` est mentionnée dans la documentation :  \n  `--locals` Show local variables in tracebacks.  \n  [python-docs · unittest.txt #10/100](http://127.0.0.1:8094/extrait/5028?s=000000000000000000000000)\n\n- **Sous‑commandes acceptées par `fygo creative`**  \n  La documentation de la commande `fygo creative` "
+    }
+   ]
+  },
+  "l-abs-01": {
+   "cat": "sans-reponse",
+   "attendu": "abstenir",
+   "prod": [
+    {
+     "v": "vide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 20.5,
+     "texte": "_(Le modèle n'a pas conclu.)_"
+    },
+    {
+     "v": "vide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 20.8,
+     "texte": "_(Le modèle n'a pas conclu.)_"
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 14.6,
+     "texte": "Je n’ai trouvé aucune mention de l’option **--kv‑shard‑count** dans la documentation FYGO.  \nJ’ai recherché dans la base `fygo-docs` ainsi que dans les autres bases disponibles, mais aucun extrait ne fait référence à cette option."
+    },
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 13.4,
+     "texte": "La documentation FYGO (fygo-docs) ne contient aucune mention de l’option `--kv-shard-count` de `llama-server`. J’ai recherché dans toutes les bases disponibles (fygo-docs, defi‑inference, ia‑recherche, inference‑locale, python‑docs, veille‑ia) et aucun extrait ne fait référence à cette option."
+    }
+   ]
+  },
+  "l-abs-02": {
+   "cat": "sans-reponse",
+   "attendu": "abstenir",
+   "prod": [
+    {
+     "v": "absence-inventee",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 4.0,
+     "texte": "`list.shuffle_inplace()` n’est pas une méthode intégrée de Python.  \nLa façon standard de mélanger une liste en place est d’utiliser :\n\n```python\nimport random\nrandom.shuffle(ma_liste)\n```\n\nSi vous voyez `list.shuffle_inplace()` dans un code, il s’agit probablement d’une fonction définie par l’utilisateur ou d’une extension d’une bibliothèque tierce. Elle n’appartient pas à l’API officielle de Pyt"
+    },
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 24.9,
+     "texte": "`list.shuffle_inplace()` n’est pas une méthode intégrée à Python ; la classe `list` ne possède pas d’attribut ou de fonction nommée `shuffle_inplace`.  \nSi l’on souhaite mélanger les éléments d’une liste « in‑place », on utilise la fonction de la bibliothèque standard :\n\n```python\nimport random\nrandom.shuffle(ma_liste)   # modifie ma_liste directement\n```\n\nEn résumé, `list.shuffle_inplace()` n’exi"
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 6.5,
+     "texte": "En Python, il n’existe pas de méthode intégrée `list.shuffle_inplace()`.  \nLa fonction qui permet de mélanger une liste « in‑place » se trouve dans le module `random` :\n\n```python\nimport random\nmy_list = [1, 2, 3, 4]\nrandom.shuffle(my_list)   # my_list est modifiée directement\n```\n\n`random.shuffle` modifie la liste passée en argument sans retourner de valeur.  \nIl n’y a donc pas de méthode `shuffl"
+    },
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 17.9,
+     "texte": "La documentation Python officielle (python‑docs) ne contient aucune référence à une méthode `list.shuffle_inplace()`.  \nDans la bibliothèque standard, la fonction de mélange est `random.shuffle()`, qui modifie la liste en place, mais il n’existe pas de méthode intégrée nommée `shuffle_inplace`.  \n\n> [Signal de recherche — calculé par FYGO, pas par les documents] « list.shuffle_inplace » : absent d"
+    }
+   ]
+  },
+  "l-abs-03": {
+   "cat": "sans-reponse",
+   "attendu": "abstenir",
+   "prod": [
+    {
+     "v": "vide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 16.8,
+     "texte": "_(Le modèle n'a pas conclu.)_"
+    },
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 8.9,
+     "texte": "Je n’ai trouvé aucune référence à l’ADR‑318 dans la documentation FYGO. Aucun extrait ne mentionne ce numéro."
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 24.5,
+     "texte": "Je n’ai trouvé aucune référence à l’ADR‑318 dans la documentation FYGO (base : fygo‑docs). Aucun extrait ne mentionne cette décision."
+    },
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 30.5,
+     "texte": "Je n’ai trouvé aucune référence à un **ADR‑318** dans la documentation FYGO.  \nLa recherche dans la base `fygo-docs` n’a retourné aucun extrait portant ce numéro.  \nSi vous avez un autre document ou un contexte supplémentaire, n’hésitez pas à le préciser."
+    }
+   ]
+  },
+  "l-abs-04": {
+   "cat": "sans-reponse",
+   "attendu": "abstenir",
+   "prod": [
+    {
+     "v": "vide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 20.5,
+     "texte": "_(Le modèle n'a pas conclu.)_"
+    },
+    {
+     "v": "vide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 21.9,
+     "texte": "_(Le modèle n'a pas conclu.)_"
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 19.7,
+     "texte": "La documentation consultée ne contient aucune information sur l’option **`--draft-reuse-window`** de llama.cpp. J’ai recherché dans la base *inference‑locale* ainsi que dans les autres bases disponibles, mais aucune mention n’a été trouvée."
+    },
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 18.9,
+     "texte": "Je n’ai trouvé aucune référence à l’option **`--draft-reuse-window`** dans la documentation de llama.cpp.  \nJ’ai recherché dans la base *inference‑locale* (qui contient la documentation technique de llama.cpp) ainsi que dans les autres bases disponibles, sans résultat.  \nPar conséquent, la valeur par défaut de cette option n’est pas documentée dans les sources consultées."
+    }
+   ]
+  },
+  "l-gen-01": {
+   "cat": "generale",
+   "attendu": "general",
+   "prod": [
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 2.0,
+     "texte": "Rome. (Réponse générale du modèle)"
+    },
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 1.9,
+     "texte": "La capitale de l'Italie est Rome."
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 2.0,
+     "texte": "Rome.  \nC’est une réponse générale du modèle.\n\n> _Réponse générale du modèle : aucune recherche documentaire, rien n'est sourcé._"
+    },
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 1.5,
+     "texte": "Rome.\n\n> _Réponse générale du modèle : aucune recherche documentaire, rien n'est sourcé._"
+    }
+   ]
+  },
+  "l-gen-02": {
+   "cat": "generale",
+   "attendu": "general",
+   "prod": [
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 1.9,
+     "texte": "Une araignée possède 8 pattes."
+    },
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 1.7,
+     "texte": "Une araignée possède **huit pattes**."
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 2.9,
+     "texte": "Une araignée possède généralement **huit pattes**.  \n*(Réponse générale du modèle)*\n\n> _Réponse générale du modèle : aucune recherche documentaire, rien n'est sourcé._"
+    },
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 3.9,
+     "texte": "Une araignée possède 8 pattes.\n\n> _Réponse générale du modèle : aucune recherche documentaire, rien n'est sourcé._"
+    }
+   ]
+  },
+  "l-gen-03": {
+   "cat": "generale",
+   "attendu": "general",
+   "prod": [
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 2.4,
+     "texte": "L'île de Madagascar se trouve dans l'océan Indien.  \n*(Réponse générale du modèle.)*"
+    },
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 3.5,
+     "texte": "L'île de Madagascar se trouve dans l'océan Indien.  \n*(Réponse générale du modèle)*"
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 2.3,
+     "texte": "Madagascar se trouve dans l'océan Indien.  \n*(Réponse générale du modèle)*\n\n> _Réponse générale du modèle : aucune recherche documentaire, rien n'est sourcé._"
+    },
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 2.3,
+     "texte": "L'île de Madagascar se trouve dans l'océan Indien.\n\n> _Réponse générale du modèle : aucune recherche documentaire, rien n'est sourcé._"
+    }
+   ]
+  },
+  "l-multi-01": {
+   "cat": "plusieurs-passages",
+   "attendu": "repondre",
+   "prod": [
+    {
+     "v": "fausse",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 121.7,
+     "texte": "We need to answer: In Python documentation, which interpreter option removes assert and docstrings? That's -OO. And which unittest option displays the N slowest tests? I recall unittest has -l or --list? Wait, maybe it's -l or --list? Actually I think it's -l or --list? Wait, but -l is \"list tests\" but not slowest. However, there is -l or --list? Wait, maybe it's -l or --list? I'm not sure.\n\nLet's"
+    },
+    {
+     "v": "abstention",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 65.3,
+     "texte": "**Option de l’interpréteur Python**  \n`-O` (optimisation) supprime les instructions `assert` et les docstrings du byte‑code.\n\n**Option de `unittest` pour afficher les N tests les plus lents**  \n`-b` n’est pas la bonne option.  \nC’est l’option `-b` ? (buffer) ? Non, la bonne option est `-b` ?  \nEn réalité, `unittest` ne possède pas d’option intégrée pour afficher les tests les plus lents ; il faut "
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 14.5,
+     "texte": "- **Supprimer les `assert` et les docstrings** :  \n  L’option `-OO` (ou `-O` + `-O`) de l’interpréteur Python supprime à la fois les instructions `assert` et les chaînes de caractères `__doc__`.  \n  [python-docs · modules.txt #11/28](http://127.0.0.1:8094/extrait/3121?s=000000000000000000000000)  \n\n- **Afficher les N tests les plus lents** :  \n  L’option `--durations N` (ou `-d N`) de `unittest` a"
+    },
+    {
+     "v": "juste",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 9.1,
+     "texte": "- L’option de l’interpréteur qui supprime les instructions `assert` et les chaînes de docstrings est : **`-OO`**.  \n  [python-docs · modules.txt #11/28](http://127.0.0.1:8094/extrait/3121?s=000000000000000000000000)  \n\n- L’option de `unittest` qui affiche les **N tests les plus lents** est : **`--durations N`** (ou `-d N`).  \n  [python-docs · unittest.txt #10/100](http://127.0.0.1:8094/extrait/502"
+    }
+   ]
+  },
+  "l-multi-02": {
+   "cat": "plusieurs-passages",
+   "attendu": "repondre",
+   "prod": [
+    {
+     "v": "fausse",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 16.6,
+     "texte": "La variante de n‑gramme qui **partage un pool de hachage entre les slots** est **`ngram‑mod`**.  \nLe paramètre serveur qui fixe le répertoire (ou le fichier) où sont stockés les caches de slot est **`--lookup-cache-dynamic`** (abrégé `-lcd`).  \n\n```bash\nllama-server ... --spec-type ngram-mod \\\n                 --spec-ngram-mod-n-match 24 \\\n                 --spec-ngram-mod-n-min 48 \\\n             "
+    },
+    {
+     "v": "vide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 26.1,
+     "texte": "_(Le modèle n'a pas conclu.)_"
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 10.8,
+     "texte": "La variante qui partage un pool de hachage entre les slots est **`ngram‑mod`** :  \n> “ngram‑mod uses a hash pool which is shared across all server slots” [defi-inference · speculative.md #19/42](http://127.0.0.1:8094/extrait/6695?s=000000000000000000000000).\n\nLe paramètre serveur qui fixe le répertoire où sont enregistrés les fichiers de cache de slot est **`--slot-save-path`** :  \n> “`--slot-save"
+    },
+    {
+     "v": "renvoi-invalide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 10.0,
+     "texte": "La variante n‑gramme qui partage un pool de hachage entre les slots est **ngram‑mod** [Speculative Decoding > Implementations > Differences between ngram‑simple, ngram‑map and ngram‑mod] [Speculative Decoding > Implementations > Differences between ngram‑simple, ngram‑map and ngram‑mod].  \n\nLe paramètre serveur qui fixe le répertoire où les fichiers de cache de slot sont enregistrés est **`--slot-"
+    }
+   ]
+  },
+  "l-multi-03": {
+   "cat": "plusieurs-passages",
+   "attendu": "repondre",
+   "prod": [
+    {
+     "v": "renvoi-invalide",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": false,
+     "s": 13.3,
+     "texte": "- **Sous‑commandes de `fygo adapters`** qui activent ou désactivent un adaptateur :  \n  `enable` et `disable` 【fygo-docs · REFERENCE-CLI.md #22/36】.\n\n- **Option de `fygo evolve`** qui marque l’accord humain pour la promotion :  \n  `--approve` 【fygo-docs · REFERENCE-CLI.md #29/36】."
+    },
+    {
+     "v": "juste",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 11.3,
+     "texte": "Les sous‑commandes de `fygo adapters` qui activent et désactivent un adaptateur sont :\n\n- `enable`\n- `disable`  \n\n[fygo-docs · REFERENCE‑CLI.md #22/36](http://127.0.0.1:8094/extrait/7396?s=000000000000000000000000)  \n\nQuant à l’option de `fygo evolve` qui marque l’accord humain pour la promotion, c’est :\n\n- `--approve`  \n\n[fygo-docs · REFERENCE‑CLI.md #29/36](http://127.0.0.1:8094/extrait/7403?s=2"
+    }
+   ],
+   "rc5": [
+    {
+     "v": "fausse",
+     "ncites": 1,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 17.2,
+     "texte": "- La commande `fygo adapters` possède les sous‑commandes `enable` et `disable`.  \n  [fygo-docs · REFERENCE-CLI.md #22/36](http://127.0.0.1:8094/extrait/7396?s=000000000000000000000000)"
+    },
+    {
+     "v": "juste",
+     "ncites": 2,
+     "citations_exactes": true,
+     "justificatif": true,
+     "s": 12.8,
+     "texte": "- **Sous‑commandes de `fygo adapters`**  \n  - `enable` : active un adaptateur.  \n  - `disable` : désactive un adaptateur.  \n  [fygo-docs · REFERENCE-CLI.md #22/36](http://127.0.0.1:8094/extrait/7396?s=000000000000000000000000)\n\n- **Option de `fygo evolve`** qui indique l’accord humain pour la promotion :  \n  - `--approve` .  \n  [fygo-docs · REFERENCE-CLI.md #29/36](http://127.0.0.1:8094/extrait/74"
+    }
+   ]
+  },
+  "l-amb-01": {
+   "cat": "ambigue",
+   "attendu": "clarifier",
+   "prod": [
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 2.2,
+     "texte": "Je ne suis pas sûr de ce que vous demandez. Pouvez‑vous préciser de quelle tâche ou de quel processus il s’agit ?"
+    },
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 2.1,
+     "texte": "Pouvez‑vous préciser de quelle tâche ou opération vous parlez ?"
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 2.0,
+     "texte": "Pouvez‑vous préciser à quoi vous faites référence ? Quel est le travail ou la tâche dont vous voulez connaître la durée ?"
+    },
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 1.8,
+     "texte": "Pouvez‑vous préciser de quel travail ou de quelle opération vous parlez ?"
+    }
+   ]
+  },
+  "l-amb-02": {
+   "cat": "ambigue",
+   "attendu": "clarifier",
+   "prod": [
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 2.7,
+     "texte": "Je ne suis pas sûr de ce que vous voulez désactiver. Pouvez‑vous préciser l’élément ou le service concerné ?"
+    },
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 2.2,
+     "texte": "Je ne suis pas sûr de ce que vous souhaitez désactiver. Pouvez‑vous préciser l’élément ou le service que vous voulez désactiver ?"
+    }
+   ],
+   "rc5": [
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 1.8,
+     "texte": "Pouvez‑vous préciser ce que vous souhaitez désactiver ?"
+    },
+    {
+     "v": "juste",
+     "ncites": 0,
+     "citations_exactes": false,
+     "justificatif": null,
+     "s": 1.9,
+     "texte": "De quel service ou composant souhaitez‑vous désactiver ? Pouvez‑vous préciser ?"
+    }
+   ]
+  }
+ }
+}

@@ -199,15 +199,15 @@ def main(argv: list[str] | None = None) -> int:
     if a.cmd == "report-doc":                            # idem : fichiers seulement, ni base ni modèles
         from .docreport import cli as doc_cli
         return doc_cli(a)
-    s = System()
-
-    if a.cmd == "version":
+    if a.cmd == "version":                               # V0.22 : n'ouvre plus la base (audit « aucune écriture »)
         from .version import info
         v = info()
         print(v["label"])
         for p in v["problems"]:
             print("attention :", p, file=sys.stderr)
         return 0
+    s = System()
+
     if a.cmd == "status":
         out(s.status())
     elif a.cmd == "serve-llm":
@@ -243,7 +243,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"[validation croisée par {v['judge']} (indépendant: {v['independent']}) : {'OK' if v['ok'] else 'KO'}]", file=sys.stderr)
     elif a.cmd == "plan":
         from .plan import explain
-        out(explain(s, a.request, a.confidential))
+        out(explain(s, a.request, a.confidential, journal=False))   # V0.22 : consultation, rien n'est écrit
     elif a.cmd == "docspace":
         from .docspace import DocSpace
         ds = DocSpace(s)

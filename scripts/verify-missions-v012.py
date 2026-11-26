@@ -6,6 +6,11 @@ progression, étape courante, résultats, erreurs ; une approbation avec une con
   FYGO_CONFIG=~/experiments/essais/NOM/fygo.toml ~/upstream/venv-tools/bin/python scripts/verify-missions-v012.py \
       http://127.0.0.1:8097 ID_PLAN ID_INTERROMPUE ID_FINIE ID_REELLE DOSSIER_CAPTURES
 """
+
+import sys as _sys_aide
+if __name__ == "__main__" and any(_a in ("-h", "--help", "--version") for _a in _sys_aide.argv[1:]):   # V0.22 : aide sans aucun effet (audit docs/V022-SECURITE.md)
+    print(__doc__ or "Pas d'aide : lire l'en-tête du fichier.")
+    _sys_aide.exit(0)
 import os
 import sys
 import time

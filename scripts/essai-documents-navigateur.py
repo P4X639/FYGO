@@ -9,6 +9,11 @@ URL : instance d'ESSAI (scripts/essai.py), jamais la production. FYGO_LOGIN_URL 
 proposée → indexation confirmée (« INDEXER BASE ») → contrôle qualité → dépôt du lot 2 (nouvelle version) → indexation
 acceptée → registre. Captures pleine page dans SORTIE ; résumé JSON sur la sortie standard.
 """
+
+import sys as _sys_aide
+if __name__ == "__main__" and any(_a in ("-h", "--help", "--version") for _a in _sys_aide.argv[1:]):   # V0.22 : aide sans aucun effet (audit docs/V022-SECURITE.md)
+    print(__doc__ or "Pas d'aide : lire l'en-tête du fichier.")
+    _sys_aide.exit(0)
 import json
 import os
 import sys

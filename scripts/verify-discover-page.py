@@ -1,4 +1,9 @@
 """Vérification réelle de la page « Découvrir FYGO » dans Firefox sans tête (bureau 1280 px, mobile 390 px via iframe)."""
+
+import sys as _sys_aide
+if __name__ == "__main__" and any(_a in ("-h", "--help", "--version") for _a in _sys_aide.argv[1:]):   # V0.22 : aide sans aucun effet (audit docs/V022-SECURITE.md)
+    print(__doc__ or "Pas d'aide : lire l'en-tête du fichier.")
+    _sys_aide.exit(0)
 import json, sys, time, urllib.parse, urllib.request
 from selenium import webdriver
 from selenium.webdriver.firefox.options import Options

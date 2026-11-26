@@ -22,6 +22,11 @@ Permissions du compte : rôle « user » (aucune administration), lecture des en
 par l'adaptateur avec le même rôle de chat que l'interface (`chat`, inchangé — identité par compte : lot G, non activé).
 Hors bac à sable, services lancés.
 """
+
+import sys as _sys_aide
+if __name__ == "__main__" and any(_a in ("-h", "--help", "--version") for _a in _sys_aide.argv[1:]):   # V0.22 : aide sans aucun effet (audit docs/V022-SECURITE.md)
+    print(__doc__ or "Pas d'aide : lire l'en-tête du fichier.")
+    _sys_aide.exit(0)
 import getpass
 import importlib.util
 import json

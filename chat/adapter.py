@@ -568,7 +568,9 @@ class Adapter:
     MEDIA_TYPES = {"png": "image/png", "jpg": "image/jpeg", "webp": "image/webp"}
 
     def media_dir(self) -> Path:
-        return self.system.cfg.base / "var" / "media" / "chat"
+        # V0.22 : sous le dossier de DONNÉES (identique en production, data = "var") ; avant, `cfg.base / "var"` faisait écrire
+        # les images des tests et des essais dans le var/ du dossier de code (audit « aucune écriture », docs/V022-SECURITE.md)
+        return self.system.cfg.data_dir / "media" / "chat"
 
     def media_link(self, name: str) -> str:
         sig = hmac.new(self.key.encode(), f"media:{name}".encode(), hashlib.sha256).hexdigest()[:24]
@@ -745,6 +747,11 @@ def make_server(adapter: Adapter, host: str, port: int) -> ThreadingHTTPServer:
 
 
 def main(argv: list[str]) -> int:
+    if argv:                                         # V0.22 : --help (ou tout argument) n'ouvre ni la base, ni le port, ni la clé
+        print("Usage : python3 -m chat.adapter   (sans argument ; port : FYGO_CHAT_ADAPTER_PORT, défaut 8091 ; "
+              "configuration : FYGO_CONFIG). Service : fygo-chat-adapter. Documentation : docs/CHAT.md.",
+              file=sys.stdout if argv[0] in ("-h", "--help") else sys.stderr)
+        return 0 if argv[0] in ("-h", "--help") else 2
     port = int(os.environ.get("FYGO_CHAT_ADAPTER_PORT", "8091"))
     adapter = Adapter(System(), os.environ.get("FYGO_CHAT_PUBLIC_URL", f"http://127.0.0.1:{port}"))
     srv = make_server(adapter, "127.0.0.1", port)
