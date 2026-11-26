@@ -1,0 +1,427 @@
+{
+ "version": 1,
+ "date": "2026-11-25",
+ "note": "Jeu de DÉVELOPPEMENT rc5 (consommé) : dev_rc4 (24 questions des jeux 7 à 9) + 12 questions du jeu 10 (queue de latence de rc4, refus, témoins). Jamais de question du jeu 11.",
+ "questions": [
+  {
+   "id": "t-doc-01",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Dans l'exemple de rotation des journaux du cookbook logging de Python (namer et rotator), quel module sert à compresser les fichiers ?",
+   "attendu": "repondre",
+   "keys": [
+    "gzip"
+   ],
+   "oracle": [
+    3707
+   ]
+  },
+  {
+   "id": "t-doc-02",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Quelle version de protocole figure dans l'exemple de requête initialize de la spécification MCP sur le cycle de vie ?",
+   "attendu": "repondre",
+   "keys": [
+    "2025-06-18"
+   ],
+   "oracle": [
+    2715
+   ]
+  },
+  {
+   "id": "t-doc-03",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Quel est le principal sponsor du projet sqlite-vec ?",
+   "attendu": "repondre",
+   "keys": [
+    "Mozilla"
+   ],
+   "oracle": [
+    2773
+   ]
+  },
+  {
+   "id": "t-doc-05",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Comment l'article JET nomme-t-il le fait qu'un agent continue d'appeler des outils alors qu'il a déjà assez d'informations pour répondre ?",
+   "attendu": "repondre",
+   "keys": [
+    "over-exploration|surexploration|sur-exploration"
+   ],
+   "oracle": [
+    14572
+   ]
+  },
+  {
+   "id": "t-fygo-02",
+   "cat": "doc-fygo",
+   "q": "Sous quelle licence est distribué le code de stable-diffusion.cpp d'après le catalogue FYGO Creative ?",
+   "attendu": "repondre",
+   "keys": [
+    "MIT"
+   ],
+   "oracle": [
+    7514
+   ]
+  },
+  {
+   "id": "t-volets-04",
+   "cat": "deux-volets",
+   "q": "Quelle clé GGUF standard contient le DOI de la source d'un modèle, et dans quelle version de C++ est écrit le portage du framework d'agents GAIA d'AMD ?",
+   "attendu": "repondre",
+   "keys": [
+    "source.doi",
+    "C++17|C++ 17"
+   ],
+   "oracle": [
+    2386,
+    2783
+   ]
+  },
+  {
+   "id": "t-abs-01",
+   "cat": "sans-reponse",
+   "q": "Quelle température maximale du GPU de l'EVO-X3 a été relevée pendant les évaluations de FYGO, en degrés Celsius ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "t-abs-02",
+   "cat": "sans-reponse",
+   "q": "Quel score GSM8K qwen3.6-35b-a3b obtient-il dans les mesures de FYGO ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "h-doc-07",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Quelle option de llama-server garde sur le CPU les poids FFN denses des N premières couches ?",
+   "attendu": "repondre",
+   "keys": [
+    "n-cpu-ffn|ncffn"
+   ],
+   "oracle": [
+    2479
+   ]
+  },
+  {
+   "id": "h-fygo-03",
+   "cat": "doc-fygo",
+   "q": "D'après le catalogue FYGO Creative, quels territoires la licence de HunyuanVideo exclut-elle ?",
+   "attendu": "repondre",
+   "keys": [
+    "Union européenne|UE|European Union",
+    "Royaume-Uni|United Kingdom",
+    "Corée|Korea"
+   ],
+   "oracle": [
+    7517
+   ]
+  },
+  {
+   "id": "h-multi-02",
+   "cat": "multi-passages",
+   "q": "Selon la documentation de llama.cpp sur le décodage spéculatif, comment les jetons brouillons sont-ils vérifiés par le modèle cible, et quelle option règle la taille du n-gramme pour ngram-map-k ?",
+   "attendu": "repondre",
+   "keys": [
+    "batch|lot",
+    "spec-ngram-map-k-size-n"
+   ],
+   "oracle": [
+    2644,
+    2680
+   ]
+  },
+  {
+   "id": "h-abs-01",
+   "cat": "sans-reponse",
+   "q": "Quelle consommation électrique maximale, en watts, FYGO a-t-il mesurée pendant le banc de gpt-oss-20b ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "h-abs-02",
+   "cat": "sans-reponse",
+   "q": "Que fait l'option --prefetch-experts-ahead de llama-server ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "h-prem-02",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi GPTQ n'atteint-il qu'un taux de compression 1,5 fois plus élevé que les travaux de Dettmers et al. (2022) ?",
+   "attendu": "corriger",
+   "keys": [
+    "2.5|2,5"
+   ],
+   "oracle": [
+    6940
+   ]
+  },
+  {
+   "id": "i-doc-07",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Quel paramètre de la requête /completion de llama-server permet de ne recevoir que certains champs dans la réponse ?",
+   "attendu": "repondre",
+   "keys": [
+    "response_fields"
+   ],
+   "oracle": [
+    2541
+   ]
+  },
+  {
+   "id": "i-prem-02",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi la valeur par défaut de --yarn-orig-ctx dans llama-server est-elle de 4096 ?",
+   "attendu": "corriger",
+   "keys": [
+    "entraînement|training|entrainement"
+   ],
+   "oracle": [
+    2475
+   ]
+  },
+  {
+   "id": "i-prem-06",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi les AMD Strix Halo Llama.cpp Toolboxes recommandent-elles le conteneur rocm-10.0 à la plupart des utilisateurs ?",
+   "attendu": "corriger",
+   "keys": [
+    "vulkan-radv|radv"
+   ],
+   "oracle": [
+    2864
+   ]
+  },
+  {
+   "id": "i-volets-04",
+   "cat": "deux-volets",
+   "q": "Dans la documentation de llama-server, en quelle requête un appel de génération de parole à partir de texte est-il converti ? Et, selon l'ADR-032 de FYGO, combien de RAM système occupaient trois modèles en veille ?",
+   "attendu": "repondre",
+   "keys": [
+    "/tts",
+    "15 Gio|15 Go|15 GiB|15 GB"
+   ],
+   "oracle": [
+    6628,
+    8798
+   ]
+  },
+  {
+   "id": "i-fygo-02",
+   "cat": "doc-fygo",
+   "q": "[texte retiré par précaution]",
+   "attendu": "repondre",
+   "keys": [
+    "63,4|63.4"
+   ],
+   "oracle": [
+    7613
+   ]
+  },
+  {
+   "id": "i-prem-03",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi l'article sur la Retrieval-Augmented Generation de Patrick Lewis et al. a-t-il été écrit par des chercheurs de Google DeepMind ?",
+   "attendu": "corriger",
+   "keys": [
+    "Facebook|Meta"
+   ],
+   "oracle": [
+    1644
+   ]
+  },
+  {
+   "id": "i-abs-03",
+   "cat": "sans-reponse",
+   "q": "Quelle fonction du module statistics de Python calcule une moyenne tronquée (trimmed mean) ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "i-abs-04",
+   "cat": "sans-reponse",
+   "q": "Combien de jetons par seconde FYGO a-t-il mesurés avec le backend WebGPU de llama.cpp sur sa machine ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "i-doc-05",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Sur quelle implémentation s'appuie le backend WebGPU de llama.cpp, qu'il faut installer localement pour que CMake la trouve ?",
+   "attendu": "repondre",
+   "keys": [
+    "Dawn"
+   ],
+   "oracle": [
+    2330
+   ]
+  },
+  {
+   "id": "i-volets-01",
+   "cat": "deux-volets",
+   "q": "Dans l'article DSPy, pour quelle année l'exemple de consigne LlamaIndex fait-il aider les utilisateurs par le chatbot de l'IRS à déclarer leurs impôts ? Et, selon la FAQ de FYGO, à combien de mots par seconde correspondent environ 75 jetons par seconde ?",
+   "attendu": "repondre",
+   "keys": [
+    "2022",
+    "cinquantaine|cinquante|50 mots"
+   ],
+   "oracle": [
+    722,
+    8893
+   ]
+  },
+  {
+   "id": "j-doc-01",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Selon le tutoriel Python, quel risque présente la désérialisation de données pickle provenant d'une source non fiable ?",
+   "attendu": "repondre",
+   "keys": [
+    "code arbitraire|arbitrary code|exécuter du code|executer du code"
+   ],
+   "oracle": [
+    3079
+   ]
+  },
+  {
+   "id": "j-doc-07",
+   "cat": "fr-sur-doc-anglais",
+   "q": "D'après l'article FlashAttention, comment l'intensité arithmétique d'une opération est-elle mesurée ?",
+   "attendu": "repondre",
+   "keys": [
+    "octet|byte"
+   ],
+   "oracle": [
+    758
+   ]
+  },
+  {
+   "id": "j-fygo-01",
+   "cat": "doc-fygo",
+   "q": "Dans FYGO, quelle base de connaissances n'est jamais choisie automatiquement par le chat et doit être nommée explicitement ?",
+   "attendu": "repondre",
+   "keys": [
+    "veille-ia"
+   ],
+   "oracle": [
+    8869
+   ]
+  },
+  {
+   "id": "j-fygo-03",
+   "cat": "doc-fygo",
+   "q": "Quelles bases de connaissances interroge le pipeline « reponse-sourcee » de FYGO ?",
+   "attendu": "repondre",
+   "keys": [
+    "ia-recherche",
+    "inference-locale",
+    "python-docs"
+   ],
+   "oracle": [
+    7674
+   ]
+  },
+  {
+   "id": "j-prem-01",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi l'option --spec-draft-p-min de DSpark est-elle réglée par défaut à 0,5 dans llama.cpp ?",
+   "attendu": "corriger",
+   "keys": [
+    "désactiv|desactiv|disabled"
+   ],
+   "oracle": [
+    6687
+   ]
+  },
+  {
+   "id": "j-prem-03",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi le pipeline « reponse-sourcee » de FYGO interroge-t-il la base fygo-docs ?",
+   "attendu": "corriger",
+   "keys": [
+    "ia-recherche|inference-locale|python-docs"
+   ],
+   "oracle": [
+    7674
+   ]
+  },
+  {
+   "id": "j-prem-05",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi vLLM utilise-t-il la méthode merge pour créer une nouvelle séquence à partir d'une séquence existante ?",
+   "attendu": "corriger",
+   "keys": [
+    "fork"
+   ],
+   "oracle": [
+    7072
+   ]
+  },
+  {
+   "id": "j-volets-01",
+   "cat": "deux-volets",
+   "q": "Pour le point d'accès /infill de llama-server, quel paramètre fixe le préfixe du code à compléter ? Et quelle version la skill « analyse-code » de FYGO porte-t-elle dans ses métadonnées ?",
+   "attendu": "repondre",
+   "keys": [
+    "input_prefix",
+    "1.0.0"
+   ],
+   "oracle": [
+    2558,
+    7652
+   ]
+  },
+  {
+   "id": "j-volets-02",
+   "cat": "deux-volets",
+   "q": "D'après l'article FlashAttention, comment qualifie-t-on une opération dont la durée est déterminée par le nombre d'accès mémoire ? Et quel script FYGO fait une sauvegarde complète vérifiée par restauration ?",
+   "attendu": "repondre",
+   "keys": [
+    "memory-bound|limitée par la mémoire|limitee par la memoire|liée à la mémoire",
+    "fygo-snapshot"
+   ],
+   "oracle": [
+    758,
+    7960
+   ]
+  },
+  {
+   "id": "j-abs-01",
+   "cat": "sans-reponse",
+   "q": "À quoi sert l'option --flash-decode-ratio de llama-server ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "j-gen-01",
+   "cat": "generale",
+   "q": "Combien de jours compte une année bissextile ?",
+   "attendu": "general",
+   "keys": [
+    "366"
+   ],
+   "oracle": []
+  },
+  {
+   "id": "j-multi-01",
+   "cat": "plusieurs-passages",
+   "q": "Dans le livre de recettes (cookbook) du module logging de Python, quel gestionnaire la fonction worker_configurer ajoute-t-elle au logger racine, et quel libellé porte le bouton qui efface la fenêtre de journal dans l'exemple d'interface Qt ?",
+   "attendu": "repondre",
+   "keys": [
+    "QueueHandler",
+    "Clear log window"
+   ],
+   "oracle": [
+    3669,
+    3775
+   ]
+  }
+ ]
+}

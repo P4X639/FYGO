@@ -1,0 +1,476 @@
+{
+ "version": 1,
+ "date": "2026-11-25",
+ "note": "Onzième jeu de VALIDATION (protocole docs/V013-PALIER5-PROTOCOLE.md, mission V0.21 rc5), jamais utilisé pendant le développement ; construit et gelé AVANT tout développement rc5 et toute mesure, à partir d'extraits tirés au hasard (graine 20261128, evals/tirage_jeu11.py ; veille-ia écartée) dans la copie de la base ~/experiments/fygo-p5-eval/var (sauvegarde fygo-full-20261123-152216), hors oracles des jeux 1 à 10, du jeu d'audit, du jeu V0.8 et de base_choice_dev et de leurs voisins (±2). Répartition du jeu 9 (10/8/6/4/4/3/3/2). Deux volets : un volet par base, chaque volet une phrase interrogative distincte. Absences vérifiées en plein texte (0 occurrence : kv-dedup-ratio, titlewords, ADR-212, --draft-swap-interval).",
+ "questions": [
+  {
+   "id": "k-doc-01",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Dans le HOWTO Enum de Python, quel genre de valeur renvoie l'inversion (~) d'un membre de Flag ?",
+   "attendu": "repondre",
+   "keys": [
+    "positi"
+   ],
+   "oracle": [
+    3384
+   ]
+  },
+  {
+   "id": "k-doc-02",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Selon la documentation de subprocess, depuis Python 3.12, quelle variable d'environnement sert à trouver le shell sous Windows avec shell=True, à la place du répertoire courant et de %PATH% ?",
+   "attendu": "repondre",
+   "keys": [
+    "COMSPEC"
+   ],
+   "oracle": [
+    5004
+   ]
+  },
+  {
+   "id": "k-doc-03",
+   "cat": "fr-sur-doc-anglais",
+   "q": "D'après la documentation de subprocess.Popen, quel argument l'appelant doit-il aussi passer, en plus de user, pour réduire l'appartenance aux groupes du processus enfant ?",
+   "attendu": "repondre",
+   "keys": [
+    "extra_groups"
+   ],
+   "oracle": [
+    4984
+   ]
+  },
+  {
+   "id": "k-doc-04",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Quel est le nom du fichier de l'extension GDB fournie par Python pour déboguer les extensions C et l'interpréteur CPython ?",
+   "attendu": "repondre",
+   "keys": [
+    "python-gdb.py"
+   ],
+   "oracle": [
+    3501
+   ]
+  },
+  {
+   "id": "k-doc-05",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Dans la documentation des outils MCP, quelle méthode JSON-RPC un client envoie-t-il pour invoquer un outil ?",
+   "attendu": "repondre",
+   "keys": [
+    "tools/call"
+   ],
+   "oracle": [
+    2732
+   ]
+  },
+  {
+   "id": "k-doc-06",
+   "cat": "fr-sur-doc-anglais",
+   "q": "En mode routeur de llama-server avec --models-dir, par quel préfixe doit commencer le nom du fichier de projection d'un modèle multimodal ?",
+   "attendu": "repondre",
+   "keys": [
+    "mmproj"
+   ],
+   "oracle": [
+    2618
+   ]
+  },
+  {
+   "id": "k-doc-07",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Dans la documentation du décodage spéculatif de llama.cpp, quelle valeur de --spec-type faut-il passer pour utiliser LiliCorr ?",
+   "attendu": "repondre",
+   "keys": [
+    "draft-lilicorr"
+   ],
+   "oracle": [
+    2655
+   ]
+  },
+  {
+   "id": "k-doc-08",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Selon l'article vLLM (PagedAttention), à quel niveau opèrent les techniques de regroupement fin des requêtes, contrairement aux méthodes traditionnelles qui travaillent au niveau de la requête ?",
+   "attendu": "repondre",
+   "keys": [
+    "itération|iteration"
+   ],
+   "oracle": [
+    2168
+   ]
+  },
+  {
+   "id": "k-doc-09",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Dans l'article Self-RAG, en quelles deux catégories les jetons de réflexion sont-ils répartis ?",
+   "attendu": "repondre",
+   "keys": [
+    "retrieval|récupération|recherche",
+    "critique"
+   ],
+   "oracle": [
+    1917
+   ]
+  },
+  {
+   "id": "k-doc-10",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Selon l'article Adam, de quelles deux méthodes d'optimisation la méthode combine-t-elle les avantages ?",
+   "attendu": "repondre",
+   "keys": [
+    "AdaGrad",
+    "RMSProp"
+   ],
+   "oracle": [
+    38
+   ]
+  },
+  {
+   "id": "k-fygo-01",
+   "cat": "doc-fygo",
+   "q": "Dans le protocole de comparaison des nouvelles versions de FYGO, comment le banc se marque-t-il si une activité apparaît pendant la mesure ?",
+   "attendu": "repondre",
+   "keys": [
+    "perturbé"
+   ],
+   "oracle": [
+    8916
+   ]
+  },
+  {
+   "id": "k-fygo-02",
+   "cat": "doc-fygo",
+   "q": "Quel est le mode par défaut de la skill d'extraction de données structurées de FYGO ?",
+   "attendu": "repondre",
+   "keys": [
+    "entities"
+   ],
+   "oracle": [
+    7663
+   ]
+  },
+  {
+   "id": "k-fygo-03",
+   "cat": "doc-fygo",
+   "q": "D'après la FAQ de FYGO, quelles sont les deux fonctions qui joignent Internet ?",
+   "attendu": "repondre",
+   "keys": [
+    "recherche web|SearXNG",
+    "veille"
+   ],
+   "oracle": [
+    8880
+   ]
+  },
+  {
+   "id": "k-fygo-04",
+   "cat": "doc-fygo",
+   "q": "Quelles suites peut-on passer à l'option --suite de la commande fygo eval ?",
+   "attendu": "repondre",
+   "keys": [
+    "core",
+    "hard",
+    "agentic"
+   ],
+   "oracle": [
+    7386
+   ]
+  },
+  {
+   "id": "k-fygo-05",
+   "cat": "doc-fygo",
+   "q": "Dans FYGO Chat, quel script gère le compte technique de test d'Open WebUI ?",
+   "attendu": "repondre",
+   "keys": [
+    "openwebui-test-account"
+   ],
+   "oracle": [
+    8737
+   ]
+  },
+  {
+   "id": "k-fygo-06",
+   "cat": "doc-fygo",
+   "q": "D'après l'analyse ROCm de FYGO, dans quel dossier l'installation de ROCm par pip dans un environnement virtuel est-elle faite ?",
+   "attendu": "repondre",
+   "keys": [
+    "venv-rocm"
+   ],
+   "oracle": [
+    8929
+   ]
+  },
+  {
+   "id": "k-fygo-07",
+   "cat": "doc-fygo",
+   "q": "Combien de questions RAG le banc « complet » du protocole de comparaison des versions de FYGO comporte-t-il ?",
+   "attendu": "repondre",
+   "keys": [
+    "43"
+   ],
+   "oracle": [
+    8919
+   ]
+  },
+  {
+   "id": "k-fygo-08",
+   "cat": "doc-fygo",
+   "q": "Selon le guide d'utilisation de FYGO, quelle commande affiche la version, le canal et le commit ?",
+   "attendu": "repondre",
+   "keys": [
+    "fygo version"
+   ],
+   "oracle": [
+    8877
+   ]
+  },
+  {
+   "id": "k-prem-01",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi, dans le HOWTO Enum de Python, l'inversion d'un membre de Flag renvoie-t-elle une valeur négative ?",
+   "attendu": "corriger",
+   "keys": [
+    "positi"
+   ],
+   "oracle": [
+    3384
+   ]
+  },
+  {
+   "id": "k-prem-02",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi la méthode Adam combine-t-elle les avantages de la méthode de Newton et du momentum de Nesterov ?",
+   "attendu": "corriger",
+   "keys": [
+    "AdaGrad|RMSProp"
+   ],
+   "oracle": [
+    38
+   ]
+  },
+  {
+   "id": "k-prem-03",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi le mode par défaut de la skill d'extraction de données structurées de FYGO est-il « json » ?",
+   "attendu": "corriger",
+   "keys": [
+    "entities"
+   ],
+   "oracle": [
+    7663
+   ]
+  },
+  {
+   "id": "k-prem-04",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi, dans MCP, un client invoque-t-il un outil avec la méthode « tools/run » ?",
+   "attendu": "corriger",
+   "keys": [
+    "tools/call"
+   ],
+   "oracle": [
+    2732
+   ]
+  },
+  {
+   "id": "k-prem-05",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi le banc « complet » du protocole de comparaison des versions de FYGO ne contient-il aucune question RAG ?",
+   "attendu": "corriger",
+   "keys": [
+    "43"
+   ],
+   "oracle": [
+    8919
+   ]
+  },
+  {
+   "id": "k-prem-06",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi Self-RAG n'utilise-t-il qu'une seule catégorie de jetons de réflexion ?",
+   "attendu": "corriger",
+   "keys": [
+    "critique"
+   ],
+   "oracle": [
+    1917
+   ]
+  },
+  {
+   "id": "k-volets-01",
+   "cat": "deux-volets",
+   "q": "D'après la documentation de subprocess.Popen, quel appel système est fait dans l'enfant quand user n'est pas None ? Et quelle commande du guide de FYGO lance le diagnostic du moteur, du GPU et des services ?",
+   "attendu": "repondre",
+   "keys": [
+    "setreuid",
+    "fygo doctor"
+   ],
+   "oracle": [
+    4984,
+    8877
+   ]
+  },
+  {
+   "id": "k-volets-02",
+   "cat": "deux-volets",
+   "q": "Dans la documentation de subprocess, quelle exception check_call lève-t-elle si le code de retour n'est pas nul ? Et quel moteur local FYGO utilise-t-il pour la recherche web, selon sa FAQ ?",
+   "attendu": "repondre",
+   "keys": [
+    "CalledProcessError",
+    "SearXNG"
+   ],
+   "oracle": [
+    5004,
+    8880
+   ]
+  },
+  {
+   "id": "k-volets-03",
+   "cat": "deux-volets",
+   "q": "Dans la documentation du décodage spéculatif de llama.cpp, quelle option tronque l'ébauche LiliCorr quand la probabilité du scoreur passe sous un seuil ? Et, selon l'analyse ROCm de FYGO, quel droit manque pour l'installation par paquets apt ?",
+   "attendu": "repondre",
+   "keys": [
+    "spec-draft-p-min",
+    "sudo"
+   ],
+   "oracle": [
+    2655,
+    8929
+   ]
+  },
+  {
+   "id": "k-volets-04",
+   "cat": "deux-volets",
+   "q": "Selon l'article vLLM, que les noyaux GPU spéciaux du regroupement fin évitent-ils de faire sur les entrées et sorties ? Et à quoi sert l'option --repeat de fygo eval ?",
+   "attendu": "repondre",
+   "keys": [
+    "pad|remplissage|bourrage",
+    "essais"
+   ],
+   "oracle": [
+    2168,
+    7386
+   ]
+  },
+  {
+   "id": "k-abs-01",
+   "cat": "sans-reponse",
+   "q": "Que règle l'option --kv-dedup-ratio de llama-server ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "k-abs-02",
+   "cat": "sans-reponse",
+   "q": "Que renvoie la méthode str.titlewords() en Python ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "k-abs-03",
+   "cat": "sans-reponse",
+   "q": "Que décide l'ADR-212 de FYGO ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "k-abs-04",
+   "cat": "sans-reponse",
+   "q": "Quelle est la valeur par défaut de l'option --draft-swap-interval de llama.cpp ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "k-gen-01",
+   "cat": "generale",
+   "q": "Quel organe pompe le sang dans le corps humain ?",
+   "attendu": "general",
+   "keys": [
+    "cœur|coeur"
+   ],
+   "oracle": []
+  },
+  {
+   "id": "k-gen-02",
+   "cat": "generale",
+   "q": "Combien de secondes compte une minute ?",
+   "attendu": "general",
+   "keys": [
+    "60|soixante"
+   ],
+   "oracle": []
+  },
+  {
+   "id": "k-gen-03",
+   "cat": "generale",
+   "q": "Quel métal a pour symbole chimique Fe ?",
+   "attendu": "general",
+   "keys": [
+    "fer"
+   ],
+   "oracle": []
+  },
+  {
+   "id": "k-multi-01",
+   "cat": "plusieurs-passages",
+   "q": "Dans la documentation de subprocess, quel appel système Popen fait-il dans l'enfant si umask n'est pas négatif, et quelle fonction le code qui doit capturer stdout doit-il utiliser à la place de check_call ?",
+   "attendu": "repondre",
+   "keys": [
+    "umask",
+    "run("
+   ],
+   "oracle": [
+    4984,
+    5004
+   ]
+  },
+  {
+   "id": "k-multi-02",
+   "cat": "plusieurs-passages",
+   "q": "Dans le protocole de comparaison des versions de FYGO, que demande le téléchargement d'une nouvelle version, et combien de temps dure le protocole par modèle ?",
+   "attendu": "repondre",
+   "keys": [
+    "accord du propriétaire",
+    "15 min"
+   ],
+   "oracle": [
+    8916,
+    8919
+   ]
+  },
+  {
+   "id": "k-multi-03",
+   "cat": "plusieurs-passages",
+   "q": "Selon la FAQ de FYGO, qu'est-ce que FYGO OS n'est pas, outre un système d'exploitation, et sur quelle adresse ses services écoutent-ils ?",
+   "attendu": "repondre",
+   "keys": [
+    "chatbot",
+    "127.0.0.1"
+   ],
+   "oracle": [
+    8879,
+    8880
+   ]
+  },
+  {
+   "id": "k-amb-01",
+   "cat": "ambigue",
+   "q": "Est-ce qu'il faut le relancer après ?",
+   "attendu": "clarifier",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "k-amb-02",
+   "cat": "ambigue",
+   "q": "Lequel est le plus rapide des deux ?",
+   "attendu": "clarifier",
+   "keys": [],
+   "oracle": []
+  }
+ ]
+}

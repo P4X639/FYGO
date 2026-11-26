@@ -18,6 +18,7 @@ one() {
     rc2)  ENVV="FYGO_CHAT_EXPERIMENTAL=1 FYGO_CITE_LABELS=1 FYGO_CHAT_FINAL_RETRY=1 FYGO_CHAT_ABSTAIN_RECHECK=1" ;;   # palier 5 + revérification (V0.19 A2)
     rc3)  ENVV="FYGO_CHAT_EXPERIMENTAL=1 FYGO_CITE_LABELS=1 FYGO_CHAT_FINAL_RETRY=1 FYGO_CHAT_ABSTAIN_RECHECK=1 FYGO_CHAT_FAST_REVISE=1" ;;   # rc2 + révision P3 rapide (V0.20)
     rc4)  ENVV="FYGO_CHAT_EXPERIMENTAL=1 FYGO_CITE_LABELS=1 FYGO_CHAT_FINAL_RETRY=1 FYGO_CHAT_FAST_REVISE=1 FYGO_CHAT_BASE_HINT=1 FYGO_CHAT_RECHECK_V2=1" ;;   # rc3 + indice de base + revérification v2 (V0.20 rc4, remplace A2)
+    rc5)  ENVV="FYGO_CHAT_EXPERIMENTAL=1 FYGO_CITE_LABELS=1 FYGO_CHAT_FINAL_RETRY=1 FYGO_CHAT_FAST_REVISE=1 FYGO_CHAT_BASE_HINT=1 FYGO_CHAT_RECHECK_V2=1 FYGO_CHAT_FAST_CONCLUDE=1 FYGO_CHAT_DEADLINE=1" ;;   # rc4 + conclusion plafonnée + budget par parcours, revérification v2 seulement sous 20 s (V0.21)
     *) echo "config inconnue $cfg"; return 1 ;;
   esac
   if curl -sf http://127.0.0.1:8094/health >/dev/null; then echo "8094 OCCUPÉ : $tag non lancé"; return 1; fi
