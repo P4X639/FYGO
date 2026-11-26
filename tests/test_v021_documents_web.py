@@ -150,7 +150,7 @@ class TestDocuments(unittest.TestCase):
     def test_types_vides_et_corrompus(self):
         bad = '<source id="1" name="outil.exe">MZ binaire binaire binaire binaire</source>'
         out = D.answer(FakeAdapter(self.root), msg("Analyse", bad), lambda m: self.fail("modèle appelé"))
-        self.assertIn("type non pris en charge (.exe)", out)
+        self.assertIn("type de fichier non pris en charge (exe)", out)    # V0.22 : message réécrit
         empty = '<source id="1" name="scan.pdf">   </source>'
         self.assertIn("illisible", D.answer(FakeAdapter(self.root), msg("Analyse", empty), lambda m: "x"))
 

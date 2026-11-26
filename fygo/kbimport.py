@@ -328,7 +328,15 @@ class KbImport:
         target = box / name
         if target.exists() or target.is_symlink():
             target = box / f"{target.stem}-{time.strftime('%Y%m%d%H%M%S')}{target.suffix}"
-        fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        # V0.22 : deux dépôts du même nom dans la même seconde (vu le 26/11 depuis le chat : FileExistsError → HTTP 500)
+        for i in range(2, 100):
+            try:
+                fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+                break
+            except FileExistsError:
+                target = box / f"{Path(name).stem}-{time.strftime('%Y%m%d%H%M%S')}-{i}{Path(name).suffix}"
+        else:
+            raise ValueError("trop de dépôts simultanés du même fichier")
         with open(fd, "wb") as f:
             f.write(data)
         sha = hashlib.sha256(data).hexdigest()

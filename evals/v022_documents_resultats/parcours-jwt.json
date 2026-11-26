@@ -1,0 +1,75 @@
+{
+ "quoi": "parcours",
+ "debut": "2026-11-26 15:48:03",
+ "duree_s": 8.2,
+ "commit_essai": "c7bd8be V0.22 (B) : dépôts simultanés du même nom (FileExistsError → HTTP 500, vu au passage 3), renvois « [ D1§2 ] » ; résultats parcours 3 (19/20) et sécurité 2 (12/14)",
+ "reussis": 3,
+ "total": 3,
+ "pages_citees": [],
+ "sections_citees": [
+  "D03"
+ ],
+ "scenarios": [
+  {
+   "id": "D03",
+   "description": "DOCX à titres : section",
+   "thermique": {
+    "gpu": 71.0,
+    "cpu": 77.625,
+    "pause_s": 0
+   },
+   "televersement": {
+    "acceptes": [
+     "charte-brevannes.docx"
+    ],
+    "refuses": []
+   },
+   "erreur": null,
+   "reponse": "Les salles de calcul sont accessibles de **7 h 30 à 20 h, du lundi au vendredi** [charte-brevannes.docx, « 2. Horaires », passage 2](http://127.0.0.1:8096/document/22bf1493f5d41462/1e1cd356dd15f557db90b6c7/2?s=000000000000000000000000).  \nCette information se trouve dans la **section 2 : Horaires**.\n\n---\n_Document temporaire : rien n'a été indexé ; le texte est effacé après 24 h. Pour l'ajouter à une base : « ajoute ce document à la base NOM »._",
+   "secondes": 4.17,
+   "section_citee": true,
+   "verdict": true,
+   "motifs": []
+  },
+  {
+   "id": "D13",
+   "description": "ajout volontaire à une base (propriétaire)",
+   "thermique": {
+    "gpu": 74.0,
+    "cpu": 76.375,
+    "pause_s": 0
+   },
+   "televersement": {
+    "acceptes": [
+     "charte-brevannes.docx"
+    ],
+    "refuses": []
+   },
+   "erreur": null,
+   "reponse": "Dépôt fait, **rien n'est encore indexé** : l'analyse préalable puis la confirmation se font dans le portail (/import), comme pour tout dépôt.\n\n- « charte-brevannes.docx » déposé dans la boîte de « python-docs » sous charte-brevannes-20261126154810.txt",
+   "secondes": 0.16,
+   "verdict": true,
+   "motifs": []
+  },
+  {
+   "id": "D14",
+   "description": "ajout refusé pour un utilisateur sans droit",
+   "thermique": {
+    "gpu": 72.0,
+    "cpu": 76.375,
+    "pause_s": 0
+   },
+   "televersement": {
+    "acceptes": [
+     "charte-brevannes.docx"
+    ],
+    "refuses": []
+   },
+   "erreur": null,
+   "reponse": "Ajout refusé : seul le propriétaire peut verser un document dans une base (le document reste temporaire).",
+   "secondes": 0.02,
+   "verdict": true,
+   "motifs": []
+  }
+ ]
+}
