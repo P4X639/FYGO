@@ -479,6 +479,14 @@ class Collector:
                                 "FROM events WHERE kind='chat_rag' AND ts >= ? AND json_valid(data)", (now - 86400,)).fetchone()
                 ft = [r[0] for r in c.execute("SELECT json_extract(data,'$.first_token_s') FROM events WHERE kind='chat_rag' AND ts >= ? "
                                               "AND json_valid(data) AND json_extract(data,'$.first_token_s') IS NOT NULL", (now - 86400,))]
+                # V0.23 (J6) — compteurs d'USAGE sur 24 h, jamais le contenu : conversations de l'Assistant, documents joints,
+                # recherches web, missions lancées et terminées « done ». Historique 30 j par /api/surveillance/historique.
+                u = {k: c.execute("SELECT COUNT(*) FROM events WHERE kind=? AND ts >= ?", (k, now - 86400)).fetchone()[0]
+                     for k in ("chat_assistant", "chat_extraction", "chat_web")}
+                mis = c.execute("SELECT COUNT(*) AS n, SUM(CASE WHEN status='done' THEN 1 ELSE 0 END) AS ok FROM missions WHERE ts >= ?",
+                                (now - 86400,)).fetchone()
+                ctx["usage"] = {"usage.conversations_24h": u["chat_assistant"], "usage.documents_24h": u["chat_extraction"],
+                                "usage.web_24h": u["chat_web"], "usage.missions_24h": mis["n"], "usage.missions_done_24h": mis["ok"] or 0}
                 rag_stats = {"reponses_24h": cit["n"], "renvois_invalides_24h": cit["invalides"] or 0,
                              "reponses_sans_renvoi_24h": cit["sans_renvoi"] or 0, "renvois_24h": cit["renvois"] or 0,
                              "premier_jeton_median_s": round(statistics.median(ft), 2) if ft else None}
@@ -491,6 +499,7 @@ class Collector:
                               f"{b['docs']} documents, {b['chunks']} extraits, {miss} sans vecteur", "fygo.db (kb_docs, kb_chunks)",
                               "recherche sémantique incomplète sur cette base", f"python3 -m fygo kb list ; réindexer la base {b['name']}"))
         m["rag.erreurs_recherche_24h"] = sum(errs.values()) if c else None
+        m.update(ctx.pop("usage", {}))
         if rag_stats:
             n, inv = rag_stats["reponses_24h"], rag_stats["renvois_invalides_24h"]
             m["rag.reponses_24h"] = n
