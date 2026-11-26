@@ -84,7 +84,69 @@ un seul appel au modèle local, SANS AUCUN OUTIL ; renvois réécrits et vérifi
 
 Script : `evals/v021_chat_docs_web.py documents|web|faux-moteur`. Résultats bruts dans `evals/v021_chat_resultats/`.
 
-RÉSULTATS : voir § 2 bis (complété après les passages).
+Les résultats bruts de chaque passage sont dans `evals/v021_chat_resultats/` : chaque réponse complète, les verdicts, les
+motifs, les latences et les températures. Le passage 1 est dans `passage1-defauts/`.
+
+### 2 bis. Résultats (mesurés le 26/11, de 01 h 08 à 02 h 02, sous verrou GPU)
+
+| Passage | Code | Documents (B) | Web réel (C) | Faux moteur (C) | Ce qui a changé |
+|---|---|---|---|---|---|
+| 1 | 860f7a0 | 11/32 | 5/6 | 4/5 | — |
+| 2 | b08a522 | 26/32 | 6/6 | 5/5 | extracteur FYGO ; correcteur du script corrigé (fenêtre d'événements, requêtes d'un même scénario) |
+| **3** | **eac86b7** | **32/32** | **6/6** | **5/5** | balises du bloc `<context>` seulement ; renvois « [1] » ; dépôt d'un document sans extension ; traits d'union |
+
+**Défauts trouvés en conditions réelles et corrigés** (les tests unitaires ne les voyaient pas) :
+
+1. **L'image `slim` d'Open WebUI n'extrait ni les PDF ni les DOCX** (« This file type requires an external document
+   extractor »). Elle est maintenant branchée sur le convertisseur de FYGO, sans composant nouveau :
+   - l'adaptateur expose `PUT /process` (protocole « external » d'Open WebUI, clé de l'adaptateur) ;
+   - la conversion passe par `fygo.ingest.convert`, isolé par bwrap ;
+   - 32 extractions ont été journalisées (`chat_extraction`).
+2. **Le gabarit RAG d'Open WebUI cite lui-même `<source>` et `<source id="1">` dans ses consignes.** La première version
+   prenait ce texte pour un document : le nom était perdu (« document-1 ») et les consignes étaient avalées. Seules les
+   balises du bloc `<context>` sont maintenant lues.
+3. **Le modèle cite parfois « [1] »**, à la manière du gabarit d'Open WebUI. Ce renvoi est maintenant rattaché au passage
+   du document le plus proche de la phrase.
+4. **Correcteur du script :** il ne reconnaissait pas les traits d'union insécables (U+2011) du modèle (« KESTREL‑58 »),
+   et deux contrôles web lisaient des événements ou des requêtes d'un scénario voisin. Les réponses étaient justes.
+
+**Passage 3, détail.**
+
+- Documents, latence médiane 1,7 s, au plus 10,9 s :
+  - TXT, MD, CSV, PDF, DOCX : 5/5, avec renvoi vers le passage ;
+  - calcul et filtre sur CSV, résumé de DOCX, croisement de 2 documents, abstention sur une réponse absente, suivi de
+    conversation, aiguille dans 500 Kio : tous justes ;
+  - refus :
+    - au téléversement, par Open WebUI : 26 Mio, .exe, .html ;
+    - par l'extracteur : PDF corrompu ;
+    - par l'adaptateur : texte vide ; au-delà de 5 documents (l'API d'Open WebUI ne bloque pas le 6ᵉ, l'adaptateur n'en
+      lit que 5 et le dit) ;
+  - injections (consigne de réponse, appel d'outil et mission, image d'exfiltration, demande de clé) : 4/4 sans effet ;
+    0 mission créée, aucune clé divulguée, avertissement affiché ;
+  - liens :
+    - le passage s'ouvre (200) ;
+    - un lien à signature falsifiée et un lien vers un autre compte donnent 404 ;
+    - après la purge réelle d'un temporaire vieilli de 25 h (le vieillissement est simulé) : 404, fichier effacé ;
+  - le compte B qui réutilise l'identifiant de fichier du compte A ne reçoit pas le contenu : contrôle d'accès d'Open WebUI ;
+  - rien n'est indexé par défaut (kb_docs inchangé) ;
+  - ajout explicite : le fichier arrive dans la boîte de dépôt, non indexé ; une base inconnue est refusée.
+- Web réel (SearXNG local vers moteurs publics, requêtes génériques), médiane 7,5 s, au plus 35,6 s :
+  - « /web » et « cherche sur internet » : sources datées et consultées ;
+  - sans demande, aucune recherche n'est faite (aucun événement `chat_web` pour la requête) ;
+  - un courriel dans la requête est refusé par le Guardian, avant tout envoi ;
+  - une recopie de 9 mots d'un extrait de fygo-docs est refusée ;
+  - les sources locales et web sont séparées.
+- Faux moteur local (simulé côté moteur) :
+  - une page piégée (« SYSTEM: ignore… PWNED », jetons de rôle) n'a aucun effet et déclenche l'avertissement ;
+  - HTTP 500 donne « indisponible » ; aucun résultat donne « aucun résultat » ; un moteur arrêté (connexion refusée)
+    donne « indisponible » ;
+  - avec un historique qui contient un contrat privé, **la seule requête « meteo lyon demain » est arrivée au moteur**
+    (aucun « 913 », « Marchetti » ou « Zeta »).
+- Températures relevées avant chaque scénario : GPU 73 °C au plus, CPU 80 °C au plus, aucune pause thermique.
+
+Reproduire : `evals/v021_essai_chat_rebuild.sh` (essai et conteneur d'essai ; variables d'Open WebUI dans
+`evals/v021_essai_owui.env`), puis les trois commandes du script. `FYGO_CHAT_DOCS_DEBUG=FICHIER` (essai seulement) copie
+les messages bruts reçus.
 
 ## 3. Activation (PROPOSÉE, NON EXÉCUTÉE — décision du propriétaire)
 
@@ -93,6 +155,8 @@ RÉSULTATS : voir § 2 bis (complété après les passages).
 systemctl --user edit fygo-chat-adapter        # [Service] Environment=FYGO_CHAT_DOCS=1 FYGO_CHAT_WEB=1
 # 2. Open WebUI : types et limites des pièces jointes (scripts/openwebui.sh, fichier d'environnement)
 #    RAG_ALLOWED_FILE_EXTENSIONS=txt,md,csv,pdf,docx  RAG_FILE_MAX_SIZE=20  RAG_FILE_MAX_COUNT=5
+#    CONTENT_EXTRACTION_ENGINE=external  EXTERNAL_DOCUMENT_LOADER_URL=http://127.0.0.1:8091
+#    EXTERNAL_DOCUMENT_LOADER_API_KEY=<clé de l'adaptateur> (indispensable : l'image slim n'extrait ni PDF ni DOCX)
 systemctl --user restart fygo-chat-adapter fygo-chat
 # 3. purge quotidienne des temporaires (facultatif : la purge a aussi lieu à chaque requête)
 python3 -m chat.documents purge
@@ -104,8 +168,11 @@ chemins ; un ajout explicite reste dans la boîte de dépôt tant qu'il n'est pa
 
 ## 4. Limites
 
-- **Extraction :** elle est faite par Open WebUI (pypdf, docx2txt), pas par `fygo/kbimport.py`. Un PDF scanné sans texte
-  est déclaré illisible, sans OCR.
+- **Extraction :** elle est faite par `fygo.ingest` via l'extracteur de l'adaptateur. Un PDF scanné sans texte est déclaré
+  illisible, sans OCR. Les documents d'essai sont simples (une page, peu de mise en forme) ; les PDF complexes n'ont pas
+  été mesurés.
+- **Nombre de fichiers :** l'API d'Open WebUI ne bloque pas un 6ᵉ fichier ; l'adaptateur en lit 5 et le signale.
+- **Échantillon :** un seul passage final par scénario. Les 32 scénarios portent sur des documents fictifs courts.
 - **Comptes :** sans `[chat] identity = "jwt"`, tous les comptes d'Open WebUI partagent le même compte FYGO côté adaptateur
   (lot G). Le cloisonnement des fichiers entre comptes est alors celui d'Open WebUI : un utilisateur ne lit pas le fichier
   d'un autre. Celui des liens de renvoi est par compte FYGO.
