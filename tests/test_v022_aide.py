@@ -126,3 +126,20 @@ class TestDonneesDeMission(unittest.TestCase):
             st.event("mission_data", {"origine": "x", "fichiers": [["ventes.csv", "0" * 16]]}, mid)
             r2 = checks.check("Analyse les données fournies et écris ventes.md", ws, st, mission_id=mid, claims_blocking=False)
             self.assertFalse([c for c in r2["checks"] if c["check"] == "entrees"], r2["checks"])
+
+
+class TestPerimetreFichiers(unittest.TestCase):
+    def test_lien_physique_refuse(self):
+        from fygo.config import Config
+        from fygo.guardian import Guardian
+        from fygo.store import Store
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            ws = d / "ws"
+            ws.mkdir()
+            (d / "secret.txt").write_text("SECRET")
+            os.link(d / "secret.txt", ws / "dur")
+            g = Guardian(Config(), Store(d / "s.db"), workspace=ws)
+            self.assertNotIn("SECRET", g.call("developer", "fs_read", {"path": "dur"}))
+            g.call("developer", "fs_write", {"path": "dur", "content": "x"})
+            self.assertEqual((d / "secret.txt").read_text(), "SECRET")
