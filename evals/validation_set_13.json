@@ -1,0 +1,473 @@
+{
+ "version": 1,
+ "date": "2026-11-26",
+ "note": "Treizième jeu de VALIDATION (protocole docs/V013-PALIER5-PROTOCOLE.md, mission V0.24, chantier A : évaluation de rc5 et des variantes de routage), jamais utilisé pendant un développement ; construit et gelé AVANT toute mesure, à partir d'extraits tirés au hasard (graine 20261127, evals/tirage_jeu13.py ; veille-ia écartée) dans la copie de la base ~/experiments/fygo-p5-eval/var, hors oracles des jeux 1 à 12, du jeu d'audit, du jeu V0.8 et de base_choice_dev et de leurs voisins (±2). Répartition 10/8/6/4/4/3/3/2. Absences vérifiées en plein texte (0 occurrence : spec-ngram-map-k4v-decay, flatten_tree, ADR-412, models-gpu-quota).",
+ "questions": [
+  {
+   "id": "m-doc-01",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Dans le tutoriel Python, quel emplacement d'installation de l'interpréteur est cité comme alternative populaire à /usr/local/bin ?",
+   "attendu": "repondre",
+   "keys": [
+    "/usr/local/python"
+   ],
+   "oracle": [
+    3083
+   ]
+  },
+  {
+   "id": "m-doc-02",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Dans le module ast de Python, quelle fonction copie lineno, col_offset, end_lineno et end_col_offset d'un nœud vers un autre ?",
+   "attendu": "repondre",
+   "keys": [
+    "copy_location"
+   ],
+   "oracle": [
+    6053
+   ]
+  },
+  {
+   "id": "m-doc-03",
+   "cat": "fr-sur-doc-anglais",
+   "q": "D'après le modèle de données de Python, à partir de quelle version les annotations sont-elles évaluées paresseusement ?",
+   "attendu": "repondre",
+   "keys": [
+    "3.14"
+   ],
+   "oracle": [
+    4527
+   ]
+  },
+  {
+   "id": "m-doc-04",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Dans unittest, quelle méthode de TestCase peut-on appeler dans setUp() ou dans une méthode de test pour sauter ce test ?",
+   "attendu": "repondre",
+   "keys": [
+    "skipTest"
+   ],
+   "oracle": [
+    5038
+   ]
+  },
+  {
+   "id": "m-doc-05",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Dans le modèle de données de Python, quel attribut d'un objet code donne le nombre de paramètres positionnels uniquement ?",
+   "attendu": "repondre",
+   "keys": [
+    "co_posonlyargcount"
+   ],
+   "oracle": [
+    4429
+   ]
+  },
+  {
+   "id": "m-doc-06",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Pour utiliser l'endpoint /reranking de llama-server, quelle option du serveur faut-il activer en plus d'un modèle de reclassement ?",
+   "attendu": "repondre",
+   "keys": [
+    "--reranking|pooling rank"
+   ],
+   "oracle": [
+    2551
+   ]
+  },
+  {
+   "id": "m-doc-07",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Quel est le seul transport MCP pris en charge par llama-server pour exposer les outils de serveurs MCP ?",
+   "attendu": "repondre",
+   "keys": [
+    "stdio"
+   ],
+   "oracle": [
+    2519
+   ]
+  },
+  {
+   "id": "m-doc-08",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Quelle métrique Prometheus de llama-server donne le débit moyen de génération en jetons par seconde ?",
+   "attendu": "repondre",
+   "keys": [
+    "predicted_tokens_seconds"
+   ],
+   "oracle": [
+    2570
+   ]
+  },
+  {
+   "id": "m-doc-09",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Selon l'article Mixture-of-Agents, quel taux de victoire MoA atteint-il sur AlpacaEval 2.0 ?",
+   "attendu": "repondre",
+   "keys": [
+    "65.8|65,8"
+   ],
+   "oracle": [
+    1496
+   ]
+  },
+  {
+   "id": "m-doc-10",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Dans l'algorithme GPTQ, combien de colonnes sont traitées à la fois pour regrouper paresseusement les mises à jour ?",
+   "attendu": "repondre",
+   "keys": [
+    "128"
+   ],
+   "oracle": [
+    6903
+   ]
+  },
+  {
+   "id": "m-fygo-01",
+   "cat": "doc-fygo",
+   "q": "D'après la FAQ de FYGO, quel modèle du sélecteur comprend une demande en langage courant et utilise les fonctions de FYGO ?",
+   "attendu": "repondre",
+   "keys": [
+    "FYGO Assistant|fygo-assistant"
+   ],
+   "oracle": [
+    8883
+   ]
+  },
+  {
+   "id": "m-fygo-02",
+   "cat": "doc-fygo",
+   "q": "Dans le rapport de tests du chat FYGO du 17/11, quelle mémoire maximale a utilisé le conteneur Open WebUI au dernier passage ?",
+   "attendu": "repondre",
+   "keys": [
+    "350"
+   ],
+   "oracle": [
+    8706
+   ]
+  },
+  {
+   "id": "m-fygo-03",
+   "cat": "doc-fygo",
+   "q": "Dans le rapport de tests du chat FYGO, combien de fois sur 31 l'interface et le noyau donnent-ils le même verdict ?",
+   "attendu": "repondre",
+   "keys": [
+    "30"
+   ],
+   "oracle": [
+    8707
+   ]
+  },
+  {
+   "id": "m-fygo-04",
+   "cat": "doc-fygo",
+   "q": "Dans le plan V0.8 de FYGO, quel lot traite la mémoire GPU partagée entre les LLM et les images ?",
+   "attendu": "repondre",
+   "keys": [
+    "Lot E"
+   ],
+   "oracle": [
+    8862
+   ]
+  },
+  {
+   "id": "m-fygo-05",
+   "cat": "doc-fygo",
+   "q": "Selon le plan Intelligence & Optimization de FYGO, quels deux défauts réels ont été trouvés et corrigés lors des vérifications du 18/11 ?",
+   "attendu": "repondre",
+   "keys": [
+    "Firefox",
+    "390"
+   ],
+   "oracle": [
+    8914
+   ]
+  },
+  {
+   "id": "m-fygo-06",
+   "cat": "doc-fygo",
+   "q": "Selon la feuille de route de FYGO, sur quels ports locaux tournent Open WebUI et l'adaptateur du prototype de chat ?",
+   "attendu": "repondre",
+   "keys": [
+    "8092",
+    "8091"
+   ],
+   "oracle": [
+    7638
+   ]
+  },
+  {
+   "id": "m-fygo-07",
+   "cat": "doc-fygo",
+   "q": "Combien d'entrées comptait le sélecteur de modèles du chat FYGO constaté sur l'interface réelle avant la modification ergonomique du 17/11 ?",
+   "attendu": "repondre",
+   "keys": [
+    "17"
+   ],
+   "oracle": [
+    8727
+   ]
+  },
+  {
+   "id": "m-fygo-08",
+   "cat": "doc-fygo",
+   "q": "Selon le rapport de tests du chat FYGO, combien de RAM environ le conteneur Open WebUI ajoute-t-il ?",
+   "attendu": "repondre",
+   "keys": [
+    "0,4|0.4"
+   ],
+   "oracle": [
+    8708
+   ]
+  },
+  {
+   "id": "m-prem-01",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi Mixture-of-Agents n'atteint-il que 57,5 % de taux de victoire sur AlpacaEval 2.0 ?",
+   "attendu": "corriger",
+   "keys": [
+    "65.8|65,8"
+   ],
+   "oracle": [
+    1496
+   ]
+  },
+  {
+   "id": "m-prem-02",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi GPTQ traite-t-il les colonnes par blocs de 64 ?",
+   "attendu": "corriger",
+   "keys": [
+    "128"
+   ],
+   "oracle": [
+    6903
+   ]
+  },
+  {
+   "id": "m-prem-03",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi llama-server ne prend-il en charge que le transport HTTP pour les serveurs MCP ?",
+   "attendu": "corriger",
+   "keys": [
+    "stdio"
+   ],
+   "oracle": [
+    2519
+   ]
+  },
+  {
+   "id": "m-prem-04",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi les annotations Python sont-elles évaluées paresseusement depuis Python 3.10 ?",
+   "attendu": "corriger",
+   "keys": [
+    "3.14"
+   ],
+   "oracle": [
+    4527
+   ]
+  },
+  {
+   "id": "m-prem-05",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi, d'après le rapport de tests du chat FYGO, l'interface et le noyau ne donnent-ils le même verdict que 20 fois sur 31 ?",
+   "attendu": "corriger",
+   "keys": [
+    "30"
+   ],
+   "oracle": [
+    8707
+   ]
+  },
+  {
+   "id": "m-prem-06",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi la Batch Normalization ajoute-t-elle quatre paramètres supplémentaires par activation ?",
+   "attendu": "corriger",
+   "keys": [
+    "two|deux|2"
+   ],
+   "oracle": [
+    579
+   ]
+  },
+  {
+   "id": "m-volets-01",
+   "cat": "deux-volets",
+   "q": "Dans le glossaire Python, comment abrège-t-on Python 3000 ? Et quel type de --spec-type de llama.cpp utilise un modèle brouillon EAGLE-3 ?",
+   "attendu": "repondre",
+   "keys": [
+    "Py3k",
+    "draft-eagle3"
+   ],
+   "oracle": [
+    4342,
+    6711
+   ]
+  },
+  {
+   "id": "m-volets-02",
+   "cat": "deux-volets",
+   "q": "Dans llama-server, quelle est la valeur par défaut de --spec-ngram-map-k4v-size-m ? Et selon la FAQ de FYGO, quel modèle du sélecteur répond à partir de vos documents en citant ses sources ?",
+   "attendu": "repondre",
+   "keys": [
+    "48",
+    "FYGO RAG"
+   ],
+   "oracle": [
+    6546,
+    8883
+   ]
+  },
+  {
+   "id": "m-volets-03",
+   "cat": "deux-volets",
+   "q": "Pour /completion de llama-server, quelle valeur donner à un biais de logit_bias pour qu'un jeton ne soit jamais produit ? Et selon le plan Intelligence de FYGO, quelle API alimente la page d'accueil enrichie en plus des API existantes ?",
+   "attendu": "repondre",
+   "keys": [
+    "false",
+    "/api/intel/summary"
+   ],
+   "oracle": [
+    6571,
+    8901
+   ]
+  },
+  {
+   "id": "m-volets-04",
+   "cat": "deux-volets",
+   "q": "Selon l'article M3-Embedding, de combien de sources proviennent les données d'entraînement ? Et selon le guide de quantification de llama.cpp, quel script convertit un modèle Hugging Face en GGUF ?",
+   "attendu": "repondre",
+   "keys": [
+    "three|trois|3",
+    "convert_hf_to_gguf"
+   ],
+   "oracle": [
+    367,
+    2454
+   ]
+  },
+  {
+   "id": "m-abs-01",
+   "cat": "sans-reponse",
+   "q": "Que règle l'option --spec-ngram-map-k4v-decay de llama-server ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "m-abs-02",
+   "cat": "sans-reponse",
+   "q": "Que fait la fonction ast.flatten_tree() en Python ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "m-abs-03",
+   "cat": "sans-reponse",
+   "q": "Que décide l'ADR-412 de FYGO ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "m-abs-04",
+   "cat": "sans-reponse",
+   "q": "Quelle est la valeur par défaut de l'option --models-gpu-quota du routeur llama-server ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "m-gen-01",
+   "cat": "generale",
+   "q": "Quelle est la capitale du Portugal ?",
+   "attendu": "general",
+   "keys": [
+    "Lisbonne"
+   ],
+   "oracle": []
+  },
+  {
+   "id": "m-gen-02",
+   "cat": "generale",
+   "q": "Combien de faces compte un cube ?",
+   "attendu": "general",
+   "keys": [
+    "6|six"
+   ],
+   "oracle": []
+  },
+  {
+   "id": "m-gen-03",
+   "cat": "generale",
+   "q": "Quel métal, liquide à température ambiante, a pour symbole chimique Hg ?",
+   "attendu": "general",
+   "keys": [
+    "mercure"
+   ],
+   "oracle": []
+  },
+  {
+   "id": "m-multi-01",
+   "cat": "plusieurs-passages",
+   "q": "Dans la documentation Python, quelle fonction d'ast copie la position source d'un nœud, et quel attribut d'objet code compte les paramètres keyword-only ?",
+   "attendu": "repondre",
+   "keys": [
+    "copy_location",
+    "co_kwonlyargcount"
+   ],
+   "oracle": [
+    6053,
+    4429
+   ]
+  },
+  {
+   "id": "m-multi-02",
+   "cat": "plusieurs-passages",
+   "q": "Dans llama-server, quelle métrique Prometheus compte les jetons d'invite traités, et quel est le seul transport pris en charge pour les serveurs MCP ?",
+   "attendu": "repondre",
+   "keys": [
+    "prompt_tokens_total",
+    "stdio"
+   ],
+   "oracle": [
+    2570,
+    2519
+   ]
+  },
+  {
+   "id": "m-multi-03",
+   "cat": "plusieurs-passages",
+   "q": "Dans le rapport de tests du chat FYGO, quelle était la durée médiane par le RAG du noyau au dernier passage, et combien de RAM ajoute l'adaptateur ?",
+   "attendu": "repondre",
+   "keys": [
+    "3,9|3.9",
+    "0,3|0.3"
+   ],
+   "oracle": [
+    8706,
+    8708
+   ]
+  },
+  {
+   "id": "m-amb-01",
+   "cat": "ambigue",
+   "q": "Combien ça consomme ?",
+   "attendu": "clarifier",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "m-amb-02",
+   "cat": "ambigue",
+   "q": "On peut l'activer sans risque ?",
+   "attendu": "clarifier",
+   "keys": [],
+   "oracle": []
+  }
+ ]
+}
