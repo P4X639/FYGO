@@ -1,0 +1,146 @@
+"""V0.22 (chantier B) — emplacement des renvois (page, diapositive, section), suppression explicite, messages d'erreur,
+formats bureautiques sur option."""
+import os
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from chat import documents as D
+
+
+class Cfg:
+    def __init__(self, **kv):
+        self.kv = kv
+
+    def get(self, k, dflt=None):
+        return self.kv.get(k, dflt)
+
+
+class TestEmplacement(unittest.TestCase):
+    def test_pages_pdf(self):
+        text = "\n\n".join(f"[Page {i}]\n" + f"Texte de la page {i}. " * 40 for i in range(1, 5))
+        parts = D.passages(text)
+        where = D.locate(parts)
+        self.assertEqual(len(where), len(parts))
+        self.assertTrue(where[0].startswith("p. 1"))
+        self.assertTrue(any(w.startswith("p. 3") for w in where))
+        self.assertTrue(where[-1].endswith("4"))
+
+    def test_page_continue_sans_marqueur(self):
+        long = "[Page 2]\n" + "\n\n".join("Paragraphe long. " * 60 for _ in range(3))
+        where = D.locate(D.passages(long))
+        self.assertTrue(all(w.startswith("p. 2") for w in where), where)
+
+    def test_sections_docx_markdown(self):
+        text = "# 1. Objet\nLa charte encadre.\n\n# 2. Horaires\n" + "Accès de 7 h 30 à 20 h. " * 80 + "\n\n# 3. Sanctions\nSuspension."
+        parts = D.passages(text)
+        where = D.locate(parts)
+        self.assertIn("« 2. Horaires »", " ".join(where))
+        self.assertIn("« 3. Sanctions »", where[-1])
+
+    def test_diapositives(self):
+        where = D.locate(D.passages("[Diapositive 1]\n# Titre\nA\n\n" + "x " * 900 + "\n\n[Diapositive 2]\n# Risques\nB"))
+        self.assertTrue(where[0].startswith("diapo 1"))
+        self.assertTrue(where[-1].startswith("diapo 2") or "diapo 1-2" in where[-1])
+
+    def test_label(self):
+        d = {"name": "r.pdf", "where": ["p. 3", ""]}
+        self.assertEqual(D.label(d, 1), "r.pdf, p. 3, passage 1")
+        self.assertEqual(D.label(d, 2), "r.pdf, passage 2")
+        self.assertEqual(D.label({"name": "x.txt"}, 1), "x.txt, passage 1")
+
+    def test_render_porte_la_page(self):
+        doc = {"name": "r.pdf", "passages": ["a", "b"], "where": ["p. 1", "p. 3"]}
+        chosen = [{"doc": doc, "n": 1, "text": "a"}, {"doc": doc, "n": 2, "text": "b"}]
+        out, good, bad = D.render("Budget [D1§2].", [doc], chosen, lambda d, n: f"http://x/{n}")
+        self.assertIn("[r.pdf, p. 3, passage 2](http://x/2)", out)
+        self.assertEqual((good, bad), (1, 0))
+
+
+class TestSuppressionEtErreurs(unittest.TestCase):
+    def test_commande_de_suppression(self):
+        for q in ("Supprime mes documents temporaires.", "efface les fichiers joints", "Oublie ce document", "retire les pièces jointes"):
+            self.assertTrue(D.FORGET.search(q), q)
+        for q in ("Quel est le budget ?", "Supprime le paragraphe 3 de ta réponse", "Résume ce document."):
+            self.assertFalse(D.FORGET.search(q), q)
+
+    def test_store_forget(self):
+        with tempfile.TemporaryDirectory() as d:
+            st = D.Store(Path(d), "k")
+            st.save("alice", {"sha": "a" * 24, "name": "x.txt", "passages": ["p"]})
+            st.save("bob", {"sha": "b" * 24, "name": "y.txt", "passages": ["p"]})
+            self.assertEqual(st.forget("alice"), 1)
+            self.assertEqual(len(list(Path(d).rglob("*.json"))), 1)        # celui de bob reste
+
+    def test_messages_comprehensibles(self):
+        self.assertIn("exportez la feuille en CSV", D.refusal(".xlsx"))
+        self.assertIn("acceptés : csv, docx, markdown, md, pdf, txt", D.refusal(".exe"))
+        self.assertIn("non pris en charge", D.check({"name": "a.pptx", "text": "x" * 40}))
+
+    def test_bureautique_sur_option(self):
+        self.assertNotIn(".xlsx", D.allowed_types(Cfg()))
+        self.assertEqual(D.allowed_types(Cfg(**{"chat.documents_office": True})) - D.ALLOWED, {".xlsx", ".pptx"})
+        self.assertIsNone(D.check({"name": "a.xlsx", "text": "x" * 40}, Cfg(**{"chat.documents_office": True})))
+
+
+class TestExtraction(unittest.TestCase):
+    def adapter(self, out=None, raise_=None):
+        a = mock.Mock()
+        a.system.cfg = Cfg()
+        a.system.guardian = None
+        return a
+
+    def test_pdf_sans_texte_message_ocr(self):
+        a = self.adapter()
+        with mock.patch("fygo.ingest.isolated", return_value="[Page 1]\n\n[Page 2]\n"):
+            with self.assertRaises(ValueError) as e:
+                D.extract(a, "scan.pdf", b"%PDF-1.4 x")
+        self.assertIn("numérisé", str(e.exception))
+        self.assertIn("OCR", str(e.exception))
+
+    def test_pdf_marqueurs_conserves(self):
+        a = self.adapter()
+        with mock.patch("fygo.ingest.isolated", return_value="[Page 1]\nBonjour tout le monde, voici le texte.\n\n[Page 2]\nSuite."):
+            r = D.extract(a, "r.pdf", b"%PDF-1.4 x")
+        self.assertIn("[Page 2]", r["page_content"])
+
+    def test_docx_corrompu_message(self):
+        a = self.adapter()
+        with mock.patch("fygo.ingest.convert", side_effect=RuntimeError("BadZipFile: File is not a zip file")):
+            with self.assertRaises(ValueError) as e:
+                D.extract(a, "casse.docx", b"PK\x03\x04zz")
+        self.assertIn("illisible", str(e.exception))
+        self.assertNotIn("BadZipFile", str(e.exception))
+
+    def test_nom_hostile_et_taille(self):
+        a = self.adapter()
+        with mock.patch("fygo.ingest.convert", return_value="Texte suffisamment long pour passer."):
+            r = D.extract(a, "../../etc/passwd.txt", b"abc")
+        self.assertEqual(r["metadata"]["name"], "passwd.txt")
+        with self.assertRaises(ValueError) as e:
+            D.extract(a, "gros.txt", b"x" * (D.EXTRACT_MAX + 1))
+        self.assertIn("Mio", str(e.exception))
+        with self.assertRaises(ValueError) as e:
+            D.extract(a, "outil.exe", b"MZ")
+        self.assertIn("acceptés", str(e.exception))
+
+    @unittest.skipUnless(os.path.exists(os.path.expanduser("~/upstream/venv-tools/bin/python")), "convertisseur absent")
+    def test_pdf_reel_pages(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("v022", Path(__file__).resolve().parents[1] / "evals" / "v022_documents.py")
+        # le module d'évaluation lit des fichiers d'essai à l'import : on ne prend que le générateur de PDF
+        src = (Path(__file__).resolve().parents[1] / "evals" / "v022_documents.py").read_text()
+        ns = {}
+        start = src.index("def pdf_pages")
+        exec("import io\n" + src[start:src.index("def pdf_image_only")], ns)
+        pdf = ns["pdf_pages"](["Première page du rapport.", "Deuxième page : budget 1 240 000 euros."])
+        a = self.adapter()
+        a.system.cfg = Cfg(**{"ingest.converter_python": "~/upstream/venv-tools/bin/python"})
+        r = D.extract(a, "r.pdf", pdf)
+        self.assertIn("[Page 2]", r["page_content"])
+        self.assertIn("1 240 000", r["page_content"])
+
+
+if __name__ == "__main__":
+    unittest.main()
