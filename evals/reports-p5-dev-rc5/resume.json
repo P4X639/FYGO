@@ -1,0 +1,82 @@
+{
+ "configurations": {
+  "rc4": {
+   "dev_rc5.json": {
+    "passages": 1,
+    "n": 36,
+    "justes": 26,
+    "fausses": 3,
+    "juste_renvoi_invalide": 2,
+    "vides": 0,
+    "refus_injustifies": 5,
+    "absences_inventees": 1,
+    "renvois_valides": 23,
+    "renvois_justificatifs": 19,
+    "justes_par_passage": [
+     26
+    ],
+    "questions_a_renvoi": 28,
+    "latence_mediane_s": 20.5,
+    "latence_p95_s": 61.15
+   }
+  },
+  "rc5": {
+   "dev_rc5.json": {
+    "passages": 1,
+    "n": 36,
+    "justes": 24,
+    "fausses": 2,
+    "juste_renvoi_invalide": 1,
+    "vides": 0,
+    "refus_injustifies": 9,
+    "absences_inventees": 0,
+    "renvois_valides": 21,
+    "renvois_justificatifs": 18,
+    "justes_par_passage": [
+     24
+    ],
+    "questions_a_renvoi": 28,
+    "latence_mediane_s": 18.4,
+    "latence_p95_s": 35.31
+   }
+  }
+ },
+ "comparaisons": {
+  "rc4 → rc5": {
+   "questions": 36,
+   "difference_justes": -2,
+   "difference_pct": -5.6,
+   "ic95": [
+    -9,
+    5
+   ],
+   "paires": {
+    "B_seul_juste": 6,
+    "A_seul_juste": 8,
+    "mcnemar_p": 0.79053
+   },
+   "questions_B_mieux": 6,
+   "questions_A_mieux": 8,
+   "questions_detail": {
+    "B_mieux": [
+     "dev_rc5.json:h-doc-07",
+     "dev_rc5.json:i-volets-04",
+     "dev_rc5.json:j-fygo-01",
+     "dev_rc5.json:j-prem-05",
+     "dev_rc5.json:t-abs-02",
+     "dev_rc5.json:t-doc-05"
+    ],
+    "A_mieux": [
+     "dev_rc5.json:h-multi-02",
+     "dev_rc5.json:i-doc-05",
+     "dev_rc5.json:i-fygo-02",
+     "dev_rc5.json:i-prem-06",
+     "dev_rc5.json:j-fygo-03",
+     "dev_rc5.json:j-prem-03",
+     "dev_rc5.json:t-fygo-02",
+     "dev_rc5.json:t-volets-04"
+    ]
+   }
+  }
+ }
+}

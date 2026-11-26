@@ -46,7 +46,15 @@ class TestFlux(ExpCase):
         self.assertEqual(reqs[0].get("max_tokens"), X.TURN_TOKENS)                  # tour d'outil plafonné
         self.assertIsNone(reqs[1].get("tools"))                                    # conclusion sans outil
         self.assertEqual(reqs[1].get("max_tokens"), X.FAST_CONCLUDE_TOKENS)
-        self.assertEqual((reqs[1].get("chat_template_kwargs") or {}).get("reasoning_effort"), "low")
+        self.assertIsNone((reqs[1].get("chat_template_kwargs") or {}).get("reasoning_effort"))   # effort par défaut conservé
+
+    def test_revérification_sautee_hors_budget(self):
+        abst = {"content": "Je n'ai pas trouvé cette information dans les extraits consultés."}
+        with mock.patch.dict(os.environ, {"FYGO_CHAT_DEADLINE": "1", "FYGO_CHAT_RECHECK_V2": "1"}), self.horloge():
+            self.script = [abst, abst]
+            self.talk(("user", "Quel est le port par défaut du serveur ?"))
+        self.assertEqual(len(self.sys.store.rows("SELECT 1 FROM events WHERE kind='chat_recheck2'")), 0)
+        self.assertEqual(len(self.events("chat_deadline")), 1)
 
     def test_sans_variable_comportement_rc4(self):
         with mock.patch.dict(os.environ, {}), self.horloge():

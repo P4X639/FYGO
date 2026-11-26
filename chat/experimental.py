@@ -462,7 +462,10 @@ def recheck_v2() -> bool:
 # dans la queue (≥ p90), 12,3 s de revérification v2 (acceptée 0 fois sur 27, développement et jeu 10 : coût sans gain),
 # 13,4 s d'appels après la dernière recherche (conclusion forcée en effort par défaut, jusqu'à 31 s), 7 s de tours de
 # reformulation, et des tours isolés emballés (3 141 à 4 096 jetons de raisonnement, 45 à 61 s).
-#  - FYGO_CHAT_FAST_CONCLUDE=1 : conclusion forcée (premier essai) en effort « low », 2 048 jetons au plus ;
+#  - FYGO_CHAT_FAST_CONCLUDE=1 : conclusion forcée (premier essai) plafonnée à 2 048 jetons, effort par défaut (l'effort
+#    « low », essayé au développement, faisait passer les refus injustifiés de 5 à 9 sur dev_rc5) ;
+#  - avec FYGO_CHAT_DEADLINE=1, la revérification v2 (FYGO_CHAT_RECHECK_V2=1, 2 reprises gardées sur 42 au total) n'est
+#    tentée que si moins de RECHECK_BUDGET_S secondes se sont écoulées ;
 #  - FYGO_CHAT_DEADLINE=1 : budget de bout en bout. Plafond de 2 048 jetons par tour d'outil (un tour tronqué sans appel
 #    d'outil part en conclusion forcée) ; passé le délai du parcours, plus d'outil : conclusion directe. Parcours rapide
 #    (question à un volet) : 18 s ; parcours approfondi (deux volets ou plus) : 26 s.
@@ -470,6 +473,7 @@ FAST_CONCLUDE_TOKENS = 2048
 TURN_TOKENS = 2048
 DEADLINE_SIMPLE_S = 18.0
 DEADLINE_COMPLEX_S = 26.0
+RECHECK_BUDGET_S = 20.0
 
 
 def fast_conclude() -> bool:
@@ -844,7 +848,9 @@ class AssistantExp(Assistant):
                         r = self.s.brain.chat("agent", conclusion_messages(messages, CONCLUDE), tools=None, model=model,
                                               actor="chat-assistant", max_tokens=4096, extra=RETRY_EXTRA)
                     else:
-                        fast = {"max_tokens": FAST_CONCLUDE_TOKENS, "extra": RETRY_EXTRA} if fast_conclude() else {"max_tokens": 4096}
+                        # rc5 (correction après le dev) : effort par défaut conservé (l'effort « low » s'abstenait plus),
+                        # seul le plafond de jetons coupe les raisonnements emballés ; tronqué → second essai « low »
+                        fast = {"max_tokens": FAST_CONCLUDE_TOKENS} if fast_conclude() else {"max_tokens": 4096}
                         r = self.s.brain.chat("agent", conclusion_messages(messages, CONCLUDE) if flat_conclusion() else
                                               messages + [{"role": "user", "content": CONCLUDE}], tools=None, model=model,
                                               actor="chat-assistant", **fast)
@@ -861,7 +867,11 @@ class AssistantExp(Assistant):
             report = None
             if final and "p3" in fx:
                 final = fix_cites(final, self._doc_kb, st.get("received"))
-            if recheck_v2() and final and not error and abstention_v2(final):
+            late = deadline() and time.time() - t0 > RECHECK_BUDGET_S     # rc5 : revérification seulement si le budget le permet
+            if late and recheck_v2() and final and not error and abstention_v2(final):
+                self.s.store.event("chat_deadline", {"parcours": parcours(question), "step": "revérification sautée",
+                                                     "s": round(time.time() - t0, 1)}, actor=ROLE)
+            if recheck_v2() and final and not error and abstention_v2(final) and not late:
                 final, how = self._recheck2(st, question, messages, final, how, model)   # V0.20 rc4 : remplace A2
             elif abstain_recheck() and final and not error and NOT_FOUND.search(final) and not st["other_tools"]:
                 final, how = self._recheck(st, question, messages, final, how, model)   # A2 : avant P3, qui vérifie la reprise
