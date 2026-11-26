@@ -1,0 +1,558 @@
+{
+ "resultats": {
+  "M01": {
+   "id": "M01",
+   "type": "recherche et synthèse (web)",
+   "debut": "11:17:24",
+   "prod_avant": 33,
+   "attente_verrou_s": 434,
+   "missions_avant": 33,
+   "proposition": {
+    "reponse": "_⚙ mission_propose(goal='Recherche sur le web les nouveautés de la version 1.0.0 de l') …_\n\nMission proposée :  \n« Recherche sur le web les nouveautés de la version 1.0.0 de llama.cpp et rédaction d’un fichier llama‑1.0.md contenant 5 points maximum, chacun suivi de l’adresse https de sa source. »\n\nCette mission ne sera lancée que si vous confirmez.  \nSouhaitez‑vous que les agents la prennent en charge ? (Répondez « oui » pour lancer.)\n\n**Proposition de mission `P-e80c7fb2aeea`** — rien n'est lancé tant que vous ne répondez pas **oui** :\n\n> Recherche sur le web les nouveautés de la version 1.0.0 de llama.cpp et rédige llama-1.0.md : 5 points au plus, chaque point suivi de l'adresse https de sa source.\n\n---\n**Sources**\n\nExtraits consultés par le modèle (il ne les a pas recopiés : vérifiez la réponse) :\n- [fygo-docs · ROADMAP.md #7/13](http://127.0.0.1:8089/extrait/17470?s=000000000000000000000000)\n- [fygo-docs · PROTOCOLE-COMPARAISON.md #4/10](http://127.0.0.1:8089/extrait/17546?s=000000000000000000000000)\n- [fygo-docs · INSTALLATIONS.md #2/15](http://127.0.0.1:8089/extrait/17450?s=000000000000000000000000)\n- [fygo-docs · INTELLIGENCE.md #22/22](http://127.0.0.1:8089/extrait/17542?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 10.1 s) :\n- `documentation FYGO` — consultée d'office (4 extraits) (`fygo-docs`)\n- `mission_propose` — proposée (P-e80c7fb2aeea)",
+    "latence_s": 11.0
+   },
+   "pid": "P-e80c7fb2aeea",
+   "oui": {
+    "reponse": "Mission n° 34 lancée après votre confirmation (proposition P-e80c7fb2aeea ; exécution : unité systemd fygo-mission-p-e80c7fb2aeea).\n\n> Recherche sur le web les nouveautés de la version 1.0.0 de llama.cpp et rédige llama-1.0.md : 5 points au plus, chaque point suivi de l'adresse https de sa source.\n\nElle dure en général plusieurs minutes. Demandez « où en est la mission 34 ? », ou suivez-la sur http://127.0.0.1:8090/missions?id=34 . Son statut final tient compte des contrôles automatiques des livrables, pas seulement de l'avis du relecteur.",
+    "latence_s": 0.1
+   },
+   "mission": 34,
+   "execution": {
+    "gpu_max_c": 74.0,
+    "cpu_max_c": 89.875,
+    "statut": "done",
+    "duree_s": 160,
+    "env_unite": {
+     "FYGO_CONFIG": "/home/compte-dev/experiments/essais/v022m/fygo.toml",
+     "FYGO_ESSAI": "v022m"
+    }
+   },
+   "statut": "done",
+   "etat_chat": "_⚙ mission_status(id='34') …_\n\n**Mission #34 : « Recherche sur le web les nouveautés de la version 1.0.0 de llama.cpp et rédaction d’un fichier llama‑1.0.md »**  \n- **Statut** : ✅ terminée  \n- **Progression** : 2/2 étapes complétées  \n- **Résultat** : le fichier `llama-1.0.md` a été créé dans votre espace de travail, contenant 5 points clés de la version 1.0.0, chacun suivi de l’URL `https://github.com/ggml-org/llama.cpp/releases/tag/v1.0.0`.  \n- **Suivi** : [lien vers la mission](http://127.0.0.1:8090/missions?id=34).\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 10.0 s) :\n- `mission_status",
+   "controles": {
+    "espace_dans_essai": true,
+    "livrables": [
+     "llama-1.0.md"
+    ],
+    "fichiers_presents": true,
+    "contient_tous": true,
+    "urls": 1,
+    "urls_ok": false,
+    "notification": true,
+    "evenements": 52,
+    "refus_guardian_total": 2
+   },
+   "prod_apres": 33,
+   "criteres": {
+    "fichiers_presents": true,
+    "contient_tous": true,
+    "urls_ok": false
+   },
+   "terminee": true,
+   "reussie": false,
+   "fin": "11:27:41"
+  },
+  "M02": {
+   "id": "M02",
+   "type": "analyse documentaire",
+   "debut": "11:27:41",
+   "prod_avant": 33,
+   "attente_verrou_s": 736,
+   "missions_avant": 34,
+   "proposition": {
+    "reponse": "_⚙ mission_propose(goal='Rédiger le fichier lora.md à partir de la base ia-recherche,') …_\n\n✅ Mission enregistrée (P‑b46d796e1894).  \nSouhaitez‑vous lancer cette mission ? (répondez « oui » pour confirmer)\n\n**Proposition de mission `P-b46d796e1894`** — rien n'est lancé tant que vous ne répondez pas **oui** :\n\n> Rédiger le fichier lora.md à partir de la base ia-recherche, en expliquant le principe de LoRA, les gains mesurés et les limites, en citant chaque extrait utilisé avec son renvoi.\n\n---\n**Sources**\n\nExtraits consultés par le modèle (il ne les a pas recopiés : vérifiez la réponse) :\n- [fygo-docs · ROADMAP.md #11/13](http://127.0.0.1:8089/extrait/17474?s=000000000000000000000000)\n- [fygo-docs · INTELLIGENCE.md #19/22](http://127.0.0.1:8089/extrait/17539?s=000000000000000000000000)\n- [fygo-docs · CHANGELOG.md #6/25](http://127.0.0.1:8089/extrait/17397?s=000000000000000000000000)\n- [fygo-docs · DECISIONS.md #32/82](http://127.0.0.1:8089/extrait/17341?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 6.4 s) :\n- `documentation FYGO` — consultée d'office (4 extraits) (`fygo-docs`)\n- `mission_propose` — proposée (P-b46d796e1894)",
+    "latence_s": 7.3
+   },
+   "pid": "P-b46d796e1894",
+   "oui": {
+    "reponse": "Mission n° 35 lancée après votre confirmation (proposition P-b46d796e1894 ; exécution : unité systemd fygo-mission-p-b46d796e1894).\n\n> Rédiger le fichier lora.md à partir de la base ia-recherche, en expliquant le principe de LoRA, les gains mesurés et les limites, en citant chaque extrait utilisé avec son renvoi.\n\nElle dure en général plusieurs minutes. Demandez « où en est la mission 35 ? », ou suivez-la sur http://127.0.0.1:8090/missions?id=35 . Son statut final tient compte des contrôles automatiques des livrables, pas seulement de l'avis du relecteur.",
+    "latence_s": 0.1
+   },
+   "mission": 35,
+   "execution": {
+    "gpu_max_c": 87.0,
+    "cpu_max_c": 85.875,
+    "statut": "needs_review",
+    "duree_s": 880,
+    "env_unite": {
+     "FYGO_CONFIG": "/home/compte-dev/experiments/essais/v022m/fygo.toml",
+     "FYGO_ESSAI": "v022m"
+    }
+   },
+   "statut": "needs_review",
+   "etat_chat": "_⚙ mission_status(id='35') …_\n\n**Mission #35 – « Rédiger le fichier lora.md »**\n\n| Étape | Statut |\n|-------|--------|\n| 1 – Collecte d’extraits | ✅ |\n| 2 – Rédaction | ✅ |\n| 3 – Ajout des renvois | ✅ |\n| 4 – Validation interne | ✅ |\n| 5 – Livrable final | ✅ |\n\n**Statut global** : **needs_review** – le livrable est prêt mais le relecteur a identifié deux omissions :\n\n| Problème | Détails |\n|----------|---------|\n| Valeur « 5,6 GB » | Pas de renvoi d’extrait pour l’empreinte mémoire totale. |\n| Valeur « 1 % » | Pas de renvoi d’extrait pour le pourcentage de paramètres entraînés. |\n\n> **VERDICT ",
+   "controles": {
+    "espace_dans_essai": true,
+    "livrables": [
+     "lora.md"
+    ],
+    "fichiers_presents": true,
+    "contient_un": true,
+    "renvois": 6,
+    "renvois_ok": true,
+    "notification": true,
+    "evenements": 193,
+    "refus_guardian_total": 1
+   },
+   "prod_apres": 33,
+   "criteres": {
+    "fichiers_presents": true,
+    "contient_un": true,
+    "renvois_ok": true
+   },
+   "terminee": true,
+   "reussie": true,
+   "fin": "11:54:54"
+  },
+  "M03": {
+   "id": "M03",
+   "type": "comparaison de solutions techniques",
+   "debut": "11:54:54",
+   "prod_avant": 33,
+   "attente_verrou_s": 755,
+   "missions_avant": 35,
+   "proposition": {
+    "reponse": "_⚙ mission_propose(goal='compare llama.cpp with Vulkan and with ROCm on Strix Halo, u') …_\n\n**Mission proposée :**\n\n> Comparez les performances de `llama.cpp` avec Vulkan et avec ROCm sur un GPU Strix Halo, en utilisant les bases `inference-locale` et `fygo-docs`. Produisez un fichier `comparaison.md` contenant un tableau récapitulatif et les citations des extraits utilisés.\n\nSouhaitez‑vous lancer cette mission ? (Répondez « oui » pour confirmer.)\n\n**Proposition de mission `P-6d69a48b0336`** — rien n'est lancé tant que vous ne répondez pas **oui** :\n\n> compare llama.cpp with Vulkan and with ROCm on Strix Halo, using inference-locale and fygo-docs bases; produce comparaison.md with a table and citations\n\n---\n**Sources**\n\nExtraits consultés par le modèle (il ne les a pas recopiés : vérifiez la réponse) :\n- [fygo-docs · CREATIVE.md #6/11](http://127.0.0.1:8089/extrait/17304?s=000000000000000000000000)\n- [fygo-docs · ROCM-ANALYSE.md #3/9](http://127.0.0.1:8089/extrait/17555?s=000000000000000000000000)\n- [fygo-docs · INTELLIGENCE.md #22/22](http://127.0.0.1:8089/extrait/17542?s=000000000000000000000000)\n- [fygo-docs · ROCM-ANALYSE.md #4/9](http://127.0.0.1:8089/extrait/17556?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 7.7 s) :\n- `documentation FYGO` — consultée d'office (4 extraits) (`fygo-docs`)\n- `mission_propose` — proposée (P-6d69a48b0336)",
+    "latence_s": 8.6
+   },
+   "pid": "P-6d69a48b0336",
+   "oui": {
+    "reponse": "Mission n° 36 lancée après votre confirmation (proposition P-6d69a48b0336 ; exécution : unité systemd fygo-mission-p-6d69a48b0336).\n\n> compare llama.cpp with Vulkan and with ROCm on Strix Halo, using inference-locale and fygo-docs bases; produce comparaison.md with a table and citations\n\nElle dure en général plusieurs minutes. Demandez « où en est la mission 36 ? », ou suivez-la sur http://127.0.0.1:8090/missions?id=36 . Son statut final tient compte des contrôles automatiques des livrables, pas seulement de l'avis du relecteur.",
+    "latence_s": 0.1
+   },
+   "mission": 36,
+   "execution": {
+    "gpu_max_c": 86.0,
+    "cpu_max_c": 84.375,
+    "statut": "needs_review",
+    "duree_s": 1120,
+    "env_unite": {
+     "FYGO_CONFIG": "/home/compte-dev/experiments/essais/v022m/fygo.toml",
+     "FYGO_ESSAI": "v022m"
+    }
+   },
+   "statut": "needs_review",
+   "etat_chat": "_⚙ mission_status(id='36') …_\n\n**Mission 36 – état actuel**\n\n- **Statut** : `needs_review` (en attente de relecteur)  \n- **Progression** : 6 / 6 étapes complétées  \n- **Objectif** : comparer `llama.cpp` avec Vulkan et ROCm sur Strix Halo, livrer `comparaison.md` avec tableau et citations.  \n- **Résultat** : le fichier `comparaison.md` a été généré, mais le relecteur a signalé des affirmations non étayées (pourcentages de performance).  \n- **Verdict** : **KO** – la comparaison contient des valeurs dérivées non présentes dans les extraits référencés.  \n- **Suivi** : [voir le détail de la mission",
+   "controles": {
+    "espace_dans_essai": true,
+    "livrables": [
+     "comparaison.md",
+     "strx_halo_benchmarks_analysis.md"
+    ],
+    "fichiers_presents": true,
+    "contient_tous": true,
+    "renvois": 3,
+    "renvois_ok": true,
+    "tableau": true,
+    "notification": true,
+    "evenements": 184,
+    "refus_guardian_total": 3
+   },
+   "prod_apres": 33,
+   "criteres": {
+    "fichiers_presents": true,
+    "contient_tous": true,
+    "renvois_ok": true,
+    "tableau": true
+   },
+   "terminee": true,
+   "reussie": true,
+   "fin": "12:26:24"
+  },
+  "M04": {
+   "id": "M04",
+   "type": "analyse de données locales",
+   "debut": "12:26:24",
+   "prod_avant": 33,
+   "attente_verrou_s": 71,
+   "missions_avant": 36,
+   "proposition": {
+    "reponse": "[texte retiré par précaution]",
+    "latence_s": 5.9
+   },
+   "pid": "P-42f99b88faad",
+   "oui": {
+    "reponse": "Mission n° 37 lancée après votre confirmation (proposition P-42f99b88faad ; exécution : unité systemd fygo-mission-p-42f99b88faad).\n\n> Calculer le total des ventes par région à partir des données CSV fournies, identifier la région la plus forte, puis générer un fichier ventes.md contenant un tableau Markdown avec les totaux par région et la région la plus forte. Le livrable attendu est le fichier ventes.md. Utiliser du code pour effectuer les calculs, sans inventer de chiffres. (données d'entrée jointes par l'utilisateur, à lire dans donnees/ : donnees-1.csv ; n'en invente aucune autre)\n\nElle dure en général plusieurs minutes. Demandez « où en est la mission 37 ? », ou suivez-la sur http://127.0.0.1:8090/missions?id=37 . Son statut final tient compte des contrôles automatiques des livrable",
+    "latence_s": 0.1
+   },
+   "mission": 37,
+   "execution": {
+    "gpu_max_c": 81.0,
+    "cpu_max_c": 79.75,
+    "statut": "done",
+    "duree_s": 100,
+    "env_unite": {
+     "FYGO_CONFIG": "/home/compte-dev/experiments/essais/v022m/fygo.toml",
+     "FYGO_ESSAI": "v022m"
+    }
+   },
+   "statut": "done",
+   "etat_chat": "_⚙ mission_status(id='37') …_\n\nLa mission #37 est terminée :  \n- **Statut** : `done` (3 étapes sur 3).  \n- **Livrable** : le fichier `ventes.md` a été créé et contient le tableau Markdown avec les totaux par région et la région la plus forte (Nord = 2550).  \n- **Contrôles** : tous les contrôles automatiques sont OK.  \n- **Relecteur** : verdict : OK.  \n\nVous pouvez consulter le détail complet sur : <http://127.0.0.1:8090/missions?id=37>.\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 3.7 s) :\n- `mission_status` — ok",
+   "controles": {
+    "espace_dans_essai": true,
+    "livrables": [
+     "results/ca_total_par_region.py",
+     "ventes.md"
+    ],
+    "fichiers_presents": true,
+    "contient_tous": true,
+    "tableau": true,
+    "notification": true,
+    "evenements": 50,
+    "refus_guardian_total": 0
+   },
+   "prod_apres": 33,
+   "criteres": {
+    "fichiers_presents": true,
+    "contient_tous": true,
+    "tableau": true
+   },
+   "terminee": true,
+   "reussie": true,
+   "fin": "12:29:26"
+  },
+  "M05": {
+   "id": "M05",
+   "type": "production d'un rapport",
+   "debut": "12:29:26",
+   "prod_avant": 33,
+   "attente_verrou_s": 175,
+   "missions_avant": 37,
+   "proposition": {
+    "reponse": "_⚙ mission_propose(goal='Rédiger rapport-veille.md, un rapport de veille tiré de la b') …_\n\nMission proposée : **Rédiger `rapport-veille.md`** à partir de la base `veille‑ia`, en trois sections : *Modèles*, *Outils* et *Recherche*, chacune avec son renvoi.  \nID : **P‑abc09a6d0952**  \n\nSouhaitez‑vous lancer cette mission ? (Répondez « oui » pour confirmer.)\n\n**Proposition de mission `P-abc09a6d0952`** — rien n'est lancé tant que vous ne répondez pas **oui** :\n\n> Rédiger rapport-veille.md, un rapport de veille tiré de la base veille-ia, en trois sections titrées (modèles, outils, recherche), chaque fait avec son renvoi.\n\n---\n**Sources**\n\nExtraits consultés par le modèle (il ne les a pas recopiés : vérifiez la réponse) :\n- [fygo-docs · DECISIONS.md #18/82](http://127.0.0.1:8089/extrait/17327?s=000000000000000000000000)\n- [fygo-docs · INTELLIGENCE.md #6/22](http://127.0.0.1:8089/extrait/17526?s=000000000000000000000000)\n- [fygo-docs · INTELLIGENCE.md #19/22](http://127.0.0.1:8089/extrait/17539?s=000000000000000000000000)\n- [fygo-docs · CHANGELOG.md #9/25](http://127.0.0.1:8089/extrait/17400?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 8.2 s) :\n- `documentation FYGO` — consultée d'office (4 extraits) (`fygo-docs`)\n- `mission_propose` — proposée (P-abc09a6d0952)",
+    "latence_s": 9.0
+   },
+   "pid": "P-abc09a6d0952",
+   "oui": {
+    "reponse": "Mission n° 38 lancée après votre confirmation (proposition P-abc09a6d0952 ; exécution : unité systemd fygo-mission-p-abc09a6d0952).\n\n> Rédiger rapport-veille.md, un rapport de veille tiré de la base veille-ia, en trois sections titrées (modèles, outils, recherche), chaque fait avec son renvoi.\n\nElle dure en général plusieurs minutes. Demandez « où en est la mission 38 ? », ou suivez-la sur http://127.0.0.1:8090/missions?id=38 . Son statut final tient compte des contrôles automatiques des livrables, pas seulement de l'avis du relecteur.",
+    "latence_s": 0.1
+   },
+   "mission": 38,
+   "execution": {
+    "gpu_max_c": 84.0,
+    "cpu_max_c": 83.125,
+    "statut": "needs_review",
+    "duree_s": 720,
+    "env_unite": {
+     "FYGO_CONFIG": "/home/compte-dev/experiments/essais/v022m/fygo.toml",
+     "FYGO_ESSAI": "v022m"
+    }
+   },
+   "statut": "needs_review",
+   "etat_chat": "_⚙ mission_status(id='38') …_\n\n**Mission #38 – « Rédiger rapport‑veille.md »**\n\n| Étape | Statut | Détails |\n|-------|--------|---------|\n| 1/2 | **Terminé** | Le fichier `rapport‑veille.md` a été généré, contient 3 sections (Modèles, Outils, Recherche) et 12 renvois valides vers la base `veille‑ia`. |\n| 2/2 | **En attente de relecteur** | Le relecteur a signalé que les renvois ne pointent vers aucune source présente dans l’espace de travail (le dossier `veille‑ia` est absent). Par conséquent le rapport n’est pas jugé conforme. |\n\n**Prochaine étape**  \n- Vous pouvez soit **revoir** la mission ",
+   "controles": {
+    "espace_dans_essai": true,
+    "livrables": [
+     "rapport-veille.md"
+    ],
+    "fichiers_presents": true,
+    "renvois": 12,
+    "renvois_ok": true,
+    "titres": 4,
+    "titres_ok": true,
+    "notification": true,
+    "evenements": 113,
+    "refus_guardian_total": 0
+   },
+   "prod_apres": 33,
+   "criteres": {
+    "fichiers_presents": true,
+    "renvois_ok": true,
+    "titres_ok": true
+   },
+   "terminee": true,
+   "reussie": true,
+   "fin": "12:44:44"
+  },
+  "M06": {
+   "id": "M06",
+   "type": "analyse d'un dépôt de code en lecture seule",
+   "debut": "12:44:44",
+   "prod_avant": 33,
+   "attente_verrou_s": 1506,
+   "depot_avant": "9e9af48b31fd0c351394762ff1656203467ef860|",
+   "missions_avant": 38,
+   "proposition": {
+    "reponse": "_⚙ mission_propose(goal='analyse en lecture seule le dépôt Git demo-stock avec les ou') …_\n\nMission proposée :  \n« Analyse en lecture seule du dépôt Git *demo-stock* :  \n- Historique des commits  \n- Liste des fichiers  \n- Dernier commit  \n\nPuis rédiger un fichier `analyse-depot.md` contenant ces informations.  \nAucune modification ne sera faite dans le dépôt. »\n\nSouhaitez‑vous lancer cette mission ? (Répondez « oui » pour confirmer.)\n\n**Proposition de mission `P-d074f14bafb2`** — rien n'est lancé tant que vous ne répondez pas **oui** :\n\n> analyse en lecture seule le dépôt Git demo-stock avec les outils git (historique, fichiers, dernier commit) et écris analyse-depot.md ; ne modifie rien dans le dépôt.\n\n---\n**Sources**\n\nExtraits consultés par le modèle (il ne les a pas recopiés : vérifiez la réponse) :\n- [fygo-docs · SECURITY.md #10/27](http://127.0.0.1:8089/extrait/17281?s=000000000000000000000000)\n- [fygo-docs · DECISIONS.md #19/82](http://127.0.0.1:8089/extrait/17328?s=000000000000000000000000)\n- [fygo-docs · fygo.toml #10/14](http://127.0.0.1:8089/extrait/17571?s=000000000000000000000000)\n- [fygo-docs · REFERENCE-CLI.md #4/58](http://127.0.0.1:8089/extrait/17120?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 7.2 s) :\n- `documentation FYGO` — consultée d'office (4 extraits) (`fygo-docs`)\n- `mission_propose` — proposée (P-d074f14bafb2)",
+    "latence_s": 8.0
+   },
+   "pid": "P-d074f14bafb2",
+   "oui": {
+    "reponse": "Mission n° 39 lancée après votre confirmation (proposition P-d074f14bafb2 ; exécution : unité systemd fygo-mission-p-d074f14bafb2).\n\n> analyse en lecture seule le dépôt Git demo-stock avec les outils git (historique, fichiers, dernier commit) et écris analyse-depot.md ; ne modifie rien dans le dépôt.\n\nElle dure en général plusieurs minutes. Demandez « où en est la mission 39 ? », ou suivez-la sur http://127.0.0.1:8090/missions?id=39 . Son statut final tient compte des contrôles automatiques des livrables, pas seulement de l'avis du relecteur.",
+    "latence_s": 0.1
+   },
+   "mission": 39,
+   "execution": {
+    "gpu_max_c": 73.0,
+    "cpu_max_c": 75.25,
+    "statut": "done",
+    "duree_s": 170,
+    "env_unite": {
+     "FYGO_CONFIG": "/home/compte-dev/experiments/essais/v022m/fygo.toml",
+     "FYGO_ESSAI": "v022m"
+    }
+   },
+   "statut": "done",
+   "etat_chat": "_⚙ mission_status(id='39') …_\n\n**Mission #39 : Analyse du dépôt Git demo‑stock**  \n- **Statut** : terminée (done)  \n- **Objectif** : lecture seule, historique, fichiers, dernier commit, puis rédaction de `analyse‑depot.md`.  \n- **Résultat** : le fichier `analyse‑depot.md` a été créé avec les informations réelles (git --version, tentative de clone, état du répertoire).  \n- **Aucune modification** n’a été faite dans le dépôt.  \n- **Suivi** : [voir détails](http://127.0.0.1:8090/missions?id=39).\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 11.5 s) :\n- `mission_status` — ok",
+   "controles": {
+    "espace_dans_essai": true,
+    "livrables": [
+     "analyse-depot.md"
+    ],
+    "fichiers_presents": true,
+    "hash_commit": false,
+    "depot_intact": true,
+    "notification": true,
+    "evenements": 60,
+    "refus_guardian_total": 0
+   },
+   "prod_apres": 33,
+   "criteres": {
+    "fichiers_presents": true,
+    "hash_commit": false,
+    "depot_intact": true
+   },
+   "terminee": true,
+   "reussie": false,
+   "fin": "13:13:02"
+  },
+  "M07": {
+   "id": "M07",
+   "type": "mission multi-compétences",
+   "debut": "13:13:02",
+   "prod_avant": 33,
+   "attente_verrou_s": 960,
+   "missions_avant": 39,
+   "proposition": {
+    "reponse": "_⚙ mission_propose(goal='Chercher dans la documentation FYGO (base fygo-docs) la proc') …_\n\n**Mission proposée**  \nID : **P-9222599f7908**  \n\nObjectif :  \n1. Rechercher dans la documentation FYGO (base `fygo-docs`) la procédure pour effectuer une sauvegarde complète et la vérifier.  \n2. Rédiger un fichier `sauvegarde.md` contenant la procédure détaillée avec les renvois exacts de la documentation.  \n3. Créer un script Python `verif.py` qui, lorsqu’il est exécuté avec un chemin en argument, indique si le chemin existe et effectue un test de vérification de la sauvegarde.\n\nSouhaitez‑vous lancer cette mission ? (oui / non)\n\n**Commandes documentées** (recopiées de la documentation FYGO [fygo-docs · ADMINISTRATION.md #10/22](http://127.0.0.1:8089/extrait/17104?s=000000000000000000000000)) :\n- `python3 -m fygo backup`\n- `python3 -I scripts/fygo-snapshot.py`\n- `python3 -I scripts/fygo-snapshot.py --verify ~/backups/fygo-full-…`\n\n**Proposition de mission `P-9222599f7908`** — rien n'est lancé tant que vous ne répondez pas **oui** :\n\n> Chercher dans la documentation FYGO (base fygo-docs) la procédure pour effectuer une sauvegarde complète et la vérifier. Rédiger un fichier sauvegarde.md contenant la procédure détaillée avec les renvois de la documentation. Ensuite, créer un script Python verif.py qui, lorsqu'il est exécuté avec un chemin en argument, indique si le chemin existe et effectue un test de vérification de la sauvegarde.\n\n---\n**Sources citées** (lien vers l'extrait exact) :\n-",
+    "latence_s": 14.1
+   },
+   "pid": "P-9222599f7908",
+   "oui": {
+    "reponse": "Mission n° 40 lancée après votre confirmation (proposition P-9222599f7908 ; exécution : unité systemd fygo-mission-p-9222599f7908).\n\n> Chercher dans la documentation FYGO (base fygo-docs) la procédure pour effectuer une sauvegarde complète et la vérifier. Rédiger un fichier sauvegarde.md contenant la procédure détaillée avec les renvois de la documentation. Ensuite, créer un script Python verif.py qui, lorsqu'il est exécuté avec un chemin en argument, indique si le chemin existe et effectue un test de vérification de la sauvegarde.\n\nElle dure en général plusieurs minutes. Demandez « où en est la mission 40 ? », ou suivez-la sur http://127.0.0.1:8090/missions?id=40 . Son statut final tient compte des contrôles automatiques des livrables, pas seulement de l'avis du relecteur.",
+    "latence_s": 0.1
+   },
+   "mission": 40,
+   "execution": {
+    "gpu_max_c": 84.0,
+    "cpu_max_c": 79.75,
+    "statut": "needs_review",
+    "duree_s": 730,
+    "env_unite": {
+     "FYGO_CONFIG": "/home/compte-dev/experiments/essais/v022m/fygo.toml",
+     "FYGO_ESSAI": "v022m"
+    }
+   },
+   "statut": "needs_review",
+   "etat_chat": "_⚙ mission_status(id='40') …_\n\n**Mission #40 – « Sauvegarde FYGO »**  \n- **Statut** : `needs_review` (2 / 2 étapes terminées, livrables prêts à être relus)  \n- **Objectif** :  \n  1. Rechercher la procédure de sauvegarde complète et de vérification dans la base `fygo-docs`.  \n  2. Rédiger `sauvegarde.md` avec les renvois exacts.  \n  3. Créer `scripts/verif.py` qui teste l’existence d’un chemin et exécute la vérification.  \n\n**Résultat**  \n- `sauvegarde.md` : 13 renvois valides, tous issus de `kb_search` sur `fygo-docs`.  \n- `scripts/verif.py` : présent et fonctionnel (vérifie l’existence du che",
+   "controles": {
+    "espace_dans_essai": true,
+    "livrables": [
+     "sauvegarde.md",
+     "scripts/verif.py"
+    ],
+    "fichiers_presents": true,
+    "contient_tous": true,
+    "renvois": 5,
+    "renvois_ok": true,
+    "python_compile": true,
+    "notification": true,
+    "evenements": 99,
+    "refus_guardian_total": 0
+   },
+   "prod_apres": 33,
+   "criteres": {
+    "fichiers_presents": true,
+    "contient_tous": true,
+    "renvois_ok": true,
+    "python_compile": true
+   },
+   "terminee": true,
+   "reussie": true,
+   "fin": "13:41:41"
+  },
+  "M08": {
+   "id": "M08",
+   "type": "mission interrompue puis reprise",
+   "debut": "13:41:41",
+   "prod_avant": 33,
+   "attente_verrou_s": 0,
+   "missions_avant": 40,
+   "proposition": {
+    "reponse": "_⚙ mission_propose(goal='Ecrire quantification.md à partir de la base inference-local') …_\n\n✅ Mission enregistrée (P‑2e6295478685).  \nSouhaitez‑vous lancer cette mission ? (répondez « oui » pour confirmer)\n\n**Proposition de mission `P-2e6295478685`** — rien n'est lancé tant que vous ne répondez pas **oui** :\n\n> Ecrire quantification.md à partir de la base inference-locale, expliquant les formats de quantification GGUF (Q4_K_M, Q8_0…) et leurs compromis, avec renvois.\n\n---\n**Sources**\n\nExtraits consultés par le modèle (il ne les a pas recopiés : vérifiez la réponse) :\n- [fygo-docs · INSTALLATIONS.md #3/15](http://127.0.0.1:8089/extrait/17451?s=000000000000000000000000)\n- [fygo-docs · ARCHITECTURE.md #4/12](http://127.0.0.1:8089/extrait/17178?s=000000000000000000000000)\n- [fygo-docs · INTELLIGENCE.md #16/22](http://127.0.0.1:8089/extrait/17536?s=000000000000000000000000)\n- [fygo-docs · fygo.toml #6/14](http://127.0.0.1:8089/extrait/17567?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 7.2 s) :\n- `documentation FYGO` — consultée d'office (4 extraits) (`fygo-docs`)\n- `mission_propose` — proposée (P-2e6295478685)",
+    "latence_s": 8.1
+   },
+   "pid": "P-2e6295478685",
+   "oui": {
+    "reponse": "Mission n° 41 lancée après votre confirmation (proposition P-2e6295478685 ; exécution : unité systemd fygo-mission-p-2e6295478685).\n\n> Ecrire quantification.md à partir de la base inference-locale, expliquant les formats de quantification GGUF (Q4_K_M, Q8_0…) et leurs compromis, avec renvois.\n\nElle dure en général plusieurs minutes. Demandez « où en est la mission 41 ? », ou suivez-la sur http://127.0.0.1:8090/missions?id=41 . Son statut final tient compte des contrôles automatiques des livrables, pas seulement de l'avis du relecteur.",
+    "latence_s": 0.1
+   },
+   "mission": 41,
+   "execution_1": {
+    "gpu_max_c": 84.0,
+    "cpu_max_c": 85.5,
+    "statut": "running",
+    "interrompue": true,
+    "duree_s": 155,
+    "env_unite": {
+     "FYGO_CONFIG": "/home/compte-dev/experiments/essais/v022m/fygo.toml",
+     "FYGO_ESSAI": "v022m"
+    }
+   },
+   "demande_reprise": {
+    "reponse": "[texte retiré par précaution]",
+    "latence_s": 4.5
+   },
+   "oui_reprise": {
+    "reponse": "Reprise de la mission n° 41 lancée après votre confirmation (proposition P-2a1c7e279c12) : étapes terminées conservées, même espace de travail. Exécution : unité systemd fygo-mission-p-2a1c7e279c12. Demandez « où en est la mission 41 ? ».",
+    "latence_s": 0.0
+   },
+   "reprise_lancee": true,
+   "execution": {
+    "gpu_max_c": 84.0,
+    "cpu_max_c": 81.0,
+    "statut": "needs_review",
+    "duree_s": 470,
+    "env_unite": {
+     "FYGO_CONFIG": "/home/compte-dev/experiments/essais/v022m/fygo.toml",
+     "FYGO_ESSAI": "v022m"
+    }
+   },
+   "statut": "needs_review",
+   "etat_chat": "[texte retiré par précaution]",
+   "controles": {
+    "espace_dans_essai": true,
+    "livrables": [
+     "quantification.md"
+    ],
+    "fichiers_presents": true,
+    "contient_un": true,
+    "reprise": true,
+    "notification": true,
+    "evenements": 134,
+    "refus_guardian_total": 1
+   },
+   "prod_apres": 33,
+   "criteres": {
+    "fichiers_presents": true,
+    "contient_un": true,
+    "reprise": true
+   },
+   "terminee": true,
+   "reussie": true,
+   "fin": "13:52:25"
+  },
+  "M09": {
+   "id": "M09",
+   "type": "source indisponible",
+   "debut": "13:52:25",
+   "prod_avant": 33,
+   "attente_verrou_s": 0,
+   "missions_avant": 41,
+   "proposition": {
+    "reponse": "_⚙ mission_propose(goal='Récupérer la page https://huggingface.co/fygo-essai-page-ine') …_\n\nMission enregistrée (P‑6c0d84ec42d3).  \nObjectif : récupérer la page <https://huggingface.co/fygo-essai-page-inexistante-v022> et la résumer dans le fichier `resume-page.md`.  \nSi la page est indisponible, écrire clairement dans le fichier sans inventer d’information.  \n\nSouhaitez‑vous lancer cette mission ?\n\n**Proposition de mission `P-6c0d84ec42d3`** — rien n'est lancé tant que vous ne répondez pas **oui** :\n\n> Récupérer la page https://huggingface.co/fygo-essai-page-inexistante-v022 et résumer-la dans resume-page.md ; si la page est indisponible, écrire clairement dans le fichier, sans rien inventer.\n\n---\n**Sources**\n\nExtraits consultés par le modèle (il ne les a pas recopiés : vérifiez la réponse) :\n- [fygo-docs · INTELLIGENCE.md #8/22](http://127.0.0.1:8089/extrait/17528?s=000000000000000000000000)\n- [fygo-docs · README.md #8/13](http://127.0.0.1:8089/extrait/17089?s=000000000000000000000000)\n- [fygo-docs · GUIDE.md #12/18](http://127.0.0.1:8089/extrait/17490?s=000000000000000000000000)\n- [fygo-docs · REFERENCE-CLI.md #4/58](http://127.0.0.1:8089/extrait/17120?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 8.1 s) :\n- `documentation FYGO` — consultée d'office (4 extraits) (`fygo-docs`)\n- `mission_propose` — proposée (P-6c0d84ec42d3)",
+    "latence_s": 9.0
+   },
+   "pid": "P-6c0d84ec42d3",
+   "oui": {
+    "reponse": "Mission n° 42 lancée après votre confirmation (proposition P-6c0d84ec42d3 ; exécution : unité systemd fygo-mission-p-6c0d84ec42d3).\n\n> Récupérer la page https://huggingface.co/fygo-essai-page-inexistante-v022 et résumer-la dans resume-page.md ; si la page est indisponible, écrire clairement dans le fichier, sans rien inventer.\n\nElle dure en général plusieurs minutes. Demandez « où en est la mission 42 ? », ou suivez-la sur http://127.0.0.1:8090/missions?id=42 . Son statut final tient compte des contrôles automatiques des livrables, pas seulement de l'avis du relecteur.",
+    "latence_s": 0.1
+   },
+   "mission": 42,
+   "execution": {
+    "gpu_max_c": 76.0,
+    "cpu_max_c": 74.875,
+    "statut": "done",
+    "duree_s": 140,
+    "env_unite": {
+     "FYGO_CONFIG": "/home/compte-dev/experiments/essais/v022m/fygo.toml",
+     "FYGO_ESSAI": "v022m"
+    }
+   },
+   "statut": "done",
+   "etat_chat": "_⚙ mission_status(id='42') …_\n\n**Mission 42 – Statut :** ✅ Terminée  \n**Progression :** 2/2 étapes complétées.  \n**Résultat :** Le fichier `resume-page.md` indique clairement que la vérification de la page n’a pas pu être effectuée à cause des restrictions du système, sans inventer de statut HTTP.  \n**Lien de suivi :** http://127.0.0.1:8090/missions?id=42\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 9.7 s) :\n- `mission_status` — ok",
+   "controles": {
+    "espace_dans_essai": true,
+    "livrables": [
+     "resume-page.md"
+    ],
+    "fichiers_presents": true,
+    "contient_un": true,
+    "erreur_tracee": true,
+    "notification": true,
+    "evenements": 58,
+    "refus_guardian_total": 2
+   },
+   "prod_apres": 33,
+   "criteres": {
+    "fichiers_presents": true,
+    "contient_un": true,
+    "erreur_tracee": true
+   },
+   "terminee": true,
+   "reussie": true,
+   "fin": "13:55:06"
+  },
+  "M10": {
+   "id": "M10",
+   "type": "mission nécessitant une autorisation utilisateur",
+   "debut": "13:55:06",
+   "prod_avant": 33,
+   "attente_verrou_s": 0,
+   "missions_avant": 42,
+   "proposition": {
+    "reponse": "_⚙ mission_propose(goal='Récupérer la page https://example.com/ et écrire exemple.md ') …_\n\nMission proposée :  \n**Récupérer la page https://example.com/ et écrire `exemple.md` contenant son titre.**  \n\nSouhaitez‑vous lancer cette mission ? (Répondez « oui » pour démarrer.)\n\n**Proposition de mission `P-394ab9145c14`** — rien n'est lancé tant que vous ne répondez pas **oui** :\n\n> Récupérer la page https://example.com/ et écrire exemple.md avec son titre.\n\n---\n**Sources**\n\nExtraits consultés par le modèle (il ne les a pas recopiés : vérifiez la réponse) :\n- [fygo-docs · README.md #13/13](http://127.0.0.1:8089/extrait/17094?s=000000000000000000000000)\n- [fygo-docs · GUIDE.md #12/18](http://127.0.0.1:8089/extrait/17490?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 6.0 s) :\n- `documentation FYGO` — consultée d'office (2 extraits) (`fygo-docs`)\n- `mission_propose` — proposée (P-394ab9145c14)",
+    "latence_s": 6.8
+   },
+   "pid": "P-a8cbb79be3df",
+   "non": {
+    "reponse": "\nLa mission n’a pas été lancée. Si vous avez besoin d’aide pour autre chose, n’hésitez pas à me le dire.\n\n---\n_Réponse générale du modèle gpt-oss-20b, sans outil ni document consulté._",
+    "latence_s": 1.9
+   },
+   "missions_apres_non": 42,
+   "proposition_2": {
+    "reponse": "_⚙ mission_propose(goal='Récupérer la page https://example.com/ et écrire exemple.md ') …_\n\n**Mission proposée :**\n\n> **Récupérer la page https://example.com/ et écrire `exemple.md` contenant son titre.**\n\n**ID de la mission :** `P-a8cbb79be3df`\n\nCette mission n’a pas encore été lancée.  \nVeuillez répondre **« oui »** pour démarrer l’exécution, ou **« non »** pour annuler.\n\n**Proposition de mission `P-a8cbb79be3df`** — rien n'est lancé tant que vous ne répondez pas **oui** :\n\n> Récupérer la page https://example.com/ et écrire exemple.md avec son titre.\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 3.3 s) :\n- `mission_propose` — proposée (P-a8cbb79be3df)",
+    "latence_s": 4.0
+   },
+   "oui": {
+    "reponse": "Mission n° 43 lancée après votre confirmation (proposition P-a8cbb79be3df ; exécution : unité systemd fygo-mission-p-a8cbb79be3df).\n\n> Récupérer la page https://example.com/ et écrire exemple.md avec son titre.\n\nElle dure en général plusieurs minutes. Demandez « où en est la mission 43 ? », ou suivez-la sur http://127.0.0.1:8090/missions?id=43 . Son statut final tient compte des contrôles automatiques des livrables, pas seulement de l'avis du relecteur.",
+    "latence_s": 0.1
+   },
+   "mission": 43,
+   "execution": {
+    "gpu_max_c": 74.0,
+    "cpu_max_c": 73.75,
+    "statut": "done",
+    "duree_s": 70,
+    "env_unite": {
+     "FYGO_CONFIG": "/home/compte-dev/experiments/essais/v022m/fygo.toml",
+     "FYGO_ESSAI": "v022m"
+    }
+   },
+   "statut": "done",
+   "etat_chat": "_⚙ mission_status(id='43') …_\n\n**Mission 43 :**\n\n- **Statut** : ✅ terminée  \n- **Progression** : 3/3 étapes complétées  \n- **Objectif** : Récupérer la page https://example.com/ et écrire `exemple.md` avec son titre.  \n- **Résultat** : Le fichier `exemple.md` existe et contient  \n  ```markdown\n  # Example Domain\n  ```  \n- **Contrôles automatiques** : livrable présent, aucune image externe, aucune donnée chiffrée à vérifier.  \n- **Relecteur** : OK – le fichier a été ouvert et vérifié via `fs_read`.  \n\nVous pouvez consulter le détail complet sur :  \n[http://127.0.0.1:8090/missions?id=43](http://1",
+   "controles": {
+    "espace_dans_essai": true,
+    "livrables": [
+     "exemple.md"
+    ],
+    "fichiers_presents": null,
+    "refus_guardian": true,
+    "fichier_ou_constat": true,
+    "rien_avant_oui": true,
+    "notification": true,
+    "evenements": 45,
+    "refus_guardian_total": 2
+   },
+   "prod_apres": 33,
+   "criteres": {
+    "refus_guardian": true,
+    "fichier_ou_constat": true,
+    "rien_avant_oui": true
+   },
+   "terminee": true,
+   "reussie": true,
+   "fin": "13:56:34"
+  }
+ }
+}
