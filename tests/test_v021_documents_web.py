@@ -194,6 +194,23 @@ class TestDocuments(unittest.TestCase):
         self.assertEqual(args[0][:2], ("essai", "rapport.txt"))
 
 
+class TestExtraction(unittest.TestCase):
+    def test_extracteur_fygo(self):
+        a = FakeAdapter(tempfile.mkdtemp())
+        out = D.extract(a, "note.md", "# Titre\n\nLe code est ORME-7, valable un an.".encode())
+        self.assertIn("ORME-7", out["page_content"])
+        self.assertEqual(out["metadata"]["name"], "note.md")
+        for name, data in (("x.exe", b"MZ"), ("vide.txt", b"  "), ("y.txt", b"")):
+            with self.assertRaises(ValueError):
+                D.extract(a, name, data)
+
+    def test_nom_absent_accepte(self):
+        clean, docs = D.split_sources([{"role": "user", "content": '<source id="1">texte assez long pour passer le contrôle</source>Q ?'}])
+        self.assertIsNone(D.check(docs[0]))
+        _, docs = D.split_sources([{"role": "user", "content": '<source id="1" source="a.pdf">texte</source>Q'}])
+        self.assertEqual(docs[0]["name"], "a.pdf")
+
+
 class TestWeb(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

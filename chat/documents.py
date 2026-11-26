@@ -70,13 +70,14 @@ def split_sources(messages: list[dict]) -> tuple[list[dict], list[dict]]:
             continue
         for attrs, body in found:
             a = dict(ATTR.findall(attrs))
-            name = html.unescape(a.get("name") or f"document-{a.get('id', len(docs) + 1)}")
+            nm = next((a[k] for k in ("name", "source", "title", "file_name", "filename") if Path(a.get(k, "")).suffix), "")
+            name = html.unescape(nm or f"document-{a.get('id', len(docs) + 1)}")
             body = html.unescape(body)
             sha = hashlib.sha256(body.encode()).hexdigest()
             if (name, sha) in seen:
                 continue
             seen.add((name, sha))
-            docs.append({"name": Path(name).name[:200], "text": body, "sha": sha[:24]})
+            docs.append({"name": Path(name).name[:200], "text": body, "sha": sha[:24], "attributs": sorted(a)})
         rest = CONTEXT.sub("", TEMPLATE_HEAD.sub("", t)).strip()
         if m.get("role") == "user" and rest:
             clean.append({**m, "content": rest})
@@ -88,7 +89,9 @@ def split_sources(messages: list[dict]) -> tuple[list[dict], list[dict]]:
 def check(doc: dict) -> str | None:
     """Raison de refuser un document, ou None."""
     ext = Path(doc["name"]).suffix.lower()
-    if ext not in ALLOWED:
+    if not ext and doc["name"].startswith("document-"):
+        pass                    # nom non transmis par l'interface : le type a été contrôlé au téléversement (RAG_ALLOWED_FILE_EXTENSIONS)
+    elif ext not in ALLOWED:
         return f"type non pris en charge ({ext or 'sans extension'}) ; acceptés : {', '.join(sorted(ALLOWED))}"
     if len(doc["text"].strip()) < 20:
         return "texte illisible ou vide (fichier corrompu, PDF scanné sans texte, ou protégé)"
@@ -278,7 +281,8 @@ def answer(adapter, body: dict, call) -> str | None:
         keep.append(d)
     if len(docs) > MAX_DOCS:
         notes.append(f"{len(docs) - MAX_DOCS} document(s) au-delà de {MAX_DOCS} non lus.")
-    event = {"documents": len(docs), "lus": len(keep), "by": who.tag}
+    event = {"documents": len(docs), "lus": len(keep), "by": who.tag, "attributs": sorted({x for d in docs for x in d["attributs"]}),
+             "noms": [d["name"] for d in docs]}
     if not keep:
         adapter.system.store.event("chat_documents", event | {"refus": notes}, actor="chat")
         return "Je ne peux pas analyser les documents joints.\n\n" + "\n".join(f"- {n}" for n in notes)
@@ -334,6 +338,31 @@ def add_to_base(adapter, base: str, docs: list[dict], who) -> str:
             out.append(f"- « {d['name']} » refusé : {e}")
     return ("Dépôt fait, **rien n'est encore indexé** : l'analyse préalable puis la confirmation se font dans le portail "
             "(/import), comme pour tout dépôt.\n\n" + "\n".join(out))
+
+
+EXTRACT_MAX = 20 * 2**20
+
+
+def extract(adapter, filename: str, data: bytes) -> dict:
+    """Extracteur de documents pour Open WebUI (protocole « external » : PUT /process, réponse {page_content, metadata}).
+    Réutilise le convertisseur de FYGO (`fygo.ingest.convert`, isolé par bwrap) au lieu d'un extracteur de plus."""
+    from fygo import ingest
+    import tempfile
+    name = Path(filename or "document").name[:200]
+    ext = Path(name).suffix.lower()
+    if ext not in ALLOWED:
+        raise ValueError(f"type non pris en charge ({ext or 'sans extension'})")
+    if not data or len(data) > EXTRACT_MAX:
+        raise ValueError("fichier vide ou trop gros")
+    with tempfile.TemporaryDirectory(prefix="fygo-extract-") as d:
+        f = Path(d) / ("document" + ext)
+        f.write_bytes(data)
+        os.chmod(f, 0o600)
+        text = ingest.convert(f, adapter.system.cfg, adapter.system.guardian, timeout=120)
+    if len(text.strip()) < 20:
+        raise ValueError("texte illisible ou vide")
+    adapter.system.store.event("chat_extraction", {"type": ext, "octets": len(data), "caracteres": len(text)}, actor="chat")
+    return {"page_content": text, "metadata": {"name": name, "source": name, "extracteur": "fygo.ingest"}}
 
 
 def page(name: str, text: str) -> str:

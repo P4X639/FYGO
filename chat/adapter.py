@@ -668,6 +668,22 @@ def make_server(adapter: Adapter, host: str, port: int) -> ThreadingHTTPServer:
                 return self._send(200, {"object": "list", "data": adapter.models()})
             self._send(404, {"error": "introuvable"})
 
+        def do_PUT(self):
+            # V0.21 : extracteur de documents pour Open WebUI (CONTENT_EXTRACTION_ENGINE=external) — FYGO_CHAT_DOCS=1 seulement
+            from chat import documents
+            if urlparse(self.path).path != "/process" or not documents.enabled():
+                return self._send(404, {"error": "introuvable"})
+            if not self._authorized():
+                return self._send(401, {"error": "clé d'API requise"})
+            n = int(self.headers.get("Content-Length", 0))
+            if n > documents.EXTRACT_MAX:
+                return self._send(413, {"error": "fichier trop gros"})
+            from urllib.parse import unquote
+            try:
+                return self._send(200, documents.extract(adapter, unquote(self.headers.get("X-Filename", "")), self.rfile.read(n)))
+            except Exception as e:                      # conversion en échec : Open WebUI refuse alors le fichier
+                return self._send(422, {"error": str(e)[:300]})
+
         def do_POST(self):
             if urlparse(self.path).path != "/v1/chat/completions":
                 return self._send(404, {"error": "introuvable"})
