@@ -5,6 +5,11 @@ Demandes successives (formats, cadrages, modèle), refus (« non », résolution
 historique. Chaque point est vérifié dans le journal de FYGO et sur le lien servi, pas dans le seul texte du modèle.
 Usage : python3 -I chat/validate_images.py   (plusieurs minutes de GPU)
 """
+
+import sys as _sys_aide
+if __name__ == "__main__" and any(_a in ("-h", "--help", "--version") for _a in _sys_aide.argv[1:]):   # V0.22 : aide sans aucun effet (audit docs/V022-SECURITE.md)
+    print(__doc__ or "Pas d'aide : lire l'en-tête du fichier.")
+    _sys_aide.exit(0)
 import json
 import re
 import subprocess

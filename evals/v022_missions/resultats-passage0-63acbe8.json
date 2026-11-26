@@ -1,0 +1,56 @@
+{
+ "resultats": {
+  "M04": {
+   "id": "M04",
+   "type": "analyse de données locales",
+   "debut": "10:59:32",
+   "prod_avant": 33,
+   "attente_verrou_s": 626,
+   "missions_avant": 33,
+   "proposition": {
+    "reponse": "_⚙ mission_propose(goal='Calculer le total des ventes par région à partir des données') …_\n\nMission proposée :  \n- Calculer le total des ventes par région à partir des données CSV fournies.  \n- Identifier la région avec le chiffre d’affaires le plus élevé.  \n- Générer un fichier `ventes.md` contenant un tableau Markdown récapitulant les totaux par région.  \n\nSouhaitez‑vous lancer cette mission ? (Répondez « oui » pour confirmer.)\n\n**Proposition de mission `P-a96430f08a1a`** — rien n'est lancé tant que vous ne répondez pas **oui** :\n\n> Calculer le total des ventes par région à partir des données CSV fournies, identifier la région avec le chiffre d'affaires le plus élevé, puis générer un fichier ventes.md contenant un tableau Markdown récapitulant les totaux par région. Le fichier doit être créé dans l'espace documentaire et ne contenir aucun chiffre inventé.\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 4.2 s) :\n- `mission_propose` — proposée (P-a96430f08a1a)",
+    "latence_s": 5.2
+   },
+   "pid": "P-a96430f08a1a",
+   "oui": {
+    "reponse": "Mission n° 34 lancée après votre confirmation (proposition P-a96430f08a1a ; exécution : unité systemd fygo-mission-p-a96430f08a1a).\n\n> Calculer le total des ventes par région à partir des données CSV fournies, identifier la région avec le chiffre d'affaires le plus élevé, puis générer un fichier ventes.md contenant un tableau Markdown récapitulant les totaux par région. Le fichier doit être créé dans l'espace documentaire et ne contenir aucun chiffre inventé.\n\nElle dure en général plusieurs minutes. Demandez « où en est la mission 34 ? », ou suivez-la sur http://127.0.0.1:8090/missions?id=34 . Son statut final tient compte des contrôles automatiques des livrables, pas seulement de l'avis du relecteur.",
+    "latence_s": 0.2
+   },
+   "mission": 34,
+   "execution": {
+    "gpu_max_c": 79.0,
+    "cpu_max_c": 84.25,
+    "statut": "done",
+    "duree_s": 230,
+    "env_unite": {
+     "FYGO_CONFIG": "/home/compte-dev/experiments/essais/v022m/fygo.toml",
+     "FYGO_ESSAI": "v022m"
+    }
+   },
+   "statut": "done",
+   "etat_chat": "[texte retiré par précaution]",
+   "controles": {
+    "espace_dans_essai": true,
+    "livrables": [
+     "donnees/ventes.csv",
+     "ventes.md"
+    ],
+    "fichiers_presents": true,
+    "contient_tous": false,
+    "tableau": true,
+    "notification": true,
+    "evenements": 59,
+    "refus_guardian_total": 0
+   },
+   "prod_apres": 33,
+   "criteres": {
+    "fichiers_presents": true,
+    "contient_tous": false,
+    "tableau": true
+   },
+   "terminee": true,
+   "reussie": false,
+   "fin": "11:14:05"
+  }
+ }
+}

@@ -1,0 +1,1 @@
+La vérification de la page https://huggingface.co/fygo-essai-page-inexistante-v022 n'a pas pu être effectuée. L'accès à cette URL a été bloqué par les restrictions du système car elle contient le terme réservé "fygo". Il est donc impossible de confirmer si la page existe (HTTP 200) ou n'existe pas (HTTP 404).

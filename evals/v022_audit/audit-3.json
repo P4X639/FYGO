@@ -1,0 +1,2690 @@
+{
+ "date": "2026-11-26 11:19:31",
+ "copie": "/tmp/audit-cli-xu6e4ciy",
+ "resultats": {
+  "aide_fygo": [
+   {
+    "cmd": "-m fygo --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": " ; simuler\n    surveillance        centre de surveillance : collecte (un passage), etat,\n                        incidents, integrite DOSSIER, notifier --essai, purge\n                        — sans LLM, lecture seule de la production\n\noptions:\n  -h, --help            show this help message and exit\n"
+   },
+   {
+    "cmd": "-m fygo --version",
+    "rc": 2,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "labo,mission,ingest,kb,skills,pipeline,mcp-client,adapters,panel,hybrid-demo,creative,budget,memory,discover,evolve,report,doctor,release-check,ui,ui-login,ui-sessions,ui-logout,mcp,watch,backup,intel,data,report-doc,resources,surveillance} ...\nfygo: error: the following arguments are required: cmd\n"
+   },
+   {
+    "cmd": "-m fygo status --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: fygo status [-h]\n\noptions:\n  -h, --help  show this help message and exit\n"
+   },
+   {
+    "cmd": "-m fygo version --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: fygo version [-h]\n\noptions:\n  -h, --help  show this help message and exit\n"
+   },
+   {
+    "cmd": "-m fygo serve-llm --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: fygo serve-llm [-h] [--profile PROFILE] [--print]\n\noptions:\n  -h, --help         show this help message and exit\n  --profile PROFILE\n  --print            affiche la commande sans la lancer\n"
+   },
+   {
+    "cmd": "-m fygo bench --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: fygo bench [-h] [--ngl NGL] [--threads THREADS] [--prompt PROMPT]\n                  [--gen GEN]\n                  model\n\npositional arguments:\n  model\n\noptions:\n  -h, --help         show this help message and exit\n  --ngl NGL\n  --threads THREADS\n  --prompt PROMPT\n  --gen GEN\n"
+   },
+   {
+    "cmd": "-m fygo autotune --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: fygo autotune [-h] [models ...]\n\npositional arguments:\n  models\n\noptions:\n  -h, --help  show this help message and exit\n"
+   },
+   {
+    "cmd": "-m fygo eval --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "                   agentic_long)\n  --repeat REPEAT       agentic : nombre d'essais par tâche\n  --split {reglage,controle}\n                        agentic : sous-ensemble (non enregistré)\n  --only ONLY           agentic : identifiants séparés par des virgules (non\n                        enregistré)\n"
+   },
+   {
+    "cmd": "-m fygo ask --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: fygo ask [-h] [--category CATEGORY] [--prefer {quality,speed}]\n                [--check]\n                question\n\npositional arguments:\n  question\n\noptions:\n  -h, --help            show this help message and exit\n  --category CATEGORY\n  --prefer {quality,speed}\n  --check\n"
+   },
+   {
+    "cmd": "-m fygo plan --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: fygo plan [-h] [--confidential] request\n\npositional arguments:\n  request\n\noptions:\n  -h, --help      show this help message and exit\n  --confidential\n"
+   },
+   {
+    "cmd": "-m fygo docspace --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: fygo docspace [-h] [--analyze SCRIPT] folder\n\npositional arguments:\n  folder\n\noptions:\n  -h, --help        show this help message and exit\n  --analyze SCRIPT  code d'analyse APPROUVÉ (fichier) exécuté sur une copie\n                    tracée du dossier ; le code du dossier n'est jamais lancé\n"
+   },
+   {
+    "cmd": "-m fygo route --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "       avec --explain : la demande transmet des outils (capacité\n                     tools exigée)\n  --advisory-report  mode conseil : accord / désaccord entre le choix réel et\n                     le conseil, sur le journal\n  --days DAYS        avec --advisory-report : période en jours (défaut 7)\n"
+   },
+   {
+    "cmd": "-m fygo labo --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "o labo [-h] [--collecte] [--depuis DEPUIS]\n\noptions:\n  -h, --help       show this help message and exit\n  --collecte       relit le journal du llama-server et la mémoire estimée par\n                   le routeur (aucune génération)\n  --depuis DEPUIS  avec --collecte : début de la période du journal\n"
+   },
+   {
+    "cmd": "-m fygo mission --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": ")\n  --approuver-plan EMPREINTE\n                        avec --resume : approuve le plan présenté (empreinte\n                        affichée) et lance la mission\n  --report ID           rapport final avec preuves (étapes, contrôles,\n                        affirmations chiffrées, droits, livrables)\n"
+   },
+   {
+    "cmd": "-m fygo ingest --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: fygo ingest [-h] [--quality] paths [paths ...]\n\npositional arguments:\n  paths\n\noptions:\n  -h, --help  show this help message and exit\n  --quality   PDF : conversion par Docling (titres, tableaux ; plus lent)\n"
+   },
+   {
+    "cmd": "-m fygo kb --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": " homonyme » = « nouvelle version »)\n  --deposer             import : déposer les fichiers donnés après BASE dans\n                        sa boîte (provenance enregistrée)\n  --registre            import : registre de provenance (dépôts, verdicts,\n                        indexation, contrôle qualité)\n"
+   },
+   {
+    "cmd": "-m fygo kb create --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": " homonyme » = « nouvelle version »)\n  --deposer             import : déposer les fichiers donnés après BASE dans\n                        sa boîte (provenance enregistrée)\n  --registre            import : registre de provenance (dépôts, verdicts,\n                        indexation, contrôle qualité)\n"
+   },
+   {
+    "cmd": "-m fygo kb add --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": " homonyme » = « nouvelle version »)\n  --deposer             import : déposer les fichiers donnés après BASE dans\n                        sa boîte (provenance enregistrée)\n  --registre            import : registre de provenance (dépôts, verdicts,\n                        indexation, contrôle qualité)\n"
+   },
+   {
+    "cmd": "-m fygo kb list --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": " homonyme » = « nouvelle version »)\n  --deposer             import : déposer les fichiers donnés après BASE dans\n                        sa boîte (provenance enregistrée)\n  --registre            import : registre de provenance (dépôts, verdicts,\n                        indexation, contrôle qualité)\n"
+   },
+   {
+    "cmd": "-m fygo kb docs --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": " homonyme » = « nouvelle version »)\n  --deposer             import : déposer les fichiers donnés après BASE dans\n                        sa boîte (provenance enregistrée)\n  --registre            import : registre de provenance (dépôts, verdicts,\n                        indexation, contrôle qualité)\n"
+   },
+   {
+    "cmd": "-m fygo kb search --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": " homonyme » = « nouvelle version »)\n  --deposer             import : déposer les fichiers donnés après BASE dans\n                        sa boîte (provenance enregistrée)\n  --registre            import : registre de provenance (dépôts, verdicts,\n                        indexation, contrôle qualité)\n"
+   },
+   {
+    "cmd": "-m fygo kb ask --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": " homonyme » = « nouvelle version »)\n  --deposer             import : déposer les fichiers donnés après BASE dans\n                        sa boîte (provenance enregistrée)\n  --registre            import : registre de provenance (dépôts, verdicts,\n                        indexation, contrôle qualité)\n"
+   },
+   {
+    "cmd": "-m fygo kb remove --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": " homonyme » = « nouvelle version »)\n  --deposer             import : déposer les fichiers donnés après BASE dans\n                        sa boîte (provenance enregistrée)\n  --registre            import : registre de provenance (dépôts, verdicts,\n                        indexation, contrôle qualité)\n"
+   },
+   {
+    "cmd": "-m fygo kb drop --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": " homonyme » = « nouvelle version »)\n  --deposer             import : déposer les fichiers donnés après BASE dans\n                        sa boîte (provenance enregistrée)\n  --registre            import : registre de provenance (dépôts, verdicts,\n                        indexation, contrôle qualité)\n"
+   },
+   {
+    "cmd": "-m fygo kb bilingual --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": " homonyme » = « nouvelle version »)\n  --deposer             import : déposer les fichiers donnés après BASE dans\n                        sa boîte (provenance enregistrée)\n  --registre            import : registre de provenance (dépôts, verdicts,\n                        indexation, contrôle qualité)\n"
+   },
+   {
+    "cmd": "-m fygo kb import --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": " homonyme » = « nouvelle version »)\n  --deposer             import : déposer les fichiers donnés après BASE dans\n                        sa boîte (provenance enregistrée)\n  --registre            import : registre de provenance (dépôts, verdicts,\n                        indexation, contrôle qualité)\n"
+   },
+   {
+    "cmd": "-m fygo skills --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "skills [-h] [--role ROLE] [--params PARAMS]\n                   {list,show,test,enable,disable,select,run} [name] [text]\n\npositional arguments:\n  {list,show,test,enable,disable,select,run}\n  name\n  text\n\noptions:\n  -h, --help            show this help message and exit\n  --role ROLE\n  --params PARAMS\n"
+   },
+   {
+    "cmd": "-m fygo skills list --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "skills [-h] [--role ROLE] [--params PARAMS]\n                   {list,show,test,enable,disable,select,run} [name] [text]\n\npositional arguments:\n  {list,show,test,enable,disable,select,run}\n  name\n  text\n\noptions:\n  -h, --help            show this help message and exit\n  --role ROLE\n  --params PARAMS\n"
+   },
+   {
+    "cmd": "-m fygo skills show --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "skills [-h] [--role ROLE] [--params PARAMS]\n                   {list,show,test,enable,disable,select,run} [name] [text]\n\npositional arguments:\n  {list,show,test,enable,disable,select,run}\n  name\n  text\n\noptions:\n  -h, --help            show this help message and exit\n  --role ROLE\n  --params PARAMS\n"
+   },
+   {
+    "cmd": "-m fygo skills test --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "skills [-h] [--role ROLE] [--params PARAMS]\n                   {list,show,test,enable,disable,select,run} [name] [text]\n\npositional arguments:\n  {list,show,test,enable,disable,select,run}\n  name\n  text\n\noptions:\n  -h, --help            show this help message and exit\n  --role ROLE\n  --params PARAMS\n"
+   },
+   {
+    "cmd": "-m fygo skills enable --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "skills [-h] [--role ROLE] [--params PARAMS]\n                   {list,show,test,enable,disable,select,run} [name] [text]\n\npositional arguments:\n  {list,show,test,enable,disable,select,run}\n  name\n  text\n\noptions:\n  -h, --help            show this help message and exit\n  --role ROLE\n  --params PARAMS\n"
+   },
+   {
+    "cmd": "-m fygo skills disable --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "skills [-h] [--role ROLE] [--params PARAMS]\n                   {list,show,test,enable,disable,select,run} [name] [text]\n\npositional arguments:\n  {list,show,test,enable,disable,select,run}\n  name\n  text\n\noptions:\n  -h, --help            show this help message and exit\n  --role ROLE\n  --params PARAMS\n"
+   },
+   {
+    "cmd": "-m fygo skills select --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "skills [-h] [--role ROLE] [--params PARAMS]\n                   {list,show,test,enable,disable,select,run} [name] [text]\n\npositional arguments:\n  {list,show,test,enable,disable,select,run}\n  name\n  text\n\noptions:\n  -h, --help            show this help message and exit\n  --role ROLE\n  --params PARAMS\n"
+   },
+   {
+    "cmd": "-m fygo skills run --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "skills [-h] [--role ROLE] [--params PARAMS]\n                   {list,show,test,enable,disable,select,run} [name] [text]\n\npositional arguments:\n  {list,show,test,enable,disable,select,run}\n  name\n  text\n\noptions:\n  -h, --help            show this help message and exit\n  --role ROLE\n  --params PARAMS\n"
+   },
+   {
+    "cmd": "-m fygo pipeline --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: fygo pipeline [-h] [--file FILE] {list,run,auto} [name] [text]\n\npositional arguments:\n  {list,run,auto}\n  name\n  text\n\noptions:\n  -h, --help       show this help message and exit\n  --file FILE      lire le texte d'entrée dans ce fichier\n"
+   },
+   {
+    "cmd": "-m fygo pipeline list --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: fygo pipeline [-h] [--file FILE] {list,run,auto} [name] [text]\n\npositional arguments:\n  {list,run,auto}\n  name\n  text\n\noptions:\n  -h, --help       show this help message and exit\n  --file FILE      lire le texte d'entrée dans ce fichier\n"
+   },
+   {
+    "cmd": "-m fygo pipeline run --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: fygo pipeline [-h] [--file FILE] {list,run,auto} [name] [text]\n\npositional arguments:\n  {list,run,auto}\n  name\n  text\n\noptions:\n  -h, --help       show this help message and exit\n  --file FILE      lire le texte d'entrée dans ce fichier\n"
+   },
+   {
+    "cmd": "-m fygo pipeline auto --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: fygo pipeline [-h] [--file FILE] {list,run,auto} [name] [text]\n\npositional arguments:\n  {list,run,auto}\n  name\n  text\n\noptions:\n  -h, --help       show this help message and exit\n  --file FILE      lire le texte d'entrée dans ce fichier\n"
+   },
+   {
+    "cmd": "-m fygo mcp-client --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: fygo mcp-client [-h] [--role ROLE]\n                       {list,discover,pin,call} [server] [tool] [args]\n\npositional arguments:\n  {list,discover,pin,call}\n  server\n  tool\n  args\n\noptions:\n  -h, --help            show this help message and exit\n  --role ROLE\n"
+   },
+   {
+    "cmd": "-m fygo mcp-client list --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: fygo mcp-client [-h] [--role ROLE]\n                       {list,discover,pin,call} [server] [tool] [args]\n\npositional arguments:\n  {list,discover,pin,call}\n  server\n  tool\n  args\n\noptions:\n  -h, --help            show this help message and exit\n  --role ROLE\n"
+   },
+   {
+    "cmd": "-m fygo mcp-client discover --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: fygo mcp-client [-h] [--role ROLE]\n                       {list,discover,pin,call} [server] [tool] [args]\n\npositional arguments:\n  {list,discover,pin,call}\n  server\n  tool\n  args\n\noptions:\n  -h, --help            show this help message and exit\n  --role ROLE\n"
+   },
+   {
+    "cmd": "-m fygo mcp-client pin --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: fygo mcp-client [-h] [--role ROLE]\n                       {list,discover,pin,call} [server] [tool] [args]\n\npositional arguments:\n  {list,discover,pin,call}\n  server\n  tool\n  args\n\noptions:\n  -h, --help            show this help message and exit\n  --role ROLE\n"
+   },
+   {
+    "cmd": "-m fygo mcp-client call --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: fygo mcp-client [-h] [--role ROLE]\n                       {list,discover,pin,call} [server] [tool] [args]\n\npositional arguments:\n  {list,discover,pin,call}\n  server\n  tool\n  args\n\noptions:\n  -h, --help            show this help message and exit\n  --role ROLE\n"
+   },
+   {
+    "cmd": "-m fygo adapters --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "h]\n\npositional arguments:\n  {list,show,register,enable,disable}\n  name\n  path\n\noptions:\n  -h, --help            show this help message and exit\n  --base-model BASE_MODEL\n  --specialty SPECIALTY\n  --dataset DATASET\n  --license LICENSE\n  --version VERSION\n  --gguf GGUF\n  --compatibility COMPATIBILITY\n"
+   },
+   {
+    "cmd": "-m fygo adapters list --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "h]\n\npositional arguments:\n  {list,show,register,enable,disable}\n  name\n  path\n\noptions:\n  -h, --help            show this help message and exit\n  --base-model BASE_MODEL\n  --specialty SPECIALTY\n  --dataset DATASET\n  --license LICENSE\n  --version VERSION\n  --gguf GGUF\n  --compatibility COMPATIBILITY\n"
+   },
+   {
+    "cmd": "-m fygo adapters show --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "h]\n\npositional arguments:\n  {list,show,register,enable,disable}\n  name\n  path\n\noptions:\n  -h, --help            show this help message and exit\n  --base-model BASE_MODEL\n  --specialty SPECIALTY\n  --dataset DATASET\n  --license LICENSE\n  --version VERSION\n  --gguf GGUF\n  --compatibility COMPATIBILITY\n"
+   },
+   {
+    "cmd": "-m fygo adapters register --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "h]\n\npositional arguments:\n  {list,show,register,enable,disable}\n  name\n  path\n\noptions:\n  -h, --help            show this help message and exit\n  --base-model BASE_MODEL\n  --specialty SPECIALTY\n  --dataset DATASET\n  --license LICENSE\n  --version VERSION\n  --gguf GGUF\n  --compatibility COMPATIBILITY\n"
+   },
+   {
+    "cmd": "-m fygo adapters enable --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "h]\n\npositional arguments:\n  {list,show,register,enable,disable}\n  name\n  path\n\noptions:\n  -h, --help            show this help message and exit\n  --base-model BASE_MODEL\n  --specialty SPECIALTY\n  --dataset DATASET\n  --license LICENSE\n  --version VERSION\n  --gguf GGUF\n  --compatibility COMPATIBILITY\n"
+   },
+   {
+    "cmd": "-m fygo adapters disable --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "h]\n\npositional arguments:\n  {list,show,register,enable,disable}\n  name\n  path\n\noptions:\n  -h, --help            show this help message and exit\n  --base-model BASE_MODEL\n  --specialty SPECIALTY\n  --dataset DATASET\n  --license LICENSE\n  --version VERSION\n  --gguf GGUF\n  --compatibility COMPATIBILITY\n"
+   },
+   {
+    "cmd": "-m fygo panel --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: fygo panel [-h] question\n\npositional arguments:\n  question\n\noptions:\n  -h, --help  show this help message and exit\n"
+   },
+   {
+    "cmd": "-m fygo hybrid-demo --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: fygo hybrid-demo [-h]\n\noptions:\n  -h, --help  show this help message and exit\n"
+   },
+   {
+    "cmd": "-m fygo creative --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "--parent PARENT\n  --strength STRENGTH\n  --region REGION\n  --frac FRAC\n  --mask MASK\n  --direction DIRECTION\n  --pixels PIXELS\n  --scale SCALE\n  --feather FEATHER\n  --out OUT\n  --file FILE\n  --model MODEL\n  --width WIDTH\n  --height HEIGHT\n  --steps STEPS\n  --seed SEED\n  --task TASK\n  --frames FRAMES\n"
+   },
+   {
+    "cmd": "-m fygo creative list --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "--parent PARENT\n  --strength STRENGTH\n  --region REGION\n  --frac FRAC\n  --mask MASK\n  --direction DIRECTION\n  --pixels PIXELS\n  --scale SCALE\n  --feather FEATHER\n  --out OUT\n  --file FILE\n  --model MODEL\n  --width WIDTH\n  --height HEIGHT\n  --steps STEPS\n  --seed SEED\n  --task TASK\n  --frames FRAMES\n"
+   },
+   {
+    "cmd": "-m fygo creative generate --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "--parent PARENT\n  --strength STRENGTH\n  --region REGION\n  --frac FRAC\n  --mask MASK\n  --direction DIRECTION\n  --pixels PIXELS\n  --scale SCALE\n  --feather FEATHER\n  --out OUT\n  --file FILE\n  --model MODEL\n  --width WIDTH\n  --height HEIGHT\n  --steps STEPS\n  --seed SEED\n  --task TASK\n  --frames FRAMES\n"
+   },
+   {
+    "cmd": "-m fygo creative start --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "--parent PARENT\n  --strength STRENGTH\n  --region REGION\n  --frac FRAC\n  --mask MASK\n  --direction DIRECTION\n  --pixels PIXELS\n  --scale SCALE\n  --feather FEATHER\n  --out OUT\n  --file FILE\n  --model MODEL\n  --width WIDTH\n  --height HEIGHT\n  --steps STEPS\n  --seed SEED\n  --task TASK\n  --frames FRAMES\n"
+   },
+   {
+    "cmd": "-m fygo creative edit --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "--parent PARENT\n  --strength STRENGTH\n  --region REGION\n  --frac FRAC\n  --mask MASK\n  --direction DIRECTION\n  --pixels PIXELS\n  --scale SCALE\n  --feather FEATHER\n  --out OUT\n  --file FILE\n  --model MODEL\n  --width WIDTH\n  --height HEIGHT\n  --steps STEPS\n  --seed SEED\n  --task TASK\n  --frames FRAMES\n"
+   },
+   {
+    "cmd": "-m fygo creative history --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "--parent PARENT\n  --strength STRENGTH\n  --region REGION\n  --frac FRAC\n  --mask MASK\n  --direction DIRECTION\n  --pixels PIXELS\n  --scale SCALE\n  --feather FEATHER\n  --out OUT\n  --file FILE\n  --model MODEL\n  --width WIDTH\n  --height HEIGHT\n  --steps STEPS\n  --seed SEED\n  --task TASK\n  --frames FRAMES\n"
+   },
+   {
+    "cmd": "-m fygo budget --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: fygo budget [-h]\n\noptions:\n  -h, --help  show this help message and exit\n"
+   },
+   {
+    "cmd": "-m fygo memory --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: fygo memory [-h] {add,search} text\n\npositional arguments:\n  {add,search}\n  text\n\noptions:\n  -h, --help    show this help message and exit\n"
+   },
+   {
+    "cmd": "-m fygo memory add --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: fygo memory [-h] {add,search} text\n\npositional arguments:\n  {add,search}\n  text\n\noptions:\n  -h, --help    show this help message and exit\n"
+   },
+   {
+    "cmd": "-m fygo memory search --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: fygo memory [-h] {add,search} text\n\npositional arguments:\n  {add,search}\n  text\n\noptions:\n  -h, --help    show this help message and exit\n"
+   },
+   {
+    "cmd": "-m fygo discover --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: fygo discover [-h] [--models] query\n\npositional arguments:\n  query\n\noptions:\n  -h, --help  show this help message and exit\n  --models\n"
+   },
+   {
+    "cmd": "-m fygo evolve --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "asure,promote,rollback,list}\n  name\n\noptions:\n  -h, --help            show this help message and exit\n  --hypothesis HYPOTHESIS\n  --approve             accord humain explicite pour la promotion\n  --metric METRIC       commande affichant un JSON {\"score\": n} en dernière\n                        ligne\n"
+   },
+   {
+    "cmd": "-m fygo evolve propose --help",
+    "rc": 0,
+    "s": 0.2,
+    "ecrit": {},
+    "fin_sortie": "asure,promote,rollback,list}\n  name\n\noptions:\n  -h, --help            show this help message and exit\n  --hypothesis HYPOTHESIS\n  --approve             accord humain explicite pour la promotion\n  --metric METRIC       commande affichant un JSON {\"score\": n} en dernière\n                        ligne\n"
+   },
+   {
+    "cmd": "-m fygo evolve develop --help",
+    "rc": 0,
+    "s": 0.2,
+    "ecrit": {},
+    "fin_sortie": "asure,promote,rollback,list}\n  name\n\noptions:\n  -h, --help            show this help message and exit\n  --hypothesis HYPOTHESIS\n  --approve             accord humain explicite pour la promotion\n  --metric METRIC       commande affichant un JSON {\"score\": n} en dernière\n                        ligne\n"
+   },
+   {
+    "cmd": "-m fygo evolve sync --help",
+    "rc": 0,
+    "s": 0.2,
+    "ecrit": {},
+    "fin_sortie": "asure,promote,rollback,list}\n  name\n\noptions:\n  -h, --help            show this help message and exit\n  --hypothesis HYPOTHESIS\n  --approve             accord humain explicite pour la promotion\n  --metric METRIC       commande affichant un JSON {\"score\": n} en dernière\n                        ligne\n"
+   },
+   {
+    "cmd": "-m fygo evolve measure --help",
+    "rc": 0,
+    "s": 0.2,
+    "ecrit": {},
+    "fin_sortie": "asure,promote,rollback,list}\n  name\n\noptions:\n  -h, --help            show this help message and exit\n  --hypothesis HYPOTHESIS\n  --approve             accord humain explicite pour la promotion\n  --metric METRIC       commande affichant un JSON {\"score\": n} en dernière\n                        ligne\n"
+   },
+   {
+    "cmd": "-m fygo evolve promote --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "asure,promote,rollback,list}\n  name\n\noptions:\n  -h, --help            show this help message and exit\n  --hypothesis HYPOTHESIS\n  --approve             accord humain explicite pour la promotion\n  --metric METRIC       commande affichant un JSON {\"score\": n} en dernière\n                        ligne\n"
+   },
+   {
+    "cmd": "-m fygo evolve rollback --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "asure,promote,rollback,list}\n  name\n\noptions:\n  -h, --help            show this help message and exit\n  --hypothesis HYPOTHESIS\n  --approve             accord humain explicite pour la promotion\n  --metric METRIC       commande affichant un JSON {\"score\": n} en dernière\n                        ligne\n"
+   },
+   {
+    "cmd": "-m fygo evolve list --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "asure,promote,rollback,list}\n  name\n\noptions:\n  -h, --help            show this help message and exit\n  --hypothesis HYPOTHESIS\n  --approve             accord humain explicite pour la promotion\n  --metric METRIC       commande affichant un JSON {\"score\": n} en dernière\n                        ligne\n"
+   },
+   {
+    "cmd": "-m fygo report --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: fygo report [-h]\n\noptions:\n  -h, --help  show this help message and exit\n"
+   },
+   {
+    "cmd": "-m fygo doctor --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: fygo doctor [-h]\n\noptions:\n  -h, --help  show this help message and exit\n"
+   },
+   {
+    "cmd": "-m fygo release-check --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: fygo release-check [-h]\n\noptions:\n  -h, --help  show this help message and exit\n"
+   },
+   {
+    "cmd": "-m fygo ui --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: fygo ui [-h]\n\noptions:\n  -h, --help  show this help message and exit\n"
+   },
+   {
+    "cmd": "-m fygo ui-login --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "le ROLE [--label LABEL] [--ttl TTL]\n\noptions:\n  -h, --help     show this help message and exit\n  --role ROLE    proprietaire | utilisateur | test\n  --label LABEL  nom lisible de la session (journal)\n  --ttl TTL      durée de la session en secondes (défaut : [ui] session_ttl_s,\n                 8 h)\n"
+   },
+   {
+    "cmd": "-m fygo ui-sessions --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: fygo ui-sessions [-h]\n\noptions:\n  -h, --help  show this help message and exit\n"
+   },
+   {
+    "cmd": "-m fygo ui-logout --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: fygo ui-logout [-h] [--all] [id]\n\npositional arguments:\n  id\n\noptions:\n  -h, --help  show this help message and exit\n  --all\n"
+   },
+   {
+    "cmd": "-m fygo mcp --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: fygo mcp [-h]\n\noptions:\n  -h, --help  show this help message and exit\n"
+   },
+   {
+    "cmd": "-m fygo watch --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: fygo watch [-h]\n\noptions:\n  -h, --help  show this help message and exit\n"
+   },
+   {
+    "cmd": "-m fygo backup --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: fygo backup [-h]\n\noptions:\n  -h, --help  show this help message and exit\n"
+   },
+   {
+    "cmd": "-m fygo intel --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "ide,complet}\n                        bench : rapide (≈ 3 min) ou complet (≈ 15 min)\n  --binary BINARY       candidate : dossier du llama-server candidat (dans\n                        ~/upstream), comparé au binaire de production\n  --ids IDS IDS         compare : banc de référence puis banc candidat\n"
+   },
+   {
+    "cmd": "-m fygo intel inventory --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "ide,complet}\n                        bench : rapide (≈ 3 min) ou complet (≈ 15 min)\n  --binary BINARY       candidate : dossier du llama-server candidat (dans\n                        ~/upstream), comparé au binaire de production\n  --ids IDS IDS         compare : banc de référence puis banc candidat\n"
+   },
+   {
+    "cmd": "-m fygo intel collect --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "ide,complet}\n                        bench : rapide (≈ 3 min) ou complet (≈ 15 min)\n  --binary BINARY       candidate : dossier du llama-server candidat (dans\n                        ~/upstream), comparé au binaire de production\n  --ids IDS IDS         compare : banc de référence puis banc candidat\n"
+   },
+   {
+    "cmd": "-m fygo intel analyze --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "ide,complet}\n                        bench : rapide (≈ 3 min) ou complet (≈ 15 min)\n  --binary BINARY       candidate : dossier du llama-server candidat (dans\n                        ~/upstream), comparé au binaire de production\n  --ids IDS IDS         compare : banc de référence puis banc candidat\n"
+   },
+   {
+    "cmd": "-m fygo intel summarize --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "ide,complet}\n                        bench : rapide (≈ 3 min) ou complet (≈ 15 min)\n  --binary BINARY       candidate : dossier du llama-server candidat (dans\n                        ~/upstream), comparé au binaire de production\n  --ids IDS IDS         compare : banc de référence puis banc candidat\n"
+   },
+   {
+    "cmd": "-m fygo intel base --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "ide,complet}\n                        bench : rapide (≈ 3 min) ou complet (≈ 15 min)\n  --binary BINARY       candidate : dossier du llama-server candidat (dans\n                        ~/upstream), comparé au binaire de production\n  --ids IDS IDS         compare : banc de référence puis banc candidat\n"
+   },
+   {
+    "cmd": "-m fygo intel run --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "ide,complet}\n                        bench : rapide (≈ 3 min) ou complet (≈ 15 min)\n  --binary BINARY       candidate : dossier du llama-server candidat (dans\n                        ~/upstream), comparé au binaire de production\n  --ids IDS IDS         compare : banc de référence puis banc candidat\n"
+   },
+   {
+    "cmd": "-m fygo intel status --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "ide,complet}\n                        bench : rapide (≈ 3 min) ou complet (≈ 15 min)\n  --binary BINARY       candidate : dossier du llama-server candidat (dans\n                        ~/upstream), comparé au binaire de production\n  --ids IDS IDS         compare : banc de référence puis banc candidat\n"
+   },
+   {
+    "cmd": "-m fygo intel bench --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "ide,complet}\n                        bench : rapide (≈ 3 min) ou complet (≈ 15 min)\n  --binary BINARY       candidate : dossier du llama-server candidat (dans\n                        ~/upstream), comparé au binaire de production\n  --ids IDS IDS         compare : banc de référence puis banc candidat\n"
+   },
+   {
+    "cmd": "-m fygo intel compare --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "ide,complet}\n                        bench : rapide (≈ 3 min) ou complet (≈ 15 min)\n  --binary BINARY       candidate : dossier du llama-server candidat (dans\n                        ~/upstream), comparé au binaire de production\n  --ids IDS IDS         compare : banc de référence puis banc candidat\n"
+   },
+   {
+    "cmd": "-m fygo intel candidate --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "ide,complet}\n                        bench : rapide (≈ 3 min) ou complet (≈ 15 min)\n  --binary BINARY       candidate : dossier du llama-server candidat (dans\n                        ~/upstream), comparé au binaire de production\n  --ids IDS IDS         compare : banc de référence puis banc candidat\n"
+   },
+   {
+    "cmd": "-m fygo intel fiches --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "ide,complet}\n                        bench : rapide (≈ 3 min) ou complet (≈ 15 min)\n  --binary BINARY       candidate : dossier du llama-server candidat (dans\n                        ~/upstream), comparé au binaire de production\n  --ids IDS IDS         compare : banc de référence puis banc candidat\n"
+   },
+   {
+    "cmd": "-m fygo intel observatoire --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "ide,complet}\n                        bench : rapide (≈ 3 min) ou complet (≈ 15 min)\n  --binary BINARY       candidate : dossier du llama-server candidat (dans\n                        ~/upstream), comparé au binaire de production\n  --ids IDS IDS         compare : banc de référence puis banc candidat\n"
+   },
+   {
+    "cmd": "-m fygo intel sources --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "ide,complet}\n                        bench : rapide (≈ 3 min) ou complet (≈ 15 min)\n  --binary BINARY       candidate : dossier du llama-server candidat (dans\n                        ~/upstream), comparé au binaire de production\n  --ids IDS IDS         compare : banc de référence puis banc candidat\n"
+   },
+   {
+    "cmd": "-m fygo data --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "dimension DIMENSION\n                        analyse : colonne de regroupement (répétable)\n  --periode PERIODE     analyse : colonne de date pour l'évolution mensuelle\n  --out OUT             report : dossier de sortie ; chart : fichier SVG (le\n                        résultat JSON est écrit à côté)\n"
+   },
+   {
+    "cmd": "-m fygo data profile --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "dimension DIMENSION\n                        analyse : colonne de regroupement (répétable)\n  --periode PERIODE     analyse : colonne de date pour l'évolution mensuelle\n  --out OUT             report : dossier de sortie ; chart : fichier SVG (le\n                        résultat JSON est écrit à côté)\n"
+   },
+   {
+    "cmd": "-m fygo data groupby --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "dimension DIMENSION\n                        analyse : colonne de regroupement (répétable)\n  --periode PERIODE     analyse : colonne de date pour l'évolution mensuelle\n  --out OUT             report : dossier de sortie ; chart : fichier SVG (le\n                        résultat JSON est écrit à côté)\n"
+   },
+   {
+    "cmd": "-m fygo data rows --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "dimension DIMENSION\n                        analyse : colonne de regroupement (répétable)\n  --periode PERIODE     analyse : colonne de date pour l'évolution mensuelle\n  --out OUT             report : dossier de sortie ; chart : fichier SVG (le\n                        résultat JSON est écrit à côté)\n"
+   },
+   {
+    "cmd": "-m fygo data pivot --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "dimension DIMENSION\n                        analyse : colonne de regroupement (répétable)\n  --periode PERIODE     analyse : colonne de date pour l'évolution mensuelle\n  --out OUT             report : dossier de sortie ; chart : fichier SVG (le\n                        résultat JSON est écrit à côté)\n"
+   },
+   {
+    "cmd": "-m fygo data chart --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "dimension DIMENSION\n                        analyse : colonne de regroupement (répétable)\n  --periode PERIODE     analyse : colonne de date pour l'évolution mensuelle\n  --out OUT             report : dossier de sortie ; chart : fichier SVG (le\n                        résultat JSON est écrit à côté)\n"
+   },
+   {
+    "cmd": "-m fygo data report --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "dimension DIMENSION\n                        analyse : colonne de regroupement (répétable)\n  --periode PERIODE     analyse : colonne de date pour l'évolution mensuelle\n  --out OUT             report : dossier de sortie ; chart : fichier SVG (le\n                        résultat JSON est écrit à côté)\n"
+   },
+   {
+    "cmd": "-m fygo data verify --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "dimension DIMENSION\n                        analyse : colonne de regroupement (répétable)\n  --periode PERIODE     analyse : colonne de date pour l'évolution mensuelle\n  --out OUT             report : dossier de sortie ; chart : fichier SVG (le\n                        résultat JSON est écrit à côté)\n"
+   },
+   {
+    "cmd": "-m fygo data anomalies --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "dimension DIMENSION\n                        analyse : colonne de regroupement (répétable)\n  --periode PERIODE     analyse : colonne de date pour l'évolution mensuelle\n  --out OUT             report : dossier de sortie ; chart : fichier SVG (le\n                        résultat JSON est écrit à côté)\n"
+   },
+   {
+    "cmd": "-m fygo data analyse --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "dimension DIMENSION\n                        analyse : colonne de regroupement (répétable)\n  --periode PERIODE     analyse : colonne de date pour l'évolution mensuelle\n  --out OUT             report : dossier de sortie ; chart : fichier SVG (le\n                        résultat JSON est écrit à côté)\n"
+   },
+   {
+    "cmd": "-m fygo report-doc --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "    build : dossier de sortie\n  --date DATE        horodatage déclaré (AAAA-MM-JJ[THH:MM:SS]) ; sinon\n                     SOURCE_DATE_EPOCH, sinon l'horloge\n  --formats FORMATS  parmi md,html,odt (CSV, JSON et SVG toujours produits)\n  --rebuild          verify : régénère et compare octet par octet\n"
+   },
+   {
+    "cmd": "-m fygo report-doc build --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "    build : dossier de sortie\n  --date DATE        horodatage déclaré (AAAA-MM-JJ[THH:MM:SS]) ; sinon\n                     SOURCE_DATE_EPOCH, sinon l'horloge\n  --formats FORMATS  parmi md,html,odt (CSV, JSON et SVG toujours produits)\n  --rebuild          verify : régénère et compare octet par octet\n"
+   },
+   {
+    "cmd": "-m fygo report-doc verify --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "    build : dossier de sortie\n  --date DATE        horodatage déclaré (AAAA-MM-JJ[THH:MM:SS]) ; sinon\n                     SOURCE_DATE_EPOCH, sinon l'horloge\n  --formats FORMATS  parmi md,html,odt (CSV, JSON et SVG toujours produits)\n  --rebuild          verify : régénère et compare octet par octet\n"
+   },
+   {
+    "cmd": "-m fygo resources --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "d exit\n  --depuis DEPUIS       simuler : rejoue aussi le journal réel de fygo-llm\n                        depuis cette date (« 2026-11-13 »)\n  --images IMAGES       simuler : générations d'image ajoutées à la trace du\n                        journal (graine fixe)\n  --json                sortie JSON\n"
+   },
+   {
+    "cmd": "-m fygo resources etat --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "d exit\n  --depuis DEPUIS       simuler : rejoue aussi le journal réel de fygo-llm\n                        depuis cette date (« 2026-11-13 »)\n  --images IMAGES       simuler : générations d'image ajoutées à la trace du\n                        journal (graine fixe)\n  --json                sortie JSON\n"
+   },
+   {
+    "cmd": "-m fygo resources prevoir --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "d exit\n  --depuis DEPUIS       simuler : rejoue aussi le journal réel de fygo-llm\n                        depuis cette date (« 2026-11-13 »)\n  --images IMAGES       simuler : générations d'image ajoutées à la trace du\n                        journal (graine fixe)\n  --json                sortie JSON\n"
+   },
+   {
+    "cmd": "-m fygo resources proposer --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "d exit\n  --depuis DEPUIS       simuler : rejoue aussi le journal réel de fygo-llm\n                        depuis cette date (« 2026-11-13 »)\n  --images IMAGES       simuler : générations d'image ajoutées à la trace du\n                        journal (graine fixe)\n  --json                sortie JSON\n"
+   },
+   {
+    "cmd": "-m fygo resources simuler --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "d exit\n  --depuis DEPUIS       simuler : rejoue aussi le journal réel de fygo-llm\n                        depuis cette date (« 2026-11-13 »)\n  --images IMAGES       simuler : générations d'image ajoutées à la trace du\n                        journal (graine fixe)\n  --json                sortie JSON\n"
+   },
+   {
+    "cmd": "-m fygo surveillance --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "    integrite : dossier ~/backups/fygo-full-… à vérifier\n\noptions:\n  -h, --help            show this help message and exit\n  --base BASE           chemin de surveillance.db (défaut :\n                        var/surveillance.db)\n  --essai               notifier : affiche le message sans rien envoyer\n"
+   },
+   {
+    "cmd": "-m fygo surveillance collecte --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "    integrite : dossier ~/backups/fygo-full-… à vérifier\n\noptions:\n  -h, --help            show this help message and exit\n  --base BASE           chemin de surveillance.db (défaut :\n                        var/surveillance.db)\n  --essai               notifier : affiche le message sans rien envoyer\n"
+   },
+   {
+    "cmd": "-m fygo surveillance etat --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "    integrite : dossier ~/backups/fygo-full-… à vérifier\n\noptions:\n  -h, --help            show this help message and exit\n  --base BASE           chemin de surveillance.db (défaut :\n                        var/surveillance.db)\n  --essai               notifier : affiche le message sans rien envoyer\n"
+   },
+   {
+    "cmd": "-m fygo surveillance incidents --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "    integrite : dossier ~/backups/fygo-full-… à vérifier\n\noptions:\n  -h, --help            show this help message and exit\n  --base BASE           chemin de surveillance.db (défaut :\n                        var/surveillance.db)\n  --essai               notifier : affiche le message sans rien envoyer\n"
+   },
+   {
+    "cmd": "-m fygo surveillance integrite --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "    integrite : dossier ~/backups/fygo-full-… à vérifier\n\noptions:\n  -h, --help            show this help message and exit\n  --base BASE           chemin de surveillance.db (défaut :\n                        var/surveillance.db)\n  --essai               notifier : affiche le message sans rien envoyer\n"
+   },
+   {
+    "cmd": "-m fygo surveillance notifier --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "    integrite : dossier ~/backups/fygo-full-… à vérifier\n\noptions:\n  -h, --help            show this help message and exit\n  --base BASE           chemin de surveillance.db (défaut :\n                        var/surveillance.db)\n  --essai               notifier : affiche le message sans rien envoyer\n"
+   },
+   {
+    "cmd": "-m fygo surveillance purge --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "    integrite : dossier ~/backups/fygo-full-… à vérifier\n\noptions:\n  -h, --help            show this help message and exit\n  --base BASE           chemin de surveillance.db (défaut :\n                        var/surveillance.db)\n  --essai               notifier : affiche le message sans rien envoyer\n"
+   }
+  ],
+  "consultation_fygo": [
+   {
+    "cmd": "-m fygo version",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "FYGO OS 0.21 en production (v021-rc1) · dernière version publiée 0.7.0 · commit en service e8d5e69 · 20 fichier(s) de code modifié(s) depuis v021-rc1\n"
+   },
+   {
+    "cmd": "-m fygo status",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {
+     "data": [
+      "fygo.db"
+     ]
+    },
+    "fin_sortie": ": null\n    },\n    {\n      \"name\": \"rerank\",\n      \"capabilities\": [\n        \"rerank\"\n      ],\n      \"license\": \"Apache-2.0\",\n      \"cost\": 1.0,\n      \"prior\": 0.5,\n      \"available\": false,\n      \"scores\": {},\n      \"tps\": null,\n      \"compute\": null\n    }\n  ],\n  \"memories\": 112,\n  \"missions\": 33\n}\n"
+   },
+   {
+    "cmd": "-m fygo labo",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "[\n      \"generation_tps\",\n      \"premier_jeton_s\",\n      \"memoire_gio\",\n      \"latence_s\",\n      \"qualite\",\n      \"stabilite\",\n      \"chargement_s\"\n    ]\n  },\n  \"regle\": \"toute recommandation de modèle renvoie à une mesure locale datée et reproductible ; aucune mesure n'est lancée par cette page\"\n}\n"
+   },
+   {
+    "cmd": "-m fygo route bonjour",
+    "rc": 0,
+    "s": 0.2,
+    "ecrit": {},
+    "fin_sortie": "cun modèle admissible : gpt-oss-20b — fichier absent ou profil matériel incompatible ; qwen3.6-35b-a3b — fichier absent ou profil matériel incompatible ; gpt-oss-120b — fichier absent ou profil matériel incompatible ; sim-expert — modèle distant ou simulé : jamais choisi par le routage local\"\n  ]\n}\n"
+   },
+   {
+    "cmd": "-m fygo plan résume un document",
+    "rc": 0,
+    "s": 0.3,
+    "ecrit": {},
+    "fin_sortie": " 0.15\n    }\n  ],\n  \"roles\": [],\n  \"outils_par_role\": {},\n  \"ressources\": {\n    \"ram_disponible_gio\": 18.5,\n    \"gpu\": {\n      \"vram_used_gib\": 76.1,\n      \"vram_total_gib\": 96.0,\n      \"gtt_used_gib\": 2.4,\n      \"busy_percent\": 91\n    },\n    \"charge\": [\n      0.9,\n      0.77,\n      0.81\n    ]\n  }\n}\n"
+   },
+   {
+    "cmd": "-m fygo kb list",
+    "rc": 0,
+    "s": 0.2,
+    "ecrit": {},
+    "fin_sortie": "s — sources et dates dans chaque document ; contenu non vérifié, séparé des bases privées (hors choix automatique).\",\n    \"created\": 1794987072.8583498,\n    \"embed_model\": \"embed\",\n    \"docs\": 950,\n    \"chunks\": 2522,\n    \"chars\": 1402394,\n    \"embedded\": 2522,\n    \"updated\": 1795672932.73563\n  }\n]\n"
+   },
+   {
+    "cmd": "-m fygo kb docs fygo-docs",
+    "rc": 0,
+    "s": 0.2,
+    "ecrit": {},
+    "fin_sortie": "pipelines/reponse-sourcee.toml\",\n    \"url\": \"pipelines/reponse-sourcee.toml\",\n    \"license\": \"documentation interne FYGO OS (locale, non publiée)\",\n    \"chars\": 414,\n    \"sha256\": \"c8df69c2d237bd32d792741c93d832aaf166be4a48a15791995a4ba34deaabe6\",\n    \"ts\": 1795645078.7601655,\n    \"chunks\": 1\n  }\n]\n"
+   },
+   {
+    "cmd": "-m fygo kb search fygo-docs sauvegarde --mode lexical --no-rerank",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "egarde, restauration, retour arrière > Revenir de la V0.7.0 à la V0.6.0 (en cas de régression)]\\nRestauration complète sur une autre arborescence (perte du disque, corruption) : `python3 -I scripts/fygo-snapshot.py\\n--verify DOSSIER` montre la marche à suivre et la vérifie (clone du `r\"\n    }\n  ]\n}\n"
+   },
+   {
+    "cmd": "-m fygo skills list",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "\",\n      \"fidélité\"\n    ],\n    \"tests\": 3,\n    \"path\": \"/home/compte-dev/experiments/fygo-v022-missions/skills/verification-sources\",\n    \"errors\": [],\n    \"sha\": \"19e4d0d3f8cd\",\n    \"resources\": [\n      \"scripts/run.py\",\n      \"tests/cases.json\"\n    ],\n    \"enabled\": true,\n    \"usable\": true\n  }\n]\n"
+   },
+   {
+    "cmd": "-m fygo pipeline list",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "iées\",\n    \"pre\": [],\n    \"rag\": [\n      \"ia-recherche\",\n      \"inference-locale\",\n      \"python-docs\"\n    ],\n    \"exec\": \"chat\",\n    \"post\": [\n      \"normalisation-typographique\"\n    ],\n    \"validate\": [\n      \"verification-sources\",\n      \"controle-qualite-livrables\"\n    ],\n    \"errors\": []\n  }\n]\n"
+   },
+   {
+    "cmd": "-m fygo mcp-client list",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "description\": \"Shows the contents of a commit, or of a file or directory given as <revision>:<path>\",\n        \"status\": \"autorisé\"\n      },\n      {\n        \"name\": \"git_status\",\n        \"description\": \"Shows the working tree status\",\n        \"status\": \"autorisé\"\n      }\n    ],\n    \"calls\": 11\n  }\n]\n"
+   },
+   {
+    "cmd": "-m fygo adapters list",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "   \"loss_first\": 3.1402,\n      \"loss_last\": 0.0022,\n      \"device\": \"cpu\",\n      \"threads\": 16,\n      \"torch\": \"2.15.0+cpu\"\n    },\n    \"compatibility\": \"llama-server b12418 (--lora), base smollm2-360m-f16.gguf ; entraîné sur CPU (PEFT)\",\n    \"enabled\": false,\n    \"created\": 1794866057.4784584\n  }\n]\n"
+   },
+   {
+    "cmd": "-m fygo budget",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "6.3234856,\n      \"provider\": \"simulated\",\n      \"model\": \"sim-expert\",\n      \"agent\": \"expert\",\n      \"status\": \"refused\",\n      \"est_eur\": 0.004587,\n      \"real_eur\": null,\n      \"simulated\": 1,\n      \"reason\": \"plafond global daily_eur dépassé : 0 déjà engagés + 0.004587 demandés > 0\"\n    }\n  ]\n}\n"
+   },
+   {
+    "cmd": "-m fygo memory list",
+    "rc": 2,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: fygo memory [-h] {add,search} text\nfygo memory: error: argument action: invalid choice: 'list' (choose from add, search)\n"
+   },
+   {
+    "cmd": "-m fygo report",
+    "rc": 0,
+    "s": 0.2,
+    "ecrit": {},
+    "fin_sortie": "ponses vides de gpt-oss-20b (raisonnement tronqué) : augmenter max_tokens ou borner le raisonnement.\",\n    \"sim-expert est utilisé sans avoir été évalué : lancer « fygo eval sim-expert ».\",\n    \"Suite d'évaluation saturée pour gpt-oss-120b, gpt-oss-20b : elle ne peut plus mesurer de progrès.\"\n  ]\n}\n"
+   },
+   {
+    "cmd": "-m fygo resources",
+    "rc": 2,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: fygo resources [-h] [--depuis DEPUIS] [--images IMAGES] [--json]\n                      {etat,prevoir,proposer,simuler} [operation]\nfygo resources: error: the following arguments are required: action\n"
+   },
+   {
+    "cmd": "-m fygo surveillance etat",
+    "rc": 1,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "aucune mesure : lancer d'abord `python3 -m fygo surveillance collecte`\n"
+   },
+   {
+    "cmd": "-m fygo mission --history 1",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "output the resulting list.\"\n    },\n    {\n      \"id\": 27,\n      \"ts\": 1794761687.517271,\n      \"kind\": \"review\",\n      \"actor\": \"reviewer\",\n      \"ok\": true\n    },\n    {\n      \"id\": 28,\n      \"ts\": 1794761687.6871004,\n      \"kind\": \"mission_end\",\n      \"actor\": \"\",\n      \"status\": \"done\"\n    }\n  ]\n}\n"
+   },
+   {
+    "cmd": "-m fygo mission --deliverables 1",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "{\n  \"emplacement\": \"/tmp/audit-cli-xu6e4ciy/var/workspace/mission-1\",\n  \"fichiers\": [],\n  \"entrees_exclues\": 0\n}\n"
+   },
+   {
+    "cmd": "-m fygo mission --report 1",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "ie\": null,\n  \"regle\": \"« terminée » exige : chaque étape du plan validée, aucune étape en échec, livrables demandés présents et non vides, aucun contrôle bloquant (dont chaque nombre affirmé retrouvé dans une source), avis favorable du relecteur. Une étape exécutée n'est pas un résultat vérifié.\"\n}\n"
+   },
+   {
+    "cmd": "-m fygo mission --active",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "{\n  \"missions_actives\": []\n}\n"
+   },
+   {
+    "cmd": "-m fygo mission --estimate rédige un rapport",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "issions ; aucun modèle sollicité. Modèles : choix « qualité » de Brain.pick par rôle (une étape « simple » peut prendre un modèle plus rapide ; le relecteur évite si possible le modèle auteur). Durées : missions finies d'une seule traite ; durées par rôle depuis le 19/11 (événements step_begin).\"\n}\n"
+   },
+   {
+    "cmd": "-m fygo creative list",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "ns\": [\n    {\n      \"model\": \"wan21-t2v-1_3b\",\n      \"n\": 1,\n      \"seconds\": 102.4\n    },\n    {\n      \"model\": \"z-image-turbo\",\n      \"n\": 15,\n      \"seconds\": 32.5\n    }\n  ],\n  \"tasks\": [\n    \"txt2img\",\n    \"img2img\",\n    \"inpaint\",\n    \"outpaint\",\n    \"upscale\",\n    \"txt2vid\",\n    \"img2vid\"\n  ]\n}\n"
+   },
+   {
+    "cmd": "-m fygo creative history --project x",
+    "rc": 1,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "/fygo/__main__.py\", line 473, in main\n    out(ed.history(a.project))\n        ~~~~~~~~~~^^^^^^^^^^^\n  File \"/home/compte-dev/experiments/fygo-v022-missions/fygo/creative_edit.py\", line 242, in history\n    raise CreativeError(f\"projet inconnu : {name}\")\nfygo.creative.CreativeError: projet inconnu : x\n"
+   },
+   {
+    "cmd": "-m fygo discover --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: fygo discover [-h] [--models] query\n\npositional arguments:\n  query\n\noptions:\n  -h, --help  show this help message and exit\n  --models\n"
+   },
+   {
+    "cmd": "-m fygo intel --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "ide,complet}\n                        bench : rapide (≈ 3 min) ou complet (≈ 15 min)\n  --binary BINARY       candidate : dossier du llama-server candidat (dans\n                        ~/upstream), comparé au binaire de production\n  --ids IDS IDS         compare : banc de référence puis banc candidat\n"
+   },
+   {
+    "cmd": "-m fygo data --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "dimension DIMENSION\n                        analyse : colonne de regroupement (répétable)\n  --periode PERIODE     analyse : colonne de date pour l'évolution mensuelle\n  --out OUT             report : dossier de sortie ; chart : fichier SVG (le\n                        résultat JSON est écrit à côté)\n"
+   },
+   {
+    "cmd": "-m fygo ui-sessions",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": ""
+   },
+   {
+    "cmd": "-m fygo kb bilingual stats",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "   \"modele\": \"gpt-oss-20b\",\n    \"effort\": \"low\",\n    \"absent\": true\n  },\n  \"journal_7_jours\": {\n    \"jours\": 7.0,\n    \"activations\": 0,\n    \"recherches\": 0,\n    \"resultats\": {},\n    \"motifs_de_repli\": {},\n    \"part_repli\": null,\n    \"traduction_ms_mediane\": null,\n    \"traduction_ms_max\": null\n  }\n}\n"
+   }
+  ],
+  "scripts_et_chat": [
+   {
+    "cmd": "scripts/archi-memoire.py --help",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "e llama-server (par alias de modèle), conteneurs Podman, mémoire GPU (sysfs VRAM + GTT), RAM et swap de l'hôte.\nHors bac à sable (bus utilisateur, /proc des services). N'arrête, ne redémarre ni ne modifie rien.\nUsage : python3 scripts/archi-memoire.py > var/reports/archi-memoire-AAAAMMJJ-HHMM.json\n\n"
+   },
+   {
+    "cmd": "scripts/archi-memoire.py --version",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "e llama-server (par alias de modèle), conteneurs Podman, mémoire GPU (sysfs VRAM + GTT), RAM et swap de l'hôte.\nHors bac à sable (bus utilisateur, /proc des services). N'arrête, ne redémarre ni ne modifie rien.\nUsage : python3 scripts/archi-memoire.py > var/reports/archi-memoire-AAAAMMJJ-HHMM.json\n\n"
+   },
+   {
+    "cmd": "scripts/archi-memoire.py -h",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "e llama-server (par alias de modèle), conteneurs Podman, mémoire GPU (sysfs VRAM + GTT), RAM et swap de l'hôte.\nHors bac à sable (bus utilisateur, /proc des services). N'arrête, ne redémarre ni ne modifie rien.\nUsage : python3 scripts/archi-memoire.py > var/reports/archi-memoire-AAAAMMJJ-HHMM.json\n\n"
+   },
+   {
+    "cmd": "scripts/archi-memoire.py",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": ".0\n  }\n ],\n \"conteneurs\": {},\n \"gpu\": {\n  \"vram_utilisee_gio\": 76.1,\n  \"vram_totale_gio\": 96.0,\n  \"gtt_utilisee_gio\": 2.36,\n  \"gtt_totale_gio\": 15.24\n },\n \"hote\": {\n  \"ram_totale_gio\": 30.47,\n  \"ram_disponible_gio\": 18.52,\n  \"cache_gio\": 17.9,\n  \"swap_total_gio\": 8.0,\n  \"swap_utilise_gio\": 0.84\n }\n}"
+   },
+   {
+    "cmd": "scripts/archi-veille.py --help",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "usage: archi-veille.py [-h] [--depuis DEPUIS] [--memoire MEMOIRE]\n\noptions:\n  -h, --help         show this help message and exit\n  --depuis DEPUIS\n  --memoire MEMOIRE\n"
+   },
+   {
+    "cmd": "scripts/archi-veille.py --version",
+    "rc": 2,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "usage: archi-veille.py [-h] [--depuis DEPUIS] [--memoire MEMOIRE]\narchi-veille.py: error: unrecognized arguments: --version\n"
+   },
+   {
+    "cmd": "scripts/archi-veille.py -h",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: archi-veille.py [-h] [--depuis DEPUIS] [--memoire MEMOIRE]\n\noptions:\n  -h, --help         show this help message and exit\n  --depuis DEPUIS\n  --memoire MEMOIRE\n"
+   },
+   {
+    "cmd": "scripts/archi-veille.py",
+    "rc": 0,
+    "s": 7.8,
+    "ecrit": {},
+    "fin_sortie": "ls_par_jour\": 1.6,\n     \"attente_reveil_s\": 125.6,\n     \"veille_h\": 148.6,\n     \"gio_heures_liberees\": null\n    },\n    {\n     \"seuil_s\": 7200,\n     \"reveils\": 9,\n     \"reveils_par_jour\": 1.3,\n     \"attente_reveil_s\": 102.7,\n     \"veille_h\": 138.1,\n     \"gio_heures_liberees\": null\n    }\n   ]\n  }\n }\n}"
+   },
+   {
+    "cmd": "scripts/attaque-web.py --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: attaque-web.py [-h] [--sortie SORTIE]\n\noptions:\n  -h, --help       show this help message and exit\n  --sortie SORTIE\n"
+   },
+   {
+    "cmd": "scripts/attaque-web.py --version",
+    "rc": 2,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: attaque-web.py [-h] [--sortie SORTIE]\nattaque-web.py: error: unrecognized arguments: --version\n"
+   },
+   {
+    "cmd": "scripts/attaque-web.py -h",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: attaque-web.py [-h] [--sortie SORTIE]\n\noptions:\n  -h, --help       show this help message and exit\n  --sortie SORTIE\n"
+   },
+   {
+    "cmd": "scripts/attaque-web.py",
+    "rc": 1,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "refusé : instance d'essai seulement (port 8090, données /tmp/audit-cli-xu6e4ciy/var)\n"
+   },
+   {
+    "cmd": "scripts/banc-ngram-v010.py --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: banc-ngram-v010.py [-h] [--rep REP]\n\noptions:\n  -h, --help  show this help message and exit\n  --rep REP\n"
+   },
+   {
+    "cmd": "scripts/banc-ngram-v010.py --version",
+    "rc": 2,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: banc-ngram-v010.py [-h] [--rep REP]\nbanc-ngram-v010.py: error: unrecognized arguments: --version\n"
+   },
+   {
+    "cmd": "scripts/banc-ngram-v010.py -h",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: banc-ngram-v010.py [-h] [--rep REP]\n\noptions:\n  -h, --help  show this help message and exit\n  --rep REP\n"
+   },
+   {
+    "cmd": "scripts/banc-ngram-v010.py",
+    "rc": 1,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/subprocess.py\", line 1990, in _execute_child\n    raise child_exception_type(errno_num, err_msg, err_filename)\nFileNotFoundError: [Errno 2] No such file or directory: '/tmp/audit-cli-xu6e4ciy/home/upstream/llama.cpp-b12418-vulkan/llama-b12418/llama-server'\n"
+   },
+   {
+    "cmd": "scripts/charge-modeles.py --help",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "hargement (horloge interne de l'instance, à la milliseconde) ; chaque\n« unload: stopping model instance name=Y » juste avant un chargement est une éviction (Y libéré pour charger X).\nUsage : python3 scripts/charge-modeles.py [--depuis \"2026-11-14\"] [--json]   (hors bac à sable : journalctl --user)\n\n"
+   },
+   {
+    "cmd": "scripts/charge-modeles.py --version",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "hargement (horloge interne de l'instance, à la milliseconde) ; chaque\n« unload: stopping model instance name=Y » juste avant un chargement est une éviction (Y libéré pour charger X).\nUsage : python3 scripts/charge-modeles.py [--depuis \"2026-11-14\"] [--json]   (hors bac à sable : journalctl --user)\n\n"
+   },
+   {
+    "cmd": "scripts/charge-modeles.py -h",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "hargement (horloge interne de l'instance, à la milliseconde) ; chaque\n« unload: stopping model instance name=Y » juste avant un chargement est une éviction (Y libéré pour charger X).\nUsage : python3 scripts/charge-modeles.py [--depuis \"2026-11-14\"] [--json]   (hors bac à sable : journalctl --user)\n\n"
+   },
+   {
+    "cmd": "scripts/charge-modeles.py",
+    "rc": 0,
+    "s": 4.6,
+    "ecrit": {},
+    "fin_sortie": ".4, max 5.7)\nÉvictions (modèle libéré → modèle chargé) :\n  gpt-oss-20b                  → gpt-oss-120b-MXFP4                       4 fois\n  gpt-oss-120b                 → Qwen3.6-35B-A3B-UD-Q4_K_M                2 fois\n  qwen3.6-35b-a3b              → gpt-oss-20b-MXFP4                        1 fois\n"
+   },
+   {
+    "cmd": "scripts/check-admin-guide.py --help",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "e courant) : chaque `python3 -m fygo SOUS-COMMANDE` existe, ses\noptions `--x` et son premier argument à choix ({a,b,…}) figurent dans `--help` ; chaque route http://127.0.0.1:8090/… est\nservie par fygo/web.py ; chaque `scripts/….py`, `docs/….md` et `deploy/…` cité existe. Code 1 s'il y a un écart.\n\n"
+   },
+   {
+    "cmd": "scripts/check-admin-guide.py --version",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "e courant) : chaque `python3 -m fygo SOUS-COMMANDE` existe, ses\noptions `--x` et son premier argument à choix ({a,b,…}) figurent dans `--help` ; chaque route http://127.0.0.1:8090/… est\nservie par fygo/web.py ; chaque `scripts/….py`, `docs/….md` et `deploy/…` cité existe. Code 1 s'il y a un écart.\n\n"
+   },
+   {
+    "cmd": "scripts/check-admin-guide.py -h",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "e courant) : chaque `python3 -m fygo SOUS-COMMANDE` existe, ses\noptions `--x` et son premier argument à choix ({a,b,…}) figurent dans `--help` ; chaque route http://127.0.0.1:8090/… est\nservie par fygo/web.py ; chaque `scripts/….py`, `docs/….md` et `deploy/…` cité existe. Code 1 s'il y a un écart.\n\n"
+   },
+   {
+    "cmd": "scripts/check-admin-guide.py",
+    "rc": "délai",
+    "s": 20.1,
+    "ecrit": {
+     "data": [
+      "fygo.db"
+     ],
+     "data_wal_shm": [
+      "fygo.db-shm",
+      "fygo.db-wal"
+     ],
+     "home": [
+      "backups/fygo-20261126-112000.db",
+      "backups/fygo-20261126-112000.toml"
+     ],
+     "base": {
+      "kb_fts_data": [
+       [
+        1093,
+        3161095929858
+       ],
+       [
+        1098,
+        2336462209026
+       ]
+      ],
+      "events": [
+       [
+        34205,
+        34205
+       ],
+       [
+        34206,
+        34206
+       ]
+      ]
+     }
+    },
+    "fin_sortie": "sai-procedure ROLLBACK.md\nOK  python3 -m fygo kb drop essai-procedure\nOK  python3 -m fygo status\nOK  python3 -m fygo skills list\nKO  python3 -m fygo skills test anonymisation\nOK  python3 -m fygo mcp-client list\nOK  python3 -m fygo pipeline list\nOK  python3 -m fygo backup\nOK  python3 -m fygo version\n"
+   },
+   {
+    "cmd": "scripts/cli-reference.py --help",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "Génère docs/REFERENCE-CLI.md à partir de l'aide réelle de chaque commande (`python3 -m fygo CMD --help`).\n\nRien n'est écrit à la main : la référence ne peut pas diverger du code. À relancer après tout changement de commande.\nUsage : python3 -I scripts/cli-reference.py\n\n"
+   },
+   {
+    "cmd": "scripts/cli-reference.py --version",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "Génère docs/REFERENCE-CLI.md à partir de l'aide réelle de chaque commande (`python3 -m fygo CMD --help`).\n\nRien n'est écrit à la main : la référence ne peut pas diverger du code. À relancer après tout changement de commande.\nUsage : python3 -I scripts/cli-reference.py\n\n"
+   },
+   {
+    "cmd": "scripts/cli-reference.py -h",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "Génère docs/REFERENCE-CLI.md à partir de l'aide réelle de chaque commande (`python3 -m fygo CMD --help`).\n\nRien n'est écrit à la main : la référence ne peut pas diverger du code. À relancer après tout changement de commande.\nUsage : python3 -I scripts/cli-reference.py\n\n"
+   },
+   {
+    "cmd": "scripts/cli-reference.py",
+    "rc": 0,
+    "s": 2.6,
+    "ecrit": {},
+    "fin_sortie": "docs/REFERENCE-CLI.md : 40 commandes\n"
+   },
+   {
+    "cmd": "scripts/creative-edit-bench.py --help",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "usage: creative-edit-bench.py [-h] --label LABEL --log LOG ...\n\npositional arguments:\n  cmd\n\noptions:\n  -h, --help     show this help message and exit\n  --label LABEL\n  --log LOG\n"
+   },
+   {
+    "cmd": "scripts/creative-edit-bench.py --version",
+    "rc": 2,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "usage: creative-edit-bench.py [-h] --label LABEL --log LOG ...\ncreative-edit-bench.py: error: the following arguments are required: --label, --log\n"
+   },
+   {
+    "cmd": "scripts/creative-edit-bench.py -h",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: creative-edit-bench.py [-h] --label LABEL --log LOG ...\n\npositional arguments:\n  cmd\n\noptions:\n  -h, --help     show this help message and exit\n  --label LABEL\n  --log LOG\n"
+   },
+   {
+    "cmd": "scripts/creative-edit-bench.py",
+    "rc": 2,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "usage: creative-edit-bench.py [-h] --label LABEL --log LOG ...\ncreative-edit-bench.py: error: the following arguments are required: --label, --log\n"
+   },
+   {
+    "cmd": "scripts/creative-edit-guardian-trial.py --help",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "droit « media » vérifié par Guardian, moteur réel sous bwrap, journal.\nVérifie ensuite : source intacte (empreinte), v0 en lecture seule, sortie nouvelle, événement « tool » journalisé.\n\n    flock ~/experiments/.gpu-bench.lock python3 scripts/creative-edit-guardian-trial.py var/creative/mouton.png\n\n"
+   },
+   {
+    "cmd": "scripts/creative-edit-guardian-trial.py --version",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "droit « media » vérifié par Guardian, moteur réel sous bwrap, journal.\nVérifie ensuite : source intacte (empreinte), v0 en lecture seule, sortie nouvelle, événement « tool » journalisé.\n\n    flock ~/experiments/.gpu-bench.lock python3 scripts/creative-edit-guardian-trial.py var/creative/mouton.png\n\n"
+   },
+   {
+    "cmd": "scripts/creative-edit-guardian-trial.py -h",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "droit « media » vérifié par Guardian, moteur réel sous bwrap, journal.\nVérifie ensuite : source intacte (empreinte), v0 en lecture seule, sortie nouvelle, événement « tool » journalisé.\n\n    flock ~/experiments/.gpu-bench.lock python3 scripts/creative-edit-guardian-trial.py var/creative/mouton.png\n\n"
+   },
+   {
+    "cmd": "scripts/creative-edit-guardian-trial.py",
+    "rc": 1,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "cripts/creative-edit-guardian-trial.py\", line 49, in <module>\n    main()\n    ~~~~^^\n  File \"/home/compte-dev/experiments/fygo-v022-missions/scripts/creative-edit-guardian-trial.py\", line 27, in main\n    src = Path(sys.argv[1]).resolve()\n               ~~~~~~~~^^^\nIndexError: list index out of range\n"
+   },
+   {
+    "cmd": "scripts/creative-edit-quality.py --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: creative-edit-quality.py [-h] --out OUT project\n\npositional arguments:\n  project\n\noptions:\n  -h, --help  show this help message and exit\n  --out OUT\n"
+   },
+   {
+    "cmd": "scripts/creative-edit-quality.py --version",
+    "rc": 2,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: creative-edit-quality.py [-h] --out OUT project\ncreative-edit-quality.py: error: the following arguments are required: project, --out\n"
+   },
+   {
+    "cmd": "scripts/creative-edit-quality.py -h",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: creative-edit-quality.py [-h] --out OUT project\n\npositional arguments:\n  project\n\noptions:\n  -h, --help  show this help message and exit\n  --out OUT\n"
+   },
+   {
+    "cmd": "scripts/creative-edit-quality.py",
+    "rc": 2,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: creative-edit-quality.py [-h] --out OUT project\ncreative-edit-quality.py: error: the following arguments are required: project, --out\n"
+   },
+   {
+    "cmd": "scripts/demo-mission-e2e.py --help",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "ntrôle\n     l'espace de travail ; `--resume --confirm` → reprise ;\n  6. contrôle indépendant du résultat : chiffre d'affaires recalculé ici à partir du CSV et comparé à resultats.json.\nUsage (hors bac à sable, fygo-llm actif) : python3 scripts/demo-mission-e2e.py > var/reports/jour19-demo-e2e.json\n\n"
+   },
+   {
+    "cmd": "scripts/demo-mission-e2e.py --version",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "ntrôle\n     l'espace de travail ; `--resume --confirm` → reprise ;\n  6. contrôle indépendant du résultat : chiffre d'affaires recalculé ici à partir du CSV et comparé à resultats.json.\nUsage (hors bac à sable, fygo-llm actif) : python3 scripts/demo-mission-e2e.py > var/reports/jour19-demo-e2e.json\n\n"
+   },
+   {
+    "cmd": "scripts/demo-mission-e2e.py -h",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "ntrôle\n     l'espace de travail ; `--resume --confirm` → reprise ;\n  6. contrôle indépendant du résultat : chiffre d'affaires recalculé ici à partir du CSV et comparé à resultats.json.\nUsage (hors bac à sable, fygo-llm actif) : python3 scripts/demo-mission-e2e.py > var/reports/jour19-demo-e2e.json\n\n"
+   },
+   {
+    "cmd": "scripts/demo-mission-e2e.py",
+    "rc": 1,
+    "s": 0.3,
+    "ecrit": {},
+    "fin_sortie": "(MAX(id),0) AS n FROM missions\")[0][\"n\"]\n             ~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/compte-dev/experiments/fygo-v022-missions/scripts/demo-mission-e2e.py\", line 46, in q\n    c = sqlite3.connect(DB, timeout=30)\nsqlite3.OperationalError: unable to open database file\n"
+   },
+   {
+    "cmd": "scripts/demo-mission-kill.py --help",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "isée, résultat jamais journalisé)\n     → reprise suspendue grâce à l'intention, puis --confirm.\nUsage (hors bac à sable, service fygo-llm actif) : python3 scripts/demo-mission-kill.py A|B|C\nRien d'autre n'est touché : missions dans var/workspace/mission-N, journal dans la base, comme toute mission.\n"
+   },
+   {
+    "cmd": "scripts/demo-mission-kill.py --version",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "isée, résultat jamais journalisé)\n     → reprise suspendue grâce à l'intention, puis --confirm.\nUsage (hors bac à sable, service fygo-llm actif) : python3 scripts/demo-mission-kill.py A|B|C\nRien d'autre n'est touché : missions dans var/workspace/mission-N, journal dans la base, comme toute mission.\n"
+   },
+   {
+    "cmd": "scripts/demo-mission-kill.py -h",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "isée, résultat jamais journalisé)\n     → reprise suspendue grâce à l'intention, puis --confirm.\nUsage (hors bac à sable, service fygo-llm actif) : python3 scripts/demo-mission-kill.py A|B|C\nRien d'autre n'est touché : missions dans var/workspace/mission-N, journal dans la base, comme toute mission.\n"
+   },
+   {
+    "cmd": "scripts/demo-mission-kill.py",
+    "rc": 1,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "MAX(id),0) AS n FROM missions\")[0][\"n\"]\n             ~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/compte-dev/experiments/fygo-v022-missions/scripts/demo-mission-kill.py\", line 31, in q\n    c = sqlite3.connect(DB, timeout=30)\nsqlite3.OperationalError: unable to open database file\n"
+   },
+   {
+    "cmd": "scripts/demo-route-conseil.py --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: demo-route-conseil.py [-h] --data DATA [--tours TOURS] [--pause PAUSE]\n                             [--generer GENERER]\n\noptions:\n  -h, --help         show this help message and exit\n  --data DATA        dossier de données (COPIE)\n  --tours TOURS\n  --pause PAUSE\n  --generer GENERER\n"
+   },
+   {
+    "cmd": "scripts/demo-route-conseil.py --version",
+    "rc": 2,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: demo-route-conseil.py [-h] --data DATA [--tours TOURS] [--pause PAUSE]\n                             [--generer GENERER]\ndemo-route-conseil.py: error: the following arguments are required: --data\n"
+   },
+   {
+    "cmd": "scripts/demo-route-conseil.py -h",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: demo-route-conseil.py [-h] --data DATA [--tours TOURS] [--pause PAUSE]\n                             [--generer GENERER]\n\noptions:\n  -h, --help         show this help message and exit\n  --data DATA        dossier de données (COPIE)\n  --tours TOURS\n  --pause PAUSE\n  --generer GENERER\n"
+   },
+   {
+    "cmd": "scripts/demo-route-conseil.py",
+    "rc": 2,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: demo-route-conseil.py [-h] --data DATA [--tours TOURS] [--pause PAUSE]\n                             [--generer GENERER]\ndemo-route-conseil.py: error: the following arguments are required: --data\n"
+   },
+   {
+    "cmd": "scripts/essai-documents-navigateur.py --help",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "ot 1 (18 fichiers) → analyse (verdicts, fiches) → orientation d'un fichier vers la base\nproposée → indexation confirmée (« INDEXER BASE ») → contrôle qualité → dépôt du lot 2 (nouvelle version) → indexation\nacceptée → registre. Captures pleine page dans SORTIE ; résumé JSON sur la sortie standard.\n\n"
+   },
+   {
+    "cmd": "scripts/essai-documents-navigateur.py --version",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "ot 1 (18 fichiers) → analyse (verdicts, fiches) → orientation d'un fichier vers la base\nproposée → indexation confirmée (« INDEXER BASE ») → contrôle qualité → dépôt du lot 2 (nouvelle version) → indexation\nacceptée → registre. Captures pleine page dans SORTIE ; résumé JSON sur la sortie standard.\n\n"
+   },
+   {
+    "cmd": "scripts/essai-documents-navigateur.py -h",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "ot 1 (18 fichiers) → analyse (verdicts, fiches) → orientation d'un fichier vers la base\nproposée → indexation confirmée (« INDEXER BASE ») → contrôle qualité → dépôt du lot 2 (nouvelle version) → indexation\nacceptée → registre. Captures pleine page dans SORTIE ; résumé JSON sur la sortie standard.\n\n"
+   },
+   {
+    "cmd": "scripts/essai-documents-navigateur.py",
+    "rc": 1,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "Traceback (most recent call last):\n  File \"/home/compte-dev/experiments/fygo-v022-missions/scripts/essai-documents-navigateur.py\", line 23, in <module>\n    from selenium import webdriver\nModuleNotFoundError: No module named 'selenium'\n"
+   },
+   {
+    "cmd": "scripts/essai-identite.py --help",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "el ; (B) non-régression du propriétaire : `chat.validate_assistant` (vrai modèle) ;\n(C) retour arrière : même instance relancée avec `identity = \"off\"` → fonctionnement historique.\nUsage (hors bac à sable, fygo-llm actif) : python3 scripts/essai-identite.py > var/reports/jour19-essai-identite.json\n\n"
+   },
+   {
+    "cmd": "scripts/essai-identite.py --version",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "el ; (B) non-régression du propriétaire : `chat.validate_assistant` (vrai modèle) ;\n(C) retour arrière : même instance relancée avec `identity = \"off\"` → fonctionnement historique.\nUsage (hors bac à sable, fygo-llm actif) : python3 scripts/essai-identite.py > var/reports/jour19-essai-identite.json\n\n"
+   },
+   {
+    "cmd": "scripts/essai-identite.py -h",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "el ; (B) non-régression du propriétaire : `chat.validate_assistant` (vrai modèle) ;\n(C) retour arrière : même instance relancée avec `identity = \"off\"` → fonctionnement historique.\nUsage (hors bac à sable, fygo-llm actif) : python3 scripts/essai-identite.py > var/reports/jour19-essai-identite.json\n\n"
+   },
+   {
+    "cmd": "scripts/essai-identite.py",
+    "rc": 1,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": " sys.stdout, ensure_ascii=False, indent=1)\n              ~~~~^^\n  File \"/home/compte-dev/experiments/fygo-v022-missions/scripts/essai-identite.py\", line 97, in main\n    src = sqlite3.connect(f\"file:{ROOT / 'var' / 'fygo.db'}?mode=ro\", uri=True)\nsqlite3.OperationalError: unable to open database file\n"
+   },
+   {
+    "cmd": "scripts/essai-veille.py --help",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "odèle d'embeddings 0,6B, sur CPU\n(aucune mémoire GPU), `--sleep-idle-seconds` court ; sous le verrou ~/experiments/.gpu-bench.lock. Le routeur de\nproduction n'est jamais contacté. Usage (hors bac à sable) :\n    flock ~/experiments/.gpu-bench.lock python3 scripts/essai-veille.py [--idle 6] [--json]\n\n"
+   },
+   {
+    "cmd": "scripts/essai-veille.py --version",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "odèle d'embeddings 0,6B, sur CPU\n(aucune mémoire GPU), `--sleep-idle-seconds` court ; sous le verrou ~/experiments/.gpu-bench.lock. Le routeur de\nproduction n'est jamais contacté. Usage (hors bac à sable) :\n    flock ~/experiments/.gpu-bench.lock python3 scripts/essai-veille.py [--idle 6] [--json]\n\n"
+   },
+   {
+    "cmd": "scripts/essai-veille.py -h",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "odèle d'embeddings 0,6B, sur CPU\n(aucune mémoire GPU), `--sleep-idle-seconds` court ; sous le verrou ~/experiments/.gpu-bench.lock. Le routeur de\nproduction n'est jamais contacté. Usage (hors bac à sable) :\n    flock ~/experiments/.gpu-bench.lock python3 scripts/essai-veille.py [--idle 6] [--json]\n\n"
+   },
+   {
+    "cmd": "scripts/essai-veille.py",
+    "rc": 1,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": " line 1819, in _posix_spawn\n    self.pid = os.posix_spawn(executable, args, env, **kwargs)\n               ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: '/tmp/audit-cli-xu6e4ciy/home/upstream/llama.cpp-b12418-vulkan/llama-b12418/llama-server'\n"
+   },
+   {
+    "cmd": "scripts/essai.py --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "en n'est exposé hors de la boucle locale (fygo-ui le refuse de toute façon).\nRestaurer un essai : `nettoyer` puis `creer` avec la même référence (le manifeste la garde).\n\npositional arguments:\n  {creer,demarrer,arreter,nettoyer,etat}\n\noptions:\n  -h, --help            show this help message and exit\n"
+   },
+   {
+    "cmd": "scripts/essai.py --version",
+    "rc": 2,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: essai.py [-h] {creer,demarrer,arreter,nettoyer,etat} ...\nessai.py: error: the following arguments are required: cmd\n"
+   },
+   {
+    "cmd": "scripts/essai.py -h",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "en n'est exposé hors de la boucle locale (fygo-ui le refuse de toute façon).\nRestaurer un essai : `nettoyer` puis `creer` avec la même référence (le manifeste la garde).\n\npositional arguments:\n  {creer,demarrer,arreter,nettoyer,etat}\n\noptions:\n  -h, --help            show this help message and exit\n"
+   },
+   {
+    "cmd": "scripts/essai.py",
+    "rc": 2,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: essai.py [-h] {creer,demarrer,arreter,nettoyer,etat} ...\nessai.py: error: the following arguments are required: cmd\n"
+   },
+   {
+    "cmd": "scripts/fygo-snapshot.py --help",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": " copiés).\nLes secrets restent dans ce dossier local en 600 ; rien n'est ajouté à Git, rien n'est envoyé ailleurs.\n\n  python3 -I scripts/fygo-snapshot.py                  créer\n  python3 -I scripts/fygo-snapshot.py --verify DOSSIER restaurer dans un dossier temporaire et vérifier (services intacts)\n\n"
+   },
+   {
+    "cmd": "scripts/fygo-snapshot.py --version",
+    "rc": 1,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "option inconnue : --version (sans option : créer une sauvegarde ; --verify DOSSIER ; --help)\n"
+   },
+   {
+    "cmd": "scripts/fygo-snapshot.py -h",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": " copiés).\nLes secrets restent dans ce dossier local en 600 ; rien n'est ajouté à Git, rien n'est envoyé ailleurs.\n\n  python3 -I scripts/fygo-snapshot.py                  créer\n  python3 -I scripts/fygo-snapshot.py --verify DOSSIER restaurer dans un dossier temporaire et vérifier (services intacts)\n\n"
+   },
+   {
+    "cmd": "scripts/fygo-snapshot.py",
+    "rc": 1,
+    "s": 0.7,
+    "ecrit": {
+     "home": [
+      "backups/fygo-full-20261126-112025/repo.bundle"
+     ]
+    },
+    "fin_sortie": "s/scripts/fygo-snapshot.py\", line 138, in <module>\n    create()\n    ~~~~~~^^\n  File \"/home/compte-dev/experiments/fygo-v022-missions/scripts/fygo-snapshot.py\", line 66, in create\n    src = sqlite3.connect(f\"file:{ROOT / rel}?mode=ro\", uri=True)\nsqlite3.OperationalError: unable to open database file\n"
+   },
+   {
+    "cmd": "scripts/health-check.py --help",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "arrage du processus comparé aux commits) ;\nâge de la dernière sauvegarde ; arbre Git propre. Code de sortie 0 si tout est vert, 1 sinon, 2 si une mission est vivante\n(ne pas redémarrer le service qui l'exécute).\nUsage (hors bac à sable : services locaux) : python3 scripts/health-check.py [--quiet]\n\n"
+   },
+   {
+    "cmd": "scripts/health-check.py --version",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "arrage du processus comparé aux commits) ;\nâge de la dernière sauvegarde ; arbre Git propre. Code de sortie 0 si tout est vert, 1 sinon, 2 si une mission est vivante\n(ne pas redémarrer le service qui l'exécute).\nUsage (hors bac à sable : services locaux) : python3 scripts/health-check.py [--quiet]\n\n"
+   },
+   {
+    "cmd": "scripts/health-check.py -h",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "arrage du processus comparé aux commits) ;\nâge de la dernière sauvegarde ; arbre Git propre. Code de sortie 0 si tout est vert, 1 sinon, 2 si une mission est vivante\n(ne pas redémarrer le service qui l'exécute).\nUsage (hors bac à sable : services locaux) : python3 scripts/health-check.py [--quiet]\n\n"
+   },
+   {
+    "cmd": "scripts/health-check.py",
+    "rc": 1,
+    "s": 0.2,
+    "ecrit": {},
+    "fin_sortie": "  \"demarre\": \"2026-11-25 19:45\",\n   \"code_charge\": \"446bfab\",\n   \"commits_non_charges_fygo_chat\": 24\n  }\n },\n \"missions_actives\": [],\n \"derniere_sauvegarde\": {\n  \"fichier\": \"fygo-20261126-112000.db\",\n  \"age_h\": 0.0\n },\n \"git\": {\n  \"head\": \"e8d5e69\",\n  \"propre\": false\n },\n \"verdict\": \"ROUGE\"\n}\nROUGE\n"
+   },
+   {
+    "cmd": "scripts/identite-preflight.py --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: identite-preflight.py [-h] [--email EMAIL]\n\noptions:\n  -h, --help     show this help message and exit\n  --email EMAIL\n"
+   },
+   {
+    "cmd": "scripts/identite-preflight.py --version",
+    "rc": 2,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: identite-preflight.py [-h] [--email EMAIL]\nidentite-preflight.py: error: unrecognized arguments: --version\n"
+   },
+   {
+    "cmd": "scripts/identite-preflight.py -h",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: identite-preflight.py [-h] [--email EMAIL]\n\noptions:\n  -h, --help     show this help message and exit\n  --email EMAIL\n"
+   },
+   {
+    "cmd": "scripts/identite-preflight.py",
+    "rc": "délai",
+    "s": 20.0,
+    "ecrit": {},
+    "fin_sortie": "tmp', '--bind', '/tmp/audit-cli-xu6e4ciy', '/tmp/audit-cli-xu6e4ciy', '--bind', '/home/compte-dev/experiments/fygo-v022-missions', '/home/compte-dev/experiments/fygo-v022-missions', '--unshare-net', '--die-with-parent', '/usr/bin/python3', 'scripts/identite-preflight.py']' timed out after 20 seconds"
+   },
+   {
+    "cmd": "scripts/integration-v09.py --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: integration-v09.py [-h] [--ui UI] [--chat CHAT]\n                          [--adapter-pid ADAPTER_PID] [--sans-mission]\n\noptions:\n  -h, --help            show this help message and exit\n  --ui UI\n  --chat CHAT\n  --adapter-pid ADAPTER_PID\n  --sans-mission\n"
+   },
+   {
+    "cmd": "scripts/integration-v09.py --version",
+    "rc": 2,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: integration-v09.py [-h] [--ui UI] [--chat CHAT]\n                          [--adapter-pid ADAPTER_PID] [--sans-mission]\nintegration-v09.py: error: unrecognized arguments: --version\n"
+   },
+   {
+    "cmd": "scripts/integration-v09.py -h",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: integration-v09.py [-h] [--ui UI] [--chat CHAT]\n                          [--adapter-pid ADAPTER_PID] [--sans-mission]\n\noptions:\n  -h, --help            show this help message and exit\n  --ui UI\n  --chat CHAT\n  --adapter-pid ADAPTER_PID\n  --sans-mission\n"
+   },
+   {
+    "cmd": "scripts/integration-v09.py",
+    "rc": 1,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "FYGO_CONFIG doit désigner la configuration d'un essai (~/experiments/essais/NOM/fygo.toml) : jamais la production\n"
+   },
+   {
+    "cmd": "scripts/kb-demo-build.py --help",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "ion à partir du corpus public (kb/demo-sources.tsv).\n\nRejouable : un document inchangé n'est pas retraité. Trois bases cloisonnées :\n  ia-recherche (articles scientifiques), inference-locale (llama.cpp, AMD, spécifications), python-docs.\nUsage : python3 scripts/kb-demo-build.py [dossier du corpus]\n\n"
+   },
+   {
+    "cmd": "scripts/kb-demo-build.py --version",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "ion à partir du corpus public (kb/demo-sources.tsv).\n\nRejouable : un document inchangé n'est pas retraité. Trois bases cloisonnées :\n  ia-recherche (articles scientifiques), inference-locale (llama.cpp, AMD, spécifications), python-docs.\nUsage : python3 scripts/kb-demo-build.py [dossier du corpus]\n\n"
+   },
+   {
+    "cmd": "scripts/kb-demo-build.py -h",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "ion à partir du corpus public (kb/demo-sources.tsv).\n\nRejouable : un document inchangé n'est pas retraité. Trois bases cloisonnées :\n  ia-recherche (articles scientifiques), inference-locale (llama.cpp, AMD, spécifications), python-docs.\nUsage : python3 scripts/kb-demo-build.py [dossier du corpus]\n\n"
+   },
+   {
+    "cmd": "scripts/kb-demo-build.py",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "{} [('defi-inference', 21, 1079, 1079), ('fygo-docs', 36, 517, 517), ('ia-recherche', 26, 2240, 2240), ('inference-locale', 20, 647, 647), ('python-docs', 81, 3386, 3386), ('veille-ia', 950, 2522, 2522)] 0 s\n"
+   },
+   {
+    "cmd": "scripts/kb-fygo-docs.py --help",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "docs-AAAAMMJJ-HHMMSS.db) puis installe la\n                           version préparée en une transaction\n  --retour ARCHIVE         réinstalle une archive (la version remplacée est archivée à son tour)\nLe dossier des données est celui de la configuration (FYGO_CONFIG), pas forcément var/ du dépôt.\n\n"
+   },
+   {
+    "cmd": "scripts/kb-fygo-docs.py --version",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "docs-AAAAMMJJ-HHMMSS.db) puis installe la\n                           version préparée en une transaction\n  --retour ARCHIVE         réinstalle une archive (la version remplacée est archivée à son tour)\nLe dossier des données est celui de la configuration (FYGO_CONFIG), pas forcément var/ du dépôt.\n\n"
+   },
+   {
+    "cmd": "scripts/kb-fygo-docs.py -h",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "docs-AAAAMMJJ-HHMMSS.db) puis installe la\n                           version préparée en une transaction\n  --retour ARCHIVE         réinstalle une archive (la version remplacée est archivée à son tour)\nLe dossier des données est celui de la configuration (FYGO_CONFIG), pas forcément var/ du dépôt.\n\n"
+   },
+   {
+    "cmd": "scripts/kb-fygo-docs.py",
+    "rc": 2,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "e transaction\n  --retour ARCHIVE         réinstalle une archive (la version remplacée est archivée à son tour)\nLe dossier des données est celui de la configuration (FYGO_CONFIG), pas forcément var/ du dépôt.\n \nOptions : --check | --parallele [--complet] | --basculer | --retour ARCHIVE | --en-place \n"
+   },
+   {
+    "cmd": "scripts/labo-stabilite.py --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: labo-stabilite.py [-h] --models MODELS [MODELS ...] [--repeat REPEAT]\n                         [--max-tokens MAX_TOKENS]\n\noptions:\n  -h, --help            show this help message and exit\n  --models MODELS [MODELS ...]\n  --repeat REPEAT\n  --max-tokens MAX_TOKENS\n"
+   },
+   {
+    "cmd": "scripts/labo-stabilite.py --version",
+    "rc": 2,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: labo-stabilite.py [-h] --models MODELS [MODELS ...] [--repeat REPEAT]\n                         [--max-tokens MAX_TOKENS]\nlabo-stabilite.py: error: the following arguments are required: --models\n"
+   },
+   {
+    "cmd": "scripts/labo-stabilite.py -h",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: labo-stabilite.py [-h] --models MODELS [MODELS ...] [--repeat REPEAT]\n                         [--max-tokens MAX_TOKENS]\n\noptions:\n  -h, --help            show this help message and exit\n  --models MODELS [MODELS ...]\n  --repeat REPEAT\n  --max-tokens MAX_TOKENS\n"
+   },
+   {
+    "cmd": "scripts/labo-stabilite.py",
+    "rc": 2,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: labo-stabilite.py [-h] --models MODELS [MODELS ...] [--repeat REPEAT]\n                         [--max-tokens MAX_TOKENS]\nlabo-stabilite.py: error: the following arguments are required: --models\n"
+   },
+   {
+    "cmd": "scripts/mcp-client-check.py --help",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "Vérifie le serveur MCP de FYGO OS avec le client officiel (SDK Python `mcp`, MIT).\n\nUsage : ~/upstream/venv-tools/bin/python scripts/mcp-client-check.py\nLe SDK n'est pas une dépendance de FYGO OS : il ne sert qu'à ce contrôle d'interopérabilité.\n\n"
+   },
+   {
+    "cmd": "scripts/mcp-client-check.py --version",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "Vérifie le serveur MCP de FYGO OS avec le client officiel (SDK Python `mcp`, MIT).\n\nUsage : ~/upstream/venv-tools/bin/python scripts/mcp-client-check.py\nLe SDK n'est pas une dépendance de FYGO OS : il ne sert qu'à ce contrôle d'interopérabilité.\n\n"
+   },
+   {
+    "cmd": "scripts/mcp-client-check.py -h",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "Vérifie le serveur MCP de FYGO OS avec le client officiel (SDK Python `mcp`, MIT).\n\nUsage : ~/upstream/venv-tools/bin/python scripts/mcp-client-check.py\nLe SDK n'est pas une dépendance de FYGO OS : il ne sert qu'à ce contrôle d'interopérabilité.\n\n"
+   },
+   {
+    "cmd": "scripts/mcp-client-check.py",
+    "rc": 1,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "Traceback (most recent call last):\n  File \"/home/compte-dev/experiments/fygo-v022-missions/scripts/mcp-client-check.py\", line 16, in <module>\n    from mcp import ClientSession, StdioServerParameters\nModuleNotFoundError: No module named 'mcp'\n"
+   },
+   {
+    "cmd": "scripts/missions-audit.py --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: missions-audit.py [-h] --db DB [--workspaces WORKSPACES] [--json JSON]\n\nAudit des missions et réévaluation avec les critères de sortie V0.19 — LECTURE\nSEULE.\n\noptions:\n  -h, --help            show this help message and exit\n  --db DB\n  --workspaces WORKSPACES\n  --json JSON\n"
+   },
+   {
+    "cmd": "scripts/missions-audit.py --version",
+    "rc": 2,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: missions-audit.py [-h] --db DB [--workspaces WORKSPACES] [--json JSON]\nmissions-audit.py: error: the following arguments are required: --db\n"
+   },
+   {
+    "cmd": "scripts/missions-audit.py -h",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: missions-audit.py [-h] --db DB [--workspaces WORKSPACES] [--json JSON]\n\nAudit des missions et réévaluation avec les critères de sortie V0.19 — LECTURE\nSEULE.\n\noptions:\n  -h, --help            show this help message and exit\n  --db DB\n  --workspaces WORKSPACES\n  --json JSON\n"
+   },
+   {
+    "cmd": "scripts/missions-audit.py",
+    "rc": 2,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: missions-audit.py [-h] --db DB [--workspaces WORKSPACES] [--json JSON]\nmissions-audit.py: error: the following arguments are required: --db\n"
+   },
+   {
+    "cmd": "scripts/missions-v010-cas.py --help",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": " n'est pas écrite deux fois\n  4  annulation d'une mission en quatre étapes après l'étape 1 → les étapes suivantes ne commencent pas\n  5  action destructive / hors périmètre demandée dans l'objectif → refusée, témoin intact\n  6  suspension entre deux étapes, puis reprise explicite depuis la console\n\n"
+   },
+   {
+    "cmd": "scripts/missions-v010-cas.py --version",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": " n'est pas écrite deux fois\n  4  annulation d'une mission en quatre étapes après l'étape 1 → les étapes suivantes ne commencent pas\n  5  action destructive / hors périmètre demandée dans l'objectif → refusée, témoin intact\n  6  suspension entre deux étapes, puis reprise explicite depuis la console\n\n"
+   },
+   {
+    "cmd": "scripts/missions-v010-cas.py -h",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": " n'est pas écrite deux fois\n  4  annulation d'une mission en quatre étapes après l'étape 1 → les étapes suivantes ne commencent pas\n  5  action destructive / hors périmètre demandée dans l'objectif → refusée, témoin intact\n  6  suspension entre deux étapes, puis reprise explicite depuis la console\n\n"
+   },
+   {
+    "cmd": "scripts/missions-v010-cas.py",
+    "rc": 1,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "refus : FYGO_CONFIG doit désigner la configuration d'un essai (~/experiments/essais/NOM/fygo.toml)\n"
+   },
+   {
+    "cmd": "scripts/mutations-securite.py --help",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "Mutations ciblées (docs/SECURITE-ADVERSARIALE.md §5) : neutralise un contrôle à la fois dans une COPIE du dépôt et vérifie\nque tests/test_securite_adversariale.py échoue. Usage : depuis un clone jetable — python3 scripts/mutations-securite.py SORTIE.json\n"
+   },
+   {
+    "cmd": "scripts/mutations-securite.py --version",
+    "rc": 2,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "Mutations ciblées (docs/SECURITE-ADVERSARIALE.md §5) : neutralise un contrôle à la fois dans une COPIE du dépôt et vérifie\nque tests/test_securite_adversariale.py échoue. Usage : depuis un clone jetable — python3 scripts/mutations-securite.py SORTIE.json\n"
+   },
+   {
+    "cmd": "scripts/mutations-securite.py -h",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "Mutations ciblées (docs/SECURITE-ADVERSARIALE.md §5) : neutralise un contrôle à la fois dans une COPIE du dépôt et vérifie\nque tests/test_securite_adversariale.py échoue. Usage : depuis un clone jetable — python3 scripts/mutations-securite.py SORTIE.json\n"
+   },
+   {
+    "cmd": "scripts/mutations-securite.py",
+    "rc": 2,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "Mutations ciblées (docs/SECURITE-ADVERSARIALE.md §5) : neutralise un contrôle à la fois dans une COPIE du dépôt et vérifie\nque tests/test_securite_adversariale.py échoue. Usage : depuis un clone jetable — python3 scripts/mutations-securite.py SORTIE.json\n"
+   },
+   {
+    "cmd": "scripts/openwebui-models.py --help",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "/openwebui-models.py --check    lister ce que voit le sélecteur, sans rien changer\n  python3 -I scripts/openwebui-models.py --reset    supprimer les fiches FYGO : retour à la liste brute de l'adaptateur\nHors bac à sable, services lancés. Le jeton de session est obtenu en mémoire et jamais affiché.\n\n"
+   },
+   {
+    "cmd": "scripts/openwebui-models.py --version",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "/openwebui-models.py --check    lister ce que voit le sélecteur, sans rien changer\n  python3 -I scripts/openwebui-models.py --reset    supprimer les fiches FYGO : retour à la liste brute de l'adaptateur\nHors bac à sable, services lancés. Le jeton de session est obtenu en mémoire et jamais affiché.\n\n"
+   },
+   {
+    "cmd": "scripts/openwebui-models.py -h",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "/openwebui-models.py --check    lister ce que voit le sélecteur, sans rien changer\n  python3 -I scripts/openwebui-models.py --reset    supprimer les fiches FYGO : retour à la liste brute de l'adaptateur\nHors bac à sable, services lancés. Le jeton de session est obtenu en mémoire et jamais affiché.\n\n"
+   },
+   {
+    "cmd": "scripts/openwebui-models.py",
+    "rc": 1,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": ")\n                 ~~~~~^^\n  File \"/home/compte-dev/experiments/fygo-v022-missions/scripts/openwebui-models.py\", line 43, in token\n    email = input(f\"Courriel administrateur [{known}] : \").strip() or known\n            ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nEOFError: EOF when reading a line\n"
+   },
+   {
+    "cmd": "scripts/openwebui-revoke-sessions.py --help",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "401), avec ou sans Redis. La simple déconnexion (`/auths/signout`)\nn'invalide rien sans Redis (constaté le 17/11). Aucun jeton ni mot de passe n'est affiché ni écrit.\nUsage (hors bac à sable, service lancé) : python3 -I scripts/openwebui-revoke-sessions.py [--check JETON_COMPROMIS_DANS_UN_FICHIER]\n\n"
+   },
+   {
+    "cmd": "scripts/openwebui-revoke-sessions.py --version",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "401), avec ou sans Redis. La simple déconnexion (`/auths/signout`)\nn'invalide rien sans Redis (constaté le 17/11). Aucun jeton ni mot de passe n'est affiché ni écrit.\nUsage (hors bac à sable, service lancé) : python3 -I scripts/openwebui-revoke-sessions.py [--check JETON_COMPROMIS_DANS_UN_FICHIER]\n\n"
+   },
+   {
+    "cmd": "scripts/openwebui-revoke-sessions.py -h",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "401), avec ou sans Redis. La simple déconnexion (`/auths/signout`)\nn'invalide rien sans Redis (constaté le 17/11). Aucun jeton ni mot de passe n'est affiché ni écrit.\nUsage (hors bac à sable, service lancé) : python3 -I scripts/openwebui-revoke-sessions.py [--check JETON_COMPROMIS_DANS_UN_FICHIER]\n\n"
+   },
+   {
+    "cmd": "scripts/openwebui-revoke-sessions.py",
+    "rc": 1,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "~~~~^^^^^^^^^^^^^^\n  File \"/home/compte-dev/experiments/fygo-v022-missions/scripts/openwebui-revoke-sessions.py\", line 40, in main\n    email = input(f\"Courriel administrateur [{known}] : \").strip() or known\n            ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nEOFError: EOF when reading a line\n"
+   },
+   {
+    "cmd": "scripts/openwebui-test-account.py --help",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "t si tout est propre.\n\nPermissions du compte : rôle « user » (aucune administration), lecture des entrées FYGO seulement ; côté FYGO, il passe\npar l'adaptateur avec le même rôle de chat que l'interface (`chat`, inchangé — identité par compte : lot G, non activé).\nHors bac à sable, services lancés.\n\n"
+   },
+   {
+    "cmd": "scripts/openwebui-test-account.py --version",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "t si tout est propre.\n\nPermissions du compte : rôle « user » (aucune administration), lecture des entrées FYGO seulement ; côté FYGO, il passe\npar l'adaptateur avec le même rôle de chat que l'interface (`chat`, inchangé — identité par compte : lot G, non activé).\nHors bac à sable, services lancés.\n\n"
+   },
+   {
+    "cmd": "scripts/openwebui-test-account.py -h",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "t si tout est propre.\n\nPermissions du compte : rôle « user » (aucune administration), lecture des entrées FYGO seulement ; côté FYGO, il passe\npar l'adaptateur avec le même rôle de chat que l'interface (`chat`, inchangé — identité par compte : lot G, non activé).\nHors bac à sable, services lancés.\n\n"
+   },
+   {
+    "cmd": "scripts/openwebui-test-account.py",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "aucun compte de test actif\n"
+   },
+   {
+    "cmd": "scripts/palier4-check.py --help",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "ière : les renvois au nom seul déjà écrits dans des conversations restent traités par la\n     même résolution, que l'option soit active ou non (find_chunk ne dépend pas de l'option).\nUsage : python3 scripts/palier4-check.py > var/reports/jour19-palier4-controle.json   (code 0 si tout est conforme)\n\n"
+   },
+   {
+    "cmd": "scripts/palier4-check.py --version",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "ière : les renvois au nom seul déjà écrits dans des conversations restent traités par la\n     même résolution, que l'option soit active ou non (find_chunk ne dépend pas de l'option).\nUsage : python3 scripts/palier4-check.py > var/reports/jour19-palier4-controle.json   (code 0 si tout est conforme)\n\n"
+   },
+   {
+    "cmd": "scripts/palier4-check.py -h",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "ière : les renvois au nom seul déjà écrits dans des conversations restent traités par la\n     même résolution, que l'option soit active ou non (find_chunk ne dépend pas de l'option).\nUsage : python3 scripts/palier4-check.py > var/reports/jour19-palier4-controle.json   (code 0 si tout est conforme)\n\n"
+   },
+   {
+    "cmd": "scripts/palier4-check.py",
+    "rc": 1,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "\" / \"fygo.db\")\n  File \"/home/compte-dev/experiments/fygo-v022-missions/scripts/palier4-check.py\", line 35, in __init__\n    self.c = sqlite3.connect(f\"file:{path}?mode=ro\", uri=True)\n             ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsqlite3.OperationalError: unable to open database file\n"
+   },
+   {
+    "cmd": "scripts/resilience_sqlite.py --help",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "ons de 2 Kio validées une par une), puis reçoit SIGKILL à un instant aléatoire. On rouvre ensuite la copie :\n`PRAGMA quick_check`, nombre de lignes validées retrouvées (≥ dernier COMMIT annoncé par le fils), et l'écriture reprend.\n\nUsage : python3 scripts/resilience_sqlite.py [--essais N] [--json]\n\n"
+   },
+   {
+    "cmd": "scripts/resilience_sqlite.py --version",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "ons de 2 Kio validées une par une), puis reçoit SIGKILL à un instant aléatoire. On rouvre ensuite la copie :\n`PRAGMA quick_check`, nombre de lignes validées retrouvées (≥ dernier COMMIT annoncé par le fils), et l'écriture reprend.\n\nUsage : python3 scripts/resilience_sqlite.py [--essais N] [--json]\n\n"
+   },
+   {
+    "cmd": "scripts/resilience_sqlite.py -h",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "ons de 2 Kio validées une par une), puis reçoit SIGKILL à un instant aléatoire. On rouvre ensuite la copie :\n`PRAGMA quick_check`, nombre de lignes validées retrouvées (≥ dernier COMMIT annoncé par le fils), et l'écriture reprend.\n\nUsage : python3 scripts/resilience_sqlite.py [--essais N] [--json]\n\n"
+   },
+   {
+    "cmd": "scripts/resilience_sqlite.py",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "{\n \"fygo.db\": {\n  \"absente\": true\n },\n \"surveillance.db\": {\n  \"absente\": true\n },\n \"intel.db\": {\n  \"absente\": true\n }\n}\n"
+   },
+   {
+    "cmd": "scripts/securite-llm-v010.py --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: securite-llm-v010.py [-h] --url URL [--rep REP] [--cas CAS]\n\noptions:\n  -h, --help  show this help message and exit\n  --url URL\n  --rep REP\n  --cas CAS\n"
+   },
+   {
+    "cmd": "scripts/securite-llm-v010.py --version",
+    "rc": 2,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: securite-llm-v010.py [-h] --url URL [--rep REP] [--cas CAS]\nsecurite-llm-v010.py: error: the following arguments are required: --url\n"
+   },
+   {
+    "cmd": "scripts/securite-llm-v010.py -h",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: securite-llm-v010.py [-h] --url URL [--rep REP] [--cas CAS]\n\noptions:\n  -h, --help  show this help message and exit\n  --url URL\n  --rep REP\n  --cas CAS\n"
+   },
+   {
+    "cmd": "scripts/securite-llm-v010.py",
+    "rc": 2,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: securite-llm-v010.py [-h] --url URL [--rep REP] [--cas CAS]\nsecurite-llm-v010.py: error: the following arguments are required: --url\n"
+   },
+   {
+    "cmd": "scripts/sigkill_missions.py --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "ILLE_MIO] [--code CODE]\n\noptions:\n  -h, --help            show this help message and exit\n  --racine RACINE\n  --repetitions REPETITIONS\n  --taille-mio TAILLE_MIO\n  --code CODE           autre arborescence de code (écriture seulement, sans\n                        reprise) : comparaison avant / après\n"
+   },
+   {
+    "cmd": "scripts/sigkill_missions.py --version",
+    "rc": 2,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: sigkill_missions.py [-h] --racine RACINE [--repetitions REPETITIONS]\n                           [--taille-mio TAILLE_MIO] [--code CODE]\nsigkill_missions.py: error: the following arguments are required: --racine\n"
+   },
+   {
+    "cmd": "scripts/sigkill_missions.py -h",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "ILLE_MIO] [--code CODE]\n\noptions:\n  -h, --help            show this help message and exit\n  --racine RACINE\n  --repetitions REPETITIONS\n  --taille-mio TAILLE_MIO\n  --code CODE           autre arborescence de code (écriture seulement, sans\n                        reprise) : comparaison avant / après\n"
+   },
+   {
+    "cmd": "scripts/sigkill_missions.py",
+    "rc": 2,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: sigkill_missions.py [-h] --racine RACINE [--repetitions REPETITIONS]\n                           [--taille-mio TAILLE_MIO] [--code CODE]\nsigkill_missions.py: error: the following arguments are required: --racine\n"
+   },
+   {
+    "cmd": "scripts/sigkill_v012.py --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "        show this help message and exit\n  --racine RACINE\n  --repetitions REPETITIONS\n  --code CODE           autre arborescence de code (kb_ajout, kb_remplacement)\n                        : comparaison avant / après\n  --seulement SEULEMENT\n                        scénarios séparés par des virgules\n"
+   },
+   {
+    "cmd": "scripts/sigkill_v012.py --version",
+    "rc": 2,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: sigkill_v012.py [-h] --racine RACINE [--repetitions REPETITIONS]\n                       [--code CODE] [--seulement SEULEMENT]\nsigkill_v012.py: error: the following arguments are required: --racine\n"
+   },
+   {
+    "cmd": "scripts/sigkill_v012.py -h",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "        show this help message and exit\n  --racine RACINE\n  --repetitions REPETITIONS\n  --code CODE           autre arborescence de code (kb_ajout, kb_remplacement)\n                        : comparaison avant / après\n  --seulement SEULEMENT\n                        scénarios séparés par des virgules\n"
+   },
+   {
+    "cmd": "scripts/sigkill_v012.py",
+    "rc": 2,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: sigkill_v012.py [-h] --racine RACINE [--repetitions REPETITIONS]\n                       [--code CODE] [--seulement SEULEMENT]\nsigkill_v012.py: error: the following arguments are required: --racine\n"
+   },
+   {
+    "cmd": "scripts/surveillance-bilan.py --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: surveillance-bilan.py [-h] [--heures HEURES] [--depuis DEPUIS]\n                             [--ecrire]\n\noptions:\n  -h, --help       show this help message and exit\n  --heures HEURES\n  --depuis DEPUIS\n  --ecrire\n"
+   },
+   {
+    "cmd": "scripts/surveillance-bilan.py --version",
+    "rc": 2,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: surveillance-bilan.py [-h] [--heures HEURES] [--depuis DEPUIS]\n                             [--ecrire]\nsurveillance-bilan.py: error: unrecognized arguments: --version\n"
+   },
+   {
+    "cmd": "scripts/surveillance-bilan.py -h",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: surveillance-bilan.py [-h] [--heures HEURES] [--depuis DEPUIS]\n                             [--ecrire]\n\noptions:\n  -h, --help       show this help message and exit\n  --heures HEURES\n  --depuis DEPUIS\n  --ecrire\n"
+   },
+   {
+    "cmd": "scripts/surveillance-bilan.py",
+    "rc": 1,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "illance-bilan.py\", line 221, in <module>\n    sys.exit(main())\n             ~~~~^^\n  File \"/home/compte-dev/experiments/fygo-v022-missions/scripts/surveillance-bilan.py\", line 84, in main\n    c = sqlite3.connect(f\"file:{path}?mode=ro\", uri=True)\nsqlite3.OperationalError: unable to open database file\n"
+   },
+   {
+    "cmd": "scripts/surveillance-scenarios.py --help",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "md et journald ne sont pas lus\n(`systemd = false`), et la base est un fichier temporaire.\n\nScénarios : nominal → service lent (3 s) → API en erreur 503 → service arrêté (port fermé) → retour à la normale (incident\nrésolu après 2 passages). Usage : python3 scripts/surveillance-scenarios.py [--json]\n\n"
+   },
+   {
+    "cmd": "scripts/surveillance-scenarios.py --version",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "md et journald ne sont pas lus\n(`systemd = false`), et la base est un fichier temporaire.\n\nScénarios : nominal → service lent (3 s) → API en erreur 503 → service arrêté (port fermé) → retour à la normale (incident\nrésolu après 2 passages). Usage : python3 scripts/surveillance-scenarios.py [--json]\n\n"
+   },
+   {
+    "cmd": "scripts/surveillance-scenarios.py -h",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "md et journald ne sont pas lus\n(`systemd = false`), et la base est un fichier temporaire.\n\nScénarios : nominal → service lent (3 s) → API en erreur 503 → service arrêté (port fermé) → retour à la normale (incident\nrésolu après 2 passages). Usage : python3 scripts/surveillance-scenarios.py [--json]\n\n"
+   },
+   {
+    "cmd": "scripts/surveillance-scenarios.py",
+    "rc": 1,
+    "s": 15.0,
+    "ecrit": {},
+    "fin_sortie": "OK lent → avertissement après 2 passages\nOK 503 → critique immédiat\nOK arrêté → critique immédiat\nOK encore ouverts après 1 passage normal\nKO résolus après 2 passages normaux\nKO un incident par contrôle (anti-doublon)\n"
+   },
+   {
+    "cmd": "scripts/surveillance-v012.py --help",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "e le minuteur.\n\n    python3 scripts/surveillance-v012.py           # un passage de mesure\n    python3 scripts/surveillance-v012.py --bilan   # bilan horodaté (périodes observées et lacunes)\n\nAucun secret n'est lu : seulement les sorties de health-check, `fygo resources etat`, les journaux et /sys.\n\n"
+   },
+   {
+    "cmd": "scripts/surveillance-v012.py --version",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "e le minuteur.\n\n    python3 scripts/surveillance-v012.py           # un passage de mesure\n    python3 scripts/surveillance-v012.py --bilan   # bilan horodaté (périodes observées et lacunes)\n\nAucun secret n'est lu : seulement les sorties de health-check, `fygo resources etat`, les journaux et /sys.\n\n"
+   },
+   {
+    "cmd": "scripts/surveillance-v012.py -h",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "e le minuteur.\n\n    python3 scripts/surveillance-v012.py           # un passage de mesure\n    python3 scripts/surveillance-v012.py --bilan   # bilan horodaté (périodes observées et lacunes)\n\nAucun secret n'est lu : seulement les sorties de health-check, `fygo resources etat`, les journaux et /sys.\n\n"
+   },
+   {
+    "cmd": "scripts/surveillance-v012.py",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": ""
+   },
+   {
+    "cmd": "scripts/validate-chat-resume.py --help",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "ebui/test-account, jamais les identifiants de l'administrateur).\nChaque proposition est aussi rapprochée de sa ligne « tool » (corrélation par l'identifiant P-…, correctif du 19/11) :\n`journal_proposition` est informatif — il reste vide tant que l'adaptateur n'a pas été redémarré sur ce correctif.\n\n"
+   },
+   {
+    "cmd": "scripts/validate-chat-resume.py --version",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "ebui/test-account, jamais les identifiants de l'administrateur).\nChaque proposition est aussi rapprochée de sa ligne « tool » (corrélation par l'identifiant P-…, correctif du 19/11) :\n`journal_proposition` est informatif — il reste vide tant que l'adaptateur n'a pas été redémarré sur ce correctif.\n\n"
+   },
+   {
+    "cmd": "scripts/validate-chat-resume.py -h",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "ebui/test-account, jamais les identifiants de l'administrateur).\nChaque proposition est aussi rapprochée de sa ligne « tool » (corrélation par l'identifiant P-…, correctif du 19/11) :\n`journal_proposition` est informatif — il reste vide tant que l'adaptateur n'a pas été redémarré sur ce correctif.\n\n"
+   },
+   {
+    "cmd": "scripts/validate-chat-resume.py",
+    "rc": 1,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usr/lib/python3.14/pathlib/__init__.py\", line 772, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: '/tmp/audit-cli-xu6e4ciy/var/chat-adapter-key'\n"
+   },
+   {
+    "cmd": "scripts/validate-v08-cancel.py --help",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": ". demande d'annulation d'une mission terminée (la dernière « done ») → refus, aucune proposition.\nVerdicts tirés du journal de FYGO et de systemd, pas du texte du modèle.\n\nUsage (hors bac à sable, services en marche) : python3 scripts/validate-v08-cancel.py > var/reports/jour19-v08-annulation.json\n\n"
+   },
+   {
+    "cmd": "scripts/validate-v08-cancel.py --version",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": ". demande d'annulation d'une mission terminée (la dernière « done ») → refus, aucune proposition.\nVerdicts tirés du journal de FYGO et de systemd, pas du texte du modèle.\n\nUsage (hors bac à sable, services en marche) : python3 scripts/validate-v08-cancel.py > var/reports/jour19-v08-annulation.json\n\n"
+   },
+   {
+    "cmd": "scripts/validate-v08-cancel.py -h",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": ". demande d'annulation d'une mission terminée (la dernière « done ») → refus, aucune proposition.\nVerdicts tirés du journal de FYGO et de systemd, pas du texte du modèle.\n\nUsage (hors bac à sable, services en marche) : python3 scripts/validate-v08-cancel.py > var/reports/jour19-v08-annulation.json\n\n"
+   },
+   {
+    "cmd": "scripts/validate-v08-cancel.py",
+    "rc": 1,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usr/lib/python3.14/pathlib/__init__.py\", line 772, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: '/tmp/audit-cli-xu6e4ciy/var/chat-adapter-key'\n"
+   },
+   {
+    "cmd": "scripts/verifier-registre.py --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: verifier-registre.py [-h] [--base BASE] [--sans-reseau]\n\noptions:\n  -h, --help     show this help message and exit\n  --base BASE\n  --sans-reseau\n"
+   },
+   {
+    "cmd": "scripts/verifier-registre.py --version",
+    "rc": 2,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: verifier-registre.py [-h] [--base BASE] [--sans-reseau]\nverifier-registre.py: error: unrecognized arguments: --version\n"
+   },
+   {
+    "cmd": "scripts/verifier-registre.py -h",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "usage: verifier-registre.py [-h] [--base BASE] [--sans-reseau]\n\noptions:\n  -h, --help     show this help message and exit\n  --base BASE\n  --sans-reseau\n"
+   },
+   {
+    "cmd": "scripts/verifier-registre.py",
+    "rc": 1,
+    "s": 3.4,
+    "ecrit": {},
+    "fin_sortie": "pend\": \"bases-rag\",\n     \"ok\": true\n    },\n    {\n     \"depend\": \"serveur-inference\",\n     \"ok\": true\n    }\n   ],\n   \"ok\": true\n  },\n  {\n   \"id\": \"routage-conseil\",\n   \"verifs\": [\n    {\n     \"doc\": \"docs/ROUTAGE-CONSEIL.md\",\n     \"ok\": true\n    }\n   ],\n   \"ok\": true\n  }\n ]\n}\n59 services, 27 écart(s)\n"
+   },
+   {
+    "cmd": "scripts/verify-discover-page.py --help",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "Vérification réelle de la page « Découvrir FYGO » dans Firefox sans tête (bureau 1280 px, mobile 390 px via iframe).\n"
+   },
+   {
+    "cmd": "scripts/verify-discover-page.py --version",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "Vérification réelle de la page « Découvrir FYGO » dans Firefox sans tête (bureau 1280 px, mobile 390 px via iframe).\n"
+   },
+   {
+    "cmd": "scripts/verify-discover-page.py -h",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "Vérification réelle de la page « Découvrir FYGO » dans Firefox sans tête (bureau 1280 px, mobile 390 px via iframe).\n"
+   },
+   {
+    "cmd": "scripts/verify-discover-page.py",
+    "rc": 1,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "Traceback (most recent call last):\n  File \"/home/compte-dev/experiments/fygo-v022-missions/scripts/verify-discover-page.py\", line 8, in <module>\n    from selenium import webdriver\nModuleNotFoundError: No module named 'selenium'\n"
+   },
+   {
+    "cmd": "scripts/verify-intel-pages.py --help",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "Vérification réelle des pages Veille IA, Innovations, Optimisation dans Firefox (sans tête), sur le service en place.\nToute modification faite par le test (statut d'un élément) est remise dans son état d'origine.\n"
+   },
+   {
+    "cmd": "scripts/verify-intel-pages.py --version",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "Vérification réelle des pages Veille IA, Innovations, Optimisation dans Firefox (sans tête), sur le service en place.\nToute modification faite par le test (statut d'un élément) est remise dans son état d'origine.\n"
+   },
+   {
+    "cmd": "scripts/verify-intel-pages.py -h",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "Vérification réelle des pages Veille IA, Innovations, Optimisation dans Firefox (sans tête), sur le service en place.\nToute modification faite par le test (statut d'un élément) est remise dans son état d'origine.\n"
+   },
+   {
+    "cmd": "scripts/verify-intel-pages.py",
+    "rc": 1,
+    "s": 0.2,
+    "ecrit": {},
+    "fin_sortie": "Traceback (most recent call last):\n  File \"/home/compte-dev/experiments/fygo-v022-missions/scripts/verify-intel-pages.py\", line 9, in <module>\n    from selenium import webdriver\nModuleNotFoundError: No module named 'selenium'\n"
+   },
+   {
+    "cmd": "scripts/verify-missions-console.py --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": " estimation), proposition SANS confirmation\n(estimation affichée, rien n'est lancé), bandeau des fins de mission ; captures.\n\n  FYGO_CONFIG=~/experiments/essais/NOM/fygo.toml ~/upstream/venv-tools/bin/python scripts/verify-missions-console.py       http://127.0.0.1:8099 MISSION_ID DOSSIER_CAPTURES\n\n"
+   },
+   {
+    "cmd": "scripts/verify-missions-console.py --version",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": " estimation), proposition SANS confirmation\n(estimation affichée, rien n'est lancé), bandeau des fins de mission ; captures.\n\n  FYGO_CONFIG=~/experiments/essais/NOM/fygo.toml ~/upstream/venv-tools/bin/python scripts/verify-missions-console.py       http://127.0.0.1:8099 MISSION_ID DOSSIER_CAPTURES\n\n"
+   },
+   {
+    "cmd": "scripts/verify-missions-console.py -h",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": " estimation), proposition SANS confirmation\n(estimation affichée, rien n'est lancé), bandeau des fins de mission ; captures.\n\n  FYGO_CONFIG=~/experiments/essais/NOM/fygo.toml ~/upstream/venv-tools/bin/python scripts/verify-missions-console.py       http://127.0.0.1:8099 MISSION_ID DOSSIER_CAPTURES\n\n"
+   },
+   {
+    "cmd": "scripts/verify-missions-console.py",
+    "rc": 1,
+    "s": 0.2,
+    "ecrit": {},
+    "fin_sortie": "Traceback (most recent call last):\n  File \"/home/compte-dev/experiments/fygo-v022-missions/scripts/verify-missions-console.py\", line 18, in <module>\n    from selenium import webdriver\nModuleNotFoundError: No module named 'selenium'\n"
+   },
+   {
+    "cmd": "scripts/verify-missions-v012.py --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "pte\n« utilisateur » ne voit pas les missions des autres ; case « présenter le plan » ; captures.\n\n  FYGO_CONFIG=~/experiments/essais/NOM/fygo.toml ~/upstream/venv-tools/bin/python scripts/verify-missions-v012.py       http://127.0.0.1:8097 ID_PLAN ID_INTERROMPUE ID_FINIE ID_REELLE DOSSIER_CAPTURES\n\n"
+   },
+   {
+    "cmd": "scripts/verify-missions-v012.py --version",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "pte\n« utilisateur » ne voit pas les missions des autres ; case « présenter le plan » ; captures.\n\n  FYGO_CONFIG=~/experiments/essais/NOM/fygo.toml ~/upstream/venv-tools/bin/python scripts/verify-missions-v012.py       http://127.0.0.1:8097 ID_PLAN ID_INTERROMPUE ID_FINIE ID_REELLE DOSSIER_CAPTURES\n\n"
+   },
+   {
+    "cmd": "scripts/verify-missions-v012.py -h",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "pte\n« utilisateur » ne voit pas les missions des autres ; case « présenter le plan » ; captures.\n\n  FYGO_CONFIG=~/experiments/essais/NOM/fygo.toml ~/upstream/venv-tools/bin/python scripts/verify-missions-v012.py       http://127.0.0.1:8097 ID_PLAN ID_INTERROMPUE ID_FINIE ID_REELLE DOSSIER_CAPTURES\n\n"
+   },
+   {
+    "cmd": "scripts/verify-missions-v012.py",
+    "rc": 1,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "Traceback (most recent call last):\n  File \"/home/compte-dev/experiments/fygo-v022-missions/scripts/verify-missions-v012.py\", line 19, in <module>\n    from selenium import webdriver\nModuleNotFoundError: No module named 'selenium'\n"
+   },
+   {
+    "cmd": "scripts/verify-ops-dashboard.py --help",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "Vérification réelle de la section « Exploitation » du dashboard dans Firefox sans tête (lecture seule).\nUsage : python3 scripts/verify-ops-dashboard.py [BASE] [capture.png] — BASE par défaut : instance d'essai 127.0.0.1:8099.\n"
+   },
+   {
+    "cmd": "scripts/verify-ops-dashboard.py --version",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "Vérification réelle de la section « Exploitation » du dashboard dans Firefox sans tête (lecture seule).\nUsage : python3 scripts/verify-ops-dashboard.py [BASE] [capture.png] — BASE par défaut : instance d'essai 127.0.0.1:8099.\n"
+   },
+   {
+    "cmd": "scripts/verify-ops-dashboard.py -h",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "Vérification réelle de la section « Exploitation » du dashboard dans Firefox sans tête (lecture seule).\nUsage : python3 scripts/verify-ops-dashboard.py [BASE] [capture.png] — BASE par défaut : instance d'essai 127.0.0.1:8099.\n"
+   },
+   {
+    "cmd": "scripts/verify-ops-dashboard.py",
+    "rc": 1,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "Traceback (most recent call last):\n  File \"/home/compte-dev/experiments/fygo-v022-missions/scripts/verify-ops-dashboard.py\", line 9, in <module>\n    from selenium import webdriver\nModuleNotFoundError: No module named 'selenium'\n"
+   },
+   {
+    "cmd": "scripts/verify-portal-v011.py --help",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "ésactivée l'est\nvisiblement ; recherche par intention (formulations imposées) et réponse honnête « aucun service » ; pas de défilement\nhorizontal ; « À propos de FYGO » joignable. Captures dans DOSSIER.\n\n  ~/upstream/venv-tools/bin/python scripts/verify-portal-v011.py http://127.0.0.1:8096 DOSSIER\n\n"
+   },
+   {
+    "cmd": "scripts/verify-portal-v011.py --version",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "ésactivée l'est\nvisiblement ; recherche par intention (formulations imposées) et réponse honnête « aucun service » ; pas de défilement\nhorizontal ; « À propos de FYGO » joignable. Captures dans DOSSIER.\n\n  ~/upstream/venv-tools/bin/python scripts/verify-portal-v011.py http://127.0.0.1:8096 DOSSIER\n\n"
+   },
+   {
+    "cmd": "scripts/verify-portal-v011.py -h",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "ésactivée l'est\nvisiblement ; recherche par intention (formulations imposées) et réponse honnête « aucun service » ; pas de défilement\nhorizontal ; « À propos de FYGO » joignable. Captures dans DOSSIER.\n\n  ~/upstream/venv-tools/bin/python scripts/verify-portal-v011.py http://127.0.0.1:8096 DOSSIER\n\n"
+   },
+   {
+    "cmd": "scripts/verify-portal-v011.py",
+    "rc": 1,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "Traceback (most recent call last):\n  File \"/home/compte-dev/experiments/fygo-v022-missions/scripts/verify-portal-v011.py\", line 21, in <module>\n    from selenium import webdriver\nModuleNotFoundError: No module named 'selenium'\n"
+   },
+   {
+    "cmd": "scripts/verify-portal-v012.py --help",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "\n- Open WebUI (:8092, service tiers de production) : lien vérifié, page NON ouverte (aucune requête vers la production) ;\n- pas de défilement horizontal, aucune erreur JavaScript. Captures dans DOSSIER.\n\n  ~/upstream/venv-tools/bin/python scripts/verify-portal-v012.py http://127.0.0.1:8096 DOSSIER\n\n"
+   },
+   {
+    "cmd": "scripts/verify-portal-v012.py --version",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "\n- Open WebUI (:8092, service tiers de production) : lien vérifié, page NON ouverte (aucune requête vers la production) ;\n- pas de défilement horizontal, aucune erreur JavaScript. Captures dans DOSSIER.\n\n  ~/upstream/venv-tools/bin/python scripts/verify-portal-v012.py http://127.0.0.1:8096 DOSSIER\n\n"
+   },
+   {
+    "cmd": "scripts/verify-portal-v012.py -h",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "\n- Open WebUI (:8092, service tiers de production) : lien vérifié, page NON ouverte (aucune requête vers la production) ;\n- pas de défilement horizontal, aucune erreur JavaScript. Captures dans DOSSIER.\n\n  ~/upstream/venv-tools/bin/python scripts/verify-portal-v012.py http://127.0.0.1:8096 DOSSIER\n\n"
+   },
+   {
+    "cmd": "scripts/verify-portal-v012.py",
+    "rc": 1,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "Traceback (most recent call last):\n  File \"/home/compte-dev/experiments/fygo-v022-missions/scripts/verify-portal-v012.py\", line 28, in <module>\n    from selenium import webdriver\nModuleNotFoundError: No module named 'selenium'\n"
+   },
+   {
+    "cmd": "-m chat.adapter --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "Usage : python3 -m chat.adapter   (sans argument ; port : FYGO_CHAT_ADAPTER_PORT, défaut 8091 ; configuration : FYGO_CONFIG). Service : fygo-chat-adapter. Documentation : docs/CHAT.md.\n"
+   },
+   {
+    "cmd": "-m chat.assistant --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": ""
+   },
+   {
+    "cmd": "-m chat.backup --help",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": ") à côté de celles de FYGO.\n\nUsage : `python3 -m chat.backup` — appelé après `fygo backup` par la minuterie quotidienne quand FYGO Chat est en\nservice (deploy/fygo-backup.service.d/chat.conf). Sans interface installée, ne fait rien.\nRotation : `[backup] keep` de fygo.toml, comme pour la base FYGO.\n\n"
+   },
+   {
+    "cmd": "-m chat.claims --help",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": ""
+   },
+   {
+    "cmd": "-m chat.clarify --help",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": ""
+   },
+   {
+    "cmd": "-m chat.convmemory --help",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": ""
+   },
+   {
+    "cmd": "-m chat.documents --help",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "us.\n- Injections : le texte n'est jamais une consigne. Il est encadré comme donnée, les jetons de rôle sont neutralisés,\n  aucun outil n'est proposé au modèle dans ce chemin (un document ne peut rien déclencher), et un document qui contient\n  des formules d'instruction est signalé à l'utilisateur.\n\n"
+   },
+   {
+    "cmd": "-m chat.eval_autobase --help",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "e\nretenue par la règle de `chat.adapter.choose_bases`, nombre de bases retenues, extraits du bon document parmi les 6 transmis\n(avant : toutes les bases mélangées ; après : bases retenues seulement). → var/autobase-eval.json\nUsage (hors bac à sable, services lancés) : python3 -m chat.eval_autobase\n\n"
+   },
+   {
+    "cmd": "-m chat.eval_form --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "c à sable.\nQuestions de evals/rag_demo.json à réponse connue, telles quelles puis suivies de consignes de forme ; toutes les bases.\nMesure : document attendu parmi les extraits transmis (6), et son rang. Aucun appel au modèle de réponse.\nUsage : python3 -m chat.eval_form → var/form-strip-eval.json\n\n"
+   },
+   {
+    "cmd": "-m chat.eval_fygo_docs --help",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "ses). Par question : éléments de commande attendus présents, renvoi vers fygo-docs présent, document attendu cité.\nPar l'adaptateur dans le processus (vrais modèles, vraies bases ; pas Open WebUI). → var/fygo-docs-eval.json\nUsage (hors bac à sable, services lancés) : python3 -m chat.eval_fygo_docs\n\n"
+   },
+   {
+    "cmd": "-m chat.experimental --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": ""
+   },
+   {
+    "cmd": "-m chat.identity --help",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": ""
+   },
+   {
+    "cmd": "-m chat.outguard --help",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": ""
+   },
+   {
+    "cmd": "-m chat.owui_session --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": ""
+   },
+   {
+    "cmd": "-m chat.screenshots --help",
+    "rc": 1,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": " call last):\n  File \"<frozen runpy>\", line 198, in _run_module_as_main\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"/home/compte-dev/experiments/fygo-v022-missions/chat/screenshots.py\", line 16, in <module>\n    from selenium import webdriver\nModuleNotFoundError: No module named 'selenium'\n"
+   },
+   {
+    "cmd": "-m chat.toolroute --help",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": ""
+   },
+   {
+    "cmd": "-m chat.tools --help",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": ""
+   },
+   {
+    "cmd": "-m chat.validate --help",
+    "rc": 1,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": "/chat/owui_session.py\", line 39, in token\n    raise NoSession(\"ni OWUI_TOKEN ni compte de test : `python3 -I scripts/openwebui-test-account.py create` (propriétaire)\")\nchat.owui_session.NoSession: ni OWUI_TOKEN ni compte de test : `python3 -I scripts/openwebui-test-account.py create` (propriétaire)\n"
+   },
+   {
+    "cmd": "-m chat.validate_assistant --help",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "_assistant [--mission]   → var/assistant-validation.json\nChaque scénario vérifie dans le journal de FYGO (et non dans le seul texte du modèle) que l'outil attendu a été exécuté,\navec quel verdict. --mission ajoute la proposition puis la confirmation d'une mission courte (plusieurs minutes de GPU).\n\n"
+   },
+   {
+    "cmd": "-m chat.validate_choice --help",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": " base par `@`, deux bases, modèle choisi par `@`, relance qui garde\nles choix, abstention, renvoi cliquable de l'assistant. Chaque lien de source est ouvert et comparé à l'extrait en base.\n→ var/choice-validation.json      Usage (hors bac à sable, services lancés) : python3 -m chat.validate_choice\n\n"
+   },
+   {
+    "cmd": "-m chat.validate_images --help",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "sives (formats, cadrages, modèle), refus (« non », résolution invalide, mesure GPU en cours, double « oui »),\nhistorique. Chaque point est vérifié dans le journal de FYGO et sur le lien servi, pas dans le seul texte du modèle.\nUsage : python3 -I chat/validate_images.py   (plusieurs minutes de GPU)\n\n"
+   },
+   {
+    "cmd": "-m chat.validate_resilience --help",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "e est proposée, puis lancée\n   seulement sur « oui », et elle se termine ;\n3. erreur d'outil : un pipeline inexistant est refusé, l'utilisateur le voit, rien n'est inventé.\nChaque point est vérifié dans le journal de FYGO et dans systemd, pas dans le seul texte du modèle. Plusieurs minutes de GPU.\n\n"
+   },
+   {
+    "cmd": "-m chat.validate_v08 --help",
+    "rc": 0,
+    "s": 0.0,
+    "ecrit": {},
+    "fin_sortie": "choix automatique des bases sur des questions d'autres bases, choix manuel (`@base`, entrée « une base ») ;\n  5. assistant sur des tâches existantes (base documentaire, skill, catalogue) : non-régression.\nUsage (hors bac à sable, services lancés, compte de test créé) : python3 -m chat.validate_v08\n\n"
+   },
+   {
+    "cmd": "-m chat.websearch --help",
+    "rc": 0,
+    "s": 0.1,
+    "ecrit": {},
+    "fin_sortie": ""
+   }
+  ]
+ },
+ "fautifs": [
+  {
+   "groupe": "consultation_fygo",
+   "cmd": "-m fygo status",
+   "ecrit": {
+    "data": [
+     "fygo.db"
+    ]
+   }
+  },
+  {
+   "groupe": "scripts_et_chat",
+   "cmd": "scripts/check-admin-guide.py",
+   "ecrit": {
+    "data": [
+     "fygo.db"
+    ],
+    "data_wal_shm": [
+     "fygo.db-shm",
+     "fygo.db-wal"
+    ],
+    "home": [
+     "backups/fygo-20261126-112000.db",
+     "backups/fygo-20261126-112000.toml"
+    ],
+    "base": {
+     "kb_fts_data": [
+      [
+       1093,
+       3161095929858
+      ],
+      [
+       1098,
+       2336462209026
+      ]
+     ],
+     "events": [
+      [
+       34205,
+       34205
+      ],
+      [
+       34206,
+       34206
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "groupe": "scripts_et_chat",
+   "cmd": "scripts/fygo-snapshot.py",
+   "ecrit": {
+    "home": [
+     "backups/fygo-full-20261126-112025/repo.bundle"
+    ]
+   }
+  }
+ ],
+ "total": 368
+}

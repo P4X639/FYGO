@@ -105,13 +105,47 @@ def _plan(a, args, convo):
                       ensure_ascii=False, default=str)[:6000]
 
 
+MAX_DONNEES = 200_000
+
+
+def donnees_collees(text: str) -> list[dict]:
+    """V0.22 (J4) : données collées dans la demande — blocs entre ``` et suites d'au moins 3 lignes tabulaires (même nombre,
+    non nul, de séparateurs « , ; tabulation | »). Recopiées octet pour octet : le modèle reformule l'objectif et perdait les
+    données (mission M04 du 26/11 : les agents ont alors fabriqué un CSV et calculé dessus)."""
+    import re as _re
+    out, text = [], (text or "")[:MAX_DONNEES]
+    for m in _re.finditer(r"```([\w.+-]*)\n(.*?)```", text, _re.S):
+        if m.group(2).strip():
+            ext = {"csv": "csv", "tsv": "tsv", "json": "json", "md": "md", "markdown": "md"}.get(m.group(1).lower(), "txt")
+            out.append({"nom": f"donnees-{len(out) + 1}.{ext}", "contenu": m.group(2)})
+    rest = _re.sub(r"```.*?```", "", text, flags=_re.S)
+    run: list[str] = []
+    for line in rest.splitlines() + [""]:
+        seps = max(((s, line.count(s)) for s in (",", ";", "\t", "|")), key=lambda x: x[1])
+        if seps[1] and (not run or max(run[0].count(s) for s in (",", ";", "\t", "|")) == seps[1]):
+            run.append(line)
+            continue
+        if len(run) >= 3:
+            sep = max((",", ";", "\t", "|"), key=lambda s: run[0].count(s))
+            out.append({"nom": f"donnees-{len(out) + 1}." + ("tsv" if sep == "\t" else "csv"), "contenu": "\n".join(run) + "\n"})
+        run = [line] if seps[1] else []
+    return out
+
+
 def _mission_propose(a, args, convo):
     goal = str(args.get("goal", "")).strip()[:2000]
     if len(goal) < 15:
         raise ValueError("objectif trop court")
     pid = new_pid()
-    a.s.store.event("chat_proposal", {"id": pid, "goal": goal, "convo": convo, "user": a.a.who().tag}, actor="chat")
-    return Proposal(pid, None, f"Proposition enregistrée ({pid}). Elle ne sera lancée que si l'utilisateur répond « oui ». "
+    data = donnees_collees(getattr(a, "user_text", "") or "")
+    if data:
+        goal = (goal + " (données d'entrée jointes par l'utilisateur, à lire dans donnees/ : "
+                + ", ".join(d["nom"] for d in data) + " ; n'en invente aucune autre)")[:2400]
+    a.s.store.event("chat_proposal", {"id": pid, "goal": goal, "convo": convo, "user": a.a.who().tag,
+                                      **({"donnees": data} if data else {})}, actor="chat")
+    jointes = (f" Les données de la demande ({', '.join(d['nom'] for d in data)}) seront jointes telles quelles à la mission."
+               if data else "")
+    return Proposal(pid, None, f"Proposition enregistrée ({pid}). Elle ne sera lancée que si l'utilisateur répond « oui ».{jointes} "
                                "Présente-lui l'objectif et demande-lui de confirmer.")
 
 

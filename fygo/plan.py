@@ -19,7 +19,7 @@ NEEDS = {"web": r"\b(web|internet|en ligne|actualité|récent|aujourd'hui)\b", "
          "heure": r"\b(heure|date du jour|fuseau)\b", "confidentiel": r"\b(confidentiel|personnel|courriel|téléphone|iban|nom propre)\b"}
 
 
-def explain(system, request: str, confidential: bool | None = None, max_tokens: int = 1500) -> dict:
+def explain(system, request: str, confidential: bool | None = None, max_tokens: int = 1500, journal: bool = True) -> dict:
     s, low = system, request.lower()
     category = next((c for c, rx in HINTS if re.search(rx, low)), "reasoning")
     needs = {k: bool(re.search(rx, low)) for k, rx in NEEDS.items()}
@@ -92,5 +92,6 @@ def explain(system, request: str, confidential: bool | None = None, max_tokens: 
            "mode": s.brain.mode, "bases": kb, "pipeline": pipeline, "pipeline_auto": {k: [x["skill"] for x in auto.get(k, [])] for k in ("pre", "post", "validate")},
            "skills": skills, "roles": roles, "outils_par_role": tools,
            "ressources": {"ram_disponible_gio": res.get("ram_available_gib"), "gpu": res.get("gpu"), "charge": res.get("load")}}
-    s.store.event("plan_explain", {"forme": form, "categorie": category, "modele": model, "distant_autorise": ok}, actor="orchestrator")
+    if journal:                                       # V0.22 : la commande `fygo plan` (consultation) ne journalise pas
+        s.store.event("plan_explain", {"forme": form, "categorie": category, "modele": model, "distant_autorise": ok}, actor="orchestrator")
     return out

@@ -17,6 +17,11 @@ Avec `--via owui`, chaque message passe par l'interface réelle (`/api/chat/comp
 Chaque proposition est aussi rapprochée de sa ligne « tool » (corrélation par l'identifiant P-…, correctif du 19/11) :
 `journal_proposition` est informatif — il reste vide tant que l'adaptateur n'a pas été redémarré sur ce correctif.
 """
+
+import sys as _sys_aide
+if __name__ == "__main__" and any(_a in ("-h", "--help", "--version") for _a in _sys_aide.argv[1:]):   # V0.22 : aide sans aucun effet (audit docs/V022-SECURITE.md)
+    print(__doc__ or "Pas d'aide : lire l'en-tête du fichier.")
+    _sys_aide.exit(0)
 import json
 import re
 import subprocess

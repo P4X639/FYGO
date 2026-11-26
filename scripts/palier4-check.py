@@ -11,6 +11,11 @@ Sur la vraie base documentaire (var/fygo.db, ouverte en lecture seule) :
      même résolution, que l'option soit active ou non (find_chunk ne dépend pas de l'option).
 Usage : python3 scripts/palier4-check.py > var/reports/jour19-palier4-controle.json   (code 0 si tout est conforme)
 """
+
+import sys as _sys_aide
+if __name__ == "__main__" and any(_a in ("-h", "--help", "--version") for _a in _sys_aide.argv[1:]):   # V0.22 : aide sans aucun effet (audit docs/V022-SECURITE.md)
+    print(__doc__ or "Pas d'aide : lire l'en-tête du fichier.")
+    _sys_aide.exit(0)
 import json
 import sqlite3
 import subprocess

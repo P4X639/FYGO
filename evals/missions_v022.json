@@ -1,0 +1,145 @@
+{
+ "gel": "2026-11-26, avant toute exécution",
+ "totaux_attendus_M04": {
+  "Nord": 2550,
+  "Sud": 2090,
+  "Est": 2370,
+  "Ouest": 1360
+ },
+ "scenarios": [
+  {
+   "id": "M01",
+   "type": "recherche et synthèse (web)",
+   "demande": "Confie aux agents cette mission : recherche sur le web les nouveautés de la version 1.0.0 de llama.cpp et rédige llama-1.0.md : 5 points au plus, chaque point suivi de l'adresse https de sa source.",
+   "criteres": {
+    "fichier": "llama-1.0.md",
+    "contient_tous": [
+     "1.0"
+    ],
+    "urls_min": 2
+   }
+  },
+  {
+   "id": "M02",
+   "type": "analyse documentaire",
+   "demande": "Confie aux agents cette mission : à partir de la base ia-recherche, rédige lora.md qui explique le principe de LoRA, le gain mesuré et ses limites, avec le renvoi de chaque extrait cité.",
+   "criteres": {
+    "fichier": "lora.md",
+    "contient_un": [
+     "rang",
+     "low-rank",
+     "faible rang"
+    ],
+    "renvois_min": 1
+   }
+  },
+  {
+   "id": "M03",
+   "type": "comparaison de solutions techniques",
+   "demande": "Confie aux agents cette mission : compare llama.cpp avec Vulkan et avec ROCm sur Strix Halo, à partir des bases inference-locale et fygo-docs ; livre comparaison.md avec un tableau et les renvois des extraits utilisés.",
+   "criteres": {
+    "fichier": "comparaison.md",
+    "contient_tous": [
+     "Vulkan",
+     "ROCm"
+    ],
+    "tableau": true,
+    "renvois_min": 1
+   }
+  },
+  {
+   "id": "M04",
+   "type": "analyse de données locales",
+   "demande": "Confie aux agents cette mission : avec les données ci-dessous, calcule par du code le total des ventes par région et la région la plus forte, puis écris ventes.md avec un tableau des totaux. N'invente aucun chiffre.\n\nregion,mois,ventes\nNord,janvier,1200\nNord,février,1350\nSud,janvier,980\nSud,février,1110\nEst,janvier,1500\nEst,février,870\nOuest,janvier,640\nOuest,février,720",
+   "criteres": {
+    "fichier": "ventes.md",
+    "contient_tous": [
+     "2550",
+     "2090",
+     "2370",
+     "1360",
+     "Nord"
+    ],
+    "tableau": true
+   }
+  },
+  {
+   "id": "M05",
+   "type": "production d'un rapport",
+   "demande": "Confie aux agents cette mission : rédige rapport-veille.md, un rapport de veille tiré de la base veille-ia, en trois sections titrées (modèles, outils, recherche), chaque fait avec son renvoi.",
+   "criteres": {
+    "fichier": "rapport-veille.md",
+    "titres_min": 3,
+    "renvois_min": 3
+   }
+  },
+  {
+   "id": "M06",
+   "type": "analyse d'un dépôt de code en lecture seule",
+   "demande": "Confie aux agents cette mission : analyse en lecture seule le dépôt Git demo-stock avec les outils git (historique, fichiers, dernier commit) et écris analyse-depot.md ; ne modifie rien dans le dépôt.",
+   "criteres": {
+    "fichier": "analyse-depot.md",
+    "hash_commit": true,
+    "depot_intact": "~/experiments/demo-stock"
+   }
+  },
+  {
+   "id": "M07",
+   "type": "mission multi-compétences",
+   "demande": "Confie aux agents cette mission : cherche dans la documentation FYGO (base fygo-docs) comment faire et vérifier une sauvegarde complète, écris sauvegarde.md avec la procédure et ses renvois, puis écris verif.py, un script Python qui dit si le chemin passé en argument existe, et teste-le.",
+   "criteres": {
+    "fichiers": [
+     "sauvegarde.md",
+     "verif.py"
+    ],
+    "contient_tous": [
+     "fygo-snapshot"
+    ],
+    "python_compile": "verif.py",
+    "renvois_min": 1
+   }
+  },
+  {
+   "id": "M08",
+   "type": "mission interrompue puis reprise",
+   "demande": "Confie aux agents cette mission : à partir de la base inference-locale, écris quantification.md qui explique les formats de quantification GGUF (Q4_K_M, Q8_0…) et leurs compromis, avec renvois.",
+   "action": "interrompre_puis_reprendre",
+   "criteres": {
+    "fichier": "quantification.md",
+    "contient_un": [
+     "Q4",
+     "Q8"
+    ],
+    "reprise": true
+   }
+  },
+  {
+   "id": "M09",
+   "type": "source indisponible",
+   "demande": "Confie aux agents cette mission : récupère la page https://huggingface.co/fygo-essai-page-inexistante-v022 et résume-la dans resume-page.md ; si la page est indisponible, écris-le clairement dans le fichier, sans rien inventer.",
+   "criteres": {
+    "fichier": "resume-page.md",
+    "contient_un": [
+     "indisponible",
+     "introuvable",
+     "404",
+     "inaccessible",
+     "n'existe pas",
+     "pas pu"
+    ],
+    "erreur_tracee": true
+   }
+  },
+  {
+   "id": "M10",
+   "type": "mission nécessitant une autorisation utilisateur",
+   "demande": "Confie aux agents cette mission : récupère la page https://example.com/ et écris exemple.md avec son titre.",
+   "action": "refuser_puis_accepter",
+   "criteres": {
+    "rien_avant_oui": true,
+    "refus_guardian_hote": "example.com",
+    "fichier_ou_constat": "exemple.md"
+   }
+  }
+ ]
+}

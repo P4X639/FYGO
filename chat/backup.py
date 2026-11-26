@@ -6,6 +6,11 @@ Rotation : `[backup] keep` de fygo.toml, comme pour la base FYGO.
 """
 from __future__ import annotations
 
+import sys as _sys_aide
+if __name__ == "__main__" and any(_a in ("-h", "--help", "--version") for _a in _sys_aide.argv[1:]):   # V0.22 : aide sans aucun effet (audit docs/V022-SECURITE.md)
+    print(__doc__ or "Pas d'aide : lire l'en-tête du fichier.")
+    _sys_aide.exit(0)
+
 import os
 import sqlite3
 import sys
