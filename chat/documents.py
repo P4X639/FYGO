@@ -320,6 +320,8 @@ def label(d: dict, n: int) -> str:
 def render(answer: str, docs: list[dict], chosen: list[dict], link) -> tuple[str, int, int]:
     """Remplace les renvois [Dk§n] par des liens vers le passage ; retire ceux qui n'ont pas été transmis."""
     ok = {(docs.index(c["doc"]) + 1, c["n"]) for c in chosen}
+    answer = re.sub(r"【\s*(D\d+\s*§\s*\d+)\s*】", r"[\1]", answer)        # crochets pleine chasse (vu au passage du 26/11)
+    answer = re.sub(r"【\s*Page\s*\d+\s*】", "", answer)
     good = bad = 0
 
     def sub(m):
@@ -359,6 +361,9 @@ def answer(adapter, body: dict, call) -> str | None:
     clean, docs = split_sources(msgs)
     users = [m for m in clean if m.get("role") == "user"]
     question = text_of(users[-1]["content"]).strip() if users else ""
+    from chat import websearch
+    if websearch.enabled() and websearch.wanted(question):
+        return None         # V0.22 : recherche web demandée explicitement — chemin web (les documents ne sortent pas)
     forget = bool(FORGET.search(question)) and len(question) < 160
     prev = [text_of(m["content"]) for m in clean[:-1] if m.get("role") == "assistant"][-1:]
     follow = [] if docs or forget or not prev or "_Document temporaire" not in prev[0] else DOC_LINK.findall(prev[0])

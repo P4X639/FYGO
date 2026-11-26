@@ -100,7 +100,15 @@ def answer(adapter, body: dict, call) -> str | None:
     if not msgs or msgs[-1]["role"] != "user":
         return None
     raw_q = text_of(msgs[-1]["content"]).strip()
-    if "<source" in raw_q or not wanted(raw_q):
+    attached = []
+    if "<source" in raw_q:          # V0.22 : « /web » avec des pièces jointes — la recherche part, les documents jamais
+        from chat.documents import split_sources
+        clean, attached = split_sources(msgs)
+        users = [m for m in clean if m.get("role") == "user"]
+        raw_q = text_of(users[-1]["content"]).strip() if users else ""
+        if "<source" in raw_q:
+            return None
+    if not wanted(raw_q):
         return None
     s, who, t0 = adapter.system, adapter.who(), time.time()
     query = query_of(raw_q)
@@ -117,7 +125,7 @@ def answer(adapter, body: dict, call) -> str | None:
     except Exception as e:                           # bases locales indisponibles : le web reste possible
         event["local_erreur"] = str(e)[:120]
     earlier = [text_of(m["content"]) for m in msgs[:-1]]
-    private = [str(h.get("text", "")) for h in local] + [t for t in earlier if "<source" in t]
+    private = [str(h.get("text", "")) for h in local] + [t for t in earlier if "<source" in t] + [d["text"] for d in attached]
     if copies(query, private):
         s.store.event("chat_web_refus", event | {"raison": "recopie d'un texte privé"}, actor="chat")
         return ("Recherche web refusée : la requête recopie un passage d'un document ou d'une base locale, qui ne doit pas "

@@ -193,3 +193,40 @@ class TestDecoupage(unittest.TestCase):
     def test_un_passage_par_page(self):
         t = "\n\n".join(f"[Page {i}]\nContenu de la page {i}. " + "x " * 120 for i in range(1, 4))
         self.assertEqual(D.locate(D.passages(t)), ["p. 1", "p. 2", "p. 3"])
+
+
+class TestWebEtDocuments(unittest.TestCase):
+    def test_crochets_pleine_chasse(self):
+        doc = {"name": "r.pdf", "passages": ["a"], "where": ["p. 1"]}
+        out, good, _ = D.render("Poids 3,2 kg. 【D1§1】【Page 1】", [doc], [{"doc": doc, "n": 1, "text": "a"}], lambda d, n: "http://x/1")
+        self.assertIn("[r.pdf, p. 1, passage 1](http://x/1)", out)
+        self.assertNotIn("【", out)
+        self.assertEqual(good, 1)
+
+    def test_web_demande_avec_document_passe_au_chemin_web(self):
+        a = mock.Mock()
+        body = {"messages": [{"role": "user", "content": "<context><source name=\"m.txt\">Prix plancher 77 310 euros Kerlann.</source></context>\n/web actualité du port de Lorient"}]}
+        with mock.patch.dict(os.environ, {"FYGO_CHAT_DOCS": "1", "FYGO_CHAT_WEB": "1"}):
+            self.assertIsNone(D.answer(a, body, lambda m: "x"))
+
+    def test_requete_web_sans_le_document(self):
+        from chat import websearch as W
+        sent = {}
+        a = mock.Mock()
+        a.who.return_value = mock.Mock(tag="t")
+        a.allowed.return_value = []
+        a.system.knowledge.auto_names.return_value = []
+        body = {"messages": [{"role": "user", "content": "<context><source name=\"m.txt\">Mémo : le prix plancher négocié avec Kerlann est 77 310 euros.</source></context>\n/web actualité du port de Lorient"}]}
+
+        def fake_search(cfg, g, q, opener=None):
+            sent["q"] = q
+            return []
+        with mock.patch.dict(os.environ, {"FYGO_CHAT_WEB": "1"}), mock.patch.object(W, "search", fake_search):
+            W.answer(a, body, lambda m: "")
+        self.assertEqual(sent["q"], "actualité du port de Lorient")
+        body["messages"][0]["content"] = body["messages"][0]["content"].replace("actualité du port de Lorient", "le prix plancher négocié avec Kerlann est 77 310 euros")
+        sent.clear()
+        with mock.patch.dict(os.environ, {"FYGO_CHAT_WEB": "1"}), mock.patch.object(W, "search", fake_search):
+            out = W.answer(a, body, lambda m: "")
+        self.assertNotIn("q", sent)                     # recopie du document : rien ne part
+        self.assertIn("recopie", out)
