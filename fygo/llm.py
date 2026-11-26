@@ -20,7 +20,10 @@ def _post(url: str, payload: dict, key: str | None, timeout: float) -> dict:
         with urllib.request.urlopen(req, timeout=timeout) as r:
             return json.loads(r.read())
     except urllib.error.HTTPError as e:
-        raise LLMError(f"HTTP {e.code}: {e.read()[:500].decode(errors='replace')}") from e
+        ra = (e.headers.get("Retry-After") if e.headers is not None else None) or ""
+        # V0.23 : délai demandé par le serveur (429 / 503), repris par fygo/resilience.py pour l'attente avant nouvel essai
+        raise LLMError(f"HTTP {e.code}{f' (retry-after={ra.strip()[:20]})' if ra.strip() else ''}: "
+                       f"{e.read()[:500].decode(errors='replace')}") from e
     except (urllib.error.URLError, TimeoutError, ConnectionError, OSError) as e:
         raise LLMError(f"{type(e).__name__}: {e}") from e
 
@@ -79,7 +82,10 @@ def stream(base_url: str, payload: dict, *, key: str | None = None, timeout: flo
     try:
         r = urllib.request.urlopen(req, timeout=timeout)
     except urllib.error.HTTPError as e:
-        raise LLMError(f"HTTP {e.code}: {e.read()[:500].decode(errors='replace')}") from e
+        ra = (e.headers.get("Retry-After") if e.headers is not None else None) or ""
+        # V0.23 : délai demandé par le serveur (429 / 503), repris par fygo/resilience.py pour l'attente avant nouvel essai
+        raise LLMError(f"HTTP {e.code}{f' (retry-after={ra.strip()[:20]})' if ra.strip() else ''}: "
+                       f"{e.read()[:500].decode(errors='replace')}") from e
     except (urllib.error.URLError, TimeoutError, ConnectionError, OSError) as e:
         raise LLMError(f"{type(e).__name__}: {e}") from e
 

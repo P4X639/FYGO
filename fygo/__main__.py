@@ -79,6 +79,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--idempotence", action="store_true", help="registre des outils idempotents / non idempotents (contrôle de reprise)")
     p.add_argument("--data", metavar="DOSSIER", help="dossier autorisé de l'espace documentaire copié dans l'espace de travail "
                    "(donnees/, manifeste SHA-256 ; aucun code du dossier exécuté)")
+    p.add_argument("--recover", action="store_true", help="V0.23 : reprend les missions orphelines (processus disparu), au plus "
+                   "[missions] auto_resume_max fois chacune ; jamais celles dont l'étape interrompue avait agi")
+    p.add_argument("--dry-run", action="store_true", help="avec --recover : décisions seulement, rien n'est repris")
     p.add_argument("--active", action="store_true", help="missions non terminées et état réel de leur processus (avant un redémarrage)")
     p.add_argument("--droits", metavar="R1,R2", help="liste blanche des droits accordés à la mission (read, write, exec, net, kb, memory, "
                    "mcp, media) : chaque rôle du plan reçoit au plus l'intersection avec sa configuration (défaut : celle des rôles)")
@@ -89,6 +92,8 @@ def main(argv: list[str] | None = None) -> int:
                    "la mission dans la console web (V0.12)")
     p.add_argument("--doublon", action="store_true", help="autorise une mission au même objectif qu'une mission encore active "
                    "(V0.19 ; défaut : refusé)")
+    p.add_argument("--adresse", action="append", default=[], metavar="URL", help="adresse https écrite par l'utilisateur du chat "
+                   "(V0.23) : échappe aux seuls termes réservés si elle figure aussi dans l'objectif ; l'hôte reste soumis à net_allow_hosts")
     p.add_argument("--approuver-plan", metavar="EMPREINTE", help="avec --resume : approuve le plan présenté (empreinte affichée) et lance la mission")
     p.add_argument("--report", type=int, metavar="ID", help="rapport final avec preuves (étapes, contrôles, affirmations chiffrées, droits, livrables)")
     p = sub.add_parser("ingest", help="ingère des documents (texte, PDF, DOCX, XLSX, PPTX…) dans la mémoire, avec source citée")
@@ -272,6 +277,9 @@ def main(argv: list[str] | None = None) -> int:
         if a.active:
             out({"missions_actives": s.orchestrator.active()})
             return 0
+        if a.recover:
+            out({"reprise_orphelines": s.orchestrator.recover(dry=a.dry_run)})
+            return 0
         if a.pause is not None:
             out(s.orchestrator.pause(a.pause, a.reason))
             return 0
@@ -326,7 +334,8 @@ def main(argv: list[str] | None = None) -> int:
                 r = s.orchestrator.run(a.goal, repo=a.repo, test_cmd=a.tests, prepare=prepare,
                                        droits=None if a.droits is None else [x for x in a.droits.split(",") if x and x != "-"],
                                        bases=None if a.bases is None else [x for x in a.bases.split(",") if x and x != "-"],
-                                       valider_plan=a.valider_plan, lance_par=a.lance_par, autoriser_doublon=a.doublon)
+                                       valider_plan=a.valider_plan, lance_par=a.lance_par, autoriser_doublon=a.doublon,
+                                       adresses=a.adresse)
             except ValueError as e:                       # V0.19 : doublon refusé (ou dépôt invalide) : message, pas de trace
                 raise SystemExit(f"fygo mission : {e}")
             out(r)

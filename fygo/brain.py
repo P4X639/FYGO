@@ -1,6 +1,7 @@
 """FYGO Brain : routage de modèles fondé sur des mesures, escalade et validation croisée."""
 from __future__ import annotations
 
+import time
 from typing import Callable
 
 from . import llm
@@ -114,6 +115,7 @@ class Brain:
         messages = fold_system(messages)                 # V0.12 : un 2ᵉ message système est IGNORÉ par le gabarit de gpt-oss
         role, escalate, confidential = kw.pop("role", actor), kw.pop("escalate", False), kw.pop("confidential", False)
         advised = kw.pop("_advised", False)             # second essai interne : déjà conseillé
+        attempt, failed = kw.pop("_attempt", 0), tuple(kw.pop("_failed", ()))   # V0.23 : essais passagers sur CE modèle, modèles en échec
         m = self.cfg.models()[model] if model else None
         if m is not None and self.remote(m) and not self.remote_allowed(role, True, confidential)[0]:
             m = None                                    # modèle distant demandé mais interdit par le mode : repli local
@@ -131,6 +133,13 @@ class Brain:
             m = None                                    # budget refusé ou fournisseur en échec : basculement vers le local
         imposed = m is not None
         m = m or self.pick(category, prefer, "tools" if tools else "chat")
+        if not self.remote(m) and self._is_down(m.name):
+            # V0.23 : modèle en panne il y a moins de brain.down_s secondes → autre modèle local compatible, sans attendre
+            alt = self._alternate(m, tools, messages, kw, failed + (m.name,), category)
+            if alt is not None:
+                self.store.event("model_reassigned", {"from": m.name, "to": alt.name, "reason": "panne récente (disjoncteur)",
+                                                      "category": category}, mission_id, actor)
+                m = alt
         base, key = self.cfg.endpoint(m.endpoint)
         advisory = bool(self.cfg.get("routing.advisory", False))
         if advisory and not advised:
@@ -146,6 +155,27 @@ class Brain:
             r = llm.chat(base, m.name, messages, tools=tools, key=key, **kw)
         except llm.LLMError as e:
             self.store.event("llm_error", {"model": m.name, "category": category, "error": str(e)}, mission_id, actor)
+            from .resilience import backoff, quota, transient
+            if transient(e) and not self.remote(m):
+                # V0.23 (chantier D) : erreur passagère (429, 502-504, coupure) — même conversation, rien n'est rejoué
+                same = int(self.cfg.get("brain.transient_retries", 2))
+                if attempt < same:
+                    wait = backoff(attempt + 1, float(self.cfg.get("brain.backoff_s", 2.0)), float(self.cfg.get("brain.backoff_cap_s", 30.0)), e)
+                    self.store.event("llm_retry", {"model": m.name, "n": attempt + 1, "wait_s": wait, "quota": quota(e),
+                                                   "error": str(e)[:200]}, mission_id, actor)
+                    getattr(self, "_sleep", time.sleep)(wait)
+                    return self.chat(category, messages, tools=tools, model=m.name, mission_id=mission_id, actor=actor, retry=retry,
+                                     _advised=True, _attempt=attempt + 1, _failed=failed, role=role, **kw)
+                self._mark_down(m.name)
+                if len(failed) < int(self.cfg.get("brain.reassign_max", 2)):
+                    alt = self._alternate(m, tools, messages, kw, failed + (m.name,), category)
+                    if alt is not None:
+                        self.store.event("model_reassigned", {"from": m.name, "to": alt.name, "reason": "quota épuisé (HTTP 429)" if quota(e)
+                                                              else "erreur passagère répétée", "error": str(e)[:200], "category": category},
+                                         mission_id, actor)
+                        return self.chat(category, messages, tools=tools, model=alt.name, mission_id=mission_id, actor=actor, retry=retry,
+                                         _advised=True, _attempt=0, _failed=failed + (m.name,), role=role, **kw)
+                raise
             if not (retry and tools and "HTTP 500" in str(e)):
                 raise
             # mesuré (mission n°5) : presque toujours un appel d'outil coupé par max_tokens au milieu d'un long
@@ -169,6 +199,25 @@ class Brain:
             return self.chat(category, messages, tools=tools, model=m.name, mission_id=mission_id, actor=actor,
                              retry=False, _advised=True, **{**kw, "temperature": 0.7})
         return r
+
+    # --- V0.23 : disjoncteur et réaffectation locale -----------------------------------------------------------------
+    def _mark_down(self, name: str) -> None:
+        if not hasattr(self, "_down"):
+            self._down = {}
+        self._down[name] = time.time() + float(self.cfg.get("brain.down_s", 120))
+
+    def _is_down(self, name: str) -> bool:
+        return getattr(self, "_down", {}).get(name, 0) > time.time()
+
+    def _alternate(self, m: Model, tools, messages, kw: dict, exclude, category: str = "general") -> Model | None:
+        """Autre modèle LOCAL de même capacité, au contexte suffisant, ni en échec ni en panne : le meilleur d'abord.
+        Jamais un modèle distant (Brain.available les exclut ; revérifié ici)."""
+        from .resilience import tokens
+        need = tokens(messages) + int(kw.get("max_tokens", 2048) or 2048)
+        cands = [x for x in self.available("tools" if tools else "chat")
+                 if x.name not in exclude and x.name != m.name and not self.remote(x) and not self._is_down(x.name)
+                 and (x.ctx or 8192) >= min(need, m.ctx or 8192)]
+        return max(cands, key=lambda x: (self.quality(x, category)[0], -self.cost(x)), default=None)
 
     def _remote_chat(self, m: Model, category: str, messages: list, tools, mission_id, actor: str, kw: dict) -> dict | None:
         """Appel d'un modèle distant sous budget : réservation, appel, règlement du coût réel. None = à servir en local."""

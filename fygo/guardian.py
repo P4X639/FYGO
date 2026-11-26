@@ -562,7 +562,7 @@ class Guardian:
             cmd = argv
         else:
             raise Denied("exécution isolée indisponible (bwrap) et allow_unsandboxed_exec=false")
-        env = {"PATH": "/usr/bin:/bin", "HOME": "/tmp", "LANG": "C.UTF-8", "PYTHONDONTWRITEBYTECODE": "1",
+        env = {"PATH": "/usr/bin:/bin", "HOME": "/nonexistent", "XDG_CONFIG_HOME": "/nonexistent", "LANG": "C.UTF-8", "PYTHONDONTWRITEBYTECODE": "1",
                "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_SYSTEM": "/dev/null", "GIT_TERMINAL_PROMPT": "0"}
         try:
             p = subprocess.run(cmd, cwd=self.ws, capture_output=True, text=True, timeout=timeout, env=env, preexec_fn=self._limits())
@@ -647,6 +647,10 @@ class Guardian:
             if after_sep or not a.startswith("-"):
                 if not after_sep and a.startswith(":") and "(" in a and command != "grep":
                     raise Denied("syntaxe magique de chemin refusée")
+                # V0.23 (validation) : un chemin absolu, « ~ » ou une remontée « .. » sort du dépôt — et « git diff A B »
+                # avec un chemin hors du dépôt bascule SEUL en --no-index (lecture de /etc/hostname constatée sans bwrap)
+                if a.startswith(("/", "~")) or a == ".." or a.startswith("../") or "/../" in a or ":../" in a or a.endswith(("/..", ":..")):
+                    raise Denied(f"chemin hors du dépôt refusé : {a!r}")
                 out.append(a)
             elif a == "--":
                 after_sep = True
@@ -681,9 +685,36 @@ class Guardian:
         # .git doit être un vrai dossier : un fichier « gitdir: » (worktree, sous-module) pointerait hors du dépôt
         if git.is_symlink() or not git.is_dir():
             raise Denied("dépôt refusé : .git n'est pas un dossier ordinaire (worktree, sous-module ou lien)")
-        if (git / "objects" / "info" / "alternates").exists():
+        if (git / "objects" / "info" / "alternates").exists() or (git / "objects" / "info" / "http-alternates").exists():
             raise Denied("dépôt refusé : objets empruntés à un autre dépôt (alternates)")
+        # V0.23 (validation) : « commondir » (worktree lié) et liens symboliques dans .git renverraient vers un autre dossier
+        if (git / "commondir").exists() or (git / "config.worktree").exists() or any(c.is_symlink() for c in git.iterdir()):
+            raise Denied("dépôt refusé : .git renvoie ailleurs (commondir, config.worktree ou lien symbolique)")
+        self._git_config_ok(git / "config")
         return root
+
+    # clés de configuration de dépôt admises : aucune ne lance de programme ni ne renvoie vers un autre fichier. Tout le reste
+    # (filter.*.clean/smudge/process, diff.*.command/textconv, core.fsmonitor, core.sshCommand, include*, alias.*,
+    # uploadpack.*, extensions.partialclone…) fait refuser le dépôt : liste blanche plutôt que liste noire (V0.23, un
+    # filtre « clean » piégé s'exécutait sur « git diff » et « ls-files -m », constaté hors bwrap)
+    GIT_CONFIG_OK = re.compile(r"(core\.(repositoryformatversion|filemode|bare|logallrefupdates|ignorecase|precomposeunicode|"
+                               r"symlinks|autocrlf|eol|safecrlf)|remote\.[^.]+\.(url|fetch|pushurl)|branch\.[^.]+\.(remote|merge|rebase)|"
+                               r"user\.(name|email)|init\.defaultbranch|gc\.auto|i18n\.\w+|pull\.rebase|advice\.\w+|"
+                               r"extensions\.objectformat|color\.[\w.-]+)")
+
+    def _git_config_ok(self, conf: Path) -> None:
+        if not conf.exists():
+            return
+        if conf.is_symlink() or not conf.is_file():
+            raise Denied("dépôt refusé : .git/config n'est pas un fichier ordinaire")
+        p = subprocess.run(["/usr/bin/git", "config", "--file", str(conf), "--no-includes", "--name-only", "--list"],
+                           capture_output=True, text=True, timeout=10,
+                           env={"PATH": "/usr/bin:/bin", "HOME": "/nonexistent", "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": "/dev/null"})
+        if p.returncode:
+            raise Denied("dépôt refusé : configuration illisible")
+        bad = sorted({k for k in p.stdout.split() if not self.GIT_CONFIG_OK.fullmatch(k.lower())})
+        if bad:
+            raise Denied("dépôt refusé : configuration non admise en lecture seule (" + ", ".join(bad[:6]) + ") — à retirer par le propriétaire")
 
     def _t_git_read(self, repo: str, command: str, args=None) -> str:
         root = self._git_repo(repo)
@@ -706,7 +737,7 @@ class Guardian:
             cmd = [x if x != "safe.directory=/repo" else f"safe.directory={root}" for x in cmd]
         else:
             raise Denied("exécution isolée indisponible (bwrap)")
-        env = {"PATH": "/usr/bin:/bin", "HOME": "/tmp", "LANG": "C.UTF-8", "GIT_CONFIG_NOSYSTEM": "1",
+        env = {"PATH": "/usr/bin:/bin", "HOME": "/nonexistent", "XDG_CONFIG_HOME": "/nonexistent", "LANG": "C.UTF-8", "GIT_CONFIG_NOSYSTEM": "1",
                "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_TERMINAL_PROMPT": "0", "GIT_OPTIONAL_LOCKS": "0", "GIT_PAGER": "cat",
                "PAGER": "cat", "GIT_NO_LAZY_FETCH": "1", "GIT_ALLOW_PROTOCOL": "", "GIT_ATTR_NOSYSTEM": "1"}
         try:

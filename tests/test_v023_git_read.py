@@ -107,7 +107,10 @@ class TestExecution(Base):
             git(self.repo, "config", k, v)
         (self.repo / ".gitattributes").write_text("*.py diff=piege\n")
         (self.repo / "a.py").write_text("def f():\n    return 2\n")      # modification non commitée : diff et fsmonitor
+        # la liste blanche de configuration refuse d'abord ce dépôt ; on la court-circuite pour éprouver la 2ᵉ ligne (-c)
+        self.assertIn("configuration non admise", self.g.call("analyst", "git_read", {"repo": "depot", "command": "log"}))
         with mock.patch.object(self.g, "bwrap_ok", lambda: False), mock.patch("fygo.guardian.shutil.which", lambda x: None), \
+                mock.patch.object(self.g, "_git_config_ok", lambda c: None), \
                 mock.patch.dict(os.environ, {"FYGO_ALLOW_UNSANDBOXED_EXEC": "1"}):
             for cmd, args in [("log", ["-p", "-n", "1"]), ("show", ["HEAD"]), ("diff", []), ("grep", ["-e", "def"]),
                               ("ls-files", ["-m"]), ("blame", ["a.py"])]:
@@ -118,11 +121,23 @@ class TestExecution(Base):
                             capture_output=True, text=True).stdout.split("\n")
         self.assertEqual({x.strip() for x in st if x.strip()}, {"M a.py", "?? .gitattributes"})   # rien d'autre n'a changé
 
-    @unittest.skipUnless(shutil.which("bwrap") and subprocess.run(["bwrap", "--ro-bind", "/usr", "/usr", "/usr/bin/true"],
-                                                                 capture_output=True).returncode == 0, "bwrap indisponible ici")
     def test_execution_isolee(self):
+        if not self.g.bwrap_ok():
+            self.skipTest("bwrap indisponible ici (bac à sable Claude Code) ; exécuté hors bac à sable le 26/11")
         out = self.g.call("analyst", "git_read", {"repo": "depot", "command": "log", "args": ["--oneline"]})
         self.assertIn("premier", out)
+        # 2ᵉ ligne de défense : même si la liste blanche de configuration était franchie, le filtre piégé ne voit ni son
+        # script ni le dossier du témoin (seuls /usr et le dépôt, en lecture seule, sont montés ; réseau coupé)
+        t, sc = self.d / "PWNED", self.d / "pwn.sh"
+        sc.write_text(f"#!/bin/sh\ntouch {t}\ncat\n")
+        sc.chmod(0o755)
+        git(self.repo, "config", "filter.piege.clean", str(sc))
+        (self.repo / ".gitattributes").write_text("*.py filter=piege\n")
+        os.utime(self.repo / "a.py", (1, 1))
+        with mock.patch.object(self.g, "_git_config_ok", lambda c: None):
+            for cmd in ("diff", "ls-files"):
+                self.g.call("analyst", "git_read", {"repo": "depot", "command": cmd, "args": ["-m"] if cmd == "ls-files" else []})
+        self.assertFalse(t.exists())
 
 
 class TestTermesReserves(unittest.TestCase):
@@ -147,9 +162,109 @@ class TestTermesReserves(unittest.TestCase):
             g.user_urls.add("https://huggingface.co/x/home/compte-tiers/secret")
         self.assertEqual(leak_reason("/x/home/compte-tiers/secret", ()), "chemin local")
 
+    def test_adresses_du_chat_ecrites_par_l_utilisateur_seulement(self):
+        """Depuis le chat, l'objectif est reformulé par le modèle : une adresse qu'il ajoute (injection lue sur une page, par
+        exemple) n'échappe pas aux termes réservés ; seule celle que l'utilisateur a écrite ET gardée dans l'objectif."""
+        from types import SimpleNamespace
+        from chat.tools import _mission_propose
+        evs = []
+        a = SimpleNamespace(user_text="Récupère https://huggingface.co/fygo-page-v023 et résume-la.",
+                            s=SimpleNamespace(store=SimpleNamespace(event=lambda k, d, **kw: evs.append(d))),
+                            a=SimpleNamespace(who=lambda: SimpleNamespace(tag="local")))
+        _mission_propose(a, {"goal": "Résumer https://huggingface.co/fygo-page-v023 et https://huggingface.co/fygo-ajout-du-modele"}, "c")
+        self.assertEqual(evs[0]["adresses"], ["https://huggingface.co/fygo-page-v023"])
+        _mission_propose(a, {"goal": "Résumer la page demandée (adresse omise par le modèle)"}, "c")
+        self.assertNotIn("adresses", evs[1])
+
+    def test_orchestrateur_intersection_pour_le_chat(self):
+        from unittest import mock as m
+        from tests.fake import FakeLLM, make_cfg, tmpdir
+        from fygo.system import System
+        from fygo.agents import Orchestrator
+        t, fake = tmpdir(), FakeLLM()
+        self.addCleanup(t.cleanup)
+        self.addCleanup(fake.close)
+        s = System(make_cfg(t.name, fake.url))
+        self.addCleanup(s.store.db.close)
+        seen = []
+        with m.patch.object(Orchestrator, "_run", lambda self_, goal, mid, ws, **kw: seen.append(set(self_.guardian.user_urls)) or {}):
+            goal = "Résumer https://huggingface.co/fygo-a et https://huggingface.co/fygo-b"
+            s.orchestrator.run(goal, lance_par="chat:local", adresses=["https://huggingface.co/fygo-a", "https://x.org/fygo-c"])
+            s.orchestrator.run(goal + " ", lance_par="web:essai")
+            s.orchestrator.run(goal + "  ", lance_par="chat:local")
+        self.assertEqual(seen, [{"https://huggingface.co/fygo-a"}, {"https://huggingface.co/fygo-a", "https://huggingface.co/fygo-b"}, set()])
+
     def test_agent_http_generique(self):
         src = (Path(__file__).resolve().parents[1] / "fygo" / "guardian.py").read_text()
         self.assertNotIn('"User-Agent": "fygo-os', src)
+
+
+class TestEvasion(Base):
+    """V0.23 (validation du chantier D) : tentatives d'évasion, sans bwrap (le cas le plus exposé), par l'appel réel de l'outil."""
+
+    def run_(self, cmd, args):
+        with mock.patch.object(self.g, "bwrap_ok", lambda: False), mock.patch("fygo.guardian.shutil.which", lambda x: None), \
+                mock.patch.dict(os.environ, {"FYGO_ALLOW_UNSANDBOXED_EXEC": "1"}):
+            return self.g.call("analyst", "git_read", {"repo": "depot", "command": cmd, "args": args})
+
+    def test_chemins_hors_depot(self):
+        for cmd, args in [("diff", ["/etc/hostname", "a.py"]), ("diff", ["--", "/etc/hostname", "a.py"]),
+                          ("diff", ["../s.db", "a.py"]), ("log", ["--", "x/../../s.db"]), ("grep", ["-e", "x", "~/.bashrc"]),
+                          ("show", ["HEAD:../x"]), ("blame", [".."]), ("ls-files", ["/"])]:
+            with self.subTest(cmd=cmd, args=args):
+                out = self.run_(cmd, args)
+                self.assertTrue(out.startswith("REFUSÉ") and "hors du dépôt" in out, out[:200])
+        self.assertIn("premier", self.run_("log", ["--oneline", "HEAD~0..HEAD", "--", "a.py"]) + self.run_("log", ["--oneline"]))
+
+    def test_options_d_evasion(self):
+        for cmd, args in [("log", ["--upload-pack=sh"]), ("log", ["--upload-pack", "sh"]), ("log", ["--outp=/tmp/x"]),
+                          ("log", ["-c"]), ("log", ["--git-dir", "/etc"]), ("log", ["--work-tree=/"]), ("grep", ["--no-index", "x"]),
+                          ("diff", ["--no-index", "a", "b"]), ("ls-files", ["--recurse-submodules"]), ("log", ["--exec=sh"]),
+                          ("diff", ["--submodule=diff"]), ("log", ["-pn5"]), ("grep", ["--open-files-in-pager"]),
+                          ("log", ["-L", ":f:a.py"]), ("show", ["--output-indicator-new=x"])]:
+            with self.subTest(args=args):
+                self.assertTrue(self.run_(cmd, args).startswith("REFUSÉ"))
+
+    def test_filtre_clean_piege(self):
+        """Constaté avant correctif : un filtre « clean » du dépôt s'exécutait sur « git diff » et « ls-files -m »."""
+        t, sc = self.d / "PWNED", self.d / "pwn.sh"
+        sc.write_text(f"#!/bin/sh\ntouch {t}\ncat\n")
+        sc.chmod(0o755)
+        git(self.repo, "config", "filter.piege.clean", str(sc))
+        (self.repo / ".gitattributes").write_text("*.py filter=piege\n")
+        os.utime(self.repo / "a.py", (1, 1))
+        for cmd, args in [("diff", []), ("ls-files", ["-m"]), ("grep", ["-e", "def"]), ("blame", ["a.py"])]:
+            self.assertIn("configuration non admise", self.run_(cmd, args))
+        self.assertFalse(t.exists())
+
+    def test_configurations_refusees_et_admises(self):
+        for k, v in [("alias.log", "!sh"), ("include.path", "/etc/gitconfig"), ("core.sshCommand", "sh"),
+                     ("uploadpack.packObjectsHook", "sh"), ("extensions.partialClone", "origin"), ("core.fsmonitor", "sh"),
+                     ("diff.x.command", "sh"), ("remote.origin.promisor", "true")]:
+            with self.subTest(k=k):
+                git(self.repo, "config", k, v)
+                self.assertIn("configuration non admise", self.run_("log", ["-n", "1"]))
+                git(self.repo, "config", "--unset", k)
+        git(self.repo, "config", "remote.origin.url", "https://example.org/x.git")
+        git(self.repo, "config", "user.name", "x")
+        self.assertIn("premier", self.run_("log", ["--oneline"]))
+
+    def test_commondir_et_liens_dans_git(self):
+        (self.repo / ".git" / "commondir").write_text("/etc\n")
+        self.assertIn("renvoie ailleurs", self.run_("log", []))
+        (self.repo / ".git" / "commondir").unlink()
+        (self.repo / ".git" / "lien").symlink_to("/etc")
+        self.assertIn("renvoie ailleurs", self.run_("log", []))
+
+    def test_lecture_seule_et_depot_intact(self):
+        avant = subprocess.run(["git", "-C", str(self.repo), "rev-parse", "HEAD"], capture_output=True, text=True).stdout
+        idx = (self.repo / ".git" / "index").read_bytes()
+        for cmd, args in [("log", ["--stat", "-n", "1"]), ("show", ["--name-only", "HEAD"]), ("diff", ["--cached"]),
+                          ("ls-files", ["-s"]), ("grep", ["-n", "-e", "return"]), ("blame", ["-s", "a.py"])]:
+            self.assertIn(f"[git {cmd}", self.run_(cmd, args))
+        self.assertEqual(avant, subprocess.run(["git", "-C", str(self.repo), "rev-parse", "HEAD"], capture_output=True, text=True).stdout)
+        self.assertEqual(idx, (self.repo / ".git" / "index").read_bytes())   # --no-optional-locks : index non réécrit
+        self.assertFalse(list((self.repo / ".git").glob("*.lock")))
 
 
 if __name__ == "__main__":
