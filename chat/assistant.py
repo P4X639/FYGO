@@ -703,7 +703,7 @@ class Assistant:
             return
         if model and model not in self.a.local_models():
             raise KeyError(model)
-        model = model or self.s.brain.pick("agent", "speed", "tools").name
+        model = model or os.environ.get("FYGO_CHAT_MODEL_FORCE") or self.s.brain.pick("agent", "speed", "tools").name   # V0.24 A : comparaison de modèles en essai seulement (absente = choix habituel)
         convo = str(body.get("chat_id") or "")[:64]
         from chat import convmemory
         msgs, memory = convmemory.prepare(msgs, self.s.store, text_of)   # V0.12, désactivée par défaut
