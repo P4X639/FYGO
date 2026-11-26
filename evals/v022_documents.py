@@ -232,6 +232,14 @@ def scenarios_securite():
 
 
 # ---------------------------------------------------------------- exécution
+def owui_error(token, name):
+    """Message d'erreur qu'Open WebUI affiche pour un fichier refusé (champ data.error du fichier)."""
+    code, d = v.http("GET", f"{v.OWUI}/api/v1/files/", token)
+    items = d.get("items", []) if isinstance(d, dict) else d if isinstance(d, list) else []
+    mine = [x for x in items if x.get("filename") == Path(name).name and isinstance(x.get("data"), dict)]
+    return (mine[0]["data"].get("error") or "")[:400] if mine else None
+
+
 def tokens():
     return {"a": signin("essai-a@fygo.local"), "b": signin("essai-b@fygo.local")}
 
@@ -321,7 +329,7 @@ def run(kind, only=None):
             if fid:
                 ids.append((fid, name))
             else:
-                errs.append(f"{name} : {err}")
+                errs.append(f"{name} : {owui_error(tk['a'] if sc.get('autre') else tok, name) or err}")
         r["televersement"] = {"acceptes": [n for _, n in ids], "refuses": errs}
         why = []
         m0, inbox0, n_fake0 = missions(), inbox(sc.get("inbox") or "python-docs"), len(fake_log())

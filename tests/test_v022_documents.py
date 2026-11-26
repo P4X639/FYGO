@@ -144,3 +144,40 @@ class TestExtraction(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestSuite(unittest.TestCase):
+    def test_recall_par_compte(self):
+        with tempfile.TemporaryDirectory() as d:
+            st = D.Store(Path(d), "k")
+            st.save("alice", {"sha": "a" * 24, "name": "r.pdf", "passages": ["p1", "p2"], "where": ["p. 1", "p. 2"]})
+            got = st.recall("alice", "a" * 24)
+            self.assertEqual((got["name"], got["passages"], got["where"]), ("r.pdf", ["p1", "p2"], ["p. 1", "p. 2"]))
+            self.assertIsNone(st.recall("bob", "a" * 24))                 # autre compte : rien
+            self.assertIsNone(st.recall("alice", "../../x"))
+
+    def test_suite_sans_piece_jointe(self):
+        with tempfile.TemporaryDirectory() as d:
+            st = D.Store(Path(d), "k")
+            st.save("owner", {"sha": "c" * 24, "name": "r.pdf", "passages": ["Le budget est de 1 240 000 euros."], "where": ["p. 3"]})
+            oid = st.owner_id("owner")
+            prev = f"Réponse [r.pdf, p. 3, passage 1](http://x/document/{oid}/{'c' * 24}/1?s=abc)\n\n---\n_Document temporaire : rien…_"
+            a = mock.Mock()
+            a.who.return_value = mock.Mock(user="owner", role="owner", tag="t")
+            a.system.cfg = Cfg()
+            a.system.cfg.path = lambda *x: Path(d).parent
+            a.key, a.public = "k", "http://x"
+            with mock.patch.object(D, "Store", lambda root, key, ttl: st), mock.patch.dict(os.environ, {"FYGO_CHAT_DOCS": "1"}):
+                seen = {}
+
+                def call(msgs):
+                    seen["m"] = msgs
+                    return "Le budget est de 1 240 000 euros [D1§1]."
+                out = D.answer(a, {"messages": [{"role": "user", "content": "Budget ?"}, {"role": "assistant", "content": prev},
+                                                {"role": "user", "content": "Et le budget ?"}]}, call)
+            self.assertIn("1 240 000", out)
+            self.assertIn("p. 3", out)
+            self.assertIn("relus", out)
+            # sans pied « Document temporaire » au tour précédent : chemin habituel
+            with mock.patch.dict(os.environ, {"FYGO_CHAT_DOCS": "1"}):
+                self.assertIsNone(D.answer(a, {"messages": [{"role": "assistant", "content": "Bonjour"}, {"role": "user", "content": "Et le budget ?"}]}, call))

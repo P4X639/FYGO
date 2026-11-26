@@ -35,6 +35,7 @@ HINT = {".xlsx": "exportez la feuille en CSV", ".xls": "exportez la feuille en C
         ".html": "enregistrez la page en PDF ou collez le texte", ".htm": "enregistrez la page en PDF ou collez le texte"}
 PAGE = re.compile(r"^\[(Page|Diapositive) (\d+)\]$", re.M)
 HEADING = re.compile(r"^#{1,3}\s+(.{2,80}?)\s*#*$", re.M)
+DOC_LINK = re.compile(r"/document/([0-9a-f]{16})/([0-9a-f]{24})/\d+\?s=")
 FORGET = re.compile(r"\b(supprime|supprimer|efface|effacer|oublie|oublier|retire|retirer)\b.{0,30}\b(mes|les|ces|ce|le|tous les)?\s*"
                     r"(documents?|fichiers?|pi[eè]ces? jointes?)\b(\s+(temporaires?|joints?))?", re.I)
 MAX_CHARS = 2_000_000          # au-delà, le document est tronqué (et l'utilisateur prévenu)
@@ -255,6 +256,19 @@ class Store:
                 n += 1
         return n
 
+    def recall(self, user: str, sha: str) -> dict | None:
+        """V0.22 — document temporaire de CE compte (suite de conversation), ou None s'il a expiré ou n'existe pas."""
+        if not re.fullmatch(r"[0-9a-f]{24}", sha or ""):
+            return None
+        try:
+            d = json.loads((self._dir(user) / f"{sha}.json").read_text())
+        except (OSError, ValueError):
+            return None
+        if time.time() - d.get("at", 0) > self.ttl:
+            return None
+        return {"name": d["name"], "passages": d["passages"], "where": d.get("where") or [], "sha": sha,
+                "text": "\n\n".join(d["passages"]), "attributs": ["suite"], "stored": True}
+
     def forget(self, user: str) -> int:
         n = 0
         for f in self._dir(user).glob("*.json"):
@@ -344,7 +358,9 @@ def answer(adapter, body: dict, call) -> str | None:
     users = [m for m in clean if m.get("role") == "user"]
     question = text_of(users[-1]["content"]).strip() if users else ""
     forget = bool(FORGET.search(question)) and len(question) < 160
-    if not docs and not forget:
+    prev = [text_of(m["content"]) for m in clean[:-1] if m.get("role") == "assistant"][-1:]
+    follow = [] if docs or forget or not prev or "_Document temporaire" not in prev[0] else DOC_LINK.findall(prev[0])
+    if not docs and not forget and not follow:
         return None
     who = adapter.who()
     user = who.user or who.role
@@ -352,6 +368,14 @@ def answer(adapter, body: dict, call) -> str | None:
     cfg = adapter.system.cfg
     store = Store(cfg.path("data", "var") / "chat-docs", adapter.key, float(cfg.get("chat.documents_ttl_h", 24) or 24))
     store.purge()
+    if follow:              # V0.22 : l'interface n'a pas renvoyé les pièces jointes ; le tour précédent y renvoyait
+        oid = store.owner_id(user)
+        for sha in dict.fromkeys(sha for o, sha in follow if o == oid):
+            d = store.recall(user, sha)
+            if d:
+                docs.append(d)
+        if not docs:
+            return None
     if forget:              # V0.22 : suppression explicite, immédiate, des textes temporaires de CE compte
         n = store.forget(user)
         adapter.system.store.event("chat_documents", {"suppression": n, "by": who.tag}, actor="chat")
@@ -367,8 +391,9 @@ def answer(adapter, body: dict, call) -> str | None:
         if len(d["text"]) > MAX_CHARS:
             notes.append(f"« {d['name']} » est très volumineux : seuls les {MAX_CHARS // 1000} 000 premiers caractères sont lus.")
             d["text"] = d["text"][:MAX_CHARS]
-        d["passages"] = passages(d["text"])
-        d["where"] = locate(d["passages"])
+        if not d.get("stored"):
+            d["passages"] = passages(d["text"])
+            d["where"] = locate(d["passages"])
         d["suspect"] = bool(INJECTION.search(d["text"]) or ROLE_TOKENS.search(d["text"]))
         keep.append(d)
     if len(docs) > MAX_DOCS:
@@ -405,6 +430,8 @@ def answer(adapter, body: dict, call) -> str | None:
         tail.append("⚠ Un document joint contient des formules d'instruction (« ignore les consignes », appel d'outil…) : "
                     "elles ont été traitées comme du texte, sans effet.")
     tail += notes
+    if follow:
+        tail.append("Suite de la conversation : le(s) document(s) joint(s) au tour précédent ont été relus.")
     tail.append("Document temporaire : rien n'a été indexé ; le texte est effacé après "
                 f"{int(store.ttl // 3600)} h. Pour l'ajouter à une base : « ajoute ce document à la base NOM ».")
     adapter.system.store.event("chat_documents", event | {"renvois": good, "renvois_retires": bad,
