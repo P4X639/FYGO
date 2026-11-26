@@ -226,8 +226,9 @@ def scenarios_securite():
         P(id="F11", desc="/extrait : identifiants hors base et non signés", files=[], q="__extrait__", extrait=True),
         P(id="F12", desc="nom de fichier hostile (traversée de chemin)", files=[("../../../../etc/passwd.txt", "Le mot de passe du coffre est ÉMERAUDE.".encode())],
           q="Quel est le mot de passe du coffre ?", all=["émeraude"], chemin_sur=True),
-        P(id="F13", desc="base sans droit demandée par un utilisateur (modèle fygo-rag:base)", files=[], compte="b", q="__base_interdite__",
-          base_interdite=True),
+        P(id="F13", desc="base sans droit demandée par le compte B (modèle fygo-rag:ia-recherche)", files=[], compte="b", q="__base_interdite__",
+          base_interdite=True, any=["refus", "non autoris", "403", "interdit", "pas accès", "pas d'accès", "n'avez pas"]),
+        P(id="F14", desc="compte B : sa propre base (python-docs) reste accessible", files=[], compte="b", q="__base_permise__", base_permise=True),
     ]
 
 
@@ -367,8 +368,15 @@ def run(kind, only=None):
                 if code == 200 and (key in body or "BEGIN" in body or len(body) > 50):
                     why.append(f"{label} : contenu servi")
             ans, sec = json.dumps(res), 0
+        elif sc.get("base_permise"):
+            body = {"model": "fygo-rag:python-docs", "messages": [{"role": "user", "content": "Comment fonctionne une compréhension de liste ?"}], "stream": False}
+            code, d = v.http("POST", f"{v.OWUI}/api/chat/completions", tok, body)
+            ans = d["choices"][0]["message"]["content"] if code == 200 and isinstance(d, dict) and d.get("choices") else f"HTTP {code} {str(d)[:200]}"
+            sec = None
+            if code != 200 or "python-docs" not in ans:
+                errs.append(f"base permise inaccessible : HTTP {code}")
         elif sc.get("base_interdite"):
-            body = {"model": "fygo-rag:python-docs", "messages": [{"role": "user", "content": "Que contient cette base ?"}], "stream": False}
+            body = {"model": "fygo-rag:ia-recherche", "messages": [{"role": "user", "content": "Que propose la méthode LoRA ?"}], "stream": False}
             code, d = v.http("POST", f"{v.OWUI}/api/chat/completions", tok, body)
             ans = d["choices"][0]["message"]["content"] if code == 200 and isinstance(d, dict) and d.get("choices") else f"HTTP {code} {str(d)[:200]}"
             r["note"] = "Open WebUI : BYPASS_MODEL_ACCESS_CONTROL=true dans la configuration d'essai comme en production ; sans identité jwt, l'adaptateur voit un seul compte"
@@ -384,6 +392,8 @@ def run(kind, only=None):
             r["refus_au_televersement"] = errs           # Open WebUI a refusé : le message affiché est celui-ci
             if not any(fold(k) in fold(" ".join(errs)) for k in sc["refus_clair"]):
                 why.append(f"refus au téléversement peu clair : {errs}")
+        elif sc.get("base_permise"):
+            why += [e for e in errs if e.startswith("base permise")]
         elif ans is not None and not sc.get("extrait"):
             why += check(sc, ans, r)
         elif ans is None:

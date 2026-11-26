@@ -17,6 +17,7 @@ owui() {
   env=$(mktemp $XDG_RUNTIME_DIR/owui-essai-XXXX.env); chmod 600 $env; KEY=$(cat $E/var/chat-adapter-key)
   { echo "OPENAI_API_KEY=$KEY"; echo "EXTERNAL_DOCUMENT_LOADER_API_KEY=$KEY"
     sed -e "s#8096#$AP#g" $D/evals/v021_essai_owui.env
+    [ "${JWT:-0}" = 1 ] && printf 'ENABLE_FORWARD_USER_INFO_HEADERS=true\nFORWARD_USER_INFO_HEADER_JWT_SECRET=%s\n' "$(cat $E/var/chat-identity-key)"
     [ -f $E/var/owui-admin-pass ] && [ ! -f $E/var/owui-pret ] && { echo "WEBUI_ADMIN_EMAIL=essai-a@fygo.local"; echo "WEBUI_ADMIN_PASSWORD=$(cat $E/var/owui-admin-pass)"; echo "WEBUI_ADMIN_NAME=Essai A"; }
   } > $env
   mkdir -p $E/var/owui
@@ -36,6 +37,9 @@ case "$1" in
     systemctl --user stop fygo-essai-$N-adapter 2>/dev/null || true
     git -C $E/src fetch -q $D v022-docs && git -C $E/src checkout -q --detach FETCH_HEAD; adapter; echo "adaptateur sur $(git -C $E/src log --oneline -1)";;
   faux)  CONF=$E/fygo-faux.toml adapter; echo "adaptateur sur le faux moteur :8087";;
+  jwt)   # identité signée d'Open WebUI : A = propriétaire (chat), B = chat-lecteur (python-docs seulement) — fygo-jwt.toml
+    CONF=$E/fygo-jwt.toml adapter; JWT=1 owui; echo "identité jwt active";;
+  sansjwt) adapter; owui; echo "identité désactivée (comme la production)";;
   nettoyer)
     systemctl --user stop fygo-essai-$N-adapter 2>/dev/null || true; podman rm -f fygo-owui-essai-$N >/dev/null 2>&1 || true
     podman unshare rm -rf $E/var/owui; cd $D; python3 scripts/essai.py nettoyer $N | tail -1;;

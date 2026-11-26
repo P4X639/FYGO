@@ -135,7 +135,9 @@ def neutralize(text: str) -> str:
 def passages(text: str) -> list[str]:
     out, cur = [], ""
     for para in re.split(r"\n\s*\n", text):
-        if len(cur) + len(para) > PASSAGE and cur:
+        # V0.22 : un titre ou un changement de page ouvre un nouveau passage (renvois « p. N » et « section » exacts)
+        boundary = bool(re.match(r"\s*(#{1,3}\s|\[(Page|Diapositive) \d+\])", para))
+        if cur.strip() and (len(cur) + len(para) > PASSAGE or (boundary and len(cur) > 200)):
             out.append(cur.strip())
             cur = ""
         while len(para) > PASSAGE:

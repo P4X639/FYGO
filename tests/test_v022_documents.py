@@ -181,3 +181,15 @@ class TestSuite(unittest.TestCase):
             # sans pied « Document temporaire » au tour précédent : chemin habituel
             with mock.patch.dict(os.environ, {"FYGO_CHAT_DOCS": "1"}):
                 self.assertIsNone(D.answer(a, {"messages": [{"role": "assistant", "content": "Bonjour"}, {"role": "user", "content": "Et le budget ?"}]}, call))
+
+
+class TestDecoupage(unittest.TestCase):
+    def test_un_passage_par_section(self):
+        t = "\n\n".join(f"# {i}. Titre {i}\n\n" + f"Texte de la section {i}. " * 15 for i in range(1, 4))
+        ps = D.passages(t)
+        self.assertEqual(len(ps), 3)
+        self.assertEqual(D.locate(ps), ["« 1. Titre 1 »", "« 2. Titre 2 »", "« 3. Titre 3 »"])
+
+    def test_un_passage_par_page(self):
+        t = "\n\n".join(f"[Page {i}]\nContenu de la page {i}. " + "x " * 120 for i in range(1, 4))
+        self.assertEqual(D.locate(D.passages(t)), ["p. 1", "p. 2", "p. 3"])
