@@ -4,6 +4,11 @@ Cas : question sans base (choix automatique expliqué), une base par `@`, deux b
 les choix, abstention, renvoi cliquable de l'assistant. Chaque lien de source est ouvert et comparé à l'extrait en base.
 → var/choice-validation.json      Usage (hors bac à sable, services lancés) : python3 -m chat.validate_choice
 """
+
+import sys as _sys_aide
+if __name__ == "__main__" and any(_a in ("-h", "--help", "--version") for _a in _sys_aide.argv[1:]):   # V0.22 : aide sans aucun effet (audit docs/V022-SECURITE.md)
+    print(__doc__ or "Pas d'aide : lire l'en-tête du fichier.")
+    _sys_aide.exit(0)
 import json
 import re
 import sys

@@ -10,6 +10,11 @@ Les fiches sont privées (aucun droit accordé à d'autres comptes) : les droits
   python3 -I scripts/openwebui-models.py --reset    supprimer les fiches FYGO : retour à la liste brute de l'adaptateur
 Hors bac à sable, services lancés. Le jeton de session est obtenu en mémoire et jamais affiché.
 """
+
+import sys as _sys_aide
+if __name__ == "__main__" and any(_a in ("-h", "--help", "--version") for _a in _sys_aide.argv[1:]):   # V0.22 : aide sans aucun effet (audit docs/V022-SECURITE.md)
+    print(__doc__ or "Pas d'aide : lire l'en-tête du fichier.")
+    _sys_aide.exit(0)
 import json
 import re
 import sys

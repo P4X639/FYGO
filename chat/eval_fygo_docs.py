@@ -5,6 +5,11 @@ des bases). Par question : éléments de commande attendus présents, renvoi ver
 Par l'adaptateur dans le processus (vrais modèles, vraies bases ; pas Open WebUI). → var/fygo-docs-eval.json
 Usage (hors bac à sable, services lancés) : python3 -m chat.eval_fygo_docs
 """
+
+import sys as _sys_aide
+if __name__ == "__main__" and any(_a in ("-h", "--help", "--version") for _a in _sys_aide.argv[1:]):   # V0.22 : aide sans aucun effet (audit docs/V022-SECURITE.md)
+    print(__doc__ or "Pas d'aide : lire l'en-tête du fichier.")
+    _sys_aide.exit(0)
 import json
 import os
 import re

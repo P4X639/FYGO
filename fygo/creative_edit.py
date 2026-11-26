@@ -210,7 +210,9 @@ class Editor:
     def __init__(self, creative, root: Path | None = None, input_roots: list[Path] | None = None):
         self.cr, cfg = creative, creative.cfg
         self.root = Path(root or cfg.base / str(cfg.get("creative.edit.root", "var/creative/projects"))).resolve()
-        roots = input_roots or [cfg.base / r for r in (cfg.get("creative.edit.input_roots", ["var/creative", "var/media/chat"]) or [])]
+        # V0.22 : « var/… » désigne le dossier de données (cohérent avec Adapter.media_dir ; identique en production)
+        roots = input_roots or [(cfg.data_dir / r[4:]) if r.startswith("var/") else cfg.base / r
+                                for r in (cfg.get("creative.edit.input_roots", ["var/creative", "var/media/chat"]) or [])]
         self.input_roots = [Path(os.path.expanduser(str(r))).resolve() for r in roots]
 
     def _dir(self, name: str) -> Path:

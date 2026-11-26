@@ -112,6 +112,9 @@ class Bilingual:
             db.commit()
 
     def stats(self) -> dict:
+        if self._db is None and not self.path.exists():      # V0.22 : une consultation ne crée pas le fichier de cache
+            return {"fichier": str(self.path), "entrees": 0, "entrees_courantes": 0, "obsoletes": 0, "lectures_cache": 0,
+                    "version": self.version, "prompt": PROMPT_VERSION, "modele": self.model, "effort": self.effort, "absent": True}
         with self._lock:
             db = self._conn()
             cur = db.execute("SELECT COUNT(*), COALESCE(SUM(lectures),0) FROM t WHERE version=? AND prompt=? AND modele=? AND effort=?",

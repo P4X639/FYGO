@@ -85,4 +85,7 @@ def answers() -> int:
 
 
 if __name__ == "__main__":
+    if any(a in ("-h", "--help") for a in sys.argv[1:]) or any(a not in ("--answers",) for a in sys.argv[1:]):
+        print(__doc__ or "Usage : python3 -m chat.eval_form [--answers]")   # V0.22 : --help n'exécute plus l'évaluation
+        sys.exit(0 if any(a in ("-h", "--help") for a in sys.argv[1:]) else 2)
     sys.exit(answers() if "--answers" in sys.argv else main())

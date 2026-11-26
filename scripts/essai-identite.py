@@ -12,6 +12,11 @@ Phases : (A) sécurité par HTTP réel ; (B) non-régression du propriétaire : 
 (C) retour arrière : même instance relancée avec `identity = "off"` → fonctionnement historique.
 Usage (hors bac à sable, fygo-llm actif) : python3 scripts/essai-identite.py > var/reports/jour19-essai-identite.json
 """
+
+import sys as _sys_aide
+if __name__ == "__main__" and any(_a in ("-h", "--help", "--version") for _a in _sys_aide.argv[1:]):   # V0.22 : aide sans aucun effet (audit docs/V022-SECURITE.md)
+    print(__doc__ or "Pas d'aide : lire l'en-tête du fichier.")
+    _sys_aide.exit(0)
 import base64
 import hashlib
 import hmac
