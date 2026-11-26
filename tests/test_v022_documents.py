@@ -230,3 +230,23 @@ class TestWebEtDocuments(unittest.TestCase):
             out = W.answer(a, body, lambda m: "")
         self.assertNotIn("q", sent)                     # recopie du document : rien ne part
         self.assertIn("recopie", out)
+
+
+class TestCorrectifsPassage3(unittest.TestCase):
+    def test_renvoi_avec_espaces(self):
+        doc = {"name": "c.docx", "passages": ["a", "b"], "where": ["", "« 2. Horaires »"]}
+        out, good, _ = D.render("De 7 h 30 à 20 h [ D1§2 ].", [doc], [{"doc": doc, "n": 2, "text": "b"}], lambda d, n: "http://x/2")
+        self.assertIn("[c.docx, « 2. Horaires », passage 2](http://x/2)", out)
+        self.assertEqual(good, 1)
+
+    def test_depots_simultanes_meme_nom(self):
+        from fygo.kbimport import KbImport
+        with tempfile.TemporaryDirectory() as d:
+            imp = KbImport.__new__(KbImport)
+            imp.s = mock.Mock()
+            imp.inbox = lambda base: Path(d)
+            imp._record = lambda *a: 1
+            with mock.patch("fygo.kbimport.di.identify", return_value={"famille": "texte", "detail": ""}), \
+                    mock.patch("fygo.kbimport.time.strftime", return_value="20261126120529"):
+                names = {imp.deposit("python-docs", "charte.txt", b"bonjour", by="t")["fichier"] for _ in range(4)}
+            self.assertEqual(len(names), 4)

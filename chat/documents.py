@@ -307,7 +307,7 @@ def build(question: str, docs: list[dict], history: list[dict]) -> tuple[list[di
     return msgs, chosen
 
 
-LABEL = re.compile(r"\[D(\d+)\s*§\s*(\d+)\]")
+LABEL = re.compile(r"\[\s*D(\d+)\s*§\s*(\d+)\s*\]")      # V0.22 : « [ D1§2 ] » aussi
 BARE = re.compile(r"\[(\d{1,2})\](?!\()")
 
 
