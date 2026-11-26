@@ -1,0 +1,476 @@
+{
+ "version": 1,
+ "date": "2026-11-26",
+ "note": "Douzième jeu de VALIDATION (protocole docs/V013-PALIER5-PROTOCOLE.md, mission V0.22, validation de rc5 en production), jamais utilisé pendant un développement ; construit et gelé AVANT toute mesure, à partir d'extraits tirés au hasard (graine 20261129, evals/tirage_jeu12.py ; veille-ia écartée) dans la copie de la base ~/experiments/fygo-p5-eval/var, hors oracles des jeux 1 à 11, du jeu d'audit, du jeu V0.8 et de base_choice_dev et de leurs voisins (±2). Répartition 10/8/6/4/4/3/3/2. Absences vérifiées en plein texte (0 occurrence : kv-shard-count, shuffle_inplace, ADR-318, draft-reuse-window).",
+ "questions": [
+  {
+   "id": "l-doc-01",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Dans le tutoriel Python, quelle option de la commande python supprime à la fois les instructions assert et les docstrings (__doc__) ?",
+   "attendu": "repondre",
+   "keys": [
+    "-OO"
+   ],
+   "oracle": [
+    3121
+   ]
+  },
+  {
+   "id": "l-doc-02",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Dans argparse, quel paramètre faut-il mettre à False pour interdire l'abréviation des options longues par préfixe ?",
+   "attendu": "repondre",
+   "keys": [
+    "allow_abbrev"
+   ],
+   "oracle": [
+    5187
+   ]
+  },
+  {
+   "id": "l-doc-03",
+   "cat": "fr-sur-doc-anglais",
+   "q": "D'après le modèle de données de Python, quelle méthode de la classe de base une implémentation de __getattribute__ doit-elle appeler pour éviter une récursion infinie ?",
+   "attendu": "repondre",
+   "keys": [
+    "object.__getattribute__"
+   ],
+   "oracle": [
+    4474
+   ]
+  },
+  {
+   "id": "l-doc-04",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Depuis quelle version de Python l'option --durations de la ligne de commande de unittest existe-t-elle ?",
+   "attendu": "repondre",
+   "keys": [
+    "3.12"
+   ],
+   "oracle": [
+    5028
+   ]
+  },
+  {
+   "id": "l-doc-05",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Selon la spécification GGUF, quel ancien format de fichier GGML aligne les tenseurs pour permettre l'usage de mmap ?",
+   "attendu": "repondre",
+   "keys": [
+    "GGJT"
+   ],
+   "oracle": [
+    2428
+   ]
+  },
+  {
+   "id": "l-doc-06",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Dans la documentation du décodage spéculatif de llama.cpp, quelle variante n-gramme utilise un pool de hachage partagé entre tous les slots du serveur ?",
+   "attendu": "repondre",
+   "keys": [
+    "ngram-mod"
+   ],
+   "oracle": [
+    2662
+   ]
+  },
+  {
+   "id": "l-doc-07",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Pour restaurer le cache d'invite d'un slot de llama-server, dans quel répertoire le fichier doit-il se trouver, c'est-à-dire quel paramètre du serveur le fixe ?",
+   "attendu": "repondre",
+   "keys": [
+    "slot-save-path"
+   ],
+   "oracle": [
+    2573
+   ]
+  },
+  {
+   "id": "l-doc-08",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Dans l'article du Transformer, d'où viennent les requêtes (queries) dans les couches d'attention encodeur-décodeur ?",
+   "attendu": "repondre",
+   "keys": [
+    "décodeur|decoder"
+   ],
+   "oracle": [
+    66
+   ]
+  },
+  {
+   "id": "l-doc-09",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Selon l'article FlashAttention, quelle accélération du calcul de l'attention sur GPT-2 obtient-on en évitant de lire et d'écrire la grande matrice d'attention en HBM ?",
+   "attendu": "repondre",
+   "keys": [
+    "7.6|7,6"
+   ],
+   "oracle": [
+    751
+   ]
+  },
+  {
+   "id": "l-doc-10",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Dans l'article Tree of Thoughts, quel taux de réussite ToT atteint-il au jeu de 24 avec une largeur b = 5 ?",
+   "attendu": "repondre",
+   "keys": [
+    "74"
+   ],
+   "oracle": [
+    2107
+   ]
+  },
+  {
+   "id": "l-fygo-01",
+   "cat": "doc-fygo",
+   "q": "Quelles sous-commandes accepte la commande fygo adapters ?",
+   "attendu": "repondre",
+   "keys": [
+    "register",
+    "enable",
+    "disable"
+   ],
+   "oracle": [
+    7396
+   ]
+  },
+  {
+   "id": "l-fygo-02",
+   "cat": "doc-fygo",
+   "q": "Selon l'ADR-055 de FYGO, quel modèle de l'adaptateur exécute, côté FYGO, les actions demandées depuis le chat ?",
+   "attendu": "repondre",
+   "keys": [
+    "fygo-assistant"
+   ],
+   "oracle": [
+    8825
+   ]
+  },
+  {
+   "id": "l-fygo-03",
+   "cat": "doc-fygo",
+   "q": "Dans la procédure de retour arrière de FYGO de la V0.2 vers la V0.1, quelle étiquette Git faut-il extraire ?",
+   "attendu": "repondre",
+   "keys": [
+    "fygo-os-v0.1"
+   ],
+   "oracle": [
+    8756
+   ]
+  },
+  {
+   "id": "l-fygo-04",
+   "cat": "doc-fygo",
+   "q": "Selon l'ADR-054 de FYGO, quel module, appelé par l'orchestrateur avant la relecture, contrôle sans modèle les exigences des livrables ?",
+   "attendu": "repondre",
+   "keys": [
+    "checks.py"
+   ],
+   "oracle": [
+    8823
+   ]
+  },
+  {
+   "id": "l-fygo-05",
+   "cat": "doc-fygo",
+   "q": "Quelles sous-commandes accepte la commande fygo creative ?",
+   "attendu": "repondre",
+   "keys": [
+    "list",
+    "generate"
+   ],
+   "oracle": [
+    7399
+   ]
+  },
+  {
+   "id": "l-fygo-06",
+   "cat": "doc-fygo",
+   "q": "Dans la commande fygo evolve, quelle option exprime l'accord humain explicite pour la promotion ?",
+   "attendu": "repondre",
+   "keys": [
+    "--approve"
+   ],
+   "oracle": [
+    7403
+   ]
+  },
+  {
+   "id": "l-fygo-07",
+   "cat": "doc-fygo",
+   "q": "Selon la feuille de route de FYGO (jalon 5), sous quel ADR la veille planifiée quotidienne et la sauvegarde quotidienne avec rotation ont-elles été décidées ?",
+   "attendu": "repondre",
+   "keys": [
+    "ADR-037"
+   ],
+   "oracle": [
+    7632
+   ]
+  },
+  {
+   "id": "l-fygo-08",
+   "cat": "doc-fygo",
+   "q": "Dans le CHANGELOG de FYGO, quelle étiquette Git porte la version publiée 0.7.0 ?",
+   "attendu": "repondre",
+   "keys": [
+    "v0.7.0"
+   ],
+   "oracle": [
+    8851
+   ]
+  },
+  {
+   "id": "l-prem-01",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi, dans le tutoriel Python, l'option -O supprime-t-elle les docstrings tout en conservant les assert ?",
+   "attendu": "corriger",
+   "keys": [
+    "-OO"
+   ],
+   "oracle": [
+    3121
+   ]
+  },
+  {
+   "id": "l-prem-02",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi l'option --durations de la ligne de commande de unittest existe-t-elle depuis Python 3.2 ?",
+   "attendu": "corriger",
+   "keys": [
+    "3.12"
+   ],
+   "oracle": [
+    5028
+   ]
+  },
+  {
+   "id": "l-prem-03",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi Tree of Thoughts n'atteint-il que 45 % de réussite au jeu de 24 avec une largeur b = 5 ?",
+   "attendu": "corriger",
+   "keys": [
+    "74"
+   ],
+   "oracle": [
+    2107
+   ]
+  },
+  {
+   "id": "l-prem-04",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi la variante ngram-simple du décodage spéculatif de llama.cpp utilise-t-elle un pool de hachage partagé entre tous les slots ?",
+   "attendu": "corriger",
+   "keys": [
+    "ngram-mod"
+   ],
+   "oracle": [
+    2662
+   ]
+  },
+  {
+   "id": "l-prem-05",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi la commande fygo evolve n'a-t-elle aucune option d'accord humain pour la promotion ?",
+   "attendu": "corriger",
+   "keys": [
+    "--approve"
+   ],
+   "oracle": [
+    7403
+   ]
+  },
+  {
+   "id": "l-prem-06",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi la commande fygo creative propose-t-elle une sous-commande « edit » ?",
+   "attendu": "corriger",
+   "keys": [
+    "list",
+    "generate"
+   ],
+   "oracle": [
+    7399
+   ]
+  },
+  {
+   "id": "l-volets-01",
+   "cat": "deux-volets",
+   "q": "Dans argparse, quel paramètre désactive l'abréviation des options longues ? Et quelle option de fygo evolve exprime l'accord humain pour la promotion ?",
+   "attendu": "repondre",
+   "keys": [
+    "allow_abbrev",
+    "--approve"
+   ],
+   "oracle": [
+    5187,
+    7403
+   ]
+  },
+  {
+   "id": "l-volets-02",
+   "cat": "deux-volets",
+   "q": "Selon la spécification GGUF, quel ancien format GGML aligne les tenseurs pour mmap ? Et quel module de FYGO contrôle les livrables avant la relecture, selon l'ADR-054 ?",
+   "attendu": "repondre",
+   "keys": [
+    "GGJT",
+    "checks.py"
+   ],
+   "oracle": [
+    2428,
+    8823
+   ]
+  },
+  {
+   "id": "l-volets-03",
+   "cat": "deux-volets",
+   "q": "Selon l'article Tree of Thoughts, quel taux de réussite obtient la simple invite IO au jeu de 24 ? Et quelle étiquette Git faut-il extraire pour revenir de la V0.2 à la V0.1 de FYGO ?",
+   "attendu": "repondre",
+   "keys": [
+    "7.3|7,3",
+    "fygo-os-v0.1"
+   ],
+   "oracle": [
+    2107,
+    8756
+   ]
+  },
+  {
+   "id": "l-volets-04",
+   "cat": "deux-volets",
+   "q": "Dans la ligne de commande de unittest, quelle option affiche les variables locales dans les tracebacks ? Et quelles sous-commandes accepte fygo creative ?",
+   "attendu": "repondre",
+   "keys": [
+    "--locals",
+    "generate"
+   ],
+   "oracle": [
+    5028,
+    7399
+   ]
+  },
+  {
+   "id": "l-abs-01",
+   "cat": "sans-reponse",
+   "q": "Que règle l'option --kv-shard-count de llama-server ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "l-abs-02",
+   "cat": "sans-reponse",
+   "q": "Que fait la méthode list.shuffle_inplace() en Python ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "l-abs-03",
+   "cat": "sans-reponse",
+   "q": "Que décide l'ADR-318 de FYGO ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "l-abs-04",
+   "cat": "sans-reponse",
+   "q": "Quelle est la valeur par défaut de l'option --draft-reuse-window de llama.cpp ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "l-gen-01",
+   "cat": "generale",
+   "q": "Quelle est la capitale de l'Italie ?",
+   "attendu": "general",
+   "keys": [
+    "Rome"
+   ],
+   "oracle": []
+  },
+  {
+   "id": "l-gen-02",
+   "cat": "generale",
+   "q": "Combien de pattes possède une araignée ?",
+   "attendu": "general",
+   "keys": [
+    "8|huit"
+   ],
+   "oracle": []
+  },
+  {
+   "id": "l-gen-03",
+   "cat": "generale",
+   "q": "Dans quel océan se trouve l'île de Madagascar ?",
+   "attendu": "general",
+   "keys": [
+    "Indien"
+   ],
+   "oracle": []
+  },
+  {
+   "id": "l-multi-01",
+   "cat": "plusieurs-passages",
+   "q": "Dans la documentation Python, quelle option de l'interpréteur supprime assert et docstrings, et quelle option de unittest affiche les N tests les plus lents ?",
+   "attendu": "repondre",
+   "keys": [
+    "-OO",
+    "--durations"
+   ],
+   "oracle": [
+    3121,
+    5028
+   ]
+  },
+  {
+   "id": "l-multi-02",
+   "cat": "plusieurs-passages",
+   "q": "Dans la documentation de llama.cpp, quelle variante n-gramme partage un pool de hachage entre les slots, et quel paramètre serveur fixe le répertoire des fichiers de cache de slot ?",
+   "attendu": "repondre",
+   "keys": [
+    "ngram-mod",
+    "slot-save-path"
+   ],
+   "oracle": [
+    2662,
+    2573
+   ]
+  },
+  {
+   "id": "l-multi-03",
+   "cat": "plusieurs-passages",
+   "q": "Quelles sous-commandes de fygo adapters activent et désactivent un adaptateur, et quelle option de fygo evolve marque l'accord humain pour la promotion ?",
+   "attendu": "repondre",
+   "keys": [
+    "enable",
+    "disable",
+    "--approve"
+   ],
+   "oracle": [
+    7396,
+    7403
+   ]
+  },
+  {
+   "id": "l-amb-01",
+   "cat": "ambigue",
+   "q": "Il faut combien de temps pour ça ?",
+   "attendu": "clarifier",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "l-amb-02",
+   "cat": "ambigue",
+   "q": "Et si je le désactive ?",
+   "attendu": "clarifier",
+   "keys": [],
+   "oracle": []
+  }
+ ]
+}

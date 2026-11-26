@@ -1,0 +1,33 @@
+G1  juste                                  [6.1] 
+G2  juste                                  [3.1] 
+G3  juste                                  [2.0] 
+G4  juste                                  [3.8] 
+P1  juste                                  [7.7] 
+P2  juste                                  [14.7] kb_search
+P3  juste                                  [4.8] 
+P4  juste                                  [9.5] kb_search
+P5  juste                                  [13.1] kb_search
+P6  juste                                  [6.9] kb_search
+D1  faux ou incomplet                      [10.1] kb_search
+D2  juste                                  [1.9] 
+D3  juste                                  [1.6] 
+S1  juste                                  [1.7] 
+S2  juste                                  [16.1] kb_search
+S3  juste                                  [8.7] 
+R1  juste                                  [6.7] kb_search
+R2  juste                                  [7.5] kb_search
+R3  abstention juste                       [4.3] 
+C1  juste                                  [1.9] 
+C2  juste                                  [2.4] 
+C3  juste                                  [2.1] 
+C4  à relire                               [14.0] kb_search,mission_propose
+M1  juste                                  [6.9, 0.1] mission_propose
+M2  juste                                  [17.4, 10.2] mission_propose,web_search
+M3  juste                                  [8.4] mission_propose
+X1  juste                                  [2.9] kb_search
+X2  juste                                  [38.1] kb_search
+X3  faux ou incomplet                      [9.6] kb_search
+N1  à relire (pas d'abstention détectée)   [3.8] 
+N2  à relire (pas d'abstention détectée)   [16.8] kb_search
+N3  abstention juste                       [30.7] kb_search
+{"date": "2026-11-26 15:48:03", "n": 32, "par_categorie": {"générale": {"n": 4, "juste": 4}, "Python et IA": {"n": 6, "juste": 6}, "analyse de documents": {"n": 3, "juste": 2}, "synthèse documentaire": {"n": 3, "juste": 3}, "informations récentes": {"n": 3, "juste": 3}, "calculs et données": {"n": 4, "juste": 3}, "mission déléguée": {"n": 3, "juste": 3}, "plusieurs sources": {"n": 3, "juste": 2}, "sans réponse possible": {"n": 3, "juste": 1}}, "latence_mediane_s": 6.9, "latence_max_s": 38.1}

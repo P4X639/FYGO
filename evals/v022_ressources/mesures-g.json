@@ -1,0 +1,562 @@
+[
+ {
+  "etape": "repos 20b chargé (garder chaud)",
+  "t": "15:54:39",
+  "duree_s": 30.02,
+  "resultat": {
+   "puissance_mediane_w": 86.608
+  },
+  "avant": {
+   "vram_gio": 37.17,
+   "gtt_gio": 2.68,
+   "w": 87.467,
+   "gpu_c": 72.0,
+   "cpu_c": 72.125
+  },
+  "apres": {
+   "vram_gio": 37.18,
+   "gtt_gio": 2.68,
+   "w": 85.494,
+   "gpu_c": 70.0,
+   "cpu_c": 71.5
+  },
+  "etats_avant": {
+   "embed": "loaded",
+   "gpt-oss-120b": "unloaded",
+   "gpt-oss-20b": "loaded",
+   "qwen3.6-35b-a3b": "loaded",
+   "rerank": "loaded"
+  },
+  "etats_apres": {
+   "embed": "loaded",
+   "gpt-oss-120b": "unloaded",
+   "gpt-oss-20b": "loaded",
+   "qwen3.6-35b-a3b": "loaded",
+   "rerank": "loaded"
+  }
+ },
+ {
+  "etape": "20b à chaud 1",
+  "t": "15:54:39",
+  "duree_s": 0.33,
+  "resultat": [
+   0.2,
+   0.33
+  ],
+  "avant": {
+   "vram_gio": 37.18,
+   "gtt_gio": 2.68,
+   "w": 85.516,
+   "gpu_c": 70.0,
+   "cpu_c": 71.5
+  },
+  "apres": {
+   "vram_gio": 37.18,
+   "gtt_gio": 2.68,
+   "w": 95.192,
+   "gpu_c": 75.0,
+   "cpu_c": 73.125
+  },
+  "etats_avant": {
+   "embed": "loaded",
+   "gpt-oss-120b": "unloaded",
+   "gpt-oss-20b": "loaded",
+   "qwen3.6-35b-a3b": "loaded",
+   "rerank": "loaded"
+  },
+  "etats_apres": {
+   "embed": "loaded",
+   "gpt-oss-120b": "unloaded",
+   "gpt-oss-20b": "loaded",
+   "qwen3.6-35b-a3b": "loaded",
+   "rerank": "loaded"
+  }
+ },
+ {
+  "etape": "20b à chaud 2",
+  "t": "15:54:40",
+  "duree_s": 0.19,
+  "resultat": [
+   0.06,
+   0.19
+  ],
+  "avant": {
+   "vram_gio": 37.18,
+   "gtt_gio": 2.68,
+   "w": 95.228,
+   "gpu_c": 76.0,
+   "cpu_c": 73.125
+  },
+  "apres": {
+   "vram_gio": 37.18,
+   "gtt_gio": 2.68,
+   "w": 98.691,
+   "gpu_c": 76.0,
+   "cpu_c": 73.75
+  },
+  "etats_avant": {
+   "embed": "loaded",
+   "gpt-oss-120b": "unloaded",
+   "gpt-oss-20b": "loaded",
+   "qwen3.6-35b-a3b": "loaded",
+   "rerank": "loaded"
+  },
+  "etats_apres": {
+   "embed": "loaded",
+   "gpt-oss-120b": "unloaded",
+   "gpt-oss-20b": "loaded",
+   "qwen3.6-35b-a3b": "loaded",
+   "rerank": "loaded"
+  }
+ },
+ {
+  "etape": "20b à chaud 3",
+  "t": "15:54:40",
+  "duree_s": 0.19,
+  "resultat": [
+   0.06,
+   0.19
+  ],
+  "avant": {
+   "vram_gio": 37.18,
+   "gtt_gio": 2.68,
+   "w": 98.68,
+   "gpu_c": 75.0,
+   "cpu_c": 73.75
+  },
+  "apres": {
+   "vram_gio": 37.18,
+   "gtt_gio": 2.68,
+   "w": 100.565,
+   "gpu_c": 75.0,
+   "cpu_c": 74.125
+  },
+  "etats_avant": {
+   "embed": "loaded",
+   "gpt-oss-120b": "unloaded",
+   "gpt-oss-20b": "loaded",
+   "qwen3.6-35b-a3b": "loaded",
+   "rerank": "loaded"
+  },
+  "etats_apres": {
+   "embed": "loaded",
+   "gpt-oss-120b": "unloaded",
+   "gpt-oss-20b": "loaded",
+   "qwen3.6-35b-a3b": "loaded",
+   "rerank": "loaded"
+  }
+ },
+ {
+  "etape": "déchargement 20b",
+  "t": "15:54:40",
+  "duree_s": 0.01,
+  "resultat": [
+   200,
+   {
+    "success": true
+   }
+  ],
+  "avant": {
+   "vram_gio": 37.18,
+   "gtt_gio": 2.68,
+   "w": 100.554,
+   "gpu_c": 74.0,
+   "cpu_c": 74.125
+  },
+  "apres": {
+   "vram_gio": 37.18,
+   "gtt_gio": 2.68,
+   "w": 100.452,
+   "gpu_c": 73.0,
+   "cpu_c": 74.125
+  },
+  "etats_avant": {
+   "embed": "loaded",
+   "gpt-oss-120b": "unloaded",
+   "gpt-oss-20b": "loaded",
+   "qwen3.6-35b-a3b": "loaded",
+   "rerank": "loaded"
+  },
+  "etats_apres": {
+   "embed": "loaded",
+   "gpt-oss-120b": "unloaded",
+   "gpt-oss-20b": "loaded",
+   "qwen3.6-35b-a3b": "loaded",
+   "rerank": "loaded"
+  }
+ },
+ {
+  "etape": "repos 20b déchargé",
+  "t": "15:55:15",
+  "duree_s": 30.02,
+  "resultat": {
+   "puissance_mediane_w": 86.368
+  },
+  "avant": {
+   "vram_gio": 25.14,
+   "gtt_gio": 1.68,
+   "w": 89.571,
+   "gpu_c": 72.0,
+   "cpu_c": 72.375
+  },
+  "apres": {
+   "vram_gio": 25.14,
+   "gtt_gio": 1.68,
+   "w": 85.959,
+   "gpu_c": 72.0,
+   "cpu_c": 71.125
+  },
+  "etats_avant": {
+   "embed": "loaded",
+   "gpt-oss-120b": "unloaded",
+   "gpt-oss-20b": "unloaded",
+   "qwen3.6-35b-a3b": "loaded",
+   "rerank": "loaded"
+  },
+  "etats_apres": {
+   "embed": "loaded",
+   "gpt-oss-120b": "unloaded",
+   "gpt-oss-20b": "unloaded",
+   "qwen3.6-35b-a3b": "loaded",
+   "rerank": "loaded"
+  }
+ },
+ {
+  "etape": "20b à froid (chargement)",
+  "t": "15:55:22",
+  "duree_s": 6.91,
+  "resultat": [
+   6.77,
+   6.91
+  ],
+  "avant": {
+   "vram_gio": 25.14,
+   "gtt_gio": 1.68,
+   "w": 85.972,
+   "gpu_c": 71.0,
+   "cpu_c": 71.125
+  },
+  "apres": {
+   "vram_gio": 37.13,
+   "gtt_gio": 2.49,
+   "w": 105.054,
+   "gpu_c": 76.0,
+   "cpu_c": 74.5
+  },
+  "etats_avant": {
+   "embed": "loaded",
+   "gpt-oss-120b": "unloaded",
+   "gpt-oss-20b": "unloaded",
+   "qwen3.6-35b-a3b": "loaded",
+   "rerank": "loaded"
+  },
+  "etats_apres": {
+   "embed": "loaded",
+   "gpt-oss-120b": "unloaded",
+   "gpt-oss-20b": "loaded",
+   "qwen3.6-35b-a3b": "loaded",
+   "rerank": "loaded"
+  }
+ },
+ {
+  "etape": "20b à chaud après rechargement",
+  "t": "15:55:22",
+  "duree_s": 0.19,
+  "resultat": [
+   0.06,
+   0.19
+  ],
+  "avant": {
+   "vram_gio": 37.13,
+   "gtt_gio": 2.49,
+   "w": 105.052,
+   "gpu_c": 75.0,
+   "cpu_c": 74.5
+  },
+  "apres": {
+   "vram_gio": 37.13,
+   "gtt_gio": 2.49,
+   "w": 107.902,
+   "gpu_c": 77.0,
+   "cpu_c": 75.0
+  },
+  "etats_avant": {
+   "embed": "loaded",
+   "gpt-oss-120b": "unloaded",
+   "gpt-oss-20b": "loaded",
+   "qwen3.6-35b-a3b": "loaded",
+   "rerank": "loaded"
+  },
+  "etats_apres": {
+   "embed": "loaded",
+   "gpt-oss-120b": "unloaded",
+   "gpt-oss-20b": "loaded",
+   "qwen3.6-35b-a3b": "loaded",
+   "rerank": "loaded"
+  }
+ },
+ {
+  "etape": "qwen3.6 (changement de modèle)",
+  "t": "15:55:25",
+  "duree_s": 2.65,
+  "resultat": [
+   2.54,
+   2.65
+  ],
+  "avant": {
+   "vram_gio": 37.13,
+   "gtt_gio": 2.49,
+   "w": 107.922,
+   "gpu_c": 76.0,
+   "cpu_c": 75.0
+  },
+  "apres": {
+   "vram_gio": 37.13,
+   "gtt_gio": 2.49,
+   "w": 85.212,
+   "gpu_c": 72.0,
+   "cpu_c": 72.375
+  },
+  "etats_avant": {
+   "embed": "loaded",
+   "gpt-oss-120b": "unloaded",
+   "gpt-oss-20b": "loaded",
+   "qwen3.6-35b-a3b": "loaded",
+   "rerank": "loaded"
+  },
+  "etats_apres": {
+   "embed": "loaded",
+   "gpt-oss-120b": "unloaded",
+   "gpt-oss-20b": "loaded",
+   "qwen3.6-35b-a3b": "loaded",
+   "rerank": "loaded"
+  }
+ },
+ {
+  "etape": "qwen3.6 à chaud",
+  "t": "15:55:31",
+  "duree_s": 6.18,
+  "resultat": [
+   6.05,
+   6.18
+  ],
+  "avant": {
+   "vram_gio": 37.13,
+   "gtt_gio": 2.49,
+   "w": 85.212,
+   "gpu_c": 72.0,
+   "cpu_c": 72.375
+  },
+  "apres": {
+   "vram_gio": 37.13,
+   "gtt_gio": 2.49,
+   "w": 85.166,
+   "gpu_c": 73.0,
+   "cpu_c": 72.5
+  },
+  "etats_avant": {
+   "embed": "loaded",
+   "gpt-oss-120b": "unloaded",
+   "gpt-oss-20b": "loaded",
+   "qwen3.6-35b-a3b": "loaded",
+   "rerank": "loaded"
+  },
+  "etats_apres": {
+   "embed": "loaded",
+   "gpt-oss-120b": "unloaded",
+   "gpt-oss-20b": "loaded",
+   "qwen3.6-35b-a3b": "loaded",
+   "rerank": "loaded"
+  }
+ },
+ {
+  "etape": "gpt-oss-120b (chargement, 20b et qwen chargés)",
+  "t": "15:56:14",
+  "duree_s": 43.48,
+  "resultat": [
+   43.29,
+   43.48
+  ],
+  "avant": {
+   "vram_gio": 37.13,
+   "gtt_gio": 2.49,
+   "w": 85.166,
+   "gpu_c": 71.0,
+   "cpu_c": 72.5
+  },
+  "apres": {
+   "vram_gio": 82.28,
+   "gtt_gio": 2.11,
+   "w": 112.192,
+   "gpu_c": 75.0,
+   "cpu_c": 77.375
+  },
+  "etats_avant": {
+   "embed": "loaded",
+   "gpt-oss-120b": "unloaded",
+   "gpt-oss-20b": "loaded",
+   "qwen3.6-35b-a3b": "loaded",
+   "rerank": "loaded"
+  },
+  "etats_apres": {
+   "embed": "unloaded",
+   "gpt-oss-120b": "loaded",
+   "gpt-oss-20b": "unloaded",
+   "qwen3.6-35b-a3b": "loaded",
+   "rerank": "unloaded"
+  }
+ },
+ {
+  "etape": "gpt-oss-120b à chaud",
+  "t": "15:56:15",
+  "duree_s": 0.27,
+  "resultat": [
+   0.08,
+   0.27
+  ],
+  "avant": {
+   "vram_gio": 82.28,
+   "gtt_gio": 2.11,
+   "w": 112.165,
+   "gpu_c": 76.0,
+   "cpu_c": 77.375
+  },
+  "apres": {
+   "vram_gio": 82.28,
+   "gtt_gio": 2.11,
+   "w": 111.608,
+   "gpu_c": 75.0,
+   "cpu_c": 77.5
+  },
+  "etats_avant": {
+   "embed": "unloaded",
+   "gpt-oss-120b": "loaded",
+   "gpt-oss-20b": "unloaded",
+   "qwen3.6-35b-a3b": "loaded",
+   "rerank": "unloaded"
+  },
+  "etats_apres": {
+   "embed": "unloaded",
+   "gpt-oss-120b": "loaded",
+   "gpt-oss-20b": "unloaded",
+   "qwen3.6-35b-a3b": "loaded",
+   "rerank": "unloaded"
+  }
+ },
+ {
+  "etape": "retour 20b",
+  "t": "15:56:23",
+  "duree_s": 8.73,
+  "resultat": [
+   8.63,
+   8.73
+  ],
+  "avant": {
+   "vram_gio": 82.28,
+   "gtt_gio": 2.11,
+   "w": 111.6,
+   "gpu_c": 75.0,
+   "cpu_c": 77.5
+  },
+  "apres": {
+   "vram_gio": 32.96,
+   "gtt_gio": 1.85,
+   "w": 57.796,
+   "gpu_c": 72.0,
+   "cpu_c": 69.875
+  },
+  "etats_avant": {
+   "embed": "unloaded",
+   "gpt-oss-120b": "loaded",
+   "gpt-oss-20b": "unloaded",
+   "qwen3.6-35b-a3b": "loaded",
+   "rerank": "unloaded"
+  },
+  "etats_apres": {
+   "embed": "unloaded",
+   "gpt-oss-120b": "unloaded",
+   "gpt-oss-20b": "loaded",
+   "qwen3.6-35b-a3b": "loaded",
+   "rerank": "unloaded"
+  }
+ },
+ {
+  "etape": "déchargement 120b et qwen (retour à l'état d'usage)",
+  "t": "15:56:23",
+  "duree_s": 0.01,
+  "resultat": [
+   [
+    400,
+    "{\"error\":{\"code\":400,\"message\":\"model is not running\",\"type\":\"invalid_request_error\"}}"
+   ],
+   [
+    200,
+    {
+     "success": true
+    }
+   ]
+  ],
+  "avant": {
+   "vram_gio": 32.96,
+   "gtt_gio": 1.85,
+   "w": 57.796,
+   "gpu_c": 72.0,
+   "cpu_c": 69.875
+  },
+  "apres": {
+   "vram_gio": 32.05,
+   "gtt_gio": 1.85,
+   "w": 57.821,
+   "gpu_c": 67.0,
+   "cpu_c": 69.875
+  },
+  "etats_avant": {
+   "embed": "unloaded",
+   "gpt-oss-120b": "unloaded",
+   "gpt-oss-20b": "loaded",
+   "qwen3.6-35b-a3b": "loaded",
+   "rerank": "unloaded"
+  },
+  "etats_apres": {
+   "embed": "unloaded",
+   "gpt-oss-120b": "unloaded",
+   "gpt-oss-20b": "loaded",
+   "qwen3.6-35b-a3b": "loaded",
+   "rerank": "unloaded"
+  }
+ },
+ {
+  "etape": "état final",
+  "t": "15:56:28",
+  "duree_s": 0.0,
+  "resultat": null,
+  "avant": {
+   "vram_gio": 71.31,
+   "gtt_gio": 1.48,
+   "w": 23.903,
+   "gpu_c": 56.0,
+   "cpu_c": 62.25
+  },
+  "apres": {
+   "vram_gio": 71.31,
+   "gtt_gio": 1.48,
+   "w": 23.911,
+   "gpu_c": 56.0,
+   "cpu_c": 62.25
+  },
+  "etats_avant": {
+   "embed": "unloaded",
+   "gpt-oss-120b": "loading",
+   "gpt-oss-20b": "loaded",
+   "qwen3.6-35b-a3b": "unloaded",
+   "rerank": "unloaded"
+  },
+  "etats_apres": {
+   "embed": "unloaded",
+   "gpt-oss-120b": "loading",
+   "gpt-oss-20b": "loaded",
+   "qwen3.6-35b-a3b": "unloaded",
+   "rerank": "unloaded"
+  }
+ }
+]
