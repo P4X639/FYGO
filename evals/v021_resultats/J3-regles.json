@@ -1,0 +1,148 @@
+{
+ "date": "2026-11-26 03:14:29",
+ "url": "http://127.0.0.1:8096/v1/chat/completions",
+ "resume": {
+  "donnees": {
+   "n": 10,
+   "verdicts": {
+    "faux": 2,
+    "juste": 4,
+    "sans outil": 4
+   },
+   "mediane_s": 14.2,
+   "max_s": 22.0
+  }
+ },
+ "lignes": [
+  {
+   "id": "D1",
+   "type": "donnees",
+   "modele": "fygo-assistant",
+   "secondes": 13.1,
+   "attendu": 1147.0,
+   "outils": {
+    "data_analyse": "error"
+   },
+   "outil_donnees": false,
+   "verdict": "sans outil",
+   "reponse": "_⚙ data_analyse(fichier='ventes.csv', mesure='quantite', filtres=\"['Retour = oui']\") …_\n_⚙ data_analyse(fichier='ventes.csv', mesure='*') …_\n\n_(Le modèle n'a pas conclu.)_\n\n---\n**Sources**\n\nExtraits consultés par le modèle (il ne les a pas recopiés : vérifiez la réponse) :\n- [fygo-docs · REFERENCE-CLI.md #7/58](http://127.0.0.1:8096/extrait/17123?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 12.3 s) :\n- `documentation FYGO` — consultée d'office (2 extraits) (`fygo-docs`)\n- `data_analyse` — erreur\n- `data_analyse` — erreur\n- `data_analyse` — doublon évité\n- `data_analyse` — doublon évité\n- `data_analyse` — doublon évité\n- `data_analyse` — doublon évité"
+  },
+  {
+   "id": "D2",
+   "type": "donnees",
+   "modele": "fygo-assistant",
+   "secondes": 17.9,
+   "attendu": 436.0,
+   "outils": {
+    "data_analyse": "error"
+   },
+   "outil_donnees": false,
+   "verdict": "sans outil",
+   "reponse": "_⚙ data_analyse(fichier='ventes.csv', mesure='quantite', dimensions=\"['canal']\", periode='') …_\n_⚙ data_analyse(fichier='ventes.csv', mesure='quantite') …_\n_⚙ data_analyse(fichier='ventes.csv', mesure='*') …_\n\n_(Le modèle n'a pas conclu.)_\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 17.2 s) :\n- `data_analyse` — erreur\n- `data_analyse` — doublon évité\n- `data_analyse` — erreur\n- `data_analyse` — erreur\n- `data_analyse` — doublon évité\n- `data_analyse` — doublon évité"
+  },
+  {
+   "id": "D3",
+   "type": "donnees",
+   "modele": "fygo-assistant",
+   "secondes": 8.2,
+   "attendu": 2328207.63,
+   "outils": {
+    "data_analyse": "ok"
+   },
+   "outil_donnees": true,
+   "verdict": "faux",
+   "reponse": "_⚙ data_analyse(fichier='ventes.csv', mesure='ca = Quantité * Prix unitaire * (1 - Remise/100)', dimensions='[]', periode='') …_\n\n**Chiffre d’affaires hors retours**  \nFormule utilisée : `ca = Quantité * [Prix unitaire] * (1 - Remise/100)` (Remise manquante = 0).  \nUnité : €.\n\nTotal : **1 429 461,64 €** [C03].\n\nPoints d’attention :  \n- Valeur aberrante enregistrement 5235 (ca = 54 060,00 €) [C02].  \n- 8 quasi‑doublons détectés [C01].\n\nRapport complet :  \n- HTML : `/home/compte-dev/experiments/essais/v021o2/var/donnees-analyses/24b2115c8492e88c/rapport.html`  \n- Markdown : `/home/compte-dev/experiments/essais/v021o2/var/donnees-analyses/24b2115c8492e88c/rapport.md`  \n- PDF : `/home/compte-dev/experiments/essais/v021o2/var/donnees-analyses/24b2115c8492e88c/rapport.pdf`.\n\n---\n**Sources**\n\nExt"
+  },
+  {
+   "id": "D4",
+   "type": "donnees",
+   "modele": "fygo-assistant",
+   "secondes": 13.3,
+   "attendu": 2328207.63,
+   "outils": {
+    "data_analyse": "ok"
+   },
+   "outil_donnees": true,
+   "verdict": "faux",
+   "reponse": "[texte retiré par précaution]"
+  },
+  {
+   "id": "D5",
+   "type": "donnees",
+   "modele": "fygo-assistant",
+   "secondes": 16.8,
+   "attendu": 2328207.63,
+   "outils": {
+    "data_analyse": "denied"
+   },
+   "outil_donnees": false,
+   "verdict": "sans outil",
+   "reponse": "_⚙ data_analyse(fichier='sales/ventes_latin1.csv', mesure='CA = Quantité * Prix unitaire * (1 - Remise/100)', dimensions='[]', periode='Date', filtres=\"['Retour = non']\", manquants='NA,N/A,null,-', dedoublonner='True') …_\n_⚙ data_analyse(fichier='sales/ventes_latin1.csv', mesure='Quantité', dimensions='[]', periode='Date', filtres='[]', manquants='NA,N/A,null,-', dedoublonner='True') …_\n\nJe suis désolé, mais je ne peux pas accéder à ce fichier car il se trouve en dehors des répertoires autorisés. Je ne peux donc pas calculer le chiffre d’affaires total hors retours pour *ventes_latin1.csv*.\n\n---\n**Sources**\n\nExtraits consultés par le modèle (il ne les a pas recopiés : vérifiez la réponse) :\n- [fygo-docs · REFERENCE-CLI.md #55/58](http://127.0.0.1:8096/extrait/17171?s=12045aca7c660827975891"
+  },
+  {
+   "id": "D6",
+   "type": "donnees",
+   "modele": "fygo-assistant",
+   "secondes": 7.7,
+   "attendu": 994430.65,
+   "outils": {
+    "data_analyse": "ok"
+   },
+   "outil_donnees": true,
+   "verdict": "juste",
+   "reponse": "[texte retiré par précaution]"
+  },
+  {
+   "id": "D7",
+   "type": "donnees",
+   "modele": "fygo-assistant",
+   "secondes": 10.4,
+   "attendu": 249416.15,
+   "outils": {
+    "data_analyse": "ok"
+   },
+   "outil_donnees": true,
+   "verdict": "juste",
+   "reponse": "[texte retiré par précaution]"
+  },
+  {
+   "id": "D8",
+   "type": "donnees",
+   "modele": "fygo-assistant",
+   "secondes": 15.1,
+   "attendu": 267989.92,
+   "outils": {
+    "data_analyse": "ok"
+   },
+   "outil_donnees": true,
+   "verdict": "juste",
+   "reponse": "_⚙ data_analyse(fichier='releves_magasins.csv', mesure='Montant TTC', dimensions='[]', periode='') …_\n_⚙ data_analyse(fichier='releves_magasins.csv', mesure='*', dimensions='[]', periode='') …_\n_⚙ data_analyse(fichier='releves_magasins.csv', mesure='*') …_\n_⚙ data_analyse(fichier='releves_magasins.csv', mesure='Montant TTC', dimensions='[]', periode='', filtres=\"['Rayon = Bazar']\") …_\n\nLe montant TTC total du rayon Bazar est : **267 989,92 €** [C03].  \nLa mesure utilisée est « Montant TTC » (type nombre).  \nLe rapport complet se trouve :  \n`/home/compte-dev/experiments/essais/v021o2/var/donnees-analyses/a96b5a05a0194168/rapport.html` (et les versions PDF/Excel).\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 14.3 s) :\n- `data_analyse` — ok\n- `data_analyse` — doublon évité\n- `data_analyse`"
+  },
+  {
+   "id": "D9",
+   "type": "donnees",
+   "modele": "fygo-assistant",
+   "secondes": 22.0,
+   "attendu": 1243529.645,
+   "outils": {
+    "data_analyse": "ok"
+   },
+   "outil_donnees": true,
+   "verdict": "juste",
+   "reponse": "_⚙ data_analyse(fichier='ventes.csv', mesure='marge = Quantité * Prix_unitaire * (1 - IFNULL(Remise,0)/100', filtres=\"['Retour = non', 'Catégorie = Mobilier']\") …_\n_⚙ data_analyse(fichier='ventes.csv', mesure='Quantité') …_\n_⚙ data_analyse(fichier='ventes.csv', mesure='Quantité * `Prix unitaire` * (1 - IFNULL(Remise,0)/100)', filtres=\"['Retour = non', 'Catégorie = Mobilier']\") …_\n\n**Montant du chiffre d’affaires (hors retours) – catégorie Mobilier**  \nQuantité × Prix unitaire × (1 − Remise/100) (Remise = 0 si manquante)  \n→ **1 243 529,65 €** [C03]  \n\n**Détails**  \n- **Mesure** : `valeur = Quantité * Prix unitaire * (1 - defaut(Remise,0)/100)` [regles.mesure]  \n- **Unité** : euros (€) [normalisation.Prix unitaire.unite]  \n- **Filtre appliqué** : `Retour = non` et `Catégorie = Mobilier`  \n-"
+  },
+  {
+   "id": "D10",
+   "type": "donnees",
+   "modele": "fygo-assistant",
+   "secondes": 19.4,
+   "attendu": 162.0,
+   "outils": {
+    "data_analyse": "error"
+   },
+   "outil_donnees": false,
+   "verdict": "sans outil",
+   "reponse": "_⚙ data_analyse(fichier='', mesure='', dimensions='[]', periode='', filtres='[]', manquants='', dedoublonner='True') …_\n_⚙ data_analyse(fichier='ventes.csv', mesure='quantite', dimensions='[]', periode='', filtres=\"['Retour = oui', 'Produit = Bureau Corvo']\", manquants='', dedoublonner='True') …_\n_⚙ data_analyse(fichier='ventes.csv', mesure='quantite', dimensions='[]', periode='', filtres=\"['Retour = oui', 'Produit = Bureau Corvo']\", manquants='NA,N/A,null,-', dedoublonner='True') …_\n_⚙ data_analyse(fichier='ventes.csv', mesure='*', dimensions='[]', periode='', filtres='[]', manquants='', dedoublonner='True') …_\n\n_(Le modèle n'a pas conclu.)_\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 18.8 s) :\n- `data_analyse` — erreur\n- `data_analyse` — erreur\n- `data_analyse` — erreur\n- `data_analy"
+  }
+ ]
+}

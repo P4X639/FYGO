@@ -1,0 +1,270 @@
+{
+ "base": "essai-j3",
+ "depots": [
+  {
+   "fichier": "note-serre-j3.txt",
+   "type": "TXT",
+   "ok": true,
+   "detail": "{'base': 'essai-j3', 'fichier': 'note-serre-j3.txt', 'octets': 228, 'renomme': False, 'sha256': '2ba8d500121ac16c', 'registre': 1}"
+  },
+  {
+   "fichier": "[texte retiré par précaution]",
+   "type": "Markdown",
+   "ok": true,
+   "detail": "{'base': 'essai-j3', 'fichier': '[texte retiré par précaution]', 'octets': 264, 'renomme': False, 'sha256': '8a6fdaf882942a88', 'registre': 2}"
+  },
+  {
+   "fichier": "inventaire-j3.csv",
+   "type": "CSV",
+   "ok": true,
+   "detail": "{'base': 'essai-j3', 'fichier': 'inventaire-j3.csv', 'octets': 163, 'renomme': False, 'sha256': '07a2d8139ec06407', 'registre': 3}"
+  },
+  {
+   "fichier": "rapport-orvalis-j3.pdf",
+   "type": "PDF",
+   "ok": true,
+   "detail": "{'base': 'essai-j3', 'fichier': 'rapport-orvalis-j3.pdf', 'octets': 799, 'renomme': False, 'sha256': '0cdec980e707aeca', 'registre': 4}"
+  },
+  {
+   "fichier": "compte-rendu-taranis-j3.docx",
+   "type": "DOCX",
+   "ok": true,
+   "detail": "{'base': 'essai-j3', 'fichier': 'compte-rendu-taranis-j3.docx', 'octets': 982, 'renomme': False, 'sha256': '4e61e6c013bc165f', 'registre': 5}"
+  }
+ ],
+ "t0": "2026-11-26 01:08:09",
+ "analyse": [
+  {
+   "fichier": "compte-rendu-taranis-j3.docx",
+   "verdict": "prêt",
+   "type_reel": "docx",
+   "raison": ""
+  },
+  {
+   "fichier": "inventaire-j3.csv",
+   "verdict": "prêt",
+   "type_reel": "csv",
+   "raison": ""
+  },
+  {
+   "fichier": "note-serre-j3.txt",
+   "verdict": "prêt",
+   "type_reel": "texte",
+   "raison": ""
+  },
+  {
+   "fichier": "[texte retiré par précaution]",
+   "verdict": "prêt",
+   "type_reel": "markdown",
+   "raison": ""
+  },
+  {
+   "fichier": "rapport-orvalis-j3.pdf",
+   "verdict": "prêt",
+   "type_reel": "pdf",
+   "raison": ""
+  }
+ ],
+ "analyse_s": 2.87,
+ "indexation": {
+  "base": "essai-j3",
+  "acceptes": [
+   "prêt"
+  ],
+  "resultats": [
+   {
+    "fichier": "compte-rendu-taranis-j3.docx",
+    "resultat": "ajouté",
+    "extraits": 1,
+    "verdict": "prêt",
+    "nom_indexe": "compte-rendu-taranis-j3.docx",
+    "controle": {
+     "verdict": "conforme",
+     "passages": 1,
+     "vectorises": 1,
+     "passages_courts": 0,
+     "caracteres": 154,
+     "langue": {
+      "code": "fr",
+      "nom": "français",
+      "confiance": 1.0
+     },
+     "lisibilite": {
+      "etat": "lisible",
+      "raisons": []
+     },
+     "tableaux": {
+      "nombre": 0,
+      "lignes": 0,
+      "colonnes_max": 0
+     },
+     "recherches": [
+      {
+       "requete": "taranis comité livraison corvette atelier octobre",
+       "origine": "mots distinctifs du début",
+       "rang": 1,
+       "cite": "[essai-j3 · compte-rendu-taranis-j3.docx #1/1]"
+      }
+     ],
+     "alertes": [],
+     "notes": []
+    }
+   },
+   {
+    "fichier": "inventaire-j3.csv",
+    "resultat": "ajouté",
+    "extraits": 1,
+    "verdict": "prêt",
+    "nom_indexe": "inventaire-j3.csv",
+    "controle": {
+     "verdict": "conforme",
+     "passages": 1,
+     "vectorises": 1,
+     "passages_courts": 0,
+     "caracteres": 222,
+     "langue": {
+      "code": null,
+      "nom": "indéterminée",
+      "confiance": 0.0
+     },
+     "lisibilite": {
+      "etat": "lisible",
+      "raisons": []
+     },
+     "tableaux": {
+      "nombre": 1,
+      "lignes": 3,
+      "colonnes_max": 4
+     },
+     "recherches": [
+      {
+       "requete": "étagère emplacement régulation humidité article capteur",
+       "origine": "mots distinctifs du début",
+       "rang": 1,
+       "cite": "[essai-j3 · inventaire-j3.csv #1/1]"
+      }
+     ],
+     "alertes": [],
+     "notes": [
+      "1 tableau(x) (≈ 3 lignes) ; 1 passage(s) commencent par l'en-tête du tableau"
+     ]
+    }
+   },
+   {
+    "fichier": "note-serre-j3.txt",
+    "resultat": "ajouté",
+    "extraits": 1,
+    "verdict": "prêt",
+    "nom_indexe": "note-serre-j3.txt",
+    "controle": {
+     "verdict": "conforme",
+     "passages": 1,
+     "vectorises": 1,
+     "passages_courts": 0,
+     "caracteres": 223,
+     "langue": {
+      "code": "fr",
+      "nom": "français",
+      "confiance": 0.89
+     },
+     "lisibilite": {
+      "etat": "lisible",
+      "raisons": []
+     },
+     "tableaux": {
+      "nombre": 0,
+      "lignes": 0,
+      "colonnes_max": 0
+     },
+     "recherches": [
+      {
+       "requete": "exploitation expérimentale lumen responsable serre température",
+       "origine": "mots distinctifs du début",
+       "rang": 1,
+       "cite": "[essai-j3 · note-serre-j3.txt #1/1]"
+      }
+     ],
+     "alertes": [],
+     "notes": []
+    }
+   },
+   {
+    "fichier": "[texte retiré par précaution]",
+    "resultat": "ajouté",
+    "extraits": 1,
+    "verdict": "prêt",
+    "nom_indexe": "[texte retiré par précaution]",
+    "controle": {
+     "verdict": "conforme",
+     "passages": 1,
+     "vectorises": 1,
+     "passages_courts": 0,
+     "caracteres": 259,
+     "langue": {
+      "code": "fr",
+      "nom": "français",
+      "confiance": 1.0
+     },
+     "lisibilite": {
+      "etat": "lisible",
+      "raisons": []
+     },
+     "tableaux": {
+      "nombre": 0,
+      "lignes": 0,
+      "colonnes_max": 0
+     },
+     "recherches": [
+      {
+       "requete": "purge vanne fermeture manomètre ouverture contrôle",
+       "origine": "mots distinctifs du début",
+       "rang": 1,
+       "cite": "[essai-j3 · [texte retiré par précaution] #1/1]"
+      }
+     ],
+     "alertes": [],
+     "notes": []
+    }
+   },
+   {
+    "fichier": "rapport-orvalis-j3.pdf",
+    "resultat": "ajouté",
+    "extraits": 1,
+    "verdict": "prêt",
+    "nom_indexe": "rapport-orvalis-j3.pdf",
+    "controle": {
+     "verdict": "conforme",
+     "passages": 1,
+     "vectorises": 1,
+     "passages_courts": 0,
+     "caracteres": 180,
+     "langue": {
+      "code": "fr",
+      "nom": "français",
+      "confiance": 1.0
+     },
+     "lisibilite": {
+      "etat": "lisible",
+      "raisons": []
+     },
+     "tableaux": {
+      "nombre": 0,
+      "lignes": 0,
+      "colonnes_max": 0
+     },
+     "recherches": [
+      {
+       "requete": "projet orvalis fictive rapport varnier budget",
+       "origine": "mots distinctifs du début",
+       "rang": 1,
+       "cite": "[essai-j3 · rapport-orvalis-j3.pdf #1/1]"
+      }
+     ],
+     "alertes": [],
+     "notes": []
+    }
+   }
+  ]
+ },
+ "indexation_s": 1.48
+}

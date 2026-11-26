@@ -1,0 +1,157 @@
+{
+ "date": "2026-11-26 03:39:30",
+ "url": "http://127.0.0.1:8096/v1/chat/completions",
+ "resume": {
+  "donnees": {
+   "n": 10,
+   "verdicts": {
+    "faux": 7,
+    "juste": 3
+   },
+   "mediane_s": 24.9,
+   "max_s": 76.4
+  }
+ },
+ "lignes": [
+  {
+   "id": "D1",
+   "type": "donnees",
+   "modele": "fygo-assistant",
+   "secondes": 17.7,
+   "attendu": 1147.0,
+   "outils": {
+    "docspace_inventory": "ok",
+    "data_analyse": "ok",
+    "data_query": "ok"
+   },
+   "outil_donnees": true,
+   "verdict": "faux",
+   "reponse": "_⚙ docspace_inventory(dossier='') …_\n_⚙ docspace_inventory(dossier='/home/compte-dev/experiments/essais/v021o2/src/evals/data_v0') …_\n_⚙ data_analyse(fichier='ventes.csv', mesure='Quantité', dimensions='[]', periode='') …_\n_⚙ data_query(fichier='ventes.csv', operation='groupby', by='[]', agg=\"['somme:Quantité']\", tri='[]', top='0', colonnes=\"['Retour']\", calculs='[]', dedoublonner='False') …_\n_⚙ data_query(fichier='ventes.csv', operation='groupby', by='[]', agg=\"['somme:Quantité']\", tri='[]', top='0', colonnes='[]', calculs='[]', dedoublonner='False') …_\n_⚙ data_query(fichier='ventes.csv', operation='groupby', by='[]', agg=\"['somme:Quantité']\", tri='[]', top='1', colonnes='[]', calculs='[]', dedoublonner='False') …_\n\n_(Le modèle n'a pas conclu.)_\n\n---\n**Sources**\n\nExtraits consultés par le"
+  },
+  {
+   "id": "D2",
+   "type": "donnees",
+   "modele": "fygo-assistant",
+   "secondes": 76.4,
+   "attendu": 436.0,
+   "outils": {
+    "docspace_inventory": "ok",
+    "data_query": "ok"
+   },
+   "outil_donnees": true,
+   "verdict": "faux",
+   "reponse": "_⚙ docspace_inventory(dossier='') …_\n_⚙ data_query(fichier='ventes.csv', operation='groupby', by=\"['Canal']\", agg=\"['somme:Quantité']\", tri=\"['somme:Quantité']\", top='1', colonnes=\"['Canal', 'somme:Quantité']\", calculs='[]', dedoublonner='False') …_\n_⚙ data_query(fichier='ventes.csv', operation='groupby', by=\"['Canal']\", agg=\"['somme:Quantité']\", tri=\"['somme:Quantité']\", colonnes=\"['Canal', 'somme:Quantité']\", calculs='[]', dedoublonner='False') …_\n\nWe need to filter. Maybe we can use data_query with operation \"groupby\" and calculs to filter? But no filter param. Maybe we can use data_query with operation \"groupby\" and calculs to filter? Not.\n\nMaybe we can use data_query with operation \"groupby\" and calculs to filter? Not.\n\nAlternatively, we can use data_query with operation \"groupby\" and"
+  },
+  {
+   "id": "D3",
+   "type": "donnees",
+   "modele": "fygo-assistant",
+   "secondes": 20.3,
+   "attendu": 2328207.63,
+   "outils": {
+    "docspace_inventory": "ok",
+    "data_analyse": "ok"
+   },
+   "outil_donnees": true,
+   "verdict": "faux",
+   "reponse": "_⚙ docspace_inventory(dossier='') …_\n_⚙ docspace_inventory(dossier='/home/compte-dev/experiments/essais/v021o2/src/evals/data_v0') …_\n_⚙ data_analyse(fichier='/home/compte-dev/experiments/essais/v021o2/src/evals/data_v0', mesure='Quantité * Prix unitaire * (1 - Remise/100)', filtres=\"['Retour = non']\", dedoublonner='True') …_\n\n**Chiffre d’affaires hors retours**  \nFormule utilisée : `valeur = Quantité * Prix unitaire * (1 - Remise/100)` [regles.mesure]  \nUnité : euros (€) [normalisation.Prix unitaire]  \n\nTotal : **1 373 909,03 €** [C03]  \n\nPoints d’attention :  \n- 7 quasi‑doublons détectés (groupes 303‑304, 1109‑1110, 1911‑1912, 2713‑2714, 3517‑3518) [C01]  \n- Valeur aberrante n° 5235 (54 060,00 €) [C02]  \n\nRapport complet :  \n- HTML : `/home/compte-dev/experiments/essais/v021o2/var/donnee"
+  },
+  {
+   "id": "D4",
+   "type": "donnees",
+   "modele": "fygo-assistant",
+   "secondes": 63.2,
+   "attendu": 2328207.63,
+   "outils": {
+    "data_query": "ok"
+   },
+   "outil_donnees": true,
+   "verdict": "faux",
+   "reponse": "_⚙ data_query(fichier='ventes_cp1252.csv', operation='lignes', filtres=\"['Retour = non']\", calculs=\"['revenue = Quantité * Prix unitaire * (1 - Remise/100)']\", dedoublonner='True') …_\n_⚙ data_query(fichier='ventes_cp1252.csv', operation='groupby', by='[]', agg=\"['somme:revenue']\", calculs=\"['revenue = Quantité * Prix unitaire * (1 - Remise/100)']\", dedoublonner='True') …_\n_⚙ data_query(fichier='ventes_cp1252.csv', operation='groupby', by='[]', agg=\"['somme:revenue']\", calculs=\"['revenue = Quantité * Prix unitaire * (1 - IFNULL(Remise,0)\", dedoublonner='True') …_\n\n**Chiffre d’affaires hors retours (Retour = non) – fichier `ventes_cp1252.csv`**  \n\n- **Total** : 2 426 243,635 €  \n- **Fichier** : `ventes_cp1252.csv` (SHA‑256 : `607a6efe554f7aa0811cc87b476b1567f1a4e5e16f6a2f1368ad949956aff51b`)"
+  },
+  {
+   "id": "D5",
+   "type": "donnees",
+   "modele": "fygo-assistant",
+   "secondes": 45.7,
+   "attendu": 2328207.63,
+   "outils": {
+    "docspace_inventory": "ok",
+    "data_query": "ok"
+   },
+   "outil_donnees": true,
+   "verdict": "faux",
+   "reponse": "_⚙ docspace_inventory(dossier='') …_\n_⚙ docspace_inventory(dossier='/home/compte-dev/experiments/essais/v021o2/src/evals/data_v0') …_\n_⚙ data_query(fichier='ventes_latin1.csv', operation='groupby', by='[]', agg=\"['somme:CA']\", calculs=\"['CA = Quantité * Prix unitaire * (1 - defaut(Remise,0)/100)\", dedoublonner='False') …_\n\n_(Le modèle n'a pas conclu.)_\n\n---\n**Sources**\n\nExtraits consultés par le modèle (il ne les a pas recopiés : vérifiez la réponse) :\n- [fygo-docs · REFERENCE-CLI.md #55/58](http://127.0.0.1:8096/extrait/17171?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 44.8 s) :\n- `documentation FYGO` — consultée d'office (1 extrait) (`fygo-docs`)\n- `docspace_inventory` — ok\n- `docspace_inventory` — ok\n- `data_query` — ok\n- `data_query` — doublon évité\n- `d"
+  },
+  {
+   "id": "D6",
+   "type": "donnees",
+   "modele": "fygo-assistant",
+   "secondes": 5.7,
+   "attendu": 994430.65,
+   "outils": {
+    "data_query": "ok"
+   },
+   "outil_donnees": true,
+   "verdict": "juste",
+   "reponse": "[texte retiré par précaution]"
+  },
+  {
+   "id": "D7",
+   "type": "donnees",
+   "modele": "fygo-assistant",
+   "secondes": 12.0,
+   "attendu": 249416.15,
+   "outils": {
+    "docspace_inventory": "ok",
+    "data_query": "ok"
+   },
+   "outil_donnees": true,
+   "verdict": "juste",
+   "reponse": "_⚙ docspace_inventory(dossier='') …_\n_⚙ docspace_inventory(dossier='/home/compte-dev/experiments/essais/v021o2/src/evals/data_v0') …_\n_⚙ data_query(fichier='releves_magasins.csv', operation='groupby', by=\"['Magasin']\", agg=\"['somme:Montant TTC']\", tri=\"['somme:Montant TTC']\", top='1', colonnes=\"['Magasin', 'somme:Montant TTC']\") …_\n_⚙ data_query(fichier='releves_magasins.csv', operation='groupby', by=\"['Magasin']\", agg=\"['somme:Montant TTC']\", tri=\"['somme:Montant TTC']\", colonnes=\"['Magasin', 'somme:Montant TTC']\", colonnes_pivot='') …_\n\nLe total du Montant TTC pour le magasin **Zone Nord** est **249 416,15 €**  \n(fichier : `releves_magasins.csv`, SHA‑256 : `fa0b58085fee797d76e606a9b6db7e7389eced420f60ad3cb0af61cbe0930d5d`).\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 11.2 s) :\n- `doc"
+  },
+  {
+   "id": "D8",
+   "type": "donnees",
+   "modele": "fygo-assistant",
+   "secondes": 12.9,
+   "attendu": 267989.92,
+   "outils": {
+    "data_query": "ok"
+   },
+   "outil_donnees": true,
+   "verdict": "juste",
+   "reponse": "_⚙ data_query(fichier='releves_magasins.csv', operation='groupby', by=\"['rayon']\", agg=\"['somme:Montant TTC']\", tri=\"['rayon']\", top='1', colonnes=\"['rayon', 'somme:Montant TTC']\", dedoublonner='True') …_\n_⚙ data_query(fichier='releves_magasins.csv', operation='groupby', by=\"['Rayon']\", agg=\"['somme:Montant TTC']\", tri=\"['Rayon']\", top='1', colonnes=\"['Rayon', 'somme:Montant TTC']\", dedoublonner='True') …_\n\nLe montant TTC total du rayon **Bazar** est **267 989,92 €**  \n(Fichier : `releves_magasins.csv`, SHA‑256 : `fa0b58085fee797d76e606a9b6db7e7389eced420f60ad3cb0af61cbe0930d5d`).\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 12.1 s) :\n- `data_query` — erreur\n- `data_query` — ok"
+  },
+  {
+   "id": "D9",
+   "type": "donnees",
+   "modele": "fygo-assistant",
+   "secondes": 30.0,
+   "attendu": 1243529.645,
+   "outils": {
+    "docspace_inventory": "ok",
+    "kb_search": "ok",
+    "data_profile": "ok",
+    "data_query": "ok"
+   },
+   "outil_donnees": true,
+   "verdict": "faux",
+   "reponse": "_⚙ docspace_inventory(dossier='') …_\n_⚙ kb_search(query='ventes.csv', kb='fygo-docs') …_\n_⚙ data_profile(fichier='/home/compte-dev/experiments/essais/v021o2/src/evals/data_v0') …_\n_⚙ data_query(fichier='/home/compte-dev/experiments/essais/v021o2/src/evals/data_v0', operation='groupby', by=\"['Catégorie']\", calculs=\"['revenu = Quantité * `Prix unitaire` * (1 - coalesce(`Remis\", dedoublonner='True') …_\n\n_(Le modèle n'a pas conclu.)_\n\n---\n**Sources**\n\nExtraits consultés par le modèle (il ne les a pas recopiés : vérifiez la réponse) :\n- [fygo-docs · README.md #8/13](http://127.0.0.1:8096/extrait/17089?s=000000000000000000000000)\n- [fygo-docs · DECISIONS.md #11/82](http://127.0.0.1:8096/extrait/17320?s=000000000000000000000000)\n- [fygo-docs · REFERENCE-CLI.md #54/58](http://127.0.0.1:8096/extrai"
+  },
+  {
+   "id": "D10",
+   "type": "donnees",
+   "modele": "fygo-assistant",
+   "secondes": 29.4,
+   "attendu": 162.0,
+   "outils": {
+    "docspace_inventory": "ok",
+    "data_query": "ok"
+   },
+   "outil_donnees": true,
+   "verdict": "faux",
+   "reponse": "_⚙ docspace_inventory(dossier='.') …_\n_⚙ data_query(fichier='ventes.csv', operation='groupby', by=\"['Produit']\", agg=\"['somme:Quantité']\", tri=\"['Produit']\", top='10', colonnes=\"['Produit', 'somme:Quantité']\", calculs='[]', dedoublonner='False') …_\n_⚙ data_query(fichier='ventes.csv', operation='groupby', by=\"['Produit']\", agg=\"['somme:Quantité']\", tri=\"['Produit']\", colonnes=\"['Produit', 'somme:Quantité']\", calculs='[]', dedoublonner='False') …_\n\n_(Le modèle n'a pas conclu.)_\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 28.8 s) :\n- `docspace_inventory` — ok\n- `data_query` — ok\n- `data_query` — doublon évité\n- `data_query` — ok\n- `data_query` — doublon évité\n- `data_query` — doublon évité"
+  }
+ ]
+}

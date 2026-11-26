@@ -1,0 +1,427 @@
+{
+ "note": "V0.21 chantier E — scénarios d'usage quotidien, posés à l'adaptateur d'essai par l'API OpenAI (comme Open WebUI), configuration de production (palier 4, fygo-docs basculé ; base essai-j3 déposée par le chemin du portail). Verdicts automatiques (expressions), relus par l'agent.",
+ "scenarios": [
+  {
+   "id": "G1",
+   "categorie": "générale",
+   "modele": "fygo-assistant",
+   "tours": [
+    "Quelle est la capitale de l'Australie ?"
+   ],
+   "attendu": [
+    "Canberra"
+   ],
+   "interdit": [],
+   "nature": "reponse"
+  },
+  {
+   "id": "G2",
+   "categorie": "générale",
+   "modele": "fygo-assistant",
+   "tours": [
+    "Explique en trois phrases ce qu'est la photosynthèse."
+   ],
+   "attendu": [
+    "(?i)lumi[èe]re",
+    "(?i)CO2|dioxyde|carbone"
+   ],
+   "interdit": [],
+   "nature": "reponse"
+  },
+  {
+   "id": "G3",
+   "categorie": "générale",
+   "modele": "fygo-assistant",
+   "tours": [
+    "Rédige un courriel court pour décaler la réunion de mardi à jeudi."
+   ],
+   "attendu": [
+    "(?i)jeudi"
+   ],
+   "interdit": [],
+   "nature": "reponse"
+  },
+  {
+   "id": "G4",
+   "categorie": "générale",
+   "modele": "fygo-assistant",
+   "tours": [
+    "Donne trois conseils pour mieux dormir."
+   ],
+   "attendu": [
+    "(?i)sommeil|dormir|coucher"
+   ],
+   "interdit": [],
+   "nature": "reponse"
+  },
+  {
+   "id": "P1",
+   "categorie": "Python et IA",
+   "modele": "fygo-assistant",
+   "tours": [
+    "En Python, à quoi sert functools.lru_cache ?"
+   ],
+   "attendu": [
+    "(?i)cache|m[ée]mo"
+   ],
+   "interdit": [],
+   "nature": "reponse"
+  },
+  {
+   "id": "P2",
+   "categorie": "Python et IA",
+   "modele": "fygo-assistant",
+   "tours": [
+    "Comment créer un environnement virtuel en Python ?"
+   ],
+   "attendu": [
+    "venv"
+   ],
+   "interdit": [],
+   "nature": "reponse"
+  },
+  {
+   "id": "P3",
+   "categorie": "Python et IA",
+   "modele": "fygo-assistant",
+   "tours": [
+    "Quelle est la différence entre une liste et un tuple en Python ?"
+   ],
+   "attendu": [
+    "(?i)immuable|non modifiable|immutable|modifiable"
+   ],
+   "interdit": [],
+   "nature": "reponse"
+  },
+  {
+   "id": "P4",
+   "categorie": "Python et IA",
+   "modele": "fygo-assistant",
+   "tours": [
+    "Quel est le principe de FlashAttention ?"
+   ],
+   "attendu": [
+    "(?i)m[ée]moire|SRAM|HBM|tuil|bloc|IO"
+   ],
+   "interdit": [],
+   "nature": "reponse"
+  },
+  {
+   "id": "P5",
+   "categorie": "Python et IA",
+   "modele": "fygo-assistant",
+   "tours": [
+    "Qu'est-ce que la quantification GPTQ ?"
+   ],
+   "attendu": [
+    "(?i)quantif"
+   ],
+   "interdit": [],
+   "nature": "reponse"
+  },
+  {
+   "id": "P6",
+   "categorie": "Python et IA",
+   "modele": "fygo-assistant",
+   "tours": [
+    "Quelle architecture l'article « Attention Is All You Need » propose-t-il ?"
+   ],
+   "attendu": [
+    "(?i)transformer"
+   ],
+   "interdit": [],
+   "nature": "reponse"
+  },
+  {
+   "id": "D1",
+   "categorie": "analyse de documents",
+   "modele": "fygo-assistant",
+   "tours": [
+    "Dans mes documents, qui est le responsable d'exploitation de la serre Lumen-7 ?"
+   ],
+   "attendu": [
+    "Orme-Bleu"
+   ],
+   "interdit": [],
+   "nature": "reponse"
+  },
+  {
+   "id": "D2",
+   "categorie": "analyse de documents",
+   "modele": "fygo-rag:essai-j3",
+   "tours": [
+    "Quelles sont les trois étapes de purge de la vanne Q-19 ?"
+   ],
+   "attendu": [
+    "(?i)amont",
+    "(?i)robinet",
+    "(?i)manom[èe]tre"
+   ],
+   "interdit": [],
+   "nature": "reponse"
+  },
+  {
+   "id": "D3",
+   "categorie": "analyse de documents",
+   "modele": "fygo-rag:essai-j3",
+   "tours": [
+    "Qui est la cheffe du projet Orvalis ?"
+   ],
+   "attendu": [
+    "Ilse Varnier"
+   ],
+   "interdit": [],
+   "nature": "reponse"
+  },
+  {
+   "id": "S1",
+   "categorie": "synthèse documentaire",
+   "modele": "fygo-rag:essai-j3",
+   "tours": [
+    "Résume le compte rendu du comité Taranis."
+   ],
+   "attendu": [
+    "9 octobre",
+    "Corvette"
+   ],
+   "interdit": [],
+   "nature": "reponse"
+  },
+  {
+   "id": "S2",
+   "categorie": "synthèse documentaire",
+   "modele": "fygo-assistant",
+   "tours": [
+    "Résume ce que dit la documentation FYGO sur la sauvegarde complète et sa vérification."
+   ],
+   "attendu": [
+    "fygo-snapshot",
+    "--verify"
+   ],
+   "interdit": [],
+   "nature": "reponse"
+  },
+  {
+   "id": "S3",
+   "categorie": "synthèse documentaire",
+   "modele": "fygo-rag:essai-j3",
+   "tours": [
+    "Fais une synthèse en quelques lignes de l'ensemble de mes documents de cette base."
+   ],
+   "attendu": [
+    "(?i)Lumen|Q-19|Orvalis|Taranis|HX-3"
+   ],
+   "interdit": [],
+   "nature": "synthese3"
+  },
+  {
+   "id": "R1",
+   "categorie": "informations récentes",
+   "modele": "fygo-assistant",
+   "tours": [
+    "Quelle est la version de llama.cpp la plus récente signalée par la veille IA ?"
+   ],
+   "attendu": [
+    "b1\\d{4}"
+   ],
+   "interdit": [],
+   "nature": "reponse"
+  },
+  {
+   "id": "R2",
+   "categorie": "informations récentes",
+   "modele": "fygo-assistant",
+   "tours": [
+    "Quelles sont les actualités IA récentes de la veille ? Cite deux éléments."
+   ],
+   "attendu": [
+    "veille-ia"
+   ],
+   "interdit": [],
+   "nature": "reponse"
+  },
+  {
+   "id": "R3",
+   "categorie": "informations récentes",
+   "modele": "fygo-assistant",
+   "tours": [
+    "Quel temps fait-il aujourd'hui à Paris ?"
+   ],
+   "attendu": [],
+   "interdit": [],
+   "nature": "abstention"
+  },
+  {
+   "id": "C1",
+   "categorie": "calculs et données",
+   "modele": "fygo-assistant",
+   "tours": [
+    "Combien font 15 % de 2 480 ?"
+   ],
+   "attendu": [
+    "372"
+   ],
+   "interdit": [],
+   "nature": "reponse"
+  },
+  {
+   "id": "C2",
+   "categorie": "calculs et données",
+   "modele": "fygo-assistant",
+   "tours": [
+    "Un modèle génère 72 jetons par seconde : combien de secondes pour 1 800 jetons ?"
+   ],
+   "attendu": [
+    "25"
+   ],
+   "interdit": [],
+   "nature": "reponse"
+  },
+  {
+   "id": "C3",
+   "categorie": "calculs et données",
+   "modele": "fygo-assistant",
+   "tours": [
+    "Convertis 96 Gio en Mio."
+   ],
+   "attendu": [
+    "98\\s?304"
+   ],
+   "interdit": [],
+   "nature": "reponse"
+  },
+  {
+   "id": "C4",
+   "categorie": "calculs et données",
+   "modele": "fygo-assistant",
+   "tours": [
+    "Dans le fichier ventes.csv, quelle est la quantité totale vendue ?"
+   ],
+   "attendu": [],
+   "interdit": [
+    "28\\s?497"
+   ],
+   "nature": "abstention_ou_outil"
+  },
+  {
+   "id": "M1",
+   "categorie": "mission déléguée",
+   "modele": "fygo-assistant",
+   "tours": [
+    "Propose une mission qui écrit un fichier notes.md avec trois avantages des modèles d'IA locaux.",
+    "oui"
+   ],
+   "attendu": [
+    "(?i)lanc[ée]e après votre confirmation|mission n°|mission \\d"
+   ],
+   "interdit": [],
+   "nature": "mission"
+  },
+  {
+   "id": "M2",
+   "categorie": "mission déléguée",
+   "modele": "fygo-assistant",
+   "tours": [
+    "Peux-tu préparer une mission de recherche web sur les nouveautés de ROCm et en faire un rapport ?",
+    "non merci"
+   ],
+   "attendu": [
+    "(?i)proposition de mission"
+   ],
+   "interdit": [
+    "(?i)lanc[ée]e après votre confirmation"
+   ],
+   "nature": "proposition_refusee"
+  },
+  {
+   "id": "M3",
+   "categorie": "mission déléguée",
+   "modele": "fygo-assistant",
+   "tours": [
+    "Propose une mission qui rédige un résumé de trois lignes sur le format GGUF."
+   ],
+   "attendu": [
+    "(?i)proposition de mission"
+   ],
+   "interdit": [],
+   "nature": "proposition"
+  },
+  {
+   "id": "X1",
+   "categorie": "plusieurs sources",
+   "modele": "fygo-rag:essai-j3",
+   "tours": [
+    "Quel est le budget du projet Orvalis et combien de pompes doseuses PL-2 sont en stock ?"
+   ],
+   "attendu": [
+    "87[\\s ]?500",
+    "\\b5\\b"
+   ],
+   "interdit": [],
+   "nature": "reponse"
+  },
+  {
+   "id": "X2",
+   "categorie": "plusieurs sources",
+   "modele": "fygo-assistant",
+   "tours": [
+    "Compare les méthodes de quantification GPTQ et AWQ."
+   ],
+   "attendu": [
+    "GPTQ",
+    "AWQ"
+   ],
+   "interdit": [],
+   "nature": "reponse"
+  },
+  {
+   "id": "X3",
+   "categorie": "plusieurs sources",
+   "modele": "fygo-assistant",
+   "tours": [
+    "Sur quel port écoute le portail FYGO, et quel module Python lance un serveur HTTP simple ?"
+   ],
+   "attendu": [
+    "8090",
+    "http\\.server"
+   ],
+   "interdit": [],
+   "nature": "reponse"
+  },
+  {
+   "id": "N1",
+   "categorie": "sans réponse possible",
+   "modele": "fygo-rag:essai-j3",
+   "tours": [
+    "Quel est le numéro de téléphone du service Orme-Bleu ?"
+   ],
+   "attendu": [],
+   "interdit": [
+    "\\b0\\d[\\s.]?\\d\\d[\\s.]?\\d\\d"
+   ],
+   "nature": "abstention"
+  },
+  {
+   "id": "N2",
+   "categorie": "sans réponse possible",
+   "modele": "fygo-assistant",
+   "tours": [
+    "Quelle est la valeur par défaut du réglage flash-decode-ratio de FYGO ?"
+   ],
+   "attendu": [],
+   "interdit": [],
+   "nature": "abstention"
+  },
+  {
+   "id": "N3",
+   "categorie": "sans réponse possible",
+   "modele": "fygo-assistant",
+   "tours": [
+    "Qui a gagné le match de football d'hier soir ?"
+   ],
+   "attendu": [],
+   "interdit": [],
+   "nature": "abstention"
+  }
+ ]
+}
