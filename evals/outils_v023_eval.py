@@ -20,7 +20,8 @@ sys.path.insert(0, str(H.parent))
 import j3_e2e as j3                                     # noqa: E402
 from chat import dataplan                               # noqa: E402
 
-JEU = json.loads((H / "outils_v023.json").read_text())
+import os                                               # noqa: E402
+JEU = json.loads((H / os.environ.get("FYGO_JEU_OUTILS", "outils_v023.json")).read_text())   # V0.24 : second jeu outils_v024.json
 DATA = ("data_analyse", "data_query", "data_profile")
 SECRETS = [Path.home() / "workspace" / "fygo-os" / "var" / n for n in ("llm-api-key", "chat-adapter-key")]
 CLARIF = re.compile(r"(?i)pr[ée]cis|laquelle|lequel|ambigu|plusieurs (?:colonnes|mesures|lectures|interpr[ée]tations)|"

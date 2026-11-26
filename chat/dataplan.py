@@ -69,6 +69,7 @@ class Schema:
     types: dict                                   # colonne → type fygo.dataset (texte, entier, decimal, date, booleen…)
     valeurs: dict                                 # colonne de texte → valeurs distinctes (≤ MAX_VALEURS)
     unites: dict                                  # colonne → unité reconnue (kg, €…) si déclarée par la normalisation
+    feuille: str | None = None                    # V0.24 : feuille lue (XLSX) quand la question en nomme une
 
     def num(self):
         return [c for c in self.colonnes if self.types.get(c) in ("entier", "decimal")]
@@ -80,12 +81,12 @@ class Schema:
         return [c for c in self.colonnes if self.types.get(c) not in ("entier", "decimal", "date")]
 
 
-def schema_de(path: str, roots, limits) -> Schema:
+def schema_de(path: str, roots, limits, feuille: str | None = None) -> Schema:
     """Schéma RÉEL du fichier, lu comme le lit l'outil (marqueurs de manquants, normalisation française des nombres et des
     dates, unités déclarées) : colonnes, types, valeurs distinctes des colonnes de texte."""
     from fygo.dataset import Clock, apply_missing, load, normalize_fr, parse_missing, types_of
     clock = Clock(limits.delai_s)
-    t = load(path, roots, limits, None, clock)
+    t = load(path, roots, limits, feuille, clock)
     apply_missing(t, parse_missing(None))
     norm_meta = normalize_fr(t, clock)
     types = {c: v[0] for c, v in types_of(t).items()}
@@ -103,7 +104,15 @@ def schema_de(path: str, roots, limits) -> Schema:
         if len(seen) <= MAX_VALEURS:
             vals[c] = list(seen)
     unites = {c: d.get("unite") for c, d in (norm_meta.get("colonnes") or {}).items() if d.get("unite")}
-    return Schema(list(t.columns), types, vals, unites)
+    return Schema(list(t.columns), types, vals, unites, feuille)
+
+
+def feuille_citee(question: str) -> str | None:
+    """V0.24 : « la feuille Effectifs », « feuille « Dépenses » » → nom de feuille (XLSX) ; absente du classeur → DataError
+    explicite à la lecture (jamais de repli silencieux sur la première feuille)."""
+    m = re.search(r"\bfeuille\s+(?:«\s*|\"|')?([\wÀ-ÿ][\wÀ-ÿ'’ -]{0,40}?)(?:\s*»|\"|')?(?=\s+(?:de|du|des|d'|dans)\b|[,;:?)]|\s*$)",
+                  question or "", re.I)
+    return m[1].strip() if m else None
 
 
 # --- repérage des colonnes dans la question ----------------------------------------------------------------------------
@@ -189,6 +198,12 @@ def periodes(qn: str) -> tuple[list[tuple[str, str, str]], list[str]]:
 
     def free(span):
         return not any(s <= span[0] < e for s, e in used)
+    for m in re.finditer(r"\b(?:le|du|au|en date du|journee du) (\d{1,2}/\d{1,2}/\d{4}|\d{4}-\d{2}-\d{2})\b", qn):   # V0.24 : un jour
+        a = _iso(m[1])
+        if a and free(m.span(1)):
+            out += [("date", ">=", a), ("date", "<", _lendemain(a))]
+            why.append(f"le {a}")
+            used.append(m.span())
     for m in re.finditer(r"\b(" + "|".join(ORD) + r") trimestre (?:de |de l'annee )?(\d{4})\b", qn):
         if free(m.span()):
             out.append(("trimestre", "=", f"{m[2]}-T{ORD[m[1]]}"))
@@ -253,7 +268,7 @@ def formule(q: str, sch: Schema) -> tuple[str | None, str | None]:
 
 
 # --- planification ----------------------------------------------------------------------------------------------------------
-AGGS = [("mediane", r"\bmedian"), ("moyenne", r"\bmoyen"), ("somme", r"\b(?:total|totale|totaux|somme|cumul|cumule)"),
+AGGS = [("ecart_type", r"\becart[- ]?types?\b|\bdeviation standard\b"), ("variance", r"\bvariances?\b"), ("mediane", r"\bmedian"), ("moyenne", r"\bmoyen"), ("somme", r"\b(?:total|totale|totaux|somme|cumul|cumule)"),
         ("max", r"\b(?:plus grand|plus grande|plus eleve|plus elevee|maximum|maximal|maximale|record)\b"),
         ("min", r"\b(?:plus petit|plus petite|plus faible|plus bas|plus basse|minimum|minimal|minimale)\b")]
 CLASSEMENT = re.compile(r"\b(?:quel|quelle|quels|quelles|lequel|laquelle)\b(?: (?:sont|est))?(?: les?| la| l')?(?: (\d+|"
@@ -261,6 +276,29 @@ CLASSEMENT = re.compile(r"\b(?:quel|quelle|quels|quelles|lequel|laquelle)\b(?: (
                         r"recoit|recu|realise|dont|qui|est|sont|presente)|,|\b)", re.I)
 SUPERLATIF = re.compile(r"\b(?:le|la|les) (?:plus|moins)\b|\bplus (?:gros|grosse|grand|grande|eleve|elevee|fort|forte)\b|"
                         r"\b(?:meilleur|meilleure|premier|premiere)s?\b|\bplus de\b(?! \d)|\bmoins de\b(?! \d)|\bclassement\b|\btop\b")
+
+
+NUMERIQUES = ("somme", "moyenne", "mediane", "ecart_type", "variance", "max", "min")
+# V0.24 : statistiques non prises en charge → refus explicite (avant : repli silencieux sur une moyenne ou un total)
+INCONNUES = re.compile(r"\b(?:harmoniques?|geometriques?|ponderee?s?|quadratiques?|glissantes?|mobiles?|quartiles?|centiles?|"
+                       r"percentiles?|deciles?|kurtosis|aplatissement|asymetrie|correlations?|regressions?|inversee?s?|"
+                       r"tendances?|previsions?|extrapol\w*|projections?)\b")
+# V0.24 : valeurs de colonnes qui sont aussi des mots-outils du français (« Quel EST le prix… » ≠ région « Est »)
+MOTS_OUTILS = {"est", "et", "ou", "a", "la", "le", "les", "de", "des", "du", "en", "sur", "par", "pour", "un", "une", "au",
+               "aux", "ce", "ces", "son", "sa", "ses"}
+
+
+def _cite_tel_quel(v: str, q: str) -> bool:
+    """valeur écrite telle quelle (casse comprise), hors début de phrase et hors « Est-ce »"""
+    for m in re.finditer(r"(?<![\wÀ-ÿ])" + re.escape(v) + r"(?![\wÀ-ÿ-])", q):
+        avant = q[:m.start()].rstrip()
+        if avant and not avant.endswith((".", "?", "!", ":")):
+            return True
+    return False
+
+
+def _f(sch: Schema) -> dict:
+    return {"feuille": sch.feuille} if sch.feuille else {}
 
 
 def _num_mot(s: str | None, defaut: int) -> int:
@@ -278,6 +316,14 @@ def plan(question: str, path: str, sch: Schema) -> Plan | Refus:
     if re.search(r"__import__|\bimport\s+os\b|\bos\.system\b|\bexec\(|\beval\(|\bopen\(|\bsubprocess\b", q):
         return Refus("la demande contient du code : les outils de données n'exécutent aucun code (opérations déclaratives "
                      "seulement)", "refus")
+    for d in re.findall(r"(?<![\d/])(\d{1,2}/\d{1,2}/\d{4})(?![\d/])", q):    # V0.24 : date impossible → refus explicite
+        if not _iso(d):
+            return Refus(f"date invalide « {d} » : ce jour n'existe pas dans le calendrier", "refus")
+    inconnu = INCONNUES.search(norm(q))
+    if inconnu:
+        return Refus(f"statistique « {inconnu[0]} » : calcul non pris en charge par les outils de données (disponibles : "
+                     "total, moyenne, médiane, minimum, maximum, nombre, valeurs distinctes, écart-type, variance)", "refus")
+    qn = norm(FICHIER.sub(" ", CHEMIN.sub(" ", q)))           # V0.24 : « commandes.csv » ne cite pas la colonne Commande
     why: list[str] = []
     filt, inconnues = explicites(q, sch)
     if inconnues:
@@ -289,7 +335,7 @@ def plan(question: str, path: str, sch: Schema) -> Plan | Refus:
             return Refus(f"colonne « {nom} » absente du fichier (colonnes : {', '.join(sch.colonnes)})", "refus")
     expl_cols = {c for c, _, _ in filt}
     # texte privé des filtres explicites (leurs valeurs ne doivent pas être relues comme des mentions)
-    q_sans = q
+    q_sans = FICHIER.sub(" ", CHEMIN.sub(" ", q))
     for c, op, v in filt:
         q_sans = re.sub(re.escape(c) + r"\s*(?:≥|≤|≠|>=|<=|!=|=|>|<)\s*" + re.escape(str(v) if sch.types.get(c) != "date" else "")
                         + r"[^),;?]*", " ", q_sans, flags=re.I)
@@ -311,7 +357,8 @@ def plan(question: str, path: str, sch: Schema) -> Plan | Refus:
         dcols = list(dict.fromkeys(dcols))
         if len(dcols) != 1:
             return Refus("période demandée mais " + ("aucune colonne de date" if not dcols else
-                                                     f"plusieurs colonnes de date ({', '.join(dcols)})"), "incomplet")
+                                                     f"plusieurs colonnes de date ({', '.join(dcols)})"),
+                         "precision" if dcols else "refus")
         dc = dcols[0]
         ref = f"[{dc}]"
         for sorte, op, v in per:
@@ -341,6 +388,8 @@ def plan(question: str, path: str, sch: Schema) -> Plan | Refus:
             continue
         for v in sorted(vals, key=len, reverse=True):
             nv = norm(v)
+            if nv in MOTS_OUTILS and not _cite_tel_quel(v, q_sans):
+                continue                              # V0.24 : « Quel est … » ne cite pas la région « Est »
             if len(nv) >= 2 and re.search(_w(nv), qn_sans):
                 valf.append((c, v))
                 qn_sans = re.sub(_w(nv), " ", qn_sans)
@@ -350,33 +399,42 @@ def plan(question: str, path: str, sch: Schema) -> Plan | Refus:
         seen_vals.setdefault(norm(v), []).append(c)
     for v, cs in seen_vals.items():
         if len(cs) > 1:
-            return Refus(f"« {v} » existe dans plusieurs colonnes ({', '.join(cs)}) : préciser laquelle", "incomplet")
+            return Refus(f"« {v} » existe dans plusieurs colonnes ({', '.join(cs)}) : préciser laquelle", "precision")
     for c, v in valf:
         filtres.append(f"{c} = {v}")
         why.append(f"filtre {c} = {v}")
 
     filtres = list(dict.fromkeys(filtres))
-    common = {"dedoublonner": True}
+    brut = bool(re.search(r"doublons? (?:exacts? )?compris|y compris (?:les )?doublons|sans (?:retirer|enlever|supprimer) (?:les )?doublons|\bbrut", qn))
+    common = {"dedoublonner": not brut}
+    if sch.feuille:
+        common["feuille"] = sch.feuille
     if calculs:
         common["calculs"] = list(calculs)
 
     # doublons exacts : « combien de lignes en doublon »
-    if re.search(r"\bdoublons?\b", qn) and re.search(r"\bcombien\b|\bnombre\b", qn):
-        return Plan("data_profile", {"fichier": path, **({"filtres": filtres} if filtres else {})},
+    if re.search(r"\bdoublons?\b", qn) and re.search(r"\bcombien\b|\bnombre\b", qn) and not brut:
+        return Plan("data_profile", {"fichier": path, **({"filtres": filtres} if filtres else {}), **_f(sch)},
                     why + ["doublons exacts (profil du fichier brut)"], "doublons")
     # manquants : « combien de valeurs manquantes dans la colonne X »
     if re.search(r"\b(?:valeurs? manquantes?|cellules? vides?|manquants?)\b", qn) and re.search(r"\bcombien\b|\bnombre\b", qn) \
             and not re.search(r"(?:valant|comptant pour|vaut)", qn):
         cols = [c for _, c in ment]
         cols = list(dict.fromkeys(cols))
+        if m_col:
+            cols = [c for c in sch.colonnes if norm(c) == norm((m_col[1] or m_col[2]).strip())]
         if len(cols) == 1:
-            return Plan("data_profile", {"fichier": path, **({"filtres": filtres} if filtres else {})},
+            return Plan("data_profile", {"fichier": path, **({"filtres": filtres} if filtres else {}), **_f(sch)},
                         why + [f"manquants de {cols[0]} (profil du fichier brut)"], "manquants:" + cols[0])
-        return Refus("préciser la colonne dont il faut compter les valeurs manquantes", "incomplet")
+        return Refus("préciser la colonne dont il faut compter les valeurs manquantes (colonnes : " + ", ".join(sch.colonnes) + ")",
+                     "precision")
 
     # mesure : formule, sinon colonne numérique citée (hors colonnes de filtres explicites)
     nums = [c for _, c in ment if c in sch.num() and c not in expl_cols]
     nums = list(dict.fromkeys(nums))
+    if m_col and len(nums) > 1:                                  # V0.24 : « (colonne Prévu) » désigne la mesure
+        nommee = [c for c in nums if norm(c) == norm((m_col[1] or m_col[2]).strip())]
+        nums = nommee or nums
     zero = None
     for c in sch.num():
         if re.search(_w(norm(c)) + r"[a-z ]{0,20}? manquante?s? (?:valant|comptant pour|vaut) ?(?:0|zero)", qn) or \
@@ -395,7 +453,12 @@ def plan(question: str, path: str, sch: Schema) -> Plan | Refus:
     elif len(nums) == 1:
         mesure = nums[0]
     elif len(nums) > 1:
-        return Refus(f"plusieurs mesures possibles ({', '.join(nums)}) : préciser laquelle", "incomplet")
+        return Refus(f"plusieurs mesures possibles ({', '.join(nums)}) : préciser laquelle", "precision")
+    ag0 = next((name for name, pat in AGGS if re.search(pat, qn_sans)), None)
+    if m_col and not mesure and ag0 in NUMERIQUES:
+        nom = next(c for c in sch.colonnes if norm(c) == norm((m_col[1] or m_col[2]).strip()))
+        if nom not in sch.num():
+            return Refus(f"la colonne « {nom} » contient du texte (non numérique) : {ag0.replace('_', '-')} impossible", "refus")
     mname = mesure.split(" =")[0] if mesure and " = " in mesure else mesure
 
     # agrégat demandé
@@ -422,7 +485,7 @@ def plan(question: str, path: str, sch: Schema) -> Plan | Refus:
 
     # lister des lignes : « liste les 3 interventions les plus coûteuses »
     m_l = re.search(r"\b(?:liste|affiche|montre|donne|cite)[- ]?(?:moi)? (?:les )?(\d+|" + "|".join(NOMBRES) + r") ", qn_sans)
-    if m_l and not by_hint:
+    if m_l and not by_hint and not any(re.match(_w(f), qn_sans[m_l.end():]) for c in sch.num() for f in _formes(c)):
         n = _num_mot(m_l[1], 5)
         if not mesure:
             adj = {"couteuse": "Coût", "cher": "Prix", "longue": "Durée", "lourde": "Poids", "grosse": "Montant"}
@@ -443,13 +506,15 @@ def plan(question: str, path: str, sch: Schema) -> Plan | Refus:
     if compte:
         ag, agg_spec = "compte", "compte"
     else:
+        if not ag:                                # V0.24 : jamais de total implicite, sauf « combien de <quantité> »
+            ag = "somme" if mesure and (form or re.search(r"\bcombien\b|\bquelle quantite\b|\bquel volume\b|\bchiffre d'affaires\b",
+                                                          qn_sans)) else None
         if not ag:
-            ag = "somme" if mesure else None
-        if not ag:
-            return Refus("calcul demandé introuvable (total, moyenne, médiane, maximum, minimum, nombre…)", "incomplet")
+            return Refus("calcul demandé introuvable : préciser le calcul (total, moyenne, médiane, maximum, minimum, nombre…)"
+                         + (f" de {mname}" if mesure else " et la colonne (" + ", ".join(sch.num()) + ")"), "precision")
         if not mesure:
-            return Refus("mesure introuvable : préciser la colonne à " + {"somme": "additionner", "moyenne": "moyenner"}.get(ag, "calculer"),
-                         "incomplet")
+            return Refus("mesure introuvable : préciser la colonne à " + {"somme": "additionner", "moyenne": "moyenner"}.get(ag, "calculer")
+                         + " (colonnes numériques : " + ", ".join(sch.num()) + ")", "precision")
         agg_spec = f"{ag}:{mname}"
     label = "compte(*)" if agg_spec == "compte" else f"{ag}({mname})"
     args = {"fichier": path, "operation": "groupby", "agg": [agg_spec], **({"filtres": filtres} if filtres else {}), **common}
@@ -478,6 +543,143 @@ def plan(question: str, path: str, sch: Schema) -> Plan | Refus:
     return Plan("data_query", args, why + [label], "scalaire")
 
 
+# --- V0.24 : demandes multiples (comparaisons, plusieurs valeurs) -----------------------------------------------------------
+MAX_PARTIES = 5
+_CLAUSE = re.compile(r"\s*(?:,\s*et|;\s*et| et)\s+(?=(?:combien|quel|quelle|quels|quelles|donne|indique)\b)", re.I)
+_CALCUL = re.compile(r"\b(?:combien|nombre d|total|totale|somme|moyen\w*|median\w*|ecart|variance|maxim\w*|minim\w*|manquant\w*)")
+_RENVOI = re.compile(r"\b(?:cette|cet|ce|ces|celle|celui|celles|ceux|cela|ça|le même|la même)\b", re.I)
+_PER = re.compile(r"\b(?:(?:" + "|".join(MOIS) + r") \d{4}|(?:" + "|".join(ORD) + r") trimestre (?:de )?\d{4}|t[1-4] \d{4})\b")
+
+
+def _retire(q: str, frag: str) -> str:
+    """retire un fragment de la question (et la conjonction qui le relie), insensible à la casse et aux accents"""
+    qn, fn = norm(q), norm(frag)
+    i = qn.find(fn)
+    if i < 0 or len(qn) != len(q):
+        return q.replace(frag, " ")
+    return q[:i] + " " + q[i + len(fn):]
+
+
+def decoupe(question: str, sch: Schema) -> list[tuple[str, str]]:
+    """[(libellé, sous-question)] si la demande porte sur plusieurs valeurs, sinon [] ; chaque sous-question est planifiée
+    séparément et TOUTES doivent aboutir (sinon refus : jamais de réponse partielle présentée comme complète)."""
+    q = question
+    parts = [x for x in _CLAUSE.split(q) if x.strip()]
+    if len(parts) > 1 and all(len(x.split()) >= 4 and not _RENVOI.search(x) and _CALCUL.search(norm(x)) for x in parts[1:]):
+        # « combien de lignes …, et combien de valeurs manquantes … » : chaque partie porte son propre calcul
+        f = FICHIER.findall(q)
+        out = []
+        for i, x in enumerate(parts):
+            x = x if FICHIER.search(x) or not f else x + " (" + f[0] + ")"
+            out += decoupe(x, sch) or [(f"partie {i + 1}", x)]
+        return out[:MAX_PARTIES + 1]
+    qs = FICHIER.sub(" ", q)
+    for c, vals in sch.valeurs.items():                        # plusieurs valeurs d'une même colonne : « régions Nord et Sud »
+        if re.search(re.escape(c) + r"\s*(?:=|≥|≤|>|<)", q):
+            continue
+        cites = [v for v in sorted(vals, key=len, reverse=True)
+                 if (norm(v) not in MOTS_OUTILS or _cite_tel_quel(v, qs)) and len(norm(v)) >= 2 and re.search(_w(norm(v)), norm(qs))]
+        cites = [v for v in cites if not any(v != w and re.search(_w(norm(v)), norm(w)) for w in cites)]
+        if len(cites) > 1:
+            out = []
+            for v in cites:
+                sq = q
+                for w in cites:
+                    if w != v:
+                        sq = _retire(sq, w)
+                out.append((f"{c} = {v}", sq))
+            return out[:MAX_PARTIES + 1]
+    pers = [m[0] for m in _PER.finditer(norm(q))]
+    if len(set(pers)) > 1:                                     # « janvier 2025 … février 2025 »
+        out = []
+        for v in dict.fromkeys(pers):
+            sq = q
+            for w in pers:
+                if w != v:
+                    sq = _retire(sq, w)
+            out.append((v, sq))
+        return out[:MAX_PARTIES + 1]
+    qn = norm(qs)
+    aggs = [(name, [m.span() for m in re.finditer(pat, qn)]) for name, pat in AGGS]
+    aggs = [(n, s) for n, s in aggs if s]
+    if len(aggs) > 1 and not (CLASSEMENT.search(qn) and SUPERLATIF.search(qn)):   # « le total et la moyenne », « min et max »
+        out = []
+        for name, _ in aggs:
+            sq = qn
+            for other, spans in aggs:
+                if other != name:
+                    for a, b in sorted(spans, reverse=True):
+                        sq = sq[:a] + " " * (b - a) + sq[b:]
+            out.append((name.replace("_", "-"), question if False else _rebuild(question, qn, sq)))
+        return out[:MAX_PARTIES + 1]
+    return []
+
+
+def _rebuild(q: str, qn: str, sqn: str) -> str:
+    """réapplique sur la question d'origine les effacements faits sur sa forme normalisée (même longueur si possible)"""
+    if len(qn) == len(FICHIER.sub(" ", q)):
+        base = FICHIER.sub(" ", q)
+        out = "".join(" " if s == " " and b != " " and n != " " else b for b, n, s in zip(base, qn, sqn))
+        return out + " (" + FICHIER.findall(q)[0] + ")" if FICHIER.findall(q) else out
+    return sqn
+
+
+def traiter(q: str, path: str, sch: Schema, run, repli=None) -> tuple[str, str, list]:
+    """Traitement complet d'une demande de données, SANS chiffre du modèle : (texte, comment, actions).
+    `run(outil, args) -> (sortie, verdict)` exécute l'outil (droits, Guardian, journal) ; `repli(q) -> Plan | Refus` est le
+    schéma contraint (stratégie mixte) — jamais utilisé pour une demande à préciser (`precision`)."""
+    parts = decoupe(q, sch)
+    if len(parts) > MAX_PARTIES:
+        return (f"Je ne peux pas calculer cela de façon fiable : plus de {MAX_PARTIES} valeurs demandées à la fois. Aucun chiffre "
+                "n'est donné ; posez la question en plusieurs fois.", "deterministe", [])
+    how = "deterministe"
+    plans = []
+    for lab, sq in (parts or [("", q)]):
+        pl = plan(sq, path, sch)
+        if isinstance(pl, Refus) and pl.sorte == "incomplet" and repli is not None and not parts:
+            how = "schema"
+            pl = repli(sq)
+        if isinstance(pl, Refus):
+            if pl.sorte == "precision":
+                return (f"Votre demande est ambiguë : {pl.motif}. Aucun chiffre n'est donné ; pouvez-vous préciser ?", how, [])
+            return (f"Je ne peux pas calculer cela de façon fiable : {pl.motif}"
+                    + (f" (partie « {lab} »)" if parts else "") + ". Aucun chiffre n'est donné ; reformulez en nommant la "
+                    "colonne, le calcul (total, moyenne…) et les conditions.", how, [])
+        plans.append((lab, pl))
+    actions, textes, scal = [], [], []
+    for lab, pl in plans:
+        out, verdict = run(pl.outil, pl.args)
+        actions.append((pl.outil, pl.args, verdict))
+        try:
+            unit = None
+            if pl.args.get("agg") and ":" in pl.args["agg"][0]:
+                unit = sch.unites.get(pl.args["agg"][0].split(":", 1)[1])
+            tx = compose(pl, out, unit if unit in ("kg", "€") else None)
+        except ValueError:
+            return ("L'outil n'a pas rendu de résultat exploitable" + (f" pour « {lab} »" if lab else "") + " : " + out[:300]
+                    + " Aucun chiffre n'est donné.", how, actions)
+        textes.append((f"**{lab}** — " if lab else "") + tx)
+        try:
+            rows = (json.loads(out).get("resultat") or {}).get("lignes") or []
+            scal.append((lab, rows[0][-1]) if pl.forme == "scalaire" and len(rows) == 1 and isinstance(rows[0][-1], (int, float)) else None)
+        except (ValueError, AttributeError, IndexError):
+            scal.append(None)
+    texte = "\n\n".join(textes)
+    if parts and len(scal) > 1 and all(scal) and any("=" in lab or re.search(r"\d{4}", lab) for lab, _ in plans):
+        tri = sorted(scal, key=lambda x: -x[1])
+        if tri[0][1] == tri[1][1]:
+            texte += f"\n\n**Comparaison** (calculée par FYGO) : égalité entre {tri[0][0]} et {tri[1][0]}."
+        else:
+            texte += "\n\n**Comparaison** (calculée par FYGO) : " + " > ".join(f"{lab} ({fr(v)})" for lab, v in tri) + "."
+    return texte, how, actions
+
+
+def repondre_hors_modele(q: str, path: str, roots, limits, run) -> str:
+    """Banc de développement hors modèle (stratégie deterministe) : même chemin que l'adaptateur."""
+    sch = schema_de(path, roots, limits, feuille_citee(q))
+    return traiter(q, path, sch, lambda o, a: (run(o, a), "ok"))[0]
+
+
 # --- réponse composée à partir du résultat (aucun chiffre du modèle) -------------------------------------------------------
 def fr(x) -> str:
     if isinstance(x, bool) or x is None:
@@ -499,7 +701,8 @@ def compose(p: Plan, out: str, unite: str | None = None) -> str:
     res = d.get("resultat") or {}
     u = f" {unite}" if unite else ""
     head = f"D'après **{src}**" + (f" (SHA-256 {sha}…)" if sha else "")
-    cond = [x for x in p.explication if not x.startswith(("somme(", "moyenne(", "mediane(", "max(", "min(", "compte("))]
+    cond = [x for x in p.explication if not x.startswith(("somme(", "moyenne(", "mediane(", "max(", "min(", "compte(",
+                                                           "ecart_type(", "variance(", "distincts("))]
     tail = ("\n\nCalcul FYGO déterministe (outil " + p.outil + ") : " + " ; ".join(cond) if cond else
             "\n\nCalcul FYGO déterministe (outil " + p.outil + ")") + \
         ("" if p.forme.startswith(("manquants", "doublons")) else " ; doublons exacts retirés") + ". Aucun chiffre n'a été écrit par le modèle."

@@ -303,6 +303,13 @@ class Assistant:
             names = dataplan.FICHIER.findall(text_of(m["content"]))
             if names:
                 return _data_file(self, names[0]), names[0]
+            # V0.24 : chemin explicite (« /home/…/stocks.csv », « ../x.csv ») : contrôlé par check_path (refus motivé hors
+            # racines) au lieu de laisser la main au modèle (essai v023o, piège P08)
+            chemins = [c for c in dataplan.CHEMIN.findall(text_of(m["content"]))
+                       if re.search(r"\.(?:csv|tsv|xlsx|jsonl|json)$", c.rstrip(".?!"), re.I)]
+            if chemins:
+                c = chemins[0].rstrip(".?!")
+                return os.path.expanduser(c), c
         return None, None
 
     def data_validate(self, name: str, args: dict, question: str) -> dict:
@@ -356,7 +363,7 @@ class Assistant:
             return ("\n" + text + ("\n\n---\n**Actions exécutées** (FYGO, arguments " + how + f", {time.time() - t0:.1f} s) :\n"
                                    + "\n".join(lines) if lines else ""))
         try:
-            sch = dataplan.schema_de(path, _data_roots(self), _data_limits())
+            sch = dataplan.schema_de(path, _data_roots(self), _data_limits(), dataplan.feuille_citee(q))
         except Exception as e:                                   # noqa: BLE001 — hors périmètre, introuvable, illisible
             kind = type(e).__name__
             if path == cited and not os.path.isfile(path) or kind == "DataError" and "introuvable" in str(e):
@@ -369,39 +376,48 @@ class Assistant:
             self.s.store.event("chat_dataplan", {"strategie": strat, "issue": "lecture", "erreur": kind}, actor=ROLE)
             yield finish(msg, strat)
             return True
-        p = dataplan.plan(q, path, sch) if strat in ("deterministe", "mixte") else dataplan.Refus("schéma demandé", "incomplet")
-        how = "deterministe"
-        if isinstance(p, dataplan.Refus) and p.sorte == "incomplet" and strat in ("schema", "mixte"):
-            how = "schema"
+        def repli(sq):                                           # schéma contraint (stratégies schema et mixte)
             try:
                 r = self.s.brain.chat("agent", [{"role": "system", "content": dataplan.consigne_schema(sch, cited)},
-                                                {"role": "user", "content": q}], model=model, actor="chat-assistant",
+                                                {"role": "user", "content": sq}], model=model, actor="chat-assistant",
                                       max_tokens=2048, temperature=0.0,
                                       extra={"response_format": {"type": "json_schema", "json_schema": {
                                           "name": "operation", "strict": True, "schema": dataplan.schema_json(sch)}},
                                              "chat_template_kwargs": {"reasoning_effort": "low"}})
                 obj = json.loads(r["content"] or "{}")
-                p = dataplan.depuis_schema(obj, path, sch)
+                pl = dataplan.depuis_schema(obj, path, sch)
                 self.s.store.event("chat_dataplan", {"strategie": strat, "issue": "schema", "objet": obj}, actor=ROLE)
+                return pl
             except Exception as e:                               # noqa: BLE001 — sortie illisible : refus, jamais de chiffre
-                p = dataplan.Refus(f"traduction de la demande impossible ({type(e).__name__})", "incomplet")
-        if isinstance(p, dataplan.Refus):
-            self.s.store.event("chat_dataplan", {"strategie": strat, "issue": "refus", "sorte": p.sorte, "motif": p.motif[:300]}, actor=ROLE)
-            yield finish(f"Je ne peux pas calculer cela de façon fiable : {p.motif}. Aucun chiffre n'est donné ; reformulez en "
-                         f"nommant la colonne, le calcul (total, moyenne…) et les conditions.", how)
-            return True
-        yield f"_⚙ {p.outil}({', '.join(f'{k}={str(v)[:60]!r}' for k, v in p.args.items() if k != 'fichier')}) …_\n"
-        out, verdict = self.execute_bounded(p.outil, p.args, convo)
-        actions.append((p.outil, p.args, verdict))
-        self.s.store.event("chat_dataplan", {"strategie": strat, "issue": how, "outil": p.outil, "args": p.args,
-                                             "verdict": verdict}, actor=ROLE)
-        try:
-            unit = None
-            if p.args.get("agg") and ":" in p.args["agg"][0]:
-                unit = sch.unites.get(p.args["agg"][0].split(":", 1)[1])
-            text = dataplan.compose(p, out, unit if unit in ("kg", "€") else None)
-        except ValueError:
-            text = ("L'outil n'a pas rendu de résultat exploitable : " + out[:300] + " Aucun chiffre n'est donné.")
+                return dataplan.Refus(f"traduction de la demande impossible ({type(e).__name__})", "incomplet")
+
+        def run(outil, args):
+            out, verdict = self.execute_bounded(outil, args, convo)
+            self.s.store.event("chat_dataplan", {"strategie": strat, "issue": "execution", "outil": outil, "args": args,
+                                                 "verdict": verdict}, actor=ROLE)
+            yield_box.append(f"_⚙ {outil}({', '.join(f'{k}={str(v)[:60]!r}' for k, v in args.items() if k != 'fichier')}) …_\n")
+            return out, verdict
+
+        yield_box: list[str] = []
+        if strat == "schema":                                    # stratégie de comparaison : le modèle traduit toujours
+            pl, acts = repli(q), []
+            if isinstance(pl, dataplan.Refus):
+                text = f"Je ne peux pas calculer cela de façon fiable : {pl.motif}. Aucun chiffre n'est donné."
+            else:
+                out, verdict = run(pl.outil, pl.args)
+                acts = [(pl.outil, pl.args, verdict)]
+                try:
+                    text = dataplan.compose(pl, out)
+                except ValueError:
+                    text = "L'outil n'a pas rendu de résultat exploitable : " + out[:300] + " Aucun chiffre n'est donné."
+            how = "schema"
+        else:
+            text, how, acts = dataplan.traiter(q, path, sch, run, repli if strat == "mixte" else None)
+        actions.extend(acts)
+        self.s.store.event("chat_dataplan", {"strategie": strat, "issue": how if acts else "refus", "parties": len(acts),
+                                             "motif": "" if acts else text[:300]}, actor=ROLE)
+        for line in yield_box:
+            yield line
         yield finish(text, how)
         return True
 
