@@ -545,6 +545,8 @@ def tableaux_texte(text: str) -> tuple[list[dict], list[str]]:
         if TABLE_SEP.match(line) and cur:
             continue
         if cur:
+            while len(cur) > 2 and not any(cur[0]):        # en-tête vide (tableau Word sans ligne d'en-tête, via MarkItDown)
+                cur.pop(0)
             if len(cur) >= 2:
                 w = max(len(r) for r in cur)
                 tabs.append({"colonnes": cur[0] + [f"colonne {_lettre(i)}" for i in range(len(cur[0]) + 1, w + 1)],

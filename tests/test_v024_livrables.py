@@ -119,6 +119,8 @@ class TestControleNombres(LivCase):
         self.assertEqual(tabs[0], {"colonnes": ["a", "b"], "lignes": [["1", "2,5"]]})
         self.assertEqual(tabs[1], {"colonnes": ["Article", "Total"], "lignes": [["Toner", "1 123,20"]]})
         self.assertEqual(other, ["Titre", "fin"])
+        tabs, _ = L.tableaux_texte("|  |  |\n| --- | --- |\n| Article | Total |\n| Toner | 1 123,20 |")      # essai C15
+        self.assertEqual(tabs[0]["colonnes"], ["Article", "Total"])
         self.assertEqual(L._num("1 123,20"), 1123.2)
         self.assertEqual(L._num("92,4 %"), "92,4 %")
 

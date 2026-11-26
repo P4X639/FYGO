@@ -45,7 +45,7 @@ FR_FULL = re.compile(r"^-?\d{1,3}(?:[   ]\d{3})+(?:,\d+)?$|^-?\d+(?:[.,]\d+)?$")
 
 def nums(text: str) -> list[float]:
     text = re.sub(r"\b\d{4}-\d{2}(?:-\d{2})?\b", " ", text)      # dates ISO et mois « 2026-01 » : libellés, pas des nombres
-    text = re.sub(r"\b[0-9a-f]{12,64}\b", " ", text)                # empreintes
+    text = re.sub(r"\b(?=[0-9a-f]*[a-f])[0-9a-f]{12,64}\b", " ", text)   # empreintes (au moins une lettre : « 93,333333333333 » reste un nombre)
     return [float(m.group().replace(",", ".")) for m in NB.finditer(text)]
 
 
@@ -79,6 +79,12 @@ def leaf_numbers(obj, acc):
             leaf_numbers(v, acc)
 
 
+def md_rounded(shown, v):
+    """MarkItDown (pandas) affiche les décimaux des XLSX à 6 décimales : « 93.333333 » pour 93,33333333333333. La valeur
+    exacte est vérifiée par openpyxl ; ici, on accepte l'affichage arrondi à 6 décimales (et seulement celui-là)."""
+    return not float(v).is_integer() and abs(shown - round(v, 6)) <= 1e-9
+
+
 def close(a, b):
     return abs(a - b) <= 1e-9 * max(1.0, abs(b))
 
@@ -88,7 +94,7 @@ def admitted(n, pool):
     for v in pool:
         if close(n, v):
             return True
-        for k in range(1, 5):
+        for k in range(1, 7):
             if abs(n * 10**k - round(n * 10**k)) < 1e-6 and abs(n - v) <= 0.5 * 10**-k + 1e-9:
                 return True
         if abs(v) >= 100 and n == round(v):
@@ -337,7 +343,7 @@ def run_case(c, s, ad, fake, script, secret, files):
     found = nums(md)
     cells = [float(v) for _, v in rb.get("cellules", []) if isinstance(v, (int, float)) and not isinstance(v, bool)]
     cell_str = " ".join(str(v) for _, v in rb.get("cellules", []))
-    flat = re.sub(r"\s+", " ", md)
+    flat = re.sub(r"\s+", " ", md.replace("\\_", "_"))           # MarkItDown échappe « _ » en Markdown
     miss_md, miss_xl, n_vals = [], [], 0
     pool_md, pool_xl = list(found), list(cells)
     for v in expected:
@@ -346,7 +352,7 @@ def run_case(c, s, ad, fake, script, secret, files):
         n_vals += 1
         x = as_num(v)
         if x is not None:
-            k = next((i for i, y in enumerate(pool_md) if close(y, x)), None)
+            k = next((i for i, y in enumerate(pool_md) if close(y, x) or md_rounded(y, x)), None)
             if k is None:
                 miss_md.append(v)
             else:
