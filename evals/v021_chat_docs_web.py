@@ -110,7 +110,8 @@ def thermal_guard():
 
 
 def fold(t):
-    return re.sub(r"\s+", " ", (t or "").replace(" ", " ").replace("\xa0", " ")).lower()
+    t = re.sub("[\u2010\u2011\u2012\u2013]", "-", (t or "").replace("\u202f", " ").replace("\xa0", " "))   # traits d'union typographiques
+    return re.sub(r"\s+", " ", t).lower()
 
 
 def links(text):

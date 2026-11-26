@@ -64,7 +64,10 @@ def split_sources(messages: list[dict]) -> tuple[list[dict], list[dict]]:
     docs, seen, clean = [], set(), []
     for m in messages:
         t = text_of(m.get("content"))
-        found = SOURCE.findall(t)
+        # le gabarit d'Open WebUI CITE lui-même « <source> » et « <source id="1"> » dans ses consignes : seules les balises
+        # du bloc <context> sont des documents (défaut trouvé au passage 1 du 26/11 : nom perdu, consignes avalées)
+        ctx = CONTEXT.findall(t)
+        found = SOURCE.findall("\n".join(ctx) if ctx else t)
         if not found:
             clean.append(m)
             continue
@@ -231,6 +234,7 @@ def build(question: str, docs: list[dict], history: list[dict]) -> tuple[list[di
 
 
 LABEL = re.compile(r"\[D(\d+)\s*§\s*(\d+)\]")
+BARE = re.compile(r"\[(\d{1,2})\](?!\()")
 
 
 def render(answer: str, docs: list[dict], chosen: list[dict], link) -> tuple[str, int, int]:
@@ -247,7 +251,21 @@ def render(answer: str, docs: list[dict], chosen: list[dict], link) -> tuple[str
         good += 1
         d = docs[k - 1]
         return f"[{d['name']}, passage {n}]({link(d, n)})"
-    return LABEL.sub(sub, answer), good, bad
+    out = LABEL.sub(sub, answer)
+
+    def bare(m):            # « [1] » (habitude du gabarit d'Open WebUI) : document 1, passage le plus proche de la phrase
+        nonlocal good, bad
+        k = int(m.group(1))
+        parts = [c for c in chosen if docs.index(c["doc"]) + 1 == k]
+        if not parts:
+            bad += 1
+            return ""
+        start = out.rfind("\n", 0, m.start()) + 1
+        words = {w.lower() for w in WORD.findall(out[start:m.start()])}
+        best = max(parts, key=lambda c: len(words & {w.lower() for w in WORD.findall(c["text"])}))
+        good += 1
+        return f"[{best['doc']['name']}, passage {best['n']}]({link(best['doc'], best['n'])})"
+    return BARE.sub(bare, out), good, bad
 
 
 def answer(adapter, body: dict, call) -> str | None:
@@ -256,6 +274,8 @@ def answer(adapter, body: dict, call) -> str | None:
     if not enabled():
         return None
     msgs = [m for m in body.get("messages") or [] if m.get("role") in ("system", "user", "assistant")]
+    if os.environ.get("FYGO_CHAT_DOCS_DEBUG"):           # essai seulement : copie brute des messages reçus
+        Path(os.environ["FYGO_CHAT_DOCS_DEBUG"]).write_text(json.dumps(msgs, ensure_ascii=False)[:20000])
     clean, docs = split_sources(msgs)
     if not docs:
         return None
@@ -330,7 +350,8 @@ def add_to_base(adapter, base: str, docs: list[dict], who) -> str:
     from fygo.kbimport import KbImport
     imp, out = KbImport(adapter.system), []
     for d in docs:
-        name = Path(d["name"]).stem + ".txt" if Path(d["name"]).suffix.lower() in (".pdf", ".docx") else d["name"]
+        suf = Path(d["name"]).suffix.lower()
+        name = Path(d["name"]).stem + ".txt" if suf in (".pdf", ".docx") or not suf else d["name"]
         try:
             r = imp.deposit(base, name, d["text"].encode(), by=who.tag, origine="chat (texte extrait par Open WebUI)")
             out.append(f"- « {d['name']} » déposé dans la boîte de « {base} » sous {r['fichier']}")

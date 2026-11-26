@@ -14,7 +14,7 @@ from chat.identity import Principal, OWNER_ROLE
 from fygo.guardian import Denied, leak_reason
 
 OWUI = """### Task:
-Respond to the user query using the provided context.
+Respond to the user query using the provided context, incorporating inline citations in the format [id] **only when the <source> tag includes an explicit id attribute** (e.g., <source id="1">).
 <context>
 <source id="1" name="rapport.pdf">Le budget 2026 du projet Alpha est de 42 000 euros.
 
@@ -118,6 +118,10 @@ class TestDocuments(unittest.TestCase):
         clean, docs = D.split_sources([{"role": "user", "content": OWUI + "\nQuel budget ?"}])  # gabarit dans le message
         self.assertEqual(len(docs), 1)
         self.assertEqual(clean[0]["content"], "Quel budget ?")
+
+    def test_renvoi_nu_rattache(self):
+        out = D.answer(FakeAdapter(self.root), msg("Quel budget ?"), lambda m: "Le budget est de 42 000 euros [1].")
+        self.assertIn("[rapport.pdf, passage 1](http://127.0.0.1:8091/document/", out)
 
     def test_reponse_citee_et_lien_signe(self):
         seen = {}
