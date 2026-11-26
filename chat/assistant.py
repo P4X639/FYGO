@@ -318,6 +318,18 @@ class Assistant:
         self.s.store.event("chat_data_validate", {"tool": name, "notes": notes}, actor=ROLE)
         return fixed
 
+    def data_hook(self, msgs, convo: str, model: str, tools: list[dict]):
+        """Aiguillage commun (Assistant ET AssistantExp, V0.24) : demande de données + stratégie d'arguments active + outil de
+        données autorisé pour ce compte → data_direct. Générateur : rend True si la demande a été traitée.
+        V0.24 (chantier C) : l'assistant expérimental (palier 5, configuration rc5 de la production) ne passait pas par cet
+        aiguillage ; avec FYGO_CHAT_TOOLROUTE=mixte, le modèle y écrivait encore les arguments (constat de l'essai v023o)."""
+        from chat import toolroute
+        from chat.adapter import text_of
+        if toolroute.strategy() in ("deterministe", "schema", "mixte") and toolroute.is_data_request(text_of(msgs[-1]["content"])) \
+                and any(t["function"]["name"] in toolroute.DATA for t in tools):
+            return (yield from self.data_direct(msgs, convo, model, toolroute.strategy()))
+        return False
+
     def data_direct(self, msgs, convo: str, model: str, strat: str):
         """Demande de données traitée SANS que le modèle écrive les arguments ni les chiffres. Générateur : rend True si la
         demande a été traitée (réponse donnée, y compris un refus motivé), False pour laisser la main au modèle."""
@@ -716,11 +728,9 @@ class Assistant:
             tools, extra, trace = toolroute.route(text_of(msgs[-1]["content"]), tools)
             messages[0]["content"] += extra
             self.s.store.event("chat_toolroute", trace, actor=ROLE)
-        if toolroute.strategy() in ("deterministe", "schema", "mixte") and toolroute.is_data_request(text_of(msgs[-1]["content"])) \
-                and any(t["function"]["name"] in toolroute.DATA for t in tools):
-            handled = yield from self.data_direct(msgs, convo, model, toolroute.strategy())
-            if handled:
-                return
+        handled = yield from self.data_hook(msgs, convo, model, tools)
+        if handled:
+            return
         docs = self.fygo_docs(text_of(msgs[-1]["content"]))
         if docs:
             # documentation FYGO fournie d'office quand elle est pertinente (17/11 : sans elle, le modèle inventait une procédure)
