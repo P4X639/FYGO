@@ -138,7 +138,8 @@ def ocr(path: Path, cfg, guardian) -> tuple[str, dict]:
     d = _json.loads(out.strip().splitlines()[-1])
     conf = [p["confiance"] for p in d["pages"] if p["texte"].strip()]
     info = {"ocr": True, "pages": len(d["pages"]), "pages_document": d.get("pages_document"), "tronque": d.get("tronque"),
-            "confiance": round(sum(conf) / len(conf), 3) if conf else 0.0, "duree_s": d.get("duree_s")}
+            "confiance": round(sum(conf) / len(conf), 3) if conf else 0.0, "duree_s": d.get("duree_s"),
+            "rss_mio": d.get("rss_mio")}
     note = (f"(Texte obtenu par reconnaissance de caractères, OCR expérimental ; confiance moyenne {info['confiance']:.2f}"
             + (" — FAIBLE : vérifiez les chiffres et les noms sur l'original" if info["confiance"] < OCR_LOW else "")
             + (f" ; seules les {pages} premières pages sur {d['pages_document']} ont été lues" if d.get("tronque") else "")

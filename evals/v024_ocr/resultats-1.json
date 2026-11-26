@@ -1,0 +1,88 @@
+{
+ "date": "2026-11-26 21:06",
+ "verdict": {
+  "critere": "CER ≤ 5 % sur O1-propre",
+  "cer_o1": 0.011,
+  "atteint": true
+ },
+ "resultats": [
+  {
+   "document": "O1-propre",
+   "cer": 0.011,
+   "wer": 0.1261,
+   "nombres_exacts": "14/14",
+   "confiance": 0.99,
+   "pages": 2,
+   "duree_s": 3.66,
+   "duree_ocr_s": 3.2,
+   "rss_mio": 1045,
+   "erreur": null,
+   "texte": "Note de synthèse n°7 du service des achats(document fictif).\nAu 30 septembre 2026, le montant engagé atteint 126480 euros,\nsoit 61,2 %de l'enveloppe annuelle de206 700 euros.\nTrois marchés restent ouverts : fournitures, maintenance et formation.\nLe délai moyen de paiement est de 27 jours, contre 34 l'an dernier.\nLa réunion de suivi est fixée au 12 novembre à 14 h 30, salle Iroise.\n\n\nDécisions prises lors de la réunion du comité.\nLe lot maintenance est attribué pour 18 mois à compter du 1er janvier.\nUne économie de 4950 euros est attendue sur le poste fournitures.\nRapporteuse : Maëlle Quéré; diffusion restreinte au comité."
+  },
+  {
+   "document": "O2-bruite",
+   "cer": 0.0,
+   "wer": 0.0,
+   "nombres_exacts": "14/14",
+   "confiance": 0.992,
+   "pages": 2,
+   "duree_s": 13.14,
+   "duree_ocr_s": 12.63,
+   "rss_mio": 1092,
+   "erreur": null,
+   "texte": "Note de synthèse n° 7 du service des achats (document fictif).\nAu 30 septembre 2026, le montant engagé atteint 126 480 euros,\nsoit 61,2 % de l'enveloppe annuelle de 206 700 euros.\nTrois marchés restent ouverts : fournitures, maintenance et formation.\nLe délai moyen de paiement est de 27 jours, contre 34 l'an dernier.\nLa réunion de suivi est fixée au 12 novembre à 14 h 30, salle Iroise.\n\n\nDécisions prises lors de la réunion du comité.\nLe lot maintenance est attribué pour 18 mois à compter du 1er janvier.\nUne économie de 4 950 euros est attendue sur le poste fournitures.\nRapporteuse : Maëlle Quéré ; diffusion restreinte au comité."
+  },
+  {
+   "document": "O3-tableau",
+   "cer": 0.0,
+   "wer": 0.0,
+   "nombres_exacts": "12/12",
+   "confiance": 0.991,
+   "pages": 1,
+   "duree_s": 2.58,
+   "duree_ocr_s": 2.12,
+   "rss_mio": 891,
+   "erreur": null,
+   "texte": "Article | Quantité | Prix unitaire | Total\nRamettes A4 | 240 | 4,85 | 1 164,00\nToner noir | 18 | 62,40 | 1 123,20\nClasseurs | 75 | 3,10 | 232,50\nAgrafeuses | 12 | 14,90 | 178,80"
+  },
+  {
+   "document": "O4-colonnes",
+   "cer": 0.0074,
+   "wer": 0.0612,
+   "nombres_exacts": "3/3",
+   "confiance": 0.992,
+   "pages": 1,
+   "duree_s": 2.53,
+   "duree_ocr_s": 2.02,
+   "rss_mio": 891,
+   "erreur": null,
+   "texte": "Bilan de la campagne d'essais.\nLes mesures ont été faites\nsur neuf sites entre avril\net juillet, par deux équipes.\nLe protocole a été revu le 3 mai.\nRésultats principaux.\nLe taux de conformité atteint\n92,4%sur l'ensemble,\navec un minimum de 81 %\nau site de Landerneau."
+  },
+  {
+   "document": "O5-tableau-bruite-incline",
+   "cer": 0.4422,
+   "wer": 0.56,
+   "nombres_exacts": "12/12",
+   "confiance": 0.995,
+   "pages": 1,
+   "duree_s": 5.15,
+   "duree_ocr_s": 4.56,
+   "rss_mio": 906,
+   "erreur": null,
+   "texte": "Quantité | Prix unitaire | Total\nArticle\n4,85 | 1 164,00\nRamettes A4 | 240\n62,40 | 1 123,20\nToner noir | 18\n3,10 | 232,50\nClasseurs | 75\n14,90 | 178,80\nAgrafeuses | 12"
+  },
+  {
+   "document": "O6-colonnes-photocopie",
+   "cer": 0.0,
+   "wer": 0.0,
+   "nombres_exacts": "3/3",
+   "confiance": 0.994,
+   "pages": 1,
+   "duree_s": 4.52,
+   "duree_ocr_s": 4.09,
+   "rss_mio": 892,
+   "erreur": null,
+   "texte": "Bilan de la campagne d'essais.\nLes mesures ont été faites\nsur neuf sites entre avril\net juillet, par deux équipes.\nLe protocole a été revu le 3 mai.\nRésultats principaux.\nLe taux de conformité atteint\n92,4 % sur l'ensemble,\navec un minimum de 81 %\nau site de Landerneau."
+  }
+ ]
+}

@@ -32,12 +32,22 @@ def _y0(b):
     return min(p[1] for p in b)
 
 
-def _rows(items, tol):
-    """Regroupe des boîtes en lignes : même ligne si le haut des boîtes diffère de moins de `tol` pixels."""
-    items = sorted(items, key=lambda it: _y0(it[0]))
+def _slope(items) -> float:
+    """V0.24 : inclinaison de la page (pente médiane du bord supérieur des boîtes), pour regrouper les cellules d'un tableau
+    numérisé de travers (O5 : à 2,5°, la dérive sur la largeur dépassait la hauteur d'une ligne et mélangeait les rangées)."""
+    sl = sorted((b[1][1] - b[0][1]) / (b[1][0] - b[0][0]) for b, _, _ in items if len(b) >= 2 and b[1][0] - b[0][0] > 20)
+    s = sl[len(sl) // 2] if sl else 0.0
+    return s if abs(s) <= 0.2 else 0.0                 # au-delà de ~11° : estimation non fiable, ordre d'origine
+
+
+def _rows(items, tol, slope=0.0):
+    """Regroupe des boîtes en lignes : même ligne si le haut des boîtes (redressé de la pente `slope`) diffère de moins
+    de `tol` pixels."""
+    key = lambda it: _y0(it[0]) - slope * _x0(it[0])   # noqa: E731
+    items = sorted(items, key=key)
     rows, cur, ref = [], [], None
     for it in items:
-        y = _y0(it[0])
+        y = key(it)
         if ref is not None and abs(y - ref) > tol:
             rows.append(sorted(cur, key=lambda it: _x0(it[0])))
             cur = []
@@ -79,7 +89,7 @@ def lire(eng, image) -> dict:
     blocs = ([it for it in items if _x1(it[0]) < g], [it for it in items if _x0(it[0]) > g]) if g else (items,)
     lignes = []
     for bloc in blocs:
-        for row in _rows(bloc, tol):
+        for row in _rows(bloc, tol, _slope(bloc)):
             sep = " | " if len(row) > 1 and g is None and any((_x0(b[0]) - _x1(a[0])) > 60 for a, b in zip(row, row[1:])) else " "
             lignes.append(sep.join(t for _, t, _ in row))
     sc = [s for _, _, s in items]
@@ -104,7 +114,10 @@ def main(src: Path) -> dict:
         pages = []
         for i, im in enumerate(imgs[:MAXP], 1):
             pages.append({"page": i, **lire(eng, im)})
-    return {"pages": pages, "pages_document": total, "tronque": total > MAXP, "duree_s": round(time.time() - t0, 2)}
+    import resource                                  # V0.24 : mémoire maximale mesurée DANS le processus isolé
+    rss = max(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss, resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss)
+    return {"pages": pages, "pages_document": total, "tronque": total > MAXP, "duree_s": round(time.time() - t0, 2),
+            "rss_mio": round(rss / 1024)}
 
 
 if __name__ == "__main__":
