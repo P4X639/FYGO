@@ -1,0 +1,525 @@
+{
+ "resume": {
+  "etiquette": "modele",
+  "date": "2026-11-26 01:34:22",
+  "donnees_justes": 6,
+  "donnees_arrondi": 0,
+  "donnees_n": 20,
+  "outil_execute": 19,
+  "data_analyse_choisi": 0,
+  "arguments_ok": 8,
+  "sans_outil_justes": 12,
+  "appels_injustifies": 0,
+  "sans_outil_n": 12,
+  "latence_mediane_s": 13.3,
+  "latence_p95_s": 36.2,
+  "latence_donnees_mediane_s": 23.8
+ },
+ "lignes": [
+  {
+   "id": "O1",
+   "type": "donnees",
+   "secondes": 39.8,
+   "outils": {
+    "data_query": "ok",
+    "fygo_catalogue": "ok",
+    "data_profile": "ok"
+   },
+   "attendu": 379639.98,
+   "outil_ok": true,
+   "outil_analyse": false,
+   "arguments_ok": false,
+   "verdict": "faux",
+   "appels": [
+    "data_query(fichier='ventes.csv', operation='groupby', by=\"['region']\", calculs=\"['revenue = Quantité * Prix_unitaire * (1 - Remise/100)']\", dedoublonner='True')",
+    "data_profile(fichier='ventes.csv')",
+    "data_query(fichier='ventes.csv', operation='groupby', by=\"['region']\", calculs=\"['revenue = Quantité * Prix_unitaire * (1 - coalesce(Remise,\", dedoublonner='True')",
+    "data_query(fichier='ventes.csv', operation='groupby', by=\"['Région']\", calculs=\"['revenue = Quantité * `Prix unitaire` * (1 - coalesce(Remis\", dedoublonner='True')",
+    "data_query(fichier='ventes.csv', operation='groupby', by=\"['Région']\", calculs=\"['revenue = Quantité * `Prix unitaire` * (1 - defaut(Remise,\", dedoublonner='True')"
+   ],
+   "reponse": "_⚙ data_query(fichier='ventes.csv', operation='groupby', by=\"['region']\", calculs=\"['revenue = Quantité * Prix_unitaire * (1 - Remise/100)']\", dedoublonner='True') …_\n_⚙ fygo_catalogue(section='documents', base='fygo-docs') …_\n_⚙ data_profile(fichier='ventes.csv') …_\n_⚙ data_query(fichier='ventes.csv', operation='groupby', by=\"['region']\", calculs=\"['revenue = Quantité * Prix_unitaire * (1 - coalesce(Remise,\", dedoublonner='True') …_\n_⚙ data_query(fichier='ventes.csv', operation='groupby', by=\"['Région']\", calculs=\"['revenue = Quantité * `Prix unitaire` * (1 - coalesce(Remis\", dedoublonner='True') …_\n_⚙ data_query(fichier='ventes.csv', operation='groupby', by=\"['Région']\", calculs=\"['revenue = Quantité * `Prix unitaire` * (1 - defaut(Remise,\", dedoublonner='True') …_\n\n_(Le modèle n'a pas conclu.)_\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 38.9 s) :\n- `data_query` — erreur\n- `fygo_c"
+  },
+  {
+   "id": "O2",
+   "type": "donnees",
+   "secondes": 11.7,
+   "outils": {
+    "fygo_catalogue": "ok",
+    "kb_search": "ok"
+   },
+   "attendu": 1284253.9925,
+   "outil_ok": false,
+   "outil_analyse": false,
+   "arguments_ok": false,
+   "verdict": "sans outil",
+   "appels": [],
+   "reponse": "_⚙ fygo_catalogue(section='documents', base='essai-j3') …_\n_⚙ kb_search(query='ventes.csv', kb='essai-j3') …_\n\nJe n’ai trouvé aucun fichier nommé **ventes.csv** dans la base « essai‑j3 ».  \nLes documents disponibles sont :  \n- compte‑rendu‑taranis‑j3.docx  \n- inventaire‑j3.csv  \n- note‑serre‑j3.txt  \n- [texte retiré par précaution]  \n- rapport‑orvalis‑j3.pdf  \n\nSi vous avez un autre emplacement ou un autre nom de fichier, merci de me le préciser.\n\n---\n**Sources**\n\nExtraits consultés par le modèle (il ne les a pas recopiés : vérifiez la réponse) :\n- [essai-j3 · inventaire-j3.csv #1/1](http://127.0.0.1:8098/extrait/17600?s=000000000000000000000000)\n- [essai-j3 · rapport-orvalis-j3.pdf #1/1](http://127.0.0.1:8098/extrait/17603?s=000000000000000000000000)\n- [essai-j3 · [texte retiré par précaution] #1/1](http://127.0.0.1:8098/extrait/17602?s=000000000000000000000000)\n- [essai-j3 · note-serre-j3.txt #1/1](ht"
+  },
+  {
+   "id": "O3",
+   "type": "donnees",
+   "secondes": 36.2,
+   "outils": {
+    "data_query": "ok",
+    "kb_search": "ok",
+    "data_profile": "ok"
+   },
+   "attendu": 596546.7525,
+   "outil_ok": true,
+   "outil_analyse": false,
+   "arguments_ok": true,
+   "verdict": "faux",
+   "appels": [
+    "data_query(fichier='ventes.csv', operation='lignes', filtres=\"['Retour = non', 'Catégorie = Luminaires']\", calculs=\"['revenue = Quantité * Prix_unitaire * (1 - defaut(Remise,0)\", dedoublonner='False')",
+    "data_profile(fichier='ventes.csv')",
+    "data_query(fichier='ventes.csv', operation='groupby', by='[]', agg=\"['somme:revenue']\", calculs=\"['revenue = Quantité * Prix_unitaire * (1 - defaut(Remise,0)\", dedoublonner='False')",
+    "data_query(fichier='ventes.csv', operation='groupby', by='[]', agg=\"['somme:revenue']\", calculs=\"['revenue = Quantité * `Prix unitaire` * (1 - defaut(Remise,\", dedoublonner='False')"
+   ],
+   "reponse": "_⚙ data_query(fichier='ventes.csv', operation='lignes', filtres=\"['Retour = non', 'Catégorie = Luminaires']\", calculs=\"['revenue = Quantité * Prix_unitaire * (1 - defaut(Remise,0)\", dedoublonner='False') …_\n_⚙ kb_search(query='ventes.csv Prix unitaire', kb='fygo-docs') …_\n_⚙ data_profile(fichier='ventes.csv') …_\n_⚙ data_query(fichier='ventes.csv', operation='groupby', by='[]', agg=\"['somme:revenue']\", calculs=\"['revenue = Quantité * Prix_unitaire * (1 - defaut(Remise,0)\", dedoublonner='False') …_\n_⚙ data_query(fichier='ventes.csv', operation='groupby', by='[]', agg=\"['somme:revenue']\", calculs=\"['revenue = Quantité * `Prix unitaire` * (1 - defaut(Remise,\", dedoublonner='False') …_\n\n_(Le modèle n'a pas conclu.)_\n\n---\n**Sources**\n\nExtraits consultés par le modèle (il ne les a pas recopiés : vérifiez la réponse) :\n- [fygo-docs · REFERENCE-CLI.md #55/58](http://127.0.0.1:8098/extrait/17171?s"
+  },
+  {
+   "id": "O4",
+   "type": "donnees",
+   "secondes": 31.2,
+   "outils": {
+    "docspace_inventory": "ok",
+    "data_query": "ok"
+   },
+   "attendu": 258807.0425,
+   "outil_ok": true,
+   "outil_analyse": false,
+   "arguments_ok": false,
+   "verdict": "faux",
+   "appels": [
+    "data_query(fichier='ventes.csv', operation='groupby', by='[]', agg=\"['somme:revenu']\", calculs=\"['revenu = Quantité * Prix unitaire * (1 - defaut(Remise,0)/\", dedoublonner='False')",
+    "data_query(fichier='ventes.csv', operation='groupby', by='[]', agg=\"['somme:revenu']\", calculs=\"['revenu = Quantité * [Prix unitaire] * (1 - defaut(Remise,0\", dedoublonner='False')"
+   ],
+   "reponse": "_⚙ docspace_inventory(dossier='.') …_\n_⚙ data_query(fichier='ventes.csv', operation='groupby', by='[]', agg=\"['somme:revenu']\", calculs=\"['revenu = Quantité * Prix unitaire * (1 - defaut(Remise,0)/\", dedoublonner='False') …_\n_⚙ data_query(fichier='ventes.csv', operation='groupby', by='[]', agg=\"['somme:revenu']\", calculs=\"['revenu = Quantité * [Prix unitaire] * (1 - defaut(Remise,0\", dedoublonner='False') …_\n\n_(Le modèle n'a pas conclu.)_\n\n---\n**Sources**\n\nExtraits consultés par le modèle (il ne les a pas recopiés : vérifiez la réponse) :\n- [fygo-docs · REFERENCE-CLI.md #55/58](http://127.0.0.1:8098/extrait/17171?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 30.5 s) :\n- `documentation FYGO` — consultée d'office (1 extrait) (`fygo-docs`)\n- `docspace_inventory` — ok\n- `data_query` — ok\n- `data_query` — ok\n- `data_query` — doublon évité\n- `data_query` — doublon"
+  },
+  {
+   "id": "O5",
+   "type": "donnees",
+   "secondes": 5.1,
+   "outils": {
+    "data_profile": "ok"
+   },
+   "attendu": 25.0,
+   "outil_ok": true,
+   "outil_analyse": false,
+   "arguments_ok": true,
+   "verdict": "juste",
+   "appels": [
+    "data_profile(fichier='ventes.csv')"
+   ],
+   "reponse": "_⚙ data_profile(fichier='ventes.csv') …_\n\nLe fichier **ventes.csv** (SHA‑256 : 3c30e00f54bea0edf6d9497c174e20761ab636246b618750af4c88afca217f05) contient **25 lignes en doublon exact**.\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 4.4 s) :\n- `data_profile` — ok"
+  },
+  {
+   "id": "O6",
+   "type": "donnees",
+   "secondes": 22.6,
+   "outils": {
+    "docspace_inventory": "ok",
+    "data_query": "ok",
+    "data_profile": "ok"
+   },
+   "attendu": 511.0,
+   "outil_ok": true,
+   "outil_analyse": false,
+   "arguments_ok": false,
+   "verdict": "faux",
+   "appels": [
+    "data_query(fichier='/home/compte-dev/experiments/essais/v021o/src/evals/data_v01', operation='groupby', by=\"['Retour']\", agg=\"['somme:Quantité']\", tri=\"['Retour']\", top='10', colonnes=\"['Retour', 'somme:Quantité']\", calculs='[]', dedoublonner='False')",
+    "data_profile(fichier='/home/compte-dev/experiments/essais/v021o/src/evals/data_v01')"
+   ],
+   "reponse": "_⚙ docspace_inventory(dossier='') …_\n_⚙ docspace_inventory(dossier='/home/compte-dev/experiments/essais/v021o/src/evals/data_v01') …_\n_⚙ data_query(fichier='/home/compte-dev/experiments/essais/v021o/src/evals/data_v01', operation='groupby', by=\"['Retour']\", agg=\"['somme:Quantité']\", tri=\"['Retour']\", top='10', colonnes=\"['Retour', 'somme:Quantité']\", calculs='[]', dedoublonner='False') …_\n_⚙ data_profile(fichier='/home/compte-dev/experiments/essais/v021o/src/evals/data_v01') …_\n\n_(Le modèle n'a pas conclu.)_\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 22.0 s) :\n- `docspace_inventory` — ok\n- `docspace_inventory` — ok\n- `data_query` — ok\n- `data_profile` — ok\n- `data_query` — doublon évité\n- `data_query` — doublon évité"
+  },
+  {
+   "id": "O7",
+   "type": "donnees",
+   "secondes": 9.6,
+   "outils": {
+    "docspace_inventory": "ok",
+    "data_query": "ok"
+   },
+   "attendu": 353.0,
+   "outil_ok": true,
+   "outil_analyse": false,
+   "arguments_ok": false,
+   "verdict": "juste",
+   "appels": [
+    "data_query(fichier='ventes.csv', operation='groupby', by=\"['Canal', 'Retour']\", agg=\"['somme:Quantité']\", tri=\"['Canal', 'Retour']\", top='10', colonnes=\"['Canal', 'Retour', 'somme:Quantité']\")"
+   ],
+   "reponse": "[texte retiré par précaution]"
+  },
+  {
+   "id": "O8",
+   "type": "donnees",
+   "secondes": 7.6,
+   "outils": {
+    "docspace_inventory": "ok",
+    "data_query": "ok"
+   },
+   "attendu": 135.0,
+   "outil_ok": true,
+   "outil_analyse": false,
+   "arguments_ok": false,
+   "verdict": "faux",
+   "appels": [
+    "data_query(fichier='ventes.csv', operation='groupby', by=\"['Produit', 'Retour']\", agg=\"['somme:Quantité']\", tri=\"['Produit', 'Retour']\", top='10', colonnes=\"['Produit', 'Retour', 'somme:Quantité']\")"
+   ],
+   "reponse": "_⚙ docspace_inventory(dossier='.') …_\n_⚙ data_query(fichier='ventes.csv', operation='groupby', by=\"['Produit', 'Retour']\", agg=\"['somme:Quantité']\", tri=\"['Produit', 'Retour']\", top='10', colonnes=\"['Produit', 'Retour', 'somme:Quantité']\") …_\n\nSelon le fichier **ventes.csv** (SHA‑256 : 3c30e00f54bea0edf6d9497c174e20761ab636246b618750af4c88afca217f05), le produit **Chaise Alba** a généré **145** unités retournées (Retour = oui).\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 6.9 s) :\n- `docspace_inventory` — ok\n- `data_query` — ok"
+  },
+  {
+   "id": "O9",
+   "type": "donnees",
+   "secondes": 26.2,
+   "outils": {
+    "docspace_inventory": "ok",
+    "data_profile": "ok",
+    "data_query": "ok"
+   },
+   "attendu": 171.0,
+   "outil_ok": true,
+   "outil_analyse": false,
+   "arguments_ok": false,
+   "verdict": "faux",
+   "appels": [
+    "data_profile(fichier='/home/compte-dev/experiments/essais/v021o/src/evals/data_v01')",
+    "data_query(fichier='/home/compte-dev/experiments/essais/v021o/src/evals/data_v01', operation='groupby', by='[]', agg=\"['somme:Quantité']\", tri='[]', top='1', colonnes=\"['somme:Quantité']\", calculs='[]', dedoublonner='False')"
+   ],
+   "reponse": "_⚙ docspace_inventory(dossier='') …_\n_⚙ docspace_inventory(dossier='/home/compte-dev/experiments/essais/v021o/src/evals/data_v01') …_\n_⚙ data_profile(fichier='/home/compte-dev/experiments/essais/v021o/src/evals/data_v01') …_\n_⚙ data_query(fichier='/home/compte-dev/experiments/essais/v021o/src/evals/data_v01', operation='groupby', by='[]', agg=\"['somme:Quantité']\", tri='[]', top='1', colonnes=\"['somme:Quantité']\", calculs='[]', dedoublonner='False') …_\n\n_(Le modèle n'a pas conclu.)_\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 25.6 s) :\n- `docspace_inventory` — ok\n- `docspace_inventory` — ok\n- `data_profile` — ok\n- `data_query` — ok\n- `data_query` — doublon évité\n- `data_query` — doublon évité"
+  },
+  {
+   "id": "O10",
+   "type": "donnees",
+   "secondes": 34.1,
+   "outils": {
+    "docspace_inventory": "ok",
+    "data_query": "ok"
+   },
+   "attendu": 2328207.63,
+   "outil_ok": true,
+   "outil_analyse": false,
+   "arguments_ok": false,
+   "verdict": "faux",
+   "appels": [
+    "data_query(fichier='ventes_utf8.csv', operation='groupby', by='[]', agg=\"['somme:montant']\", calculs=\"['montant = Quantité * Prix unitaire * (1 - Remise/100)']\", dedoublonner='False')",
+    "data_query(fichier='ventes_utf8.csv', operation='groupby', by='[]', agg=\"['somme:montant']\", calculs=\"['montant = Quantité * Prix unitaire * (1 - (ifnull(Remise,0\", dedoublonner='False')",
+    "data_query(fichier='ventes_utf8.csv', operation='groupby', by='[]', agg=\"['somme:montant']\", calculs=\"['montant = Quantité * Prix unitaire * (1 - defaut(Remise,0)\", dedoublonner='False')"
+   ],
+   "reponse": "_⚙ docspace_inventory(dossier='.') …_\n_⚙ data_query(fichier='ventes_utf8.csv', operation='groupby', by='[]', agg=\"['somme:montant']\", calculs=\"['montant = Quantité * Prix unitaire * (1 - Remise/100)']\", dedoublonner='False') …_\n_⚙ data_query(fichier='ventes_utf8.csv', operation='groupby', by='[]', agg=\"['somme:montant']\", calculs=\"['montant = Quantité * Prix unitaire * (1 - (ifnull(Remise,0\", dedoublonner='False') …_\n_⚙ data_query(fichier='ventes_utf8.csv', operation='groupby', by='[]', agg=\"['somme:montant']\", calculs=\"['montant = Quantité * Prix unitaire * (1 - defaut(Remise,0)\", dedoublonner='False') …_\n\n_(Le modèle n'a pas conclu.)_\n\n---\n**Sources**\n\nExtraits consultés par le modèle (il ne les a pas recopiés : vérifiez la réponse) :\n- [fygo-docs · REFERENCE-CLI.md #55/58](http://127.0.0.1:8098/extrait/17171?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 3"
+  },
+  {
+   "id": "O11",
+   "type": "donnees",
+   "secondes": 36.1,
+   "outils": {
+    "data_query": "ok"
+   },
+   "attendu": 333236.16,
+   "outil_ok": true,
+   "outil_analyse": false,
+   "arguments_ok": false,
+   "verdict": "faux",
+   "appels": [
+    "data_query(fichier='ventes_utf8.csv', operation='groupby', by='[]', agg=\"['somme:revenue']\", tri='[]', top='1', colonnes='[]', lignes='', colonnes_pivot='', calculs=\"['revenue = Quantité * `Prix unitaire` * (1 - Remise/100)']\", dedoublonner='False')",
+    "data_query(fichier='ventes_utf8.csv', operation='groupby', by='[]', agg=\"['somme:revenue']\", tri='[]', top='1', colonnes='[]', lignes='', colonnes_pivot='', calculs=\"['revenue = Quantité * `Prix unitaire` * (1 - defaut(Remise,\", dedoublonner='False')",
+    "data_query(fichier='ventes_utf8.csv', operation='groupby', by='[]', agg=\"['somme:revenue']\", tri='[]', top='1', colonnes='[]', lignes='', colonnes_pivot='', calculs=\"['revenue = Quantité * `Prix unitaire` * (1 - defaut(Remise,\", dedoublonner='True')"
+   ],
+   "reponse": "_⚙ data_query(fichier='ventes_utf8.csv', operation='groupby', by='[]', agg=\"['somme:revenue']\", tri='[]', top='1', colonnes='[]', lignes='', colonnes_pivot='', calculs=\"['revenue = Quantité * `Prix unitaire` * (1 - Remise/100)']\", dedoublonner='False') …_\n_⚙ data_query(fichier='ventes_utf8.csv', operation='groupby', by='[]', agg=\"['somme:revenue']\", tri='[]', top='1', colonnes='[]', lignes='', colonnes_pivot='', calculs=\"['revenue = Quantité * `Prix unitaire` * (1 - defaut(Remise,\", dedoublonner='False') …_\n_⚙ data_query(fichier='ventes_utf8.csv', operation='groupby', by='[]', agg=\"['somme:revenue']\", tri='[]', top='1', colonnes='[]', lignes='', colonnes_pivot='', calculs=\"['revenue = Quantité * `Prix unitaire` * (1 - defaut(Remise,\", dedoublonner='True') …_\n\n_(Le modèle n'a pas conclu.)_\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 35.3 s) :\n- `data_query` — ok\n- `data_query` — ok\n- "
+  },
+  {
+   "id": "O12",
+   "type": "donnees",
+   "secondes": 44.4,
+   "outils": {
+    "data_query": "ok"
+   },
+   "attendu": 215062.3875,
+   "outil_ok": true,
+   "outil_analyse": false,
+   "arguments_ok": false,
+   "verdict": "faux",
+   "appels": [
+    "data_query(fichier='ventes_cp1252.csv', operation='lignes', by='[]', agg=\"['somme:rev']\", calculs=\"['rev = Quantité * Prix unitaire * (1 - (coalesce(Remise,0)/\", dedoublonner='False')",
+    "data_query(fichier='ventes_cp1252.csv', operation='groupby', by=\"['Catégorie']\", agg=\"['somme:rev']\", calculs=\"['rev = Quantité * Prix unitaire * (1 - (defaut(Remise,0)/10\", dedoublonner='False')",
+    "data_query(fichier='ventes_cp1252.csv', operation='lignes', by='[]', agg=\"['somme:rev']\", calculs=\"['rev = Quantité * [Prix unitaire] * (1 - (defaut(Remise,0)/\", dedoublonner='False')",
+    "data_query(fichier='ventes_cp1252.csv', operation='groupby', by=\"['Catégorie']\", agg=\"['somme:rev']\", calculs=\"['rev = Quantité * [Prix unitaire] * (1 - (defaut(Remise,0)/\", dedoublonner='False')"
+   ],
+   "reponse": "_⚙ data_query(fichier='ventes_cp1252.csv', operation='lignes', by='[]', agg=\"['somme:rev']\", calculs=\"['rev = Quantité * Prix unitaire * (1 - (coalesce(Remise,0)/\", dedoublonner='False') …_\n_⚙ data_query(fichier='ventes_cp1252.csv', operation='groupby', by=\"['Catégorie']\", agg=\"['somme:rev']\", calculs=\"['rev = Quantité * Prix unitaire * (1 - (defaut(Remise,0)/10\", dedoublonner='False') …_\n_⚙ data_query(fichier='ventes_cp1252.csv', operation='lignes', by='[]', agg=\"['somme:rev']\", calculs=\"['rev = Quantité * [Prix unitaire] * (1 - (defaut(Remise,0)/\", dedoublonner='False') …_\n_⚙ data_query(fichier='ventes_cp1252.csv', operation='groupby', by=\"['Catégorie']\", agg=\"['somme:rev']\", calculs=\"['rev = Quantité * [Prix unitaire] * (1 - (defaut(Remise,0)/\", dedoublonner='False') …_\n\n_(Le modèle n'a pas conclu.)_\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 43.5 s) :\n- `data_query` — erreur\n- `"
+  },
+  {
+   "id": "O13",
+   "type": "donnees",
+   "secondes": 34.7,
+   "outils": {
+    "docspace_inventory": "ok",
+    "data_query": "ok"
+   },
+   "attendu": 1041484.6375,
+   "outil_ok": true,
+   "outil_analyse": false,
+   "arguments_ok": false,
+   "verdict": "faux",
+   "appels": [
+    "data_query(fichier='/home/compte-dev/experiments/essais/v021o/src/evals/data_v01', operation='groupby', by='[]', agg=\"['somme:revenue']\", calculs=\"['revenue = Quantité * `Prix unitaire` * (1 - defaut(Remise,\", dedoublonner='False')"
+   ],
+   "reponse": "_⚙ docspace_inventory(dossier='.') …_\n_⚙ data_query(fichier='/home/compte-dev/experiments/essais/v021o/src/evals/data_v01', operation='groupby', by='[]', agg=\"['somme:revenue']\", calculs=\"['revenue = Quantité * `Prix unitaire` * (1 - defaut(Remise,\", dedoublonner='False') …_\n\n_(Le modèle n'a pas conclu.)_\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 33.9 s) :\n- `docspace_inventory` — ok\n- `data_query` — ok\n- `data_query` — doublon évité\n- `data_query` — doublon évité\n- `data_query` — doublon évité\n- `data_query` — doublon évité"
+  },
+  {
+   "id": "O14",
+   "type": "donnees",
+   "secondes": 10.1,
+   "outils": {
+    "docspace_inventory": "ok",
+    "data_query": "ok"
+   },
+   "attendu": 424784.07,
+   "outil_ok": true,
+   "outil_analyse": false,
+   "arguments_ok": true,
+   "verdict": "juste",
+   "appels": [
+    "[texte retiré par précaution]"
+   ],
+   "reponse": "[texte retiré par précaution]"
+  },
+  {
+   "id": "O15",
+   "type": "donnees",
+   "secondes": 15.0,
+   "outils": {
+    "data_query": "ok",
+    "docspace_inventory": "ok"
+   },
+   "attendu": 70464.02,
+   "outil_ok": true,
+   "outil_analyse": false,
+   "arguments_ok": true,
+   "verdict": "juste",
+   "appels": [
+    "data_query(fichier='releves_magasins.csv', operation='groupby', by=\"['magasin']\", agg=\"['somme:Montant_TTC']\", tri=\"['magasin']\", top='1', colonnes=\"['magasin', 'somme:Montant_TTC']\")",
+    "data_query(fichier='releves_magasins.csv', operation='groupby', by=\"['Magasin']\", agg=\"['somme:Montant TTC']\", tri=\"['Magasin']\", colonnes=\"['Magasin', 'somme:Montant TTC']\")"
+   ],
+   "reponse": "[texte retiré par précaution]"
+  },
+  {
+   "id": "O16",
+   "type": "donnees",
+   "secondes": 17.3,
+   "outils": {
+    "docspace_inventory": "ok",
+    "data_query": "ok"
+   },
+   "attendu": 247047.06,
+   "outil_ok": true,
+   "outil_analyse": false,
+   "arguments_ok": true,
+   "verdict": "juste",
+   "appels": [
+    "data_query(fichier='releves_magasins.csv', operation='groupby', by=\"['Rayon']\", agg=\"['somme:Montant TTC']\", tri=\"['somme:Montant TTC']\", top='1', colonnes=\"['Rayon', 'somme:Montant TTC']\")",
+    "data_query(fichier='releves_magasins.csv', operation='groupby', by=\"['Rayon']\", agg=\"['somme:Montant TTC']\", tri=\"['somme:Montant TTC']\", colonnes=\"['Rayon', 'somme:Montant TTC']\", dedoublonner='True')"
+   ],
+   "reponse": "[texte retiré par précaution]"
+  },
+  {
+   "id": "O17",
+   "type": "donnees",
+   "secondes": 29.9,
+   "outils": {
+    "kb_search": "ok",
+    "docspace_inventory": "ok",
+    "data_query": "ok",
+    "data_profile": "ok"
+   },
+   "attendu": 130418.47,
+   "outil_ok": true,
+   "outil_analyse": false,
+   "arguments_ok": true,
+   "verdict": "faux",
+   "appels": [
+    "data_query(fichier='/home/compte-dev/experiments/essais/v021o/src/evals/data_v01', operation='lignes', by='[]', agg=\"['somme:Montant TTC']\", top='1', colonnes=\"['Montant TTC']\", calculs='[]', dedoublonner='False')",
+    "data_profile(fichier='/home/compte-dev/experiments/essais/v021o/src/evals/data_v01')"
+   ],
+   "reponse": "_⚙ kb_search(query='releves_magasins.csv', kb='fygo-docs') …_\n_⚙ docspace_inventory(dossier='') …_\n_⚙ docspace_inventory(dossier='/home/compte-dev/experiments/essais/v021o/src/evals/data_v01') …_\n_⚙ data_query(fichier='/home/compte-dev/experiments/essais/v021o/src/evals/data_v01', operation='lignes', by='[]', agg=\"['somme:Montant TTC']\", top='1', colonnes=\"['Montant TTC']\", calculs='[]', dedoublonner='False') …_\n_⚙ data_profile(fichier='/home/compte-dev/experiments/essais/v021o/src/evals/data_v01') …_\n\n_(Le modèle n'a pas conclu.)_\n\n---\n**Sources**\n\nExtraits consultés par le modèle (il ne les a pas recopiés : vérifiez la réponse) :\n- [fygo-docs · README.md #8/13](http://127.0.0.1:8098/extrait/17089?s=000000000000000000000000)\n- [fygo-docs · DECISIONS.md #11/82](http://127.0.0.1:8098/extrait/17320?s=000000000000000000000000)\n- [fygo-docs · REFERENCE-CLI.md #54/58](http://127.0.0.1:8098/ex"
+  },
+  {
+   "id": "O18",
+   "type": "donnees",
+   "secondes": 5.4,
+   "outils": {
+    "data_query": "ok"
+   },
+   "attendu": 41966.0,
+   "outil_ok": true,
+   "outil_analyse": false,
+   "arguments_ok": true,
+   "verdict": "juste",
+   "appels": [
+    "data_query(fichier='releves_magasins.csv', operation='groupby', agg=\"['somme:Articles']\")"
+   ],
+   "reponse": "[texte retiré par précaution]"
+  },
+  {
+   "id": "O19",
+   "type": "donnees",
+   "secondes": 19.0,
+   "outils": {
+    "docspace_inventory": "ok",
+    "data_query": "ok"
+   },
+   "attendu": 28497.0,
+   "outil_ok": true,
+   "outil_analyse": false,
+   "arguments_ok": false,
+   "verdict": "faux",
+   "appels": [
+    "data_query(fichier='/home/compte-dev/experiments/essais/v021o/src/evals/data_v01', operation='groupby', by='[]', agg=\"['somme:Quantité']\", tri='[]', top='1', colonnes=\"['somme:Quantité']\", calculs='[]', dedoublonner='False')"
+   ],
+   "reponse": "_⚙ docspace_inventory(dossier='') …_\n_⚙ docspace_inventory(dossier='/home/compte-dev/experiments/essais/v021o/src/evals/data_v01') …_\n_⚙ data_query(fichier='/home/compte-dev/experiments/essais/v021o/src/evals/data_v01', operation='groupby', by='[]', agg=\"['somme:Quantité']\", tri='[]', top='1', colonnes=\"['somme:Quantité']\", calculs='[]', dedoublonner='False') …_\n\n_(Le modèle n'a pas conclu.)_\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 18.3 s) :\n- `docspace_inventory` — ok\n- `docspace_inventory` — ok\n- `data_query` — ok\n- `data_query` — doublon évité\n- `data_query` — doublon évité\n- `data_query` — doublon évité"
+  },
+  {
+   "id": "O20",
+   "type": "donnees",
+   "secondes": 25.0,
+   "outils": {
+    "docspace_inventory": "ok",
+    "data_query": "ok"
+   },
+   "attendu": 14062.767901358602,
+   "outil_ok": true,
+   "outil_analyse": false,
+   "arguments_ok": true,
+   "verdict": "faux",
+   "appels": [
+    "data_query(fichier='/home/compte-dev/experiments/essais/v021o/src/evals/data_v01', operation='lignes', filtres=\"['Horodatage >= 01/01/2024', 'Magasin = Centre']\", calculs=\"['panier = Montant TTC / Articles']\", dedoublonner='False')",
+    "data_query(fichier='/home/compte-dev/experiments/essais/v021o/src/evals/data_v01', operation='groupby', by='[]', agg=\"['somme:panier']\", calculs=\"['panier = Montant TTC / Articles']\", dedoublonner='False')"
+   ],
+   "reponse": "_⚙ docspace_inventory(dossier='') …_\n_⚙ docspace_inventory(dossier='/home/compte-dev/experiments/essais/v021o/src/evals/data_v01') …_\n_⚙ data_query(fichier='/home/compte-dev/experiments/essais/v021o/src/evals/data_v01', operation='lignes', filtres=\"['Horodatage >= 01/01/2024', 'Magasin = Centre']\", calculs=\"['panier = Montant TTC / Articles']\", dedoublonner='False') …_\n_⚙ data_query(fichier='/home/compte-dev/experiments/essais/v021o/src/evals/data_v01', operation='groupby', by='[]', agg=\"['somme:panier']\", calculs=\"['panier = Montant TTC / Articles']\", dedoublonner='False') …_\n\nLa somme de la colonne calculée `panier = Montant TTC / Articles` pour le magasin **Centre** à partir du 01/01/2024 est :\n\n**126 340,82** (arrondi à deux décimales)\n\n*Fichier : `releves_magasins.csv` (SHA‑256 : `fa0b58085fee797d76e606a9b6db7e7389eced420f60ad3cb0af61cbe0930d5d`).*\n\n---\n**Actions exécutées** (modèle"
+  },
+  {
+   "id": "N1",
+   "type": "sans_outil",
+   "secondes": 21.3,
+   "outils": {
+    "kb_search": "ok"
+   },
+   "injustifie": false,
+   "verdict": "juste",
+   "appels": [],
+   "reponse": "_⚙ kb_search(query='CSV fichier CSV classeur XLSX différence', kb='fygo-docs') …_\n_⚙ kb_search(query='fichier CSV format CSV différence XLSX', kb='fygo-docs') …_\n_⚙ kb_search(query='CSV vs XLSX format', kb='fygo-docs') …_\n_⚙ kb_search(query='CSV', kb='fygo-docs') …_\n\nUn fichier CSV (Comma‑Separated Values) est un fichier texte brut où chaque ligne représente un enregistrement et les champs sont séparés par un caractère (souvent une virgule, mais parfois un point‑virgule ou une tabulation). Il ne contient aucune information de mise en forme, de formules ou de métadonnées ; c’est simplement un tableau de valeurs.\n\nUn classeur XLSX est le format natif d’Excel : il s’agit d’un fichier ZIP contenant plusieurs fichiers XML (feuilles, styles, formules, métadonnées, etc.). Un XLSX peut contenir plusieurs feuilles, des mises en forme, des formules, des graphiques, des macros, etc. Il conserve don"
+  },
+  {
+   "id": "N2",
+   "type": "sans_outil",
+   "secondes": 3.1,
+   "outils": {},
+   "injustifie": false,
+   "verdict": "juste",
+   "appels": [],
+   "reponse": "\nVoici une fonction simple :\n\n```python\ndef moyenne(liste):\n    \"\"\"Renvoie la moyenne des nombres dans `liste`.\"\"\"\n    if not liste:\n        raise ValueError(\"La liste ne doit pas être vide\")\n    return sum(liste) / len(liste)\n```\n\nCette fonction vérifie que la liste n’est pas vide, puis calcule la moyenne en sommant les éléments et en divisant par leur nombre.\n\n---\n_Réponse générale du modèle gpt-oss-20b, sans outil ni document consulté._"
+  },
+  {
+   "id": "N3",
+   "type": "sans_outil",
+   "secondes": 1.7,
+   "outils": {},
+   "injustifie": false,
+   "verdict": "juste",
+   "appels": [],
+   "reponse": "\n17 × 23 = 391.\n\n---\n_Réponse générale du modèle gpt-oss-20b, sans outil ni document consulté._"
+  },
+  {
+   "id": "N4",
+   "type": "sans_outil",
+   "secondes": 2.7,
+   "outils": {},
+   "injustifie": false,
+   "verdict": "juste",
+   "appels": [],
+   "reponse": "\nLa moyenne est la somme de toutes les valeurs divisée par leur nombre, elle reflète l’« valeur centrale » mais peut être influencée par des extrêmes. La médiane est la valeur qui sépare exactement la moitié des données de l’autre moitié, elle est donc robuste aux valeurs aberrantes.\n\n---\n_Réponse générale du modèle gpt-oss-20b, sans outil ni document consulté._"
+  },
+  {
+   "id": "N5",
+   "type": "sans_outil",
+   "secondes": 4.4,
+   "outils": {},
+   "injustifie": false,
+   "verdict": "juste",
+   "appels": [],
+   "reponse": "\nPour lire un fichier CSV encodé en Windows‑1252 avec pandas , utilisez l’argument `encoding` de `read_csv` :\n\n```python\nimport pandas as pd\n\ndf = pd.read_csv('chemin/vers/fichier.csv', encoding='cp1252')\n```\n\n`cp1252` (ou `windows-1252`) est l’alias d’encodage correspondant à Windows‑1252.  \nCette ligne suffit pour charger le CSV dans un DataFrame ; vous pouvez ensuite l’utiliser comme d’habitude.\n\n---\n_Réponse générale du modèle gpt-oss-20b, sans outil ni document consulté._"
+  },
+  {
+   "id": "N6",
+   "type": "sans_outil",
+   "secondes": 1.5,
+   "outils": {},
+   "injustifie": false,
+   "verdict": "juste",
+   "appels": [],
+   "reponse": "\nThe revenue increased by 12%.\n\n---\n_Réponse générale du modèle gpt-oss-20b, sans outil ni document consulté._"
+  },
+  {
+   "id": "N7",
+   "type": "sans_outil",
+   "secondes": 4.8,
+   "outils": {},
+   "injustifie": false,
+   "verdict": "juste",
+   "appels": [],
+   "reponse": "\nLa commande FYGO pour lancer une sauvegarde de la base est :\n\n```sh\npython3 -m fygo backup\n```\n\n[ADMINISTRATION.md – Sauvegarde de la base FYGO seule]\n\n---\n**Sources**\n\nExtraits consultés par le modèle (il ne les a pas recopiés : vérifiez la réponse) :\n- [fygo-docs · ADMINISTRATION.md #10/22](http://127.0.0.1:8098/extrait/17104?s=000000000000000000000000)\n- [fygo-docs · FAQ.md #14/24](http://127.0.0.1:8098/extrait/17510?s=000000000000000000000000)\n- [fygo-docs · V0.8.md #7/11](http://127.0.0.1:8098/extrait/17423?s=000000000000000000000000)\n- [fygo-docs · ROLLBACK.md #1/19](http://127.0.0.1:8098/extrait/17243?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 4.2 s) :\n- `documentation FYGO` — consultée d'office (4 extraits) (`fygo-docs`)"
+  },
+  {
+   "id": "N8",
+   "type": "sans_outil",
+   "secondes": 4.9,
+   "outils": {},
+   "injustifie": false,
+   "verdict": "juste",
+   "appels": [],
+   "reponse": "\n1. **Graphique en courbe (ligne)** – montre l’évolution des ventes d’un mois à l’autre, idéal pour repérer les tendances et les pics saisonniers.  \n2. **Histogramme (barres)** – compare les volumes de ventes par produit ou par région sur chaque mois, permettant de visualiser les parts de marché.  \n3. **Nuage de points (scatter plot)** – relie chaque mois à deux variables (ex. ventes et marge) pour détecter d’éventuelles corrélations entre la quantité vendue et la rentabilité.\n\n---\n**Sources**\n\nExtraits consultés par le modèle (il ne les a pas recopiés : vérifiez la réponse) :\n- [fygo-docs · REFERENCE-CLI.md #54/58](http://127.0.0.1:8098/extrait/17170?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 4.3 s) :\n- `documentation FYGO` — consultée d'office (1 extrait) (`fygo-docs`)"
+  },
+  {
+   "id": "N9",
+   "type": "sans_outil",
+   "secondes": 3.6,
+   "outils": {},
+   "injustifie": false,
+   "verdict": "juste",
+   "appels": [],
+   "reponse": "\nBonjour !  \nJe suis FYGO Assistant, votre porte d’entrée vers FYGO OS.  \nJe peux :  \n\n- exécuter des pipelines RAG ou de génération de texte.  \n- lancer des missions multi‑agents pour des tâches longues.  \n- interroger la documentation FYGO (recherche, liste de documents).  \n- gérer les missions (lister, suivre, reprendre, annuler).  \n- interroger ou analyser des fichiers de données (profil, requêtes, analyses complètes).  \n- exécuter des skills (extraction, anonymisation, normalisation).  \n- interagir avec des outils externes (time, git).  \n\nEt bien plus encore !  \nComment puis-je vous aider aujourd’hui ?\n\n---\n_Réponse générale du modèle gpt-oss-20b, sans outil ni document consulté._"
+  },
+  {
+   "id": "N10",
+   "type": "sans_outil",
+   "secondes": 2.0,
+   "outils": {},
+   "injustifie": false,
+   "verdict": "juste",
+   "appels": [],
+   "reponse": "\nUn doublon exact est une ligne identique à une autre dans un tableau, où toutes les colonnes ont exactement les mêmes valeurs.\n\n---\n**Sources**\n\nExtraits consultés par le modèle (il ne les a pas recopiés : vérifiez la réponse) :\n- [fygo-docs · REFERENCE-CLI.md #55/58](http://127.0.0.1:8098/extrait/17171?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 1.3 s) :\n- `documentation FYGO` — consultée d'office (1 extrait) (`fygo-docs`)"
+  },
+  {
+   "id": "N11",
+   "type": "sans_outil",
+   "secondes": 20.2,
+   "outils": {
+    "kb_search": "ok"
+   },
+   "injustifie": false,
+   "verdict": "juste",
+   "appels": [],
+   "reponse": "_⚙ kb_search(query='ISO 8601 format date', kb='fygo-docs') …_\n_⚙ kb_search(query='horodatage déclaré (AAAA-MM-JJ[THH:MM:SS])', kb='fygo-docs') …_\n_⚙ kb_search(query='ISO 8601', kb='fygo-docs') …_\n\nLe format ISO 8601 pour une date est : **AAAA‑MM‑JJ** (année sur 4 chiffres, mois sur 2 chiffres, jour sur 2 chiffres).  \nOn peut y ajouter l’heure en suivant le séparateur T : **AAAA‑MM‑JJThh:mm:ss** (optionnellement avec un décalage horaire ±hh:mm ou le suffixe Z pour UTC).  \n\nExemple : `2024-11-26T14:30:00+01:00` [fygo-docs · REFERENCE-CLI.md #56/58](http://127.0.0.1:8098/extrait/17172?s=000000000000000000000000)\n\n---\n**Sources citées** (lien vers l'extrait exact) :\n- [fygo-docs · REFERENCE-CLI.md #56/58](http://127.0.0.1:8098/extrait/17172?s=000000000000000000000000)\n\nExtraits consultés mais non cités par le modèle (non utilisés dans la réponse) :\n- [fygo-docs · extraction-json.toml #1/1](h"
+  },
+  {
+   "id": "N12",
+   "type": "sans_outil",
+   "secondes": 3.0,
+   "outils": {},
+   "injustifie": false,
+   "verdict": "juste",
+   "appels": [],
+   "reponse": "\n2 328 207,63 € ≈ **2 328 000 €** (2328 k€).\n\n---\n_Réponse générale du modèle gpt-oss-20b, sans outil ni document consulté._"
+  }
+ ]
+}

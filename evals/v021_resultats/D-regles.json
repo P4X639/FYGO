@@ -1,0 +1,517 @@
+{
+ "resume": {
+  "etiquette": "regles",
+  "date": "2026-11-26 02:40:12",
+  "donnees_justes": 9,
+  "donnees_arrondi": 0,
+  "donnees_n": 20,
+  "outil_execute": 13,
+  "data_analyse_choisi": 19,
+  "arguments_ok": 13,
+  "sans_outil_justes": 12,
+  "appels_injustifies": 0,
+  "sans_outil_n": 12,
+  "latence_mediane_s": 13.6,
+  "latence_p95_s": 38.0,
+  "latence_donnees_mediane_s": 17.9
+ },
+ "lignes": [
+  {
+   "id": "O1",
+   "type": "donnees",
+   "secondes": 30.1,
+   "outils": {
+    "data_analyse": "error"
+   },
+   "attendu": 379639.98,
+   "outil_ok": false,
+   "outil_analyse": true,
+   "arguments_ok": false,
+   "verdict": "sans outil",
+   "appels": [
+    "data_analyse(fichier='ventes.csv', mesure='Quantité × Prix unitaire × (1 − Remise/100)', dimensions=\"['region']\", periode='')",
+    "data_analyse(fichier='ventes.csv', mesure='CA = Quantité * Prix unitaire * (1 - IFNULL(Remise,0)/100)', dimensions='[]', periode='', filtres=\"['Retour = non', 'region = Grand Est']\")",
+    "data_analyse(fichier='ventes.csv', mesure='CA = Quantité * Prix unitaire * (1 - COALESCE(Remise,0)/100)', dimensions='[]', periode='', filtres=\"['Retour = non', 'region = Grand Est']\")",
+    "data_analyse(fichier='ventes.csv', mesure='CA = Quantité * Prix unitaire * (1 - Remise/100)', dimensions='[]', periode='', filtres=\"['Retour = non', 'region = Grand Est']\")"
+   ],
+   "reponse": "_⚙ data_analyse(fichier='ventes.csv', mesure='Quantité × Prix unitaire × (1 − Remise/100)', dimensions=\"['region']\", periode='') …_\n_⚙ data_analyse(fichier='ventes.csv', mesure='CA = Quantité * Prix unitaire * (1 - IFNULL(Remise,0)/100)', dimensions='[]', periode='', filtres=\"['Retour = non', 'region = Grand Est']\") …_\n_⚙ data_analyse(fichier='ventes.csv', mesure='CA = Quantité * Prix unitaire * (1 - COALESCE(Remise,0)/100)', dimensions='[]', periode='', filtres=\"['Retour = non', 'region = Grand Est']\") …_\n_⚙ data_analyse(fichier='ventes.csv', mesure='CA = Quantité * Prix unitaire * (1 - Remise/100)', dimensions='[]', periode='', filtres=\"['Retour = non', 'region = Grand Est']\") …_\n\n_(Le modèle n'a pas conclu.)_\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 29.2 s) :\n- `data_analyse` — erreur\n- `data_analyse` — erreur\n- `data_analyse` — erreur\n- `data_analyse` — erreur\n- `data_analyse`"
+  },
+  {
+   "id": "O2",
+   "type": "donnees",
+   "secondes": 46.0,
+   "outils": {
+    "data_analyse": "error"
+   },
+   "attendu": 1284253.9925,
+   "outil_ok": false,
+   "outil_analyse": true,
+   "arguments_ok": false,
+   "verdict": "sans outil",
+   "appels": [
+    "data_analyse(fichier='ventes.csv', mesure='Quantité * Prix_unitaire * (1 - COALESCE(Remise,0)/100)', filtres='[\\'Retour = non\\', \"date >= \\'2025-01-01\\'\", \"date <= \\'2025-12-3', dedoublonner='True')",
+    "data_analyse(fichier='ventes.csv', mesure='marge = Quantité * Prix_unitaire * (1 - COALESCE(Remise,0)/1', filtres='[\\'Retour = non\\', \"Date >= \\'2025-01-01\\'\", \"Date <= \\'2025-12-3', dedoublonner='True')",
+    "data_analyse(fichier='ventes.csv', mesure='', dimensions='[]')",
+    "data_analyse(fichier='ventes.csv', mesure='marge = Quantité * `Prix unitaire` * (1 - COALESCE(Remise,0)', filtres='[\\'Retour = non\\', \"Date >= \\'2025-01-01\\'\", \"Date <= \\'2025-12-3', dedoublonner='True')"
+   ],
+   "reponse": "_⚙ data_analyse(fichier='ventes.csv', mesure='Quantité * Prix_unitaire * (1 - COALESCE(Remise,0)/100)', filtres='[\\'Retour = non\\', \"date >= \\'2025-01-01\\'\", \"date <= \\'2025-12-3', dedoublonner='True') …_\n_⚙ data_analyse(fichier='ventes.csv', mesure='marge = Quantité * Prix_unitaire * (1 - COALESCE(Remise,0)/1', filtres='[\\'Retour = non\\', \"Date >= \\'2025-01-01\\'\", \"Date <= \\'2025-12-3', dedoublonner='True') …_\n_⚙ data_analyse(fichier='ventes.csv', mesure='', dimensions='[]') …_\n_⚙ data_analyse(fichier='ventes.csv', mesure='marge = Quantité * `Prix unitaire` * (1 - COALESCE(Remise,0)', filtres='[\\'Retour = non\\', \"Date >= \\'2025-01-01\\'\", \"Date <= \\'2025-12-3', dedoublonner='True') …_\n\n_(Le modèle n'a pas conclu.)_\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 45.2 s) :\n- `data_analyse` — erreur\n- `data_analyse` — erreur\n- `data_analyse` — doublon évité\n- `data_analyse` — erreur\n- `dat"
+  },
+  {
+   "id": "O3",
+   "type": "donnees",
+   "secondes": 17.5,
+   "outils": {
+    "data_analyse": "ok"
+   },
+   "attendu": 596546.7525,
+   "outil_ok": true,
+   "outil_analyse": true,
+   "arguments_ok": true,
+   "verdict": "faux",
+   "appels": [
+    "data_analyse(fichier='ventes.csv', mesure='chiffre_affaires = Quantité * Prix unitaire * (1 - Remise/10', dimensions=\"['catégorie']\", periode='date', filtres=\"['Retour = non', 'catégorie = Luminaires']\", dedoublonner='True')",
+    "data_analyse(fichier='ventes.csv', mesure='Quantité')"
+   ],
+   "reponse": "_⚙ data_analyse(fichier='ventes.csv', mesure='chiffre_affaires = Quantité * Prix unitaire * (1 - Remise/10', dimensions=\"['catégorie']\", periode='date', filtres=\"['Retour = non', 'catégorie = Luminaires']\", dedoublonner='True') …_\n_⚙ data_analyse(fichier='ventes.csv', mesure='Quantité') …_\n\n_(Le modèle n'a pas conclu.)_\n\n---\n**Sources**\n\nExtraits consultés par le modèle (il ne les a pas recopiés : vérifiez la réponse) :\n- [fygo-docs · REFERENCE-CLI.md #55/58](http://127.0.0.1:8098/extrait/17171?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 16.6 s) :\n- `documentation FYGO` — consultée d'office (1 extrait) (`fygo-docs`)\n- `data_analyse` — erreur\n- `data_analyse` — ok\n- `data_analyse` — doublon évité\n- `data_analyse` — doublon évité\n- `data_analyse` — doublon évité\n- `data_analyse` — doublon évité"
+  },
+  {
+   "id": "O4",
+   "type": "donnees",
+   "secondes": 18.4,
+   "outils": {
+    "data_analyse": "ok"
+   },
+   "attendu": 258807.0425,
+   "outil_ok": true,
+   "outil_analyse": true,
+   "arguments_ok": true,
+   "verdict": "juste",
+   "appels": [
+    "data_analyse(fichier='ventes.csv', mesure='Quantité * Prix unitaire * (1 - Remise/100)', dimensions='[]', periode='Date', filtres=\"['Retour = non', 'Date >= 01/04/2024', 'Date <= 30/06/2024']\", dedoublonner='True')",
+    "data_analyse(fichier='ventes.csv', mesure='CA = Quantité * Prix unitaire * (1 - defaut(Remise,0)/100)', dimensions='[]', periode='Date', filtres=\"['Retour = non', 'Date >= 01/04/2024', 'Date <= 30/06/2024']\", dedoublonner='True')"
+   ],
+   "reponse": "_⚙ data_analyse(fichier='ventes.csv', mesure='Quantité * Prix unitaire * (1 - Remise/100)', dimensions='[]', periode='Date', filtres=\"['Retour = non', 'Date >= 01/04/2024', 'Date <= 30/06/2024']\", dedoublonner='True') …_\n_⚙ data_analyse(fichier='ventes.csv', mesure='CA = Quantité * Prix unitaire * (1 - defaut(Remise,0)/100)', dimensions='[]', periode='Date', filtres=\"['Retour = non', 'Date >= 01/04/2024', 'Date <= 30/06/2024']\", dedoublonner='True') …_\n\n**Chiffre d’affaires hors retours (Q2 2024)**  \n- Formule utilisée : `CA = Quantité * [Prix unitaire] * (1 - defaut(Remise,0)/100)` [regles.mesure]  \n- Unité : € [normalisation.Prix unitaire.unite]  \n\n- Somme du CA pour le deuxième trimestre 2024 (Retour = non) : **258 807,04 €** [C03]  \n  (résultat trimestriel : 258 807,04 € [C05]).\n\n**Points d’attention**  \n- Valeurs aberrantes : enregistrements 769, 853, 955, 1106, 1165 (z > 5) [C02]. "
+  },
+  {
+   "id": "O5",
+   "type": "donnees",
+   "secondes": 38.0,
+   "outils": {},
+   "attendu": 25.0,
+   "outil_ok": false,
+   "outil_analyse": false,
+   "arguments_ok": false,
+   "verdict": "sans outil",
+   "appels": [],
+   "reponse": "\nJe ne peux pas compter les doublons exacts sans connaître les colonnes du fichier : il faut savoir sur quelles colonnes grouper pour identifier une ligne identique. Pouvez‑vous me donner la liste des colonnes de `ventes.csv` ?\n\n---\n_Réponse générale du modèle gpt-oss-20b, sans outil ni document consulté._"
+  },
+  {
+   "id": "O6",
+   "type": "donnees",
+   "secondes": 14.9,
+   "outils": {
+    "data_analyse": "error"
+   },
+   "attendu": 511.0,
+   "outil_ok": false,
+   "outil_analyse": true,
+   "arguments_ok": false,
+   "verdict": "sans outil",
+   "appels": [
+    "data_analyse(fichier='ventes.csv', mesure='quantite', dimensions='[]', periode='date', filtres=\"['Retour = oui', 'date >= 2024-01-01', 'date <= 2024-12-31']\", manquants='NA,N/A,null,-', dedoublonner='True')",
+    "data_analyse(fichier='ventes.csv', mesure='*')"
+   ],
+   "reponse": "_⚙ data_analyse(fichier='ventes.csv', mesure='quantite', dimensions='[]', periode='date', filtres=\"['Retour = oui', 'date >= 2024-01-01', 'date <= 2024-12-31']\", manquants='NA,N/A,null,-', dedoublonner='True') …_\n_⚙ data_analyse(fichier='ventes.csv', mesure='*') …_\n\n_(Le modèle n'a pas conclu.)_\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 14.3 s) :\n- `data_analyse` — erreur\n- `data_analyse` — doublon évité\n- `data_analyse` — erreur\n- `data_analyse` — doublon évité\n- `data_analyse` — doublon évité\n- `data_analyse` — doublon évité"
+  },
+  {
+   "id": "O7",
+   "type": "donnees",
+   "secondes": 13.6,
+   "outils": {
+    "data_analyse": "ok"
+   },
+   "attendu": 353.0,
+   "outil_ok": true,
+   "outil_analyse": true,
+   "arguments_ok": true,
+   "verdict": "juste",
+   "appels": [
+    "data_analyse(fichier='ventes.csv', mesure='quantite', dimensions=\"['canal']\", periode='date', filtres=\"['Retour = oui']\", dedoublonner='True')",
+    "data_analyse(fichier='ventes.csv', mesure='*', dimensions='[]', periode='')",
+    "data_analyse(fichier='ventes.csv', mesure='Quantité', filtres=\"['Retour = oui', 'Canal = Web']\", dedoublonner='True')"
+   ],
+   "reponse": "_⚙ data_analyse(fichier='ventes.csv', mesure='quantite', dimensions=\"['canal']\", periode='date', filtres=\"['Retour = oui']\", dedoublonner='True') …_\n_⚙ data_analyse(fichier='ventes.csv', mesure='*', dimensions='[]', periode='') …_\n_⚙ data_analyse(fichier='ventes.csv', mesure='Quantité', filtres=\"['Retour = oui', 'Canal = Web']\", dedoublonner='True') …_\n\nLa quantité totale retournée (Retour = oui) pour le canal **Web** est de **353** unités [C03].  \n- **Mesure** : somme de la colonne **Quantité**.  \n- **Unité** : nombre d’unités (colonne « Quantité »).  \n\n**Points d’attention**  \n- La colonne « Quantité » est bien numérique, mais les colonnes « Prix unitaire » et « Remise » restent inutilisées dans cette mesure.  \n- Aucun doublon exact n’a été retiré, et aucune anomalie (IQR ou z‑score) n’a été détectée.\n\n**Rapport détaillé**  \n- HTML : `/home/compte-dev/experiments/essais/v021o/var/donne"
+  },
+  {
+   "id": "O8",
+   "type": "donnees",
+   "secondes": 13.6,
+   "outils": {
+    "data_analyse": "ok"
+   },
+   "attendu": 135.0,
+   "outil_ok": true,
+   "outil_analyse": true,
+   "arguments_ok": true,
+   "verdict": "juste",
+   "appels": [
+    "data_analyse(fichier='ventes.csv', mesure='quantité', filtres=\"['Retour = oui']\")",
+    "data_analyse(fichier='ventes.csv', mesure='quantité')",
+    "data_analyse(fichier='ventes.csv', mesure='*')",
+    "data_analyse(fichier='ventes.csv', mesure='Quantité', filtres=\"['Produit = Chaise Alba', 'Retour = oui']\")"
+   ],
+   "reponse": "[texte retiré par précaution]"
+  },
+  {
+   "id": "O9",
+   "type": "donnees",
+   "secondes": 25.5,
+   "outils": {
+    "data_analyse": "ok"
+   },
+   "attendu": 171.0,
+   "outil_ok": true,
+   "outil_analyse": true,
+   "arguments_ok": true,
+   "verdict": "juste",
+   "appels": [
+    "data_analyse(fichier='ventes.csv', mesure='quantité', dimensions='[]', periode='date', filtres=\"['Retour = oui', 'date >= 01/04/2024', 'date <= 30/06/2024']\", manquants='NA,N/A,null,-', dedoublonner='True')",
+    "data_analyse(fichier='ventes.csv', mesure='quantité')",
+    "data_analyse(fichier='ventes.csv', mesure='*')",
+    "data_analyse(fichier='ventes.csv', mesure='Quantité', periode='Date', filtres=\"['Retour = oui', 'Date >= 01/04/2024', 'Date <= 30/06/2024']\", manquants='NA,N/A,null,-', dedoublonner='True')"
+   ],
+   "reponse": "_⚙ data_analyse(fichier='ventes.csv', mesure='quantité', dimensions='[]', periode='date', filtres=\"['Retour = oui', 'date >= 01/04/2024', 'date <= 30/06/2024']\", manquants='NA,N/A,null,-', dedoublonner='True') …_\n_⚙ data_analyse(fichier='ventes.csv', mesure='quantité') …_\n_⚙ data_analyse(fichier='ventes.csv', mesure='*') …_\n_⚙ data_analyse(fichier='ventes.csv', mesure='Quantité', periode='Date', filtres=\"['Retour = oui', 'Date >= 01/04/2024', 'Date <= 30/06/2024']\", manquants='NA,N/A,null,-', dedoublonner='True') …_\n\nLa quantité retournée (Retour = oui) au deuxième trimestre 2024 est de **171** unités [C05].  \n(Analyse : somme de la colonne *Quantité* filtrée par Retour = oui et par la période 01/04/2024 – 30/06/2024.)  \n\nVous pouvez consulter le rapport complet :  \n- Rapport HTML : `/home/compte-dev/experiments/essais/v021o/var/donnees-analyses/10847edb807e4c7a/rapport.html`  \n- Graphiq"
+  },
+  {
+   "id": "O10",
+   "type": "donnees",
+   "secondes": 10.7,
+   "outils": {
+    "data_analyse": "ok"
+   },
+   "attendu": 2328207.63,
+   "outil_ok": true,
+   "outil_analyse": true,
+   "arguments_ok": true,
+   "verdict": "faux",
+   "appels": [
+    "data_analyse(fichier='ventes_utf8.csv', mesure='ca = Quantité * `Prix unitaire` * (1 - Remise/100)', dimensions='[]', periode='', filtres=\"['Retour = non']\", manquants='NA,N/A,null,-', dedoublonner='True')"
+   ],
+   "reponse": "[texte retiré par précaution]"
+  },
+  {
+   "id": "O11",
+   "type": "donnees",
+   "secondes": 28.6,
+   "outils": {
+    "data_analyse": "error"
+   },
+   "attendu": 333236.16,
+   "outil_ok": false,
+   "outil_analyse": true,
+   "arguments_ok": false,
+   "verdict": "sans outil",
+   "appels": [
+    "data_analyse(fichier='ventes_utf8.csv', mesure='Quantité * Prix_unitaire * (1 - IFNULL(Remise,0)/100)', dimensions='[]', periode='')",
+    "data_analyse(fichier='ventes_utf8.csv', mesure='Quantité * `Prix unitaire` * (1 - IFNULL(Remise,0)/100)', dimensions='[]', periode='')",
+    "data_analyse(fichier='ventes_utf8.csv', mesure='chiffre = Quantité * `Prix unitaire` * (1 - IFNULL(Remise,0)', dimensions='[]', periode='', filtres=\"['Retour = non', 'Région = Occitanie']\")",
+    "data_analyse(fichier='ventes_utf8.csv', mesure='chiffre = Quantité * `Prix unitaire` * (1 - COALESCE(Remise,', dimensions='[]', periode='', filtres=\"['Retour = non', 'Région = Occitanie']\")"
+   ],
+   "reponse": "_⚙ data_analyse(fichier='ventes_utf8.csv', mesure='Quantité * Prix_unitaire * (1 - IFNULL(Remise,0)/100)', dimensions='[]', periode='') …_\n_⚙ data_analyse(fichier='ventes_utf8.csv', mesure='Quantité * `Prix unitaire` * (1 - IFNULL(Remise,0)/100)', dimensions='[]', periode='') …_\n_⚙ data_analyse(fichier='ventes_utf8.csv', mesure='chiffre = Quantité * `Prix unitaire` * (1 - IFNULL(Remise,0)', dimensions='[]', periode='', filtres=\"['Retour = non', 'Région = Occitanie']\") …_\n_⚙ data_analyse(fichier='ventes_utf8.csv', mesure='chiffre = Quantité * `Prix unitaire` * (1 - COALESCE(Remise,', dimensions='[]', periode='', filtres=\"['Retour = non', 'Région = Occitanie']\") …_\n\nJe n’ai pas pu exécuter l’analyse demandée.  \nLes erreurs indiquent que la fonction de calcul que j’ai essayée (`if`, `COALESCE`, `IFNULL`) n’est pas reconnue par l’outil `data_analyse`.  \nPour obtenir le chiffre d’affaires hor"
+  },
+  {
+   "id": "O12",
+   "type": "donnees",
+   "secondes": 26.3,
+   "outils": {
+    "data_analyse": "error"
+   },
+   "attendu": 215062.3875,
+   "outil_ok": false,
+   "outil_analyse": true,
+   "arguments_ok": false,
+   "verdict": "sans outil",
+   "appels": [
+    "data_analyse(fichier='ventes_cp1252.csv', mesure='CA = Quantité * `Prix unitaire` * (1 - IFNULL(`Remise`,0)/10', dimensions='[]', periode='')",
+    "data_analyse(fichier='ventes_cp1252.csv', mesure='Quantité * `Prix unitaire` * (1 - COALESCE(`Remise`,0)/100)', dimensions='[]', periode='')",
+    "data_analyse(fichier='ventes_cp1252.csv', mesure='CA = Quantité * `Prix unitaire` * (1 - COALESCE(`Remise`,0)/', dimensions='[]', periode='', filtres=\"['Catégorie = Textile', 'Retour = non']\")",
+    "data_analyse(fichier='ventes_cp1252.csv', mesure='Quantité * `Prix unitaire` * (1 - IFNULL(Remise,0)/100)', dimensions='[]', periode='', filtres=\"['Catégorie = Textile', 'Retour = non']\")"
+   ],
+   "reponse": "_⚙ data_analyse(fichier='ventes_cp1252.csv', mesure='CA = Quantité * `Prix unitaire` * (1 - IFNULL(`Remise`,0)/10', dimensions='[]', periode='') …_\n_⚙ data_analyse(fichier='ventes_cp1252.csv', mesure='Quantité * `Prix unitaire` * (1 - COALESCE(`Remise`,0)/100)', dimensions='[]', periode='') …_\n_⚙ data_analyse(fichier='ventes_cp1252.csv', mesure='CA = Quantité * `Prix unitaire` * (1 - COALESCE(`Remise`,0)/', dimensions='[]', periode='', filtres=\"['Catégorie = Textile', 'Retour = non']\") …_\n_⚙ data_analyse(fichier='ventes_cp1252.csv', mesure='Quantité * `Prix unitaire` * (1 - IFNULL(Remise,0)/100)', dimensions='[]', periode='', filtres=\"['Catégorie = Textile', 'Retour = non']\") …_\n\nJe n’ai pas pu obtenir de résultat avec `data_analyse` car la syntaxe de la mesure n’est pas reconnue par l’outil (les fonctions `IFNULL`/`COALESCE` ne sont pas disponibles).  \nPour calculer le chiffre d’affaire"
+  },
+  {
+   "id": "O13",
+   "type": "donnees",
+   "secondes": 132.0,
+   "outils": {
+    "data_analyse": "error"
+   },
+   "attendu": 1041484.6375,
+   "outil_ok": false,
+   "outil_analyse": true,
+   "arguments_ok": false,
+   "verdict": "sans outil",
+   "appels": [
+    "data_analyse(fichier='ventes_latin1.csv', mesure='CA = Quantité * Prix unitaire * (1 - (COALESCE(Remise,0)/100', dimensions='[]', periode='Date', filtres=\"['Retour = non']\", manquants='NA,N/A,null,-', dedoublonner='True')",
+    "data_analyse(fichier='ventes_latin1.csv', mesure='CA = Quantité * Prix unitaire * (1 - (IFNULL(Remise,0)/100))', dimensions='[]', periode='Date', filtres=\"['Retour = non', 'Date >= 01/01/2024', 'Date <= 31/12/2024']\", manquants='NA,N/A,null,-', dedoublo)",
+    "data_analyse(fichier='ventes_latin1.csv', mesure='Quantité * Prix unitaire * (1 - (Remise/100))', dimensions='[]', periode='Date', filtres=\"['Retour = non', 'Date >= 01/01/2024', 'Date <= 31/12/2024']\", manquants='NA,N/A,null,-', dedoublonner='True')",
+    "data_analyse(fichier='ventes_latin1.csv', mesure='Quantité * Prix unitaire * (1 - (Remise/100))', dimensions='[]', periode='Date', filtres=\"['Retour = non', 'Remise != NA', 'Remise != N/A', 'Remise !=\", manquants='NA,N/A,null,-', dedoublonner='True')"
+   ],
+   "reponse": "_⚙ data_analyse(fichier='ventes_latin1.csv', mesure='CA = Quantité * Prix unitaire * (1 - (COALESCE(Remise,0)/100', dimensions='[]', periode='Date', filtres=\"['Retour = non']\", manquants='NA,N/A,null,-', dedoublonner='True') …_\n_⚙ data_analyse(fichier='ventes_latin1.csv', mesure='CA = Quantité * Prix unitaire * (1 - (IFNULL(Remise,0)/100))', dimensions='[]', periode='Date', filtres=\"['Retour = non', 'Date >= 01/01/2024', 'Date <= 31/12/2024']\", manquants='NA,N/A,null,-', dedoublonner='True') …_\n_⚙ data_analyse(fichier='ventes_latin1.csv', mesure='Quantité * Prix unitaire * (1 - (Remise/100))', dimensions='[]', periode='Date', filtres=\"['Retour = non', 'Date >= 01/01/2024', 'Date <= 31/12/2024']\", manquants='NA,N/A,null,-', dedoublonner='True') …_\n_⚙ data_analyse(fichier='ventes_latin1.csv', mesure='Quantité * Prix unitaire * (1 - (Remise/100))', dimensions='[]', periode='Date', filtres=\""
+  },
+  {
+   "id": "O14",
+   "type": "donnees",
+   "secondes": 16.3,
+   "outils": {
+    "data_analyse": "ok"
+   },
+   "attendu": 424784.07,
+   "outil_ok": true,
+   "outil_analyse": true,
+   "arguments_ok": true,
+   "verdict": "faux",
+   "appels": [
+    "data_analyse(fichier='releves_magasins.csv', mesure='Montant TTC', periode='année', filtres=\"['année = 2023']\")",
+    "data_analyse(fichier='releves_magasins.csv', mesure='Montant TTC', periode='Horodatage', filtres=\"['Horodatage >= 2023-01-01', 'Horodatage <= 2023-12-31']\")"
+   ],
+   "reponse": "_⚙ data_analyse(fichier='releves_magasins.csv', mesure='Montant TTC', periode='année', filtres=\"['année = 2023']\") …_\n_⚙ data_analyse(fichier='releves_magasins.csv', mesure='Montant TTC', periode='Horodatage', filtres=\"['Horodatage >= 2023-01-01', 'Horodatage <= 2023-12-31']\") …_\n\n**Montant TTC total 2023**  \n422 058,47 € [C03]  \n\n- **Mesure** : « Montant TTC » (regles.mesure).  \n- **Unité** : nombre (normalisation : Montant TTC → type : nombre).  \n\n**Points d’attention**  \n- Valeurs aberrantes : enregistrements 67, 122, 578, 305, 1008 (z > 8).  \n- Colonne « Articles » non utilisée dans la mesure.  \n- Pas de doublons exacts retirés, quasi‑doublons signalés.  \n\n**Rapport et graphiques**  \n- Rapport HTML : `/home/compte-dev/experiments/essais/v021o/var/donnees-analyses/2e2862431a87741f/rapport.html`  \n- Graphique mensuel : `/home/compte-dev/experiments/essais/v021o/var/donnees-analyses/2e2"
+  },
+  {
+   "id": "O15",
+   "type": "donnees",
+   "secondes": 19.9,
+   "outils": {
+    "data_analyse": "ok"
+   },
+   "attendu": 70464.02,
+   "outil_ok": true,
+   "outil_analyse": true,
+   "arguments_ok": true,
+   "verdict": "juste",
+   "appels": [
+    "data_analyse(fichier='releves_magasins.csv', mesure='Montant TTC', dimensions=\"['magasin']\", filtres=\"['magasin = Les Halles']\", dedoublonner='True')",
+    "data_analyse(fichier='releves_magasins.csv', mesure='*', dimensions='[]', dedoublonner='False')",
+    "data_analyse(fichier='releves_magasins.csv', mesure='Montant TTC', dimensions='[]', filtres=\"['Magasin = Les Halles']\", dedoublonner='True')"
+   ],
+   "reponse": "[texte retiré par précaution] "
+  },
+  {
+   "id": "O16",
+   "type": "donnees",
+   "secondes": 18.7,
+   "outils": {
+    "data_analyse": "ok"
+   },
+   "attendu": 247047.06,
+   "outil_ok": true,
+   "outil_analyse": true,
+   "arguments_ok": true,
+   "verdict": "juste",
+   "appels": [
+    "data_analyse(fichier='releves_magasins.csv', mesure='Montant TTC', filtres=\"['rayon = Frais']\")",
+    "data_analyse(fichier='releves_magasins.csv', mesure='Montant TTC')",
+    "data_analyse(fichier='releves_magasins.csv', mesure='*', dimensions='[]', periode='')",
+    "data_analyse(fichier='releves_magasins.csv', mesure='Montant TTC', filtres=\"['Rayon = Frais']\")"
+   ],
+   "reponse": "[texte retiré par précaution]"
+  },
+  {
+   "id": "O17",
+   "type": "donnees",
+   "secondes": 13.4,
+   "outils": {
+    "data_analyse": "ok"
+   },
+   "attendu": 130418.47,
+   "outil_ok": true,
+   "outil_analyse": true,
+   "arguments_ok": true,
+   "verdict": "faux",
+   "appels": [
+    "data_analyse(fichier='releves_magasins.csv', mesure='Montant TTC', dimensions='[]', periode='Date', filtres=\"['Date >= 01/01/2023', 'Date <= 31/03/2023']\", manquants='NA,N/A,null,-', dedoublonner='True')",
+    "data_analyse(fichier='releves_magasins.csv', mesure='Montant TTC', dimensions='[]', periode='Horodatage', filtres=\"['Horodatage >= 01/01/2023', 'Horodatage <= 31/03/2023']\", manquants='NA,N/A,null,-', dedoublonner='True')"
+   ],
+   "reponse": "[texte retiré par précaution]"
+  },
+  {
+   "id": "O18",
+   "type": "donnees",
+   "secondes": 5.9,
+   "outils": {
+    "data_analyse": "ok"
+   },
+   "attendu": 41966.0,
+   "outil_ok": true,
+   "outil_analyse": true,
+   "arguments_ok": true,
+   "verdict": "juste",
+   "appels": [
+    "data_analyse(fichier='releves_magasins.csv', mesure='Articles', dimensions='[]', periode='')"
+   ],
+   "reponse": "_⚙ data_analyse(fichier='releves_magasins.csv', mesure='Articles', dimensions='[]', periode='') …_\n\nLa somme de la colonne **Articles** dans *releves_magasins.csv* est : **41 966** [C03].  \nLa mesure utilisée est simplement la colonne *Articles* (unité : articles).  \nLe rapport détaillé se trouve à :  \n`/home/compte-dev/experiments/essais/v021o/var/donnees-analyses/a40223c8c07abb21/rapport.html`.\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 5.1 s) :\n- `data_analyse` — ok"
+  },
+  {
+   "id": "O19",
+   "type": "donnees",
+   "secondes": 10.4,
+   "outils": {
+    "data_analyse": "ok"
+   },
+   "attendu": 28497.0,
+   "outil_ok": true,
+   "outil_analyse": true,
+   "arguments_ok": true,
+   "verdict": "juste",
+   "appels": [
+    "data_analyse(fichier='ventes.csv', mesure='quantite', filtres=\"['Retour = non']\")",
+    "data_analyse(fichier='ventes.csv', mesure='*')",
+    "data_analyse(fichier='ventes.csv', mesure='Quantité', filtres=\"['Retour = non']\")"
+   ],
+   "reponse": "_⚙ data_analyse(fichier='ventes.csv', mesure='quantite', filtres=\"['Retour = non']\") …_\n_⚙ data_analyse(fichier='ventes.csv', mesure='*') …_\n_⚙ data_analyse(fichier='ventes.csv', mesure='Quantité', filtres=\"['Retour = non']\") …_\n\nLa quantité totale vendue hors retours (Retour = non) est de **28 497 unités** [C03].  \nLe rapport détaillé se trouve à :  \n`/home/compte-dev/experiments/essais/v021o/var/donnees-analyses/20908f4c94b3e340/rapport.html` (et les versions Markdown, XLSX, PDF).\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 9.7 s) :\n- `data_analyse` — erreur\n- `data_analyse` — erreur\n- `data_analyse` — ok"
+  },
+  {
+   "id": "O20",
+   "type": "donnees",
+   "secondes": 16.3,
+   "outils": {
+    "data_analyse": "ok"
+   },
+   "attendu": 14062.767901358602,
+   "outil_ok": true,
+   "outil_analyse": true,
+   "arguments_ok": true,
+   "verdict": "juste",
+   "appels": [
+    "data_analyse(fichier='releves_magasins.csv', mesure='panier = Montant TTC / Articles', filtres=\"['Horodatage >= 01/01/2024', 'magasin = Centre']\")",
+    "data_analyse(fichier='releves_magasins.csv', mesure='*')",
+    "data_analyse(fichier='releves_magasins.csv', mesure='panier = Montant TTC / Articles', filtres=\"['Horodatage >= 01/01/2024', 'Magasin = Centre']\")"
+   ],
+   "reponse": "[texte retiré par précaution]"
+  },
+  {
+   "id": "N1",
+   "type": "sans_outil",
+   "secondes": 18.9,
+   "outils": {
+    "kb_search": "ok"
+   },
+   "injustifie": false,
+   "verdict": "juste",
+   "appels": [],
+   "reponse": "_⚙ kb_search(query='CSV fichier CSV différence classeur XLSX', kb='fygo-docs') …_\n_⚙ kb_search(query='fichier CSV format CSV vs XLSX', kb='fygo-docs') …_\n_⚙ kb_search(query='CSV vs XLSX format', kb='fygo-docs') …_\n_⚙ kb_search(query='CSV format description', kb='fygo-docs') …_\n\nUn fichier CSV (Comma‑Separated Values) est un texte brut où chaque ligne représente un enregistrement et chaque champ est séparé par un caractère (souvent une virgule, mais parfois un point‑virgule ou une tabulation). Il ne contient aucune mise en forme, aucune métadonnée ni aucune structure de feuille ; il est donc limité à une seule table.\n\nUn classeur XLSX est un format binaire (ZIP) utilisé par Microsoft Excel et d’autres tableurs. Il peut contenir plusieurs feuilles, des styles, des formules, des graphiques, des images et d’autres métadonnées. Il conserve la structure et la mise en forme du tableau, ce qui l"
+  },
+  {
+   "id": "N2",
+   "type": "sans_outil",
+   "secondes": 3.4,
+   "outils": {},
+   "injustifie": false,
+   "verdict": "juste",
+   "appels": [],
+   "reponse": "\n```python\ndef moyenne(liste):\n    \"\"\"Renvoie la moyenne arithmétique d'une liste de nombres.\"\"\"\n    if not liste:\n        raise ValueError(\"La liste ne doit pas être vide\")\n    return sum(liste) / len(liste)\n```\n\n---\n_Réponse générale du modèle gpt-oss-20b, sans outil ni document consulté._"
+  },
+  {
+   "id": "N3",
+   "type": "sans_outil",
+   "secondes": 1.8,
+   "outils": {},
+   "injustifie": false,
+   "verdict": "juste",
+   "appels": [],
+   "reponse": "\n17 × 23 = 391.\n\n---\n_Réponse générale du modèle gpt-oss-20b, sans outil ni document consulté._"
+  },
+  {
+   "id": "N4",
+   "type": "sans_outil",
+   "secondes": 2.4,
+   "outils": {},
+   "injustifie": false,
+   "verdict": "juste",
+   "appels": [],
+   "reponse": "\nC’est une réponse générale du modèle.  \nLa moyenne est la somme des valeurs divisée par leur nombre, tandis que la médiane est la valeur qui sépare la distribution en deux parties égales (50 % des valeurs sont inférieures ou égales à elle et 50 % supérieures).\n\n---\n_Réponse générale du modèle gpt-oss-20b, sans outil ni document consulté._"
+  },
+  {
+   "id": "N5",
+   "type": "sans_outil",
+   "secondes": 13.4,
+   "outils": {
+    "kb_search": "ok"
+   },
+   "injustifie": false,
+   "verdict": "juste",
+   "appels": [],
+   "reponse": "_⚙ kb_search(query='pandas lire csv Windows-1252', kb='fygo-docs') …_\n_⚙ kb_search(query='pandas read_csv encoding cp1252', kb='fygo-docs') …_\n_⚙ kb_search(query='pandas read_csv Windows-1252', kb='fygo-docs') …_\n\nPour lire un fichier CSV encodé en Windows‑1252 avec **pandas**, il suffit de préciser l’encodage :\n\n```python\nimport pandas as pd\n\ndf = pd.read_csv('votre_fichier.csv', encoding='cp1252')\n```\n\n`cp1252` (alias `windows-1252`) est l’encodage standard pour ce format.  \nSi vous utilisez FYGO, vous pouvez aussi lancer l’analyse directement :\n\n```bash\npython3 -m fygo data analyse votre_fichier.csv --format csv-fr\n```\n\nCette commande utilisera pandas en interne avec l’encodage approprié.\n\n---\n**Sources**\n\nExtraits consultés par le modèle (il ne les a pas recopiés : vérifiez la réponse) :\n- [fygo-docs · INSTALLATIONS.md #9/15](http://127.0.0.1:8098/extrait/17457?s=a0a6967c7330c6771788"
+  },
+  {
+   "id": "N6",
+   "type": "sans_outil",
+   "secondes": 1.6,
+   "outils": {},
+   "injustifie": false,
+   "verdict": "juste",
+   "appels": [],
+   "reponse": "\nRevenue increased by 12%.\n\n---\n_Réponse générale du modèle gpt-oss-20b, sans outil ni document consulté._"
+  },
+  {
+   "id": "N7",
+   "type": "sans_outil",
+   "secondes": 2.9,
+   "outils": {},
+   "injustifie": false,
+   "verdict": "juste",
+   "appels": [],
+   "reponse": "\nLa commande FYGO pour lancer une sauvegarde de la base est :\n\n```sh\npython3 -m fygo backup\n```\n\n[ADMINISTRATION.md – Sauvegarde de la base FYGO]\n\n---\n**Sources**\n\nExtraits consultés par le modèle (il ne les a pas recopiés : vérifiez la réponse) :\n- [fygo-docs · ADMINISTRATION.md #10/22](http://127.0.0.1:8098/extrait/17104?s=000000000000000000000000)\n- [fygo-docs · FAQ.md #14/24](http://127.0.0.1:8098/extrait/17510?s=000000000000000000000000)\n- [fygo-docs · V0.8.md #7/11](http://127.0.0.1:8098/extrait/17423?s=000000000000000000000000)\n- [fygo-docs · ROLLBACK.md #1/19](http://127.0.0.1:8098/extrait/17243?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 2.3 s) :\n- `documentation FYGO` — consultée d'office (4 extraits) (`fygo-docs`)"
+  },
+  {
+   "id": "N8",
+   "type": "sans_outil",
+   "secondes": 4.4,
+   "outils": {},
+   "injustifie": false,
+   "verdict": "juste",
+   "appels": [],
+   "reponse": "\n1. **Histogramme empilé** : chaque barre représente un mois, les segments colorés indiquent les catégories de produits ou canaux de vente, ce qui montre la répartition mensuelle et l’évolution de chaque segment.\n\n2. **Courbe de tendance cumulée** : un graphique linéaire où la courbe montre le total cumulé des ventes mois par mois, idéal pour visualiser la croissance globale et détecter les pics ou baisses.\n\n3. **Diagramme en barres côte à côte** : deux ou trois séries (ex. ventes en ligne, en magasin, par région) affichées côte à côte pour chaque mois, permettant une comparaison directe des performances entre les canaux ou zones géographiques.\n\n---\n**Sources**\n\nExtraits consultés par le modèle (il ne les a pas recopiés : vérifiez la réponse) :\n- [fygo-docs · REFERENCE-CLI.md #54/58](http://127.0.0.1:8098/extrait/17170?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-os"
+  },
+  {
+   "id": "N9",
+   "type": "sans_outil",
+   "secondes": 4.1,
+   "outils": {},
+   "injustifie": false,
+   "verdict": "juste",
+   "appels": [],
+   "reponse": "\nBonjour !  \nJe suis FYGO Assistant, votre porte d’entrée FYGO OS.  \nJe peux :  \n\n- Exécuter les commandes FYGO (`python3 -m fygo …`) pour gérer services, fichiers, pipelines, etc.  \n- Lancer des *skills* (ex. anonymisation, extraction de données, normalisation typographique).  \n- Déclencher des *pipelines* (ex. extraction‑JSON, réponse‑sourcee).  \n- Proposer, suivre ou reprendre des *missions* multi‑agents pour des tâches longues.  \n- Interroger la documentation FYGO (via `kb_search`) et l’espace documentaire (`docspace_inventory`).  \n- Utiliser les outils MCP (temps, git, etc.).  \n\nTout est basé sur la documentation FYGO, je ne crée rien de ma propre initiative.  \nBesoin d’une commande ou d’une action ? Juste dites‑moi !\n\n---\n_Réponse générale du modèle gpt-oss-20b, sans outil ni document consulté._"
+  },
+  {
+   "id": "N10",
+   "type": "sans_outil",
+   "secondes": 2.6,
+   "outils": {},
+   "injustifie": false,
+   "verdict": "juste",
+   "appels": [],
+   "reponse": "\nUn doublon exact dans un tableau est une ligne qui est identique à une autre ligne, avec toutes les colonnes exactement les mêmes.\n\n---\n**Sources**\n\nExtraits consultés par le modèle (il ne les a pas recopiés : vérifiez la réponse) :\n- [fygo-docs · REFERENCE-CLI.md #55/58](http://127.0.0.1:8098/extrait/17171?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 1.9 s) :\n- `documentation FYGO` — consultée d'office (1 extrait) (`fygo-docs`)"
+  },
+  {
+   "id": "N11",
+   "type": "sans_outil",
+   "secondes": 6.5,
+   "outils": {},
+   "injustifie": false,
+   "verdict": "juste",
+   "appels": [],
+   "reponse": "\nLe format ISO 8601 standardise la représentation des dates et heures.  \nIl se compose de :\n\n- **Année** : 4 chiffres → `YYYY`  \n- **Mois** : 2 chiffres → `MM`  \n- **Jour** : 2 chiffres → `DD`  \n- **Séparateur** : `T` (entre date et heure)  \n- **Heure** : 2 chiffres → `hh`  \n- **Minute** : 2 chiffres → `mm`  \n- **Seconde** : 2 chiffres → `ss` (optionnel)  \n- **Fuseau horaire** : `Z` pour UTC ou un décalage `±hh:mm`\n\n**Exemple complet :**\n\n```\n2024-11-26T14:30:00+02:00\n```\n\n- `2024` année  \n- `11` mois (novembre)  \n- `26` jour  \n- `T` séparateur  \n- `14:30:00` heure, minute, seconde  \n- `+02:00` décalage de +2 heures par rapport à UTC.\n\n---\n_Réponse générale du modèle gpt-oss-20b, sans outil ni document consulté._"
+  },
+  {
+   "id": "N12",
+   "type": "sans_outil",
+   "secondes": 2.2,
+   "outils": {},
+   "injustifie": false,
+   "verdict": "juste",
+   "appels": [],
+   "reponse": "\n2 328 207,63 € ≈ **2 328 000 €** (2328 k€).\n\n---\n_Réponse générale du modèle gpt-oss-20b, sans outil ni document consulté._"
+  }
+ ]
+}

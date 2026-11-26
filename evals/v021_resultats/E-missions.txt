@@ -1,0 +1,5 @@
+(33, 'done', 'Écrire quatre fichiers Markdown : \n- etape1-x172305.md : paragraphe de 120 mots ')
+(32, 'done', 'Écrire le fichier etape1-x172122.md contenant une phrase en français sur functoo')
+(31, 'done', 'Créer deux fichiers :\n1. etape1-b121841.md contenant une phrase en français sur ')
+(30, 'cancelled', 'Écrire le fichier etape1-a121841.md contenant une phrase en français sur functoo')
+(29, 'done', 'Écrire le fichier etape1-b103812.md contenant une phrase en français sur functoo')
