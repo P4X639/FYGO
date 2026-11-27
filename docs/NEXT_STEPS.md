@@ -15,10 +15,11 @@
    beta → RC1 → campagne J6**, chaque mission sur instruction du propriétaire seulement.
    - Décisions V1.0 D1–D5 validées (ADR-079 ; `docs/V027-CONVERGENCE-V1.0.md` § 8 et 8 bis) ; V0.28 préparée
      (`docs/V028-MISSION-ALPHA.md`) ; le bandeau Open WebUI → portail existe (`FYGO_CHAT_NAV`), non activé.
-   - M1 (audit de la dette) fait : `docs/M1-AUDIT-DETTE-TECHNIQUE.md` ; **M1-C** (R1 à R4, R7) validée dans son principe,
-     non lancée, avant les mesures beta ; R5 et R6 au plus tard avant la validation RC1.
-   - M2 (performances) fait : `docs/M2-AUDIT-PERFORMANCES-RESSOURCES.md` ; R2 → V0.28, R4 → jeu 14, R1/R3/R5 → avant RC1 ;
-     **en attente du propriétaire : accord pour `kill 429947`** (processus résiduel d'un audit, sans effet sur la production).
+   - M1 (audit de la dette) fait : `docs/M1-AUDIT-DETTE-TECHNIQUE.md` ; **M1-C** (M1-R1 à M1-R4, M1-R7) validée dans son principe,
+     non lancée, avant les mesures beta ; M1-R5 et M1-R6 au plus tard avant la validation RC1.
+   - M2 (performances) fait : `docs/M2-AUDIT-PERFORMANCES-RESSOURCES.md` ; M2-R2 → V0.28, M2-R4 → jeu 14, M2-R1/M2-R5 et
+     le harnais de M2-R3 → avant RC1 ; processus résiduel 429947 **arrêté** (SIGTERM, 27/11) ; pas de M2-C. Registre :
+     `docs/V027-CONVERGENCE-V1.0.md` § 8 ter. Références d'anomalies toujours préfixées (M1-Rn, M2-Rn) ; recette U1–U12.
    - Nomenclature : M1, M1-C, M2 (fait), M3 à M8 ; suffixe -C pour
      toute mission corrective issue d'un audit.
 00000000000000000000000. **Mission V0.27 terminée (27/11) — convergence V1.0**, `docs/V027-CONVERGENCE-V1.0.md` :

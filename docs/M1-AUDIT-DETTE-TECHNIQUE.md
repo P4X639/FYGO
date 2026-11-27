@@ -17,25 +17,25 @@ personnel, sujet ntfy ou nom de modèle codé en dur dans `fygo/` et `chat/`, ho
 
 | # | Constat | Criticité | Effort | Quand |
 |---|---|---|---|---|
-| R1 | Deux implémentations de l'assistant ; la production n'utilise pas celle que testent la plupart des tests | **critique** | 1 à 1,5 j | **avant V1.0** |
-| R2 | Comportement de production défini par des variables d'environnement hors dépôt | **élevée** | 0,5 à 1 j | **avant V1.0** |
-| R3 | Le script de notation des évaluations lit par défaut la base de production | **élevée** | 1 h | **avant V1.0** (avant le jeu 14) |
-| R4 | Test d'une fonction active en production qui s'ignore ou n'affirme rien | **élevée** | 0,5 j | **avant V1.0** |
-| R5 | Sauvegarde quotidienne partielle, fichiers lisibles par tous, fichiers WAL orphelins | moyenne | 0,5 j | **avant V1.0** (critère C7) |
-| R6 | Outils d'exploitation en service non versionnés ni sauvegardés | moyenne | 1 h | **avant V1.0** (RC1) |
-| R7 | Documentation de reprise trompeuse en tête | moyenne | 2 h | **avant V1.0** (alpha) |
-| R8 | Chemins parallèles pour les données et les livrables | moyenne | décision, puis 1 j | décision avant V1.0 (D3), nettoyage après |
-| R9 | Ports codés en dur dans 8 à 9 fichiers chacun | moyenne | 0,5 j | partiel avant V1.0 (fichiers touchés par V0.28) |
-| R10 | Six cycles d'imports, masqués par des imports différés | moyenne | 1 à 2 j | après V1.0 |
-| R11 | Scripts de validation et module orphelin dans le paquet de production `chat/` | faible | 0,5 j | après V1.0 |
-| R12 | Exceptions larges sur le parcours de production | faible | 0,5 j | avec R1, sinon après V1.0 |
+| M1-R1 | Deux implémentations de l'assistant ; la production n'utilise pas celle que testent la plupart des tests | **critique** | 1 à 1,5 j | **avant V1.0** |
+| M1-R2 | Comportement de production défini par des variables d'environnement hors dépôt | **élevée** | 0,5 à 1 j | **avant V1.0** |
+| M1-R3 | Le script de notation des évaluations lit par défaut la base de production | **élevée** | 1 h | **avant V1.0** (avant le jeu 14) |
+| M1-R4 | Test d'une fonction active en production qui s'ignore ou n'affirme rien | **élevée** | 0,5 j | **avant V1.0** |
+| M1-R5 | Sauvegarde quotidienne partielle, fichiers lisibles par tous, fichiers WAL orphelins | moyenne | 0,5 j | **avant V1.0** (critère C7) |
+| M1-R6 | Outils d'exploitation en service non versionnés ni sauvegardés | moyenne | 1 h | **avant V1.0** (RC1) |
+| M1-R7 | Documentation de reprise trompeuse en tête | moyenne | 2 h | **avant V1.0** (alpha) |
+| M1-R8 | Chemins parallèles pour les données et les livrables | moyenne | décision, puis 1 j | décision avant V1.0 (D3), nettoyage après |
+| M1-R9 | Ports codés en dur dans 8 à 9 fichiers chacun | moyenne | 0,5 j | partiel avant V1.0 (fichiers touchés par V0.28) |
+| M1-R10 | Six cycles d'imports, masqués par des imports différés | moyenne | 1 à 2 j | après V1.0 |
+| M1-R11 | Scripts de validation et module orphelin dans le paquet de production `chat/` | faible | 0,5 j | après V1.0 |
+| M1-R12 | Exceptions larges sur le parcours de production | faible | 0,5 j | avec M1-R1, sinon après V1.0 |
 
-**Effort avant V1.0 :** environ 3,5 à 4,5 jours, soit 1,5 à 2 missions. R1 à R4 conditionnent la validité des mesures de la
+**Effort avant V1.0 :** environ 3,5 à 4,5 jours, soit 1,5 à 2 missions. M1-R1 à M1-R4 conditionnent la validité des mesures de la
 beta (jeu 14, outils de données) : **les faire avant ces mesures**.
 
 ## Constats détaillés
 
-### R1 — Deux implémentations de l'assistant ; la production n'utilise pas celle que testent la plupart des tests (critique)
+### M1-R1 — Deux implémentations de l'assistant ; la production n'utilise pas celle que testent la plupart des tests (critique)
 
 - **Fichiers :** `chat/adapter.py:144-146` (choix par `FYGO_CHAT_EXPERIMENTAL`), `chat/adapter.py:428-430` ;
   `chat/experimental.py:517` (`class AssistantExp(Assistant)`) et `:761` (`answer` réécrit en entier, ~210 lignes) ;
@@ -53,10 +53,10 @@ beta (jeu 14, outils de données) : **les faire avant ces mesures**.
 - **Conséquences :** une fonction peut être verte en test et absente ou différente en production ; tout nouveau
   développement doit être fait deux fois, ou il diverge.
 - **Recommandation (avant V1.0) :** faire du parcours rc5 le parcours par défaut et nommé (configuration versionnée, voir
-  R2) ; `AssistantCase` exerce la configuration de production ; le parcours de base est soit retiré après la V1.0, soit
+  M1-R2) ; `AssistantCase` exerce la configuration de production ; le parcours de base est soit retiré après la V1.0, soit
   conservé comme repli **explicitement nommé et testé**. Corriger les trois commentaires.
 
-### R2 — Comportement de production défini par des variables d'environnement hors dépôt (élevée)
+### M1-R2 — Comportement de production défini par des variables d'environnement hors dépôt (élevée)
 
 - **Preuves :** l'unité `fygo-chat-adapter` porte 10 variables (`FYGO_CHAT_EXPERIMENTAL`, `FYGO_CITE_LABELS`,
   `FYGO_CHAT_FINAL_RETRY`, `FAST_REVISE`, `BASE_HINT`, `RECHECK_V2`, `FAST_CONCLUDE`, `DEADLINE`, `DOCS`, `WEB`), dans
@@ -65,11 +65,11 @@ beta (jeu 14, outils de données) : **les faire avant ces mesures**.
   combinaison de production.
 - **Conséquences :** deux sources de configuration ; espace de combinaisons non testé ; la fiche d'identité du protocole
   (§ 2, point 2) dépend d'un relevé manuel ; un essai qui oublie une variable mesure autre chose que la production.
-- **Recommandation (avant V1.0, avec R1) :** un profil versionné (par exemple `[chat.assistant] profil = "rc5"` et ses
+- **Recommandation (avant V1.0, avec M1-R1) :** un profil versionné (par exemple `[chat.assistant] profil = "rc5"` et ses
   options dans `fygo.toml`) ; les variables restent seulement pour les essais ; un test « profil de production » qui charge
   ce profil ; `release-check` signale toute variable `FYGO_CHAT_*` de l'unité absente du profil.
 
-### R3 — Le script de notation lit par défaut la base de production (élevée)
+### M1-R3 — Le script de notation lit par défaut la base de production (élevée)
 
 - **Fichier :** `evals/fiab2_score.py:38` :
   `DB = os.environ.get("FYGO_EVAL_DB", "/home/compte-dev/workspace/fygo-os/var/fygo.db")`. `evals/v012_score.py` l'importe
@@ -79,7 +79,7 @@ beta (jeu 14, outils de données) : **les faire avant ces mesures**.
 - **Recommandation (avant le jeu 14) :** exiger `FYGO_EVAL_DB`, refuser la base de production, écrire l'empreinte de la
   base lue dans le résultat.
 
-### R4 — Test d'une fonction active en production qui s'ignore ou n'affirme rien (élevée)
+### M1-R4 — Test d'une fonction active en production qui s'ignore ou n'affirme rien (élevée)
 
 - **Fichier :** `tests/test_chat_experimental.py:87-97` (`test_signal_points_to_the_base_that_has_the_term`) : deux
   `skipTest` selon le contenu de la base de test, puis `if s:` avant la seule assertion. C'est le test « 1 ignoré » de la
@@ -91,7 +91,7 @@ beta (jeu 14, outils de données) : **les faire avant ces mesures**.
 - **Recommandation (avant V1.0) :** jeu de données de test déterministe pour ce test ; assertion inconditionnelle ;
   `release-check` publie le nombre et la liste des tests ignorés, et échoue si un test marqué « production » est ignoré.
 
-### R5 — Sauvegarde quotidienne partielle, fichiers lisibles par tous, WAL orphelins (moyenne)
+### M1-R5 — Sauvegarde quotidienne partielle, fichiers lisibles par tous, WAL orphelins (moyenne)
 
 - **Fichiers :** `fygo/__main__.py:626-637` (`fygo backup`, minuteur quotidien) ; `scripts/fygo-snapshot.py` (sauvegarde
   complète, **manuelle**).
@@ -107,7 +107,7 @@ beta (jeu 14, outils de données) : **les faire avant ces mesures**.
   600 ; rotation des `-wal` et `-shm` ; fermeture explicite de la connexion ; sauvegarde ouverte en lecture seule lors des
   contrôles.
 
-### R6 — Outils d'exploitation en service non versionnés ni sauvegardés (moyenne)
+### M1-R6 — Outils d'exploitation en service non versionnés ni sauvegardés (moyenne)
 
 - **Preuves :** `~/.local/bin/fygo-boite` (433 lignes, en service), `~/.local/bin/claude-ntfy` (134 lignes) et les hooks de
   `~/.claude/settings.json` sont absents de `git ls-files`. Le prototype `~/experiments/v026-boite/boite.py` (237 lignes) a
@@ -115,7 +115,7 @@ beta (jeu 14, outils de données) : **les faire avant ces mesures**.
 - **Recommandation (RC1) :** copie de référence dans le dépôt (`outils/`), avec installation documentée ; inclusion dans la
   sauvegarde complète ; sujet ntfy dans un seul fichier de configuration.
 
-### R7 — Documentation de reprise trompeuse en tête (moyenne)
+### M1-R7 — Documentation de reprise trompeuse en tête (moyenne)
 
 - **Preuves :** `HANDOVER.md` fait 1 282 lignes. Sa première ligne annonce « Dernière mise à jour : 2026-11-21 (V0.12) »,
   alors que l'état réel est à la fin du fichier (sections ajoutées chronologiquement depuis la V0.13). `docs/NEXT_STEPS.md`
@@ -125,7 +125,7 @@ beta (jeu 14, outils de données) : **les faire avant ces mesures**.
 - **Recommandation (alpha) :** HANDOVER réduit à un état courant d'environ 150 lignes, l'historique passant dans
   `docs/HISTORIQUE-HANDOVER.md` ; NEXT_STEPS renuméroté.
 
-### R8 — Chemins parallèles pour les données et les livrables (moyenne)
+### M1-R8 — Chemins parallèles pour les données et les livrables (moyenne)
 
 - **Preuves :**
   - données : `fygo/dataanalyse.py` + `fygo/dataset.py` (2 742 lignes) derrière les outils `data_*` de `chat/tools.py`, et le
@@ -138,7 +138,7 @@ beta (jeu 14, outils de données) : **les faire avant ces mesures**.
 - **Recommandation :** D3 doit désigner **un** chemin d'analyse (planificateur par règles, outils, ou calculs déclarés comme
   dans les livrables) avant toute mesure ; retrait des perdants après la V1.0.
 
-### R9 — Ports codés en dur (moyenne)
+### M1-R9 — Ports codés en dur (moyenne)
 
 - **Preuves :** `8090` dans 9 fichiers (`fygo/web.py`, `fygo/dashboard.py`, `fygo/apropos.py`, `fygo/release.py`…) ;
   `8091` dans 9 (`chat/adapter.py`, `chat/experimental.py`, scripts de validation) ; `8092` dans 8 (`fygo/discover.py`,
@@ -147,7 +147,7 @@ beta (jeu 14, outils de données) : **les faire avant ces mesures**.
 - **Conséquences :** une instance d'essai sur un autre port peut pointer vers la production (liens du bandeau, renvois).
 - **Recommandation :** avant V1.0, centraliser les fichiers touchés par V0.28 (portail, bandeau, renvois) ; après, le reste.
 
-### R10 — Six cycles d'imports (moyenne)
+### M1-R10 — Six cycles d'imports (moyenne)
 
 - **Preuves (graphe `ast`) :**
   - `chat` : `adapter`, `assistant`, `documents`, `experimental`, `livrables`, `livrables_chat`, `tools`, `websearch`, soit 8
@@ -156,11 +156,11 @@ beta (jeu 14, outils de données) : **les faire avant ces mesures**.
     `creative`, `resources`, `ressim` ; `checks`, `preuves` ; `intel.observatoire`, `intel.obs_analyse`.
   - Ces cycles tiennent grâce aux imports différés : 64 dans `fygo/web.py`, 42 dans `fygo/__main__.py`, 33 dans
     `chat/tools.py`, 27 dans `chat/adapter.py`.
-- **Conséquences :** erreurs d'ordre d'import à la première utilisation, et non au démarrage ; couplage fort, qui rend R1
+- **Conséquences :** erreurs d'ordre d'import à la première utilisation, et non au démarrage ; couplage fort, qui rend M1-R1
   plus coûteux.
-- **Recommandation :** après la V1.0, sauf le cycle `chat`, à desserrer au passage de R1.
+- **Recommandation :** après la V1.0, sauf le cycle `chat`, à desserrer au passage de M1-R1.
 
-### R11 — Scripts de validation et module orphelin dans `chat/` (faible)
+### M1-R11 — Scripts de validation et module orphelin dans `chat/` (faible)
 
 - **Preuves :**
   - modules sans importeur dans le code de production : `chat/validate*.py` (6 fichiers, environ 870 lignes),
@@ -173,13 +173,13 @@ beta (jeu 14, outils de données) : **les faire avant ces mesures**.
 - **Recommandation (après V1.0) :** déplacer les scripts de validation vers `evals/` ou `scripts/`, puis décider du sort de
   `kbswap`.
 
-### R12 — Exceptions larges sur le parcours de production (faible)
+### M1-R12 — Exceptions larges sur le parcours de production (faible)
 
 - **Preuves :** 139 `except Exception` ou `except:` dans `fygo/` et `chat/`, dont 16 silencieux (`pass` ou `continue`). Les plus
   concentrés sont `chat/experimental.py` (12) et `chat/assistant.py` (11). Les silencieux de `fygo/compute.py:131, 283, 291,
   297` sont des sondes matérielles : une valeur manquante y donne « inconnu », ce qui est acceptable et ne demande aucune
   action.
-- **Recommandation :** au passage de R1, vérifier que chaque exception large de `experimental.py` laisse un évènement ;
+- **Recommandation :** au passage de M1-R1, vérifier que chaque exception large de `experimental.py` laisse un évènement ;
   sinon après la V1.0.
 
 ## Hors recommandations (constaté, aucune action)
@@ -190,16 +190,16 @@ beta (jeu 14, outils de données) : **les faire avant ces mesures**.
 
 ## Effet sur la feuille de route V1.0
 
-Mission corrective **M1-C** (nomenclature du propriétaire, 27/11), d'environ 1,5 jour, regroupant R1 à R4 et R7, validée dans son principe et non lancée. Elle se place **avant
+Mission corrective **M1-C** (nomenclature du propriétaire, 27/11), d'environ 1,5 jour, regroupant M1-R1 à M1-R4 et M1-R7, validée dans son principe et non lancée. Elle se place **avant
 les mesures de la beta** (jeu 14, outils de données), car elle conditionne leur validité. Elle peut suivre V0.28 ou la
-précéder ; R7 peut entrer dans V0.28. R5 et R6 sont traités **au plus tard avant la validation RC1**, R9 en partie pendant V0.28. Tout le reste attend après la V1.0.
+précéder ; M1-R7 peut entrer dans V0.28. M1-R5 et M1-R6 sont traités **au plus tard avant la validation RC1**, M1-R9 en partie pendant V0.28. Tout le reste attend après la V1.0.
 
 ## Nomenclature des missions complémentaires (propriétaire, 27/11)
 
 | Mission | Objet | État au 27/11 |
 |---|---|---|
 | M1 | audit de la dette technique | **fait** (`docs/M1-AUDIT-DETTE-TECHNIQUE.md`) |
-| **M1-C** | correction de la dette bloquante issue de M1 (R1 à R4 et R7) | **validée dans son principe, non lancée** |
+| **M1-C** | correction de la dette bloquante issue de M1 (M1-R1 à M1-R4 et M1-R7) | **validée dans son principe, non lancée** |
 | M2 | audit des performances et des ressources | **fait** (`docs/M2-AUDIT-PERFORMANCES-RESSOURCES.md`) |
 | M3 | FYGO au service de son propre développement, délégation aux LLM locaux | à venir |
 | M4 | exploitation de la veille technologique | à venir |
@@ -220,6 +220,6 @@ existantes.
 - aucun ancien parcours supprimé **sans démonstration de son inutilité** ;
 - aucun critère de réussite modifié pour faciliter la validation.
 
-**Planification :** M1-C se place **avant les mesures de la V1.0-beta** (jeu 14, outils de données). R5 (sauvegardes) et
-R6 (outils d'exploitation versionnés) sont traités **au plus tard avant la validation RC1**. R8 à R12 : après la V1.0
-(R9 en partie pendant V0.28).
+**Planification :** M1-C se place **avant les mesures de la V1.0-beta** (jeu 14, outils de données). M1-R5 (sauvegardes) et
+M1-R6 (outils d'exploitation versionnés) sont traités **au plus tard avant la validation RC1**. M1-R8 à M1-R12 : après la V1.0
+(M1-R9 en partie pendant V0.28).

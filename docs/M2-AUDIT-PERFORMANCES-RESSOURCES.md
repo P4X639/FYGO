@@ -39,7 +39,7 @@ essais de missions, exclus des chiffres « au repos » quand c'est indiqué.
 | synthèse | 7 h / 9 h | 0,13 s | 19 Mio | < 1 s |
 | sauvegarde | 3 h 30 | 0,16 s | 102 Mio | < 1 s |
 
-**Constat :** le coût propre des minuteurs est négligeable. **Exception : la réindexation de la base de veille (R1).**
+**Constat :** le coût propre des minuteurs est négligeable. **Exception : la réindexation de la base de veille (M2-R1).**
 
 ## 3. Données, journaux et disque (démontré)
 
@@ -59,17 +59,17 @@ essais de missions, exclus des chiffres « au repos » quand c'est indiqué.
 
 | # | Recommandation | Preuve | Gain | Risque | Effort | V1.0 |
 |---|---|---|---|---|---|---|
-| **R1** | **Ne plus réindexer les documents de veille inchangés** | démontré | **élevé** | faible | 1 h + test | **avant RC1** |
-| **R2** | **Cache et mise en pause de `/api/dashboard`** | démontré (coût), hypothèse (fréquence d'usage) | moyen | faible | 2 h | **oui** (avec V0.28) |
-| **R3** | **Arrêter le processus résiduel de l'audit de V0.22** ; le harnais doit tuer ses enfants | démontré | faible (25 Mio), fiabilité | nul | 30 min | **avant RC1** |
-| R4 | Mesurer séparément la latence du mode approfondi à froid et à chaud | démontré (réveil 8 s) | justesse des mesures (D2) | nul | dans le protocole du jeu 14 | **oui** (beta) |
-| R5 | Rotation des sauvegardes complètes | démontré | disque (≈ 130 Mio par sauvegarde) | faible | 1 h | avant RC1 (avec M1 R5) |
-| R6 | Réduire la verbosité des processus d'embedding et de rerank | démontré (volume), hypothèse (option de llama.cpp b12418) | faible | faible | 1 h | après V1.0 |
-| R7 | Purge des évènements et index (kind, ts) | démontré (croissance) | faible aujourd'hui | faible | 2 h | après V1.0 (R1 suffit d'ici là) |
-| R8 | Garder chaud : garder pour la V1.0, mesurer son coût électrique | hypothèse (écart en watts non mesuré) | à mesurer | — | 1 relevé | aucune action avant mesure |
-| R9 | Surveillance, veille, minuteurs, latence du portail, SQLite, swap | démontré | — | — | — | **aucune action** |
+| **M2-R1** | **Ne plus réindexer les documents de veille inchangés** | démontré | **élevé** | faible | 1 h + test | **avant RC1** |
+| **M2-R2** | **Cache et mise en pause de `/api/dashboard`** | démontré (coût), hypothèse (fréquence d'usage) | moyen | faible | 2 h | **oui** (avec V0.28) |
+| **M2-R3** | ~~Arrêter le processus résiduel~~ **fait le 27/11** (SIGTERM, accord du propriétaire) ; reste : le harnais doit tuer ses enfants | démontré | faible (25 Mio), fiabilité | nul | 30 min | **avant RC1** |
+| M2-R4 | Mesurer séparément la latence du mode approfondi à froid et à chaud | démontré (réveil 8 s) | justesse des mesures (D2) | nul | dans le protocole du jeu 14 | **oui** (beta) |
+| M2-R5 | Rotation des sauvegardes complètes | démontré | disque (≈ 130 Mio par sauvegarde) | faible | 1 h | avant RC1 (avec M1-R5) |
+| M2-R6 | Réduire la verbosité des processus d'embedding et de rerank | démontré (volume), hypothèse (option de llama.cpp b12418) | faible | faible | 1 h | après V1.0 |
+| M2-R7 | Purge des évènements et index (kind, ts) | démontré (croissance) | faible aujourd'hui | faible | 2 h | après V1.0 (M2-R1 suffit d'ici là) |
+| M2-R8 | Garder chaud : garder pour la V1.0, mesurer son coût électrique | hypothèse (écart en watts non mesuré) | à mesurer | — | 1 relevé | aucune action avant mesure |
+| M2-R9 | Surveillance, veille, minuteurs, latence du portail, SQLite, swap | démontré | — | — | — | **aucune action** |
 
-### R1 — La veille réindexe chaque jour des documents dont le contenu utile n'a pas changé (démontré, gain élevé)
+### M2-R1 — La veille réindexe chaque jour des documents dont le contenu utile n'a pas changé (démontré, gain élevé)
 
 - **Code :** `fygo/intel/kb.py:45-46`. Le texte indexé contient « vu pour la dernière fois le {last_seen} ({seen}
   passage(s)) » et le statut, qui changent à chaque collecte. `fygo/knowledge.py:211` saute un document seulement si son
@@ -91,7 +91,7 @@ essais de missions, exclus des chiffres « au repos » quand c'est indiqué.
 - **Gain attendu, à vérifier après correction :** environ 30 imports par jour au lieu de 390, sur le compte des « réellement
   nouveaux ».
 
-### R2 — `/api/dashboard` coûte 0,7 s à chaque appel et la page l'interroge toutes les 15 s, même cachée (démontré)
+### M2-R2 — `/api/dashboard` coûte 0,7 s à chaque appel et la page l'interroge toutes les 15 s, même cachée (démontré)
 
 - **Code :**
   - `fygo/web.py:419-421` appelle `dashboard.snapshot` sans cache ;
@@ -109,7 +109,7 @@ essais de missions, exclus des chiffres « au repos » quand c'est indiqué.
   - **à mesurer après correction**, avec un objectif inférieur à 100 ms, non démontré.
 - **V1.0 :** oui ; cela entre naturellement dans V0.28 (tableau de bord dans la navigation).
 
-### R3 — Processus résiduel de l'audit de la ligne de commande de la V0.22 (démontré)
+### M2-R3 — Processus résiduel de l'audit de la ligne de commande de la V0.22 (démontré)
 
 - **Constat :**
   - le processus PID 429947, `python3 -m chat.adapter --help`, tourne depuis le **26/11 à 11 h 06** (26 h) ;
@@ -128,43 +128,43 @@ essais de missions, exclus des chiffres « au repos » quand c'est indiqué.
   - dans le harnais, lancer chaque commande dans son propre groupe de processus et tuer le groupe à l'échéance ;
   - ajouter à la fiche d'identité du protocole un contrôle « aucun processus d'essai résiduel » avant une mesure.
 
-### R4 — Latence du mode approfondi : distinguer le réveil (démontré)
+### M2-R4 — Latence du mode approfondi : distinguer le réveil (démontré)
 
 qwen3.6 se met en sommeil après 900 s ; son réveil coûte 8,0 s, contre 4,0 s pour le 20b, qui est maintenu chaud de 8 h à
 22 h. Sans distinction, la latence du mode approfondi mélangera réveil et calcul. **Recommandation** pour le protocole du
 jeu 14 (D2) : publier la latence à froid (première question après sommeil) et à chaud. Il ne faut **pas** maintenir
 qwen3.6 chaud par défaut sans mesure : 21 Gio de VRAM, et l'usage réel est inconnu.
 
-### R5 — Rotation des sauvegardes complètes (démontré)
+### M2-R5 — Rotation des sauvegardes complètes (démontré)
 
 26 dossiers `fygo-full-*` occupent 3,5 Gio, et la sauvegarde complète n'a pas de rotation. Ce n'est pas urgent (1,6 Tio
-libres). À traiter avec M1 R5 (sauvegarde complète automatique) avant RC1 : conserver par exemple les 7 dernières, plus
+libres). À traiter avec M1-R5 (sauvegarde complète automatique) avant RC1 : conserver par exemple les 7 dernières, plus
 celle de chaque étiquette `prod-avant-*`.
 
-### R6 — Verbosité des processus de modèles (démontré pour le volume)
+### M2-R6 — Verbosité des processus de modèles (démontré pour le volume)
 
 En charge, `fygo-llm` écrit 3 lignes par requête d'embedding, soit 165 000 lignes par jour pendant les bancs. journald les
 plafonne, mais ils noient les lignes utiles. **Hypothèse :** une option de verbosité de llama.cpp b12418 permet de les
 réduire pour embed et rerank. Elle est à vérifier dans `--help` avant toute modification. Après la V1.0.
 
-### R7 — Évènements sans purge ni index (kind, ts) (démontré, sans enjeu immédiat)
+### M2-R7 — Évènements sans purge ni index (kind, ts) (démontré, sans enjeu immédiat)
 
-Les requêtes prennent 2,7 à 6,2 ms sur 34 782 lignes. Une fois R1 appliquée, la croissance tombe vers 30 à 50 lignes par
+Les requêtes prennent 2,7 à 6,2 ms sur 34 782 lignes. Une fois M2-R1 appliquée, la croissance tombe vers 30 à 50 lignes par
 jour (estimation). Une politique de rétention et un index (kind, ts) ne valent la peine qu'au-delà de quelques centaines
 de milliers de lignes. Après la V1.0.
 
-### R8 — Garder chaud (hypothèse sur le coût)
+### M2-R8 — Garder chaud (hypothèse sur le coût)
 
 Le coût mesuré est de 13 Gio de VRAM (sur 82 libres, sans contention constatée) et d'un ping toutes les 10 min. Le gain mesuré
 en V0.20 est un premier jeton à 0,04 s au lieu de 6,3 s. **Non mesuré :** l'écart de consommation entre le GPU avec et sans
 modèle chargé. Un relevé de `ressources.puissance_gpu_w` vers 22 h 30, après la mise en sommeil, suffirait. Aucune action
 avant la mesure. Pour la V1.0, le confort d'usage plaide pour le conserver.
 
-### R9 — Sans action (démontré)
+### M2-R9 — Sans action (démontré)
 
 - surveillance : environ 2,3 min de CPU par jour, rétention en place ;
 - minuteurs de veille : moins de 2 s de CPU chacun ;
-- latences du portail en millisecondes, hors R2 ;
+- latences du portail en millisecondes, hors M2-R2 ;
 - SQLite : quelques millisecondes ;
 - swap : froid, sans pression ;
 - Open WebUI : 324 Mio, sous son plafond de 3 Gio ;
@@ -178,14 +178,23 @@ avant la mesure. Pour la V1.0, le confort d'usage plaide pour le conserver.
 - **Benchmark de débit des modèles :** exclu ; les mesures existantes sont dans `docs/BENCHMARKS.md`.
 - **Mise à jour de llama.cpp :** déjà reportée (feuille de route V1.0).
 
+## 5 bis. Suite donnée (27/11)
+
+- **M2-R3 :** processus 429947 vérifié avant l'arrêt. Lancé le 26/11 à 11 h 04 ; répertoire `~/experiments/fygo-v022-missions` ; base
+  `/tmp/audit-cli-1zdh91p8` supprimée ; espace réseau privé ; scope tmux, aucune unité FYGO ; aucun enfant ; distinct des
+  5 processus principaux des services. Arrêté par **SIGTERM**, sorti en 2 s environ. Ensuite : 5 services actifs, PID
+  inchangés, `health-check` VERT, portail et Open WebUI 200. Reste à faire avant RC1 : le correctif du harnais `evals/audit_cli.py`.
+- Conclusions validées par le propriétaire ; **pas de M2-C** ; orientations : voir le registre des corrections de
+  `docs/V027-CONVERGENCE-V1.0.md` § 8 ter.
+
 ## 6. Effet sur la planification
 
 | Où | Recommandations | Effort |
 |---|---|---|
-| V0.28 (alpha) | R2 | 2 h |
-| Protocole du jeu 14 (beta) | R4 | nul |
-| Avant RC1 | R1, R3 (`kill` sur accord + correctif du harnais), R5 (avec M1 R5) | environ 0,5 j |
-| Après V1.0 | R6, R7 ; R8 après une mesure | environ 0,5 j |
+| V0.28 (alpha) | M2-R2 | 2 h |
+| Protocole du jeu 14 (beta) | M2-R4 | nul |
+| Avant RC1 | M2-R1, M2-R3 (`kill` sur accord + correctif du harnais), M2-R5 (avec M1-R5) | environ 0,5 j |
+| Après V1.0 | M2-R6, M2-R7 ; M2-R8 après une mesure | environ 0,5 j |
 
 Une mission corrective M2-C n'est pas nécessaire : l'effort total est inférieur à une journée, et il se répartit entre
 V0.28, M1-C et RC1.

@@ -1279,25 +1279,25 @@ Interrupteur : `fygo-boite off` ; retrait : `fygo-boite retirer-hooks`.
   les outils de données, graphiques Excel / PowerPoint et documents structurés, usage exploratoire. ADR-079.
 - Feuille de route révisée : `docs/V027-CONVERGENCE-V1.0.md` § 8 bis (7 à 8 missions, V1.0 au plus tôt le 27/12).
 - **V0.28 préparée, non lancée** : `docs/V028-MISSION-ALPHA.md` (critères A1–A7 fixés d'avance, réutilisation du bandeau
-  `FYGO_CHAT_NAV` et de `/portail`, `/signaler`, guide, recette R1–R12). Lancement sur instruction du propriétaire.
+  `FYGO_CHAT_NAV` et de `/portail`, `/signaler`, guide, recette U1–U12). Lancement sur instruction du propriétaire.
 
 ## Mission M1 du 27/11 — audit de la dette technique (lecture seule, rien modifié)
 
 - **Rapport :** `docs/M1-AUDIT-DETTE-TECHNIQUE.md`. Il contient 12 recommandations hiérarchisées, avec fichier, lignes,
   preuves, criticité et effort.
-- **Critique :** R1. La production (`FYGO_CHAT_EXPERIMENTAL=1`) passe par `AssistantExp.answer`
+- **Critique :** M1-R1. La production (`FYGO_CHAT_EXPERIMENTAL=1`) passe par `AssistantExp.answer`
   (`chat/experimental.py:761`), alors que 11 fichiers de tests exercent le parcours de base (`chat/assistant.py`). C'est la
   cause commune de E1 et E6.
 - **Élevées :**
-  - R2 : 10 variables de production hors dépôt, dans l'unité systemd ;
-  - R3 : `evals/fiab2_score.py:38` lit la base de production par défaut (cause de E2) ;
-  - R4 : le test de l'indice de base (`tests/test_chat_experimental.py:87-97`) s'ignore ou n'affirme rien.
+  - M1-R2 : 10 variables de production hors dépôt, dans l'unité systemd ;
+  - M1-R3 : `evals/fiab2_score.py:38` lit la base de production par défaut (cause de E2) ;
+  - M1-R4 : le test de l'indice de base (`tests/test_chat_experimental.py:87-97`) s'ignore ou n'affirme rien.
 - **Moyennes :**
-  - R5 : sauvegarde quotidienne partielle, fichiers en 0644, WAL orphelins ;
-  - R6 : `fygo-boite` et `claude-ntfy` non versionnés ;
-  - R7 : la tête de HANDOVER annonce encore le 21/11 (V0.12) ; l'état courant est en fin de fichier.
-- **Mission corrective M1-C** (R1 à R4 et R7, environ 1,5 jour) : validée dans son principe le 27/11, **non lancée**, à
-  placer avant les mesures de la beta. R5 et R6 : au plus tard avant la validation RC1.
+  - M1-R5 : sauvegarde quotidienne partielle, fichiers en 0644, WAL orphelins ;
+  - M1-R6 : `fygo-boite` et `claude-ntfy` non versionnés ;
+  - M1-R7 : la tête de HANDOVER annonce encore le 21/11 (V0.12) ; l'état courant est en fin de fichier.
+- **Mission corrective M1-C** (M1-R1 à M1-R4 et M1-R7, environ 1,5 jour) : validée dans son principe le 27/11, **non lancée**, à
+  placer avant les mesures de la beta. M1-R5 et M1-R6 : au plus tard avant la validation RC1.
 - **Nomenclature du propriétaire :** M1 dette (fait), M1-C correction, M2 performances et ressources (à transmettre),
   M3 FYGO pour son propre développement, M4 veille, M5 portabilité, M6 expérience utilisateur, M7 résilience des
   développements, M8 documentation. Une mission corrective issue d'un audit prend le suffixe **-C**. Exigences de M1-C :
@@ -1308,12 +1308,21 @@ Interrupteur : `fygo-boite off` ; retrait : `fygo-boite retirer-hooks`.
 - **Rapport :** `docs/M2-AUDIT-PERFORMANCES-RESSOURCES.md`. Repos : CPU 0,8 %, VRAM 13,4 Gio (20b maintenu chaud), GPU 15 W,
   minuteurs négligeables, portail en millisecondes.
 - **Démontrés :**
-  - R1 : la veille réindexe environ 390 documents par jour, dont 663 sur 846 inchangés sur le fond (date de dernière vue
+  - M2-R1 : la veille réindexe environ 390 documents par jour, dont 663 sur 846 inchangés sur le fond (date de dernière vue
     dans le texte indexé, `fygo/intel/kb.py:45-46`) ; 6 312 extraits réembarqués en 6 jours ; 93 % de la croissance des
     évènements ;
-  - R2 : `/api/dashboard` coûte 0,7 s, sans cache, et la page l'interroge toutes les 15 s, même cachée ;
-  - R3 : processus résiduel PID 429947 (`chat.adapter --help` lancé par l'audit V0.22, espace réseau privé, base supprimée)
+  - M2-R2 : `/api/dashboard` coûte 0,7 s, sans cache, et la page l'interroge toutes les 15 s, même cachée ;
+  - M2-R3 : processus résiduel PID 429947 (`chat.adapter --help` lancé par l'audit V0.22, espace réseau privé, base supprimée)
     depuis le 26/11 à 11 h 06 → **`kill` à faire avec l'accord du propriétaire**, plus un correctif du harnais
     `evals/audit_cli.py`.
-- **Planification :** R2 dans V0.28 ; R4 (latence à froid et à chaud du mode approfondi) dans le protocole du jeu 14 ;
-  R1, R3 et R5 avant RC1 ; R6 à R8 après la V1.0. Pas de M2-C proposée (effort inférieur à 1 j).
+- **Planification :** M2-R2 dans V0.28 ; M2-R4 (latence à froid et à chaud du mode approfondi) dans le protocole du jeu 14 ;
+  M2-R1, M2-R3 et M2-R5 avant RC1 ; M2-R6 à M2-R8 après la V1.0. Pas de M2-C proposée (effort inférieur à 1 j).
+
+## Suite de M2 (27/11, accord du propriétaire)
+
+- **M2-R3 fait :** processus résiduel 429947 vérifié (ancien audit V0.22, aucune unité FYGO, aucun enfant), arrêté par
+  SIGTERM ; services intacts (mêmes PID), santé VERTE.
+- Répartition validée, pas de M2-C ; orientations (empreinte sémantique pour la veille, cache maîtrisé et pause du tableau
+  de bord, rotation préservant les points de restauration, froid et chaud distingués) : `docs/V027-CONVERGENCE-V1.0.md` § 8 ter.
+- **Convention :** anomalies référencées par leur mission (M1-Rn, M2-Rn) ; recette utilisateur U1–U12.
+- Aucune mission lancée ; ordre : V0.28 → M1-C → mesures beta → RC1.

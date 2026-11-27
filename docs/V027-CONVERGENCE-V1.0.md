@@ -174,10 +174,32 @@ Tableau initial des propositions :
 indicatif :** alpha 2–3/12, beta 4–11/12, RC1 12/12, campagne 13–26/12, **V1.0 au plus tôt le 27/12**, sous réserve du quota
 Claude et d'aucun défaut majeur révélé par les mesures.
 
-> **Ajout du 27/11 (audit M1) :** la mission corrective **M1-C** (R1 à R4 et R7 de
-> `docs/M1-AUDIT-DETTE-TECHNIQUE.md`, environ 1,5 jour) se place avant les mesures de la beta ; R5 et R6 au plus tard avant la
+> **Ajout du 27/11 (audit M1) :** la mission corrective **M1-C** (M1-R1 à M1-R4 et M1-R7 de
+> `docs/M1-AUDIT-DETTE-TECHNIQUE.md`, environ 1,5 jour) se place avant les mesures de la beta ; M1-R5 et M1-R6 au plus tard avant la
 > validation RC1. Ordre : **V0.28 (alpha) → M1-C → mesures beta → RC1**. Nomenclature M1 à M8 et exigences de M1-C :
 > `docs/M1-AUDIT-DETTE-TECHNIQUE.md`, dernière section. M2 (audit des performances) sera transmise par le propriétaire.
+
+## 8 ter. Registre des corrections issues des audits (validé le 27/11)
+
+Références préfixées par la mission d'origine (M1-Rn, M2-Rn). Les recettes utilisateur sont numérotées U1–U12.
+
+| Réf. | Correction | Orientation du propriétaire | Placement |
+|---|---|---|---|
+| M1-R1 | un seul parcours de l'assistant testé tel qu'en production | tester d'abord le véritable parcours de production ; ancien parcours conservé tant que son inutilité n'est pas démontrée | M1-C |
+| M1-R2 | configuration de production versionnée | traçable et reproductible, **sans secret** | M1-C |
+| M1-R3 | évaluations : base explicite obligatoire | aucune base de production implicite | M1-C |
+| M1-R4 | tests ignorés ou faussement positifs | les éliminer ; critères de réussite inchangés | M1-C |
+| M1-R7 | documentation de reprise | actualisée | M1-C |
+| M1-R5 | sauvegarde complète automatique, droits, WAL | — | avant RC1 |
+| M1-R6 | outils d'exploitation versionnés | — | avant RC1 |
+| M2-R1 | veille : ne réindexer que les changements réels | **empreinte du contenu sémantique**, indépendante des métadonnées de consultation (dernière vue, passages, statut) | avant RC1 |
+| M2-R2 | `/api/dashboard` | **cache maîtrisé** (durée bornée, parties stables seulement) et **interrogations suspendues onglet masqué** | V0.28 |
+| M2-R3 | processus résiduel | **fait** (SIGTERM le 27/11) ; reste le correctif du harnais `evals/audit_cli.py` | avant RC1 |
+| M2-R4 | mode approfondi | **à froid et à chaud distingués systématiquement** dans tout banc | jeu 14 (beta) |
+| M2-R5 | rotation des sauvegardes complètes | **préserver les points de restauration importants** (étiquettes `prod-avant-*`, avant fusion ou activation) | avant RC1, avec M1-R5 |
+| M1-R8 à M1-R12, M2-R6 à M2-R8 | — | — | après V1.0 (M1-R9 en partie dans V0.28) |
+
+Pas de mission M2-C : les corrections M2 sont réparties entre V0.28, le protocole du jeu 14 et la préparation de RC1.
 
 ## 9. Prochaine mission technique recommandée
 

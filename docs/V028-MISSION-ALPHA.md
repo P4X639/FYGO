@@ -53,7 +53,9 @@ les messages, savoir quoi tester et comment signaler un problème.
    franchement, comment signaler.
 6. **Recette utilisateur** (`docs/RECETTE-UTILISATEUR.md`) : voir § 4.
 7. **Vérification** : instance d'essai, Firefox ordinateur et mobile (captures), 32 parcours, suite complète ; rapport.
-8. **Proposition d'activation** au propriétaire : drop-in `30-nav.conf`, portail, adaptateur ; retour arrière par
+8. **Tableau de bord (M2-R2)** : cache maîtrisé de `/api/dashboard` et suspension des interrogations onglet masqué ; mesure
+   avant / après (latence de la route).
+9. **Proposition d'activation** au propriétaire : drop-in `30-nav.conf`, portail, adaptateur ; retour arrière par
    composant. Rien n'est activé sans accord.
 
 ## 4. Plan de la recette utilisateur (sans connaissance technique)
@@ -63,18 +65,18 @@ totale visée : 30 minutes.
 
 | # | Fonction | Exemple de geste | Attendu |
 |---|---|---|---|
-| R1 | Question simple | « Quelle est la politique de sauvegarde ? » | réponse en moins de 15 s, avec un renvoi cliquable |
-| R2 | Mode approfondi | même question en « FYGO approfondi » | réponse plus détaillée, plus lente, renvois |
-| R3 | Document joint | joindre un PDF, poser une question | réponse citant la page |
-| R4 | PDF numérisé | joindre un scan | texte reconnu, page citée |
-| R5 | Fichier Excel | « Fais-moi un Excel de … avec les totaux » | lien ; le fichier s'ouvre ; totaux justes |
-| R6 | Graphique (après beta) | « … avec un graphique des ventes » | graphique présent dans Excel / PowerPoint |
-| R7 | Word / PDF / PowerPoint | « Rédige un rapport Word sur … » | document structuré (titres, sections) |
-| R8 | Recherche web | `/web …` | réponse et sources web |
-| R9 | Mission | demander une tâche en plusieurs étapes, répondre « oui » | mission visible au portail, résultat |
-| R10 | Portail | bandeau → « État » | page lisible ; retour au chat en 1 clic |
-| R11 | Signalement | `/signaler test de recette` | visible au portail |
-| R12 | Cloisonnement (après activation de l'identité) | second compte : demander un document du premier | refus |
+| U1 | Question simple | « Quelle est la politique de sauvegarde ? » | réponse en moins de 15 s, avec un renvoi cliquable |
+| U2 | Mode approfondi | même question en « FYGO approfondi » | réponse plus détaillée, plus lente, renvois |
+| U3 | Document joint | joindre un PDF, poser une question | réponse citant la page |
+| U4 | PDF numérisé | joindre un scan | texte reconnu, page citée |
+| U5 | Fichier Excel | « Fais-moi un Excel de … avec les totaux » | lien ; le fichier s'ouvre ; totaux justes |
+| U6 | Graphique (après beta) | « … avec un graphique des ventes » | graphique présent dans Excel / PowerPoint |
+| U7 | Word / PDF / PowerPoint | « Rédige un rapport Word sur … » | document structuré (titres, sections) |
+| U8 | Recherche web | `/web …` | réponse et sources web |
+| U9 | Mission | demander une tâche en plusieurs étapes, répondre « oui » | mission visible au portail, résultat |
+| U10 | Portail | bandeau → « État » | page lisible ; retour au chat en 1 clic |
+| U11 | Signalement | `/signaler test de recette` | visible au portail |
+| U12 | Cloisonnement (après activation de l'identité) | second compte : demander un document du premier | refus |
 
 ## 5. Budget et garde-fous
 
