@@ -51,7 +51,9 @@ Règles et procédures : `AGENTS.md`. Historique : `docs/archives/` (dont `docs/
 
 ## Mission en cours
 
-Aucune. Dernière mission : **L0**, clôturée et validée par le propriétaire le 27/11 (`docs/L0-RAPPORT.md`) ; pas de L0-C.
+**V0.28 — Alpha : une seule plateforme**, lancée le 27/11 sur autorisation du propriétaire. Développement dans le clone
+`~/experiments/fygo-v028`, branche `v028` ; **rien n'est activé en production** sans accord. Points d'étape et reprise :
+`docs/V028-SUIVI.md` (dans le clone). Précédente : **L0**, clôturée (`docs/L0-RAPPORT.md`).
 
 **Missions terminées :**
 - V0.1 à V0.25 (développées ; en production : la 0.23 plus les fichiers téléchargeables de la V0.25 et l'OCR) ;
