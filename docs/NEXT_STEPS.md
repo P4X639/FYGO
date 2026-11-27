@@ -1,4 +1,4 @@
-# NEXT_STEPS — mis à jour le 2026-11-26 vers 17 h 30 (mission V0.22 terminée, candidate `v022-rc1` non fusionnée)
+# NEXT_STEPS — mis à jour le 2026-11-27 vers 5 h (mission V0.23 / V0.24 terminée, candidate `v023-rc1` non fusionnée)
 
 ## Propriétaire (décisions, par ordre d'intérêt)
 1. ~~Fusionner la branche `v08`~~ : fait le 19/11 à 16 h 21 (validation 10/10, docs/MISE-EN-SERVICE.md).
@@ -11,6 +11,15 @@
 5. Réindexation sur base parallèle pour la récupération contextuelle (piste 4).
 
 ## Prochain agent (dans l'ordre)
+0000000000000000000. **Mission V0.23 / V0.24 terminée (27/11)** — reprise : `~/experiments/REGISTRE-CHANTIERS.md`, puis
+   `git -C ~/experiments/fygo-v023-integ show v023-rc1:NIGHT_REPORT_V023_V024.md` (10 décisions du propriétaire) :
+   - candidate `v023-rc1` (A à E intégrés, tout désactivé) : à vérifier dans Firefox sur ordinateur et sur mobile (instance
+     d'essai), puis fusion avec l'accord du propriétaire ;
+   - Assistant : 88,3 % sur le jeu 13 (objectif 90 % non tenu) ; piste : mode « approfondi » qwen3.6, à valider sur un jeu 14
+     neuf ;
+   - outils de données : 91,4 % sur 65 scénarios. Correctifs proposés : couverture complète de la demande, pas de
+     regroupement par une colonne d'identifiants. Ensuite, un 4e jeu neuf, ou l'abandon du planificateur par règles ;
+   - livrables : essai avec le vrai modèle et Open WebUI ; campagne J6 de 14 jours, à lancer sur décision du propriétaire.
 000000000000000000. **Mission V0.22 terminée (26/11)** — HANDOVER « Fin de mission V0.22 », NIGHT_REPORT_V022.md :
    - décisions : fusion de v022-rc1 (recommandée), outils de données, XLSX et PPTX, J5, durcissement des unités ;
    - observer : rc5 en usage réel, documents et web, fygo-watch (6 h 15), garder chaud ;

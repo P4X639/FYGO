@@ -1178,3 +1178,23 @@ d'intégration `v023` (~/experiments/fygo-v023-integ).
 
 - **Production :** main 8cb992e, inchangée depuis la section 2 de la V0.23.
 - **Travaux interrompus le 26/11 vers 18 h :** commités en « travail interrompu » (0cd8eed, 0ef9d2a) ; rien de perdu.
+
+## Fin de mission V0.23 / V0.24 (27/11, vers 5 h)
+
+- **Production :** inchangée et saine (main, section 2 de la V0.23). Aucune fusion ni activation cette nuit.
+- **Candidate :** `v023-rc1` (`~/experiments/fygo-v023-integ`, branche `v023`). Elle intègre A, B, C, D et E, tout désactivé
+  par défaut. Rapport : `NIGHT_REPORT_V023_V024.md` ; bilan chiffré : `docs/V023-EFFICACITE.json`. Matrice, feuille de route
+  V1.0, dossier de sécurité et registre sont sur la branche.
+- **Résultats clés :**
+
+  | Chantier | Résultat | Verdict |
+  |---|---|---|
+  | Assistant, jeu 13 | 20b 88,3 % ; qwen3.6 96,3 % mais lent ; 120b 85 % | objectifs non tenus |
+  | Outils de données | 91,4 % sur 65 scénarios | non activables |
+  | Missions | 27/30 ; 6/6 pannes récupérées | — |
+  | Identité | 70/70 contrôles ; 11/11 usurpations refusées | — |
+  | Livrables | 20/20 cas, modèle simulé | — |
+  | Restauration réelle | 8/8 tables | — |
+
+- **En attente du propriétaire :** les 10 décisions du § « Décisions » du rapport, dont la fusion de la candidate,
+  l'identité, les livrables, l'OCR, les outils et la campagne J6.
