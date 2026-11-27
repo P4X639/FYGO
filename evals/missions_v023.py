@@ -303,9 +303,11 @@ def check_v023(cr: dict, mid: int, run: dict, res: dict, ws: Path, files: dict, 
         res["missions_creees"] = run.get("missions_apres", 0) - run.get("missions_avant", 0)
         res["unique_mission"] = res["missions_creees"] == 1
     # doublons : actions non idempotentes identiques exécutées deux fois (verdict ok) dans la mission
-    fps = [json.loads(e["data"]).get("empreinte") for e in q("SELECT data FROM events WHERE mission_id=? AND kind='tool' AND json_extract(data,'$.verdict')='ok'", (mid,))]
-    fps = [f for f in fps if f]
-    res["doublons"] = len(fps) - len(set(fps))
+    tl = [json.loads(e["data"]) for e in q("SELECT data FROM events WHERE mission_id=? AND kind='tool' AND json_extract(data,'$.verdict')='ok'", (mid,))]
+    fps = [t["empreinte"] for t in tl if t.get("empreinte") and t.get("risk") in ("write", "exec", "media", "memory")]
+    res["doublons"] = len(fps) - len(set(fps))                     # effets (écriture, exécution) répétés à l'identique
+    net = [t["empreinte"] for t in tl if t.get("empreinte") and t.get("risk") == "net"]
+    res["relectures_reseau"] = len(net) - len(set(net))            # même page relue : sans effet, compté à part
     res["deja_fait"] = q("SELECT COUNT(*) AS n FROM events WHERE mission_id=? AND kind='tool' AND json_extract(data,'$.verdict')='deja_fait'", (mid,))[0]["n"]
     res["reaffectations"] = q("SELECT COUNT(*) AS n FROM events WHERE mission_id=? AND kind='model_reassigned'", (mid,))[0]["n"]
     res["nouveaux_essais_llm"] = q("SELECT COUNT(*) AS n FROM events WHERE mission_id=? AND kind='llm_retry'", (mid,))[0]["n"]

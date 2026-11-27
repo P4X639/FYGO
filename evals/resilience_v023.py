@@ -189,7 +189,7 @@ def bilan(mid: int) -> dict:
     allowed = numbers_in(DATA + GOAL) + [Decimal(str(v)) for v in ATTENDU.values()]
     fab = [c["nombre"] for c in claims(text) if not any(abs(v - c["valeur"]) <= Decimal(1).scaleb(-c["decimales"]) / 2 for v in allowed)]
     ev = lambda k: [json.loads(r["data"]) for r in q("SELECT data FROM events WHERE mission_id=? AND kind=? ORDER BY id", (mid, k))]
-    fps = [t.get("empreinte") for t in ev("tool") if t.get("verdict") == "ok" and t.get("empreinte")]
+    fps = [t.get("empreinte") for t in ev("tool") if t.get("verdict") == "ok" and t.get("empreinte") and t.get("risk") in ("write", "exec")]
     steps = [s.get("n") for s in ev("step")]
     return {"mission": mid, "statut": status(mid), "livrable": f.exists(), "totaux_exacts": ok_vals, "nombres_non_justifies": fab,
             "doublons": len(fps) - len(set(fps)), "etapes_validees_en_double": len(steps) - len(set(steps)),

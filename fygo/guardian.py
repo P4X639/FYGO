@@ -620,7 +620,11 @@ class Guardian:
     }
     GIT_VALUE_FLAGS = {"-n": r"\d{1,4}", "--max-count": r"\d{1,4}", "-e": r".{1,200}", "-L": r"\d{1,6},\d{1,6}",
                        "--since": r"[\w :.-]{1,40}", "--until": r"[\w :.-]{1,40}", "--author": r"[^\x00-\x1f]{1,80}",
-                       "--grep": r"[^\x00-\x1f]{1,120}", "-U": r"\d{1,2}", "--unified": r"\d{1,2}"}
+                       "--grep": r"[^\x00-\x1f]{1,120}", "-U": r"\d{1,2}", "--unified": r"\d{1,2}",
+                       # V0.23 (rejeu) : formats d'affichage demandés par les modèles ; aucun ne lance de programme
+                       "--pretty": r"(oneline|short|medium|full|fuller|reference|raw|format:[^\x00-\x1f%]{0,40}(%[hHsanaeadcrbt]{1,2}[^\x00-\x1f%]{0,20}){0,8})",
+                       "--format": r"[^\x00-\x1f%]{0,40}(%[hHsanaeadcrbt]{1,2}[^\x00-\x1f%]{0,20}){0,8}",
+                       "--date": r"(short|iso|relative|local|default)"}
 
     def git_repos(self) -> dict[str, Path]:
         """Dépôts autorisés : `[guardian] git_repos = { nom = "chemin" }` (vide par défaut = outil absent)."""
@@ -657,10 +661,12 @@ class Guardian:
                 out.append(a)
             elif a in self.GIT_FLAGS[command]:
                 out.append(a)
+            elif command in ("log", "show") and re.fullmatch(r"-\d{1,3}", a):     # « -1 » = « -n 1 »
+                out.append(a)
             else:
                 key, eq, val = a.partition("=")
                 if key not in self.GIT_VALUE_FLAGS or (key == "-e" and command != "grep") or \
-                        (key in ("-L",) and command != "blame"):
+                        (key in ("-L",) and command != "blame") or (key in ("--pretty", "--format", "--date") and command not in ("log", "show")):
                     raise Denied(f"option git refusée : {a!r}")
                 if not eq:
                     if i + 1 >= len(args):
@@ -752,7 +758,10 @@ class Guardian:
         return f"[code retour {rc}]\n{out}"
 
     def _outbound(self, text: str, terms: bool = True) -> None:
-        why = leak_reason(text, (self.cfg.get("search.deny_terms", []) or []) if terms else ())
+        # V0.23 (rejeu de M09) : pour une adresse ÉCRITE PAR L'UTILISATEUR (terms=False), les tirets et soulignés séparent des
+        # mots : « fygo-essai-page-inexistante-v022 » était pris pour un jeton de 32 caractères. Un segment de 32 caractères
+        # ou plus mêlant lettres et chiffres reste refusé ; les adresses composées par un agent gardent la règle entière.
+        why = leak_reason(text if terms else re.sub(r"[-_]", " ", text), (self.cfg.get("search.deny_terms", []) or []) if terms else ())
         if why:
             raise Denied(f"donnée à ne pas transmettre à l'extérieur ({why}) : reformule avec des mots-clés généraux")
 

@@ -64,6 +64,12 @@ class TestValidation(Base):
         self.assertEqual(self.g.git_args("log", ["--max-count=2", "HEAD~1..HEAD"]), ["--max-count=2", "HEAD~1..HEAD"])
         self.assertEqual(self.g.git_args("grep", ["-n", "-e", "def", "--", "a.py"]), ["-n", "-e", "def", "--", "a.py"])
         self.assertEqual(self.g.git_args("log", "--oneline -n 2"), ["--oneline", "-n", "2"])
+        self.assertEqual(self.g.git_args("log", ["-1", "--pretty=format:%h %s"]), ["-1", "--pretty=format:%h %s"])
+        for bad in (["--pretty=format:%x00"], ["--format=%(trailers)"], ["--pretty=format:%C(red)"], ["-1234"]):
+            with self.assertRaises(Denied):
+                self.g.git_args("log", bad)
+        with self.assertRaises(Denied):
+            self.g.git_args("grep", ["-1"])
 
     def test_depot_non_autorise_et_formes_detournees(self):
         for repo in ("autre", "../depot", str(self.repo), "depot/../.."):
@@ -193,6 +199,17 @@ class TestTermesReserves(unittest.TestCase):
             s.orchestrator.run(goal + " ", lance_par="web:essai")
             s.orchestrator.run(goal + "  ", lance_par="chat:local")
         self.assertEqual(seen, [{"https://huggingface.co/fygo-a"}, {"https://huggingface.co/fygo-a", "https://huggingface.co/fygo-b"}, set()])
+
+    def test_adresse_utilisateur_et_motif_de_jeton(self):
+        d = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, d, True)
+        g = Guardian(Config(), Store(d / "s.db"), None, workspace=d / "ws")
+        g._outbound("/fygo-essai-page-inexistante-v022?", terms=False)                    # mots séparés : admis
+        for bad in ("/x?token=a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8", "/home/compte-tiers/x", "/x?m=a@b.org"):
+            with self.assertRaises(Denied):
+                g._outbound(bad, terms=False)
+        with self.assertRaises(Denied):
+            g._outbound("/fygo-essai-page-inexistante-v022?")                               # composée par un agent
 
     def test_agent_http_generique(self):
         src = (Path(__file__).resolve().parents[1] / "fygo" / "guardian.py").read_text()
