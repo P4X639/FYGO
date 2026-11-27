@@ -502,8 +502,8 @@ def answer(adapter, body: dict, call=None) -> str | None:
                   + (f" (formules Excel : {nf})" if fmt == "xlsx" and nf else "") + ".")
     srcs = (["la demande"] + [f"pièce jointe « {d} »" for d in src["docs"]]
             + ([f"{len(src['rag'])} extrait(s) de base"] if src["rag"] else []))
-    lignes.append("- Sources : " + ", ".join(srcs) + ".")
-    lignes.append("- Contrôles : nombres des tableaux et du texte vérifiés dans les sources, fichier relu après écriture.")
+    lignes.append("- Chiffres repris de : " + ", ".join(srcs) + ".")         # V0.28 (A3) : libellés en langage courant
+    lignes.append("- Vérifications : chaque nombre a été retrouvé dans votre demande ou vos documents ; fichier relu après écriture.")
     if hors_texte and not strict:
         lignes.append("- ⚠ Nombres **non vérifiés** (connaissances du modèle, absents de vos sources) : "
                       + ", ".join(f"{x:g}" for x in sorted(set(hors_texte))[:12]) + ".")

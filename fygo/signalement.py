@@ -27,7 +27,8 @@ def propre(texte: str) -> str:
 def enregistrer(store, description: str, origine: str, par: str, page: str = "") -> dict:
     from .version import info
     try:
-        ver = info().get("version") or ""
+        i = info()
+        ver = " ".join(str(x) for x in (i.get("production_tag") or i.get("stable_tag"), str(i.get("commit") or "")[:10]) if x)
     except Exception:
         ver = ""
     data = {"date": time.strftime("%Y-%m-%d %H:%M:%S"), "origine": origine if origine in ("chat", "portail") else "autre",
