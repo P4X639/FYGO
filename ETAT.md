@@ -60,7 +60,7 @@ Règles et procédures : `AGENTS.md`. Historique : `docs/archives/` (dont `docs/
   versionné et contrôle de dérive ; base d'évaluation obligatoire, jamais la production ; tests ignorés publiés.
   32 scénarios sur le code M1-C : **32/32** après relecture ; mutations détectées. Suite : 1 285 tests, 1 échec
   dépendant de l'ordre, corrigé (vérification ciblée).
-- **Bêta préparée, non lancée** : jeu n° 14 figé, protocole `docs/BETA-PREPARATION.md` (branche `m1c`).
+- **Bêta préparée, non lancée** (`docs/BETA-PREPARATION.md`, `m1c`). Rapport : `docs/RAPPORT-CONVERGENCE-2026-11-27.md`.
 
 **Missions terminées :**
 - V0.1 à V0.25 (développées ; en production : la 0.23 plus les fichiers téléchargeables de la V0.25 et l'OCR) ;
