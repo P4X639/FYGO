@@ -995,3 +995,15 @@ Prochaine mission : **L0** (`docs/L0-MISSION-SOCLE-REPRISE.md`), préparée, lan
 - **Outils de reprise versionnés** dans `outils/dev/`. Le canal ntfy est hors dépôt (`~/.local/share/claude-ntfy/config`,
   droits 600).
 - Rapport : `docs/L0-RAPPORT.md`.
+
+## ADR-083 — Intégration de V0.28 et M1-C en production (28/11/2026, accord du propriétaire)
+
+- **Décision du propriétaire** (mission « Intégration V0.28 et M1-C ») : fusionner V0.28 puis M1-C sur `main`, activer
+  le sélecteur simplifié et le bandeau, **conserver** le budget temporel actuel du mode approfondi (facteur 1 :
+  `FYGO_CHAT_APPROFONDI_FACTEUR` absent ; le ×2,5 avait été mesuré et non retenu). Bêta **non lancée**.
+- **Décision technique de l'agent, dans ce cadre :** le profil versionné `chat/profil.py` égale l'unité réelle ; il
+  passe donc à 11 variables (`FYGO_CHAT_MODELES=simple`), sans quoi le critère 3 de `release-check` signalait une dérive.
+  Ce n'est **pas un assouplissement** : le contrôle de dérive est inchangé et vérifie désormais aussi cette variable. Le
+  test de liste des modèles est scindé (liste servie simple, liste complète demandée explicitement) : rien n'est retiré.
+- Points de restauration : `prod-avant-v028`, `prod-avant-m1c` ; sauvegardes vérifiées 14/14 ; drop-ins d'avant dans
+  `~/backups/units-avant-v028/`. Détail : `docs/INTEGRATION-V028-M1C.md`.

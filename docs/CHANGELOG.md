@@ -119,6 +119,16 @@ Périmètre et état réel de chaque fonction : docs/V0.2.md. Rien de la V0.1 n'
 - Données : `fygo data`, `report-doc`.
 - Modèles : routage en mode conseil (désactivé), essais isolés (`scripts/essai.py`).
 
+## 0.23 (complément du 28/11) — V0.28 et M1-C intégrées (fusions bf0b080 et 1730497 ; retour : `prod-avant-v028`, `prod-avant-m1c`)
+- V0.28 : accueil du portail réduit, pages Aide, Signaler et Signalements, `/signaler` dans le chat, messages réécrits,
+  guide corrigé ; **sélecteur simplifié** actif (3 entrées : FYGO, FYGO approfondi, FYGO sans documents ;
+  `40-modeles.conf`) ; **bandeau de navigation** et 5 suggestions d'accueil dans Open WebUI (`30-nav.conf`). Budget
+  temporel du mode approfondi inchangé.
+- M1-C : le parcours rc5 servi gagne les garde-fous communs (appel identique non réexécuté, plafond de 4 par outil,
+  délai des outils lents, validation des outils de données, texte des propositions selon le type) ; profil versionné
+  `chat/profil.py` (11 variables) contrôlé par `release-check` (critère 3) ; tests ignorés publiés ; base d'évaluation
+  obligatoire, jamais la production.
+
 ## 0.23 (complément du 27/11) — fichiers téléchargeables depuis le chat (`v025-livrables`, fusionnée : cbb7550, retour `prod-avant-v025`)
 
 - **En production :** CSV, XLSX (formules compilées par FYGO), DOCX, PPTX, PDF depuis une demande, une pièce jointe ou

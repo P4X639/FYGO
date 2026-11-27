@@ -1,96 +1,87 @@
 # ETAT — FYGO OS, état courant (réécrit à chaque fin de mission ; ≤ 150 lignes)
 
-Mis à jour : 2026-11-27 19 h, mission autonome « Convergence V1.0 ». Faits vérifiés par commande à 18 h 35 : `main`
-6f3789a, arbre propre, 5 services actifs, PID inchangés (45975, 1201973, 1201972, 648893, 6675), santé VERT.
-Règles et procédures : `AGENTS.md`. Historique : `docs/archives/` (dont `docs/archives/HANDOVER-2026-11.md`). Index : `docs/INDEX.md`.
+Mis à jour : 2026-11-28 vers 0 h 40, mission « Intégration V0.28 et M1-C » (accord du propriétaire). Faits vérifiés par
+commande à 0 h 35 : `main` 1730497 (plus ce commit de documentation), 5 services actifs, santé VERT, `release-check` 11/11.
+Règles et procédures : `AGENTS.md`. Historique : `docs/archives/`. Index : `docs/INDEX.md`.
 
 ## Production
 
-- Version **FYGO OS 0.23** (étiquette `v023-rc1`), plus les fichiers téléchargeables (V0.25) et l'OCR, activés le 27/11
-  avec l'accord du propriétaire. Servie depuis `~/workspace/fygo-os`, branche `main`.
-- Points de restauration : étiquettes `prod-avant-v025`, `prod-avant-v023`, `avant-l0` ; sauvegardes complètes vérifiées
-  dans `~/backups/fygo-full-*` (même disque : voir L7).
+- Version **FYGO OS 0.23** (étiquette `v023-rc1`), plus les fichiers téléchargeables (V0.25), l'OCR, et depuis le 28/11
+  **V0.28 et M1-C** (fusions bf0b080 et 1730497 ; détail : `docs/INTEGRATION-V028-M1C.md`, ADR-083). Servie depuis
+  `~/workspace/fygo-os`, branche `main`.
+- Points de restauration : étiquettes `prod-avant-m1c`, `prod-avant-v028`, `prod-avant-v025`, `prod-avant-v023`,
+  `avant-l0` ; sauvegardes complètes vérifiées 14/14 : `~/backups/fygo-full-20261127-235430` (avant V0.28) et la suivante
+  (avant M1-C) ; `~/backups/fygo-os-avant-v028.bundle` ; drop-ins d'avant dans `~/backups/units-avant-v028/` (même disque : L7).
 - Services utilisateur systemd, tous sur 127.0.0.1 :
-  - `fygo-llm` : llama.cpp b12418 Vulkan en mode routeur, port 8080 ;
-  - `fygo-ui` : portail, tableau de bord, passerelle, port 8090 ;
-  - `fygo-chat-adapter` : adaptateur RAG et assistant, port 8091 ;
-  - `fygo-chat` : Open WebUI v0.13.3, port 8092 ;
+  - `fygo-llm` : llama.cpp b12418 Vulkan en mode routeur, port 8080 (PID 45975, non redémarré) ;
+  - `fygo-ui` : portail, tableau de bord, passerelle, port 8090 (redémarré le 28/11) ;
+  - `fygo-chat-adapter` : adaptateur RAG et assistant, port 8091 (redémarré après chaque fusion) ;
+  - `fygo-chat` : Open WebUI v0.13.3, port 8092 (redémarré : bandeau et suggestions) ;
   - `fygo-search` : SearXNG, port 8888.
 - 7 minuteurs : `fygo-backup` (3 h 30), `fygo-garder-chaud`, `fygo-intel-collect`, `fygo-intel-synthesis`,
   `fygo-observatoire`, `fygo-surveillance`, `fygo-watch`.
-- Contrôles du 27/11 : `release-check` 11/11 ; suite de tests 1 263 OK (6 ignorés) ; services actifs, mêmes PID avant et
-  après L0.
+- Contrôles du 28/11 : `release-check` **11/11** ; suite complète **1 285 tests, 0 échec, 0 ignoré** ; profil rc5
+  conforme (0 écart) ; `health-check` VERT ; `doctor` en ordre.
 
 ## Fonctions
 
 **Actives en production :**
-- Assistant rc5 au palier 5 (drop-ins `FYGO_CHAT_EXPERIMENTAL` et suivants) ;
-- 8 formats de documents joints, dont XLSX et PPTX (`FYGO_CHAT_DOCS`, `FYGO_CHAT_OFFICE`) ;
-- OCR des PDF numérisés (`[chat] documents_ocr = true`) ;
-- fichiers Excel, Word, PowerPoint, PDF et CSV téléchargeables (`[chat] livrables = true`) ;
-- recherche web à la demande, par `/web` (`FYGO_CHAT_WEB`) ;
-- 4 bases RAG et fygo-docs ;
-- missions, lancées après un « oui » dans le chat (en service, mais non revalidées par l'usage : voir ci-dessous) ;
-- veille, observatoire, surveillance ;
-- garder chaud (20b, de 8 h à 22 h).
+- Assistant rc5 au palier 5, avec les garde-fous de M1-C (appel identique non réexécuté, plafond par outil, délai des
+  outils lents, texte des propositions selon le type) ; profil versionné `chat/profil.py` (11 variables) ;
+- **sélecteur simplifié** (`40-modeles.conf`) : FYGO, FYGO approfondi, FYGO sans documents ; les autres identifiants
+  restent acceptés ;
+- **bandeau de navigation** et 5 suggestions d'accueil dans Open WebUI (`30-nav.conf`) ;
+- portail V0.28 : accueil réduit, Aide, Signaler (exige une session), Signalements ; `/signaler` dans le chat ;
+- 8 formats de documents joints, dont XLSX et PPTX ; OCR des PDF numérisés ;
+- fichiers Excel, Word, PowerPoint, PDF et CSV téléchargeables ;
+- recherche web à la demande (`/web`) ; 4 bases RAG et fygo-docs ;
+- missions, lancées après un « oui » (proposition vérifiée en réel le 28/11 ; aucune mission réelle depuis le 19/11) ;
+- veille, observatoire, surveillance ; garder chaud (20b, de 8 h à 22 h).
 
 **Désactivées :**
-- outils de données (`[chat] outils_donnees` absent) ;
-- identité par compte (`[chat] identity = "off"`) ;
-- session du portail (`[ui] auth` absent : portail sans authentification) ;
-- édition d'image depuis le chat (`[creative.edit] chat = false`) ;
-- `claims_blocking = false` ;
-- mémoire du chat, bandeau de navigation (`FYGO_CHAT_NAV`).
+- outils de données (`[chat] outils_donnees` absent) ; identité par compte (`[chat] identity = "off"`) ;
+- session du portail (`[ui] auth` absent) ; édition d'image depuis le chat ; `claims_blocking = false` ;
+- mémoire du chat.
 
 **Expérimentales, non validées :**
 - génération d'images (Creative, niveau 2) ;
-- mode approfondi (entrée qwen3.6 non nommée, non mesurée par mode) ;
-- missions : fonction en service, sans mission réelle depuis le 19/11 (validation J4 à faire).
+- mode approfondi (qwen3.6) : budget temporel **conservé** (facteur 1, choix du propriétaire) ; à froid > 150 s, à chaud
+  33 s (mesuré une fois le 28/11) ; non mesuré par mode (D2, bêta) ;
+- missions : sans mission réelle complète depuis le 19/11 (validation J4 à faire).
 
-**Index fygo-docs :** du 25/11. Il contient des documents périmés (M8-R1). **Ne pas réindexer avant le lot L6.**
+**Index fygo-docs :** du 25/11, avec des documents périmés (M8-R1). **Ne pas réindexer avant le lot L6.**
 
 ## Mission en cours
 
-**Convergence V1.0** (autonome, propriétaire absent jusqu'à minuit le 27/11). **Rien n'est fusionné ni activé.**
-- **V0.28 techniquement close** : clone `~/experiments/fygo-v028`, branche `v028` (ecac401). A1–A7 consolidés
-  (`docs/V028-RAPPORT.md`) ; A7 **31/32** après relecture ; mode approfondi : facteur ×2,5 **non retenu** (mesuré) ;
-  Open WebUI vu sur une instance d'essai :8098 (captures) ; ressources temporaires supprimées.
-- **M1-C réalisée** : clone `~/experiments/fygo-m1c`, branche `m1c` (partie de `v028` 593377f), rapport
-  `docs/M1C-RAPPORT.md`. Les tests servent le parcours de production rc5 ; 5 défauts réels de rc5 corrigés ; profil
-  versionné et contrôle de dérive ; base d'évaluation obligatoire, jamais la production ; tests ignorés publiés.
-  32 scénarios sur le code M1-C : **32/32** après relecture ; mutations détectées. Suite : 1 285 tests, 1 échec
-  dépendant de l'ordre, corrigé (vérification ciblée).
-- **Bêta préparée, non lancée** (`docs/BETA-PREPARATION.md`, `m1c`). Rapport : `docs/RAPPORT-CONVERGENCE-2026-11-27.md`.
+**Aucune.** La mission « Intégration V0.28 et M1-C » est terminée (rapport : `docs/INTEGRATION-V028-M1C.md`).
+- Écart traité pendant l'intégration : le contrôle de dérive de M1-C signalait `FYGO_CHAT_MODELES` hors profil après
+  l'activation de V0.28 ; profil complété dans le clone `m1c` (987a00a), contrôle inchangé (ADR-083).
+- Clones conservés : `~/experiments/fygo-v028` (v028), `~/experiments/fygo-m1c` (m1c) ; branches `v028`, `m1c` aussi dans `main`.
 
 **Missions terminées :**
-- V0.1 à V0.25 (développées ; en production : la 0.23 plus les fichiers téléchargeables de la V0.25 et l'OCR) ;
-- études V0.26 (boîte d'instructions, en service) et V0.27 (convergence) ;
-- audits M1 à M8, clos (ADR-081) ;
-- L0.
+- V0.1 à V0.25, V0.28 (intégrée le 28/11) ; études V0.26 (boîte, en service) et V0.27 (convergence) ;
+- audits M1 à M8, clos (ADR-081) ; M1-C (intégrée le 28/11) ; L0.
 
-**Missions préparées, non lancées :** campagne de bêta (protocole figé, branche `m1c`).
+**Missions préparées, non lancées :** campagne de bêta (protocole et jeu n° 14 figés : `docs/BETA-PREPARATION.md`).
 
 ## En attente du propriétaire
 
-- **L7 :** validation du support externe chiffré (LUKS) et de la procédure (D1). Le déverrouillage et le montage sont
-  faits par le propriétaire.
-- **V0.28 :** décider la fusion et l'activation (`docs/V028-PREPARATION-ACTIVATION.md` dans le clone ; drop-ins séparés
-  `40-modeles.conf`, `30-nav.conf`) ; après fusion, `release-check` 11/11 sur la production.
-- **M1-C :** décider l'intégration, **après** V0.28 (`git merge --no-ff`, puis redémarrage de l'adaptateur : le
-  parcours rc5 servi gagne ses garde-fous). La suite complète sans échec est à constater à l'intégration.
-- **Bêta :** décider le lancement de la campagne (jeu n° 14 figé).
-- `claude-ntfy` v3 installé (`~/.local/bin`, copie versionnée dans `v028`) ; réception sur le téléphone à confirmer.
-- Aucune mission ne démarre seule.
-- Gestes à faire par le propriétaire : ouvrir un fichier téléchargé dans un tableur (C4) ; activer l'identité à J5.
-- **Avant la V1.0 :** essai réel de reprise par Codex ou Gemini CLI. La validation documentaire de L0 (13/13) ne le remplace pas.
+- **Tests manuels** de l'interface réelle : liste dans `docs/INTEGRATION-V028-M1C.md` § 4 (U1, U2, U10, U11, sélecteur,
+  bandeau, suggestions, C4 dans un vrai tableur, U14 le lendemain, U16).
+- **Bêta :** décider le lancement (jeu n° 14 figé). Non lancée.
+- **L7 :** validation du support externe chiffré (LUKS) et de la procédure (D1) ; montage fait par le propriétaire.
+- Proposition ntfy (identifiant de mission dans le message de fin) : décision du propriétaire.
+- Gestes : activer l'identité à J5.
+- **Avant la V1.0 :** essai réel de reprise par Codex ou Gemini CLI.
 - Essais V5 (quota) et V6 (deux sessions) de la boîte : à l'occasion d'une interruption naturelle seulement.
+- Aucune mission ne démarre seule.
 
 ## Prochaine action autorisée
 
 **Aucune sans instruction.** Ordre convenu (ADR-081, D2) :
-1. V0.28 : close, activation en attente ;
-2. M1-C : faite, intégration en attente ;
-3. bêta (préparée) (J1 à J5), avec la préparation de RC1 sur CPU pendant les bancs GPU ;
+1. V0.28 : **intégrée** (28/11) ;
+2. M1-C : **intégrée** (28/11) ;
+3. bêta J1 à J5 (préparée), avec la préparation de RC1 sur CPU pendant les bancs GPU ;
 4. RC1 ;
 5. campagne J6 de 14 jours ;
 6. V1.0.
@@ -99,38 +90,31 @@ Estimation : V1.0 pas avant la seconde quinzaine de janvier 2027, sans garantie.
 
 ## Décisions en vigueur (détail : `docs/DECISIONS.md`)
 
-- **ADR-079 (périmètre V1.0) :**
-  - D1 : identité obligatoire (J5) ;
-  - D2 : modes Rapide et Approfondi mesurés séparément ; modèle rapide inchangé sans preuve ;
-  - D3 : dernière tentative pour les outils de données (95 % sur un jeu neuf) ;
-  - D4 : graphiques Excel et PowerPoint, documents structurés ;
-  - D5 : usage exploratoire, puis campagne de 14 jours.
-- **ADR-080 / 081 (clôture des audits) :**
-  - sauvegarde LUKS hors machine, après validation ;
-  - aucun dépôt distant ;
-  - `AGENTS.md` comme référentiel commun ;
-  - deux bases documentaires (aide et administration) à J5, contrôle côté serveur ;
-  - identité visuelle propre, licence d'Open WebUI respectée ;
-  - smartphone en V1.1 par le réseau local, aucun changement réseau maintenant ;
-  - indépendance de Claude Code dès la V1.0 ;
-  - **pas d'agents simultanés** avant validation des mécanismes de concurrence ;
-  - pas de mission M9.
-- **ADR-082 (L0) :** le critère 10 de `release-check` porte sur `ETAT.md` (fraîcheur de moins de 24 h, 150 lignes au
-  plus, sections obligatoires).
+- **ADR-079 (périmètre V1.0) :** D1 identité obligatoire (J5) ; D2 modes Rapide et Approfondi mesurés séparément, modèle
+  rapide inchangé sans preuve ; D3 dernière tentative pour les outils de données (95 % sur un jeu neuf) ; D4 graphiques
+  Excel et PowerPoint, documents structurés ; D5 usage exploratoire, puis campagne de 14 jours.
+- **ADR-080 / 081 (clôture des audits) :** sauvegarde LUKS hors machine après validation ; aucun dépôt distant ;
+  `AGENTS.md` référentiel commun ; deux bases documentaires (aide et administration) à J5 ; identité visuelle propre,
+  licence d'Open WebUI respectée ; smartphone en V1.1 ; indépendance de Claude Code dès la V1.0 ; **pas d'agents
+  simultanés** avant validation des mécanismes de concurrence ; pas de mission M9.
+- **ADR-082 (L0) :** critère 10 de `release-check` sur `ETAT.md` (moins de 24 h, 150 lignes au plus, sections obligatoires).
+- **ADR-083 (28/11) :** intégration de V0.28 et M1-C ; budget approfondi inchangé ; profil rc5 = unité réelle (11 variables).
 
 ## Anomalies connues (registre unique : `docs/SYNTHESE-AUDITS-M1-M8.md`)
 
-**Réserve :** des tests verts ne règlent pas les anomalies de M1 (M1-R1 à M1-R4 : le parcours de production est peu
-couvert). Seule M1-C les traite.
+**Réserve :** M1-R1 à M1-R4 sont traitées par M1-C, désormais en production ; restent `test_v020_resilience` (copie de
+la base de surveillance, jeu figé à faire) et le repli de base nommé (décision après la V1.0).
 
 **Blocages de la V1.0 :**
-- L1 : V0.28 (accueil, sélecteur, messages, guide) ;
-- L2 : M1-C (tests du parcours réel, profil de production versionné) ;
+- L1 (V0.28) et L2 (M1-C) : intégrés ; reste la validation humaine de l'interface (§ En attente) ;
 - L3 : bêta J1 à J4 ;
 - L4 : J5, avec le portail sous session (M6-R6) et la base d'administration réservée (M8-R2) ;
 - L5 : exploitation et restauration (installateur 6/23 unités, verrouillage des environnements, bases WAL, rotation) ;
 - L6 : `ROLLBACK`, `INSTALLATIONS`, `ADMINISTRATION`, `SECURITY`, `ARCHITECTURE` à réécrire, `ROADMAP` à remplacer,
   fygo-docs à assainir.
+
+**Constaté le 28/11 :** premier appel du mode approfondi à froid > 150 s (chargement de qwen3.6 par le routeur ; le
+client peut abandonner avant la réponse).
 
 **Risque majeur :** L7, aucune copie hors machine. Reportés en V1.1 et après : lots L8 et L9.
 
@@ -139,12 +123,11 @@ couvert). Seule M1-C les traite.
 - La production lit l'arbre de travail : développer dans un clone (`~/experiments/…`) et faire les aperçus **seulement**
   par `scripts/essai.py` ; jamais de modification non commitée sur `main` (M7-R6).
 - **`ETAT.md` doit être réécrit à chaque fin de mission** : `release-check` échoue au-delà de 24 h.
-- Lus par le code, donc **à ne pas déplacer** :
-  - `docs/ROADMAP.md` (tableau de bord) ;
-  - les documents `docs/` dont le nom commence par `RAPPORT`, `AUDIT`, `NIGHT_REPORT`, `PROTOCOLE`… (page « À propos ») ;
-  - la liste de `release.DOCS`.
-- Ne jamais réindexer fygo-docs ni modifier un document indexé (`scripts/kb-fygo-docs.py`, liste `INCLUDE`) hors du lot
-  prévu.
+- **Toute nouvelle variable `FYGO_CHAT_*` dans l'unité de l'adaptateur doit entrer dans `chat/profil.py`** : sinon le
+  critère 3 de `release-check` échoue (dérive), et les tests du parcours la reçoivent.
+- Lus par le code, donc **à ne pas déplacer** : `docs/ROADMAP.md` ; les documents `docs/` dont le nom commence par
+  `RAPPORT`, `AUDIT`, `NIGHT_REPORT`, `PROTOCOLE`… ; la liste de `release.DOCS`.
+- Ne jamais réindexer fygo-docs ni modifier un document indexé (`scripts/kb-fygo-docs.py`, liste `INCLUDE`) hors du lot prévu.
 - GPU, systemd et services locaux ne sont joignables que **hors bac à sable** (Claude Code) ; verrou GPU
   `~/experiments/.gpu-bench.lock`.
-- Canal ntfy hors dépôt : `~/.local/share/claude-ntfy/config` (`NTFY_TOPIC=`, droits 600). Sans ce fichier, les notifications sont muettes.
+- Canal ntfy hors dépôt : `~/.local/share/claude-ntfy/config` (`NTFY_TOPIC=`, droits 600).
