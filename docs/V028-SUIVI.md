@@ -26,8 +26,8 @@ une seule validation complète finale. Reprendre à la première étape non coch
 Interdits : fusion vers main, production, services, bases de production, installation, dépôt distant, sous-agent.
 Point de reprise : la première étape non cochée ci-dessous.
 - [x] Open WebUI d'essai : bandeau, sélecteur, suggestions, mobile, navigation (captures owui-*.png) ; licence clause 4 lue (v0.13.3)
-- [ ] Mesure du mode approfondi (bras A ×1 / B ×2,5) — en cours
-- [ ] 8 scénarios restants (essai-j3 + M1)
-- [ ] Nettoyage, rapport V0.28 consolidé, ntfy
+- [x] Mesure du mode approfondi : ×2,5 non retenu (docs/V028-ESSAI-APPROFONDI.md)
+- [x] 8 scénarios restants : 8/8 après relecture (31/32 au total)
+- [x] Nettoyage, rapport V0.28 consolidé (eb7dd55), ntfy « étape »
 - [ ] M1-C
 - [ ] Préparation de la bêta (jeu 14)

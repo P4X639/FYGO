@@ -7,7 +7,8 @@
 #                                    UNE notification, jamais répétée ; jamais à la fin d'une étape intermédiaire
 #   claude-ntfy mission statut       état de la mission
 #   claude-ntfy on | off | status    activer / désactiver / état (missions ouvertes, alertes en attente, journal)
-#   claude-ntfy test KIND            envoi réel de test (autorisation | question | fin | erreur)
+#   claude-ntfy etape                fin d'une étape majeure d'une mission longue (jamais la fin de mission)
+#   claude-ntfy test KIND            envoi réel de test (autorisation | question | fin | etape | erreur)
 #
 # Règles : `Stop` n'annonce jamais une fin (il ne fait que renvoyer une fin de mission dont l'envoi a échoué) ;
 # « question » = outil AskUserQuestion, dialogues elicitation, agent bloqué ; AUCUNE notification sur inactivité
@@ -38,6 +39,7 @@ describe() {
     autorisation) PRIO=high;    TAG=lock;             MSG="Claude Code attend une autorisation." ;;
     question)     PRIO=high;    TAG=question;         MSG="Claude Code attend une réponse." ;;
     fin)          PRIO=default; TAG=white_check_mark; MSG="Claude Code a terminé la mission." ;;
+    etape)        PRIO=default; TAG=arrow_forward;    MSG="Claude Code a terminé une étape de la mission." ;;
     erreur)       PRIO=high;    TAG=warning;          MSG="Claude Code est bloqué par une erreur." ;;
     *) return 1 ;;
   esac
@@ -134,6 +136,7 @@ case "${1:-}" in
     echo "mission :"; sed 's/^/  /' "$MISSION" 2>/dev/null || echo "  aucune"
     echo "alertes en attente de réponse : $(cd "$ST" && ls armed.* 2>/dev/null | sed 's/armed\.//' | tr '\n' ' ')"
     echo "derniers événements :"; tail -n 12 "$LOG" 2>/dev/null ;;
+  etape) notify etape; tail -n 1 "$LOG" ;;        # fin d'une étape majeure (mission longue) ; anti-rafale de la catégorie
   test) k=${2:-fin}; describe "$k" || { echo "catégorie inconnue : $k" >&2; exit 2; }; post "$k"; tail -n 1 "$LOG" ;;
   *) sed -n '2,12p' "$0"; exit 2 ;;
 esac
