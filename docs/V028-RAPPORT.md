@@ -58,13 +58,13 @@ Ce passage n'a pas été relancé (pas de passage redondant). Les 11/11 seront v
 
 ## 5. Limites restantes
 
-- Interface Open WebUI non vue par l'agent : bandeau, sélecteur simplifié et suggestions vérifiés par l'API et le code, pas à l'écran.
+- Interface Open WebUI vue par l'agent **sur une instance d'essai seulement** (:8098) ; en production, après activation.
 - La navigation commune des pages secondaires (`ui.js`, 8 entrées V0.24) n'a pas été réduite ; seul l'accueil l'est.
 - Aucun compteur ntfy des signalements : le noyau n'a pas de mécanisme ntfy (l'outil `claude-ntfy` sert au développement).
 - Sans identité web (`[ui] auth` absent), seul `/signaler` dans le chat permet de signaler ; le formulaire du portail exige une session.
 - Les messages techniques du parcours rc5 (« Sources citées », appel d'outil `_⚙ kb_search…`) restent.
 - U3, U4, U7, U8, U14, U16 : contrôle humain.
-- Ces corrections **ne résolvent pas** les anomalies M1 (réserve du propriétaire).
+- Ces corrections **ne résolvent pas** les anomalies M1 (réserve du propriétaire) : traitées par M1-C, branche `m1c` (`docs/M1C-RAPPORT.md`).
 
 ## 6. Proposition d'activation (à décider par le propriétaire)
 
