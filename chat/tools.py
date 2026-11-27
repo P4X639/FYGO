@@ -1140,7 +1140,8 @@ REGISTRY += [
               "titre": S, "texte": {"type": "string", "description": "texte rédigé, sans chiffre inventé"},
               "tableaux": {"type": "array", "items": _TAB}}}}},
          # sans effet hors de l'espace temporaire du compte (comme data_analyse et son rapport) : pas de « oui » requis
-         ("format", "titre", "sections"), _livrables_on, _produire, timeout=60,
+         # V0.25 : ses tableaux exigent les outils de données ; sans eux, les fichiers passent par chat/livrables_chat.py
+         ("format", "titre", "sections"), lambda a: _livrables_on(a) and _data_on(a), _produire, timeout=60,
          hint="produire_fichier pour remettre un fichier (Excel, Word, PowerPoint, PDF, CSV) : appelle d'abord l'outil de données "
               "qui calcule les chiffres, puis désigne ses tableaux par leur numéro R n ; recopie le lien rendu tel quel"),
     Tool("document_tableaux", "Extraction en LECTURE SEULE des tableaux et lignes de texte d'un document de l'espace documentaire "
