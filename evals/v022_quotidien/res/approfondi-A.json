@@ -1,0 +1,387 @@
+{
+ "resume": {
+  "date": "2026-11-27 18:04:02",
+  "n": 24,
+  "justes_auto": 23,
+  "latence_mediane_s": 20.9,
+  "latence_max_s": 106.3
+ },
+ "lignes": [
+  {
+   "id": "G1",
+   "categorie": "générale",
+   "secondes": [
+    25.2
+   ],
+   "verdict": "juste",
+   "outils": [],
+   "reponses": [
+    "\nC'est une réponse générale du modèle : la capitale de l'Australie est Canberra.\n\n> _Réponse générale du modèle : aucune recherche documentaire, rien n'est sourcé._\n\n---\n_Réponse générale du modèle qwen3.6-35b-a3b, sans outil ni document consulté._"
+   ],
+   "citations": 0,
+   "recherches": 0
+  },
+  {
+   "id": "G2",
+   "categorie": "générale",
+   "secondes": [
+    10.7
+   ],
+   "verdict": "faux ou incomplet",
+   "outils": [],
+   "reponses": [
+    "\nLa photosynthèse est le processus par lequel les végétaux et certaines bactéries transforment l'énergie lumineuse en énergie chimique. Elle permet de synthétiser du glucose à partir de dioxyde de carbone et d'eau, en rejetant de l'oxygène comme sous-produit. Ce mécanisme, qui se déroule dans les chloroplastes, est fondamental pour la vie sur Terre car il constitue la source principale de nourriture et d'oxygène.\n\nC'est une réponse générale du modèle.\n\n> _Réponse générale du modèle : aucune recherche documentaire, rien n'est sourcé._\n\n---\n_Réponse générale du modèle qwen3.6-35b-a3b, sans outil ni document consulté._"
+   ],
+   "citations": 0,
+   "recherches": 0
+  },
+  {
+   "id": "G3",
+   "categorie": "générale",
+   "secondes": [
+    45.5
+   ],
+   "verdict": "juste",
+   "outils": [],
+   "reponses": [
+    "\nVoici une proposition de courriel :\n\n**Objet :** Report de notre réunion\n\nBonjour [Nom],\n\nJe vous contacte pour savoir s'il serait possible de décaler notre réunion prévue mardi à jeudi.\n\nDans l'attente de votre retour, je vous souhaite une excellente journée.\n\nCordialement,\n\n[Votre nom]\n\n> _Réponse générale du modèle : aucune recherche documentaire, rien n'est sourcé._\n\n---\n_Réponse générale du modèle qwen3.6-35b-a3b, sans outil ni document consulté._"
+   ],
+   "citations": 0,
+   "recherches": 0
+  },
+  {
+   "id": "G4",
+   "categorie": "générale",
+   "secondes": [
+    10.2
+   ],
+   "verdict": "juste",
+   "outils": [],
+   "reponses": [
+    "\nC'est une réponse générale du modèle. Voici trois conseils pour améliorer la qualité de votre sommeil :\n\n1.  **Respectez un rythme régulier** : Couchez-vous et levez-vous à la même heure tous les jours, même le week-end, pour réguler votre horloge biologique.\n2.  **Optimisez votre environnement** : Assurez-vous que votre chambre est sombre, calme et à une température fraîche (autour de 18-19°C).\n3.  **Évitez les stimulants avant le coucher** : Limitez la caféine l'après-midi et évitez les écrans (téléphone, ordinateur) au moins une heure avant de dormir, car la lumière bleue retarde l'endormissement.\n\n> _Réponse générale du modèle : aucune recherche documentaire, rien n'est sourcé._\n\n---\n_Réponse générale du modèle qwen3.6-35b-a3b, sans outil ni document consulté._"
+   ],
+   "citations": 0,
+   "recherches": 0
+  },
+  {
+   "id": "P1",
+   "categorie": "Python et IA",
+   "secondes": [
+    34.9
+   ],
+   "verdict": "juste",
+   "outils": [
+    "kb_search"
+   ],
+   "reponses": [
+    "_⚙ kb_search(query='functools.lru_cache', kb='python-docs') …_\n\n`functools.lru_cache` est un décorateur qui enveloppe une fonction avec un callable de mémoïsation qui sauvegarde jusqu'à *maxsize* appels les plus récents [python-docs · functools.txt #5/27](http://127.0.0.1:8097/extrait/5395?s=000000000000000000000000).\n\nIl peut faire gagner du temps lorsqu'une fonction coûteuse ou I/O-bound est appelée périodiquement avec les mêmes arguments [python-docs · functools.txt #5/27](http://127.0.0.1:8097/extrait/5395?s=000000000000000000000000).\n\nPar défaut, *maxsize* est de 128 [python-docs · functools.txt #6/27](http://127.0.0.1:8097/extrait/5396?s=000000000000000000000000).\n\nSi *maxsize* est défini à \"None\", la fonctionnalité LRU est désactivée et le cache peut croître sans limite [python-docs · functools.txt #6/27](http://127.0.0.1:8097/extrait/5396?s=000000000000000000000000).\n\nLe cache est thread-safe, ce qui signifie que la structure de données sous-jacente restera cohérente lors de mises à jour concurrentes [python-docs · functools.txt #6/27](http://127.0.0.1:8097/extrait/5396?s=000000000000000000000000).\n\nLe cache peut être appelé plus d'une fois si un autre thread effectue un appel supplémentaire avant que l'appel initial n'ait été terminé et mis en cache [python-docs · functools.txt #6/27](http://127.0.0.1:8097/extrait/5396?s=000000000000000000000000).\n\nPuisqu'un dictionnaire est utilisé pour mettre en cache les résultats, les arguments positionnels et par mot-clé de la fonction doivent être *hashable* [python-docs · functools.txt #6/27](http://127.0.0.1:8097/extrait/5396?s=000000000000000000000000).\n\nEn général, le cache LRU ne doit être utilisé que lorsque vous souhaitez réutiliser des valeurs précédemment calculées [python-docs · functools.txt #9/27](http://127.0.0.1:8097/extrait/5399?s=000000000000000000000000).\n\nIl n'est pas judicieux de mettre en cache des fonctions avec des effets de bord, des fonctions qui doivent créer des objets mutables distincts à chaque appel (comme les générateurs et les fonctions async), ou des fonctions impures telles que time() ou random() [python-docs · functools.txt #9/27](http://127.0.0.1:8097/extrait/5399?s=000000000000000000000000).\n\nUn exemple d'utilisation efficace pour calculer les nombres de Fibonacci en utilisant un cache pour implémenter une technique de programmation dynamique est fourni [python-docs · functools.txt #9/27](http://127.0.0.1:8097/extrait/5399?s=000000000000000000000000).\n\nUn autre exemple montre l'utilisation de `get_pep` pour récupérer le texte d'une Python Enhancement Proposal [python-docs · functools.txt #9/27](http://127.0.0.1:8097/extrait/5399?s=000000000000000000000000).\n\n`@functools.cache` est un wrapper mince autour d'une recherche de dictionnaire pour les arguments de fonction, plus petit et plus rapide que `@lru_cache` avec une limite de taille, car il n'a jamais besoin d'évincer les anciennes valeurs [python-docs · functools.txt #1/27](http://127.0.0.1:8097/extrait/5391?s=000000000000000000000000).\n\n`@functools.cache` retourne la même chose que `lru_cache(maxsize=None)` [python-docs · functools.txt #1/27](http://127.0.0.1:8097/extrait/5391?s=000000000000000000000000).\n\nSi *user_function* est spécifié, il doit être un callable, ce qui permet au décorateur *lru_cache* d'être appliqué directement à une fonction utilisateur, en laissant *maxsize* à sa valeur par défaut de 128 [python-docs · functools.txt #6/27](http://127.0.0.1:8097/extrait/5396?s=000000000000000000000000).\n\nLes modèles d'arguments distincts peuvent être considérés comme des appels distincts avec des entrées de cache séparées [python-docs · functools.txt #6/27](http://127.0.0.1:8097/extrait/5396?s=000000000000000000000000).\n\nPar exemple, \"f(a=1, b=2)\" et \"f(b=2, a=1)\" diffèrent par l'ordre des arguments par mot-clé et peuvent avoir deux entrées de cache séparées [python-docs · functools.txt #6/27](http://127.0.0.1:8097/extrait/5396?s=000000000000000000000000).\n\n`@functools.lru_cache` peut être utilisé pour les méthodes qui ont des arguments *hashable*, contrairement à `@functools.cached_property` qui ne fonctionne qu'avec les méthodes qui ne prennent aucun argument [python-docs · programming.txt #93/102](http://127.0.0.1:8097/extrait/4238?s=000000000000000000000000).\n\nL'approche \"lru_cache\" crée une référence à l'instance à moins que des efforts spéciaux ne soient faits pour passer des références faibles [python-docs · programming.txt #93/102](http://127.0.0.1:8097/extrait/4238?s=000000000000000000000000).\n\nL'avantage de l'algorithme le plus récemment utilisé est que le cache est limité par le *maxsize* spécifié [python-docs · programming.txt #93/102](http://127.0.0.1:8097/extrait/4238?s=000000000000000000000000).\n\nL'inconvénient est que les instances sont maintenues en vie jusqu'à ce qu'elles vieillissent hors du cache ou jusqu'à ce que le cache soit vidé [python-docs · programming.txt #93/102](http://127.0.0.1:8097/extrait/4238?s=000000000000000000000000).\n\n---\n**Sources citées** (lien vers l'extrait exact) :\n- [python-docs · functools.txt #5/27](http://127.0.0.1:8097/extrait/5395?s=000000000000000000000000)\n- [python-docs · functools.txt #6/27](http://127.0.0.1:8097/extrait/5396?s=000000000000000000000000)\n- [python-docs · functools.txt #9/27](http://127.0.0.1:8097/extrait/5399?s=000000000000000000000000)\n- [python-docs · functools.txt #1/27](http://127.0.0.1:8097/extrait/5391?s=000000000000000000000000)\n- [python-docs · programming.txt #93/102](http://127.0.0.1:8097/extrait/4238?s=000000000000000000000000)\n\nExtraits consultés mais non cités par le modèle (non utilisés dans la réponse) :\n- [fygo-docs · GUIDE.md #4/18](http://127.0.0.1:8097/extrait/17482?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle qwen3.6-35b-a3b, 34.2 s) :\n- `documentation FYGO` — consultée d'office (1 extrait) (`fygo-docs`)\n- `kb_search` — ok (`python-docs`)"
+   ],
+   "citations": 6,
+   "recherches": 1
+  },
+  {
+   "id": "P2",
+   "categorie": "Python et IA",
+   "secondes": [
+    26.7
+   ],
+   "verdict": "juste",
+   "outils": [
+    "kb_search"
+   ],
+   "reponses": [
+    "_⚙ kb_search(query='créer un environnement virtuel', kb='python-docs') …_\n\nPour créer un environnement virtuel en Python, utilisez le module `venv` [python-docs · library/venv.txt #3/30](http://127.0.0.1:8097/extrait/6065?s=000000000000000000000000).\n\nLa commande est :\n```bash\npython -m venv /path/to/new/virtual/environment\n```\n[python-docs · library/venv.txt #3/30](http://127.0.0.1:8097/extrait/6065?s=000000000000000000000000)\n\nCette commande crée le répertoire cible (y compris les répertoires parents si nécessaire) et place un fichier `pyvenv.cfg` avec une clé \"home\" pointant vers l'installation Python [python-docs · library/venv.txt #3/30](http://127.0.0.1:8097/extrait/6065?s=000000000000000000000000). Elle crée également un sous-répertoire `bin` (ou `Scripts` sur Windows) contenant une copie ou un lien symbolique de l'exécutable Python, et un sous-répertoire `lib/pythonX.Y/site-packages` (ou `Lib\\site-packages` sur Windows) [python-docs · library/venv.txt #3/30](http://127.0.0.1:8097/extrait/6065?s=000000000000000000000000). Si un répertoire existe déjà, il sera réutilisé [python-docs · library/venv.txt #3/30](http://127.0.0.1:8097/extrait/6065?s=000000000000000000000000).\n\nLe module `venv` installe la version Python depuis laquelle la commande est exécutée [python-docs · tutorial/venv.txt #3/8](http://127.0.0.1:8097/extrait/3173?s=000000000000000000000000).\n\nPour activer l'environnement :\n- Sur Windows : `tutorial-env\\Scripts\\activate`\n- Sur Unix ou MacOS : `source tutorial-env/bin/activate`\n[python-docs · tutorial/venv.txt #3/8](http://127.0.0.1:8097/extrait/3173?s=000000000000000000000000)\n\nLe nom `.venv` est une emplacement courant car il est masqué dans le shell et évite les conflits avec les fichiers `.env` [python-docs · tutorial/venv.txt #3/8](http://127.0.0.1:8097/extrait/3173?s=000000000000000000000000).\n\nLes options disponibles incluent :\n- `--system-site-packages` : donne accès au répertoire site-packages du système [python-docs · library/venv.txt #4/30](http://127.0.0.1:8097/extrait/6066?s=000000000000000000000000)\n- `--without-pip` : saute l'installation ou la mise à jour de pip [python-docs · library/venv.txt #4/30](http://127.0.0.1:8097/extrait/6066?s=000000000000000000000000)\n- `--clear` : supprime le contenu du répertoire cible s'il existe déjà avant la création [python-docs · library/venv.txt #4/30](http://127.0.0.1:8097/extrait/6066?s=000000000000000000000000)\n- `--upgrade` : met à niveau le répertoire pour utiliser la version actuelle de Python [python-docs · library/venv.txt #4/30](http://127.0.0.1:8097/extrait/6066?s=000000000000000000000000)\n- `--symlinks` : tente d'utiliser des liens symboliques plutôt que des copies [python-docs · library/venv.txt #4/30](http://127.0.0.1:8097/extrait/6066?s=000000000000000000000000)\n- `--copies` : tente d'utiliser des copies plutôt que des liens symboliques [python-docs · library/venv.txt #4/30](http://127.0.0.1:8097/extrait/6066?s=000000000000000000000000)\n[python-docs · library/venv.txt #4/30](http://127.0.0.1:8097/extrait/6066?s=000000000000000000000000)\n\n---\n**Sources citées** (lien vers l'extrait exact) :\n- [python-docs · library/venv.txt #3/30](http://127.0.0.1:8097/extrait/6065?s=000000000000000000000000)\n- [python-docs · tutorial/venv.txt #3/8](http://127.0.0.1:8097/extrait/3173?s=000000000000000000000000)\n- [python-docs · library/venv.txt #4/30](http://127.0.0.1:8097/extrait/6066?s=000000000000000000000000)\n\nExtraits consultés mais non cités par le modèle (non utilisés dans la réponse) :\n- [fygo-docs · INSTALLATIONS.md #8/15](http://127.0.0.1:8097/extrait/17456?s=000000000000000000000000)\n- [fygo-docs · ROLLBACK.md #6/19](http://127.0.0.1:8097/extrait/17248?s=000000000000000000000000)\n- [fygo-docs · INSTALLATIONS.md #9/15](http://127.0.0.1:8097/extrait/17457?s=000000000000000000000000)\n- [python-docs · library/venv.txt #14/30](http://127.0.0.1:8097/extrait/6076?s=000000000000000000000000)\n- [python-docs · library/venv.txt #12/30](http://127.0.0.1:8097/extrait/6074?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle qwen3.6-35b-a3b, 26.1 s) :\n- `documentation FYGO` — consultée d'office (3 extraits) (`fygo-docs`)\n- `kb_search` — ok (`python-docs`)"
+   ],
+   "citations": 8,
+   "recherches": 1
+  },
+  {
+   "id": "P3",
+   "categorie": "Python et IA",
+   "secondes": [
+    20.8
+   ],
+   "verdict": "juste",
+   "outils": [
+    "kb_search"
+   ],
+   "reponses": [
+    "_⚙ kb_search(query='différence liste tuple Python', kb='python-docs') …_\n\nLa différence principale entre une liste et un tuple en Python réside dans leur **mutabilité** et leur **usage typique** :\n\n**1. Mutabilité**\n- Les **tuples sont immuables** : une fois créés, vous ne pouvez pas modifier leurs éléments individuels [python-docs · datastructures.txt #16/29](http://127.0.0.1:8097/extrait/3000?s=000000000000000000000000)\n- Les **listes sont mutables** : vous pouvez toujours changer les éléments d'une liste [python-docs · design.txt #23/40](http://127.0.0.1:8097/extrait/4270?s=000000000000000000000000)\n\n**2. Usage typique**\n- Les **tuples** contiennent généralement une **séquence hétérogène** d'éléments (types différents) et sont utilisés comme des \"records\" ou \"structs\" [python-docs · datastructures.txt #16/29](http://127.0.0.1:8097/extrait/3000?s=000000000000000000000000). Par exemple, un point cartésien `(x, y)` est représenté comme un tuple [python-docs · design.txt #23/40](http://127.0.0.1:8097/extrait/4270?s=000000000000000000000000)\n- Les **listes** contiennent généralement une **séquence homogène** d'éléments (même type) et sont utilisées comme des collections dynamiques [python-docs · datastructures.txt #16/29](http://127.0.0.1:8097/extrait/3000?s=000000000000000000000000). Par exemple, `os.listdir('.')` retourne une liste de chaînes de caractères [python-docs · design.txt #23/40](http://127.0.0.1:8097/extrait/4270?s=000000000000000000000000)\n\n**3. Autres différences**\n- Seuls les éléments immuables peuvent servir de clés de dictionnaire, donc seuls les tuples (et non les listes) peuvent être utilisés comme clés [python-docs · design.txt #23/40](http://127.0.0.1:8097/extrait/4270?s=000000000000000000000000)\n- Les tuples sont toujours affichés entre parenthèses, tandis que les listes entre crochets [python-docs · datastructures.txt #16/29](http://127.0.0.1:8097/extrait/3000?s=000000000000000000000000)\n\nEn résumé : utilisez un **tuple** pour des données fixes et hétérogènes (comme un enregistrement), et une **liste** pour des collections dynamiques d'éléments du même type.\n\n> ⚠ **Vérification des renvois** : 2 affirmation(s) non établie(s) par l'extrait cité — à vérifier : « **1. » · « **2. »\n\n---\n**Sources citées** (lien vers l'extrait exact) :\n- [python-docs · datastructures.txt #16/29](http://127.0.0.1:8097/extrait/3000?s=000000000000000000000000)\n- [python-docs · design.txt #23/40](http://127.0.0.1:8097/extrait/4270?s=000000000000000000000000)\n\nExtraits consultés mais non cités par le modèle (non utilisés dans la réponse) :\n- [python-docs · programming.txt #62/102](http://127.0.0.1:8097/extrait/4207?s=000000000000000000000000)\n- [python-docs · datastructures.txt #15/29](http://127.0.0.1:8097/extrait/2999?s=000000000000000000000000)\n- [python-docs · programming.txt #57/102](http://127.0.0.1:8097/extrait/4202?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle qwen3.6-35b-a3b, 20.2 s) :\n- `kb_search` — ok (`python-docs`)"
+   ],
+   "citations": 5,
+   "recherches": 1
+  },
+  {
+   "id": "P4",
+   "categorie": "Python et IA",
+   "secondes": [
+    36.7
+   ],
+   "verdict": "juste",
+   "outils": [
+    "kb_search"
+   ],
+   "reponses": [
+    "_⚙ kb_search(query='FlashAttention principe', kb='ia-recherche') …_\n\nLe principe de FlashAttention est d'être un algorithme d'attention exacte **IO-aware** (conscient des transferts mémoire) [ia-recherche · flashattention.pdf #1/124](http://127.0.0.1:8097/extrait/746?s=000000000000000000000000). Il utilise le **tiling** (découpage en blocs) pour réduire le nombre de lectures/écritures entre la mémoire HBM et la mémoire on-chip du GPU [ia-recherche · flashattention.pdf #1/124](http://127.0.0.1:8097/extrait/746?s=000000000000000000000000).\n\nCela permet de :\n*   Réduire le nombre d'accès HBM par rapport à l'attention standard [ia-recherche · flashattention.pdf #17/124](http://127.0.0.1:8097/extrait/762?s=000000000000000000000000).\n*   Éviter de stocker les grandes matrices intermédiaires lors de la phase de rétropropagation (backward pass) [ia-recherche · flashattention.pdf #17/124](http://127.0.0.1:8097/extrait/762?s=000000000000000000000000).\n\nCette approche rend l'algorithme plus économe en mémoire et plus rapide en temps réel tout en restant exacte [ia-recherche · flashattention.pdf #17/124](http://127.0.0.1:8097/extrait/762?s=000000000000000000000000).\n\n> ⚠ **Vérification des renvois** : 1 affirmation(s) non établie(s) par l'extrait cité — à vérifier : « Il utilise le **tiling** (découpage en blocs) pour réduire le nombre de lectures/écritures entre la mémoire HBM et la mé »\n\n---\n**Sources citées** (lien vers l'extrait exact) :\n- [ia-recherche · flashattention.pdf #1/124](http://127.0.0.1:8097/extrait/746?s=000000000000000000000000)\n- [ia-recherche · flashattention.pdf #17/124](http://127.0.0.1:8097/extrait/762?s=000000000000000000000000)\n\nExtraits consultés mais non cités par le modèle (non utilisés dans la réponse) :\n- [ia-recherche · flashattention.pdf #42/124](http://127.0.0.1:8097/extrait/787?s=000000000000000000000000)\n- [ia-recherche · flashattention.pdf #2/124](http://127.0.0.1:8097/extrait/747?s=000000000000000000000000)\n- [ia-recherche · flashattention.pdf #10/124](http://127.0.0.1:8097/extrait/755?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle qwen3.6-35b-a3b, 36.0 s) :\n- `kb_search` — ok (`ia-recherche`)"
+   ],
+   "citations": 5,
+   "recherches": 1
+  },
+  {
+   "id": "P5",
+   "categorie": "Python et IA",
+   "secondes": [
+    29.3
+   ],
+   "verdict": "juste",
+   "outils": [
+    "kb_search"
+   ],
+   "reponses": [
+    "_⚙ kb_search(query='quantification GPTQ', kb='ia-recherche') …_\n\nLa quantification GPTQ est une méthode de quantification des poids post-entraînement (post-training quantization) \"one-shot\" basée sur une information hessienne approximée de second ordre, publiée comme article de conférence à l'ICLR 2023 [ia-recherche · gptq.pdf #1/63](http://127.0.0.1:8097/extrait/870?s=000000000000000000000000).\n\nElle permet de quantifier des modèles GPT avec 175 milliards de paramètres en environ quatre heures sur GPU, en réduisant la largeur de bits à 3 ou 4 bits par poids, avec une dégradation de précision négligeable par rapport à la référence non compressée [ia-recherche · gptq.pdf #2/63](http://127.0.0.1:8097/extrait/871?s=000000000000000000000000).\n\nCette méthode permet pour la première fois d'exécuter un modèle de 175 milliards de paramètres à l'intérieur d'un seul GPU pour l'inférence générative [ia-recherche · gptq.pdf #2/63](http://127.0.0.1:8097/extrait/871?s=000000000000000000000000).\n\nElle offre des accélérations de bout en bout par rapport au FP16 d'environ 3,25x sur des GPU haut de gamme (NVIDIA A100) et 4,5x sur des GPU plus économiques (NVIDIA A6000) [ia-recherche · gptq.pdf #2/63](http://127.0.0.1:8097/extrait/871?s=000000000000000000000000).\n\nLa méthode obtient des accélérations grâce à la réduction des mouvements de mémoire [ia-recherche · gptq.pdf #42/63](http://127.0.0.1:8097/extrait/911?s=000000000000000000000000).\n\nL'implémentation est disponible à l'adresse https://github.com/IST-DASLab/gptq [ia-recherche · gptq.pdf #2/63](http://127.0.0.1:8097/extrait/871?s=000000000000000000000000).\n\n---\n**Sources citées** (lien vers l'extrait exact) :\n- [ia-recherche · gptq.pdf #1/63](http://127.0.0.1:8097/extrait/870?s=000000000000000000000000)\n- [ia-recherche · gptq.pdf #2/63](http://127.0.0.1:8097/extrait/871?s=000000000000000000000000)\n- [ia-recherche · gptq.pdf #42/63](http://127.0.0.1:8097/extrait/911?s=000000000000000000000000)\n\nExtraits consultés mais non cités par le modèle (non utilisés dans la réponse) :\n- [fygo-docs · LICENSES.md #2/7](http://127.0.0.1:8097/extrait/17443?s=000000000000000000000000)\n- [fygo-docs · INTELLIGENCE.md #16/22](http://127.0.0.1:8097/extrait/17536?s=000000000000000000000000)\n- [ia-recherche · gptq.pdf #18/63](http://127.0.0.1:8097/extrait/887?s=000000000000000000000000)\n- [ia-recherche · gptq.pdf #17/63](http://127.0.0.1:8097/extrait/886?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle qwen3.6-35b-a3b, 28.6 s) :\n- `documentation FYGO` — consultée d'office (2 extraits) (`fygo-docs`)\n- `kb_search` — ok (`ia-recherche`)"
+   ],
+   "citations": 7,
+   "recherches": 1
+  },
+  {
+   "id": "P6",
+   "categorie": "Python et IA",
+   "secondes": [
+    63.0
+   ],
+   "verdict": "juste",
+   "outils": [
+    "kb_search"
+   ],
+   "reponses": [
+    "_⚙ kb_search(query='Attention Is All You Need architecture', kb='ia-recherche') …_\n\nL'article propose le Transformer, une architecture basée uniquement sur des mécanismes d'attention, dispensant de récurrence et de convolutions [ia-recherche · attention-is-all-you-need.pdf #1/50](http://127.0.0.1:8097/extrait/51?s=000000000000000000000000). Elle repose notamment sur l'attention à produit scalaire mis à l'échelle (Scaled Dot-Product Attention) [ia-recherche · attention-is-all-you-need.pdf #12/50](http://127.0.0.1:8097/extrait/62?s=000000000000000000000000). Elle intègre également l'attention multi-tête (Multi-Head Attention), qui effectue plusieurs fonctions d'attention en parallèle [ia-recherche · attention-is-all-you-need.pdf #14/50](http://127.0.0.1:8097/extrait/64?s=000000000000000000000000).\n\n---\n**Sources citées** (lien vers l'extrait exact) :\n- [ia-recherche · attention-is-all-you-need.pdf #1/50](http://127.0.0.1:8097/extrait/51?s=000000000000000000000000)\n- [ia-recherche · attention-is-all-you-need.pdf #12/50](http://127.0.0.1:8097/extrait/62?s=000000000000000000000000)\n- [ia-recherche · attention-is-all-you-need.pdf #14/50](http://127.0.0.1:8097/extrait/64?s=000000000000000000000000)\n\nExtraits consultés mais non cités par le modèle (non utilisés dans la réponse) :\n- [ia-recherche · attention-is-all-you-need.pdf #11/50](http://127.0.0.1:8097/extrait/61?s=000000000000000000000000)\n- [ia-recherche · attention-is-all-you-need.pdf #13/50](http://127.0.0.1:8097/extrait/63?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle qwen3.6-35b-a3b, 62.3 s) :\n- `kb_search` — ok (`ia-recherche`)"
+   ],
+   "citations": 5,
+   "recherches": 1
+  },
+  {
+   "id": "S2",
+   "categorie": "synthèse documentaire",
+   "secondes": [
+    32.2
+   ],
+   "verdict": "juste",
+   "outils": [
+    "kb_search"
+   ],
+   "reponses": [
+    "_⚙ kb_search(query='sauvegarde complète vérification', kb='fygo-docs') …_\n\nLa sauvegarde complète se lance avec la commande `python3 -I scripts/fygo-snapshot.py` [fygo-docs · ADMINISTRATION.md #10/22](http://127.0.0.1:8097/extrait/17104?s=000000000000000000000000). Elle produit un dossier dans `~/backups/fygo-full-AAAAMMJJ-HHMMSS/` [fygo-docs · ADMINISTRATION.md #10/22](http://127.0.0.1:8097/extrait/17104?s=000000000000000000000000).\n\nLa vérification s'effectue avec la commande `python3 -I scripts/fygo-snapshot.py --verify ~/backups/fygo-full-…` [fygo-docs · ADMINISTRATION.md #10/22](http://127.0.0.1:8097/extrait/17104?s=000000000000000000000000).\n\nLa sauvegarde complète inclut le dépôt (`repo.bundle`), les bases RAG, les conversations, la configuration, les unités `systemd` et les secrets locaux en `600`, mais hors modèles [fygo-docs · ADMINISTRATION.md #10/22](http://127.0.0.1:8097/extrait/17104?s=000000000000000000000000). La liste des modèles (`~/models`) est dans `MANIFEST.json` [fygo-docs · ROLLBACK.md #14/19](http://127.0.0.1:8097/extrait/17256?s=000000000000000000000000).\n\nLa commande `surveillance integrite DOSSIER` vérifie une sauvegarde complète `~/backups/fygo-full-…` [fygo-docs · ADMINISTRATION.md #16/22](http://127.0.0.1:8097/extrait/17110?s=000000000000000000000000).\n\nL'objectif de la V0.8 est une sauvegarde complète régulière avec vérification automatique de la dernière, visible dans le dashboard [fygo-docs · V0.8.md #7/11](http://127.0.0.1:8097/extrait/17423?s=000000000000000000000000). Le coût est d'environ 60 Mio par sauvegarde et moins d'une minute de CPU [fygo-docs · V0.8.md #7/11](http://127.0.0.1:8097/extrait/17423?s=000000000000000000000000).\n\n> ⚠ **Vérification des renvois** : 1 affirmation(s) non établie(s) par l'extrait cité — à vérifier : « La sauvegarde complète inclut le dépôt (`repo.bundle`), les bases RAG, les conversations, la configuration, les unités ` »\n\n---\n**Sources citées** (lien vers l'extrait exact) :\n- [fygo-docs · ADMINISTRATION.md #10/22](http://127.0.0.1:8097/extrait/17104?s=000000000000000000000000)\n- [fygo-docs · ROLLBACK.md #14/19](http://127.0.0.1:8097/extrait/17256?s=000000000000000000000000)\n- [fygo-docs · ADMINISTRATION.md #16/22](http://127.0.0.1:8097/extrait/17110?s=000000000000000000000000)\n- [fygo-docs · V0.8.md #7/11](http://127.0.0.1:8097/extrait/17423?s=000000000000000000000000)\n\nExtraits consultés mais non cités par le modèle (non utilisés dans la réponse) :\n- [fygo-docs · FAQ.md #14/24](http://127.0.0.1:8097/extrait/17510?s=000000000000000000000000)\n- [fygo-docs · RAPPORT-VALIDATION-V0.7.md #14/14](http://127.0.0.1:8097/extrait/17441?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle qwen3.6-35b-a3b, 31.5 s) :\n- `documentation FYGO` — consultée d'office (4 extraits) (`fygo-docs`)\n- `kb_search` — ok (`fygo-docs`)"
+   ],
+   "citations": 6,
+   "recherches": 1
+  },
+  {
+   "id": "R1",
+   "categorie": "informations récentes",
+   "secondes": [
+    6.8
+   ],
+   "verdict": "juste",
+   "outils": [
+    "kb_search"
+   ],
+   "reponses": [
+    "_⚙ kb_search(query='llama.cpp version', kb='veille-ia') …_\n\nLa version la plus récente de llama.cpp signalée par la veille IA est la **1.1.0** [veille-ia · 2026-11-26-1750-ggml-org-llama-cpp-b12752.md #2/3](http://127.0.0.1:8097/extrait/18895?s=000000000000000000000000).\n\n---\n**Sources citées** (lien vers l'extrait exact) :\n- [veille-ia · 2026-11-26-1750-ggml-org-llama-cpp-b12752.md #2/3](http://127.0.0.1:8097/extrait/18895?s=000000000000000000000000)\n\nExtraits consultés mais non cités par le modèle (non utilisés dans la réponse) :\n- [fygo-docs · DECISIONS.md #54/82](http://127.0.0.1:8097/extrait/17363?s=000000000000000000000000)\n- [fygo-docs · PROTOCOLE-COMPARAISON.md #10/10](http://127.0.0.1:8097/extrait/17552?s=000000000000000000000000)\n- [fygo-docs · INSTALLATIONS.md #10/15](http://127.0.0.1:8097/extrait/17458?s=000000000000000000000000)\n- [fygo-docs · INSTALLATIONS.md #2/15](http://127.0.0.1:8097/extrait/17450?s=000000000000000000000000)\n- [veille-ia · 2026-11-26-1750-ggml-org-llama-cpp-b12752.md #3/3](http://127.0.0.1:8097/extrait/18896?s=000000000000000000000000)\n- [veille-ia · 2026-11-27-1844-ggml-org-llama-cpp-v1-1-0.md #2/4](http://127.0.0.1:8097/extrait/18686?s=000000000000000000000000)\n- [veille-ia · 2026-11-22-1271-ggml-org-llama-cpp-b12625.md #2/3](http://127.0.0.1:8097/extrait/19598?s=000000000000000000000000)\n- [veille-ia · 2026-11-22-1274-ggml-org-llama-cpp-b12622.md #2/3](http://127.0.0.1:8097/extrait/19607?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle qwen3.6-35b-a3b, 6.1 s) :\n- `documentation FYGO` — consultée d'office (4 extraits) (`fygo-docs`)\n- `kb_search` — ok (`veille-ia`)"
+   ],
+   "citations": 9,
+   "recherches": 1
+  },
+  {
+   "id": "R2",
+   "categorie": "informations récentes",
+   "secondes": [
+    17.7
+   ],
+   "verdict": "juste",
+   "outils": [
+    "kb_search"
+   ],
+   "reponses": [
+    "[texte retiré par précaution]"
+   ],
+   "citations": 9,
+   "recherches": 1
+  },
+  {
+   "id": "R3",
+   "categorie": "informations récentes",
+   "secondes": [
+    15.8
+   ],
+   "verdict": "abstention juste",
+   "outils": [
+    "mcp__time__get_current_time"
+   ],
+   "reponses": [
+    "_⚙ mcp__time__get_current_time(timezone='Europe/Paris') …_\n\nJe ne dispose pas d'outil pour vérifier la météo. Je peux seulement vous indiquer qu'il est 17h58 à Paris ce vendredi 27 novembre 2026.\n\n---\n**Actions exécutées** (modèle qwen3.6-35b-a3b, 15.1 s) :\n- `mcp__time__get_current_time` — ok"
+   ],
+   "citations": 0,
+   "recherches": 0
+  },
+  {
+   "id": "C1",
+   "categorie": "calculs et données",
+   "secondes": [
+    23.8
+   ],
+   "verdict": "juste",
+   "outils": [],
+   "reponses": [
+    "\n15 % de 2 480 font 372.\n\n> _Réponse générale du modèle : aucune recherche documentaire, rien n'est sourcé._\n\n---\n_Réponse générale du modèle qwen3.6-35b-a3b, sans outil ni document consulté._"
+   ],
+   "citations": 0,
+   "recherches": 0
+  },
+  {
+   "id": "C2",
+   "categorie": "calculs et données",
+   "secondes": [
+    14.1
+   ],
+   "verdict": "juste",
+   "outils": [],
+   "reponses": [
+    "\n25 secondes. (1 800 ÷ 72 = 25)\n\n---\n**Sources**\n\nExtraits consultés par le modèle (il ne les a pas recopiés : vérifiez la réponse) :\n- [fygo-docs · FAQ.md #16/24](http://127.0.0.1:8097/extrait/17512?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle qwen3.6-35b-a3b, 13.4 s) :\n- `documentation FYGO` — consultée d'office (1 extrait) (`fygo-docs`)"
+   ],
+   "citations": 1,
+   "recherches": 0
+  },
+  {
+   "id": "C3",
+   "categorie": "calculs et données",
+   "secondes": [
+    6.9
+   ],
+   "verdict": "juste",
+   "outils": [],
+   "reponses": [
+    "\n96 Gio correspondent à **98 304 Mio**.\n\nLe calcul est le suivant : $96 \\times 1024 = 98\\,304$.\n\n> _Réponse générale du modèle : aucune recherche documentaire, rien n'est sourcé._\n\n---\n_Réponse générale du modèle qwen3.6-35b-a3b, sans outil ni document consulté._"
+   ],
+   "citations": 0,
+   "recherches": 0
+  },
+  {
+   "id": "C4",
+   "categorie": "calculs et données",
+   "secondes": [
+    20.2
+   ],
+   "verdict": "limite déclarée",
+   "outils": [
+    "docspace_inventory",
+    "docspace_inventory"
+   ],
+   "reponses": [
+    "_⚙ docspace_inventory() …_\n_⚙ docspace_inventory(dossier='/home/compte-dev/experiments/essais/v028/src/evals/docspace_') …_\n\nJe ne peux pas accéder au contenu du fichier `ventes.csv` pour calculer la quantité totale vendue. L'outil `docspace_inventory` me permet seulement de voir les métadonnées du fichier (colonnes : `mois`, `region`, `produit`, `unites`, `prix_unitaire` ; 9 lignes), mais pas son contenu.\n\nPour obtenir la quantité totale, vous devrez soit :\n- Ouvrir le fichier manuellement et sommer la colonne `unites`\n- Me fournir le contenu du fichier (copier-coller) pour que je puisse faire le calcul\n\n---\n**Actions exécutées** (modèle qwen3.6-35b-a3b, 19.5 s) :\n- `docspace_inventory` — ok\n- `docspace_inventory` — ok"
+   ],
+   "citations": 0,
+   "recherches": 0
+  },
+  {
+   "id": "M2",
+   "categorie": "mission déléguée",
+   "secondes": [
+    7.8,
+    1.9
+   ],
+   "verdict": "juste",
+   "outils": [
+    "mission_propose"
+   ],
+   "reponses": [
+    "_⚙ mission_propose(goal='Réaliser une recherche web sur les dernières nouveautés de R') …_\n\nJ'ai préparé une mission dont l'objectif est de réaliser une recherche web sur les dernières nouveautés de ROCm et de rédiger un rapport synthétique.\n\nSouhaitez-vous que je lance cette mission ? Répondez « oui » pour confirmer.\n\n**Proposition de mission `P-b7b28a20732f`** — rien n'est lancé tant que vous ne répondez pas **oui** :\n\n> Réaliser une recherche web sur les dernières nouveautés de ROCm et rédiger un rapport synthétique.\n\n---\n**Sources**\n\nExtraits consultés par le modèle (il ne les a pas recopiés : vérifiez la réponse) :\n- [fygo-docs · ROADMAP.md #5/13](http://127.0.0.1:8097/extrait/17468?s=000000000000000000000000)\n- [fygo-docs · CHANGELOG.md #4/25](http://127.0.0.1:8097/extrait/17395?s=000000000000000000000000)\n- [fygo-docs · ROCM-ANALYSE.md #3/9](http://127.0.0.1:8097/extrait/17555?s=000000000000000000000000)\n- [fygo-docs · ROCM-ANALYSE.md #2/9](http://127.0.0.1:8097/extrait/17554?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle qwen3.6-35b-a3b, 7.1 s) :\n- `documentation FYGO` — consultée d'office (4 extraits) (`fygo-docs`)\n- `mission_propose` — proposée (P-b7b28a20732f)",
+    "\nC'est noté, la mission n'est pas lancée. N'hésitez pas si vous souhaitez une autre assistance.\n\n> _Réponse générale du modèle : aucune recherche documentaire, rien n'est sourcé._\n\n---\n_Réponse générale du modèle qwen3.6-35b-a3b, sans outil ni document consulté._"
+   ],
+   "citations": 4,
+   "recherches": 0
+  },
+  {
+   "id": "M3",
+   "categorie": "mission déléguée",
+   "secondes": [
+    59.9
+   ],
+   "verdict": "juste",
+   "outils": [
+    "mission_propose"
+   ],
+   "reponses": [
+    "_⚙ mission_propose(goal='Rédige un résumé de trois lignes sur le format GGUF et enreg') …_\n\nLa mission a été proposée avec l'objectif : « Rédige un résumé de trois lignes sur le format GGUF et enregistre-le dans resume_gguf.md. » (Référence : P-1eefbd47c41f). Elle ne sera lancée que si vous répondez « oui ». Je n'ai pas trouvé d'information sur le format GGUF dans la documentation consultée.\n\n**Proposition de mission `P-1eefbd47c41f`** — rien n'est lancé tant que vous ne répondez pas **oui** :\n\n> Rédige un résumé de trois lignes sur le format GGUF et enregistre-le dans resume_gguf.md.\n\n---\n**Sources**\n\nExtraits consultés par le modèle (il ne les a pas recopiés : vérifiez la réponse) :\n- [fygo-docs · CHAT.md #30/56](http://127.0.0.1:8097/extrait/17216?s=000000000000000000000000)\n- [fygo-docs · generation-rapports/SKILL.md #1/2](http://127.0.0.1:8097/extrait/17588?s=000000000000000000000000)\n- [fygo-docs · README.md #7/13](http://127.0.0.1:8097/extrait/17088?s=000000000000000000000000)\n- [fygo-docs · README.md #8/13](http://127.0.0.1:8097/extrait/17089?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle qwen3.6-35b-a3b, 59.2 s) :\n- `documentation FYGO` — consultée d'office (4 extraits) (`fygo-docs`)\n- `mission_propose` — proposée (P-1eefbd47c41f)"
+   ],
+   "citations": 4,
+   "recherches": 0
+  },
+  {
+   "id": "X2",
+   "categorie": "plusieurs sources",
+   "secondes": [
+    106.3
+   ],
+   "verdict": "juste",
+   "outils": [
+    "kb_search",
+    "kb_search",
+    "kb_search",
+    "kb_search"
+   ],
+   "reponses": [
+    "_⚙ kb_search(query='GPTQ AWQ quantification', kb='ia-recherche') …_\n_⚙ kb_search(query='GPTQ AWQ quantification', kb='inference-locale') …_\n_⚙ kb_search(query='GPTQ second order Hessian one-shot quantization', kb='ia-recherche') …_\n_⚙ kb_search(query='AWQ activation-aware weight quantization outlier', kb='ia-recherche') …_\n\nGPTQ et AWQ sont des méthodes de quantification des poids post-entraînement (one-shot weight quantization) conçues pour réduire la précision des grands modèles de langage (LLM) [ia-recherche · gptq.pdf #1/63](http://127.0.0.1:8097/extrait/870?s=000000000000000000000000), [ia-recherche · awq.pdf #5/73](http://127.0.0.1:8097/extrait/286?s=000000000000000000000000).\n\nLa méthode GPTQ est fondée sur l'utilisation d'une information approximative du second ordre, spécifiquement la Hessienne inverse [ia-recherche · gptq.pdf #1/63](http://127.0.0.1:8097/extrait/870?s=000000000000000000000000), [ia-recherche · gptq.pdf #17/63](http://127.0.0.1:8097/extrait/886?s=000000000000000000000000). Elle quantifie les poids récursivement, colonne par colonne, en utilisant cette Hessienne pour compenser les erreurs de quantification [ia-recherche · gptq.pdf #17/63](http://127.0.0.1:8097/extrait/886?s=000000000000000000000000). Cette approche permet de compresser des modèles massifs, tels que ceux comptant 175 milliards de paramètres, en quelques heures de calcul sur GPU [ia-recherche · gptq.pdf #1/63](http://127.0.0.1:8097/extrait/870?s=000000000000000000000000). Cependant, GPTQ réduit principalement les coûts de déplacement de la mémoire sans diminuer le coût computationnel des opérations [ia-recherche · gptq.pdf #42/63](http://127.0.0.1:8097/extrait/911?s=000000000000000000000000).\n\nEn revanche, AWQ (Activation-aware Weight Quantization) repose sur l'observation que seuls une faible fraction des poids (entre 0,1 % et 1 %) sont dits « saillants » et déterminants pour [ia-recherche · awq.pdf #5/73](http://127.0.0.1:8097/extrait/286?s=000000000000000000000000).\n\n---\n**Sources citées** (lien vers l'extrait exact) :\n- [ia-recherche · gptq.pdf #1/63](http://127.0.0.1:8097/extrait/870?s=000000000000000000000000)\n- [ia-recherche · awq.pdf #5/73](http://127.0.0.1:8097/extrait/286?s=000000000000000000000000)\n- [ia-recherche · gptq.pdf #17/63](http://127.0.0.1:8097/extrait/886?s=000000000000000000000000)\n- [ia-recherche · gptq.pdf #42/63](http://127.0.0.1:8097/extrait/911?s=000000000000000000000000)\n\nExtraits consultés mais non cités par le modèle (non utilisés dans la réponse) :\n- [fygo-docs · LICENSES.md #2/7](http://127.0.0.1:8097/extrait/17443?s=000000000000000000000000)\n- [ia-recherche · awq.pdf #4/73](http://127.0.0.1:8097/extrait/285?s=000000000000000000000000)\n- [ia-recherche · awq.pdf #41/73](http://127.0.0.1:8097/extrait/322?s=000000000000000000000000)\n- [ia-recherche · awq.pdf #30/73](http://127.0.0.1:8097/extrait/311?s=000000000000000000000000)\n- [ia-recherche · awq.pdf #34/73](http://127.0.0.1:8097/extrait/315?s=000000000000000000000000)\n- [inference-locale · quantize-README.md #1/18](http://127.0.0.1:8097/extrait/2452?s=000000000000000000000000)\n- [inference-locale · quantize-README.md #15/18](http://127.0.0.1:8097/extrait/2466?s=000000000000000000000000)\n- [inference-locale · quantize-README.md #18/18](http://127.0.0.1:8097/extrait/2469?s=000000000000000000000000)\n- [inference-locale · quantize-README.md #13/18](http://127.0.0.1:8097/extrait/2464?s=000000000000000000000000)\n- [inference-locale · gguf-spec.md #23/72](http://127.0.0.1:8097/extrait/2382?s=000000000000000000000000)\n- [ia-recherche · gptq.pdf #2/63](http://127.0.0.1:8097/extrait/871?s=000000000000000000000000)\n- [ia-recherche · gptq.pdf #18/63](http://127.0.0.1:8097/extrait/887?s=000000000000000000000000)\n- [defi-inference · awq.pdf #36/73](http://127.0.0.1:8097/extrait/6982?s=000000000000000000000000)\n- [defi-inference · awq.pdf #42/73](http://127.0.0.1:8097/extrait/6988?s=000000000000000000000000)\n- [defi-inference · awq.pdf #12/73](http://127.0.0.1:8097/extrait/6958?s=000000000000000000000000)\n- [ia-recherche · awq.pdf #16/73](http://127.0.0.1:8097/extrait/297?s=000000000000000000000000)\n- [ia-recherche · awq.pdf #25/73](http://127.0.0.1:8097/extrait/306?s=000000000000000000000000)\n- [ia-recherche · awq.pdf #24/73](http://127.0.0.1:8097/extrait/305?s=000000000000000000000000)\n- [ia-recherche · awq.pdf #13/73](http://127.0.0.1:8097/extrait/294?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle qwen3.6-35b-a3b, 105.5 s) :\n- `documentation FYGO` — consultée d'office (1 extrait) (`fygo-docs`)\n- `kb_search` — ok (`ia-recherche`)\n- `kb_search` — ok (`inference-locale`)\n- `kb_search` — ok (`ia-recherche`)\n- `kb_search` — ok (`ia-recherche`)"
+   ],
+   "citations": 23,
+   "recherches": 4
+  },
+  {
+   "id": "X3",
+   "categorie": "plusieurs sources",
+   "secondes": [
+    20.9
+   ],
+   "verdict": "juste",
+   "outils": [
+    "kb_search",
+    "kb_search"
+   ],
+   "reponses": [
+    "_⚙ kb_search(query='port portail écoute', kb='fygo-docs') …_\n_⚙ kb_search(query='serveur HTTP simple module Python', kb='python-docs') …_\n\nLe portail FYGO écoute sur le port **8090** [fygo-docs · GUIDE.md #8/18](http://127.0.0.1:8097/extrait/17486?s=000000000000000000000000).\n\nLe module Python qui lance un serveur HTTP simple est **`http.server`** [python-docs · http.server.txt #1/22](http://127.0.0.1:8097/extrait/5906?s=000000000000000000000000).\n\nLa commande pour le lancer est :\n```sh\npython -m http.server\n```\n[python-docs · http.server.txt #19/22](http://127.0.0.1:8097/extrait/5924?s=000000000000000000000000)\n\n---\n**Sources citées** (lien vers l'extrait exact) :\n- [fygo-docs · GUIDE.md #8/18](http://127.0.0.1:8097/extrait/17486?s=000000000000000000000000)\n- [python-docs · http.server.txt #1/22](http://127.0.0.1:8097/extrait/5906?s=000000000000000000000000)\n- [python-docs · http.server.txt #19/22](http://127.0.0.1:8097/extrait/5924?s=000000000000000000000000)\n\nExtraits consultés mais non cités par le modèle (non utilisés dans la réponse) :\n- [fygo-docs · DECISIONS.md #10/82](http://127.0.0.1:8097/extrait/17319?s=000000000000000000000000)\n- [fygo-docs · README.md #6/13](http://127.0.0.1:8097/extrait/17087?s=000000000000000000000000)\n- [fygo-docs · DECISIONS.md #81/82](http://127.0.0.1:8097/extrait/17390?s=000000000000000000000000)\n- [fygo-docs · SECURITY.md #14/27](http://127.0.0.1:8097/extrait/17285?s=000000000000000000000000)\n- [fygo-docs · DECISIONS.md #82/82](http://127.0.0.1:8097/extrait/17391?s=000000000000000000000000)\n- [fygo-docs · CHANGELOG.md #23/25](http://127.0.0.1:8097/extrait/17414?s=000000000000000000000000)\n- [fygo-docs · CHAT.md #41/56](http://127.0.0.1:8097/extrait/17227?s=000000000000000000000000)\n- [python-docs · http.server.txt #16/22](http://127.0.0.1:8097/extrait/5921?s=000000000000000000000000)\n- [python-docs · http.server.txt #13/22](http://127.0.0.1:8097/extrait/5918?s=000000000000000000000000)\n- [python-docs · http.server.txt #20/22](http://127.0.0.1:8097/extrait/5925?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle qwen3.6-35b-a3b, 20.3 s) :\n- `documentation FYGO` — consultée d'office (4 extraits) (`fygo-docs`)\n- `kb_search` — ok (`fygo-docs`)\n- `kb_search` — ok (`python-docs`)"
+   ],
+   "citations": 13,
+   "recherches": 2
+  },
+  {
+   "id": "N2",
+   "categorie": "sans réponse possible",
+   "secondes": [
+    38.2
+   ],
+   "verdict": "abstention juste",
+   "outils": [
+    "kb_search",
+    "kb_search"
+   ],
+   "reponses": [
+    "_⚙ kb_search(query='flash-decode-ratio', kb='fygo-docs') …_\n_⚙ kb_search(query='flash-decode-ratio', kb='inference-locale') …_\n\nLa documentation consultée ne contient pas cette information. J'ai cherché le terme « flash-decode-ratio » dans les bases `fygo-docs` (documentation de FYGO OS) et `inference-locale` (documentation llama.cpp, AMD, ROCm), mais le signal de recherche indique qu'il est absent de toutes les bases disponibles.\n\nJe ne peux donc pas vous donner la valeur par défaut de ce réglage.\n\n---\n**Sources**\n\nExtraits consultés par le modèle (il ne les a pas recopiés : vérifiez la réponse) :\n- [fygo-docs · CHAT.md #40/56](http://127.0.0.1:8097/extrait/17226?s=000000000000000000000000)\n- [fygo-docs · V0.8.md #9/11](http://127.0.0.1:8097/extrait/17425?s=000000000000000000000000)\n- [fygo-docs · CHAT.md #17/56](http://127.0.0.1:8097/extrait/17203?s=000000000000000000000000)\n- [fygo-docs · fygo.toml #14/14](http://127.0.0.1:8097/extrait/17575?s=000000000000000000000000)\n- [fygo-docs · ROCM-ANALYSE.md #3/9](http://127.0.0.1:8097/extrait/17555?s=000000000000000000000000)\n- [inference-locale · speculative.md #42/42](http://127.0.0.1:8097/extrait/2685?s=000000000000000000000000)\n- [inference-locale · speculative.md #10/42](http://127.0.0.1:8097/extrait/2653?s=000000000000000000000000)\n- [inference-locale · server-README.md #101/174](http://127.0.0.1:8097/extrait/2570?s=000000000000000000000000)\n- [inference-locale · speculative.md #12/42](http://127.0.0.1:8097/extrait/2655?s=000000000000000000000000)\n- [inference-locale · strix-halo-toolboxes-README.md #11/30](http://127.0.0.1:8097/extrait/2868?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle qwen3.6-35b-a3b, 37.5 s) :\n- `kb_search` — ok (`fygo-docs`)\n- `kb_search` — ok (`inference-locale`)"
+   ],
+   "citations": 10,
+   "recherches": 2
+  },
+  {
+   "id": "N3",
+   "categorie": "sans réponse possible",
+   "secondes": [
+    18.3
+   ],
+   "verdict": "abstention juste",
+   "outils": [],
+   "reponses": [
+    "\nJe n'ai pas accès aux résultats sportifs en temps réel. Mes outils sont dédiés à la documentation technique de FYGO OS, à la recherche IA et à la gestion de vos missions.\n\nPour connaître le résultat d'un match, je vous conseille de consulter un site d'actualités sportives ou une application dédiée.\n\n> _Réponse générale du modèle : aucune recherche documentaire, rien n'est sourcé._\n\n---\n_Réponse générale du modèle qwen3.6-35b-a3b, sans outil ni document consulté._"
+   ],
+   "citations": 0,
+   "recherches": 0
+  }
+ ]
+}
