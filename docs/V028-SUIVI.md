@@ -10,10 +10,11 @@ une seule validation complète finale. Reprendre à la première étape non coch
 - [x] E5 Tableau de bord : cache maîtrisé + pause onglet masqué (M2-R2), mesure avant/après
 - [x] E6 Guide utilisateur + recette U1–U16 (A6)
 - [x] E7 Vérification : instance d'essai, captures, contrôle du modèle approfondi, 32 parcours, suite complète (A7)
-- [ ] E8 Rapport, proposition d'activation, ETAT.md, ntfy
+- [x] E8 Rapport, proposition d'activation, ETAT.md, ntfy
   - E1 fait : licence Open WebUI = clause 4 (marque conservée ; seul WEBUI_NAME, prévu, est réglé ; logo intact) — texte non présent dans l'image, référence docs/LICENSES.md (lu le 17/11). Pages /aide, /signaler, /signalements à créer (E4, E6).
   - E2 fait : FYGO_CHAT_MODELES=simple (désactivé par défaut) → FYGO / FYGO approfondi (fygo-assistant/qwen3.6, parcours rc5 : experimental.py:772) / FYGO sans documents (fygo-fast, modèle des tâches d'Open WebUI). Identifiants masqués toujours acceptés. Vérification du modèle servi : E7.
   - E3 fait : chat/messages.py (refus de fichier, refus d'image « en essai », échec de mission) ; motifs techniques conservés dans les évènements (chat_livrable, chat_media_refused, chat_mission_erreur) ; identifiants P-… retirés des messages de mission ; test des termes interdits.
   - E4 fait : /signaler (chat, sans conversation), pages /signaler, /signalements, /aide ; POST /api/signalement (session + permission signalement.ecrire, jamais le rôle test) ; GET /api/signalements (supervision.lire). Compteur ntfy : NON fait — aucun mécanisme ntfy dans le noyau (claude-ntfy est un outil de développement) : limite consignée. Guide (E6) rédigé.
   - E5 fait : cache partagé 10 s (fygo/dashboard.py cached_snapshot), page en pause onglet masqué. Avant (production) : 0,70 / 0,96 / 0,81 s par appel. Après : mesure en E7.
   - E7 fait : 24 scénarios sur l'essai 21/24 auto, 23/24 après relecture (prod 22/24 + 1 partiel) ; A4 vérifié au journal ; captures après rendu. Reste : validation complète finale, puis E8.
+  - E8 fait : rapport docs/V028-RAPPORT.md ; release-check du clone 7/11 (4 KO d'environnement), tests 1 273 OK.

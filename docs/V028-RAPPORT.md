@@ -1,0 +1,79 @@
+# V0.28 — Alpha « une seule plateforme » : rapport (27/11/2026)
+
+Branche `v028` du clone `~/experiments/fygo-v028`, partie de `main` 3e40689. **Rien n'est activé en production.**
+Budget : environ 120 appels, 0 sous-agent ; une seule validation complète finale. Journal d'étapes : `docs/V028-SUIVI.md`.
+
+## 1. Ce qui a été livré
+
+| Étape | Contenu | Fichiers |
+|---|---|---|
+| E1 | Accueil du portail à 4 actions (Poser une question, Ajouter des documents, Lancer une mission, Voir l'état), navigation réduite (Assistant, Documents, Missions, Aide, Administration), bloc **Administration** regroupant Tableau de bord, Surveillance, Signalements, Modèles, Observatoire, Outils, Sécurité, À propos. Bandeau d'Open WebUI réduit (Accueil, Mes documents, Mes missions, État, Aide, `/signaler`), suggestions orientées métier | `fygo/portal.html`, `scripts/openwebui.sh` |
+| E2 | Sélecteur simplifié derrière `FYGO_CHAT_MODELES=simple` : **FYGO** (modèle rapide, inchangé), **FYGO approfondi** (qwen3.6-35b-a3b, même parcours rc5), **FYGO sans documents**. Les autres identifiants restent acceptés | `chat/adapter.py` |
+| E3 | Messages de refus (fichier, image « en essai ») et de mission en langage courant ; motif technique conservé dans le journal ; identifiants P-… retirés ; test des termes interdits | `chat/messages.py`, `chat/assistant.py`, `chat/livrables_chat.py` |
+| E4 | `/signaler` dans le chat (date, origine, compte, version, description ; **jamais la conversation**), pages Signaler, Signalements, Aide ; permission `signalement.ecrire` (jamais le rôle `test`) | `fygo/signalement.py`, `fygo/web.py`, `fygo/webauth.py`, `fygo/*.html` |
+| E5 | M2-R2 : instantané du tableau de bord partagé 10 s, interrogation suspendue quand l'onglet est masqué | `fygo/dashboard.py`, `fygo/dashboard.html` |
+| E6 | Guide utilisateur d'une page (affiché par `/aide`), recette U1–U16, `DEMARRAGE-RAPIDE` corrigé (M8-R3) | `docs/GUIDE-UTILISATEUR.md`, `docs/RECETTE-UTILISATEUR.md` |
+
+**Licence d'Open WebUI (D5)** : le texte de licence n'est pas présent dans l'image locale (`/app` ne contient que
+`CHANGELOG.md`, `package.json` et les licences des bibliothèques). La référence reste `docs/LICENSES.md` (fichier `LICENSE`
+lu le 17/11 : clause 4, interdiction de retirer ou remplacer la marque au-delà de 50 utilisateurs). La V0.28 **ne touche ni
+au logo ni à la mention Open WebUI** ; seuls le nom affiché (`WEBUI_NAME`, déjà en place), le bandeau et les suggestions,
+prévus par l'application, sont réglés. L'identité visuelle propre à FYGO porte sur le portail.
+
+## 2. Critères A1–A7
+
+| Critère | Résultat | Preuve |
+|---|---|---|
+| A1 navigation dans les deux sens | **portail → chat vérifié** (lien Assistant et cartes d'accueil, 1280 et 390 px) ; **chat → portail préparé mais non vu** : le bandeau n'apparaît qu'avec `FYGO_CHAT_NAV=1`, et aucune instance Open WebUI d'essai n'a été lancée | captures `accueil*.png` ; `scripts/openwebui.sh` |
+| A2 accueil à 4 actions | **atteint** (désactivées si le service ne répond pas) | `accueil.png`, `accueil-mobile.png`, test |
+| A3 messages sans terme technique | **atteint pour les messages réécrits** (refus de fichier, d'image, de mission, fichier produit) ; **limite** : le pied de réponse rc5 « Sources citées » n'a pas été modifié (cœur du RAG, risque de régression) | `tests/test_v028_alpha.py` |
+| A4 FYGO approfondi | **atteint sur l'instance d'essai** : réponse servie par qwen3.6-35b-a3b (journal, évènements 34788–34793), 49,7 s contre 14,0 s, 14 renvois ; le mode rapide reste gpt-oss-20b. **Aucun gain de qualité n'est affirmé** (non mesuré). Un évènement `chat_deadline` apparaît en mode approfondi : la réponse est complète, mais le délai rc5 est conçu pour le modèle rapide (à étudier avant la mise en service) | journal de l'essai |
+| A5 signalement | **atteint** : `/signaler` → page Signalements avec date, origine, version, description | `signalements.png` |
+| A6 guide et recette | **atteints** | `docs/GUIDE-UTILISATEUR.md`, `docs/RECETTE-UTILISATEUR.md`, `aide*.png` |
+| A7 non-régression | **partiel** : 24 des 32 scénarios rejoués (les 8 autres demandent la base `essai-j3` ou une mission réellement lancée) : **23/24 après relecture** (21/24 automatique ; G2 juste, « lumineuse » non reconnue par le correcteur ; N2 abstention juste ; X3 faux, comme en production) contre 22/24 + 1 partiel en production ; latence médiane 5,4 s, maximum 38,4 s. Suite complète et `release-check` : § 4 | `evals/v022_quotidien/res/essai-v028.json` |
+
+**M2-R2** : `/api/dashboard` coûtait 0,70 / 0,96 / 0,81 s par appel (production). Sur l'essai : 0,78 s au premier appel,
+puis 0,001 s tant que l'instantané a moins de 10 s ; aucune interrogation quand l'onglet est masqué.
+
+## 3. Défauts trouvés par la vérification réelle (et corrigés)
+
+Les tests unitaires passaient, mais le navigateur a montré deux défauts : la page Signalements lisait mal la réponse de
+l'API ; le guide séparait les lignes de suite des puces. Le journal a montré la version absente des signalements, et
+l'essai a montré « Sources » dans le message d'un fichier produit. Tous ont été corrigés et revérifiés.
+
+## 4. Validation complète finale
+
+Passage unique dans le clone (27/11, `release-check`) : **suite complète 1 273 tests OK** (1 263 avant la V0.28, plus les
+nouveaux tests). Critères **7/11** : les 4 critères KO viennent de l'environnement du clone, pas du code :
+- 2 et 7 : dépôt distant `origin` créé par le clonage (il pointe vers le dépôt local de production), et ce rapport, non
+  commité au moment du passage ;
+- 4 et 5 : base `var/` du clone neuve, sans mission réelle ni score.
+
+Ce passage n'a pas été relancé (pas de passage redondant). Les 11/11 seront vérifiés sur la production après la fusion
+(proposition § 6, étape 4).
+
+## 5. Limites restantes
+
+- Interface Open WebUI non vue par l'agent : bandeau, sélecteur simplifié et suggestions vérifiés par l'API et le code, pas à l'écran.
+- La navigation commune des pages secondaires (`ui.js`, 8 entrées V0.24) n'a pas été réduite ; seul l'accueil l'est.
+- Aucun compteur ntfy des signalements : le noyau n'a pas de mécanisme ntfy (l'outil `claude-ntfy` sert au développement).
+- Sans identité web (`[ui] auth` absent), seul `/signaler` dans le chat permet de signaler ; le formulaire du portail exige une session.
+- Les messages techniques du parcours rc5 (« Sources citées », appel d'outil `_⚙ kb_search…`) restent.
+- U3, U4, U7, U8, U14, U16 : contrôle humain.
+- Ces corrections **ne résolvent pas** les anomalies M1 (réserve du propriétaire).
+
+## 6. Proposition d'activation (à décider par le propriétaire)
+
+1. Sauvegarde vérifiée, étiquette `prod-avant-v028` sur `main`, fusion de `v028` dans `main`.
+2. Redémarrer `fygo-ui` (accueil, Aide, Signaler, Signalements, cache du tableau de bord) et `fygo-chat-adapter` (messages,
+   `/signaler`). Sans autre réglage, la liste des modèles **ne change pas**.
+3. Facultatif, séparément :
+   - sélecteur simplifié : drop-in `fygo-chat-adapter.service.d/40-modeles.conf` avec `Environment=FYGO_CHAT_MODELES=simple` ;
+   - bandeau : drop-in `fygo-chat.service.d/30-nav.conf` avec `Environment=FYGO_CHAT_NAV=1`, puis redémarrer `fygo-chat`.
+     **Attention** : tout redémarrage de `fygo-chat` après la fusion applique aussi les nouvelles suggestions (non
+     conditionnées par un réglage).
+4. Contrôles : `scripts/health-check.py`, `fygo doctor`, U1, U2, U10, U11 dans Firefox.
+
+**Retour arrière** : `git -C ~/workspace/fygo-os reset --hard prod-avant-v028`, suppression des drop-ins `40-modeles.conf`
+et `30-nav.conf`, `systemctl --user daemon-reload`, redémarrage de `fygo-ui`, `fygo-chat-adapter` et `fygo-chat`. Les
+signalements déjà enregistrés restent dans le journal (évènements `signalement`), sans effet sur l'ancienne version.
