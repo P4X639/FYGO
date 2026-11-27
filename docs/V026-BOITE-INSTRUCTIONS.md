@@ -210,9 +210,9 @@ Total : **1,5 à 2 jours** sans la page locale, **2 à 3 jours** avec. Quota : m
 | — | quota : `StopFailure` | **RÉEL (historique)** | se déclenche bien sur `rate_limit` (journal ntfy des 26/11) |
 | — | reprise native après quota | **RÉEL (historique)** | transcription du 15/11 : « Usage limit reached · continuing automatically at 10:10pm », puis « Usage limit reset · Continuing automatically » et message injecté « Your claude.ai usage limit has reset. Continue the task… ». Ce message passe par `UserPromptSubmit` : les instructions en attente sont alors présentées |
 | — | réveils pendant un quota | simulé | 0 réveil après `StopFailure` ; instructions présentées à la reprise (`UserPromptSubmit`) |
-| V2 | réveil pendant l'inactivité (`FileChanged` + `asyncRewake`) | **À VALIDER** | les fichiers à surveiller (`watchPaths`) ne sont déclarés qu'au **démarrage d'une session** : impossible dans la session ouverte avant l'ajout des hooks |
+| V2 | réveil pendant l'inactivité (`FileChanged` + `asyncRewake`) | **RÉEL** | après `/exit` et `claude --continue`, dépôt à 11:12:40 depuis un second terminal ; Claude, inactif, a été réveillé (présentée 11:12:41, acceptée et terminée 11:12:47). Le texte arrive avec l'étiquette native « Stop hook blocking error from command "FileChanged" » : c'est le libellé de Claude Code pour un réveil, pas une erreur |
 | V3 | compaction (`/compact`) | **À VALIDER** | commande du propriétaire |
-| V4 | fermeture, `claude --continue`, redémarrage | **À VALIDER** | commande du propriétaire |
+| V4 | fermeture, `claude --continue`, redémarrage | **RÉEL (partiel)** | fermeture puis `--continue` : SessionStart a déclaré la surveillance (prouvé par V2) ; redémarrage de la machine et réinjection d'une instruction en attente non encore observés |
 | V5 | vrai quota | **À VALIDER** | prochaine interruption naturelle (aucun épuisement provoqué) |
 | V8 | production FYGO | **RÉEL** | aucun fichier FYGO touché ; services actifs |
 
