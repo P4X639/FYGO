@@ -289,4 +289,4 @@ default_role = ""                 # rôle d'un compte non listé dans [chat.user
 [chat.users]                      # courriel du compte Open WebUI → rôle de chat ([guardian.roles], [knowledge.access] explicite)
 
 [docspace]                        # ESSAI v023o : données fictives du jeu gelé outils_v023 seulement
-roots = ["/home/compte-dev/experiments/essais/v023o/src/evals/data_v024/jeux"]
+roots = ["/home/compte-dev/experiments/essais/v023o/src/evals/data_v024b/jeux"]
