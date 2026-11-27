@@ -76,14 +76,30 @@ données désactivés). X3, faux en V0.28, est juste : variation d'un passage un
 prudente : **aucune régression mesurée** ; aucun gain n'est affirmé. En C4, le modèle appelle deux fois
 `docspace_inventory` avec des arguments différents : le garde-fou de doublon ne bloque que les appels identiques (attendu).
 
-Suite complète et `release-check` : un passage final dans le clone (§ 6 bis).
+### 6 bis. Passage final de `release-check` dans le clone (27/11, 18:37)
+
+- **Critère 1 : 1 285 tests, 1 échec, 0 test ignoré** (hors bac à sable, les 15 tests ignorés du bac à sable s'exécutent).
+  L'échec, `test_fast_revise…effort_low_et_plafond`, dépendait de l'ordre : `test_data_v010` préparait à la main une
+  instance de test auxiliaire sans jamais exécuter ses nettoyages, et le profil rc5 appliqué par le nouveau harnais
+  contaminait les fichiers suivants. **Défaut du harnais révélé par M1-C**, corrigé (ad60032) ; l'enchaînement fautif
+  passe et l'environnement est propre après le module.
+- **Écart déclaré à la règle « une suite complète par mission »** : un second passage de la suite seule a été
+  nécessaire, `release-check` ne conservant pas le nom des tests en échec. Il nomme désormais les tests en échec.
+  Aucun troisième passage : la correction ne touche qu'un test, vérifiée de façon ciblée. Le passage complet sans
+  échec reste à constater lors de l'intégration.
+- Critère 3 : **profil rc5 conforme** (contrôle M1-R2 exercé sur l'unité réelle). Critères 6, 8, 9, 10, 11 OK.
+- Critères 2, 4, 5, 7 KO : environnement du clone (dépôt `origin` du clonage, base `var/` neuve sans mission ni score),
+  comme pour la V0.28 ; ils seront vérifiés sur la production après intégration.
 
 ## 7. Anomalies résiduelles et conditions d'intégration
 
-- Les 15 autres tests ignorés dépendent de l'environnement (bwrap dans le bac à sable, convertisseurs, Pillow) :
-  publiés par `release-check`, aucun n'est marqué `[production]`. Hors bac à sable, la plupart s'exécutent.
+- Les 15 autres tests ignorés dépendent du bac à sable (bwrap, convertisseurs, Pillow) : publiés par `release-check`,
+  aucun n'est marqué `[production]` ; **hors bac à sable, 0 test ignoré** (mesuré).
 - `tests/test_v020_resilience.py` lit en lecture seule une **copie** de la base de surveillance de production : à
   remplacer par un jeu de données figé (M1-R3, au sens large), non fait.
 - Le parcours de base reste un repli nommé ; sa suppression est une décision après la V1.0.
-- **Intégration :** après V0.28 ; `release-check` en production montrera la liste des tests ignorés et le contrôle du
+- Le jeu n° 14 et `tirage_jeu14.py` utilisent déjà `base_evaluee()` ; les anciens scripts de tirage (jeux 10 à 13)
+  gardent leur chemin codé vers une copie (jamais la production) : non modifiés, pour garder la reproductibilité.
+- **Intégration :** après V0.28, `git merge --no-ff` de `m1c` (retour arrière : `git revert -m 1`) ; aucun redémarrage
+  n'est requis pour les tests, mais le parcours rc5 servi change (garde-fous) : redémarrage de `fygo-chat-adapter` ; `release-check` en production montrera la liste des tests ignorés et le contrôle du
   profil ; aucune variable de production à changer (le profil égale l'unité).
