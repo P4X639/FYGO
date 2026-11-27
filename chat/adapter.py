@@ -175,7 +175,15 @@ class Adapter:
         return [m.name for m in self.system.brain.available("chat") if m.endpoint == "local"]
 
     def models(self) -> list[dict]:
-        """Identifiants : `fygo-rag[:base][/modèle]` pour le RAG, puis les alias et modèles locaux sans documents."""
+        """Identifiants : `fygo-rag[:base][/modèle]` pour le RAG, puis les alias et modèles locaux sans documents.
+
+        V0.28 (M6-R1, désactivé par défaut) : `FYGO_CHAT_MODELES=simple` n'affiche que trois entrées compréhensibles —
+        « FYGO » (assistant, modèle rapide inchangé : D2), « FYGO approfondi » (même assistant, modèle
+        `FYGO_CHAT_APPROFONDI`, qwen3.6 par défaut, s'il est disponible) et « FYGO sans documents » (alias rapide, aussi
+        modèle des tâches d'Open WebUI). Les autres identifiants restent ACCEPTÉS (utilisateurs avancés, API, anciennes
+        conversations) : ils ne sont que retirés de la liste."""
+        if os.environ.get("FYGO_CHAT_MODELES", "complet") == "simple":
+            return [{**m, "object": "model", "owned_by": "fygo"} for m in self.simple_models()]
         out = []
         kbs = self.allowed()
         if kbs:
@@ -190,6 +198,17 @@ class Adapter:
         out += [{"id": n, "name": f"Sans documents · {n}"} for n in ALIASES]
         out += [{"id": n, "name": f"Sans documents · {n}"} for n in self.local_models()]
         return [{**m, "object": "model", "owned_by": "fygo"} for m in out]
+
+    def simple_models(self) -> list[dict]:
+        from chat.assistant import NAME
+        out = [{"id": NAME, "name": "FYGO", "info": {"meta": {"description": "Réponses rapides, avec les sources de vos documents, fichiers et missions."}}}]
+        deep = os.environ.get("FYGO_CHAT_APPROFONDI", "qwen3.6-35b-a3b")
+        if deep in self.local_models():
+            out.append({"id": f"{NAME}/{deep}", "name": "FYGO approfondi",
+                        "info": {"meta": {"description": "Plus lent, pour les questions difficiles. Mêmes sources et mêmes contrôles."}}})
+        out.append({"id": "fygo-fast", "name": "FYGO sans documents",
+                    "info": {"meta": {"description": "Conversation rapide, sans consulter vos documents."}}})
+        return out
 
     def plain_allowed(self, name: str) -> bool:
         return name in ALIASES or name in self.local_models()
