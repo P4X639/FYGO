@@ -926,3 +926,52 @@ V0.28 (`docs/V028-MISSION-ALPHA.md`), préparée, non lancée.
   plusieurs agents (conditions : `docs/SYNTHESE-AUDITS-M1-M8.md` § 3).
 
 Mise en œuvre : sur instruction du propriétaire (lots L0, L6, L7 de la synthèse).
+
+## ADR-081 — Clôture des audits M1–M8 : décisions du propriétaire (27/11/2026)
+
+Phase d'audits **close** ; **pas de mission M9**. Registre consolidé L0–L9 validé (`docs/SYNTHESE-AUDITS-M1-M8.md`).
+Priorités : les corrections, la finalisation, la sécurité, la fiabilité et l'expérience utilisateur. Aucun élargissement
+fonctionnel de la V1.0 sans décision explicite.
+
+- **D1 — sauvegarde hors machine :**
+  - support externe chiffré, LUKS de préférence ;
+  - hebdomadaire, et avant chaque changement majeur de version ;
+  - intégrité vérifiée ; restauration testée ; points importants conservés ;
+  - aucune propagation de suppression ou de corruption ; support déconnecté après usage ;
+  - modèles publics exclus si version, source et empreinte complète permettent leur récupération ; modèles personnalisés
+    et données non reproductibles sauvegardés ;
+  - aucun dépôt distant ; **aucune mise en œuvre avant validation du support et de la procédure.**
+- **D2 — organisation des missions :** L0 avant le développement de V0.28. RC1 préparée pendant les bancs GPU de la bêta
+  si les travaux sont indépendants et ne perturbent pas les mesures, sans exécution concurrente non maîtrisée entre agents.
+- **D3 — consolidation documentaire :**
+
+  | Document | Décision |
+  |---|---|
+  | `ACTIVITY_LOG` | archivé |
+  | `PROGRESS` | remplacé par `ETAT.md` |
+  | `SYSTEM_CHANGES` | fusionné dans `INSTALLATIONS` |
+  | `ROADMAP` | remplacée par la feuille de route V1.0 |
+  | `SECURITY` | réécrit |
+  | `BENCHMARKS` | conservé |
+
+  Historique intégral conservé ; références de `CLAUDE.md` et d'`AGENTS.md` actualisées ; pas de duplication.
+- **D4 — documentation intégrée :**
+  - une base d'aide pour les utilisateurs, une base d'administration pour les comptes autorisés, à J5 ;
+  - contrôle côté serveur ;
+  - contournements testés : chat, RAG, API, outils, citations ;
+  - seuls les documents actifs, validés et adaptés sont indexés ; jamais de secret.
+- **D5 — identité visuelle :**
+  - FYGO OS a sa propre identité ; Open WebUI est un composant ;
+  - obligations de licence et de marque vérifiées avant toute personnalisation ;
+  - mentions obligatoires conservées, aucune restriction contournée.
+- **D6 — smartphone :**
+  - objectif de la V1.1, par un accès sécurisé depuis le réseau local ;
+  - jamais d'exposition sur Internet ;
+  - aucun changement réseau autorisé actuellement.
+- **D7 — indépendance et concurrence :**
+  - FYGO doit être maintenable sans Claude Code **dès la V1.0** : règles, procédures et outils de reprise versionnés et
+    utilisables par tout agent ou un humain ;
+  - plusieurs agents modifiant le projet en même temps : **interdit** avant validation des mécanismes de concurrence ;
+    reporté en V1.1 si nécessaire.
+
+Prochaine mission : **L0** (`docs/L0-MISSION-SOCLE-REPRISE.md`), préparée, lancée sur instruction du propriétaire.

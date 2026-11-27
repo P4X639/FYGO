@@ -33,6 +33,9 @@
      M7-R2 (reprendre ou déclarer remplacés ACTIVITY_LOG, PROGRESS, SYSTEM_CHANGES, SECURITY, BENCHMARKS, ROADMAP).
      Attention : le début de HANDOVER.md (lignes 1 à 536) et la section « Propriétaire » ci-dessus sont périmés (M7-R1, R3) ;
      l'état courant est dans les dernières sections de HANDOVER.md.
+   - **Décisions de clôture prises (ADR-081).** **Prochaine mission : L0** (`docs/L0-MISSION-SOCLE-REPRISE.md`, 11 critères,
+     60 à 80 appels), **à lancer sur instruction du propriétaire seulement**. Puis V0.28 → M1-C → bêta et préparation de RC1 →
+     RC1 → J6. L7 (sauvegarde LUKS) : en attente de la validation du support. Pas de M9.
    - **M8 fait ; phase d'audits M1–M8 terminée.** Registre unique, chemin critique, calendrier et décisions en attente :
      `docs/SYNTHESE-AUDITS-M1-M8.md` (§ 6 : 7 décisions du propriétaire). Orientations post-M7 : ADR-080 (principe validé,
      non mis en œuvre). Rien n'est engagé avant les décisions et instructions du propriétaire.

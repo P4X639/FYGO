@@ -1456,3 +1456,19 @@ Interrupteur : `fygo-boite off` ; retrait : `fygo-boite retirer-hooks`.
 - **Calendrier :** V1.0 pas avant la seconde quinzaine de janvier 2027 (estimation, sans garantie).
 - **Orientations post-M7 :** enregistrées (ADR-080), non mises en œuvre.
 - **Aucune mission lancée** (ni M8-C, M1-C, ni V0.28) : attente des décisions du propriétaire (§ 6 de la synthèse).
+
+## Clôture des audits et préparation de L0 (27/11, rien lancé)
+
+- **Décisions du propriétaire D1 à D7** enregistrées (ADR-081) ; registre consolidé mis à jour
+  (`docs/SYNTHESE-AUDITS-M1-M8.md`, § 6 et lots L0, L1, L4, L7, L8). Pas de mission M9.
+- **Mission L0 préparée :** `docs/L0-MISSION-SOCLE-REPRISE.md`.
+  - 11 critères fixés d'avance : `ETAT.md` ≤ 150 lignes, `AGENTS.md` neutre, directives de `CLAUDE.md` intactes,
+    historique intégral, contexte initial réduit d'au moins 75 % (environ 141 Ko → 35 Ko au plus), 0 lien cassé, outils
+    versionnés sans secret, procédure de reprise, production intacte ;
+  - environ 60 à 80 appels.
+- **Contraintes relevées :**
+  - `release-check` exige `HANDOVER.md` (modifié depuis moins de 24 h), `ROADMAP`, `SECURITY`, `INSTALLATIONS`… : ces
+    fichiers restent en place ;
+  - fygo-docs indexe `ROADMAP`, `SECURITY` et `INSTALLATIONS` : non touchés en L0 (lot L6) ;
+  - le canal ntfy est en clair dans `claude-ntfy` : il doit sortir du script avant tout versionnement.
+- **Rien n'est lancé** (ni L0, ni V0.28, ni M1-C) : attente de l'instruction du propriétaire.
