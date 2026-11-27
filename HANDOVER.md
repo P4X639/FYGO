@@ -1296,5 +1296,9 @@ Interrupteur : `fygo-boite off` ; retrait : `fygo-boite retirer-hooks`.
   - R5 : sauvegarde quotidienne partielle, fichiers en 0644, WAL orphelins ;
   - R6 : `fygo-boite` et `claude-ntfy` non versionnés ;
   - R7 : la tête de HANDOVER annonce encore le 21/11 (V0.12) ; l'état courant est en fin de fichier.
-- **Proposition :** une mission M2 « dette bloquante » (R1 à R4 et R7, environ 1,5 jour) **avant les mesures de la beta**.
-  R5, R6 et R9 vont en RC1 ; le reste attend après la V1.0. **Non lancée.**
+- **Mission corrective M1-C** (R1 à R4 et R7, environ 1,5 jour) : validée dans son principe le 27/11, **non lancée**, à
+  placer avant les mesures de la beta. R5 et R6 : au plus tard avant la validation RC1.
+- **Nomenclature du propriétaire :** M1 dette (fait), M1-C correction, M2 performances et ressources (à transmettre),
+  M3 FYGO pour son propre développement, M4 veille, M5 portabilité, M6 expérience utilisateur, M7 résilience des
+  développements, M8 documentation. Une mission corrective issue d'un audit prend le suffixe **-C**. Exigences de M1-C :
+  `docs/M1-AUDIT-DETTE-TECHNIQUE.md`, dernière section.

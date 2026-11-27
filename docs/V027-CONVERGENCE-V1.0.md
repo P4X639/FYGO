@@ -174,8 +174,10 @@ Tableau initial des propositions :
 indicatif :** alpha 2–3/12, beta 4–11/12, RC1 12/12, campagne 13–26/12, **V1.0 au plus tôt le 27/12**, sous réserve du quota
 Claude et d'aucun défaut majeur révélé par les mesures.
 
-> **Ajout du 27/11 (audit M1) :** une mission **M2 « dette bloquante »** (R1 à R4 et R7 de
-> `docs/M1-AUDIT-DETTE-TECHNIQUE.md`, environ 1,5 jour) se place avant les mesures de la beta ; R5, R6 et R9 vont en RC1.
+> **Ajout du 27/11 (audit M1) :** la mission corrective **M1-C** (R1 à R4 et R7 de
+> `docs/M1-AUDIT-DETTE-TECHNIQUE.md`, environ 1,5 jour) se place avant les mesures de la beta ; R5 et R6 au plus tard avant la
+> validation RC1. Ordre : **V0.28 (alpha) → M1-C → mesures beta → RC1**. Nomenclature M1 à M8 et exigences de M1-C :
+> `docs/M1-AUDIT-DETTE-TECHNIQUE.md`, dernière section. M2 (audit des performances) sera transmise par le propriétaire.
 
 ## 9. Prochaine mission technique recommandée
 

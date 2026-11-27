@@ -190,6 +190,36 @@ beta (jeu 14, outils de données) : **les faire avant ces mesures**.
 
 ## Effet sur la feuille de route V1.0
 
-Proposition : une mission **M2 « dette bloquante »**, d'environ 1,5 jour, regroupant R1 à R4 et R7. Elle se place **avant
+Mission corrective **M1-C** (nomenclature du propriétaire, 27/11), d'environ 1,5 jour, regroupant R1 à R4 et R7, validée dans son principe et non lancée. Elle se place **avant
 les mesures de la beta** (jeu 14, outils de données), car elle conditionne leur validité. Elle peut suivre V0.28 ou la
-précéder ; R7 peut entrer dans V0.28. R5, R6 et R9 vont en RC1. Tout le reste attend après la V1.0.
+précéder ; R7 peut entrer dans V0.28. R5 et R6 sont traités **au plus tard avant la validation RC1**, R9 en partie pendant V0.28. Tout le reste attend après la V1.0.
+
+## Nomenclature des missions complémentaires (propriétaire, 27/11)
+
+| Mission | Objet | État au 27/11 |
+|---|---|---|
+| M1 | audit de la dette technique | **fait** (`docs/M1-AUDIT-DETTE-TECHNIQUE.md`) |
+| **M1-C** | correction de la dette bloquante issue de M1 (R1 à R4 et R7) | **validée dans son principe, non lancée** |
+| M2 | audit des performances et des ressources | à transmettre par le propriétaire |
+| M3 | FYGO au service de son propre développement, délégation aux LLM locaux | à venir |
+| M4 | exploitation de la veille technologique | à venir |
+| M5 | portabilité matérielle et logicielle | à venir |
+| M6 | expérience utilisateur | à venir |
+| M7 | résilience des développements | à venir |
+| M8 | documentation professionnelle | à venir |
+
+**Règle :** une mission corrective issue d'un audit prend le suffixe **-C** (M1-C, M2-C…), sans renuméroter les missions
+existantes.
+
+**Exigences de M1-C (propriétaire) :**
+- tester d'abord le **véritable parcours de production** ;
+- configuration de production **traçable et reproductible**, versionnée **sans secret** ;
+- aucun script d'évaluation ne lit **implicitement** une base de production ;
+- plus aucun test faussement positif ni ignoré en silence ;
+- documentation de reprise actualisée ;
+- aucun ancien parcours supprimé **sans démonstration de son inutilité** ;
+- aucun critère de réussite modifié pour faciliter la validation.
+
+**Planification :** M1-C se place **avant les mesures de la V1.0-beta** (jeu 14, outils de données). R5 (sauvegardes) et
+R6 (outils d'exploitation versionnés) sont traités **au plus tard avant la validation RC1**. R8 à R12 : après la V1.0
+(R9 en partie pendant V0.28).
