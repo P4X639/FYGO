@@ -14,7 +14,9 @@ const {el, api, nav} = FYGO;
   await nav();
   const box = document.getElementById("out");
   try {
-    const d = await api("/api/signalements");
+    const r = await api("/api/signalements");
+    if (!r.ok) { box.textContent = r.status === 403 ? "Page réservée à l'administration." : "Lecture impossible (erreur " + r.status + ")."; return; }
+    const d = r.data;
     box.replaceChildren(el("p", {}, d.total + " signalement(s) au total."),
       d.signalements.length ? el("table", {}, el("thead", {}, el("tr", {}, ["N°", "Date", "Origine", "Compte", "Version", "Description"].map(t => el("th", {}, t)))),
         el("tbody", {}, d.signalements.map(s => el("tr", {}, [s.id, s.date, s.origine + (s.page ? " (" + s.page + ")" : ""), s.par || "—", s.version || "—", s.description].map(v => el("td", {}, String(v)))))))

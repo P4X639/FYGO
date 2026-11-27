@@ -26,7 +26,8 @@ const {api, nav} = FYGO;
     const m = document.getElementById("msg"), d = document.getElementById("d").value.trim();
     if (!d) { m.textContent = "Écrivez d'abord une courte description."; return; }
     try { const r = await api("/api/signalement", {body: {description: d, page: document.referrer ? new URL(document.referrer).pathname : ""}});
-          m.textContent = "Merci, signalement n° " + r.id + " enregistré."; document.getElementById("d").value = ""; }
+          if (!r.ok) throw new Error(String(r.status));
+          m.textContent = "Merci, signalement n° " + r.data.id + " enregistré."; document.getElementById("d").value = ""; }
     catch (e) { m.textContent = "Envoi impossible : utilisez la commande /signaler dans le chat."; }
   });
 })();

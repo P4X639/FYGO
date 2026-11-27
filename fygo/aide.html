@@ -26,6 +26,7 @@ function render(md) {
     if (h) { flush(); list = null; box.push(el("h" + h[1].length, {}, ...inline(h[2]))); }
     else if (li) { flush(); if (!list) { list = el("ul", {}); box.push(list); } list.append(el("li", {}, ...inline(li[1]))); }
     else if (!l.trim()) { flush(); list = null; }
+    else if (list && /^\s+\S/.test(l)) list.lastChild.append(" ", ...inline(l.trim()));   // suite d'une puce
     else if (!l.startsWith("|")) para.push(l.trim());
   }
   flush(); return box;
