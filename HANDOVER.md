@@ -1199,3 +1199,32 @@ d'intégration `v023` (~/experiments/fygo-v023-integ).
 
 - **En attente du propriétaire :** les 10 décisions du § « Décisions » du rapport, dont la fusion de la candidate,
   l'identité, les livrables, l'OCR, les outils et la campagne J6.
+
+
+## Mission du 27/11 — fusion de la V0.23 et activation de l'OCR (accord du propriétaire)
+
+Sauvegarde : `fygo-full-20261127-080440`, vérifiée 14/14. Aucun sous-agent, aucun banc massif.
+
+1. **Fusion de `v023-rc1`** (palier 1) : commit **7791a6b**, sans conflit ; étiquette de retour **`prod-avant-v023`**.
+   - Avant : suite complète hors bac à sable 1 241 OK, 1 ignoré (`test_chat_experimental`… « pas de terme distinctif dans
+     la base de test », sans lien) ; les 5 autres ignorés du bac à sable (bwrap, convertisseurs) s'exécutent hors bac à sable.
+   - Après : fygo-ui et fygo-chat-adapter redémarrés ; 5 services, 7 minuteurs ; 9 routes 200 ; `code_non_charge` vide ;
+     base intègre, 6 bases de connaissances intactes ; chat réel juste (port 8090, renvoi, 7,1 s) ; **release-check 11/11**.
+   - Retour : `git reset --hard prod-avant-v023`, puis `systemctl --user restart fygo-ui fygo-chat-adapter`.
+2. **OCR activé** (`[chat] documents_ocr = true`, adaptateur seulement) : PDF numérisés joints au chat.
+   - Essai de bout en bout, VRAI modèle (rc5 + gpt-oss-20b), Open WebUI d'essai → extracteur d'essai sur 7791a6b :
+     **7/7 après relecture** (contrôle automatique 6/7 : abstention juste de C7 non reconnue par le motif), 1 à 3 s,
+     page citée à chaque réponse. Brut : `evals/v023_ocr_e2e/`.
+   - Vérifié en production sur `PUT /process` : tableau numérisé extrait ligne à ligne, confiance 0,99.
+   - Limites : images (PNG, JPG) non acceptées par Open WebUI de production (extensions non ajoutées, hors demande) ;
+     environ 1 Gio de mémoire par extraction, dans un processus isolé ; deux PDF au texte OCR identique partagent un lien
+     d'extrait (constaté sur O3/O5).
+   - Retour : `documents_ocr = false` (ou `cp ~/backups/fygo.toml-avant-ocr-20261127 fygo.toml`), puis
+     `systemctl --user restart fygo-chat-adapter`.
+3. **Livrables téléchargeables : NON activés.** Constat par lecture du code avant tout essai réel :
+   les tableaux ne peuvent venir que des outils de données (`_data_on`), maintenus désactivés ; et le parcours rc5
+   (`chat/experimental.py`) ne transmet pas les résultats d'outils à `produire_fichier` (seul `chat/assistant.py` le fait,
+   parcours de l'essai simulé de la nuit). Activés, ils offriraient un outil incapable de produire un tableau.
+   Options pour le propriétaire : voir NEXT_STEPS.
+4. Inchangés : outils de données et identité désactivés ; routage des modèles intact.
+5. **Erreurs expérimentales** et protocole pour les éviter : `docs/PROTOCOLE-EXPERIMENTAL.md`.

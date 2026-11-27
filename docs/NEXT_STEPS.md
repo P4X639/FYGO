@@ -1,4 +1,4 @@
-# NEXT_STEPS — mis à jour le 2026-11-27 vers 5 h (mission V0.23 / V0.24 terminée, candidate `v023-rc1` non fusionnée)
+# NEXT_STEPS — mis à jour le 2026-11-27 (V0.23 fusionnée : 7791a6b ; OCR activé ; livrables non activables en l'état)
 
 ## Propriétaire (décisions, par ordre d'intérêt)
 1. ~~Fusionner la branche `v08`~~ : fait le 19/11 à 16 h 21 (validation 10/10, docs/MISE-EN-SERVICE.md).
@@ -11,6 +11,12 @@
 5. Réindexation sur base parallèle pour la récupération contextuelle (piste 4).
 
 ## Prochain agent (dans l'ordre)
+00000000000000000000. **V0.23 fusionnée et OCR activé (27/11)** — HANDOVER « Mission du 27/11 ». En attente du propriétaire :
+   - **livrables** : choisir (a) garder désactivé ; (b) petit développement : transmettre les résultats d'outils dans rc5
+     (`chat/experimental.py`) **et** autoriser `document_tableaux` sans les outils de données, puis essai réel de bout en
+     bout (Open WebUI → lien → relecture du fichier) ; (c) attendre l'activation des outils de données ;
+   - outils de données (4e jeu ou abandon du planificateur), mode « approfondi » qwen3.6 (jeu 14), identité, campagne J6 ;
+   - observer l'OCR en usage réel (mémoire, durée) ; appliquer `docs/PROTOCOLE-EXPERIMENTAL.md` à toute mesure.
 0000000000000000000. **Mission V0.23 / V0.24 terminée (27/11)** — reprise : `~/experiments/REGISTRE-CHANTIERS.md`, puis
    `git -C ~/experiments/fygo-v023-integ show v023-rc1:NIGHT_REPORT_V023_V024.md` (10 décisions du propriétaire) :
    - candidate `v023-rc1` (A à E intégrés, tout désactivé) : à vérifier dans Firefox sur ordinateur et sur mobile (instance

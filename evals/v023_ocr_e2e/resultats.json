@@ -1,0 +1,89 @@
+{
+ "date": "2026-11-27 08:15:59",
+ "n": 7,
+ "justes": 6,
+ "cas": [
+  {
+   "id": "C1",
+   "document": "O1-propre",
+   "question": "Quel est le montant engagé au 30 septembre 2026 ?",
+   "attendu": [
+    "126480"
+   ],
+   "ok": true,
+   "secondes": 1.75,
+   "erreur": null,
+   "reponse": "Le montant engagé au 30 septembre 2026 est de **126 480 €** [O1-propre.pdf, p. 1, passage 1](http://127.0.0.1:8096/document/fb4b1ddec7ee95fa/763e873c0ecc2d7c463e7e23/1?s=000000000000000000000000).\n\n---\n_Document temporaire : rien n'a été indexé ; le texte est effacé après 24 h. Pour l'ajouter à une base : « ajoute ce document à la base NOM »._"
+  },
+  {
+   "id": "C2",
+   "document": "O1-propre",
+   "question": "Qui est la rapporteuse du comité ?",
+   "attendu": [
+    "quéré"
+   ],
+   "ok": true,
+   "secondes": 1.38,
+   "erreur": null,
+   "reponse": "[texte retiré par précaution]"
+  },
+  {
+   "id": "C3",
+   "document": "O2-bruite",
+   "question": "Quel est le délai moyen de paiement ?",
+   "attendu": [
+    "27"
+   ],
+   "ok": true,
+   "secondes": 1.36,
+   "erreur": null,
+   "reponse": "Le délai moyen de paiement est de **27 jours** [O2-bruite.pdf, p. 1, passage 1](http://127.0.0.1:8096/document/fb4b1ddec7ee95fa/10cc979be3435c96b4a7857c/1?s=000000000000000000000000).\n\n---\n_Document temporaire : rien n'a été indexé ; le texte est effacé après 24 h. Pour l'ajouter à une base : « ajoute ce document à la base NOM »._"
+  },
+  {
+   "id": "C4",
+   "document": "O3-tableau",
+   "question": "Quel est le total pour le toner noir ?",
+   "attendu": [
+    "1123,20"
+   ],
+   "ok": true,
+   "secondes": 1.33,
+   "erreur": null,
+   "reponse": "[texte retiré par précaution]"
+  },
+  {
+   "id": "C5",
+   "document": "O5-tableau-bruite-incline",
+   "question": "Combien de classeurs ont été commandés ?",
+   "attendu": [
+    "75"
+   ],
+   "ok": true,
+   "secondes": 1.05,
+   "erreur": null,
+   "reponse": "75 classeurs ont été commandés [O5-tableau-bruite-incline.pdf, p. 1, passage 1](http://127.0.0.1:8096/document/fb4b1ddec7ee95fa/9993fc030014cc49a24c59f4/1?s=000000000000000000000000).\n\n---\n_Document temporaire : rien n'a été indexé ; le texte est effacé après 24 h. Pour l'ajouter à une base : « ajoute ce document à la base NOM »._"
+  },
+  {
+   "id": "C6",
+   "document": "O4-colonnes",
+   "question": "Quel est le taux de conformité sur l'ensemble ?",
+   "attendu": [
+    "92,4"
+   ],
+   "ok": true,
+   "secondes": 1.37,
+   "erreur": null,
+   "reponse": "Le taux de conformité sur l’ensemble est de **92,4 %** [O4-colonnes.pdf, p. 1, passage 1](http://127.0.0.1:8096/document/fb4b1ddec7ee95fa/2cf371d20508de66d8a67e4d/1?s=000000000000000000000000).\n\n---\n_Document temporaire : rien n'a été indexé ; le texte est effacé après 24 h. Pour l'ajouter à une base : « ajoute ce document à la base NOM »._"
+  },
+  {
+   "id": "C7",
+   "document": "O3-tableau",
+   "question": "Quel est le nom du fournisseur du toner ?",
+   "attendu": null,
+   "ok": false,
+   "secondes": 2.62,
+   "erreur": null,
+   "reponse": "Je ne trouve pas cette information dans le document fourni.\n\n---\n_Document temporaire : rien n'a été indexé ; le texte est effacé après 24 h. Pour l'ajouter à une base : « ajoute ce document à la base NOM »._"
+  }
+ ]
+}
