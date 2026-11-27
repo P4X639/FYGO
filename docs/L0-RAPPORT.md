@@ -9,6 +9,11 @@ Préparation : `docs/L0-MISSION-SOCLE-REPRISE.md`. Décision consignée : ADR-08
 
 **Point de retour :** étiquette `avant-l0` (4a847ae).
 
+> **Clôture (27/11) :** résultats validés par le propriétaire ; pas de L0-C. Réserves : essai réel par Codex ou Gemini CLI
+> avant la V1.0 ; des tests verts ne résolvent pas M1 ; pas de passage redondant (dans cette mission, un `release-check` de
+> trop) ; `ETAT.md` seulement sur vérification réelle ; −79,6 % de jetons de démarrage ≠ −79,6 % de quota (l'essentiel du
+> quota vient du contexte accumulé pendant le travail).
+
 ## 1. Résultats des 11 critères
 
 | # | Critère | Résultat | Preuve |

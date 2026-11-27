@@ -94,7 +94,10 @@ L6) et `docs/INDEX.md`.
 
 - Tests : `python3 -m unittest discover -s tests -t .` (environ 9 min).
 - Production : `release-check` (11 critères), `scripts/health-check.py`, `fygo doctor`, 32 parcours quotidiens.
-- Les tests unitaires ne prouvent pas le fonctionnement : il faut une démonstration réelle ou une mesure.
+- Les tests unitaires ne prouvent pas le fonctionnement : il faut une démonstration réelle ou une mesure. Des tests verts
+  ne règlent pas une anomalie d'audit (M1-R1 à R4) tant que la correction n'est pas faite.
+- **Pas de passage redondant :** pas de nouvelle suite complète ni de `release-check` sans modification intermédiaire qui
+  le justifie. `release-check` relance les tests (environ 9 min) : au plus un passage final par mission.
 
 ## Déployer et revenir en arrière
 
@@ -139,7 +142,8 @@ L6) et `docs/INDEX.md`.
 ## Documenter (D3, ADR-082)
 
 - **À chaque fin de mission :**
-  - `ETAT.md` réécrit (150 lignes au plus ; vérifié par `release-check`) ;
+  - `ETAT.md` réécrit (150 lignes au plus ; vérifié par `release-check`), **seulement à partir d'une vérification réelle**
+    de l'état (commandes), jamais par simple recopie ou pour rafraîchir sa date ;
   - `docs/CHANGELOG.md` si le comportement change ;
   - `docs/DECISIONS.md` si une décision est prise ;
   - le document de référence du sujet touché ;

@@ -1,6 +1,7 @@
 # ETAT — FYGO OS, état courant (réécrit à chaque fin de mission ; ≤ 150 lignes)
 
-Mis à jour : 2026-11-27, fin de la mission L0. Les faits ci-dessous ont été vérifiés par commande ce jour.
+Mis à jour : 2026-11-27, clôture de L0 validée par le propriétaire. Faits vérifiés par commande ce jour (tête Git, arbre
+propre, 5 services actifs ; tests et `release-check` : passages de 16 h, sans modification de code depuis).
 Règles et procédures : `AGENTS.md`. Historique : `docs/archives/` (dont `docs/archives/HANDOVER-2026-11.md`). Index : `docs/INDEX.md`.
 
 ## Production
@@ -50,7 +51,7 @@ Règles et procédures : `AGENTS.md`. Historique : `docs/archives/` (dont `docs/
 
 ## Mission en cours
 
-Aucune. Dernière mission : **L0**, terminée le 27/11 (rapport : `docs/L0-RAPPORT.md`).
+Aucune. Dernière mission : **L0**, clôturée et validée par le propriétaire le 27/11 (`docs/L0-RAPPORT.md`) ; pas de L0-C.
 
 **Missions terminées :**
 - V0.1 à V0.25 (développées ; en production : la 0.23 plus les fichiers téléchargeables de la V0.25 et l'OCR) ;
@@ -66,7 +67,7 @@ Aucune. Dernière mission : **L0**, terminée le 27/11 (rapport : `docs/L0-RAPPO
   faits par le propriétaire.
 - **Instruction de lancement** de V0.28. Aucune mission ne démarre seule.
 - Gestes à faire par le propriétaire : ouvrir un fichier téléchargé dans un tableur (C4) ; activer l'identité à J5.
-- Plus tard : essai réel de reprise par Codex ou Gemini CLI (à distinguer de la validation documentaire de L0).
+- **Avant la V1.0 :** essai réel de reprise par Codex ou Gemini CLI. La validation documentaire de L0 (13/13) ne le remplace pas.
 - Essais V5 (quota) et V6 (deux sessions) de la boîte : à l'occasion d'une interruption naturelle seulement.
 
 ## Prochaine action autorisée
@@ -103,6 +104,9 @@ Estimation : V1.0 pas avant la seconde quinzaine de janvier 2027, sans garantie.
   plus, sections obligatoires).
 
 ## Anomalies connues (registre unique : `docs/SYNTHESE-AUDITS-M1-M8.md`)
+
+**Réserve :** des tests verts ne règlent pas les anomalies de M1 (M1-R1 à M1-R4 : le parcours de production est peu
+couvert). Seule M1-C les traite.
 
 **Blocages de la V1.0 :**
 - L1 : V0.28 (accueil, sélecteur, messages, guide) ;
