@@ -51,9 +51,10 @@ Règles et procédures : `AGENTS.md`. Historique : `docs/archives/` (dont `docs/
 
 ## Mission en cours
 
-**V0.28 — Alpha : une seule plateforme**, lancée le 27/11 sur autorisation du propriétaire. Développement dans le clone
-`~/experiments/fygo-v028`, branche `v028` ; **rien n'est activé en production** sans accord. Points d'étape et reprise :
-`docs/V028-SUIVI.md` (dans le clone). Précédente : **L0**, clôturée (`docs/L0-RAPPORT.md`).
+Aucune. **V0.28 — Alpha** terminée le 27/11 dans le clone `~/experiments/fygo-v028`, branche `v028` (3375890), **non
+fusionnée, rien d'activé** (production vérifiée le 27/11 : `main` 34278a4, 5 services actifs, PID inchangés, santé VERT).
+Rapport : `docs/V028-RAPPORT.md` (dans le clone) — A2, A4 (sur l'essai), A5, A6 atteints ; A1 et A3 partiels ; A7 :
+23/24 scénarios après relecture (prod 22/24), 1 273 tests OK ; `release-check` du clone 7/11, KO dus au clone seulement.
 
 **Missions terminées :**
 - V0.1 à V0.25 (développées ; en production : la 0.23 plus les fichiers téléchargeables de la V0.25 et l'OCR) ;
@@ -67,7 +68,8 @@ Règles et procédures : `AGENTS.md`. Historique : `docs/archives/` (dont `docs/
 
 - **L7 :** validation du support externe chiffré (LUKS) et de la procédure (D1). Le déverrouillage et le montage sont
   faits par le propriétaire.
-- **Instruction de lancement** de V0.28. Aucune mission ne démarre seule.
+- **V0.28 :** décider l'activation (fusion de `v028`, puis, séparément, sélecteur simplifié et bandeau) : `docs/V028-RAPPORT.md` § 6 ;
+  après fusion, `release-check` 11/11 à vérifier sur la production. Aucune mission ne démarre seule.
 - Gestes à faire par le propriétaire : ouvrir un fichier téléchargé dans un tableur (C4) ; activer l'identité à J5.
 - **Avant la V1.0 :** essai réel de reprise par Codex ou Gemini CLI. La validation documentaire de L0 (13/13) ne le remplace pas.
 - Essais V5 (quota) et V6 (deux sessions) de la boîte : à l'occasion d'une interruption naturelle seulement.
@@ -75,7 +77,7 @@ Règles et procédures : `AGENTS.md`. Historique : `docs/archives/` (dont `docs/
 ## Prochaine action autorisée
 
 **Aucune sans instruction.** Ordre convenu (ADR-081, D2) :
-1. V0.28 ;
+1. V0.28 : faite, activation en attente ;
 2. M1-C ;
 3. bêta (J1 à J5), avec la préparation de RC1 sur CPU pendant les bancs GPU ;
 4. RC1 ;
