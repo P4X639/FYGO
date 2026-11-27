@@ -46,10 +46,11 @@ class BaseEvaluee(unittest.TestCase):
 
 
 class ProfilProduction(unittest.TestCase):
-    def test_profil_rc5_identique_aux_dix_variables_relevees(self):
+    def test_profil_rc5_identique_aux_onze_variables_relevees(self):
         p = profil.profil()
-        self.assertEqual(len(p), 10)
+        self.assertEqual(len(p), 11)                    # 10 relevées le 27/11, plus le sélecteur simplifié de V0.28 (28/11)
         self.assertEqual(p["FYGO_CHAT_EXPERIMENTAL"], "1")
+        self.assertEqual(p.pop("FYGO_CHAT_MODELES"), "simple")
         self.assertTrue(all(v == "1" for v in p.values()))
 
     def test_ecarts_detectes(self):

@@ -2,7 +2,8 @@
 
 Avant M1-C, le comportement de production n'était défini que par les variables d'environnement des drop-ins systemd
 (hors dépôt). Le profil « rc5 » ci-dessous en est la copie versionnée, relevée le 27/11/2026 sur les unités
-`fygo-chat-adapter` (10-palier5-rc5.conf, 20-documents.conf, 30-web.conf). Il sert à trois choses :
+`fygo-chat-adapter` (10-palier5-rc5.conf, 20-documents.conf, 30-web.conf), puis complétée à l'activation de V0.28
+(28/11/2026 : 40-modeles.conf, sélecteur simplifié). Il sert à trois choses :
 - les tests du parcours de production (`tests/production.py`) chargent exactement ce profil ;
 - `ecarts()` compare le profil à l'environnement réel d'une unité (dérive signalée, jamais corrigée en silence) ;
 - `appliquer()` complète l'environnement d'un processus d'essai (les variables déjà posées gardent la priorité).
@@ -19,6 +20,7 @@ PROFILS: dict[str, dict[str, str]] = {
         "FYGO_CHAT_EXPERIMENTAL": "1", "FYGO_CITE_LABELS": "1", "FYGO_CHAT_FINAL_RETRY": "1", "FYGO_CHAT_FAST_REVISE": "1",
         "FYGO_CHAT_BASE_HINT": "1", "FYGO_CHAT_RECHECK_V2": "1", "FYGO_CHAT_FAST_CONCLUDE": "1", "FYGO_CHAT_DEADLINE": "1",
         "FYGO_CHAT_DOCS": "1", "FYGO_CHAT_WEB": "1",
+        "FYGO_CHAT_MODELES": "simple",   # V0.28, 40-modeles.conf : liste des modèles seulement, sans effet sur le parcours
     },
 }
 PRODUCTION = "rc5"

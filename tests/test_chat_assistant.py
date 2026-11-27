@@ -6,6 +6,7 @@ import time
 import urllib.error
 import urllib.request
 from pathlib import Path
+from unittest import mock
 
 os.environ["FYGO_CHAT_MISSIONS"] = "thread"      # jamais d'unité systemd réelle depuis les tests
 
@@ -76,7 +77,14 @@ class TestParcoursDeBase(AssistantCase):
 
 class TestAssistant(AssistantCase):
     def test_listed_and_unknown_model_refused(self):
+        # profil de production (V0.28, 40-modeles.conf) : sélecteur simplifié, les variantes ne sont plus listées
         ids = [m["id"] for m in json.loads(self.call("/v1/models")[1])["data"]]
+        self.assertEqual(os.environ.get("FYGO_CHAT_MODELES"), "simple")
+        self.assertIn("fygo-assistant", ids)
+        self.assertIn("fygo-fast", ids)
+        self.assertNotIn("fygo-assistant/small", ids)
+        with mock.patch.dict(os.environ, {"FYGO_CHAT_MODELES": "complet"}):     # liste complète, demandée explicitement
+            ids = [m["id"] for m in json.loads(self.call("/v1/models")[1])["data"]]
         self.assertIn("fygo-assistant", ids)
         self.assertIn("fygo-assistant/small", ids)
         self.assertEqual(self.ask("fygo-assistant/sim-expert", "x")[0], 404)
