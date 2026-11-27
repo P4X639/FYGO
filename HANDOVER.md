@@ -1193,6 +1193,7 @@ d'intégration `v023` (~/experiments/fygo-v023-integ).
   | Outils de données | 91,4 % sur 65 scénarios | non activables |
   | Missions | 27/30 ; 6/6 pannes récupérées | — |
   | Identité | 70/70 contrôles ; 11/11 usurpations refusées | — |
+  | Parcours quotidiens sur la candidate | 31/32 après relecture, comme la V0.22 | aucune régression |
   | Livrables | 20/20 cas, modèle simulé | — |
   | Restauration réelle | 8/8 tables | — |
 
