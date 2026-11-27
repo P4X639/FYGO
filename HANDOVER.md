@@ -1245,3 +1245,11 @@ Sauvegarde : `fygo-full-20261127-080440`, vérifiée 14/14. Aucun sous-agent, au
   `git reset --hard prod-avant-v025` + `restart fygo-ui fygo-chat-adapter`.
 - **Inchangés :** outils de données, identité par compte, routage des modèles.
 - **À vérifier par le propriétaire :** le clic sur le lien dans Open WebUI (navigateur), l'ouverture dans un vrai tableur.
+
+## Étude du 27/11 — boîte d'instructions asynchrone (rien installé ni activé)
+
+docs/V026-BOITE-INSTRUCTIONS.md : hooks natifs de Claude Code 2.1.332 (SessionStart, PostToolBatch, Stop, StopFailure,
+FileChanged + asyncRewake) + journal local en ajout seul + commande de dépôt ; prototype
+`~/experiments/v026-boite/boite.py`, essais T1–T10 réussis (concurrence, coupure, hooks simulés, double exécution,
+compaction, quota simulé). Non essayé en session réelle : FileChanged/asyncRewake (exige l'ajout des hooks, accord du
+propriétaire). Effort : 1,5 à 2 jours (2 à 3 avec une page locale).
