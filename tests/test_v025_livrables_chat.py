@@ -133,8 +133,9 @@ class TestParcoursChat(LivChat):
         faux = {"titre": "Commande", "sections": [{"tableau": {"colonnes": COLS, "lignes": [["Ramettes", 250, 4.85]]}}]}
         self.contenus = [faux, faux]
         out = self.talk(("user", self.DEMANDE))
-        self.assertIn("Je n'ai pas produit", out)
+        self.assertIn("Je n'ai pas créé le fichier", out)              # V0.28 (A3) : message en langage courant
         self.assertIn("250", out)
+        self.assertIn("n'invente jamais un chiffre", out)
         self.assertNotIn("/livrable/", out)
 
     def test_relance_corrige(self):

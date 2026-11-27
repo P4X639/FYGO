@@ -39,3 +39,35 @@ class SelecteurSimple(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MessagesClairs(unittest.TestCase):
+    MOTIFS = ["le nombre 1234,5 ne figure ni dans la demande ni dans les sources", "nombres absents des sources (tableau) : 12, 40", "valeurs absentes du fichier relu : 7",
+              "JSON du modèle invalide : Expecting value", "élément interdit (BinOp)", "échec de fabrication : TimeoutExpired",
+              "format non activé", ""]
+
+    def _propre(self, txt):
+        import re
+        for t in __import__("chat.messages", fromlist=["x"]).TERMES_INTERDITS:
+            self.assertIsNone(re.search(r"(?<![\w-])" + re.escape(t) + r"(?![\w-])", txt), f"terme technique « {t} » dans : {txt}")
+
+    def test_refus_de_fichier_sans_jargon(self):
+        from chat.messages import livrable_refus
+        for m in self.MOTIFS:
+            self._propre(livrable_refus("Excel", m))
+        self.assertIn("1234,5", livrable_refus("Excel", self.MOTIFS[0]))       # la valeur manquante est citée
+
+    def test_refus_image_en_essai_sans_jargon(self):
+        from chat.messages import image_refus
+        for r in (["mesure en cours sur le GPU (verrou)"], ["Guardian : rôle chat refusé"], ["REFUSÉ : HTTP 500"], []):
+            txt = image_refus(r)
+            self._propre(txt)
+            self.assertIn("en essai", txt)
+
+    def test_code_sans_ancien_message_technique(self):
+        from pathlib import Path
+        root = Path(__file__).resolve().parents[1]
+        a = (root / "chat" / "assistant.py").read_text()
+        self.assertNotIn("voir le journal du service", a)
+        self.assertNotIn("refusée (proposition {pid}) : {str(e)", a)
+        self.assertNotIn("des sources (demande, pièce jointe, base)", (root / "chat" / "livrables_chat.py").read_text())

@@ -5,7 +5,7 @@ une seule validation complète finale. Reprendre à la première étape non coch
 
 - [x] E1 Identité et navigation : licence Open WebUI lue ; bandeau réduit ; suggestions métier ; accueil du portail à 4 actions ; Administration regroupée
 - [x] E2 Sélecteur simplifié (M6-R1) et entrée « FYGO approfondi » (A4)
-- [ ] E3 Messages compréhensibles (A3, M6-R4, R9, R13) + test des termes interdits
+- [x] E3 Messages compréhensibles (A3, M6-R4, R9, R13) + test des termes interdits
 - [ ] E4 Signalement `/signaler` + page Signalements (A5)
 - [ ] E5 Tableau de bord : cache maîtrisé + pause onglet masqué (M2-R2), mesure avant/après
 - [ ] E6 Guide utilisateur + recette U1–U16 (A6)
@@ -13,3 +13,4 @@ une seule validation complète finale. Reprendre à la première étape non coch
 - [ ] E8 Rapport, proposition d'activation, ETAT.md, ntfy
   - E1 fait : licence Open WebUI = clause 4 (marque conservée ; seul WEBUI_NAME, prévu, est réglé ; logo intact) — texte non présent dans l'image, référence docs/LICENSES.md (lu le 17/11). Pages /aide, /signaler, /signalements à créer (E4, E6).
   - E2 fait : FYGO_CHAT_MODELES=simple (désactivé par défaut) → FYGO / FYGO approfondi (fygo-assistant/qwen3.6, parcours rc5 : experimental.py:772) / FYGO sans documents (fygo-fast, modèle des tâches d'Open WebUI). Identifiants masqués toujours acceptés. Vérification du modèle servi : E7.
+  - E3 fait : chat/messages.py (refus de fichier, refus d'image « en essai », échec de mission) ; motifs techniques conservés dans les évènements (chat_livrable, chat_media_refused, chat_mission_erreur) ; identifiants P-… retirés des messages de mission ; test des termes interdits.

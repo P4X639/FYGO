@@ -251,7 +251,10 @@ class TestImagesFromChat(AssistantCase):
         self.admit = {"ok": False, "reasons": ["mémoire GPU libre insuffisante : 3.0 Gio pour 12 nécessaires (8 + marge 4)"]}
         done = self.talk(("user", "Dessine un phare à l'aube"), ("assistant", first), ("user", "oui"))
         self.assertIn("non générée", done)
-        self.assertIn("mémoire GPU libre insuffisante", done)
+        self.assertIn("carte graphique est occupée", done)              # V0.28 (M6-R13) : raison simple ; détail dans l'évènement
+        self.assertIn("en essai", done)
+        ev = self.sys.store.rows("SELECT data FROM events WHERE kind='chat_media_refused'")
+        self.assertIn("mémoire GPU libre insuffisante", ev[-1]["data"])
         self.assertEqual(self.generated, [])
 
     def test_refusal_shows_resource_proposal_not_executed(self):

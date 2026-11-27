@@ -476,8 +476,8 @@ def answer(adapter, body: dict, call=None) -> str | None:
         adapter.system.store.event("chat_livrable", ev | {"issue": "refus", "motif": str(e)[:300], "model": model,
                                                           "essais": essais, "secondes": round(time.time() - t0, 2),
                                                           "parcours": "chat"}, actor="chat")
-        return (f"Je n'ai pas produit le fichier {NOMS[fmt]} : {e}.\n\n_FYGO refuse un fichier dont un nombre ne vient pas "
-                "des sources (demande, pièce jointe, base) ou d'un calcul fait par FYGO._")
+        from chat.messages import livrable_refus                 # V0.28 (A3) : motif technique dans l'évènement, phrase simple ici
+        return livrable_refus(NOMS[fmt], str(e))
     dep = L.depot(adapter)
     dep.purge()
     user = L.user_of(adapter)

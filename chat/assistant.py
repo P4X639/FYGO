@@ -557,11 +557,11 @@ class Assistant:
             return (f"Reprise de la mission n° {mid} lancée après votre confirmation (proposition {pid}) : étapes terminées conservées, "
                     f"même espace de travail. Exécution : {how}. Demandez « où en est la mission {mid} ? ».")
         if mid is None:
-            return (f"Lancement demandé (proposition {pid}, {how}), mais la mission n'apparaît pas encore dans le journal. "
-                    "Demandez son état dans un instant ; si rien n'apparaît, voir le journal du service.")
-        return (f"Mission n° {mid} lancée après votre confirmation (proposition {pid} ; exécution : {how}).\n\n> {goal}\n\n"
+            return ("La mission est en cours de démarrage. Demandez son état dans un instant (« où en est ma mission ? ») ; "
+                    "si rien n'apparaît, écrivez `/signaler` suivi d'une courte description.")
+        return (f"Mission n° {mid} lancée après votre confirmation.\n\n> {goal}\n\n"
                 f"Elle dure en général plusieurs minutes. Demandez « où en est la mission {mid} ? », ou suivez-la sur http://127.0.0.1:8090/missions?id={mid} . "
-                "Son statut final tient compte des contrôles automatiques des livrables, pas seulement de l'avis du relecteur.")
+                "Son résultat est vérifié automatiquement avant d'être déclaré réussi.")
 
     def _cancel(self, pid: str, data: dict) -> str:
         """Annulation confirmée (V0.8) : visibilité et statut revérifiés au « oui », puis `Orchestrator.cancel` (même chemin que
@@ -574,9 +574,11 @@ class Assistant:
         try:
             r = self.s.orchestrator.cancel(mid, data.get("reason") or "annulation demandée depuis le chat", by=f"chat ({self.a.who().tag})")
         except Exception as e:
-            return f"Annulation de la mission n° {mid} refusée (proposition {pid}) : {str(e)[:300]}"
+            self.s.store.event("chat_mission_erreur", {"proposal": pid, "mission": mid, "kind": "cancel", "erreur": str(e)[:300]}, mid, ROLE)
+            from chat.messages import mission_echec
+            return mission_echec("Annulation", mid)
         if r.get("status") == "cancelled":
-            return (f"Mission n° {mid} **annulée** après votre confirmation (proposition {pid}). Son journal et son espace de travail "
+            return (f"Mission n° {mid} **annulée** après votre confirmation. Son historique et ses fichiers "
                     "sont conservés ; rien n'a été supprimé.")
         return (f"Annulation de la mission n° {mid} **demandée** après votre confirmation (proposition {pid}) : "
                 f"{r.get('cancel') or r}. Demandez « où en est la mission {mid} ? » pour le vérifier.")
@@ -592,9 +594,11 @@ class Assistant:
         try:
             r = self.s.orchestrator.pause(mid, data.get("reason") or "suspension demandée depuis le chat", by=f"chat ({self.a.who().tag})")
         except Exception as e:
-            return f"Suspension de la mission n° {mid} refusée (proposition {pid}) : {str(e)[:300]}"
+            self.s.store.event("chat_mission_erreur", {"proposal": pid, "mission": mid, "kind": "pause", "erreur": str(e)[:300]}, mid, ROLE)
+            from chat.messages import mission_echec
+            return mission_echec("Suspension", mid)
         if r.get("status") == "suspended":
-            return f"Mission n° {mid} **suspendue** après votre confirmation (proposition {pid}). Reprise : demandez-la explicitement."
+            return f"Mission n° {mid} **suspendue** après votre confirmation. Pour la reprendre, demandez-le explicitement."
         return (f"Suspension de la mission n° {mid} **demandée** après votre confirmation (proposition {pid}) : {r.get('pause')}. "
                 f"Demandez « où en est la mission {mid} ? » pour le vérifier.")
 
@@ -629,16 +633,17 @@ class Assistant:
             self.s.store.event("chat_media_refused", {"proposal": pid, "reasons": adm["reasons"]}, actor=ROLE)
             from fygo.resources import describe
             hint = describe(adm.get("proposition"))
-            return (f"Image **non générée** (proposition {pid}) : " + " ; ".join(adm["reasons"]) +
-                    ". Rien n'a été lancé ; cette proposition reste valable : répondez de nouveau « oui » plus tard pour réessayer."
-                    + (f" {hint}" if hint else ""))
+            from chat.messages import image_refus               # V0.28 (M6-R13) : raisons techniques dans l'évènement seulement
+            return image_refus(adm["reasons"]) + (f" {hint}" if hint else "")
         g = self.s.guardian.child(self.a.media_dir())
         self.a.media_dir().mkdir(parents=True, exist_ok=True)
         self.s.store.event("chat_mission", {"proposal": pid, "kind": "image", "approved_by": "utilisateur du chat"}, None, ROLE)
         out = g.call(self.role, "media_generate", {"prompt": data["prompt"], "file": f"{pid}.{data.get('format', 'png')}",
                                               **{k: data[k] for k in ("width", "height", "model") if data.get(k)}})
         if out.startswith(("REFUSÉ", "ERREUR")):
-            return f"Image non générée (proposition {pid}) : {out[:400]}"
+            self.s.store.event("chat_media_refused", {"proposal": pid, "reasons": [out[:400]]}, actor=ROLE)
+            from chat.messages import image_refus
+            return image_refus([out[:400]])
         r = json.loads(out)
         link = self.a.media_link(r["file"])
         return (f"![{data['prompt'][:80]}]({link})\n\n[Télécharger l'image ({r['file'].rsplit('.', 1)[1].upper()})]({link}&dl=1)\n\n"
