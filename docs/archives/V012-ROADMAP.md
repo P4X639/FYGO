@@ -1,3 +1,5 @@
+<!-- statut: historique ; remplacé par docs/V1.0-FEUILLE-DE-ROUTE.md ; archivé le 2026-11-27 (mission L0, ADR-082) ; contenu d'origine intact ci-dessous -->
+
 # FYGO OS — feuille de route après la V0.12 (par utilité réelle mesurée)
 
 ## Les trois améliorations prioritaires suivantes

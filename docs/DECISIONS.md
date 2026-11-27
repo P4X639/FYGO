@@ -975,3 +975,23 @@ fonctionnel de la V1.0 sans décision explicite.
     reporté en V1.1 si nécessaire.
 
 Prochaine mission : **L0** (`docs/L0-MISSION-SOCLE-REPRISE.md`), préparée, lancée sur instruction du propriétaire.
+
+## ADR-082 — Mission L0 : socle de reprise (27/11/2026, accord du propriétaire)
+
+- **Critère 10 de `release-check` :** il porte sur `ETAT.md`, et non plus sur `HANDOVER.md` (fonction
+  `release.etat_ok`) :
+  - présent ;
+  - modifié depuis moins de 24 h ;
+  - non vide ;
+  - 150 lignes au plus ;
+  - sections obligatoires présentes : Production, Fonctions, Mission en cours, En attente du propriétaire, Prochaine
+    action autorisée.
+
+  C'est un changement de document de référence, **pas un assouplissement**. Cas négatifs testés
+  (`tests/test_release_etat.py`). `HANDOVER.md` reste exigé, comme entrée.
+- **Documentation de reprise à niveaux :** `AGENTS.md` (commun à tous les agents), `ETAT.md` (état courant), `CLAUDE.md`
+  (directives du propriétaire et propre à Claude Code).
+- **Archives :** historique déplacé par `git mv` dans `docs/archives/`, sans perte (contrôle ligne à ligne).
+- **Outils de reprise versionnés** dans `outils/dev/`. Le canal ntfy est hors dépôt (`~/.local/share/claude-ntfy/config`,
+  droits 600).
+- Rapport : `docs/L0-RAPPORT.md`.

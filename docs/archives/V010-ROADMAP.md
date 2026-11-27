@@ -1,3 +1,5 @@
+<!-- statut: historique ; remplacé par docs/V1.0-FEUILLE-DE-ROUTE.md ; archivé le 2026-11-27 (mission L0, ADR-082) ; contenu d'origine intact ci-dessous -->
+
 # FYGO OS — étapes suivantes après la V0.10 (rien de ceci n'est fait)
 
 Classement : d'abord ce qui rend la plateforme plus fiable et plus simple, ensuite les capacités nouvelles.

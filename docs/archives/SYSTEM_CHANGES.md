@@ -1,3 +1,5 @@
+<!-- statut: historique ; remplacé par docs/INSTALLATIONS.md (fusion rédigée au lot L6, D3) ; archivé le 2026-11-27 (mission L0, ADR-082) ; contenu d'origine intact ci-dessous -->
+
 # SYSTEM_CHANGES — modifications système et demandes au propriétaire
 
 ## Modifications effectuées

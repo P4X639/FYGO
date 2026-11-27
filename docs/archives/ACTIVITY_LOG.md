@@ -1,3 +1,5 @@
+<!-- statut: historique ; remplacé par Git et docs/CHANGELOG.md (D3) ; archivé le 2026-11-27 (mission L0, ADR-082) ; contenu d'origine intact ci-dessous -->
+
 # ACTIVITY_LOG — journal chronologique
 
 Heures locales approximatives, 2026-11-15. Le détail des commandes est dans COMMANDS.log.

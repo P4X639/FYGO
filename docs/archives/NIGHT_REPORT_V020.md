@@ -1,3 +1,5 @@
+<!-- statut: historique ; remplacé par rapports de mission (historique) ; archivé le 2026-11-27 (mission L0, ADR-082) ; contenu d'origine intact ci-dessous -->
+
 # Rapport de mission V0.20 — efficacité et utilisation quotidienne (25/11/2026, 20 h 05 → 22 h 40)
 
 Candidate : branche **`v020`**, étiquette **`v020-rc1`**, rapatriée dans le dépôt de production **sans fusion**. La production

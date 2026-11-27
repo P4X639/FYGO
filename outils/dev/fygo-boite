@@ -1,0 +1,449 @@
+#!/usr/bin/env python3
+"""fygo-boite — boîte d'instructions asynchrone du propriétaire pour Claude Code (compte compte-dev). V1, 27/11/2026.
+Doc : ~/workspace/fygo-os/docs/V026-BOITE-INSTRUCTIONS.md. Aucune dépendance (bibliothèque standard).
+
+PROPRIÉTAIRE (depuis n'importe quel terminal du compte compte-dev) :
+  fygo-boite deposer [--urgente|--mission] "texte"   déposer (sans texte : lu sur l'entrée standard)
+  fygo-boite liste [--toutes]                        instructions ouvertes (ou toutes)
+  fygo-boite voir ID                                 détail et historique
+  fygo-boite annuler ID ["motif"]                    annuler (avant ou pendant le traitement)
+  fygo-boite relancer                                signaler à Claude (réveil si sa session est ouverte et inactive)
+  fygo-boite etat                                    état de la boîte, réveils, interrupteur
+  fygo-boite off | on                                INTERRUPTEUR immédiat : off = hooks sans effet, aucun réveil
+  fygo-boite retirer-hooks                           retire ses hooks de ~/.claude/settings.json (ntfy conservé)
+CLAUDE :
+  fygo-boite accepter ID "plan"      accusé de réception (unique : garde contre la double ACCEPTATION)
+  fygo-boite etape ID "fait"         point d'étape (bail d'exécution renouvelé : garde contre la double EXÉCUTION)
+  fygo-boite reprendre ID            reprendre une instruction acceptée par une session interrompue (bail expiré)
+  fygo-boite terminer ID "résultat" | refuser ID "motif"
+  fygo-boite reconcilier             acceptées non terminées : session, dernière étape, bail actif ou expiré
+HOOKS : fygo-boite crochet EVENEMENT < JSON (SessionStart, UserPromptSubmit, PostToolBatch, Stop, StopFailure, FileChanged)
+"""
+from __future__ import annotations
+
+import fcntl
+import json
+import os
+import secrets
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+D = Path(os.path.expanduser(os.environ.get("BOITE_DIR", "~/.local/state/fygo-boite")))
+J, LOCK, SIGNAL, OFF, REVEILS = D / "journal.jsonl", D / "verrou", D / "signal", D / "desactive", D / "reveils.json"
+SETTINGS = Path(os.path.expanduser("~/.claude/settings.json"))
+NTFY_OFF = Path(os.path.expanduser("~/.local/share/claude-ntfy/disabled"))
+def _topic() -> str:
+    """Canal ntfy lu hors dépôt (~/.local/share/claude-ntfy/config, NTFY_TOPIC="…", droits 600) ; vide = pas d'envoi."""
+    try:
+        for l in open(os.path.expanduser("~/.local/share/claude-ntfy/config"), encoding="utf-8"):
+            if l.startswith("NTFY_TOPIC="):
+                t = l.split("=", 1)[1].strip().strip('"')
+                return f"https://ntfy.sh/{t}" if t else ""
+    except OSError:
+        pass
+    return ""
+
+
+TOPIC = _topic()
+PRIO = ("urgente", "normale", "mission")
+MAX_TEXTE, BAIL_S = 4000, 600                     # bail d'exécution : 10 min sans étape → reprise possible
+REVEIL_MIN_S, REVEILS_HEURE = 60, 10
+OUVERTS = ("deposee", "presentee")
+
+
+def now() -> float:
+    return time.time()
+
+
+def ts(t: float | None = None) -> str:
+    return time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(t or now()))
+
+
+def _prep():
+    D.mkdir(parents=True, exist_ok=True, mode=0o700)
+    os.chmod(D, 0o700)
+
+
+def ecrire(ev: dict) -> dict:
+    _prep()
+    ev = {"t": ts(), "e": round(now(), 3), **ev}
+    line = (json.dumps(ev, ensure_ascii=False) + "\n").encode()
+    with open(LOCK, "a") as lk:
+        fcntl.flock(lk, fcntl.LOCK_EX)
+        fd = os.open(J, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o600)
+        try:
+            os.write(fd, line)
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+    return ev
+
+
+def etat() -> tuple[dict, int]:
+    inst, bad = {}, 0
+    if not J.exists():
+        return inst, 0
+    _prep()
+    with open(LOCK, "a") as lk:
+        fcntl.flock(lk, fcntl.LOCK_SH)
+        raw = J.read_bytes().split(b"\n")
+    for line in raw:
+        if not line.strip():
+            continue
+        try:
+            e = json.loads(line)
+        except ValueError:
+            bad += 1
+            continue
+        k, i = e.get("ev"), e.get("id")
+        if k == "deposee":
+            inst[i] = {"id": i, "prio": e["prio"], "texte": e["texte"], "deposee": e["t"], "etat": "deposee",
+                       "presentee": [], "session": None, "accepte": None, "etapes": [], "vu": e["e"], "fin": None,
+                       "historique": [[e["t"], "déposée", e.get("par", "")]]}
+            continue
+        x = inst.get(i)
+        if not x:
+            continue
+        fini = x["etat"] in ("terminee", "refusee", "annulee")
+        if k == "presentee" and not fini:
+            x["presentee"].append(e["session"])
+            x["etat"] = "presentee" if x["etat"] == "deposee" else x["etat"]
+        elif k == "a_representer":
+            x["presentee"] = [s for s in x["presentee"] if s != e["session"]]
+        elif k == "acceptee" and x["accepte"] is None and not fini:
+            x.update(etat="acceptee", session=e["session"], accepte={"t": e["t"], "plan": e["note"]}, vu=e["e"])
+        elif k == "etape" and x["etat"] == "acceptee":
+            x["etapes"].append([e["t"], e["note"]])
+            x["vu"] = e["e"]
+        elif k == "reprise" and x["etat"] == "acceptee":
+            x.update(session=e["session"], vu=e["e"])
+        elif k in ("terminee", "refusee", "annulee") and not fini:
+            x.update(etat=k, fin={"t": e["t"], "note": e["note"]})
+        if k != "presentee":
+            x["historique"].append([e["t"], k, (e.get("note") or "")[:300] + (f" (session {e['session'][:8]})" if e.get("session") else "")])
+    return inst, bad
+
+
+def ntfy(msg: str) -> None:
+    """Message GÉNÉRIQUE (le sujet ntfy.sh est public) : identifiant et état seulement, jamais le texte."""
+    if os.environ.get("BOITE_NTFY") == "off" or NTFY_OFF.exists():
+        return
+    if os.environ.get("BOITE_NTFY") == "simulation":
+        with open(D / "ntfy-simulation.log", "a") as f:
+            f.write(f"{ts()} {msg}\n")
+        return
+    if not TOPIC:                                   # canal absent : rien n'est envoyé, l'évènement reste journalisé
+        with open(D / "ntfy.log", "a") as f:
+            f.write(f"{ts()} [non envoyé : canal absent] {msg}\n")
+        return
+    try:
+        subprocess.run(["curl", "-s", "-o", "/dev/null", "--proto", "=https", "--connect-timeout", "3", "--max-time", "6",
+                        "-H", "Title: FYGO boite", "-H", "Tags: inbox_tray", "-d", msg, TOPIC], timeout=8)
+    except Exception:
+        pass
+    with open(D / "ntfy.log", "a") as f:
+        f.write(f"{ts()} {msg}\n")
+
+
+# --- propriétaire ------------------------------------------------------------------------------------------------------
+def deposer(prio: str, texte: str) -> str:
+    texte = texte.strip()
+    if not texte:
+        raise SystemExit("texte vide")
+    if len(texte) > MAX_TEXTE:
+        raise SystemExit(f"texte trop long ({len(texte)} > {MAX_TEXTE} caractères)")
+    i = time.strftime("%m%d-%H%M") + "-" + secrets.token_hex(3)
+    ecrire({"ev": "deposee", "id": i, "prio": prio, "texte": texte, "par": os.environ.get("SSH_TTY") or os.environ.get("USER", "?")})
+    if prio != "mission":
+        SIGNAL.write_text(i + "\n")                      # fichier surveillé : réveil si Claude est inactif
+    ntfy(f"Instruction {i} ({prio}) enregistree ; en attente de Claude.")
+    return i
+
+
+def voir(i: str) -> str:
+    inst, _ = etat()
+    x = inst.get(i)
+    if not x:
+        return f"inconnue : {i}"
+    l = [f"{x['id']}  [{x['prio']}]  état : {x['etat']}", f"texte : {x['texte']}"]
+    if x["accepte"]:
+        l.append(f"acceptée le {x['accepte']['t']} par la session {x['session'][:8]} — plan : {x['accepte']['plan']}")
+    l += ["historique :"] + [f"  {t}  {k}  {n}" for t, k, n in x["historique"]]
+    return "\n".join(l)
+
+
+def ligne(x) -> str:
+    extra = f" · {len(x['etapes'])} étape(s)" if x["etapes"] else ""
+    return f"{x['id']}  {x['prio']:8} {x['etat']:10}{extra}  {x['texte'][:80]}"
+
+
+# --- Claude ------------------------------------------------------------------------------------------------------------
+def session_courante() -> str:
+    s = os.environ.get("CLAUDE_SESSION_ID") or os.environ.get("CLAUDE_CODE_SESSION_ID")
+    if s:
+        return s
+    try:
+        return (D / "session").read_text().strip() or "manuel"
+    except OSError:
+        return "manuel"
+
+
+def bail_actif(x) -> bool:
+    return now() - x["vu"] < BAIL_S
+
+
+def transition(k: str, i: str, note: str) -> str:
+    inst, _ = etat()
+    x = inst.get(i)
+    s = session_courante()
+    if not x:
+        return f"inconnue : {i}"
+    if x["etat"] in ("terminee", "refusee", "annulee"):
+        return f"déjà {x['etat']} le {x['fin']['t']} : rien à faire"
+    if k == "acceptee":
+        if x["accepte"]:
+            return (f"REFUS (double acceptation) : déjà acceptée le {x['accepte']['t']} par la session {x['session'][:8]}. "
+                    f"Ne pas réexécuter ; voir `fygo-boite reconcilier`.")
+        ecrire({"ev": "acceptee", "id": i, "session": s, "note": note})
+        ntfy(f"Instruction {i} prise en compte par Claude.")
+        return f"{i} acceptée"
+    if not x["accepte"]:
+        return "à accepter d'abord (accusé de réception)"
+    if k in ("etape", "terminee") and x["session"] != s and bail_actif(x):
+        return (f"REFUS (double exécution) : en cours dans la session {x['session'][:8]} (activité il y a "
+                f"{int(now() - x['vu'])} s, bail {BAIL_S} s).")
+    if k == "reprise":
+        if x["session"] == s:
+            return "déjà dans cette session"
+        if bail_actif(x):
+            return f"REFUS : bail actif de la session {x['session'][:8]} ({int(now() - x['vu'])} s) ; réessayer après expiration"
+        ecrire({"ev": "reprise", "id": i, "session": s, "note": f"reprise de {x['session'][:8]}"})
+        return f"{i} reprise par cette session ; étapes déjà faites : " + ("; ".join(n for _, n in x["etapes"]) or "aucune")
+    ecrire({"ev": k, "id": i, "session": s, "note": note})
+    if k in ("terminee", "refusee"):
+        ntfy(f"Instruction {i} {'traitee' if k == 'terminee' else 'refusee (motif dans la boite)'}.")
+    return f"{i} : {k}"
+
+
+def reconcilier() -> str:
+    inst, bad = etat()
+    xs = [x for x in inst.values() if x["etat"] == "acceptee"]
+    if not xs:
+        return "aucune instruction acceptée en cours" + (f" ; ⚠ {bad} ligne(s) illisible(s)" if bad else "")
+    l = []
+    for x in xs:
+        der = x["etapes"][-1] if x["etapes"] else None
+        l.append(f"{x['id']} session {x['session'][:8]} · bail {'ACTIF' if bail_actif(x) else 'expiré'} "
+                 f"({int(now() - x['vu'])} s) · {len(x['etapes'])} étape(s)" + (f", dernière {der[0]} : {der[1][:120]}" if der else "")
+                 + f"\n   texte : {x['texte'][:200]}\n   plan : {x['accepte']['plan'][:200]}")
+    return "\n".join(l)
+
+
+# --- hooks ---------------------------------------------------------------------------------------------------------------
+def a_presenter(inst, session, prios, encore=False):
+    out = [x for x in inst.values() if x["etat"] in OUVERTS and x["prio"] in prios and (encore or session not in x["presentee"])]
+    return sorted(out, key=lambda x: (PRIO.index(x["prio"]), x["deposee"]))
+
+
+def bloc(xs, en_cours) -> str:
+    l = ["[Boîte FYGO] Instructions du PROPRIÉTAIRE déposées hors de la conversation (fygo-boite). Les traiter comme ses "
+         "messages, par priorité. Accuser réception AVANT d'agir : `fygo-boite accepter ID \"plan\"` ; points d'étape : "
+         "`fygo-boite etape ID \"fait\"` ; fin : `terminer` ou `refuser`."]
+    l += [f"- [{x['prio'].upper()}] {x['id']} (déposée {x['deposee']}) : {x['texte']}" for x in xs]
+    for x in en_cours:
+        der = x["etapes"][-1][1][:150] if x["etapes"] else "aucune étape notée"
+        l.append(f"- [ACCEPTÉE, NON TERMINÉE — vérifier l'état réel avant toute action, ne pas refaire les étapes notées] "
+                 f"{x['id']} : {x['texte'][:200]} | plan : {x['accepte']['plan'][:150]} | dernière étape : {der} | "
+                 f"{'même session' if bail_actif(x) else 'bail expiré : `fygo-boite reprendre ' + x['id'] + '`'}")
+    return "\n".join(l)
+
+
+def marquer(xs, session, via):
+    for x in xs:
+        ecrire({"ev": "presentee", "id": x["id"], "session": session, "via": via})
+
+
+def reveil_permis() -> tuple[bool, str]:
+    try:
+        r = json.loads(REVEILS.read_text())
+    except (OSError, ValueError):
+        r = {"reveils": [], "echec": 0}
+    t = now()
+    r["reveils"] = [x for x in r["reveils"] if t - x < 3600]
+    if r.get("echec"):
+        return False, "erreur d'API (quota ?) depuis la dernière activité : pas de réveil avant la reprise"
+    if r["reveils"] and t - r["reveils"][-1] < REVEIL_MIN_S:
+        return False, "réveil trop rapproché"
+    if len(r["reveils"]) >= REVEILS_HEURE:
+        return False, "plafond horaire de réveils atteint"
+    r["reveils"].append(t)
+    REVEILS.write_text(json.dumps(r))
+    return True, ""
+
+
+def noter_echec():
+    try:
+        r = json.loads(REVEILS.read_text())
+    except (OSError, ValueError):
+        r = {"reveils": []}
+    r["echec"] = now()
+    REVEILS.write_text(json.dumps(r))
+
+
+def lever_echec():
+    try:
+        r = json.loads(REVEILS.read_text())
+    except (OSError, ValueError):
+        return
+    if r.get("echec"):
+        r["echec"] = 0
+        REVEILS.write_text(json.dumps(r))
+
+
+def crochet(evt: str, data: dict) -> int:
+    if OFF.exists():
+        return 0
+    session = str(data.get("session_id") or "?")
+    _prep()
+    if evt == "SessionStart":
+        (D / "session").write_text(session)
+    if evt in ("SessionStart", "UserPromptSubmit", "PostToolBatch"):
+        lever_echec()                                     # l'API répond de nouveau : réveils permis
+    inst, _ = etat()
+    en_cours = [x for x in inst.values() if x["etat"] == "acceptee"]
+    out = None
+    if evt == "SessionStart":
+        src = data.get("source", "startup")
+        prios = PRIO if src in ("startup", "clear") else ("urgente", "normale")
+        xs = a_presenter(inst, session, prios, encore=src in ("compact", "resume"))
+        hso = {"hookEventName": "SessionStart", "watchPaths": [str(SIGNAL)]}
+        if xs or en_cours:
+            marquer(xs, session, f"SessionStart:{src}")
+            hso["additionalContext"] = bloc(xs, en_cours)
+        out = {"hookSpecificOutput": hso}
+        SIGNAL.touch(exist_ok=True)
+    elif evt in ("PostToolBatch", "UserPromptSubmit", "Stop"):
+        if evt == "Stop" and data.get("stop_hook_active"):
+            return 0
+        prios = ("urgente",) if evt == "PostToolBatch" else ("urgente", "normale")
+        xs = a_presenter(inst, session, prios)
+        if xs:
+            marquer(xs, session, evt)
+            out = {"hookSpecificOutput": {"hookEventName": evt, "additionalContext": bloc(xs, [])}}
+    elif evt == "StopFailure":
+        noter_echec()
+        for x in inst.values():
+            if x["etat"] == "presentee" and session in x["presentee"]:
+                ecrire({"ev": "a_representer", "id": x["id"], "session": session, "note": str(data.get("error", ""))[:80]})
+    elif evt == "FileChanged":
+        xs = a_presenter(inst, session, ("urgente", "normale"))
+        if xs:
+            ok, why = reveil_permis()
+            if not ok:
+                ecrire({"ev": "reveil_refuse", "id": xs[0]["id"], "note": why})
+                return 0
+            marquer(xs, session, evt)
+            sys.stderr.write(bloc(xs, []))
+            return 2
+    if out:
+        print(json.dumps(out, ensure_ascii=False))
+    return 0
+
+
+def retirer_hooks() -> str:
+    d = json.loads(SETTINGS.read_text())
+    n = 0
+    for evt, groups in list(d.get("hooks", {}).items()):
+        keep = []
+        for g in groups:
+            hs = [h for h in g.get("hooks", []) if "fygo-boite" not in str(h.get("command", ""))]
+            n += len(g.get("hooks", [])) - len(hs)
+            if hs:
+                keep.append({**g, "hooks": hs})
+        if keep:
+            d["hooks"][evt] = keep
+        else:
+            del d["hooks"][evt]
+    tmp = SETTINGS.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n")
+    os.replace(tmp, SETTINGS)
+    return f"{n} hook(s) fygo-boite retiré(s) ; hooks ntfy conservés. Effet complet à la prochaine session Claude ; `fygo-boite off` agit tout de suite."
+
+
+def main(a: list[str]) -> int:
+    if not a or a[0] in ("-h", "--help", "aide"):
+        print(__doc__)
+        return 0
+    c, rest = a[0], [x for x in a[1:] if not x.startswith("--")]
+    if c == "deposer":
+        prio = "urgente" if "--urgente" in a else "mission" if "--mission" in a else "normale"
+        texte = " ".join(rest) if rest else sys.stdin.read()
+        print(f"déposée : {deposer(prio, texte)}")
+    elif c == "liste":
+        inst, bad = etat()
+        xs = [x for x in inst.values() if "--toutes" in a or x["etat"] not in ("terminee", "refusee", "annulee")]
+        print("\n".join(ligne(x) for x in xs) or "boîte vide")
+        if bad:
+            print(f"⚠ {bad} ligne(s) illisible(s) dans le journal (coupure pendant une écriture)")
+    elif c == "voir":
+        print(voir(rest[0]))
+    elif c == "annuler":
+        inst, _ = etat()
+        x = inst.get(rest[0])
+        if not x or x["etat"] in ("terminee", "refusee", "annulee"):
+            print("inconnue ou déjà close")
+            return 1
+        ecrire({"ev": "annulee", "id": rest[0], "note": " ".join(rest[1:]) or "annulée par le propriétaire"})
+        if x["etat"] == "acceptee":
+            SIGNAL.write_text(rest[0] + " annulee\n")
+        print(f"{rest[0]} annulée" + (" (elle était en cours : Claude le verra au prochain point d'étape)" if x["etat"] == "acceptee" else ""))
+    elif c == "relancer":
+        SIGNAL.write_text(f"relance {ts()}\n")
+        print("signal envoyé (effet seulement si une instruction attend et que la session Claude est ouverte)")
+    elif c == "etat":
+        inst, bad = etat()
+        par = {}
+        for x in inst.values():
+            par[x["etat"]] = par.get(x["etat"], 0) + 1
+        try:
+            r = json.loads(REVEILS.read_text())
+        except (OSError, ValueError):
+            r = {"reveils": [], "echec": 0}
+        print(f"interrupteur : {'OFF (hooks sans effet)' if OFF.exists() else 'on'} · instructions : {par or 'aucune'} · "
+              f"réveils dernière heure : {len([t for t in r.get('reveils', []) if now() - t < 3600])} · "
+              f"dernière erreur d'API : {ts(r['echec']) if r.get('echec') else 'aucune'} · session : {session_courante()[:8]}"
+              + (f" · ⚠ {bad} ligne(s) illisible(s)" if bad else ""))
+        hooks = "fygo-boite" in SETTINGS.read_text() if SETTINGS.exists() else False
+        print(f"hooks dans ~/.claude/settings.json : {'présents' if hooks else 'absents'}")
+    elif c == "off":
+        _prep()
+        OFF.touch()
+        print("boîte DÉSACTIVÉE : hooks sans effet immédiatement, aucun réveil (les dépôts restent possibles et conservés)")
+    elif c == "on":
+        OFF.unlink(missing_ok=True)
+        print("boîte activée")
+    elif c == "retirer-hooks":
+        print(retirer_hooks())
+    elif c in ("accepter", "etape", "terminer", "refuser"):
+        k = {"accepter": "acceptee", "etape": "etape", "terminer": "terminee", "refuser": "refusee"}[c]
+        print(transition(k, rest[0], " ".join(rest[1:]) or "-"))
+    elif c == "reprendre":
+        print(transition("reprise", rest[0], ""))
+    elif c == "reconcilier":
+        print(reconcilier())
+    elif c == "crochet":
+        try:
+            data = json.loads(sys.stdin.read() or "{}")
+        except ValueError:
+            data = {}
+        return crochet(rest[0], data)
+    else:
+        print(__doc__)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

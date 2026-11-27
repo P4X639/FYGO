@@ -104,6 +104,5 @@ les services locaux ; dedans, seuls l'état et la mémoire plein texte réponden
 ## Documentation
 
 Pour commencer : la page « Découvrir FYGO » (http://127.0.0.1:8090/dashboard/decouvrir), docs/GUIDE.md et docs/FAQ.md.
-Racine : `HANDOVER.md` (reprise), `CLAUDE.md` / `AGENTS.md` (règles pour agents).
-`docs/` : VISION, ARCHITECTURE, RESEARCH, DECISIONS, SECURITY, LICENSES, BENCHMARKS,
-PACKAGES, SYSTEM_CHANGES, ROADMAP, PROGRESS, NEXT_STEPS, ROLLBACK, CHANGELOG, COMMANDS.log.
+Racine : `AGENTS.md` (règles et reprise, tous agents), `ETAT.md` (état courant), `CLAUDE.md` (propre à Claude Code),
+`HANDOVER.md` (entrée). Index et statut de chaque document : `docs/INDEX.md` ; historique : `docs/archives/`.

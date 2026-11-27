@@ -10,12 +10,37 @@ import sys
 import time
 import urllib.error
 import urllib.request
+from pathlib import Path
 
 from .config import ROOT
 from .dashboard import UNITS
 
-DOCS = ("README.md", "AGENTS.md", "CLAUDE.md", "HANDOVER.md", "docs/V0.1.md", "docs/ROADMAP.md", "docs/SECURITY.md",
+DOCS = ("README.md", "AGENTS.md", "CLAUDE.md", "HANDOVER.md", "ETAT.md", "docs/V0.1.md", "docs/ROADMAP.md", "docs/SECURITY.md",
         "docs/ROLLBACK.md", "docs/DECISIONS.md", "docs/BENCHMARKS.md", "docs/INSTALLATIONS.md", "docs/LICENSES.md")
+
+
+ETAT_MAX_LIGNES = 150
+ETAT_SECTIONS = ("## Production", "## Fonctions", "## Mission en cours", "## En attente du propriétaire",
+                 "## Prochaine action autorisée")
+
+
+def etat_ok(path: Path, now: float | None = None, max_age_h: float = 24) -> tuple[bool, str]:
+    """Critère 10 : ETAT.md présent, modifié depuis moins de 24 h, au plus 150 lignes, sections obligatoires présentes."""
+    if not path.exists():
+        return False, "ETAT.md absent"
+    age = ((time.time() if now is None else now) - path.stat().st_mtime) / 3600
+    text = path.read_text(encoding="utf-8", errors="replace")
+    lines = text.count("\n") + (0 if text.endswith("\n") or not text else 1)
+    missing = [h for h in ETAT_SECTIONS if not any(l.startswith(h) for l in text.splitlines())]
+    if not text.strip():
+        return False, "ETAT.md vide"
+    if lines > ETAT_MAX_LIGNES:
+        return False, f"ETAT.md invalide : {lines} lignes (max {ETAT_MAX_LIGNES})"
+    if missing:
+        return False, "ETAT.md invalide : sections absentes : " + ", ".join(missing)
+    if age >= max_age_h:
+        return False, f"ETAT.md périmé : {age:.1f} h"
+    return True, f"ETAT.md : {age:.1f} h, {lines} lignes"
 
 
 def _run(cmd: list[str], timeout: float = 300) -> subprocess.CompletedProcess:
@@ -101,8 +126,8 @@ def criteria(s) -> list[tuple[str, bool, str]]:
     add("9. Dashboard alimenté par des données réelles", not empty, ", ".join(empty))
 
     absent = [f for f in DOCS if not (ROOT / f).exists()]
-    age = (time.time() - (ROOT / "HANDOVER.md").stat().st_mtime) / 3600 if (ROOT / "HANDOVER.md").exists() else 1e9
-    add("10. Documentation de reprise à jour", not absent and age < 24, ", ".join(absent) or f"HANDOVER.md : {age:.1f} h")
+    etat, detail = etat_ok(ROOT / "ETAT.md")              # L0 (ADR-082) : la fraîcheur porte sur ETAT.md, plus sur HANDOVER.md
+    add("10. Documentation de reprise à jour", not absent and etat, ", ".join(absent) or detail)
     from .version import info
     v = info()
     log = (ROOT / "docs" / "CHANGELOG.md").read_text()

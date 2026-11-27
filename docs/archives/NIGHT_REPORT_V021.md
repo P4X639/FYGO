@@ -1,3 +1,5 @@
+<!-- statut: historique ; remplacé par rapports de mission (historique) ; archivé le 2026-11-27 (mission L0, ADR-082) ; contenu d'origine intact ci-dessous -->
+
 # Rapport de mission V0.21 — convergence vers un assistant quotidien opérationnel (25/11, 23 h → 26/11, 4 h)
 
 Candidate : branche **`v021`**, étiquette **`v021-rc1`**, rapatriée dans le dépôt de production **sans fusion**. La production

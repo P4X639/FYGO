@@ -1,7 +1,8 @@
 # CLAUDE.md
 
-Les règles du projet sont dans [AGENTS.md](AGENTS.md) ; l'état courant et la marche à
-suivre pour reprendre sont dans [HANDOVER.md](HANDOVER.md). Lis les deux avant d'agir.
+Les règles et procédures communes à tous les agents sont dans [AGENTS.md](AGENTS.md) ; l'état courant est
+dans [ETAT.md](ETAT.md). Lis les deux avant d'agir ([HANDOVER.md](HANDOVER.md) n'est plus qu'une entrée ; historique :
+`docs/archives/`). Ce fichier ne garde que les directives du propriétaire et ce qui est propre à Claude Code.
 
 ## Directive d'autonomie renforcée V1.1 (propriétaire, 2026-11-15)
 
@@ -23,11 +24,11 @@ protection des données : demander.
 
 Cycle de travail : recherche → analyse → expérimentation → développement → tests →
 mesure → documentation → amélioration, en enchaînant les étapes sans attendre. Un
-blocage hors autorisations se documente (docs/SYSTEM_CHANGES.md) et le travail continue.
+blocage hors autorisations se documente (docs/INSTALLATIONS.md, qui absorbe SYSTEM_CHANGES : D3) et le travail continue.
 
-Traçabilité à tenir à jour : docs/ACTIVITY_LOG.md, INSTALLATIONS.md, SYSTEM_CHANGES.md,
-DECISIONS.md, SECURITY.md, BENCHMARKS.md, ROLLBACK.md, PROGRESS.md, NEXT_STEPS.md, et
-HANDOVER.md à la racine. Toujours distinguer : testé / simulé / envisagé / non validé.
+Traçabilité à tenir à jour (D3, ADR-082) : ETAT.md à la racine, docs/CHANGELOG.md, INSTALLATIONS.md,
+DECISIONS.md, SECURITY.md, BENCHMARKS.md, ROLLBACK.md, NEXT_STEPS.md ; ACTIVITY_LOG, PROGRESS et
+SYSTEM_CHANGES sont archivés (docs/archives/). Toujours distinguer : testé / simulé / envisagé / non validé.
 
 ## Directive permanente V1.2 (propriétaire, 2026-11-16)
 
@@ -39,7 +40,7 @@ expérimentation n'est **pas** la fin de la mission. À chaque fin d'étape :
 3. identifier la prochaine action pertinente (docs/NEXT_STEPS.md) ;
 4. l'engager immédiatement, sans attendre le propriétaire.
 
-- Une action qui exige une validation humaine se documente (HANDOVER.md, « En attente du
+- Une action qui exige une validation humaine se documente (ETAT.md, « En attente du
   propriétaire ») ; les autres travaux continuent.
 - Chercher, évaluer et intégrer de l'open source existant avant tout développement spécifique.
 - Élargir progressivement les capacités et mener des missions complexes qui testent les
@@ -48,7 +49,7 @@ expérimentation n'est **pas** la fin de la mission. À chaque fin d'étape :
   personnelle, confidentielle ou sensible (ni dans les requêtes, ni dans les URL).
 - Restrictions de sécurité V1.1 inchangées ; aucune dépense.
 - Rapports réguliers (actions, décisions, résultats, difficultés) sans interrompre le travail.
-- Reprise : toujours depuis HANDOVER.md et docs/NEXT_STEPS.md.
+- Reprise : toujours depuis ETAT.md et docs/NEXT_STEPS.md (procédure : AGENTS.md).
 
 Dernière phase, **pas maintenant** (d'abord les capacités fonctionnelles, développées et
 validées) : un dashboard architectural interactif alimenté uniquement par les données
@@ -66,14 +67,14 @@ utilisable — pas à la perfection. Prioritaire sur la poursuite d'optimisation
 - Pas de boucle d'optimisation sans limite : une mesure, une décision, on passe à la suite.
 - Terminer les évaluations en cours ; ne pas en lancer de nouvelles sauf pour un critère de V0.1.
 - Finaliser l'essentiel ; réutiliser de l'open source existant ; reporter le non bloquant
-  dans docs/ROADMAP.md.
+  dans docs/V1.0-FEUILLE-DE-ROUTE.md (remplace docs/ROADMAP.md : D3).
 - Périmètre, maturité et **critères objectifs de fin** : docs/V0.1.md, vérifiés par
   `python3 -m fygo release-check`.
 - Contraintes de sécurité et validations humaines inchangées (V1.1, V1.2).
 - Dernière étape : dashboard dynamique de supervision (architecture, composants, dépendances,
   versions, maturité, fonctionnement, performances, évolutions envisagées), alimenté par les
   données réelles — page `/dashboard` de l'interface locale.
-- Après la V0.1, la plateforme continue d'évoluer : reprise depuis HANDOVER.md et docs/ROADMAP.md.
+- Après la V0.1, la plateforme continue d'évoluer : reprise depuis ETAT.md et docs/V1.0-FEUILLE-DE-ROUTE.md.
 
 ## Directive V1.4 — Autonomous Intelligence Expansion, vers la V0.2 (propriétaire, 2026-11-16)
 
@@ -171,11 +172,9 @@ Avant chaque commande hors bac à sable : vérifier qu'elle ne touche que `~/wor
 `~/upstream`, `~/models`, `~/experiments`, `~/backups`, `~/.config/systemd/user`,
 le stockage Podman de l'utilisateur, et rien de `/home/compte-tiers`, `/mnt`, `/media`.
 
-## Commandes utiles
+## Commandes propres au bac à sable
 
-- Tests : `python3 -m unittest discover -s tests -t .`
-- Diagnostic réel (hors bac à sable) : `python3 -m fygo doctor`
+Commandes communes (tests, diagnostic, redémarrage, langue) : `AGENTS.md`.
 - Dans le bac à sable sans service : `FYGO_PROFILE=cpu FYGO_ALLOW_UNSANDBOXED_EXEC=1 scripts/with-llm.sh <commande>`
-- Après modification de `fygo.toml` ou de `fygo/compute.py` : `systemctl --user restart fygo-llm`
 - `git worktree` ne fonctionne pas dans le bac à sable ; Evolution utilise des clones locaux.
-- Langue : français pour la documentation et les messages.
+- Crochets Claude Code (boîte, ntfy) : copie de référence dans `outils/dev/` ; mémoire Claude = rappel, la source est `AGENTS.md`.

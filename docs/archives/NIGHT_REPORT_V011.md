@@ -1,3 +1,5 @@
+<!-- statut: historique ; remplacé par rapports de mission (historique) ; archivé le 2026-11-27 (mission L0, ADR-082) ; contenu d'origine intact ci-dessous -->
+
 # FYGO OS V0.11 — rapport de mission (20/11/2026, 15 h 18 → 17 h 30)
 
 **Branche `v011`** (clone `~/experiments/fygo-v011`, partie de main 65e45d4 = V0.10 fusionnée) ; version candidate

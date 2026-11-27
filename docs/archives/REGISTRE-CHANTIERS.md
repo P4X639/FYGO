@@ -1,3 +1,5 @@
+<!-- statut: historique ; remplacé par ETAT.md et docs/SYNTHESE-AUDITS-M1-M8.md ; archivé le 2026-11-27 (mission L0, ADR-082) ; contenu d'origine intact ci-dessous -->
+
 # Registre central des chantiers — missions V0.23 / V0.24
 
 **À lire en premier à chaque reprise.** Ce registre est hors dépôt pour rester modifiable sans commit de production ; une

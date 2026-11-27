@@ -1,3 +1,5 @@
+<!-- statut: historique ; remplacé par rapports de mission (historique) ; archivé le 2026-11-27 (mission L0, ADR-082) ; contenu d'origine intact ci-dessous -->
+
 # FYGO OS — rapport de la mission nocturne V0.23 / V0.24 (26/11 20 h 40 → 27/11)
 
 ## En bref

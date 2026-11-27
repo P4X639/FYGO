@@ -1,3 +1,5 @@
+<!-- statut: historique ; remplacé par rapports de mission (historique) ; archivé le 2026-11-27 (mission L0, ADR-082) ; contenu d'origine intact ci-dessous -->
+
 # NIGHT_REPORT — mission autonome FYGO OS V0.8 (19/11/2026, 15 h 00 à 16 h 00)
 
 > **Mise à jour, 16 h 30** : avec l'accord du propriétaire, `v08` est fusionnée dans `main` (b61e11a) et en service

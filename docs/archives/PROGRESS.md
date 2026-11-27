@@ -1,3 +1,5 @@
+<!-- statut: historique ; remplacé par ETAT.md (D3) ; archivé le 2026-11-27 (mission L0, ADR-082) ; contenu d'origine intact ci-dessous -->
+
 # PROGRESS
 
 ## Session 1 — 2026-11-15

@@ -1,3 +1,5 @@
+<!-- statut: historique ; remplacé par rapports de mission (historique) ; archivé le 2026-11-27 (mission L0, ADR-082) ; contenu d'origine intact ci-dessous -->
+
 # Rapport de la mission autonome de 10 heures : V0.9 (nuit du 19 au 20/11/2026)
 
 Branche `v09` (clone `~/experiments/fygo-v09`). **Rien n'a été déployé.** Statuts employés :

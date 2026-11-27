@@ -1,3 +1,5 @@
+<!-- statut: historique ; remplacé par rapports de mission (historique) ; archivé le 2026-11-27 (mission L0, ADR-082) ; contenu d'origine intact ci-dessous -->
+
 # Rapport de mission V0.22 — mise en service opérationnelle et convergence fonctionnelle (26/11/2026, 10 h 43 → 17 h 30)
 
 **Production :** main avec les autorisations de la section 1 (V0.21 fusionnée ; palier 5 rc5, documents joints, recherche

@@ -1,3 +1,5 @@
+<!-- statut: historique ; remplacé par rapports de mission (historique) ; archivé le 2026-11-27 (mission L0, ADR-082) ; contenu d'origine intact ci-dessous -->
+
 # FYGO OS V0.10 — rapport de mission (20/11/2026, 09 h 20 → fin de mission)
 
 **Branche `v010`** (clone `~/experiments/fygo-v010`, partie de `v09-rc1`) : 48 commits, 135 fichiers.

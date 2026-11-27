@@ -1,3 +1,5 @@
+<!-- statut: historique ; remplacé par rapports de mission ; archivé le 2026-11-27 (mission L0, ADR-082) ; contenu d'origine intact ci-dessous -->
+
 # NIGHT_PLAN — nuit du 15 au 16 novembre 2026 (autonomie V1.1)
 
 Consignes du propriétaire pour cette nuit : continuer sans attendre ; décisions techniques

@@ -1,0 +1,135 @@
+#!/usr/bin/env bash
+# Notifications ntfy pour Claude Code (compte compte-dev) — indépendant du dépôt FYGO OS.  Version 2 (18/11/2026).
+#
+#   claude-ntfy hook                 appelé par les hooks Claude Code (JSON sur l'entrée standard)
+#   claude-ntfy mission debut        ouvre une mission (identifiant aléatoire, aucun contenu)
+#   claude-ntfy mission fin          mission globale terminée (résultats vérifiés, bilan final produit) :
+#                                    UNE notification, jamais répétée ; jamais à la fin d'une étape intermédiaire
+#   claude-ntfy mission statut       état de la mission
+#   claude-ntfy on | off | status    activer / désactiver / état (missions ouvertes, alertes en attente, journal)
+#   claude-ntfy test KIND            envoi réel de test (autorisation | question | fin | erreur)
+#
+# Règles : `Stop` n'annonce jamais une fin (il ne fait que renvoyer une fin de mission dont l'envoi a échoué) ;
+# « question » = outil AskUserQuestion, dialogues elicitation, agent bloqué ; AUCUNE notification sur inactivité
+# (idle_prompt ignoré, décision du propriétaire du 18/11) ; « autorisation » = permission_prompt ; « erreur » = StopFailure, une fois par type
+# d'erreur jusqu'à la prochaine réponse du propriétaire. État persistant : une reprise ne réémet rien.
+# Contenu transmis : titre fixe + message générique fixe. Jamais de prompt, réponse, fichier, chemin, identifiant.
+set -uo pipefail
+
+CONF_DIR="$HOME/.local/share/claude-ntfy"
+ST="${CLAUDE_NTFY_STATE:-$HOME/.local/state/claude-ntfy}"
+CONF="$CONF_DIR/config"
+mkdir -p "$CONF_DIR" "$ST" 2>/dev/null
+NTFY_SERVER="https://ntfy.sh"
+NTFY_TOPIC=""                   # canal ntfy : hors dépôt, défini dans $CONF (NTFY_TOPIC="…", droits 600)
+MIN_GAP=${MIN_GAP:-30}          # secondes minimum entre deux notifications d'une même catégorie (anti-rafale)
+[ -f "$CONF" ] && . "$CONF"
+LOG="$ST/envois.log"
+MISSION="$ST/mission"
+
+log() { printf '%s %s\n' "$(date '+%F %T')" "$*" >> "$LOG"; tail -n 1000 "$LOG" > "$LOG.tmp" 2>/dev/null && mv "$LOG.tmp" "$LOG"; }
+enabled() { [ ! -e "$CONF_DIR/disabled" ] && [ "${CLAUDE_NTFY_DISABLED:-0}" != 1 ]; }
+mget() { sed -n "s/^$1=//p" "$MISSION" 2>/dev/null | head -1; }
+mset() { local k=$1 v=$2; touch "$MISSION"; grep -v "^$k=" "$MISSION" > "$MISSION.tmp"; echo "$k=$v" >> "$MISSION.tmp"; mv "$MISSION.tmp" "$MISSION"; }
+
+describe() {
+  case "$1" in
+    autorisation) PRIO=high;    TAG=lock;             MSG="Claude Code attend une autorisation." ;;
+    question)     PRIO=high;    TAG=question;         MSG="Claude Code attend une réponse." ;;
+    fin)          PRIO=default; TAG=white_check_mark; MSG="Claude Code a terminé la mission." ;;
+    erreur)       PRIO=high;    TAG=warning;          MSG="Claude Code est bloqué par une erreur." ;;
+    *) return 1 ;;
+  esac
+}
+
+post() {   # $1 catégorie → 0 si HTTP 200 (ou à blanc)
+  local kind=$1 code
+  describe "$kind" || return 1
+  enabled || { log "$kind non envoyé (désactivé)"; return 1; }
+  if [ "${CLAUDE_NTFY_FAKE_FAIL:-0}" = 1 ]; then log "$kind échec simulé (réseau)"; return 1; fi   # tests uniquement
+  if [ "${CLAUDE_NTFY_DRYRUN:-0}" = 1 ]; then log "$kind ENVOI (à blanc)"; return 0; fi
+  [ -n "$NTFY_TOPIC" ] || { log "$kind non envoyé (canal absent : $CONF)"; return 1; }
+  code=$(curl --silent --output /dev/null --write-out '%{http_code}' --connect-timeout 3 --max-time 6 --proto '=https' \
+      -H "Title: Claude Code - FYGO" -H "Priority: $PRIO" -H "Tags: $TAG" \
+      --data-binary "$MSG" "$NTFY_SERVER/$NTFY_TOPIC" 2>/dev/null) || code="${code:-000}"
+  log "$kind ENVOI HTTP $code"
+  [ "$code" = 200 ]
+}
+
+notify() {   # $1 catégorie, $2 clé d'armement (vide = pas d'armement) ; anti-rafale par catégorie
+  local kind=$1 key=${2:-} now last
+  if [ -n "$key" ] && [ -e "$ST/armed.$key" ]; then log "$kind ignoré (déjà notifié : $key, en attente de réponse)"; return 0; fi
+  now=$(date +%s); last=$(cat "$ST/last.$kind" 2>/dev/null || echo 0)
+  if (( now - last < MIN_GAP )); then log "$kind ignoré (rafale < ${MIN_GAP}s)"; return 0; fi
+  if post "$kind"; then echo "$now" > "$ST/last.$kind"; [ -n "$key" ] && : > "$ST/armed.$key"; fi
+  return 0
+}
+
+finish() {   # fin de mission : une seule notification par identifiant
+  [ -s "$MISSION" ] || { mset id "$(head -c6 /dev/urandom | od -An -tx1 | tr -d ' \n')"; mset etat en_cours; }
+  if [ "$(mget fin_envoyee)" = 1 ]; then log "fin ignorée (déjà notifiée pour la mission $(mget id))"; return 0; fi
+  mset etat terminee
+  if post fin; then mset fin_envoyee 1; else mset fin_envoyee 0; log "fin en échec : renvoi au prochain Stop"; fi
+}
+
+rearm() { rm -f "$ST"/armed.*; return 0; }
+
+hook() {
+  local j ev nt tool err src
+  j=$(head -c 65536)
+  ev=$(jq -r '.hook_event_name // empty' <<<"$j" 2>/dev/null)
+  case "$ev" in
+    Notification)
+      nt=$(jq -r '.notification_type // empty' <<<"$j" 2>/dev/null)
+      case "$nt" in
+        permission_prompt|worker_permission_prompt)                                  # un événement = une boîte ouverte 6 s
+          # La boîte de AskUserQuestion passe par le composant d'autorisation : déjà notifiée comme « question ».
+          # Le message est lu localement pour ce seul test et n'est jamais transmis.
+          if jq -r '.message // empty' <<<"$j" 2>/dev/null | grep -q 'AskUserQuestion'; then
+            log "autorisation ignorée (boîte de question déjà notifiée)"
+          else notify autorisation; fi ;;
+        elicitation_dialog|elicitation_url_dialog|agent_needs_input) notify question question ;;
+        idle_prompt) log "idle_prompt ignoré (pas de notification sur inactivité)" ;;
+        *) log "notification $nt ignorée" ;;
+      esac ;;
+    PreToolUse)
+      tool=$(jq -r '.tool_name // empty' <<<"$j" 2>/dev/null)
+      [ "$tool" = AskUserQuestion ] && { rm -f "$ST/armed.question"; notify question question; } ;;
+    UserPromptSubmit)
+      # Les événements d'arrière-plan arrivent aussi par ce hook : ils ne réarment rien. Le texte est lu localement
+      # pour ce seul test (balise <task-notification>) et n'est jamais transmis ni journalisé.
+      if jq -r '.prompt // empty' <<<"$j" 2>/dev/null | grep -q '<task-notification>'; then
+        log "événement d'arrière-plan : alertes non réarmées"
+      else rearm; log "réponse du propriétaire : alertes réarmées"; fi ;;
+    SessionStart)
+      src=$(jq -r '.source // empty' <<<"$j" 2>/dev/null); log "session $src : rien n'est réémis" ;;
+    Stop)
+      if [ "$(mget etat)" = terminee ] && [ "$(mget fin_envoyee)" = 0 ]; then log "Stop : renvoi de la fin en échec"; finish
+      else log "Stop ignoré (fin de réponse, pas fin de mission)"; fi ;;
+    StopFailure)
+      err=$(jq -r '.error // "inconnue"' <<<"$j" 2>/dev/null | tr -cd 'a-z_' | head -c 40)
+      notify erreur "erreur_${err:-inconnue}" ;;
+  esac
+}
+
+exec 9>"$ST/lock"; flock -w 3 9 || exit 0
+case "${1:-}" in
+  hook) hook; exit 0 ;;
+  mission)
+    case "${2:-}" in
+      debut) : > "$MISSION"; mset id "$(head -c6 /dev/urandom | od -An -tx1 | tr -d ' \n')"; mset etat en_cours; mset fin_envoyee 0
+             rm -f "$ST"/armed.*; log "mission $(mget id) ouverte"; echo "mission $(mget id) ouverte" ;;
+      fin) finish; tail -n 1 "$LOG" ;;
+      statut|"") cat "$MISSION" 2>/dev/null || echo "aucune mission" ;;
+      *) echo "usage : claude-ntfy mission debut|fin|statut" >&2; exit 2 ;;
+    esac ;;
+  on)  rm -f "$CONF_DIR/disabled"; echo "notifications ntfy : activées" ;;
+  off) : > "$CONF_DIR/disabled";   echo "notifications ntfy : désactivées" ;;
+  status)
+    enabled && echo "état : activées" || echo "état : désactivées"
+    echo "mission :"; sed 's/^/  /' "$MISSION" 2>/dev/null || echo "  aucune"
+    echo "alertes en attente de réponse : $(cd "$ST" && ls armed.* 2>/dev/null | sed 's/armed\.//' | tr '\n' ' ')"
+    echo "derniers événements :"; tail -n 12 "$LOG" 2>/dev/null ;;
+  test) k=${2:-fin}; describe "$k" || { echo "catégorie inconnue : $k" >&2; exit 2; }; post "$k"; tail -n 1 "$LOG" ;;
+  *) sed -n '2,12p' "$0"; exit 2 ;;
+esac

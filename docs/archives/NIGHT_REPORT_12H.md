@@ -1,3 +1,5 @@
+<!-- statut: historique ; remplacé par rapports de mission (historique) ; archivé le 2026-11-27 (mission L0, ADR-082) ; contenu d'origine intact ci-dessous -->
+
 # NIGHT_REPORT_12H — mission exceptionnelle FYGO OS, 23/11 22 h 37 → 24/11 01 h 30
 
 Branche candidate : `v019` (clone d'intégration `~/experiments/fygo-v019-integ`), étiquette **`v019-rc2`**.
