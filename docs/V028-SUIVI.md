@@ -18,3 +18,16 @@ une seule validation complète finale. Reprendre à la première étape non coch
   - E5 fait : cache partagé 10 s (fygo/dashboard.py cached_snapshot), page en pause onglet masqué. Avant (production) : 0,70 / 0,96 / 0,81 s par appel. Après : mesure en E7.
   - E7 fait : 24 scénarios sur l'essai 21/24 auto, 23/24 après relecture (prod 22/24 + 1 partiel) ; A4 vérifié au journal ; captures après rendu. Reste : validation complète finale, puis E8.
   - E8 fait : rapport docs/V028-RAPPORT.md ; release-check du clone 7/11 (4 KO d'environnement), tests 1 273 OK.
+
+## Mission autonome « Convergence V1.0 » (propriétaire, 27/11, jusqu'à minuit)
+
+Étapes : 1. clôture V0.28 (mesures du mode approfondi, 8 scénarios restants, Open WebUI d'essai, nettoyage) ;
+2. M1-C (R1, R2, R3, R4, R7) dans un clone dédié ; 3. validation M1-C ; 4. préparation de la bêta (jeu 14), si le temps le permet.
+Interdits : fusion vers main, production, services, bases de production, installation, dépôt distant, sous-agent.
+Point de reprise : la première étape non cochée ci-dessous.
+- [x] Open WebUI d'essai : bandeau, sélecteur, suggestions, mobile, navigation (captures owui-*.png) ; licence clause 4 lue (v0.13.3)
+- [ ] Mesure du mode approfondi (bras A ×1 / B ×2,5) — en cours
+- [ ] 8 scénarios restants (essai-j3 + M1)
+- [ ] Nettoyage, rapport V0.28 consolidé, ntfy
+- [ ] M1-C
+- [ ] Préparation de la bêta (jeu 14)

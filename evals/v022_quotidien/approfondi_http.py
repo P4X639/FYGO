@@ -10,7 +10,8 @@ import quotidien_v021 as q
 KEY = Path(sys.argv[3]).read_text().strip()
 URL = f"http://127.0.0.1:{sys.argv[2]}/v1/chat/completions"
 MODELE = sys.argv[4] if len(sys.argv) > 4 else None   # V0.28 : impose le modèle (mode approfondi)
-IDS = "G1 G2 G3 G4 P1 P2 P3 P4 P5 P6 S2 R1 R2 R3 C1 C2 C3 C4 M2 M3 X2 X3 N2 N3".split()
+import os
+IDS = os.environ.get("IDS", "G1 G2 G3 G4 P1 P2 P3 P4 P5 P6 S2 R1 R2 R3 C1 C2 C3 C4 M2 M3 X2 X3 N2 N3").split()   # V0.28 : IDS= pour les 8 autres
 out = []
 for x in [s for s in q.SC if s["id"] in IDS]:
     msgs, texts, secs, cid = [], [], [], "v028-appr-" + uuid.uuid4().hex[:8]
