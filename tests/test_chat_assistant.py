@@ -6,6 +6,7 @@ import time
 import urllib.error
 import urllib.request
 from pathlib import Path
+from unittest import mock
 
 os.environ["FYGO_CHAT_MISSIONS"] = "thread"      # jamais d'unité systemd réelle depuis les tests
 
@@ -14,7 +15,25 @@ from tests.test_chat_adapter import AdapterCase
 
 
 class AssistantCase(AdapterCase):
+    """M1-C (M1-R1) : par défaut, le PARCOURS DE PRODUCTION — profil versionné `chat/profil.py` (rc5), exactement les
+    variables de l'unité `fygo-chat-adapter`. Une classe qui teste le parcours de base (repli nommé, sans profil) le
+    déclare : `PARCOURS = "base"`. L'implémentation réellement servie est vérifiée à chaque test (`assistant_servi`)."""
+    PARCOURS = "production"
+
     def setUp(self):
+        import os
+        from unittest import mock
+        from chat.profil import profil
+        env = {k: v for k, v in os.environ.items() if not k.startswith(("FYGO_CHAT_", "FYGO_CITE_"))}
+        if self.PARCOURS != "manuel":                    # « manuel » : la classe compose ses variables ; aucun remplacement
+            if self.PARCOURS == "production":            # de l'environnement (sa restauration réintroduirait les variables)
+                env.update(profil())
+            else:
+                assert self.PARCOURS == "base", self.PARCOURS
+            env.setdefault("FYGO_CHAT_MISSIONS", os.environ.get("FYGO_CHAT_MISSIONS", "thread"))
+            self._env = mock.patch.dict(os.environ, env, clear=True)
+            self._env.start()
+            self.addCleanup(self._env.stop)
         self.script = []
         super().setUp()
         self.sys.cfg.raw["guardian"]["roles"]["chat"] = ["kb", "mcp"]
@@ -30,6 +49,9 @@ class AssistantCase(AdapterCase):
             return {"content": "VERDICT: OK"}
         return {"content": "fait"}
 
+    def assistant_servi(self) -> str:
+        return type(self.adapter.assistant).__name__
+
     def talk(self, *turns, model="fygo-assistant"):
         msgs = [{"role": r, "content": c} for r, c in turns]
         code, out = self.call("/v1/chat/completions", {"model": model, "messages": msgs})
@@ -37,9 +59,32 @@ class AssistantCase(AdapterCase):
         return json.loads(out)["choices"][0]["message"]["content"]
 
 
+class TestParcoursDeProduction(AssistantCase):
+    def test_les_tests_exercent_le_parcours_de_production(self):     # M1-C (M1-R1)
+        from chat.profil import profil
+        import os
+        self.assertEqual(self.assistant_servi(), "AssistantExp")
+        for k, v in profil().items():
+            self.assertEqual(os.environ.get(k), v, k)
+
+
+class TestParcoursDeBase(AssistantCase):
+    PARCOURS = "base"
+
+    def test_le_repli_nomme_sert_l_implementation_de_base(self):
+        self.assertEqual(self.assistant_servi(), "Assistant")
+
+
 class TestAssistant(AssistantCase):
     def test_listed_and_unknown_model_refused(self):
+        # profil de production (V0.28, 40-modeles.conf) : sélecteur simplifié, les variantes ne sont plus listées
         ids = [m["id"] for m in json.loads(self.call("/v1/models")[1])["data"]]
+        self.assertEqual(os.environ.get("FYGO_CHAT_MODELES"), "simple")
+        self.assertIn("fygo-assistant", ids)
+        self.assertIn("fygo-fast", ids)
+        self.assertNotIn("fygo-assistant/small", ids)
+        with mock.patch.dict(os.environ, {"FYGO_CHAT_MODELES": "complet"}):     # liste complète, demandée explicitement
+            ids = [m["id"] for m in json.loads(self.call("/v1/models")[1])["data"]]
         self.assertIn("fygo-assistant", ids)
         self.assertIn("fygo-assistant/small", ids)
         self.assertEqual(self.ask("fygo-assistant/sim-expert", "x")[0], 404)

@@ -61,13 +61,6 @@ class TestLoopGuards(AssistantCase):
         self.talk(("user", "Confie la tâche aux agents"))
         self.assertEqual(self.sys.store.rows("SELECT COUNT(*) AS n FROM events WHERE kind='chat_proposal'")[0]["n"], 1)
 
-    def test_same_tool_is_capped_per_answer(self):
-        self.script = [tool_call("fygo_catalogue", {"section": s}, f"c{i}") for i, s in enumerate(["tout", "bases", "skills", "modeles", "agents"])]
-        self.script.append({"content": "Voilà."})
-        text = self.talk(("user", "Tout le catalogue"))
-        self.assertEqual(len(tool_events(self.sys.store, "fygo_catalogue")), 4)
-        self.assertIn("`fygo_catalogue` — limite atteinte", text)
-
     def test_slow_tool_gets_a_clear_timeout(self):
         slow = T.Tool("fygo_catalogue", "x", {}, (), lambda a: True, lambda a, args, convo: time.sleep(2) or "tard", timeout=0.2)
         with mock.patch.dict(T.BY_NAME, {"fygo_catalogue": slow}):
@@ -223,7 +216,19 @@ class TestDashboardAttention(AssistantCase):
             self.assertIn(frag, text)
 
 
+class TestLoopGuardsBase(AssistantCase):
+    PARCOURS = "base"     # M1-C : plafond de 4 appels par outil, atteint au 5e appel ; rc5 s'arrête avant (nombre d'étapes)
+
+    def test_same_tool_is_capped_per_answer(self):
+        self.script = [tool_call("fygo_catalogue", {"section": s}, f"c{i}") for i, s in enumerate(["tout", "bases", "skills", "modeles", "agents"])]
+        self.script.append({"content": "Voilà."})
+        text = self.talk(("user", "Tout le catalogue"))
+        self.assertEqual(len(tool_events(self.sys.store, "fygo_catalogue")), 4)
+        self.assertIn("`fygo_catalogue` — limite atteinte", text)
+
+
 class TestFlatConclusion(AssistantCase):
+    PARCOURS = "base"     # M1-C : repli nommé — conclusion à plat du parcours de base ; rc5 conclut par P1
     """Dernier tour sans outil (19/11) : historique aplati, seulement avec FYGO_CHAT_FLAT_CONCLUSION=1."""
     def run_to_limit(self):
         qs = ["un", "deux", "trois", "quatre", "cinq", "six"]

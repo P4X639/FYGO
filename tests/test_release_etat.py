@@ -65,3 +65,13 @@ class EtatOk(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestsIgnores(unittest.TestCase):          # M1-C (M1-R4)
+    def test_motifs_extraits_de_la_sortie_verbeuse(self):
+        from fygo.release import tests_ignores
+        out = ("test_a (tests.x.A.test_a) ... ok\n"
+               "test_b (tests.x.A.test_b) ... skipped 'bwrap indisponible ici'\n"
+               "test_c (tests.y.B.test_c) ... skipped '[production] indice de base non vérifié'\n")
+        self.assertEqual(tests_ignores(out), ["bwrap indisponible ici", "[production] indice de base non vérifié"])
+        self.assertEqual(tests_ignores("Ran 3 tests\nOK\n"), [])

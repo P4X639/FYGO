@@ -535,6 +535,24 @@ class AssistantExp(Assistant):
         self._t = threading.local()
         self.fixes = fixes_from_env()
 
+
+    def garde_outil(self, name: str, args: dict, g: dict, user_text: str):
+        """M1-C : `kb_search` garde le mécanisme propre à rc5 (requêtes identiques non relancées, tours limités : ROUNDS),
+        mesuré en production ; les garde-fous communs (doublons, plafond, données) s'appliquent à tous les autres outils."""
+        if name == "kb_search":
+            g["key"] = name + json.dumps(args, sort_keys=True, ensure_ascii=False)
+            return args, None
+        return super().garde_outil(name, args, g, user_text)
+
+    def contexte_fil(self):
+        """M1-C : l'état de la requête rc5 (requêtes, extraits reçus…) est local au fil ; l'outil borné dans le temps
+        (`execute_bounded`) s'exécute dans un autre fil et doit voir le même état (mêmes objets, partagés)."""
+        etat = dict(vars(self._t))
+
+        def restaurer():
+            for k, v in etat.items():
+                setattr(self._t, k, v)
+        return restaurer
     def _second_look(self, st, question, messages, final, report, how, model):
         from fygo.guardian import UNTRUSTED
         from fygo.research import render, research
@@ -824,6 +842,8 @@ class AssistantExp(Assistant):
             actions.append(("documentation FYGO", {"kb": DOCS_BASE}, f"consultée d'office ({len(docs)} extrait{'s' if len(docs) > 1 else ''})"))
         t0 = time.time()
         final, error, how = "", None, "modèle"
+        from chat import livrables as _liv                # M1-C : état des garde-fous d'outils (commun au parcours de base)
+        garde = {"seen": {}, "per_tool": {}, "sources": [], "livrables_on": _liv.enabled(self.s.cfg)}
         try:
             fdel = facteur_delai(model)                                       # V0.28 : 1 hors mode approfondi
             limit = deadline_s(question) * fdel if deadline() else None
@@ -851,9 +871,15 @@ class AssistantExp(Assistant):
                         args = args if isinstance(args, dict) else {}
                     except ValueError:
                         args = {}
+                    # M1-C (M1-R1) : mêmes garde-fous que le parcours de base (doublons, plafond par outil, délai, données)
+                    args, refus = self.garde_outil(name, args, garde, question)
+                    if refus:
+                        out, verdict = refus
+                        messages.append({"role": "tool", "tool_call_id": tc.get("id", ""), "content": out})
+                        actions.append((name, args, verdict))
+                        continue
                     yield f"_⚙ {name}({', '.join(f'{k}={str(v)[:60]!r}' for k, v in args.items() if k != 'text')}) …_\n"
-                    out, verdict = self.execute(name, args, convo)
-                    actions.append((name, args, verdict))
+                    out, verdict = self.execute_garde(name, args, convo, garde, actions)
                     if name == "kb_search" and verdict == "ok":
                         consulted += [m.group(0) for m in self.a.CITE.finditer(out) if m.group(0) not in consulted]
                     if name in PROPOSING and verdict.startswith("proposée"):
@@ -946,7 +972,7 @@ class AssistantExp(Assistant):
                                  if error else "_(Le modèle n'a pas conclu.)_")) + note
         for pid, goal, kind in proposals:
             what = KIND_LABEL.get(kind, "Proposition de mission")
-            yield (f"\n\n**{what} `{pid}`** — rien n'est lancé tant que vous ne répondez pas **oui** :\n\n> {goal[:1500]}")
+            yield (f"\n\n**{what} `{pid}`** — rien n'est {'annulé' if kind == 'cancel' else 'suspendu' if kind == 'pause' else 'lancé'} tant que vous ne répondez pas **oui** :\n\n> {goal[:1500]}")
         cited = {c for c, _ in cites}
         unused = [c for c in consulted if c not in cited]
         if cites or unused:

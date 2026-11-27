@@ -44,7 +44,7 @@ def p95(v):
 
 
 def main(jeu: str, rep: str):
-    st = F.RO(F.DB)
+    st = F.RO(F.base_evaluee())
     S = V.load_set(jeu)
     out = {"jeu": jeu, "configurations": {}, "questions": {}}
     for cfg in ("prod", "rc", "rc2", "rc3", "rc4", "rc5"):

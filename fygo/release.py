@@ -57,14 +57,24 @@ def _get(url: str) -> tuple[int, bytes]:
         return 0, b""
 
 
+def tests_ignores(sortie: str) -> list[str]:
+    """Motifs des tests ignorés dans la sortie verbeuse d'unittest (un motif par test ignoré)."""
+    return re.findall(r"\.\.\. skipped '(.*)'$", sortie, re.M)
+
+
 def criteria(s) -> list[tuple[str, bool, str]]:
     out = []
     add = lambda name, ok, detail="": out.append((name, bool(ok), detail))
     store, cfg = s.store, s.cfg
 
-    t = _run([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-t", "."], timeout=900)   # 20/11 : 631 tests ≈ 310 s, au-delà des 300 s par défaut
+    t = _run([sys.executable, "-m", "unittest", "discover", "-v", "-s", "tests", "-t", "."], timeout=900)   # 20/11 : 631 tests ≈ 310 s
     m = re.search(r"Ran (\d+) tests", t.stderr)
-    add("1. Tests unitaires", t.returncode == 0, f"{m.group(1)} tests" if m else t.stderr[-120:])
+    ign = tests_ignores(t.stderr)                   # M1-C (M1-R4) : tests ignorés publiés ; un test « [production] » ignoré = échec
+    prod_ign = [r for r in ign if "[production]" in r]
+    add("1. Tests unitaires", t.returncode == 0 and not prod_ign,
+        (f"{m.group(1)} tests" if m else t.stderr[-120:]) + (f" ; {len(ign)} ignoré(s) : " + " · ".join(sorted(set(ign))) if ign else " ; 0 ignoré")
+        + (f" ; IGNORÉS DE PRODUCTION : {len(prod_ign)}" if prod_ign else "")
+        + ("" if t.returncode == 0 else " ; en échec : " + " · ".join(re.findall(r"^(?:FAIL|ERROR): (\S+)", t.stderr, re.M)[:8])))
 
     from .doctor import checks
     ko = [n for n, ok, _ in checks(s) if ok is False]
@@ -73,7 +83,13 @@ def criteria(s) -> list[tuple[str, bool, str]]:
     bad = [u for u in UNITS if _run(["systemctl", "--user", "is-active", u]).stdout.strip() != "active"
            or _run(["systemctl", "--user", "is-enabled", u]).stdout.strip() != "enabled"]
     linger = "Linger=yes" in _run(["loginctl", "show-user", os.environ.get("USER", ""), "-p", "Linger"]).stdout
-    add("3. Services, minuteries, persistance", not bad and linger, ", ".join(bad) + ("" if linger else " linger absent"))
+    from chat.profil import ecarts, environnement_unite    # M1-C (M1-R2) : l'unité de l'adaptateur suit le profil versionné
+    try:
+        derive = ecarts(environnement_unite())
+    except Exception as e:                                     # systemctl indisponible : dit, pas masqué
+        derive = [f"profil non vérifiable : {type(e).__name__}"]
+    add("3. Services, minuteries, persistance", not bad and linger and not derive,
+        ", ".join(bad) + ("" if linger else " linger absent") + (" ; dérive du profil rc5 : " + " · ".join(derive) if derive else " ; profil rc5 conforme"))
 
     # « réelle » = menée par un modèle : une mission sans appel de modèle (essai technique) ne compte pas
     done = {r["id"] for r in store.rows("SELECT id FROM missions WHERE status='done' AND id IN (SELECT mission_id FROM events WHERE kind='llm')")}

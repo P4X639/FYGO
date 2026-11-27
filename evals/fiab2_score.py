@@ -35,7 +35,31 @@ from fygo.knowledge import find_chunk  # noqa: E402
 
 # jeu noté : n° 3 par défaut ; FYGO_EVAL_SET=validation_set_4.json pour le jeu n° 4 (mission V0.10)
 SET = {q["id"]: q for q in json.load(open(ROOT / "evals" / os.environ.get("FYGO_EVAL_SET", "validation_set_3.json")))["questions"]}
-DB = os.environ.get("FYGO_EVAL_DB", "/home/compte-dev/workspace/fygo-os/var/fygo.db")   # V0.19 : copie évaluée si fournie
+PROD_DB = Path.home() / "workspace" / "fygo-os" / "var" / "fygo.db"
+
+
+def base_evaluee(env=None) -> str:
+    """M1-C (M1-R3) : base évaluée OBLIGATOIREMENT désignée (FYGO_EVAL_DB) ; la base de production est refusée, même par
+    un lien ou un chemin relatif. Avant M1-C, la base de production était lue en silence par défaut (cause de l'erreur E2)."""
+    env = os.environ if env is None else env
+    v = env.get("FYGO_EVAL_DB", "").strip()
+    if not v:
+        raise SystemExit("FYGO_EVAL_DB absent : désigner explicitement la COPIE de base évaluée (jamais la production)")
+    p = Path(v).expanduser()
+    if not p.is_file():
+        raise SystemExit(f"FYGO_EVAL_DB : fichier introuvable : {v}")
+    if p.resolve() == PROD_DB.resolve():
+        raise SystemExit("FYGO_EVAL_DB désigne la base de PRODUCTION : refusé (évaluer une copie : scripts/essai.py --copie-base)")
+    return str(p)
+
+
+def empreinte(path: str) -> str:
+    import hashlib
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for b in iter(lambda: f.read(1 << 20), b""):
+            h.update(b)
+    return h.hexdigest()[:16]
 
 
 class RO:
@@ -142,7 +166,8 @@ def compare(a: list[dict], b: list[dict]) -> dict:
 
 
 def main(args: list[str]) -> dict:
-    st = RO(DB)
+    db = base_evaluee()
+    st = RO(db)
     okb = oracle_kbs(st)
     confs = {}
     for a in args:
@@ -150,7 +175,7 @@ def main(args: list[str]) -> dict:
             continue
         name, _, files = a.partition("=")
         confs[name] = [score_run(st, f, okb) for f in files.split(",") if f]
-    out = {"configurations": {}}
+    out = {"base": {"chemin": db, "empreinte_sha256": empreinte(db)}, "configurations": {}}   # M1-R3 : base lue tracée
     for name, runs in confs.items():
         keys = ["justes", "renvois_valides", "bonne_base", "non_conclues", "abstentions_justes", "latence_mediane", "latence_p95"]
         out["configurations"][name] = {"passages": len(runs), **{k: stats([r[k] for r in runs]) for k in keys},
