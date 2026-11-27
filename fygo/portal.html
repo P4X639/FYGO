@@ -45,6 +45,7 @@ h2{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)
 .b{font-size:11.5px;padding:1px 7px;border-radius:6px;white-space:nowrap}
 .e-actif{background:var(--ok-bg);color:var(--ok)}.e-arrete{background:var(--off-bg);color:var(--off)}
 .e-indisponible,.dep.e-arrete,.dep.e-absent,.dep.e-indisponible{background:var(--off-bg);color:var(--off)}.dep{padding:0 4px;border-radius:4px}
+.acth{font-size:22px;margin:14px 0 10px}.actgrid .homecard{min-height:88px}.actgrid .homecard span{font-size:13px;color:var(--mut,#555)}.acthelp{font-size:13.5px;margin:6px 0 14px}.adminnav{margin-left:0;margin-bottom:10px}
 .homegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-bottom:6px}
 .homecard{display:flex;flex-direction:column;gap:6px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-decoration:none;color:var(--fg)}
 a.homecard:hover{border-color:var(--acc)}.homecard b{font-size:15px}.homecard.off{opacity:.75}
@@ -93,10 +94,20 @@ footer{color:var(--mut);font-size:12px;border-top:1px solid var(--line);padding:
 <header><div class="wrap top">
  <p class="brand">FYGO OS</p><span class="ver" id="ver">…</span>
  <nav class="quick" aria-label="Accès rapides">
-  <a data-id="fygo-chat" href="http://127.0.0.1:8092/">Assistant</a><a data-id="documents-web" href="/import">Documents et bases</a><a data-id="console-missions" href="/missions">Missions et agents</a><a data-id="mcp-client" href="#sec-outils">Outils et compétences</a><a data-id="labo-modeles" href="/labo">Modèles</a><a data-id="observatoire" href="/observatoire">Observatoire IA</a><a data-id="surveillance" href="/surveillance">Surveillance</a><a data-id="identite-web" href="#sec-securite">Administration</a>
+  <a data-id="fygo-chat" href="http://127.0.0.1:8092/">Assistant</a><a data-id="documents-web" href="/import">Documents</a><a data-id="console-missions" href="/missions">Missions</a><a href="/aide">Aide</a><a href="#admin">Administration</a>
  </nav>
 </div></header>
 <main class="wrap">
+ <section id="actions" aria-labelledby="t-actions">
+  <h1 id="t-actions" class="acth">Que voulez-vous faire ?</h1>
+  <div class="homegrid actgrid">
+   <a class="homecard" data-act="fygo-chat" href="http://127.0.0.1:8092/"><b>Poser une question</b><span>Dans le chat : une réponse qui cite les passages de vos documents.</span></a>
+   <a class="homecard" data-act="documents-web" href="/import"><b>Ajouter des documents</b><span>Les ranger dans une base, ou les joindre directement dans le chat.</span></a>
+   <a class="homecard" data-act="fygo-chat" href="http://127.0.0.1:8092/"><b>Lancer une mission</b><span>Décrivez une tâche en plusieurs étapes dans le chat ; FYGO la propose, vous confirmez par « oui ».</span></a>
+   <a class="homecard" data-act="surveillance" href="/surveillance"><b>Voir l'état</b><span>FYGO fonctionne-t-il normalement ?</span></a>
+  </div>
+  <p class="acthelp">Besoin d'aide ? <a href="/aide">Guide d'utilisation</a> · Un problème ? <a href="/signaler">Signaler une anomalie</a> · Tout reste sur cette machine.</p>
+ </section>
  <section id="sections" aria-label="Sections du portail"></section>
  <section id="home" aria-label="Actions principales"></section>
  <div class="stats" id="stats" role="group" aria-label="Filtrer par état"></div>
@@ -107,7 +118,11 @@ footer{color:var(--mut);font-size:12px;border-top:1px solid var(--line);padding:
  </div>
  <div class="chips" id="cats" role="group" aria-label="Catégories"></div>
  <div id="intent" aria-live="polite"></div>
- <h2 id="catalogue">Catalogue détaillé des services</h2>
+ <section id="admin" aria-labelledby="t-admin"><h2 id="t-admin">Administration</h2>
+ <p class="acthelp">Pour l'administrateur et les utilisateurs avancés.</p>
+ <nav class="quick adminnav" aria-label="Administration"><a href="/dashboard">Tableau de bord</a><a data-id="surveillance" href="/surveillance">Surveillance</a><a href="/signalements">Signalements</a><a data-id="labo-modeles" href="/labo">Modèles</a><a data-id="observatoire" href="/observatoire">Observatoire IA</a><a data-id="mcp-client" href="#sec-outils">Outils et compétences</a><a data-id="identite-web" href="#sec-securite">Sécurité et accès</a><a href="/a-propos">À propos</a></nav>
+</section>
+<h2 id="catalogue">Catalogue détaillé des services</h2>
  <div id="out"></div>
  <div id="rej"></div>
  <footer id="foot">Chargement du registre…</footer>
@@ -253,7 +268,11 @@ function quick(){const by=Object.fromEntries(D.services.map(s=>[s.id,s]));   // 
   a.append(el("span",{class:"st st-"+(s?s.etat_public:"inconnu")},s?(PUB[s.etat_public]||s.etat_public):"absent"));
   if(s&&s.id==="fygo-chat"&&s.url)a.dataset.href=s.url;
   if(s&&(s.etat==="actif"||s.etat==="sans-interface"||a.dataset.href.startsWith("#"))){a.setAttribute("href",a.dataset.href);a.classList.remove("off");a.removeAttribute("aria-disabled");a.removeAttribute("title")}
-  else{a.removeAttribute("href");a.classList.add("off");a.setAttribute("aria-disabled","true");a.title=(s?ETATS[s.etat]||s.etat:"absent du registre")+(s&&s.detail?" — "+s.detail:"")}})}
+  else{a.removeAttribute("href");a.classList.add("off");a.setAttribute("aria-disabled","true");a.title=(s?ETATS[s.etat]||s.etat:"absent du registre")+(s&&s.detail?" — "+s.detail:"")}});
+ document.querySelectorAll(".actgrid a[data-act]").forEach(a=>{const s=by[a.dataset.act];a.dataset.href=a.dataset.href||a.getAttribute("href");   // V0.28 : actions d'accueil, sans badge ; désactivées si le service ne répond pas
+  if(s&&s.id==="fygo-chat"&&s.url)a.dataset.href=s.url;
+  if(s&&(s.etat==="actif"||s.etat==="sans-interface")){a.setAttribute("href",a.dataset.href);a.classList.remove("off");a.removeAttribute("aria-disabled");a.removeAttribute("title")}
+  else{a.removeAttribute("href");a.classList.add("off");a.setAttribute("aria-disabled","true");a.title="Indisponible pour le moment"}})}
 document.getElementById("q").addEventListener("input",e=>{F.q=e.target.value;clearTimeout(qt);P=!!F.q.trim();qt=setTimeout(intent,180);render()});
 document.getElementById("mat").addEventListener("change",e=>{F.mat=e.target.value;render()});
 document.getElementById("acc").addEventListener("change",e=>{F.acc=e.target.value;render()});

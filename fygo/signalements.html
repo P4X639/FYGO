@@ -1,0 +1,26 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Signalements — FYGO</title><link rel="stylesheet" href="/static/ui.css">
+<body><main class="wrap">
+<h1>Signalements des utilisateurs</h1>
+<p>Problèmes signalés par la commande <code>/signaler</code> du chat ou par la page « Signaler un problème ». Ni conversation
+ni document n'est enregistré : seulement la date, l'origine, le compte, la version et la description écrite par l'utilisateur.</p>
+<div class="card" id="out">Chargement…</div>
+</main>
+<script src="/static/ui.js"></script>
+<script>
+"use strict";
+const {el, api, nav} = FYGO;
+(async () => {
+  await nav();
+  const box = document.getElementById("out");
+  try {
+    const r = await api("/api/signalements");
+    if (!r.ok) { box.textContent = r.status === 403 ? "Page réservée à l'administration." : "Lecture impossible (erreur " + r.status + ")."; return; }
+    const d = r.data;
+    box.replaceChildren(el("p", {}, d.total + " signalement(s) au total."),
+      d.signalements.length ? el("table", {}, el("thead", {}, el("tr", {}, ["N°", "Date", "Origine", "Compte", "Version", "Description"].map(t => el("th", {}, t)))),
+        el("tbody", {}, d.signalements.map(s => el("tr", {}, [s.id, s.date, s.origine + (s.page ? " (" + s.page + ")" : ""), s.par || "—", s.version || "—", s.description].map(v => el("td", {}, String(v)))))))
+      : el("p", {}, "Aucun signalement."));
+  } catch (e) { box.textContent = "Lecture impossible : " + e.message; }
+})();
+</script>

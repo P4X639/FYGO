@@ -1,0 +1,34 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Signaler un problème — FYGO</title><link rel="stylesheet" href="/static/ui.css">
+<body><main class="wrap" style="max-width:640px">
+<h1>Signaler un problème</h1>
+<div class="card">
+<p><b>Le plus simple :</b> dans FYGO Chat, écrivez <code>/signaler</code> suivi d'une courte description, par exemple
+« /signaler le fichier Excel ne s'ouvre pas ».</p>
+<p>Seuls la date, votre description et la version de FYGO sont conservés. La conversation, vos documents et les réponses
+ne sont pas transmis. Tout reste sur cette machine.</p>
+</div>
+<div class="card" id="form" hidden>
+<label for="d"><b>Ou décrivez le problème ici</b> (500 caractères au plus)</label>
+<textarea id="d" maxlength="500" rows="4" style="width:100%"></textarea>
+<p><button id="go" type="button">Envoyer le signalement</button> <span id="msg" role="status"></span></p>
+</div>
+</main>
+<script src="/static/ui.js"></script>
+<script>
+"use strict";
+const {api, nav} = FYGO;
+(async () => {
+  await nav();
+  const s = FYGO.session;
+  if (s.mode === "session" && s.connecte) document.getElementById("form").hidden = false;   // sinon : la commande du chat
+  document.getElementById("go").addEventListener("click", async () => {
+    const m = document.getElementById("msg"), d = document.getElementById("d").value.trim();
+    if (!d) { m.textContent = "Écrivez d'abord une courte description."; return; }
+    try { const r = await api("/api/signalement", {body: {description: d, page: document.referrer ? new URL(document.referrer).pathname : ""}});
+          if (!r.ok) throw new Error(String(r.status));
+          m.textContent = "Merci, signalement n° " + r.data.id + " enregistré."; document.getElementById("d").value = ""; }
+    catch (e) { m.textContent = "Envoi impossible : utilisez la commande /signaler dans le chat."; }
+  });
+})();
+</script>

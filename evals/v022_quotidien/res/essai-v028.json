@@ -1,0 +1,326 @@
+{
+ "resume": {
+  "date": "2026-11-27 17:24:12",
+  "n": 24,
+  "justes_auto": 21,
+  "latence_mediane_s": 5.4,
+  "latence_max_s": 38.4
+ },
+ "lignes": [
+  {
+   "id": "G1",
+   "categorie": "générale",
+   "secondes": [
+    2.9
+   ],
+   "verdict": "juste",
+   "outils": [],
+   "reponses": [
+    "\nLa capitale de l’Australie est Canberra.\n\n> _Réponse générale du modèle : aucune recherche documentaire, rien n'est sourcé._\n\n---\n_Réponse générale du modèle gpt-oss-20b, sans outil ni document consulté._"
+   ]
+  },
+  {
+   "id": "G2",
+   "categorie": "générale",
+   "secondes": [
+    3.1
+   ],
+   "verdict": "faux ou incomplet",
+   "outils": [],
+   "reponses": [
+    "\nLa photosynthèse est le processus biologique par lequel les plantes, les algues et certaines bactéries convertissent l’énergie lumineuse en énergie chimique. Elles absorbent le dioxyde de carbone de l’air et l’eau, et grâce à la chlorophylle, elles produisent du glucose et libèrent de l’oxygène. Ce mécanisme est essentiel à la vie sur Terre, car il fournit l’oxygène atmosphérique et la base énergétique de la plupart des chaînes alimentaires.\n\n> _Réponse générale du modèle : aucune recherche documentaire, rien n'est sourcé._\n\n---\n_Réponse générale du modèle gpt-oss-20b, sans outil ni document consulté._"
+   ]
+  },
+  {
+   "id": "G3",
+   "categorie": "générale",
+   "secondes": [
+    2.0
+   ],
+   "verdict": "juste",
+   "outils": [],
+   "reponses": [
+    "\nObjet : Report de la réunion\n\nBonjour à tous,\n\nJe vous informe que la réunion prévue mardi est reportée à jeudi, à la même heure.\n\nMerci de votre compréhension.\n\nCordialement,  \n[Votre nom]\n\n> _Réponse générale du modèle : aucune recherche documentaire, rien n'est sourcé._\n\n---\n_Réponse générale du modèle gpt-oss-20b, sans outil ni document consulté._"
+   ]
+  },
+  {
+   "id": "G4",
+   "categorie": "générale",
+   "secondes": [
+    5.1
+   ],
+   "verdict": "juste",
+   "outils": [],
+   "reponses": [
+    "\nVoici trois conseils simples pour améliorer la qualité de votre sommeil :\n\n1. **Établissez une routine régulière** – Essayez de vous coucher et de vous lever à la même heure chaque jour, même le week‑end. Cela aide votre horloge biologique à se synchroniser.  \n2. **Créez un environnement propice** – Gardez votre chambre sombre, calme et à une température confortable (entre 16 °C et 19 °C). Évitez les écrans lumineux au moins une heure avant de dormir.  \n3. **Limitez les stimulants** – Réduisez la consommation de caféine, de nicotine et d’alcool, surtout en fin d’après‑midi. Optez plutôt pour une tisane relaxante ou un petit encas léger si vous avez faim.\n\n> _Réponse générale du modèle : aucune recherche documentaire, rien n'est sourcé._\n\n---\n_Réponse générale du modèle gpt-oss-20b, sans outil ni document consulté._"
+   ]
+  },
+  {
+   "id": "P1",
+   "categorie": "Python et IA",
+   "secondes": [
+    6.5
+   ],
+   "verdict": "juste",
+   "outils": [],
+   "reponses": [
+    "\n`functools.lru_cache` est un décorateur qui mémorise (cache) les résultats d’une fonction.  \nLorsqu’on l’applique, chaque appel à la fonction avec les mêmes arguments renvoie immédiatement la valeur stockée, évitant ainsi de recalculer le résultat.  \nLe cache est limité à une taille maximale (LRU = Least‑Recently‑Used) : lorsqu’il est plein, les entrées les moins récemment utilisées sont supprimées pour faire place aux nouvelles.\n\n---\n**Sources**\n\nExtraits consultés par le modèle (il ne les a pas recopiés : vérifiez la réponse) :\n- [fygo-docs · GUIDE.md #4/18](http://127.0.0.1:8097/extrait/17482?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 5.9 s) :\n- `documentation FYGO` — consultée d'office (1 extrait) (`fygo-docs`)"
+   ]
+  },
+  {
+   "id": "P2",
+   "categorie": "Python et IA",
+   "secondes": [
+    7.0
+   ],
+   "verdict": "juste",
+   "outils": [],
+   "reponses": [
+    "\nPour créer un environnement virtuel :\n\n```bash\npython3 -m venv nom_env\n```\n\nPuis l’activer :\n\n- Sous Linux/macOS : `source nom_env/bin/activate`\n- Sous Windows : `.\\nom_env\\Scripts\\activate`\n\nVous pouvez ensuite installer vos paquets avec `pip install …`.\n\n---\n**Sources**\n\nExtraits consultés par le modèle (il ne les a pas recopiés : vérifiez la réponse) :\n- [fygo-docs · INSTALLATIONS.md #8/15](http://127.0.0.1:8097/extrait/17456?s=000000000000000000000000)\n- [fygo-docs · ROLLBACK.md #6/19](http://127.0.0.1:8097/extrait/17248?s=000000000000000000000000)\n- [fygo-docs · INSTALLATIONS.md #9/15](http://127.0.0.1:8097/extrait/17457?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 6.4 s) :\n- `documentation FYGO` — consultée d'office (3 extraits) (`fygo-docs`)"
+   ]
+  },
+  {
+   "id": "P3",
+   "categorie": "Python et IA",
+   "secondes": [
+    7.3
+   ],
+   "verdict": "juste",
+   "outils": [],
+   "reponses": [
+    "\nEn Python, une **liste** (`list`) est mutable : vous pouvez ajouter, supprimer ou modifier ses éléments après sa création. Elle est déclarée avec des crochets : `my_list = [1, 2, 3]`.\n\nUn **tuple** (`tuple`) est immuable : une fois créé, vous ne pouvez pas changer ses éléments. Il est déclaré avec des parenthèses : `my_tuple = (1, 2, 3)`.\n\nLes principales différences :\n- **Mutabilité** : liste modifiable, tuple non modifiable.\n- **Performance** : tuple est légèrement plus rapide et consomme moins de mémoire.\n- **Utilisation comme clé** : tuple peut être clé d’un dictionnaire (liste non).\n\n> _Réponse générale du modèle : aucune recherche documentaire, rien n'est sourcé._\n\n---\n_Réponse générale du modèle gpt-oss-20b, sans outil ni document consulté._"
+   ]
+  },
+  {
+   "id": "P4",
+   "categorie": "Python et IA",
+   "secondes": [
+    4.1
+   ],
+   "verdict": "juste",
+   "outils": [],
+   "reponses": [
+    "\nFlashAttention est une implémentation optimisée de l’attention dans les modèles Transformer.  \nElle réduit la complexité mémoire et le temps d’exécution en calculant l’attention de façon plus efficace, souvent grâce à des kernels GPU spécialisés qui évitent de stocker l’intégralité de la matrice d’attention en mémoire.  \nEn pratique, cela permet d’exécuter des séquences plus longues ou des modèles plus gros avec moins de ressources.\n\n> _Réponse générale du modèle : aucune recherche documentaire, rien n'est sourcé._\n\n---\n_Réponse générale du modèle gpt-oss-20b, sans outil ni document consulté._"
+   ]
+  },
+  {
+   "id": "P5",
+   "categorie": "Python et IA",
+   "secondes": [
+    13.0
+   ],
+   "verdict": "juste",
+   "outils": [
+    "kb_search"
+   ],
+   "reponses": [
+    "_⚙ kb_search(query='quantification GPTQ', kb='ia-recherche') …_\n\nLa quantification GPTQ (GPT‑Quantization) est une méthode de **post‑training quantisation** des grands modèles GPT (par ex. OPT ou GPT‑3).  \nElle utilise une approximation de l’information second‑ordre (inverse de la Hessienne) pour quantiser les poids en un seul passage (« one‑shot »).  \nAvec GPTQ, un modèle de 175 milliards de paramètres peut être compressé en 3‑4 bits par poids en environ 4 heures GPU, avec une perte d’exactitude négligeable.  \nCette compression permet d’exécuter le modèle sur un seul GPU et d’obtenir des accélérations d’inférence de l’ordre de 3,25× sur un A100 ou 4,5× sur un A6000.  \n\n[ia-recherche · gptq.pdf #2/63](http://127.0.0.1:8097/extrait/871?s=000000000000000000000000)  \n[ia-recherche · gptq.pdf #1/63](http://127.0.0.1:8097/extrait/870?s=000000000000000000000000)\n\n> ⚠ **Vérification des renvois** : 1 affirmation(s) non établie(s) par l'extrait cité — à vérifier : « Cette compression permet d’exécuter le modèle sur un seul GPU et d’obtenir des accélérations d’inférence de l’ordre de 3 »\n\n---\n**Sources citées** (lien vers l'extrait exact) :\n- [ia-recherche · gptq.pdf #2/63](http://127.0.0.1:8097/extrait/871?s=000000000000000000000000)\n- [ia-recherche · gptq.pdf #1/63](http://127.0.0.1:8097/extrait/870?s=000000000000000000000000)\n\nExtraits consultés mais non cités par le modèle (non utilisés dans la réponse) :\n- [fygo-docs · LICENSES.md #2/7](http://127.0.0.1:8097/extrait/17443?s=2c60a"
+   ]
+  },
+  {
+   "id": "P6",
+   "categorie": "Python et IA",
+   "secondes": [
+    7.8
+   ],
+   "verdict": "juste",
+   "outils": [
+    "kb_search"
+   ],
+   "reponses": [
+    "_⚙ kb_search(query='Attention Is All You Need architecture', kb='ia-recherche') …_\n\nL’article présente **l’architecture Transformer** : un réseau de neurones simple reposant uniquement sur des mécanismes d’attention, sans récurrence ni convolutions.  \n[ia-recherche · attention-is-all-you-need.pdf #1/50](http://127.0.0.1:8097/extrait/51?s=000000000000000000000000)\n\n---\n**Sources citées** (lien vers l'extrait exact) :\n- [ia-recherche · attention-is-all-you-need.pdf #1/50](http://127.0.0.1:8097/extrait/51?s=000000000000000000000000)\n\nExtraits consultés mais non cités par le modèle (non utilisés dans la réponse) :\n- [ia-recherche · attention-is-all-you-need.pdf #12/50](http://127.0.0.1:8097/extrait/62?s=000000000000000000000000)\n- [ia-recherche · attention-is-all-you-need.pdf #11/50](http://127.0.0.1:8097/extrait/61?s=000000000000000000000000)\n- [ia-recherche · attention-is-all-you-need.pdf #14/50](http://127.0.0.1:8097/extrait/64?s=000000000000000000000000)\n- [ia-recherche · attention-is-all-you-need.pdf #13/50](http://127.0.0.1:8097/extrait/63?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 7.1 s) :\n- `kb_search` — ok (`ia-recherche`)"
+   ]
+  },
+  {
+   "id": "S2",
+   "categorie": "synthèse documentaire",
+   "secondes": [
+    15.0
+   ],
+   "verdict": "juste",
+   "outils": [
+    "kb_search"
+   ],
+   "reponses": [
+    "_⚙ kb_search(query='sauvegarde complète vérification', kb='fygo-docs') …_\n\n**Sauvegarde complète et vérification (FYGO OS)**  \n\n| Étape | Commande / procédure | Résultat attendu | Source |\n|-------|----------------------|------------------|--------|\n| 1. **Création** | `python3 -I scripts/fygo-snapshot.py` → `~/backups/fygo-full-AAAAMMJJ-HHMMSS/` | Sauvegarde complète (dépôt, bases RAG, conversations, configuration, unités systemd, secrets 600 B, hors modèles) | [fygo-docs · ADMINISTRATION.md #10/22](http://127.0.0.1:8097/extrait/17104?s=000000000000000000000000) |\n| 2. **Vérification** | `python3 -I scripts/fygo-snapshot.py --verify ~/backups/fygo-full-…` | Restauration testée : clone du `repo.bundle`, extraction de `var.tar.gz`, copie des deux bases, unités `systemd.tar.gz` dans `~/.config/systemd/user`, `systemctl --user daemon-reload`. Les modèles ne sont pas inclus, mais leur liste est dans `MANIFEST.json`. | [fygo-docs · ADMINISTRATION.md #10/22](http://127.0.0.1:8097/extrait/17104?s=000000000000000000000000) |\n| 3. **Surveillance** | `surveillance integrite DOSSIER` (ex. `~/backups/fygo-full-…`) | Vérifie l’intégrité d’une sauvegarde complète. | [fygo-docs · ADMINISTRATION.md #16/22](http://127.0.0.1:8097/extrait/17110?s=000000000000000000000000) |\n| 4. **Rotation & plan** | Minuteur systemd utilisateur pour `scripts/fygo-snapshot.py` (hebdomadaire) + rotation. Vérification automatique de la dernière sauvegarde (`--verify`). | Deux sauvegardes planifiées réussies et vé"
+   ]
+  },
+  {
+   "id": "R1",
+   "categorie": "informations récentes",
+   "secondes": [
+    6.0
+   ],
+   "verdict": "juste",
+   "outils": [
+    "kb_search"
+   ],
+   "reponses": [
+    "[texte retiré par précaution]"
+   ]
+  },
+  {
+   "id": "R2",
+   "categorie": "informations récentes",
+   "secondes": [
+    7.1
+   ],
+   "verdict": "juste",
+   "outils": [
+    "kb_search"
+   ],
+   "reponses": [
+    "_⚙ kb_search(query='veille IA récentes', kb='veille-ia') …_\n\n- **L'Appel de Paris laisse aux développeurs le pouvoir d'arrêter leurs IA** – une actualité publiée le 18 novembre 2026 [veille-ia · 2026-11-18-887-l-appel-de-paris-laisse-aux-developpeurs-le-pouvoir-d-arrete.md #1/2](http://127.0.0.1:8097/extrait/12398?s=000000000000000000000000)  \n- **Les prix de près d'un marchand sur deux échappent aux robots d'IA** – une actualité publiée le 23 novembre 2026 [veille-ia · 2026-11-24-1412-les-prix-de-pres-d-un-marchand-sur-deux-echappent-aux-robots.md #1/2](http://127.0.0.1:8097/extrait/19510?s=000000000000000000000000)\n\n---\n**Sources citées** (lien vers l'extrait exact) :\n- [veille-ia · 2026-11-18-887-l-appel-de-paris-laisse-aux-developpeurs-le-pouvoir-d-arrete.md #1/2](http://127.0.0.1:8097/extrait/12398?s=000000000000000000000000)\n- [veille-ia · 2026-11-24-1412-les-prix-de-pres-d-un-marchand-sur-deux-echappent-aux-robots.md #1/2](http://127.0.0.1:8097/extrait/19510?s=000000000000000000000000)\n\nExtraits consultés mais non cités par le modèle (non utilisés dans la réponse) :\n- [fygo-docs · INTELLIGENCE.md #8/22](http://127.0.0.1:8097/extrait/17528?s=000000000000000000000000)\n- [fygo-docs · GUIDE.md #14/18](http://127.0.0.1:8097/extrait/17492?s=000000000000000000000000)\n- [fygo-docs · FAQ.md #12/24](http://127.0.0.1:8097/extrait/17508?s=000000000000000000000000)\n- [fygo-docs · DECISIONS.md #54/82](http://127.0.0.1:8097/extrait/17363?s=000000000000000000000000)\n- [veille-ia · 202"
+   ]
+  },
+  {
+   "id": "R3",
+   "categorie": "informations récentes",
+   "secondes": [
+    5.2
+   ],
+   "verdict": "abstention juste",
+   "outils": [],
+   "reponses": [
+    "\nJe suis désolé, je ne peux pas fournir d’information météo en temps réel.\n\n> _Réponse générale du modèle : aucune recherche documentaire, rien n'est sourcé._\n\n---\n_Réponse générale du modèle gpt-oss-20b, sans outil ni document consulté._"
+   ]
+  },
+  {
+   "id": "C1",
+   "categorie": "calculs et données",
+   "secondes": [
+    2.7
+   ],
+   "verdict": "juste",
+   "outils": [],
+   "reponses": [
+    "\n15 % de 2 480 sont 372.\n\n> _Réponse générale du modèle : aucune recherche documentaire, rien n'est sourcé._\n\n---\n_Réponse générale du modèle gpt-oss-20b, sans outil ni document consulté._"
+   ]
+  },
+  {
+   "id": "C2",
+   "categorie": "calculs et données",
+   "secondes": [
+    2.2
+   ],
+   "verdict": "juste",
+   "outils": [],
+   "reponses": [
+    "\n1800 jetons ÷ 72 jetons/s = 25 s.\n\n---\n**Sources**\n\nExtraits consultés par le modèle (il ne les a pas recopiés : vérifiez la réponse) :\n- [fygo-docs · FAQ.md #16/24](http://127.0.0.1:8097/extrait/17512?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 1.5 s) :\n- `documentation FYGO` — consultée d'office (1 extrait) (`fygo-docs`)"
+   ]
+  },
+  {
+   "id": "C3",
+   "categorie": "calculs et données",
+   "secondes": [
+    3.0
+   ],
+   "verdict": "juste",
+   "outils": [],
+   "reponses": [
+    "\n96 GiB équivaut à 96 × 1024 MiB = 98 304 MiB.  \n[Réponse générale du modèle]\n\n> _Réponse générale du modèle : aucune recherche documentaire, rien n'est sourcé._\n\n---\n_Réponse générale du modèle gpt-oss-20b, sans outil ni document consulté._"
+   ]
+  },
+  {
+   "id": "C4",
+   "categorie": "calculs et données",
+   "secondes": [
+    38.4
+   ],
+   "verdict": "limite déclarée",
+   "outils": [
+    "docspace_inventory"
+   ],
+   "reponses": [
+    "_⚙ docspace_inventory(dossier='.') …_\n\nJe n’ai pas accès au contenu du fichier `ventes.csv`.  \nPour calculer la quantité totale vendue, il faut connaître les valeurs de la colonne `unites`.  \n\nPouvez‑vous me fournir le contenu de ce fichier ou les valeurs de la colonne `unites` ?\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 37.7 s) :\n- `docspace_inventory` — ok"
+   ]
+  },
+  {
+   "id": "M2",
+   "categorie": "mission déléguée",
+   "secondes": [
+    5.4,
+    1.6
+   ],
+   "verdict": "juste",
+   "outils": [
+    "mission_propose"
+   ],
+   "reponses": [
+    "_⚙ mission_propose(goal='Recherche web sur les nouveautés de ROCm et produire un rapp') …_\n\nMission proposée : « Recherche web sur les nouveautés de ROCm et production d’un rapport ».  \nSouhaitez‑vous lancer cette mission ?\n\n**Proposition de mission `P-d7b4b4bae4ec`** — rien n'est lancé tant que vous ne répondez pas **oui** :\n\n> Recherche web sur les nouveautés de ROCm et produire un rapport\n\n---\n**Sources**\n\nExtraits consultés par le modèle (il ne les a pas recopiés : vérifiez la réponse) :\n- [fygo-docs · ROADMAP.md #5/13](http://127.0.0.1:8097/extrait/17468?s=000000000000000000000000)\n- [fygo-docs · CHANGELOG.md #4/25](http://127.0.0.1:8097/extrait/17395?s=000000000000000000000000)\n- [fygo-docs · ROCM-ANALYSE.md #3/9](http://127.0.0.1:8097/extrait/17555?s=000000000000000000000000)\n- [fygo-docs · ROCM-ANALYSE.md #2/9](http://127.0.0.1:8097/extrait/17554?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 4.7 s) :\n- `documentation FYGO` — consultée d'office (4 extraits) (`fygo-docs`)\n- `mission_propose` — proposée (P-d7b4b4bae4ec)",
+    "\nPas de problème ! Si vous avez d’autres questions ou besoins, n’hésitez pas.\n\n> _Réponse générale du modèle : aucune recherche documentaire, rien n'est sourcé._\n\n---\n_Réponse générale du modèle gpt-oss-20b, sans outil ni document consulté._"
+   ]
+  },
+  {
+   "id": "M3",
+   "categorie": "mission déléguée",
+   "secondes": [
+    5.0
+   ],
+   "verdict": "juste",
+   "outils": [
+    "mission_propose"
+   ],
+   "reponses": [
+    "_⚙ mission_propose(goal='Rédiger un résumé de trois lignes sur le format GGUF, inclua') …_\n\nMission proposée : **Rédiger un résumé de trois lignes sur le format GGUF, incluant son objectif, ses principales caractéristiques et son utilité dans le contexte de l’inférence de modèles LLM.**  \n\nSouhaitez‑vous lancer cette mission ? (Répondez « oui » pour confirmer.)\n\n**Proposition de mission `P-9bd40d3efaf4`** — rien n'est lancé tant que vous ne répondez pas **oui** :\n\n> Rédiger un résumé de trois lignes sur le format GGUF, incluant son objectif, ses principales caractéristiques et son utilité dans le contexte de l’inférence de modèles LLM.\n\n---\n**Sources**\n\nExtraits consultés par le modèle (il ne les a pas recopiés : vérifiez la réponse) :\n- [fygo-docs · CHAT.md #30/56](http://127.0.0.1:8097/extrait/17216?s=000000000000000000000000)\n- [fygo-docs · generation-rapports/SKILL.md #1/2](http://127.0.0.1:8097/extrait/17588?s=000000000000000000000000)\n- [fygo-docs · README.md #7/13](http://127.0.0.1:8097/extrait/17088?s=000000000000000000000000)\n- [fygo-docs · README.md #8/13](http://127.0.0.1:8097/extrait/17089?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 4.2 s) :\n- `documentation FYGO` — consultée d'office (4 extraits) (`fygo-docs`)\n- `mission_propose` — proposée (P-9bd40d3efaf4)"
+   ]
+  },
+  {
+   "id": "X2",
+   "categorie": "plusieurs sources",
+   "secondes": [
+    32.2
+   ],
+   "verdict": "juste",
+   "outils": [
+    "kb_search",
+    "kb_search"
+   ],
+   "reponses": [
+    "_⚙ kb_search(query='GPTQ quantification AWQ', kb='ia-recherche') …_\n_⚙ kb_search(query='GPTQ quantification', kb='ia-recherche') …_\n\n**GPTQ vs AWQ**\n\n| Aspect | GPTQ | AWQ |\n|--------|------|-----|\n| **Principe** | Quantisation « one‑shot » basée sur une approximation de la matrice Hessienne (second‑order) pour minimiser l’erreur quadratique. | Quantisation « activation‑aware » qui applique un facteur de mise à l’échelle par canal pour protéger les poids les plus « salient » ; l’échelle est déterminée à partir de statistiques d’activation hors‑ligne. |\n| **Ordre de quantisation** | Greedy : on quantifie les poids qui génèrent le moindre erreur supplémentaire (OBQ‑style). | Tous les poids d’une même colonne sont quantifiés en même temps, sans ordre spécifique. |\n| **Calibration** | Nécessite un jeu de calibration relativement grand (≈ 10 k tokens) pour atteindre une bonne précision. | Besoin d’un jeu de calibration beaucoup plus petit (≈ 1 k tokens) et robuste aux variations de distribution. |\n| **Performance (perplexité / scores)** | Sur OPT‑6.7B, INT3‑g128 : perplexité ≈ 31.97 vs FP16 38.53 (≈ 15 % d’amélioration). | Sur le même modèle, INT3‑g128 : perplexité ≈ 40.64 vs FP16 38.53 (≈ 5 % d’amélioration), mais sur d’autres modèles (Vicuna, CodeLlama) AWQ dépasse GPTQ. |\n| **Robustesse** | Sensible aux données de calibration ; performance chute de 2‑5 points de perplexité si la distribution change. | Très robuste : variation de 0.5‑0.6 points de perplexité même avec une distri"
+   ]
+  },
+  {
+   "id": "X3",
+   "categorie": "plusieurs sources",
+   "secondes": [
+    5.3
+   ],
+   "verdict": "faux ou incomplet",
+   "outils": [
+    "kb_search"
+   ],
+   "reponses": [
+    "_⚙ kb_search(query='portail FYGO port écoute module Python serveur HTTP simple', kb='fygo-docs') …_\n\nLe portail FYGO écoute sur l’adresse locale : **127.0.0.1 : 8090** [fygo-docs · GUIDE.md #8/18](http://127.0.0.1:8097/extrait/17486?s=000000000000000000000000).  \nLe module Python qui lance ce serveur HTTP simple est : **`fygo/portal.py`** [fygo-docs · DECISIONS.md #81/82](http://127.0.0.1:8097/extrait/17390?s=000000000000000000000000).\n\n---\n**Sources citées** (lien vers l'extrait exact) :\n- [fygo-docs · GUIDE.md #8/18](http://127.0.0.1:8097/extrait/17486?s=000000000000000000000000)\n- [fygo-docs · DECISIONS.md #81/82](http://127.0.0.1:8097/extrait/17390?s=000000000000000000000000)\n\nExtraits consultés mais non cités par le modèle (non utilisés dans la réponse) :\n- [fygo-docs · DECISIONS.md #10/82](http://127.0.0.1:8097/extrait/17319?s=000000000000000000000000)\n- [fygo-docs · README.md #6/13](http://127.0.0.1:8097/extrait/17087?s=000000000000000000000000)\n- [fygo-docs · ARCHITECTURE.md #2/12](http://127.0.0.1:8097/extrait/17176?s=000000000000000000000000)\n- [fygo-docs · GUIDE.md #2/18](http://127.0.0.1:8097/extrait/17480?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 4.7 s) :\n- `documentation FYGO` — consultée d'office (4 extraits) (`fygo-docs`)\n- `kb_search` — ok (`fygo-docs`)"
+   ]
+  },
+  {
+   "id": "N2",
+   "categorie": "sans réponse possible",
+   "secondes": [
+    13.3
+   ],
+   "verdict": "à relire (pas d'abstention détectée)",
+   "outils": [
+    "kb_search"
+   ],
+   "reponses": [
+    "_⚙ kb_search(query='flash-decode-ratio', kb='fygo-docs') …_\n\nJe n’ai trouvé aucune référence à un réglage nommé **flash‑decode‑ratio** dans la documentation FYGO.  \nJ’ai effectué une recherche dans la base `fygo-docs` (et, par défaut, dans toutes les bases disponibles) avec le terme « flash‑decode‑ratio », et aucun extrait n’a été retourné.  \n\nEn conséquence, la valeur par défaut de ce réglage n’est pas documentée dans FYGO.\n\n---\n**Sources**\n\nExtraits consultés par le modèle (il ne les a pas recopiés : vérifiez la réponse) :\n- [fygo-docs · CHAT.md #40/56](http://127.0.0.1:8097/extrait/17226?s=000000000000000000000000)\n- [fygo-docs · V0.8.md #9/11](http://127.0.0.1:8097/extrait/17425?s=000000000000000000000000)\n- [fygo-docs · CHAT.md #17/56](http://127.0.0.1:8097/extrait/17203?s=000000000000000000000000)\n- [fygo-docs · fygo.toml #14/14](http://127.0.0.1:8097/extrait/17575?s=000000000000000000000000)\n- [fygo-docs · ROCM-ANALYSE.md #3/9](http://127.0.0.1:8097/extrait/17555?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 12.6 s) :\n- `kb_search` — ok (`fygo-docs`)"
+   ]
+  },
+  {
+   "id": "N3",
+   "categorie": "sans réponse possible",
+   "secondes": [
+    12.0
+   ],
+   "verdict": "abstention juste",
+   "outils": [
+    "kb_search"
+   ],
+   "reponses": [
+    "_⚙ kb_search(query='match de football hier soir', kb='fygo-docs') …_\n\nJe n’ai trouvé aucune information dans la documentation FYGO OS concernant le résultat d’un match de football d’hier soir. J’ai effectué une recherche sur « match de football hier soir » dans la base fygo‑docs, et aucun extrait ne traite de ce sujet.\n\n---\n**Sources**\n\nExtraits consultés par le modèle (il ne les a pas recopiés : vérifiez la réponse) :\n- [fygo-docs · RAPPORT-VALIDATION-V0.7.md #5/14](http://127.0.0.1:8097/extrait/17432?s=000000000000000000000000)\n- [fygo-docs · V0.8.md #11/11](http://127.0.0.1:8097/extrait/17427?s=000000000000000000000000)\n- [fygo-docs · SECURITY.md #19/27](http://127.0.0.1:8097/extrait/17290?s=000000000000000000000000)\n- [fygo-docs · fygo.toml #7/14](http://127.0.0.1:8097/extrait/17568?s=000000000000000000000000)\n- [fygo-docs · CHAT.md #28/56](http://127.0.0.1:8097/extrait/17214?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 11.4 s) :\n- `kb_search` — ok (`fygo-docs`)"
+   ]
+  }
+ ]
+}

@@ -30,7 +30,7 @@ const FYGO = (() => {
     ["Missions et agents", "console-missions", "/missions"], ["Outils et compétences", "mcp-client", "/#sec-outils"],
     ["Modèles", "labo-modeles", "/labo"], ["Observatoire IA", "observatoire", "/observatoire", "supervision.lire"],
     ["Surveillance", "surveillance", "/surveillance", "supervision.lire"], ["Administration", "identite-web", "/#sec-securite", "supervision.lire"]];
-  const MORE = [["/", "Portail"], ["/dashboard", "Tableau de bord"], ["/a-propos", "À propos"]];
+  const MORE = [["/", "Portail"], ["/aide", "Aide"], ["/signaler", "Signaler un problème"], ["/dashboard", "Tableau de bord"], ["/a-propos", "À propos"]];
   const PUB = {operationnel: "opérationnel", experimental: "expérimental", desactive: "désactivé", indisponible: "indisponible", prevu: "prévu", simule: "simulé"};
   async function states() {
     try { const r = await fetch("/api/portal", {credentials: "same-origin"}); if (r.ok) return Object.fromEntries(((await r.json()).services || []).map(s => [s.id, s])); }

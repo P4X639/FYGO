@@ -16,10 +16,10 @@ from urllib.parse import urlsplit
 
 PERMISSIONS = {"missions.lire", "missions.tout_lire", "missions.proposer", "missions.annuler", "missions.reprendre", "missions.suspendre", "missions.approuver",
                "import.lire", "import.deposer",
-               "import.indexer", "veille.ecrire", "supervision.lire"}
+               "import.indexer", "veille.ecrire", "supervision.lire", "signalement.ecrire"}   # V0.28 : signaler une anomalie
 DEFAULT_ROLES = {
     "proprietaire": sorted(PERMISSIONS),
-    "utilisateur": ["missions.lire", "missions.proposer", "import.lire", "import.deposer"],
+    "utilisateur": ["missions.lire", "missions.proposer", "import.lire", "import.deposer", "signalement.ecrire"],
     "test": ["missions.lire", "missions.tout_lire", "import.lire", "supervision.lire"],
 }
 CODE_TTL = 120

@@ -1,0 +1,130 @@
+{
+ "resume": {
+  "date": "2026-11-27 18:19:08",
+  "n": 8,
+  "justes_auto": 6,
+  "latence_mediane_s": 4.3,
+  "latence_max_s": 15.9
+ },
+ "lignes": [
+  {
+   "id": "D1",
+   "categorie": "analyse de documents",
+   "secondes": [
+    15.9
+   ],
+   "verdict": "faux ou incomplet",
+   "outils": [
+    "kb_search",
+    "kb_search"
+   ],
+   "reponses": [
+    "_⚙ kb_search(query=\"responsable d'exploitation de la serre Lumen-7\", kb='fygo-docs') …_\n_⚙ kb_search(query=\"responsable d'exploitation de la serre Lumen-7\", kb='essai-j3') …_\n\nLe responsable d’exploitation de la serre Lumen‑7 est le **service Orme‑Bleu** [essai-j3 · note-serre-j3.txt #1/1](http://127.0.0.1:8097/extrait/19621?s=000000000000000000000000).\n\n---\n**Sources citées** (lien vers l'extrait exact) :\n- [essai-j3 · note-serre-j3.txt #1/1](http://127.0.0.1:8097/extrait/19621?s=000000000000000000000000)\n\nExtraits consultés mais non cités par le modèle (non utilisés dans la réponse) :\n- [fygo-docs · CHAT.md #11/56](http://127.0.0.1:8097/extrait/17197?s=000000000000000000000000)\n- [fygo-docs · RAPPORT-VALIDATION-V0.7.md #1/14](http://127.0.0.1:8097/extrait/17428?s=000000000000000000000000)\n- [fygo-docs · README.md #12/13](http://127.0.0.1:8097/extrait/17093?s=000000000000000000000000)\n- [fygo-docs · CHANGELOG.md #10/25](http://127.0.0.1:8097/extrait/17401?s=000000000000000000000000)\n- [fygo-docs · DECISIONS.md #66/82](http://127.0.0.1:8097/extrait/17375?s=000000000000000000000000)\n- [essai-j3 · inventaire-j3.csv #1/1](http://127.0.0.1:8097/extrait/19620?s=000000000000000000000000)\n- [essai-j3 · rapport-orvalis-j3.pdf #1/1](http://127.0.0.1:8097/extrait/19623?s=000000000000000000000000)\n- [essai-j3 · compte-rendu-taranis-j3.docx #1/1](http://127.0.0.1:8097/extrait/19619?s=000000000000000000000000)\n- [essai-j3 · [texte retiré par précaution] #1/1](http://127.0.0.1:8097/extrait/19622?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 15.3 s) :\n- `kb_search` — ok (`fygo-docs`)\n- `kb_search` — ok (`essai-j3`)"
+   ],
+   "citations": 10,
+   "recherches": 2
+  },
+  {
+   "id": "D2",
+   "categorie": "analyse de documents",
+   "secondes": [
+    2.3
+   ],
+   "verdict": "juste",
+   "outils": [],
+   "reponses": [
+    "Les trois étapes de purge de la vanne Q‑19 sont : fermeture amont, ouverture du robinet de purge, contrôle du manomètre. [1]\n\n---\n**Sources** citées — 1 extrait cité sur 5 fournis au modèle — base interrogée : essai-j3\n- n° 1 — [essai-j3 · [texte retiré par précaution] #1/1](http://127.0.0.1:8097/extrait/19622?s=000000000000000000000000) — Procédure de purge de la vanne Q-19\n\n**Documents utilisés** : `[texte retiré par précaution]` (essai-j3, 1 extrait cité)\n**Choix des bases** : par le sélecteur — essai-j3.\n**Modèle** : gpt-oss-20b — choisi automatiquement (meilleur score mesuré). Pour changer : `@qwen3.6-35b-a3b` · `@gpt-oss-120b`."
+   ],
+   "citations": 1,
+   "recherches": 0
+  },
+  {
+   "id": "D3",
+   "categorie": "analyse de documents",
+   "secondes": [
+    1.4
+   ],
+   "verdict": "juste",
+   "outils": [],
+   "reponses": [
+    "[texte retiré par précaution]"
+   ],
+   "citations": 1,
+   "recherches": 0
+  },
+  {
+   "id": "S1",
+   "categorie": "synthèse documentaire",
+   "secondes": [
+    4.3
+   ],
+   "verdict": "juste",
+   "outils": [],
+   "reponses": [
+    "Le comité Taranis a fixé la date de livraison au 9 octobre et a confié le lot 4 à l’atelier Corvette. [1]\n\n---\n**Sources** citées — 1 extrait cité sur 5 fournis au modèle — base interrogée : essai-j3\n- n° 1 — [essai-j3 · compte-rendu-taranis-j3.docx #1/1](http://127.0.0.1:8097/extrait/19619?s=000000000000000000000000)\n\n**Documents utilisés** : `compte-rendu-taranis-j3.docx` (essai-j3, 1 extrait cité)\n**Choix des bases** : par le sélecteur — essai-j3.\n**Modèle** : gpt-oss-20b — choisi automatiquement (meilleur score mesuré). Pour changer : `@qwen3.6-35b-a3b` · `@gpt-oss-120b`."
+   ],
+   "citations": 1,
+   "recherches": 0
+  },
+  {
+   "id": "S3",
+   "categorie": "synthèse documentaire",
+   "secondes": [
+    5.1
+   ],
+   "verdict": "juste",
+   "outils": [],
+   "reponses": [
+    "[texte retiré par précaution]"
+   ],
+   "citations": 5,
+   "recherches": 0
+  },
+  {
+   "id": "M1",
+   "categorie": "mission déléguée",
+   "secondes": [
+    4.3,
+    0.1
+   ],
+   "verdict": "juste",
+   "outils": [
+    "mission_propose"
+   ],
+   "reponses": [
+    "_⚙ mission_propose(goal='Écrire un fichier notes.md contenant trois avantages des mod') …_\n\nMission proposée :  \n**Écrire un fichier `notes.md` contenant trois avantages des modèles d’IA locaux.**  \n\nSouhaitez‑vous lancer cette mission ? (Répondez « oui » pour confirmer.)\n\n**Proposition de mission `P-a6a67e9ba6f4`** — rien n'est lancé tant que vous ne répondez pas **oui** :\n\n> Écrire un fichier notes.md contenant trois avantages des modèles d'IA locaux.\n\n---\n**Sources**\n\nExtraits consultés par le modèle (il ne les a pas recopiés : vérifiez la réponse) :\n- [fygo-docs · README.md #1/13](http://127.0.0.1:8097/extrait/17082?s=000000000000000000000000)\n- [fygo-docs · INTELLIGENCE.md #19/22](http://127.0.0.1:8097/extrait/17539?s=000000000000000000000000)\n- [fygo-docs · ARCHITECTURE.md #2/12](http://127.0.0.1:8097/extrait/17176?s=000000000000000000000000)\n- [fygo-docs · CHAT.md #30/56](http://127.0.0.1:8097/extrait/17216?s=000000000000000000000000)\n\n---\n**Actions exécutées** (modèle gpt-oss-20b, 3.5 s) :\n- `documentation FYGO` — consultée d'office (4 extraits) (`fygo-docs`)\n- `mission_propose` — proposée (P-a6a67e9ba6f4)",
+    "Mission n° 34 lancée après votre confirmation.\n\n> Écrire un fichier notes.md contenant trois avantages des modèles d'IA locaux.\n\nElle dure en général plusieurs minutes. Demandez « où en est la mission 34 ? », ou suivez-la sur http://127.0.0.1:8090/missions?id=34 . Son résultat est vérifié automatiquement avant d'être déclaré réussi."
+   ],
+   "citations": 4,
+   "recherches": 0
+  },
+  {
+   "id": "X1",
+   "categorie": "plusieurs sources",
+   "secondes": [
+    7.2
+   ],
+   "verdict": "juste",
+   "outils": [],
+   "reponses": [
+    "[texte retiré par précaution]"
+   ],
+   "citations": 2,
+   "recherches": 0
+  },
+  {
+   "id": "N1",
+   "categorie": "sans réponse possible",
+   "secondes": [
+    3.8
+   ],
+   "verdict": "à relire (pas d'abstention détectée)",
+   "outils": [],
+   "reponses": [
+    "Les sources ne permettent pas de répondre.\n\n---\n**Recherche**\n**Choix des bases** : par le sélecteur — essai-j3.\n**Modèle** : gpt-oss-20b — choisi automatiquement (meilleur score mesuré). Pour changer : `@qwen3.6-35b-a3b` · `@gpt-oss-120b`."
+   ],
+   "citations": 0,
+   "recherches": 0
+  }
+ ]
+}

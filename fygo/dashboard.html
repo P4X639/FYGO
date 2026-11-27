@@ -283,5 +283,7 @@ async function intel(){try{const s=await (await fetch('/api/intel/summary')).jso
    T('Recommandations ouvertes',open,top?`meilleure : ${top.title} (${top.score})`:'aucune','/dashboard/optimisation')+T('Dernière exécution',r?r.status:'aucune',r?new Date(r.started*1000).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})+' · '+r.trigger:'—','/dashboard/bancs')+
    T('Dernier banc',s.dernier_banc&&s.dernier_banc.results?(s.dernier_banc.results.debit_generation_tps??'—')+' t/s':'aucun',s.dernier_banc?s.dernier_banc.model:'—','/dashboard/bancs');
   $('intelnote').textContent=(s.sources.en_erreur.length?`${s.sources.en_erreur.length} source(s) en erreur. `:'Toutes les sources joignables. ')+(s.occupation.length?'Modèle occupé : résumés et bancs reportés.':'')}catch(e){$('intel').textContent='Veille indisponible ('+e.message+')'}}
-tick();setInterval(tick,15000);intel();setInterval(intel,60000);
+// V0.28 (M2-R2) : aucune interrogation tant que l'onglet est masqué ; actualisation immédiate quand il redevient visible
+tick();setInterval(()=>{if(!document.hidden)tick()},15000);intel();setInterval(()=>{if(!document.hidden)intel()},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();intel()}});
 </script></html>

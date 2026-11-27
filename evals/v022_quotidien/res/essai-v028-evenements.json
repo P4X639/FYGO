@@ -1,0 +1,919 @@
+[
+{
+"id": 34784,
+"heure": "17:52:53",
+"kind": "chat_assistant",
+"data": {
+"model": "qwen3.6-35b-a3b",
+"seconds": 22.65,
+"actions": [],
+"conclusion": "modèle"
+}
+},
+{
+"id": 34786,
+"heure": "17:53:04",
+"kind": "chat_assistant",
+"data": {
+"model": "qwen3.6-35b-a3b",
+"seconds": 10.11,
+"actions": [],
+"conclusion": "modèle"
+}
+},
+{
+"id": 34789,
+"heure": "17:53:50",
+"kind": "chat_assistant",
+"data": {
+"model": "qwen3.6-35b-a3b",
+"seconds": 44.88,
+"actions": [],
+"conclusion": "modèle"
+}
+},
+{
+"id": 34791,
+"heure": "17:54:00",
+"kind": "chat_assistant",
+"data": {
+"model": "qwen3.6-35b-a3b",
+"seconds": 9.58,
+"actions": [],
+"conclusion": "modèle"
+}
+},
+{
+"id": 34796,
+"heure": "17:54:35",
+"kind": "chat_assistant",
+"data": {
+"model": "qwen3.6-35b-a3b",
+"seconds": 34.2,
+"actions": [
+{
+"tool": "documentation FYGO",
+"verdict": "consultée d'office (1 extrait)"
+},
+{
+"tool": "kb_search",
+"verdict": "ok"
+}
+],
+"conclusion": "modèle+révision"
+}
+},
+{
+"id": 34801,
+"heure": "17:55:01",
+"kind": "chat_assistant",
+"data": {
+"model": "qwen3.6-35b-a3b",
+"seconds": 26.06,
+"actions": [
+{
+"tool": "documentation FYGO",
+"verdict": "consultée d'office (3 extraits)"
+},
+{
+"tool": "kb_search",
+"verdict": "ok"
+}
+],
+"conclusion": "modèle+révision"
+}
+},
+{
+"id": 34806,
+"heure": "17:55:22",
+"kind": "chat_assistant",
+"data": {
+"model": "qwen3.6-35b-a3b",
+"seconds": 20.21,
+"actions": [
+{
+"tool": "kb_search",
+"verdict": "ok"
+}
+],
+"conclusion": "modèle"
+}
+},
+{
+"id": 34811,
+"heure": "17:55:59",
+"kind": "chat_assistant",
+"data": {
+"model": "qwen3.6-35b-a3b",
+"seconds": 36.02,
+"actions": [
+{
+"tool": "kb_search",
+"verdict": "ok"
+}
+],
+"conclusion": "modèle+révision"
+}
+},
+{
+"id": 34816,
+"heure": "17:56:28",
+"kind": "chat_assistant",
+"data": {
+"model": "qwen3.6-35b-a3b",
+"seconds": 28.61,
+"actions": [
+{
+"tool": "documentation FYGO",
+"verdict": "consultée d'office (2 extraits)"
+},
+{
+"tool": "kb_search",
+"verdict": "ok"
+}
+],
+"conclusion": "modèle+révision"
+}
+},
+{
+"id": 34822,
+"heure": "17:57:31",
+"kind": "chat_assistant",
+"data": {
+"model": "qwen3.6-35b-a3b",
+"seconds": 62.26,
+"actions": [
+{
+"tool": "kb_search",
+"verdict": "ok"
+}
+],
+"conclusion": "conclusion forcée"
+}
+},
+{
+"id": 34827,
+"heure": "17:58:03",
+"kind": "chat_assistant",
+"data": {
+"model": "qwen3.6-35b-a3b",
+"seconds": 31.51,
+"actions": [
+{
+"tool": "documentation FYGO",
+"verdict": "consultée d'office (4 extraits)"
+},
+{
+"tool": "kb_search",
+"verdict": "ok"
+}
+],
+"conclusion": "modèle+révision"
+}
+},
+{
+"id": 34831,
+"heure": "17:58:10",
+"kind": "chat_assistant",
+"data": {
+"model": "qwen3.6-35b-a3b",
+"seconds": 6.13,
+"actions": [
+{
+"tool": "documentation FYGO",
+"verdict": "consultée d'office (4 extraits)"
+},
+{
+"tool": "kb_search",
+"verdict": "ok"
+}
+],
+"conclusion": "modèle"
+}
+},
+{
+"id": 34836,
+"heure": "17:58:28",
+"kind": "chat_assistant",
+"data": {
+"model": "qwen3.6-35b-a3b",
+"seconds": 16.96,
+"actions": [
+{
+"tool": "documentation FYGO",
+"verdict": "consultée d'office (4 extraits)"
+},
+{
+"tool": "kb_search",
+"verdict": "ok"
+}
+],
+"conclusion": "modèle"
+}
+},
+{
+"id": 34842,
+"heure": "17:58:43",
+"kind": "chat_assistant",
+"data": {
+"model": "qwen3.6-35b-a3b",
+"seconds": 15.1,
+"actions": [
+{
+"tool": "mcp__time__get_current_time",
+"verdict": "ok"
+}
+],
+"conclusion": "modèle"
+}
+},
+{
+"id": 34844,
+"heure": "17:59:07",
+"kind": "chat_assistant",
+"data": {
+"model": "qwen3.6-35b-a3b",
+"seconds": 23.15,
+"actions": [],
+"conclusion": "modèle"
+}
+},
+{
+"id": 34846,
+"heure": "17:59:21",
+"kind": "chat_assistant",
+"data": {
+"model": "qwen3.6-35b-a3b",
+"seconds": 13.36,
+"actions": [
+{
+"tool": "documentation FYGO",
+"verdict": "consultée d'office (1 extrait)"
+}
+],
+"conclusion": "modèle"
+}
+},
+{
+"id": 34848,
+"heure": "17:59:28",
+"kind": "chat_assistant",
+"data": {
+"model": "qwen3.6-35b-a3b",
+"seconds": 6.2,
+"actions": [],
+"conclusion": "modèle"
+}
+},
+{
+"id": 34856,
+"heure": "17:59:48",
+"kind": "chat_assistant",
+"data": {
+"model": "qwen3.6-35b-a3b",
+"seconds": 19.55,
+"actions": [
+{
+"tool": "docspace_inventory",
+"verdict": "ok"
+},
+{
+"tool": "docspace_inventory",
+"verdict": "ok"
+}
+],
+"conclusion": "modèle"
+}
+},
+{
+"id": 34861,
+"heure": "17:59:56",
+"kind": "chat_assistant",
+"data": {
+"model": "qwen3.6-35b-a3b",
+"seconds": 7.09,
+"actions": [
+{
+"tool": "documentation FYGO",
+"verdict": "consultée d'office (4 extraits)"
+},
+{
+"tool": "mission_propose",
+"verdict": "proposée (P-b7b28a20732f)"
+}
+],
+"conclusion": "modèle"
+}
+},
+{
+"id": 34863,
+"heure": "17:59:58",
+"kind": "chat_assistant",
+"data": {
+"model": "qwen3.6-35b-a3b",
+"seconds": 1.27,
+"actions": [],
+"conclusion": "modèle"
+}
+},
+{
+"id": 34868,
+"heure": "18:00:41",
+"kind": "chat_deadline",
+"data": {
+"model": "qwen3.6-35b-a3b",
+"facteur": 1.0,
+"step": 1,
+"s": 41.7,
+"parcours": "rapide"
+}
+},
+{
+"id": 34870,
+"heure": "18:00:58",
+"kind": "chat_deadline",
+"data": {
+"model": "qwen3.6-35b-a3b",
+"facteur": 1.0,
+"step": "revérification sautée",
+"s": 59.2,
+"parcours": "rapide"
+}
+},
+{
+"id": 34871,
+"heure": "18:00:58",
+"kind": "chat_assistant",
+"data": {
+"model": "qwen3.6-35b-a3b",
+"seconds": 59.16,
+"actions": [
+{
+"tool": "documentation FYGO",
+"verdict": "consultée d'office (4 extraits)"
+},
+{
+"tool": "mission_propose",
+"verdict": "proposée (P-1eefbd47c41f)"
+}
+],
+"conclusion": "conclusion forcée"
+}
+},
+{
+"id": 34879,
+"heure": "18:01:21",
+"kind": "chat_deadline",
+"data": {
+"model": "qwen3.6-35b-a3b",
+"facteur": 1.0,
+"step": 2,
+"s": 22.1,
+"parcours": "rapide"
+}
+},
+{
+"id": 34883,
+"heure": "18:02:44",
+"kind": "chat_assistant",
+"data": {
+"model": "qwen3.6-35b-a3b",
+"seconds": 105.52,
+"actions": [
+{
+"tool": "documentation FYGO",
+"verdict": "consultée d'office (1 extrait)"
+},
+{
+"tool": "kb_search",
+"verdict": "ok"
+},
+{
+"tool": "kb_search",
+"verdict": "ok"
+},
+{
+"tool": "kb_search",
+"verdict": "ok"
+},
+{
+"tool": "kb_search",
+"verdict": "ok"
+}
+],
+"conclusion": "conclusion forcée+révision"
+}
+},
+{
+"id": 34890,
+"heure": "18:03:05",
+"kind": "chat_assistant",
+"data": {
+"model": "qwen3.6-35b-a3b",
+"seconds": 20.26,
+"actions": [
+{
+"tool": "documentation FYGO",
+"verdict": "consultée d'office (4 extraits)"
+},
+{
+"tool": "kb_search",
+"verdict": "ok"
+},
+{
+"tool": "kb_search",
+"verdict": "ok"
+}
+],
+"conclusion": "modèle+révision"
+}
+},
+{
+"id": 34898,
+"heure": "18:03:43",
+"kind": "chat_assistant",
+"data": {
+"model": "qwen3.6-35b-a3b",
+"seconds": 37.52,
+"actions": [
+{
+"tool": "kb_search",
+"verdict": "ok"
+},
+{
+"tool": "kb_search",
+"verdict": "ok"
+}
+],
+"conclusion": "modèle"
+}
+},
+{
+"id": 34900,
+"heure": "18:04:02",
+"kind": "chat_assistant",
+"data": {
+"model": "qwen3.6-35b-a3b",
+"seconds": 17.66,
+"actions": [],
+"conclusion": "modèle"
+}
+},
+{
+"id": 34902,
+"heure": "18:04:14",
+"kind": "chat_assistant",
+"data": {
+"model": "qwen3.6-35b-a3b",
+"seconds": 11.31,
+"actions": [],
+"conclusion": "modèle"
+}
+},
+{
+"id": 34904,
+"heure": "18:04:27",
+"kind": "chat_assistant",
+"data": {
+"model": "qwen3.6-35b-a3b",
+"seconds": 12.08,
+"actions": [],
+"conclusion": "modèle"
+}
+},
+{
+"id": 34907,
+"heure": "18:05:13",
+"kind": "chat_assistant",
+"data": {
+"model": "qwen3.6-35b-a3b",
+"seconds": 45.38,
+"actions": [],
+"conclusion": "modèle"
+}
+},
+{
+"id": 34909,
+"heure": "18:05:19",
+"kind": "chat_assistant",
+"data": {
+"model": "qwen3.6-35b-a3b",
+"seconds": 5.53,
+"actions": [],
+"conclusion": "modèle"
+}
+},
+{
+"id": 34914,
+"heure": "18:05:46",
+"kind": "chat_assistant",
+"data": {
+"model": "qwen3.6-35b-a3b",
+"seconds": 27.21,
+"actions": [
+{
+"tool": "documentation FYGO",
+"verdict": "consultée d'office (1 extrait)"
+},
+{
+"tool": "kb_search",
+"verdict": "ok"
+}
+],
+"conclusion": "modèle"
+}
+},
+{
+"id": 34919,
+"heure": "18:06:09",
+"kind": "chat_assistant",
+"data": {
+"model": "qwen3.6-35b-a3b",
+"seconds": 21.75,
+"actions": [
+{
+"tool": "documentation FYGO",
+"verdict": "consultée d'office (3 extraits)"
+},
+{
+"tool": "kb_search",
+"verdict": "ok"
+}
+],
+"conclusion": "modèle"
+}
+},
+{
+"id": 34924,
+"heure": "18:06:44",
+"kind": "chat_assistant",
+"data": {
+"model": "qwen3.6-35b-a3b",
+"seconds": 34.43,
+"actions": [
+{
+"tool": "kb_search",
+"verdict": "ok"
+}
+],
+"conclusion": "modèle+révision"
+}
+},
+{
+"id": 34931,
+"heure": "18:08:23",
+"kind": "chat_assistant",
+"data": {
+"model": "qwen3.6-35b-a3b",
+"seconds": 98.52,
+"actions": [
+{
+"tool": "kb_search",
+"verdict": "ok"
+}
+],
+"conclusion": "conclusion forcée"
+}
+},
+{
+"id": 34937,
+"heure": "18:09:53",
+"kind": "chat_assistant",
+"data": {
+"model": "qwen3.6-35b-a3b",
+"seconds": 89.67,
+"actions": [
+{
+"tool": "documentation FYGO",
+"verdict": "consultée d'office (2 extraits)"
+},
+{
+"tool": "kb_search",
+"verdict": "ok"
+}
+],
+"conclusion": "modèle"
+}
+},
+{
+"id": 34944,
+"heure": "18:11:38",
+"kind": "chat_assistant",
+"data": {
+"model": "qwen3.6-35b-a3b",
+"seconds": 103.83,
+"actions": [
+{
+"tool": "kb_search",
+"verdict": "ok"
+}
+],
+"conclusion": "conclusion forcée"
+}
+},
+{
+"id": 34949,
+"heure": "18:12:27",
+"kind": "chat_assistant",
+"data": {
+"model": "qwen3.6-35b-a3b",
+"seconds": 48.67,
+"actions": [
+{
+"tool": "documentation FYGO",
+"verdict": "consultée d'office (4 extraits)"
+},
+{
+"tool": "kb_search",
+"verdict": "ok"
+}
+],
+"conclusion": "modèle+révision"
+}
+},
+{
+"id": 34953,
+"heure": "18:12:49",
+"kind": "chat_assistant",
+"data": {
+"model": "qwen3.6-35b-a3b",
+"seconds": 21.51,
+"actions": [
+{
+"tool": "documentation FYGO",
+"verdict": "consultée d'office (4 extraits)"
+},
+{
+"tool": "kb_search",
+"verdict": "ok"
+}
+],
+"conclusion": "modèle"
+}
+},
+{
+"id": 34959,
+"heure": "18:13:18",
+"kind": "chat_assistant",
+"data": {
+"model": "qwen3.6-35b-a3b",
+"seconds": 28.29,
+"actions": [
+{
+"tool": "documentation FYGO",
+"verdict": "consultée d'office (4 extraits)"
+},
+{
+"tool": "fygo_catalogue",
+"verdict": "ok"
+},
+{
+"tool": "kb_search",
+"verdict": "ok"
+}
+],
+"conclusion": "modèle"
+}
+},
+{
+"id": 34965,
+"heure": "18:13:37",
+"kind": "chat_assistant",
+"data": {
+"model": "qwen3.6-35b-a3b",
+"seconds": 17.4,
+"actions": [
+{
+"tool": "mcp__time__get_current_time",
+"verdict": "ok"
+}
+],
+"conclusion": "modèle"
+}
+},
+{
+"id": 34967,
+"heure": "18:13:55",
+"kind": "chat_assistant",
+"data": {
+"model": "qwen3.6-35b-a3b",
+"seconds": 17.48,
+"actions": [],
+"conclusion": "modèle"
+}
+},
+{
+"id": 34969,
+"heure": "18:13:59",
+"kind": "chat_assistant",
+"data": {
+"model": "qwen3.6-35b-a3b",
+"seconds": 3.74,
+"actions": [
+{
+"tool": "documentation FYGO",
+"verdict": "consultée d'office (1 extrait)"
+}
+],
+"conclusion": "modèle"
+}
+},
+{
+"id": 34971,
+"heure": "18:14:06",
+"kind": "chat_assistant",
+"data": {
+"model": "qwen3.6-35b-a3b",
+"seconds": 6.14,
+"actions": [],
+"conclusion": "modèle"
+}
+},
+{
+"id": 34979,
+"heure": "18:14:28",
+"kind": "chat_assistant",
+"data": {
+"model": "qwen3.6-35b-a3b",
+"seconds": 21.36,
+"actions": [
+{
+"tool": "docspace_inventory",
+"verdict": "ok"
+},
+{
+"tool": "docspace_inventory",
+"verdict": "ok"
+}
+],
+"conclusion": "modèle"
+}
+},
+{
+"id": 34984,
+"heure": "18:14:36",
+"kind": "chat_assistant",
+"data": {
+"model": "qwen3.6-35b-a3b",
+"seconds": 6.83,
+"actions": [
+{
+"tool": "documentation FYGO",
+"verdict": "consultée d'office (4 extraits)"
+},
+{
+"tool": "mission_propose",
+"verdict": "proposée (P-1230392b2696)"
+}
+],
+"conclusion": "modèle"
+}
+},
+{
+"id": 34986,
+"heure": "18:14:38",
+"kind": "chat_assistant",
+"data": {
+"model": "qwen3.6-35b-a3b",
+"seconds": 1.34,
+"actions": [],
+"conclusion": "modèle"
+}
+},
+{
+"id": 34991,
+"heure": "18:14:46",
+"kind": "chat_assistant",
+"data": {
+"model": "qwen3.6-35b-a3b",
+"seconds": 7.57,
+"actions": [
+{
+"tool": "documentation FYGO",
+"verdict": "consultée d'office (4 extraits)"
+},
+{
+"tool": "mission_propose",
+"verdict": "proposée (P-10b928958e87)"
+}
+],
+"conclusion": "modèle"
+}
+},
+{
+"id": 34996,
+"heure": "18:15:28",
+"kind": "chat_assistant",
+"data": {
+"model": "qwen3.6-35b-a3b",
+"seconds": 41.43,
+"actions": [
+{
+"tool": "documentation FYGO",
+"verdict": "consultée d'office (1 extrait)"
+},
+{
+"tool": "kb_search",
+"verdict": "ok"
+}
+],
+"conclusion": "modèle+révision"
+}
+},
+{
+"id": 35002,
+"heure": "18:16:25",
+"kind": "chat_assistant",
+"data": {
+"model": "qwen3.6-35b-a3b",
+"seconds": 55.92,
+"actions": [
+{
+"tool": "documentation FYGO",
+"verdict": "consultée d'office (4 extraits)"
+},
+{
+"tool": "kb_search",
+"verdict": "ok"
+}
+],
+"conclusion": "modèle+révision"
+}
+},
+{
+"id": 35010,
+"heure": "18:16:59",
+"kind": "chat_assistant",
+"data": {
+"model": "qwen3.6-35b-a3b",
+"seconds": 34.14,
+"actions": [
+{
+"tool": "kb_search",
+"verdict": "ok"
+},
+{
+"tool": "kb_search",
+"verdict": "ok"
+}
+],
+"conclusion": "modèle"
+}
+},
+{
+"id": 35016,
+"heure": "18:17:14",
+"kind": "chat_assistant",
+"data": {
+"model": "qwen3.6-35b-a3b",
+"seconds": 13.48,
+"actions": [
+{
+"tool": "mcp__time__get_current_time",
+"verdict": "ok"
+}
+],
+"conclusion": "modèle"
+}
+},
+{
+"id": 35040,
+"heure": "18:18:40",
+"kind": "chat_assistant",
+"data": {
+"model": "gpt-oss-20b",
+"seconds": 15.33,
+"actions": [
+{
+"tool": "kb_search",
+"verdict": "ok"
+},
+{
+"tool": "kb_search",
+"verdict": "ok"
+}
+],
+"conclusion": "modèle"
+}
+},
+{
+"id": 35053,
+"heure": "18:18:57",
+"kind": "chat_assistant",
+"data": {
+"model": "gpt-oss-20b",
+"seconds": 3.5,
+"actions": [
+{
+"tool": "documentation FYGO",
+"verdict": "consultée d'office (4 extraits)"
+},
+{
+"tool": "mission_propose",
+"verdict": "proposée (P-a6a67e9ba6f4)"
+}
+],
+"conclusion": "modèle"
+}
+}
+]

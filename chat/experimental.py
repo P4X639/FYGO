@@ -493,6 +493,19 @@ def deadline_s(question: str) -> float:
     return DEADLINE_COMPLEX_S if parcours(question) == "approfondi" else DEADLINE_SIMPLE_S
 
 
+def facteur_delai(model: str | None) -> float:
+    """V0.28 (expérimental) : multiplicateur des budgets rc5 pour le seul modèle de « FYGO approfondi »
+    (`FYGO_CHAT_APPROFONDI`, qwen3.6 par défaut), réglé par `FYGO_CHAT_APPROFONDI_FACTEUR` (1 par défaut : rien ne change).
+    Le mode rapide n'est jamais concerné. Les dépassements restent journalisés (`chat_deadline`, avec le facteur)."""
+    if not model or model != os.environ.get("FYGO_CHAT_APPROFONDI", "qwen3.6-35b-a3b"):
+        return 1.0
+    try:
+        f = float(os.environ.get("FYGO_CHAT_APPROFONDI_FACTEUR", "1"))
+    except ValueError:
+        return 1.0
+    return min(max(f, 1.0), 4.0)
+
+
 def volets(question: str) -> list[str]:
     """Phrases interrogatives de la question (au plus 3) ; la question entière si elle n'en a qu'une."""
     parts = [p.strip() for p in re.findall(r"[^?]+\?", question) if len(p.strip()) >= 12]
@@ -812,11 +825,12 @@ class AssistantExp(Assistant):
         t0 = time.time()
         final, error, how = "", None, "modèle"
         try:
-            limit = deadline_s(question) if deadline() else None
+            fdel = facteur_delai(model)                                       # V0.28 : 1 hors mode approfondi
+            limit = deadline_s(question) * fdel if deadline() else None
             for step in range(ROUNDS if "p1" in fx else MAX_STEPS):
                 if limit is not None and step and time.time() - t0 > limit:     # rc5 : budget de bout en bout épuisé
                     self.s.store.event("chat_deadline", {"parcours": parcours(question), "step": step,
-                                                         "s": round(time.time() - t0, 1)}, actor=ROLE)
+                                                         "s": round(time.time() - t0, 1), "facteur": fdel, "model": model}, actor=ROLE)
                     break
                 try:
                     r = self.s.brain.chat("agent", messages, tools=tools, model=model, actor="chat-assistant",
@@ -875,10 +889,10 @@ class AssistantExp(Assistant):
             report = None
             if final and "p3" in fx:
                 final = fix_cites(final, self._doc_kb, st.get("received"))
-            late = deadline() and time.time() - t0 > RECHECK_BUDGET_S     # rc5 : revérification seulement si le budget le permet
+            late = deadline() and time.time() - t0 > RECHECK_BUDGET_S * fdel     # rc5 : revérification seulement si le budget le permet
             if late and recheck_v2() and final and not error and abstention_v2(final):
                 self.s.store.event("chat_deadline", {"parcours": parcours(question), "step": "revérification sautée",
-                                                     "s": round(time.time() - t0, 1)}, actor=ROLE)
+                                                     "s": round(time.time() - t0, 1), "facteur": fdel, "model": model}, actor=ROLE)
             if recheck_v2() and final and not error and abstention_v2(final) and not late:
                 final, how = self._recheck2(st, question, messages, final, how, model)   # V0.20 rc4 : remplace A2
             elif abstain_recheck() and final and not error and NOT_FOUND.search(final) and not st["other_tools"]:
