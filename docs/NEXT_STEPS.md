@@ -11,6 +11,14 @@
 5. Réindexation sur base parallèle pour la récupération contextuelle (piste 4).
 
 ## Prochain agent (dans l'ordre)
+0000000000000000000000000. **État au 27/11 13 h 40 — rien en cours, rien lancé.** Ordre convenu : **V0.28 (alpha) → M1-C → mesures
+   beta → RC1 → campagne J6**, chaque mission sur instruction du propriétaire seulement.
+   - Décisions V1.0 D1–D5 validées (ADR-079 ; `docs/V027-CONVERGENCE-V1.0.md` § 8 et 8 bis) ; V0.28 préparée
+     (`docs/V028-MISSION-ALPHA.md`) ; le bandeau Open WebUI → portail existe (`FYGO_CHAT_NAV`), non activé.
+   - M1 (audit de la dette) fait : `docs/M1-AUDIT-DETTE-TECHNIQUE.md` ; **M1-C** (R1 à R4, R7) validée dans son principe,
+     non lancée, avant les mesures beta ; R5 et R6 au plus tard avant la validation RC1.
+   - Nomenclature : M1, M1-C, M2 performances et ressources (à transmettre par le propriétaire), M3 à M8 ; suffixe -C pour
+     toute mission corrective issue d'un audit.
 00000000000000000000000. **Mission V0.27 terminée (27/11) — convergence V1.0**, `docs/V027-CONVERGENCE-V1.0.md` :
    - production saine, inchangée ; usage réel quasi nul (blocage B1) ;
    - en attente du propriétaire : décisions D1–D5 (§ 8) ;
