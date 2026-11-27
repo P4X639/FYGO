@@ -1,5 +1,8 @@
 # FYGO OS — démarrage rapide (usage quotidien)
 
+> **Remplacé pour les utilisateurs** par `docs/GUIDE-UTILISATEUR.md` (V0.28, une page, aussi affiché par la page **Aide** du
+> portail). Ce document reste la fiche technique de l'administrateur jusqu'au lot L6.
+
 Ce guide décrit ce qui **fonctionne réellement en production** depuis le 26/11/2026 (V0.21 fusionnée, configuration de la
 V0.22). Tout passe par la boucle locale de la machine : rien n'est exposé sur Internet.
 
@@ -29,9 +32,8 @@ Le modèle sélectionné par défaut dans le chat est **fygo-assistant** : c'est
 4. Pour le garder dans une base, demandez-le explicitement. Le document passe dans la boîte de dépôt, et vous confirmez
    l'ajout dans le portail, page **Import**.
 
-Non pris en charge aujourd'hui : XLSX, PPTX, PDF numérisés (pas d'OCR). Voir docs/V022-DOCUMENTS.md.
-Après fusion de la candidate v022-rc1 : renvois avec page ou section, questions de suite sur le même document,
-« supprime mes documents » pour effacer tout de suite les fichiers temporaires.
+Depuis les 26 et 27/11, XLSX, PPTX et PDF numérisés (OCR) sont aussi lus ; renvois avec page ou section, questions de
+suite sur le même document, « supprime mes documents » pour effacer tout de suite les fichiers temporaires (M8-R3, corrigé en V0.28).
 
 ## 4. Chercher sur le web
 

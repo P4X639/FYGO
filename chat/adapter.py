@@ -526,6 +526,9 @@ class Adapter:
         users = [m for m in body.get("messages") or [] if isinstance(m, dict) and m.get("role") in ("user", "assistant")]
         if users and users[-1].get("role") == "user" and bridge.wanted(documents.text_of(users[-1].get("content"))):
             return bridge.answer(self, "")              # V0.23 : pont de connexion vers le portail (identité vérifiée)
+        from fygo import signalement
+        if users and users[-1].get("role") == "user" and signalement.wanted(documents.text_of(users[-1].get("content"))):
+            return signalement.reponse_chat(self, documents.text_of(users[-1].get("content")))   # V0.28 (A5) : sans la conversation
         gone = livrables.forget_request(self, body)     # V0.24 : « supprime mes documents » sans le chemin documents
         if gone:
             return gone

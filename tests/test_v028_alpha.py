@@ -71,3 +71,54 @@ class MessagesClairs(unittest.TestCase):
         self.assertNotIn("voir le journal du service", a)
         self.assertNotIn("refusée (proposition {pid}) : {str(e)", a)
         self.assertNotIn("des sources (demande, pièce jointe, base)", (root / "chat" / "livrables_chat.py").read_text())
+
+
+from tests.test_core import Base  # noqa: E402
+
+
+class Signalement(Base):
+    def test_commande_chat_enregistre_sans_conversation(self):
+        from types import SimpleNamespace
+        from fygo import signalement
+        a = SimpleNamespace(system=self.sys, who=lambda: SimpleNamespace(tag="compte:u1@user"))
+        self.assertTrue(signalement.wanted("/signaler le fichier Excel ne s'ouvre pas"))
+        self.assertFalse(signalement.wanted("comment signaler un problème ?"))
+        vide = signalement.reponse_chat(a, "/signaler")
+        self.assertIn("suivi d'une courte description", vide)
+        self.assertEqual(signalement.liste(self.sys.store)["total"], 0)        # rien d'enregistré sans description
+        out = signalement.reponse_chat(a, "/signaler le fichier Excel ne s'ouvre pas\x07" + "x" * 900)
+        self.assertIn("est enregistré", out)
+        d = signalement.liste(self.sys.store)
+        self.assertEqual(d["total"], 1)
+        s = d["signalements"][0]
+        self.assertEqual((s["origine"], s["par"]), ("chat", "compte:u1@user"))
+        self.assertTrue(s["date"])
+        self.assertEqual(len(s["description"]), 500)
+        self.assertNotIn("\x07", s["description"])
+        self.assertEqual(set(s), {"id", "date", "origine", "par", "version", "description", "page"})   # aucun contenu de conversation
+
+    def test_routes_du_portail(self):
+        import json
+        import threading
+        import urllib.error
+        import urllib.request
+        from fygo.web import make_server
+        from fygo import signalement
+        signalement.enregistrer(self.sys.store, "graphique vide", "chat", "x")
+        srv = make_server(self.sys, port=0)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        base = f"http://127.0.0.1:{srv.server_address[1]}"
+        try:
+            for page in ("/aide", "/signaler", "/signalements"):
+                self.assertEqual(urllib.request.urlopen(base + page, timeout=30).status, 200)
+            self.assertIn("texte", json.loads(urllib.request.urlopen(base + "/api/aide", timeout=30).read()))
+            liste = json.loads(urllib.request.urlopen(base + "/api/signalements", timeout=30).read())
+            self.assertEqual(liste["signalements"][0]["description"], "graphique vide")
+            req = urllib.request.Request(base + "/api/signalement", data=b'{"description":"x"}', method="POST",
+                                         headers={"Content-Type": "application/json", "Origin": base})
+            with self.assertRaises(urllib.error.HTTPError) as e:             # sans session : refusé (la commande du chat reste)
+                urllib.request.urlopen(req, timeout=30)
+            self.assertEqual(e.exception.code, 403)
+        finally:
+            srv.shutdown()
+            srv.server_close()

@@ -185,10 +185,11 @@ def make_server(system: System, host: str | None = None, port: int | None = None
     from . import webmissions as wm
     from .config import ROOT
     from .webauth import AuthError, WebAuth, is_json
-    PUBLIC_API = ("/api/portal", "/api/version", "/api/session", "/api/discover", "/api/apropos")
-    SUPERVISION_API = ("/api/dashboard", "/api/surveillance", "/api/observatoire", "/api/intel/", "/api/report", "/api/experiments",
+    PUBLIC_API = ("/api/portal", "/api/version", "/api/session", "/api/discover", "/api/apropos", "/api/aide")
+    SUPERVISION_API = ("/api/dashboard", "/api/signalements", "/api/surveillance", "/api/observatoire", "/api/intel/", "/api/report", "/api/experiments",
                        "/api/evals", "/api/bench", "/api/status", "/api/labo", "/api/ressources")
-    PAGES = {"/missions": "missions.html", "/import": "import.html", "/connexion": "connexion.html", "/labo": "labo.html"}
+    PAGES = {"/missions": "missions.html", "/import": "import.html", "/connexion": "connexion.html", "/labo": "labo.html",
+             "/aide": "aide.html", "/signaler": "signaler.html", "/signalements": "signalements.html"}   # V0.28
     MID = re.compile(r"^/api/missions/(\d{1,9})(/fichier|/reprise|/journal|/annuler|/reprendre|/suspendre|/approuver)?$")
     ref = {}
     jobs, jobs_lock = {}, threading.Lock()                       # indexations lancées depuis l'interface (une à la fois)
@@ -416,6 +417,12 @@ def make_server(system: System, host: str | None = None, port: int | None = None
             if u.path == "/api/ressources":                      # V0.12 : mémoire GPU réelle, inactivité, proposition (lecture seule)
                 from .resources import cached_snapshot
                 return self._send(200, cached_snapshot(system.cfg))
+            if u.path == "/api/aide":                            # V0.28 : guide utilisateur (texte public, aucune donnée)
+                g = ROOT / "docs" / "GUIDE-UTILISATEUR.md"
+                return self._send(200, {"texte": g.read_text() if g.exists() else "# Aide\n\nGuide absent."})
+            if u.path == "/api/signalements":                    # V0.28 : signalements des utilisateurs (supervision.lire)
+                from .signalement import liste
+                return self._send(200, liste(system.store, int(q.get("n", ["100"])[0] or 100)))
             if u.path == "/api/dashboard":
                 from .dashboard import snapshot
                 return self._send(200, snapshot(system))
@@ -495,6 +502,13 @@ def make_server(system: System, host: str | None = None, port: int | None = None
                 except Exception as e:                             # base inconnue, nom ou type refusé
                     return self._send(400, {"error": str(e)[:200]})
             body = self._json()
+            if path == "/api/signalement":                          # V0.28 (A5) : même contrôle que les écritures web (session,
+                s = auth.write(self.headers, "signalement.ecrire", actions_required=False)   # jeton) ; sans session : /signaler du chat
+                from .signalement import enregistrer, propre
+                if not propre(body.get("description", "")):
+                    return self._send(400, {"error": "description vide"})
+                d = enregistrer(system.store, str(body.get("description", "")), "portail", f"session {s.id} ({s.role})", str(body.get("page", "")))
+                return self._send(200, {"id": d["id"]})
             if path == "/api/import/indexer":
                 s = auth.write(self.headers, "import.indexer")
                 base = str(body.get("base", ""))
