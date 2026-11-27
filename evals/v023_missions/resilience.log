@@ -1,0 +1,65 @@
+03:25:48 R1 done récupérée {'llm_retry': 6, 'reaffectations': [], 'doublons': 0, 'delai_reprise_s': None, 'duree_reprise_s': None}
+03:28:03 R2 done récupérée {'llm_retry': 2, 'reaffectations': [('gpt-oss-20b', 'qwen3.6-35b-a3b', 'quota épuisé (HTTP 429)'), ('gpt-oss-20b', 'qwen3.6-35b-a3b', 'panne récente (disjoncteur)'), ('gpt-oss-20b', 'qwen3.6-35b-a3b', 'panne récente (disjoncteur)'), ('gpt-oss-20b', 'qwen3.6-35b-a3b', 'panne récente (disjoncteur)'), ('gpt-oss-20b', 'qwen3.6-35b-a3b', 'panne récente (disjoncteur)'), ('gpt-oss-20b', 'qwen3.6-35b-a3b', 'panne récente (disjoncteur)'), ('gpt-oss-20b', 'qwen3.6-35b-a3b', 'panne récente (disjoncteur)'), ('gpt-oss-20b', 'qwen3.6-35b-a3b', 'panne récente (disjoncteur)'), ('gpt-oss-20b', 'qwen3.6-35b-a3b', 'panne récente (disjoncteur)'), ('gpt-oss-20b', 'qwen3.6-35b-a3b', 'panne récente (disjoncteur)'), ('gpt-oss-20b', 'qwen3.6-35b-a3b', 'panne récente (disjoncteur)'), ('gpt-oss-20b', 'qwen3.6-35b-a3b', 'panne récente (disjoncteur)')], 'doublons': 0, 'delai_reprise_s': None, 'duree_reprise_s': None}
+03:29:52 R3 done récupérée {'llm_retry': 2, 'reaffectations': [], 'doublons': 0, 'delai_reprise_s': None, 'duree_reprise_s': None}
+03:32:55 R4 needs_review récupérée {'llm_retry': 26, 'reaffectations': [('gpt-oss-20b', 'qwen3.6-35b-a3b', 'erreur passagère répétée'), ('qwen3.6-35b-a3b', 'gpt-oss-120b', 'erreur passagère répétée')], 'doublons': 0, 'delai_reprise_s': None, 'duree_reprise_s': 48}
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 54306)
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/http/server.py", line 496, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/http/server.py", line 484, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/home/compte-dev/experiments/fygo-v023-missions/evals/resilience_v023.py", line 115, in do_POST
+    self._fwd(body)
+    ~~~~~~~~~^^^^^^
+  File "/home/compte-dev/experiments/fygo-v023-missions/evals/resilience_v023.py", line 91, in _fwd
+    self.wfile.write(data)
+    ~~~~~~~~~~~~~~~~^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 845, in write
+    self._sock.sendall(b)
+    ~~~~~~~~~~~~~~~~~~^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+03:35:29 R5 done récupérée {'llm_retry': 0, 'reaffectations': [], 'doublons': 0, 'delai_reprise_s': 0.2, 'duree_reprise_s': 132}
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 60500)
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/http/server.py", line 496, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/http/server.py", line 484, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/home/compte-dev/experiments/fygo-v023-missions/evals/resilience_v023.py", line 115, in do_POST
+    self._fwd(body)
+    ~~~~~~~~~^^^^^^
+  File "/home/compte-dev/experiments/fygo-v023-missions/evals/resilience_v023.py", line 91, in _fwd
+    self.wfile.write(data)
+    ~~~~~~~~~~~~~~~~^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 845, in write
+    self._sock.sendall(b)
+    ~~~~~~~~~~~~~~~~~~^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+03:37:53 R6 done récupérée {'llm_retry': 0, 'reaffectations': [], 'doublons': 0, 'delai_reprise_s': None, 'duree_reprise_s': 96}
+code 0
