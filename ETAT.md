@@ -68,7 +68,8 @@ Rapport : `docs/V028-RAPPORT.md` (dans le clone) — A2, A4 (sur l'essai), A5, A
 
 - **L7 :** validation du support externe chiffré (LUKS) et de la procédure (D1). Le déverrouillage et le montage sont
   faits par le propriétaire.
-- **V0.28 :** décider l'activation (fusion de `v028`, puis, séparément, sélecteur simplifié et bandeau) : `docs/V028-RAPPORT.md` § 6 ;
+- **V0.28 :** décider l'activation (préparation : `docs/V028-PREPARATION-ACTIVATION.md` dans le clone ; délai du mode approfondi
+  à corriger et mesurer sur l'essai, validation visuelle d'Open WebUI d'essai, ntfy : fin reçue par le serveur, perte côté téléphone à confirmer) ;
   après fusion, `release-check` 11/11 à vérifier sur la production. Aucune mission ne démarre seule.
 - Gestes à faire par le propriétaire : ouvrir un fichier téléchargé dans un tableur (C4) ; activer l'identité à J5.
 - **Avant la V1.0 :** essai réel de reprise par Codex ou Gemini CLI. La validation documentaire de L0 (13/13) ne le remplace pas.
