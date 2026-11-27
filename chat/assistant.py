@@ -267,6 +267,42 @@ class Assistant:
                                "output": out[:20000] if os.environ.get("FYGO_CHAT_TOOLTRACE") == "1" else out[:500]}, None, ROLE)
         return out, verdict
 
+    # --- M1-C (M1-R1) : garde-fous de la boucle d'outils, COMMUNS au parcours de base et au parcours rc5 de production ---
+    def garde_outil(self, name: str, args: dict, g: dict, user_text: str):
+        """Avant exécution : appel identique (V0.8), plafond par outil (V0.8), validation des outils de données (V0.23).
+        Retourne (arguments, None) ou (arguments, (message pour le modèle, verdict)) si l'appel n'est pas exécuté."""
+        key = name + json.dumps(args, sort_keys=True, ensure_ascii=False)
+        tool = BY_NAME.get(name)
+        if key in g["seen"] and (tool is None or tool.read_only or tool.proposes):
+            return args, ((f"DÉJÀ FAIT : appel identique à l'action n° {g['seen'][key]} de cette réponse ; son résultat est plus haut. "
+                           "Ne le répète pas : utilise ce résultat, change d'arguments ou conclus."), "doublon évité")
+        if g["per_tool"].get(name, 0) >= MAX_SAME_TOOL:
+            return args, ((f"LIMITE : {name} déjà appelé {g['per_tool'][name]} fois dans cette réponse. Conclus avec les résultats "
+                           "obtenus et dis ce qui manque, sans inventer."), "limite atteinte")
+        from chat import toolroute
+        if name in toolroute.DATA and toolroute.strategy() == "validation":
+            args = self.data_validate(name, args, user_text)
+        g["key"] = key
+        return args, None
+
+    def execute_garde(self, name: str, args: dict, convo: str, g: dict, actions: list) -> tuple[str, str]:
+        """Exécution bornée dans le temps (V0.8) ; résultats d'outils de CETTE réponse transmis aux fichiers (V0.24)."""
+        from chat import livrables
+        if name == "produire_fichier":
+            args = dict(args, _resultats=list(g["sources"]))
+        out, verdict = self.execute_bounded(name, args, convo)
+        if g["livrables_on"] and name in livrables.SOURCES and verdict == "ok":
+            g["sources"].append(out)
+            out += livrables.annonce(len(g["sources"]), out)
+        actions.append((name, args, verdict))
+        g["seen"][g.pop("key")] = len(actions)
+        g["per_tool"][name] = g["per_tool"].get(name, 0) + 1
+        return out, verdict
+
+    def contexte_fil(self):
+        """Fonction qui recopie, dans le fil d'un outil, l'état de requête local au fil appelant (rien pour la base)."""
+        return lambda: None
+
     def execute_bounded(self, name: str, args: dict, convo: str) -> tuple[str, str]:
         """`execute` avec le délai propre à l'outil (V0.8) : au-delà, le modèle reçoit une erreur claire au lieu d'attendre.
         Le travail déjà lancé n'est pas tué (fil d'exécution) ; seuls des outils sans effet ou des pipelines ont des délais longs."""
@@ -275,10 +311,12 @@ class Assistant:
         box: dict = {}
         holder = getattr(self.a, "_who", None)
         who = getattr(holder, "p", None) if holder is not None else None       # identité de la requête : locale au fil
+        restaurer = self.contexte_fil()                          # M1-C : état de requête propre à une implémentation (rc5)
 
         def work():
             if holder is not None:
                 holder.p = who                                  # sans elle, le fil serait ANONYME (rôle propriétaire) : faille
+            restaurer()
             try:
                 box["r"] = self.execute(name, args, convo)
             except Exception as e:                              # execute rattrape déjà tout ; garde-fou
@@ -804,33 +842,15 @@ class Assistant:
                     args = args if isinstance(args, dict) else {}
                 except ValueError:
                     args = {}
-                key = name + json.dumps(args, sort_keys=True, ensure_ascii=False)
-                tool = BY_NAME.get(name)
-                if key in seen and (tool is None or tool.read_only or tool.proposes):
-                    # V0.8 : un appel identique n'est pas réexécuté (lecture : même résultat ; proposition : déjà enregistrée)
-                    out, verdict = (f"DÉJÀ FAIT : appel identique à l'action n° {seen[key]} de cette réponse ; son résultat est plus haut. "
-                                    "Ne le répète pas : utilise ce résultat, change d'arguments ou conclus."), "doublon évité"
+                g = {"seen": seen, "per_tool": per_tool, "sources": sources, "livrables_on": livrables_on}
+                args, refus = self.garde_outil(name, args, g, text_of(msgs[-1]["content"]))
+                if refus:
+                    out, verdict = refus
                     messages.append({"role": "tool", "tool_call_id": tc.get("id", ""), "content": out})
                     actions.append((name, args, verdict))
                     continue
-                if per_tool.get(name, 0) >= MAX_SAME_TOOL:
-                    out, verdict = (f"LIMITE : {name} déjà appelé {per_tool[name]} fois dans cette réponse. Conclus avec les résultats "
-                                    "obtenus et dis ce qui manque, sans inventer."), "limite atteinte"
-                    messages.append({"role": "tool", "tool_call_id": tc.get("id", ""), "content": out})
-                    actions.append((name, args, verdict))
-                    continue
-                if name in toolroute.DATA and toolroute.strategy() == "validation":
-                    args = self.data_validate(name, args, text_of(msgs[-1]["content"]))
                 yield f"_⚙ {name}({', '.join(f'{k}={str(v)[:60]!r}' for k, v in args.items() if k != 'text')}) …_\n"
-                if name == "produire_fichier":           # V0.24 : les résultats d'outils de CETTE réponse, jamais ceux du modèle
-                    args = dict(args, _resultats=list(sources))
-                out, verdict = self.execute_bounded(name, args, convo)
-                if livrables_on and name in livrables.SOURCES and verdict == "ok":
-                    sources.append(out)
-                    out += livrables.annonce(len(sources), out)
-                actions.append((name, args, verdict))
-                seen[key] = len(actions)
-                per_tool[name] = per_tool.get(name, 0) + 1
+                out, verdict = self.execute_garde(name, args, convo, g, actions)
                 if name in ("kb_search", "kb_research") and verdict == "ok":
                     consulted += [m.group(0) for m in self.a.CITE.finditer(out) if m.group(0) not in consulted]
                 if name in PROPOSING and verdict.startswith("proposée"):

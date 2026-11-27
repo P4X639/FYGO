@@ -55,6 +55,7 @@ class TestDataHookRc5(ExpCase, _Data):
 
 
 class TestDataHookBase(AssistantCase, _Data):
+    PARCOURS = "base"   # M1-C : vérifie le parcours de base nommé (repli)
     def setUp(self):
         super().setUp()
         self.prepare()

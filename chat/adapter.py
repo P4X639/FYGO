@@ -141,7 +141,7 @@ class Adapter:
         self._who = threading.local()
         self.identity_secret = identity.load_secret(system.cfg.path("data", "var")) if system.cfg.get("chat.identity", "off") == "jwt" else None
         from chat.assistant import Assistant
-        self.experimental = os.environ.get("FYGO_CHAT_EXPERIMENTAL") == "1"      # corrections P1–P4 de l'audit : instance d'essai seulement
+        self.experimental = os.environ.get("FYGO_CHAT_EXPERIMENTAL") == "1"      # parcours rc5 = PRODUCTION (profil chat/profil.py) ; sans : repli de base
         if self.experimental:
             from chat.experimental import AssistantExp
             self.assistant = AssistantExp(self)

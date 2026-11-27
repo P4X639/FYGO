@@ -5,7 +5,8 @@ Chaque test vise une cause racine établie par l'audit (docs/AUDIT-RAG.md) :
   P2  description de kb_search sans les bases
   P3  renvoi présent mais qui n'établit pas l'affirmation ; renvois mal formés
   P4  prémisse contredite par un extrait : abstention au lieu d'une correction
-et la garantie « production inchangée » (sans FYGO_CHAT_EXPERIMENTAL, rien ne change).
+et le repli nommé : sans FYGO_CHAT_EXPERIMENTAL, l'adaptateur sert le parcours de base. M1-C : la PRODUCTION active
+rc5 (profil versionné `chat/profil.py`) ; ce fichier compose ses propres variables (`PARCOURS = "manuel"`).
 """
 import os
 import unittest
@@ -19,6 +20,7 @@ from tests.test_chat_assistant import AssistantCase  # noqa: E402
 
 
 class ExpCase(AssistantCase):
+    PARCOURS = "manuel"   # M1-C : variables composées par la classe
     def setUp(self):
         os.environ["FYGO_CHAT_EXPERIMENTAL"] = "1"
         try:
@@ -236,6 +238,7 @@ class TestNightFixes(ExpCase):
 
 
 class TestProductionUnchanged(AssistantCase):
+    PARCOURS = "manuel"   # M1-C : variables composées par la classe
     def test_default_adapter_uses_production_assistant_and_prompt(self):
         from chat.assistant import Assistant, SYSTEM
         self.assertIs(type(self.adapter.assistant), Assistant)

@@ -59,6 +59,7 @@ class TestWideSignal(unittest.TestCase):
 
 
 class TestFinalRetry(AssistantCase):
+    PARCOURS = "base"     # M1-C : repli nommé — second essai aplati du parcours de base ; rc5 : tests/test_chat_experimental.py
     """Tour final vide (cause établie : appel d'outil non déclaré, supprimé par le serveur) : nouvel essai seulement si activé."""
     def run_to_limit(self, finals):
         qs = ["un", "deux", "trois", "quatre", "cinq", "six"]
