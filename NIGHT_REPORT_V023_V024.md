@@ -42,6 +42,19 @@ Efficacité quand le fichier est en production.
 6. **Tests instables :** aucun observé. Sur les 6 exécutions de la suite complète, seuls les 2 tests du point 3
    ont échoué, de façon déterministe (deux fois de suite, à l'identique) ; les 4 exécutions suivantes ont donné 0 échec.
 
+## Vérification Firefox de la candidate (27/11, vers 5 h 15)
+
+Firefox sans tête (Selenium et geckodriver déjà installés), sur l'essai `v023rc1` (copie de base, port 8097, supprimé ensuite).
+Largeurs : ordinateur 1366 px et mobile 390 px.
+
+- **Pages :** les 9 pages s'affichent, avec 0 défilement horizontal aux deux largeurs. Pages vérifiées : portail,
+  surveillance, tableau de bord, missions, import, observatoire, labo, À propos, supervision.
+- **Navigation commune :** les 8 entrées affichent leur état. Le portail garde un lien vers le tableau de bord.
+- **Surveillance de l'essai :** elle affiche « aucune mesure », ce qui est normal sur une copie sans collecte, et le dit.
+- **Limite :** l'étiquette de version de l'essai indique « 0.23 en production (v023-rc1) ». Elle est déduite des étiquettes
+  de l'extraction et n'a aucun effet sur la production. À revoir avant la fusion.
+- **Fichiers :** captures et résultats bruts dans `docs/captures-v024/firefox-rc1/`.
+
 ## Ressources et thermique
 
 | Mesure | Valeur |
