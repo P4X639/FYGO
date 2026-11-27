@@ -174,6 +174,9 @@ Tableau initial des propositions :
 indicatif :** alpha 2–3/12, beta 4–11/12, RC1 12/12, campagne 13–26/12, **V1.0 au plus tôt le 27/12**, sous réserve du quota
 Claude et d'aucun défaut majeur révélé par les mesures.
 
+> **Ajout du 27/11 (audit M1) :** une mission **M2 « dette bloquante »** (R1 à R4 et R7 de
+> `docs/M1-AUDIT-DETTE-TECHNIQUE.md`, environ 1,5 jour) se place avant les mesures de la beta ; R5, R6 et R9 vont en RC1.
+
 ## 9. Prochaine mission technique recommandée
 
 **V0.28 — « Alpha : une seule plateforme »** (après la réinitialisation du quota, mardi 1/12 à 17 h), sans sous-agent :

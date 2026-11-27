@@ -1280,3 +1280,21 @@ Interrupteur : `fygo-boite off` ; retrait : `fygo-boite retirer-hooks`.
 - Feuille de route révisée : `docs/V027-CONVERGENCE-V1.0.md` § 8 bis (7 à 8 missions, V1.0 au plus tôt le 27/12).
 - **V0.28 préparée, non lancée** : `docs/V028-MISSION-ALPHA.md` (critères A1–A7 fixés d'avance, réutilisation du bandeau
   `FYGO_CHAT_NAV` et de `/portail`, `/signaler`, guide, recette R1–R12). Lancement sur instruction du propriétaire.
+
+## Mission M1 du 27/11 — audit de la dette technique (lecture seule, rien modifié)
+
+- **Rapport :** `docs/M1-AUDIT-DETTE-TECHNIQUE.md`. Il contient 12 recommandations hiérarchisées, avec fichier, lignes,
+  preuves, criticité et effort.
+- **Critique :** R1. La production (`FYGO_CHAT_EXPERIMENTAL=1`) passe par `AssistantExp.answer`
+  (`chat/experimental.py:761`), alors que 11 fichiers de tests exercent le parcours de base (`chat/assistant.py`). C'est la
+  cause commune de E1 et E6.
+- **Élevées :**
+  - R2 : 10 variables de production hors dépôt, dans l'unité systemd ;
+  - R3 : `evals/fiab2_score.py:38` lit la base de production par défaut (cause de E2) ;
+  - R4 : le test de l'indice de base (`tests/test_chat_experimental.py:87-97`) s'ignore ou n'affirme rien.
+- **Moyennes :**
+  - R5 : sauvegarde quotidienne partielle, fichiers en 0644, WAL orphelins ;
+  - R6 : `fygo-boite` et `claude-ntfy` non versionnés ;
+  - R7 : la tête de HANDOVER annonce encore le 21/11 (V0.12) ; l'état courant est en fin de fichier.
+- **Proposition :** une mission M2 « dette bloquante » (R1 à R4 et R7, environ 1,5 jour) **avant les mesures de la beta**.
+  R5, R6 et R9 vont en RC1 ; le reste attend après la V1.0. **Non lancée.**
