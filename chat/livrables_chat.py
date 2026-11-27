@@ -104,6 +104,10 @@ def sources(adapter, body: dict, question: str) -> dict:
     named = [k for k in allowed if re.search(r"(?<![\w-])@?" + re.escape(k) + r"(?![\w-])", question, re.I)]
     if named:
         q = re.sub(r"(?<![\w-])@?(" + "|".join(map(re.escape, named)) + r")(?![\w-])", " ", question)
+        q = re.sub(r"(?i)\b(?:à partir|depuis|dans|de|selon)\s+(?:la|ma)?\s*base\b|\bbase\b", " ", q)
+        q = CIBLE.sub(" ", VERBE.sub(" ", q))                # la requête porte sur le sujet, pas sur la forme du fichier
+        q = re.sub(r"(?i)\b(document|rapport|fichier|synth[èe]se|structur[ée]e?|r[ée]sum[ée])\b", " ", q)
+        q = re.sub(r"\s+", " ", q).strip(" ,.:;") or question
         found = adapter.system.knowledge.search(q, named, k=6)
         seen = set()
         for h in found["hits"]:

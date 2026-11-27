@@ -158,6 +158,7 @@ class TestParcoursChat(LivChat):
             code, data, _ = get(link_of(out))
             self.assertEqual(code, 200, out)
             z = zipfile.ZipFile(BytesIO(data))
+            self.assertFalse([n for n in z.namelist() if n.endswith(".bin") or "vba" in n.lower()], fmt)
             xml = " ".join(z.read(n).decode() for n in z.namelist() if n.endswith(".xml"))
             if fmt == "xlsx":
                 self.assertIn("<f>(B2*C2)</f>", xml)

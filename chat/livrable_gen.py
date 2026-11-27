@@ -154,6 +154,9 @@ def pptx(spec):
                         for para in c.text_frame.paragraphs:
                             for run in para.runs:
                                 run.font.size = Pt(11)
+    for rid, rel in list(p.part.rels.items()):      # V0.25 : réglages d'imprimante binaires du gabarit par défaut retirés
+        if rel.reltype.endswith("/printerSettings"):
+            p.part.drop_rel(rid)
     buf = io.BytesIO()
     p.save(buf)
     data = buf.getvalue()
