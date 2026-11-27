@@ -141,7 +141,7 @@ d'`asyncRewake` dans une session, l'injection réelle par `PostToolBatch`, le co
 |---|---|---|
 | V1 | dépôt urgent depuis un autre terminal pendant une longue commande | présenté au lot d'outils suivant |
 | V2 | dépôt pendant l'inactivité | réveil et accusé de réception en moins de 30 s |
-| V3 | compaction forcée (`/compact`) | toutes les non acceptées reproposées, acceptées rappelées |
+| V3 | `/compact` avec une instruction en attente | **RÉEL (partiel)** | après un `/compact`, dépôt à 11:57:31 ; réveil par `FileChanged` à 11:57:32, acceptée 11:57:40 : la surveillance et le journal survivent à la compaction. L'instruction a été déposée **après** la compaction : la reproposition d'une instruction déjà présentée mais non acceptée avant `/compact` reste **non éprouvée** (refaire : déposer, ne pas laisser Claude répondre, `/compact` aussitôt) |
 | V4 | fermeture du terminal puis `claude --continue`, et redémarrage de la machine | 0 instruction perdue |
 | V5 | premier vrai quota | 0 perte ; reproposée au retour ; 0 double acceptation |
 | V6 | deux sessions ouvertes | 1 seule acceptation par instruction |
