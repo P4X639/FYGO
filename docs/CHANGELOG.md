@@ -119,6 +119,16 @@ Périmètre et état réel de chaque fonction : docs/V0.2.md. Rien de la V0.1 n'
 - Données : `fygo data`, `report-doc`.
 - Modèles : routage en mode conseil (désactivé), essais isolés (`scripts/essai.py`).
 
+## 0.23 — 2026-11-27 (`v023-rc1`, candidate NON fusionnée ; en production depuis le 26/11 : XLSX et PPTX dans le chat ; rapport : NIGHT_REPORT_V023_V024.md, bilan chiffré : docs/V023-EFFICACITE.json)
+- En production (26/11, accord du propriétaire) : fusion de la 0.22 ; documents XLSX et PPTX dans le chat (`[chat] documents_office`).
+- Candidate, tout désactivé par défaut :
+  - Assistant : jeu indépendant n° 13 gelé ; comparaison de trois modèles (20b 88,3 %, qwen3.6 96,3 % mais 2,3 fois plus lent, 120b 85 %) ; production inchangée.
+  - Documents : OCR mesuré (CER 1,1 % sur un PDF numérisé propre) ; livrables téléchargeables CSV, XLSX, DOCX, PPTX et PDF (`[chat] livrables`).
+  - Outils de données : contournement par rc5 corrigé, refus et demandes de précision ; jeu de 65 scénarios à 91,4 % : activation non autorisée.
+  - Missions : `git_read` durci, filtre de sortie corrigé, réessai, réaffectation locale, disjoncteur, `fygo mission --recover` ; 27/30 en essai.
+  - Identité : pont vers le portail, révocation par compte, permission `supervision.lire` ; navigation commune à 8 entrées.
+  - Surveillance : compteurs d'usage sur 24 h ; garde thermique (CPU 95 °C, NVMe 85 °C).
+
 ## 0.22 — 2026-11-26 (`v022-rc1` fusionnée sur `main` le 26/11, palier 1, accord du propriétaire ; rapport : NIGHT_REPORT_V022.md)
 
 - En production depuis le 26/11 (accord du propriétaire) : fusion de `v021-rc1` ; Assistant palier 5 rc5 (jeu n° 12 :

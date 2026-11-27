@@ -1,4 +1,4 @@
-# FYGO OS — matrice de maturité fonctionnelle (V0.23 / V0.24, état au 26/11/2026 21 h, mise à jour en fin de mission)
+# FYGO OS — matrice de maturité fonctionnelle (V0.23 / V0.24, état au 27/11/2026 5 h, fin de mission)
 
 ## Échelle
 
@@ -43,24 +43,24 @@ mesurer.
 | Fonction | Niveau | Preuve | Limites | Travail restant pour la V1.0 | Priorité |
 |---|---|---|---|---|---|
 | Chat Open WebUI et adaptateur FYGO | 5 | en service depuis le 17/11 ; scénarios quotidiens 31/32 en essai, 22/24 sur la production | interface testée par l'API seulement en production | campagne J6 | P0 |
-| Assistant palier 5 (rc5) | 5 | jeux 11 et 12 : 37,5 et 35/40, 0 vide, p95 ≤ 28,6 s, 8 critères | 1 refus injustifié par passage | chantier A (jeu 13, routage) | P0 |
+| Assistant palier 5 (rc5) | 5 | jeux 11, 12 et 13 : 37,5, 35 et 35,33/40 (jeu 13 : 6 passages, de 32 à 37), 0 vide, 0 absence inventée, p95 29,97 s | **88,3 % sur le jeu 13 (objectif 90 % non tenu)** ; qwen3.6 plus juste (96 %) mais 2,3 fois plus lent | mode « approfondi » à valider sur un jeu 14 | P0 |
 | Garder chaud (gpt-oss-20b, 8 h → 22 h) | 5 | 0,04 s contre 6,3 s ; n'empêche pas le 120b | — | — | — |
 | Recherche web sur demande (`/web`) | 4 | essais 6/6 et 11/11 ; capture : seule la requête part | usage réel : 1 recherche | campagne J6 | P1 |
 | Documents joints TXT, MD, CSV, PDF, DOCX | 5 | 19/20 parcours (V0.22) ; renvois avec page et section | pas d'OCR | — | — |
 | Documents XLSX et PPTX | 4 | activés le 26/11 ; essai réel feuille et diapositive | formules sans cache → « NaN » | chantier B | P1 |
-| OCR (images, PDF numérisés) | 3 | RapidOCR CPU, bwrap (v023-docs, f7e14a3) | qualité non mesurée sur des documents difficiles | chantier B | P1 |
-| Outils de données (stratégie mixte) | 3 | 97,8 % sur 46 (V0.22) ; jeu V0.23 de 71 scénarios gelé | « 0 chiffre inventé » à confirmer | chantier C, puis activation si les critères sont tenus | P0 |
-| Production de fichiers téléchargeables (CSV, XLSX, DOCX, PDF, PPTX) | 0 | — | — | chantier B (étude) | P2 |
+| OCR (images, PDF numérisés) | 3 | CER 1,1 % sur un PDF numérisé propre (seuil 5 %), 0 à 0,7 % sur 4 autres ; tableau incliné corrigé (de 44 à 0 %) ; v023-rc1 | 2 à 13 s et environ 1 Gio par document ; corpus fictif de 6 documents | activation | P1 |
+| Outils de données (stratégie mixte) | 3 | 3 jeux neufs gelés : 57,1 %, 97,0 % (37 scénarios), **91,4 %** (65 scénarios, seuil 95 %) | une demande mal lue ou partiellement couverte peut s'afficher comme un calcul ; 1 chiffre inventé | couverture complète de la demande, puis un jeu neuf ≥ 60 | P0 |
+| Production de fichiers téléchargeables (CSV, XLSX, DOCX, PDF, PPTX) | 3 | 20 cas sur 20, 463 valeurs sur 463, 0 accès croisé, lien expiré refusé, 0,2 s ; v023-rc1 | modèle simulé ; Open WebUI non essayé | essai avec le vrai modèle, puis accord | P2 |
 | Historique des conversations | 5 | fonction d'Open WebUI | par compte : Open WebUI | — | — |
 
 ### Missions et agents
 
 | Fonction | Niveau | Preuve | Limites | Travail restant pour la V1.0 | Priorité |
 |---|---|---|---|---|---|
-| Missions depuis le chat (proposition, puis « oui ») | 4 | 10 missions V0.22 : 8 réellement réussies | ce taux est sous l'objectif de 90 % | chantier D | P0 |
+| Missions depuis le chat (proposition, puis « oui ») | 4 | production : 8/10 (V0.22) ; candidat v023-rc1 : 27/30 en essai (90 %), rejeu 10/10, 0 fabrication | améliorations non fusionnées | fusion après accord | P0 |
 | Données collées jointes et contrôle « entrées » | 4 | correctif fusionné (V0.22) ; M04 juste après correction | pas encore rejoué en production | chantier D | P0 |
-| Reprise de mission interrompue | 4 | M08 (V0.22) ; mission n° 23 | 429, coupure réseau et doublons non testés | chantier D | P1 |
-| Outil git en lecture seule | 2 | v023-missions, 11 tests | non validé | chantier D | P1 |
+| Reprise de mission interrompue | 4 | production : M08 ; candidat : 6/6 pannes récupérées (429, quota, coupure, 2 SIGKILL), 0 action répétée, reprise en 0,2 s | `--recover` non lancé au démarrage | accord | P1 |
+| Outil git en lecture seule | 3 | 2 failles trouvées et corrigées (filtre « clean », fichier hors du dépôt) ; M06 réussie | dépôts à déclarer en production | accord | P1 |
 | Multi-agents (rôles, panel, étapes parallèles) | 2 | V0.2 | — | chantier D | P2 |
 
 ### Plateforme et sécurité
@@ -70,12 +70,12 @@ mesurer.
 | Surveillance (contrôles, état « inconnu », bilan) | 5 | collecte toutes les 5 min ; « inconnu » si données insuffisantes | — | compteurs d'usage (candidat) | P1 |
 | Observatoire IA (veille, synthèse) | 4 | minuteurs quotidiens, attente DNS | produit peu de recommandations exploitables | chantier F | P2 |
 | Onglet Efficacité | 5 | lit le dernier `docs/V0*-EFFICACITE.json` | — | — | — |
-| Identité par compte (jwt) et cloisonnement | 3 | lot G, 11 tests ; 7/7 en essai (V0.22) ; pont vers le portail (v023-identite) | **désactivée : tout compte Open WebUI est le propriétaire** | chantier E, puis accord | P0 |
-| Navigation commune | 0 | étude J5 | — | chantier E | P1 |
+| Identité par compte (jwt) et cloisonnement | 3 | essai réel à deux comptes : 70/70 ; 11/11 usurpations refusées ; 3 failles corrigées ; v023-rc1 | **désactivée : tout compte Open WebUI est le propriétaire** ; missions par compte couvertes par les tests unitaires seulement | accord | P0 |
+| Navigation commune | 3 | 8 entrées avec état lu dans le registre ; captures Firefox à largeur ordinateur et mobile ; v023-rc1 | tableau de bord, supervision et À propos sortis de l'en-tête (restent dans les sections) | fusion | P1 |
 | `--help` et consultations sans écriture | 5 | 369 commandes, 0 écriture (rejoué le 26/11) | — | — | — |
 | Secrets absents des journaux | 5 | 0 sur 3,3 millions de lignes (V0.22) | — | à revérifier | P2 |
 | Durcissement systemd | 2 | notes 9,2 à 9,4 ; proposition V0.22 | non testé unité par unité | chantier G | P1 |
-| Sauvegarde complète et vérification | 5 | `fygo-snapshot` 14/14 à chaque mission | **restauration réelle jamais rejouée** | chantier G | P1 |
+| Sauvegarde complète et vérification | 5 | `fygo-snapshot` 14/14 ; **restauration réelle sur copie le 26/11** : 8/8 tables, interface et recherche identiques | restauration en production non rejouée (voulu) | — | — |
 | Garde thermique des bancs | 5 | jamais déclenchée ; seuils CPU 95 °C et NVMe ajoutés | — | — | — |
 
 ## Écarts majeurs avec les ambitions initiales

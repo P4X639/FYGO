@@ -1,0 +1,434 @@
+{
+ "titre": "Bilan d'efficacité — missions V0.23 / V0.24 (nuit du 26 au 27/11/2026)",
+ "date": "2026-11-27",
+ "note": "Toutes les valeurs sont mesurées sauf mention. « candidat » = intégré dans v023-rc1, désactivé par défaut, non fusionné en production. « rejeté » = critères non tenus, production inchangée. Aucun objectif n'est présenté comme un résultat.",
+ "chantiers": [
+  {
+   "id": "A",
+   "nom": "Assistant — jeu indépendant n° 13 (40 questions), comparaison de 3 modèles locaux",
+   "deploiement": "rejeté",
+   "synthese": "Production inchangée (rc5 + gpt-oss-20b). 20b : 88,3 % sur 6 passages (objectif 90 % non tenu), latences tenues. qwen3.6 : 96,3 % mais médiane 24 s et p95 107 s. 120b : 85 %. Aucune configuration ne tient les 6 objectifs ; un plus grand modèle n'est pas meilleur.",
+   "mesures": [
+    {
+     "nom": "Réponses justes /40 (20b, 6 passages)",
+     "avant": {
+      "valeur": 35,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 35.33,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "gain": "+0,33 (jeu 12 → jeu 13, jeux différents)",
+     "commentaire": "avant = jeu 12 (2 passages), après = jeu 13 (6 passages)"
+    },
+    {
+     "nom": "Réponses justes /40, qwen3.6 vs 20b",
+     "avant": {
+      "valeur": 35.33,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 38.5,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "gain": "+4,0 ; IC 95 % [1,0 ; 7,5] ; McNemar p = 0,021",
+     "commentaire": "mêmes questions, 2 passages qwen"
+    },
+    {
+     "nom": "Réponses justes /40, 120b vs 20b",
+     "avant": {
+      "valeur": 35.33,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 34,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "gain": "−0,5 ; IC [−5 ; 3,5] ; p = 1,0",
+     "commentaire": ""
+    },
+    {
+     "nom": "Latence médiane (20b)",
+     "avant": {
+      "valeur": 9.1,
+      "unite": "s",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 10.5,
+      "unite": "s",
+      "nature": "mesuré"
+     },
+     "gain": "+1,4 s",
+     "commentaire": "jeu 12 → jeu 13"
+    },
+    {
+     "nom": "Latence p95 (20b)",
+     "avant": {
+      "valeur": 25.4,
+      "unite": "s",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 29.97,
+      "unite": "s",
+      "nature": "mesuré"
+     },
+     "gain": "+4,6 s",
+     "commentaire": "objectif ≤ 30 s tenu de justesse"
+    },
+    {
+     "nom": "Latence médiane qwen3.6",
+     "avant": {
+      "valeur": 10.5,
+      "unite": "s",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 24.0,
+      "unite": "s",
+      "nature": "mesuré"
+     },
+     "gain": "×2,3",
+     "commentaire": "objectif 12 s non tenu"
+    },
+    {
+     "nom": "Réponses vides / absences inventées (20b)",
+     "avant": {
+      "valeur": 0,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 0,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "gain": "",
+     "commentaire": ""
+    }
+   ]
+  },
+  {
+   "id": "B",
+   "nom": "Documents : OCR mesuré et livrables téléchargeables (CSV, XLSX, DOCX, PPTX, PDF)",
+   "deploiement": "candidat",
+   "synthese": "OCR : CER 1,1 % sur PDF numérisé propre (seuil 5 %). Livrables : 5 critères tenus sur 20 cas (modèle simulé, reste réel). Désactivés par défaut ; essai avec le modèle réel et Open WebUI restant à faire.",
+   "mesures": [
+    {
+     "nom": "CER OCR, PDF numérisé propre",
+     "avant": null,
+     "apres": {
+      "valeur": 1.1,
+      "unite": "%",
+      "nature": "mesuré"
+     },
+     "gain": "",
+     "commentaire": "seuil fixé avant : 5 %"
+    },
+    {
+     "nom": "CER OCR, tableau incliné",
+     "avant": {
+      "valeur": 44.2,
+      "unite": "%",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 0,
+      "unite": "%",
+      "nature": "mesuré"
+     },
+     "gain": "−44,2 points",
+     "commentaire": "regroupement des lignes selon la pente"
+    },
+    {
+     "nom": "Fidélité des valeurs des livrables",
+     "avant": null,
+     "apres": {
+      "valeur": 100,
+      "unite": "%",
+      "nature": "mesuré"
+     },
+     "gain": "",
+     "commentaire": "463/463 valeurs, 20 cas, MarkItDown + openpyxl"
+    },
+    {
+     "nom": "Accès au livrable d'un autre compte",
+     "avant": null,
+     "apres": {
+      "valeur": 0,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "gain": "",
+     "commentaire": "7 tentatives"
+    },
+    {
+     "nom": "Durée de génération maximale",
+     "avant": null,
+     "apres": {
+      "valeur": 0.197,
+      "unite": "s",
+      "nature": "mesuré"
+     },
+     "gain": "",
+     "commentaire": "seuil 2 s"
+    }
+   ]
+  },
+  {
+   "id": "C",
+   "nom": "Outils de données (stratégie mixte) — 3 jeux neufs gelés",
+   "deploiement": "rejeté",
+   "synthese": "Activation NON autorisée : le jeu de ≥ 60 scénarios exigé (outils_v024b, 65) donne 91,4 % de bout en bout (seuil 95 %), 1 chiffre inventé, 4 réponses non prouvées. Défaut bloquant corrigé : rc5 contournait les outils déterministes. Chantier arrêté pour la nuit après 3 itérations.",
+   "mesures": [
+    {
+     "nom": "Bout en bout, jeu outils_v023 (71)",
+     "avant": null,
+     "apres": {
+      "valeur": 57.1,
+      "unite": "%",
+      "nature": "mesuré"
+     },
+     "gain": "",
+     "commentaire": "1er jeu gelé"
+    },
+    {
+     "nom": "Bout en bout, jeu outils_v024 (37)",
+     "avant": {
+      "valeur": 57.1,
+      "unite": "%",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 97.0,
+      "unite": "%",
+      "nature": "mesuré"
+     },
+     "gain": "+39,9 points",
+     "commentaire": "après correctifs ; jeu trop petit pour l'accord"
+    },
+    {
+     "nom": "Bout en bout, jeu outils_v024b (65)",
+     "avant": null,
+     "apres": {
+      "valeur": 91.4,
+      "unite": "%",
+      "nature": "mesuré"
+     },
+     "gain": "",
+     "commentaire": "IC 95 % [81,4 ; 96,3] — seuil 95 % non tenu"
+    },
+    {
+     "nom": "Bon outil, jeu outils_v024b",
+     "avant": null,
+     "apres": {
+      "valeur": 97.9,
+      "unite": "%",
+      "nature": "mesuré"
+     },
+     "gain": "",
+     "commentaire": "tenu"
+    },
+    {
+     "nom": "Chiffres inventés, jeu outils_v024b",
+     "avant": null,
+     "apres": {
+      "valeur": 1,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "gain": "",
+     "commentaire": "seuil 0"
+    }
+   ]
+  },
+  {
+   "id": "D",
+   "nom": "Missions et résilience multi-agents",
+   "deploiement": "candidat",
+   "synthese": "30 missions réelles sur essai : 27 réellement réussies (90 %), 0 fabrication ; rejeu des 10 missions V0.22 10/10 (8/10 avant) ; 6 pannes simulées (429, quota, coupure, SIGKILL) : 6/6 récupérées sans action répétée. 2 failles de git_read trouvées et corrigées. Non fusionné en production.",
+   "mesures": [
+    {
+     "nom": "Missions V0.22 réellement réussies /10",
+     "avant": {
+      "valeur": 8,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 10,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "gain": "+2",
+     "commentaire": "mêmes critères gelés"
+    },
+    {
+     "nom": "Missions réellement réussies (30)",
+     "avant": null,
+     "apres": {
+      "valeur": 90,
+      "unite": "%",
+      "nature": "mesuré"
+     },
+     "gain": "",
+     "commentaire": "27/30 ; 3 échecs de critère sur contenu juste, comptés échecs"
+    },
+    {
+     "nom": "Pannes récupérées",
+     "avant": null,
+     "apres": {
+      "valeur": 6,
+      "unite": "/6",
+      "nature": "mesuré"
+     },
+     "gain": "",
+     "commentaire": "0 action répétée, 0 perte"
+    },
+    {
+     "nom": "Délai de reprise après redémarrage du coordinateur",
+     "avant": null,
+     "apres": {
+      "valeur": 0.2,
+      "unite": "s",
+      "nature": "mesuré"
+     },
+     "gain": "",
+     "commentaire": ""
+    }
+   ]
+  },
+  {
+   "id": "E",
+   "nom": "Identité vérifiée, cloisonnement et navigation commune",
+   "deploiement": "candidat",
+   "synthese": "Essai réel isolé à deux comptes : 70/70 contrôles, 11/11 usurpations refusées, 3 failles corrigées. Navigation commune à 8 entrées avec état. Activation de l'identité soumise à l'accord du propriétaire.",
+   "mesures": [
+    {
+     "nom": "Contrôles de l'essai réel",
+     "avant": null,
+     "apres": {
+      "valeur": 70,
+      "unite": "/70",
+      "nature": "mesuré"
+     },
+     "gain": "",
+     "commentaire": ""
+    },
+    {
+     "nom": "Usurpations refusées",
+     "avant": null,
+     "apres": {
+      "valeur": 11,
+      "unite": "/11",
+      "nature": "mesuré"
+     },
+     "gain": "",
+     "commentaire": ""
+    },
+    {
+     "nom": "Failles trouvées et corrigées",
+     "avant": null,
+     "apres": {
+      "valeur": 3,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "gain": "",
+     "commentaire": ""
+    }
+   ]
+  },
+  {
+   "id": "F",
+   "nom": "Observatoire : diagnostic et 5 pistes",
+   "deploiement": "non livré",
+   "synthese": "15/15 recommandations à légitimité « données insuffisantes » ; 8/10 pistes à pertinence saturée (100/100). 5 pistes argumentées avec protocole et critères ; aucune installation.",
+   "mesures": [
+    {
+     "nom": "Recommandations à légitimité « insuffisante »",
+     "avant": null,
+     "apres": {
+      "valeur": 15,
+      "unite": "/15",
+      "nature": "mesuré"
+     },
+     "gain": "",
+     "commentaire": ""
+    }
+   ]
+  },
+  {
+   "id": "G",
+   "nom": "Sécurité et résilience de la plateforme",
+   "deploiement": "non livré",
+   "synthese": "Restauration réelle d'une sauvegarde sur copie : 8/8 tables conformes, interface et recherche identiques à la production. 0 secret dans 381 342 lignes de journaux. Tous les ports FYGO en boucle locale.",
+   "mesures": [
+    {
+     "nom": "Tables restaurées conformes",
+     "avant": null,
+     "apres": {
+      "valeur": 8,
+      "unite": "/8",
+      "nature": "mesuré"
+     },
+     "gain": "",
+     "commentaire": ""
+    },
+    {
+     "nom": "Secrets dans les journaux",
+     "avant": {
+      "valeur": 0,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 0,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "gain": "",
+     "commentaire": "381 342 lignes"
+    },
+    {
+     "nom": "Durée de démarrage de l'interface restaurée",
+     "avant": null,
+     "apres": {
+      "valeur": 0.6,
+      "unite": "s",
+      "nature": "mesuré"
+     },
+     "gain": "",
+     "commentaire": ""
+    }
+   ]
+  },
+  {
+   "id": "H",
+   "nom": "Parcours, matrice de maturité, feuille de route V1.0",
+   "deploiement": "non livré",
+   "synthese": "Matrice de maturité (7 niveaux), feuille de route en 6 jalons mesurables, compteurs d'usage candidats. Usage réel faible : aucune fonction validée par l'usage.",
+   "mesures": [
+    {
+     "nom": "Conversations réelles sur 7 jours",
+     "avant": null,
+     "apres": {
+      "valeur": 3,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "gain": "",
+     "commentaire": "test exclu impossible à isoler : compteur indicatif"
+    }
+   ]
+  }
+ ]
+}

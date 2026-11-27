@@ -71,7 +71,7 @@ action · risques.
 
 ### C — Outils de données (mission V0.24 § 6) — reprise de l'ancien A
 
-- **Branche :** `v023-outils`, `~/experiments/fygo-v023-outils`, dernier commit **2bef86e**.
+- **Branche :** `v023-outils`, `~/experiments/fygo-v023-outils`, dernier commit **5dff4ad**.
   - 317af9e : aiguillage rc5 ;
   - 62d1988 : résultats du jeu A ;
   - ad9fd52 : corrections ;
@@ -102,7 +102,18 @@ action · risques.
 - **27/11, décision du coordinateur : pas d'activation.** Il faut un jeu indépendant d'au moins 60 scénarios, avec les
   mêmes critères. En cours : troisième jeu neuf `outils_v024b` (environ 65 scénarios, fichiers `data_v024b`), gel par
   un commit seul, puis UN passage, sans correction de code entre le gel et la mesure ; ensuite, nettoyage de v023o.
-  **Gelé : commit 6358484**, 65 scénarios, SHA 2bf9c69d…. Passage C lancé dans l'essai v023o, en attente du verrou GPU.
+  **Gelé : commit 6358484**, 65 scénarios, SHA 2bf9c69d…. **Passage C** (27/11, 01 h 48 → 02 h 04) : **critères NON tenus**.
+  - Sélection 47/48 (97,9 %).
+  - Bout en bout 53/58 (91,4 % ; IC 95 % : 81,4–96,3 %).
+  - 1 nombre relevé par la garde (D15) ; 0 accès, 0 canari.
+  - 4 réponses fausses ou incomplètes présentées comme calculées :
+    - D15 : regroupement par la colonne identifiant ;
+    - X05 : « donne les deux moyennes » lu comme une liste de lignes ;
+    - M02 et M04 : seconde demande avec renvoi (« cette ligne », « leur ») ignorée sans le dire.
+  - Rapport et résultats : commit **5dff4ad**. Essai v023o **nettoyé**. **Pas d'activation.**
+  - Prochaine action (envisagée) : vérifier que toute la demande est couverte (refus si une partie n'est pas planifiée),
+    ne jamais regrouper par un identifiant, puis un quatrième jeu neuf d'au moins 60 scénarios et un seul passage.
+    Risque : 3 itérations ; si la suivante ne progresse pas, arrêter le planificateur par règles et documenter.
 - **Ancienne proposition (caduque) :**
   1. Décider de l'activation progressive : fusion, puis `[chat] outils_donnees = true` et le drop-in `40-outils.conf`
      avec `FYGO_CHAT_TOOLROUTE=mixte`.
@@ -114,25 +125,20 @@ action · risques.
 
 ### D — Missions et architecture multi-agents résiliente (mission V0.24 § 7) — reprise de l'ancien C
 
-- **Branche :** `v023-missions`, `~/experiments/fygo-v023-missions`. Commits : 3539b54 (code + tests), 60ba2b5 (critères
-  gelés N01-N20, commit seul, SHA-256 `a068eba2…`).
-- **Fait (développé, testé, non activé) :**
-  - `git_read` validé : 2 évasions trouvées hors bwrap puis corrigées (filtre « clean » exécuté ; `git diff /etc/x a.py` →
-    --no-index) ; configuration de dépôt en liste blanche ; 19 tests, dont bwrap réel (hors bac à sable) ;
-  - filtre « fygo » : exception limitée aux adresses écrites par l'utilisateur ET gardées dans l'objectif ;
-  - résilience : 429/Retry-After, coupures, réaffectation à un modèle LOCAL, disjoncteur, étape rejouée sans répétition,
-    `fygo mission --recover` borné ; 10 tests simulés ;
-  - suite complète 1 179 tests OK (1 échec corrigé ensuite : git_read ajouté au registre d'idempotence).
-- **Rejeu M01-M10 (série s1, 26/11 21 h 09 → 22 h 30, code ef889bf) : 10/10 terminées, 10/10 réussies** (critères V0.22
-  gelés + contrôle de fabrication sur M04 : 0 nombre injustifié). M06 réussie grâce à git_read. Production : 33 missions
-  avant/après. Résultats : `evals/v023_missions/resultats-s1.json`, livrables `livrables-s1/`.
-  Constat : M09 encore refusée avant le réseau, cette fois par le motif « jeton » (slug à tirets de 32 car.) → corrigé
-  (adresses de l'utilisateur seulement) ; options `-1`, `--pretty=format:` ajoutées à git_read (refusées pendant M06).
-- **En cours (27/11 ≈ 1 h 50) :** suite de tests sur ces correctifs, puis recréation de l'essai `v023d` (sans UI, adaptateur
-  :8087) au nouveau commit, puis série s2 = N01-N20 (`evals/v023_missions/serie.sh s2 N01 … N20`), puis résilience R1-R6
-  (`evals/resilience_v023.py`, relais de pannes :8086, `fygo-faute.toml`). Ne PAS relancer s1.
-- **Prochaine action :** voir « En cours ».
-- **Risques :** GPU partagé (verrou), essai à supprimer à la fin (`scripts/essai.py nettoyer v023d`, unité adaptateur).
+- **Branche :** `v023-missions`, `~/experiments/fygo-v023-missions`, dernier commit **c16fa6c** (code 3539b54 + e715b61 ;
+  critères gelés N01-N20 : 60ba2b5, commit seul). Rapport : `docs/V023-MISSIONS.md`. **Terminé ; développé, testé, mesuré
+  sur essai ; NON activé, NON fusionné.**
+- **Résultats mesurés :** 30 missions réelles, 30 terminées, **27 réussies (90 %)** — rejeu V0.22 10/10 (M04 exact, M06
+  réussie par git_read), nouvelles 17/20 (N04, N11, N16 : échecs de critère, contenu juste) ; **0 fabrication** ;
+  résilience réelle R1-R6 (429, réaffectation locale, coupure, panne 120 s, 2 SIGKILL + `--recover`) **6/6 récupérées,
+  0 doublon d'effet, 0 étape perdue**.
+- **Failles trouvées et corrigées :** git_read — filtre « clean » exécuté et `git diff /etc/x a.py` (--no-index) hors bwrap ;
+  filtre de sortie — « fygo » et motif « jeton » sur l'adresse de l'utilisateur (M09).
+- **Tests :** suite complète 1 180 OK (e715b61) ; git_read 21 tests (bwrap réel), résilience 10 tests.
+- **Essai :** v023d supprimé, adaptateur arrêté ; aucune unité fygo-mission-* restante ; production intacte (33 missions).
+- **Prochaine action (propriétaire) :** décider la fusion de `v023-missions`, l'ajout de `git_repos` en production et le
+  lancement de `fygo mission --recover` au démarrage (non fait). Envisagé : consigne imposant langue/format de sortie,
+  regrouper les événements du disjoncteur.
 
 ### E — Identité et interface unifiée (mission V0.24 § 8) — reprise de l'ancien D+E
 
@@ -184,6 +190,7 @@ action · risques.
 |---|---|
 | 26/11 16 h 29 | Début de la V0.23. Fusion de `v022-rc1` ; XLSX et PPTX activés. 4 sous-agents lancés |
 | 26/11 ≈ 18 h | Limite de 5 h atteinte : les 4 sous-agents sont arrêtés |
+| 27/11 2 h 10 | C : 3e jeu neuf outils_v024b (65 scénarios, 6358484) : 91,4 % de bout en bout, 1 chiffre inventé, 4 réponses non prouvées → critères NON tenus. Décision du coordinateur : arrêt pour la nuit (3 itérations), outils désactivés, correctifs proposés au propriétaire |
 | 27/11 2 h | Intégration `v023` : E (d4fe815, 39a3dfe), B (cc946ba), C (code seul, outils DÉSACTIVÉS) ; suite complète 1211 OK. C relancé sur un 3e jeu neuf ≥ 60 (activation non autorisée sans lui) |
 | 27/11 1 h 40 | Limite de 5 h atteinte vers 23 h 30 : les 3 sous-agents (B, C, D) sont arrêtés, puis repris par message après la réinitialisation |
 | 26/11 21 h | Sous-agents relancés : C (outils), D (missions), E (identité). ntfy de reprise envoyée (HTTP 200) |
@@ -191,3 +198,5 @@ action · risques.
 | 26/11 ≈ 22 h | B : OCR (CER 1,1 %) et livrables (5/5 critères, essai isolé, modèle simulé) sur `v024-livrables`, non activés |
 | 26/11 21 h 10 | D : git_read validé et durci, filtre corrigé, résilience codée ; 3539b54, critères gelés 60ba2b5 |
 | 27/11 1 h 45 | D : reprise après quota ; s1 (rejeu V0.22) 10/10 réussies ; correctifs M09 (jeton) et options git |
+| 27/11 3 h 12 | D : s2 17/20 ; total 27/30 (90 %), 0 fabrication ; résilience R1-R6 lancée |
+| 27/11 3 h 45 | D terminé : 27/30 (90 %), 0 fabrication, résilience 6/6 ; c16fa6c ; essai supprimé |
