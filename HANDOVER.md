@@ -1344,3 +1344,34 @@ Interrupteur : `fygo-boite off` ; retrait : `fygo-boite retirer-hooks`.
   - Mesure : jetons distants par catégorie, lus dans la transcription ; jetons locaux lus dans l'évènement ; tâches
     appariées gelées ; seuil de 30 % d'économie et 0 élément faux accepté.
 - Inscrit dans la feuille de route après la V1.0 (`docs/V1.0-FEUILLE-DE-ROUTE.md`) ; aucun retard pour la V1.0.
+
+## Mission M4 du 27/11 — exploitation de la veille (lecture seule, rien modifié)
+
+- **Rapport :** `docs/M4-EXPLOITATION-VEILLE-TECHNOLOGIQUE.md`.
+- **Bilan :**
+  - collecte fiable (101 sources, 1 seule en échec ; 64 à 170 éléments par jour) et coût faible (175 appels locaux sur
+    7 jours, 0 distant) ;
+  - mais **aucune qualification ni décision** : 1 941 éléments sur 1 941 « nouveau », 0 recommandation acceptée ou
+    rejetée ;
+  - 36 recommandations sur 43 sont du bruit (dépôts à étudier, variantes, dont une « abliterated ») ;
+  - seule décision tracée : b12430 sans gain ; aucune intégration issue de la veille.
+- **Anomalies :**
+  - M4-R1 : pas d'étape de décision ;
+  - M4-R2 : bruit ;
+  - M4-R3 : notation par mots-clés ;
+  - M4-R4 : = M2-R1 ;
+  - **M4-R5 : aucun suivi des avis de sécurité des composants**. Open WebUI 0.13.4 et 0.13.5 ajoutent des capacités à
+    risque, non signalées ;
+  - M4-R6 : `veille-ia` sans marquage des consignes suspectes ;
+  - M4-R7 : résumés d'éléments non retenus.
+- **Opportunités classées (8 documentées) :**
+  1. avis de sécurité ;
+  2. llama.cpp v1.1.0 / b12805 ;
+  3. MTP pour qwen3.6 ;
+  4. Open WebUI 0.13.5 ;
+  5. ONNX Runtime pour l'OCR ;
+  6. docling et trafilatura ;
+  7. qualification par les modèles locaux ;
+  8. Lemonade et ROCm (M5).
+- **V1.0 :** seulement M4-R4 et le contrôle manuel des avis de sécurité à RC1. Le reste en V1.1 et V1.2.
+- **Aucune mission lancée** (ni M4-C, ni M5, ni V0.28) : attente des instructions du propriétaire.

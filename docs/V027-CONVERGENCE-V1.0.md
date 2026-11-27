@@ -197,6 +197,9 @@ Références préfixées par la mission d'origine (M1-Rn, M2-Rn). Les recettes u
 | M2-R3 | processus résiduel | **fait** (SIGTERM le 27/11) ; reste le correctif du harnais `evals/audit_cli.py` | avant RC1 |
 | M2-R4 | mode approfondi | **à froid et à chaud distingués systématiquement** dans tout banc | jeu 14 (beta) |
 | M2-R5 | rotation des sauvegardes complètes | **préserver les points de restauration importants** (étiquettes `prod-avant-*`, avant fusion ou activation) | avant RC1, avec M1-R5 |
+| M4-R4 | = M2-R1 | empreinte du contenu sémantique | avant RC1 |
+| M4-R5 | avis de sécurité des composants en service | contrôle **manuel** consigné au dossier RC1 ; Open WebUI mis à jour seulement si un avis l'exige | **RC1** (manuel), V1.1 (automatisé) |
+| M4-R1 à M4-R3, M4-R6, M4-R7 | décision du propriétaire, filtres, classement, marquage des injections | — | V1.1 (M4-C éventuelle) |
 | M1-R8 à M1-R12, M2-R6 à M2-R8 | — | — | après V1.0 (M1-R9 en partie dans V0.28) |
 
 Pas de mission M2-C : les corrections M2 sont réparties entre V0.28, le protocole du jeu 14 et la préparation de RC1.

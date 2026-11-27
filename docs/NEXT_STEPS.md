@@ -21,7 +21,9 @@
      le harnais de M2-R3 → avant RC1 ; processus résiduel 429947 **arrêté** (SIGTERM, 27/11) ; pas de M2-C. Registre :
      `docs/V027-CONVERGENCE-V1.0.md` § 8 ter. Références d'anomalies toujours préfixées (M1-Rn, M2-Rn) ; recette U1–U12.
    - M3 (délégation aux LLM locaux) : étude faite, `docs/M3-DELEGATION-LLM-LOCAUX.md` ; réalisation en V1.1/V1.2, hors chemin V1.0.
-   - Nomenclature : M1, M1-C, M2 (fait), M3 (étude faite), M4 à M8 ; suffixe -C pour
+   - M4 (veille) fait : `docs/M4-EXPLOITATION-VEILLE-TECHNOLOGIQUE.md` ; pour la V1.0, seulement M4-R4 (= M2-R1) et M4-R5
+     (contrôle manuel des avis de sécurité à RC1) ; le reste en V1.1 (M4-C éventuelle, non lancée).
+   - Nomenclature : M1, M1-C, M2 (fait), M3 (étude faite), M4 (fait), M5 à M8 ; suffixe -C pour
      toute mission corrective issue d'un audit.
 00000000000000000000000. **Mission V0.27 terminée (27/11) — convergence V1.0**, `docs/V027-CONVERGENCE-V1.0.md` :
    - production saine, inchangée ; usage réel quasi nul (blocage B1) ;
