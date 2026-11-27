@@ -17,7 +17,9 @@
      (`docs/V028-MISSION-ALPHA.md`) ; le bandeau Open WebUI → portail existe (`FYGO_CHAT_NAV`), non activé.
    - M1 (audit de la dette) fait : `docs/M1-AUDIT-DETTE-TECHNIQUE.md` ; **M1-C** (R1 à R4, R7) validée dans son principe,
      non lancée, avant les mesures beta ; R5 et R6 au plus tard avant la validation RC1.
-   - Nomenclature : M1, M1-C, M2 performances et ressources (à transmettre par le propriétaire), M3 à M8 ; suffixe -C pour
+   - M2 (performances) fait : `docs/M2-AUDIT-PERFORMANCES-RESSOURCES.md` ; R2 → V0.28, R4 → jeu 14, R1/R3/R5 → avant RC1 ;
+     **en attente du propriétaire : accord pour `kill 429947`** (processus résiduel d'un audit, sans effet sur la production).
+   - Nomenclature : M1, M1-C, M2 (fait), M3 à M8 ; suffixe -C pour
      toute mission corrective issue d'un audit.
 00000000000000000000000. **Mission V0.27 terminée (27/11) — convergence V1.0**, `docs/V027-CONVERGENCE-V1.0.md` :
    - production saine, inchangée ; usage réel quasi nul (blocage B1) ;

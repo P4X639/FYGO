@@ -1302,3 +1302,18 @@ Interrupteur : `fygo-boite off` ; retrait : `fygo-boite retirer-hooks`.
   M3 FYGO pour son propre développement, M4 veille, M5 portabilité, M6 expérience utilisateur, M7 résilience des
   développements, M8 documentation. Une mission corrective issue d'un audit prend le suffixe **-C**. Exigences de M1-C :
   `docs/M1-AUDIT-DETTE-TECHNIQUE.md`, dernière section.
+
+## Mission M2 du 27/11 — audit des performances et des ressources (lecture seule, rien modifié)
+
+- **Rapport :** `docs/M2-AUDIT-PERFORMANCES-RESSOURCES.md`. Repos : CPU 0,8 %, VRAM 13,4 Gio (20b maintenu chaud), GPU 15 W,
+  minuteurs négligeables, portail en millisecondes.
+- **Démontrés :**
+  - R1 : la veille réindexe environ 390 documents par jour, dont 663 sur 846 inchangés sur le fond (date de dernière vue
+    dans le texte indexé, `fygo/intel/kb.py:45-46`) ; 6 312 extraits réembarqués en 6 jours ; 93 % de la croissance des
+    évènements ;
+  - R2 : `/api/dashboard` coûte 0,7 s, sans cache, et la page l'interroge toutes les 15 s, même cachée ;
+  - R3 : processus résiduel PID 429947 (`chat.adapter --help` lancé par l'audit V0.22, espace réseau privé, base supprimée)
+    depuis le 26/11 à 11 h 06 → **`kill` à faire avec l'accord du propriétaire**, plus un correctif du harnais
+    `evals/audit_cli.py`.
+- **Planification :** R2 dans V0.28 ; R4 (latence à froid et à chaud du mode approfondi) dans le protocole du jeu 14 ;
+  R1, R3 et R5 avant RC1 ; R6 à R8 après la V1.0. Pas de M2-C proposée (effort inférieur à 1 j).
