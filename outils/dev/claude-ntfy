@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Notifications ntfy pour Claude Code (compte compte-dev) — indépendant du dépôt FYGO OS.  Version 2 (18/11/2026).
+# Notifications ntfy pour Claude Code (compte compte-dev) — indépendant du dépôt FYGO OS.  Version 3 (27/11/2026 : notifications identifiables).
 #
 #   claude-ntfy hook                 appelé par les hooks Claude Code (JSON sur l'entrée standard)
 #   claude-ntfy mission debut        ouvre une mission (identifiant aléatoire, aucun contenu)
@@ -13,7 +13,8 @@
 # « question » = outil AskUserQuestion, dialogues elicitation, agent bloqué ; AUCUNE notification sur inactivité
 # (idle_prompt ignoré, décision du propriétaire du 18/11) ; « autorisation » = permission_prompt ; « erreur » = StopFailure, une fois par type
 # d'erreur jusqu'à la prochaine réponse du propriétaire. État persistant : une reprise ne réémet rien.
-# Contenu transmis : titre fixe + message générique fixe. Jamais de prompt, réponse, fichier, chemin, identifiant.
+# Contenu transmis : titre et message génériques fixes, plus la date, l'heure et une référence aléatoire propre à l'envoi.
+# Jamais de prompt, réponse, fichier, chemin, ni identifiant interne (mission, session, instruction).
 set -uo pipefail
 
 CONF_DIR="$HOME/.local/share/claude-ntfy"
@@ -43,16 +44,19 @@ describe() {
 }
 
 post() {   # $1 catégorie → 0 si HTTP 200 (ou à blanc)
-  local kind=$1 code
+  local kind=$1 code ref stamp
   describe "$kind" || return 1
+  # Version 3 (V0.28, accord du propriétaire du 27/11) : chaque notification porte sa date, son heure et une référence
+  # aléatoire propre à l'envoi (6 caractères hexadécimaux), sans lien avec la mission, un fichier ou un contenu.
+  ref=$(head -c3 /dev/urandom | od -An -tx1 | tr -d ' \n'); stamp=$(date '+%d/%m %H:%M')
   enabled || { log "$kind non envoyé (désactivé)"; return 1; }
   if [ "${CLAUDE_NTFY_FAKE_FAIL:-0}" = 1 ]; then log "$kind échec simulé (réseau)"; return 1; fi   # tests uniquement
-  if [ "${CLAUDE_NTFY_DRYRUN:-0}" = 1 ]; then log "$kind ENVOI (à blanc)"; return 0; fi
+  if [ "${CLAUDE_NTFY_DRYRUN:-0}" = 1 ]; then log "$kind ENVOI (à blanc) réf. $ref"; return 0; fi
   [ -n "$NTFY_TOPIC" ] || { log "$kind non envoyé (canal absent : $CONF)"; return 1; }
   code=$(curl --silent --output /dev/null --write-out '%{http_code}' --connect-timeout 3 --max-time 6 --proto '=https' \
-      -H "Title: Claude Code - FYGO" -H "Priority: $PRIO" -H "Tags: $TAG" \
-      --data-binary "$MSG" "$NTFY_SERVER/$NTFY_TOPIC" 2>/dev/null) || code="${code:-000}"
-  log "$kind ENVOI HTTP $code"
+      -H "Title: Claude Code - FYGO - $stamp - ref $ref" -H "Priority: $PRIO" -H "Tags: $TAG" \
+      --data-binary "$MSG (réf. $ref, $stamp)" "$NTFY_SERVER/$NTFY_TOPIC" 2>/dev/null) || code="${code:-000}"
+  log "$kind ENVOI HTTP $code réf. $ref"
   [ "$code" = 200 ]
 }
 
