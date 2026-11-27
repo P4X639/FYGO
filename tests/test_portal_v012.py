@@ -199,7 +199,11 @@ class TestRouteAndPages(Base):
         self.assertIn("etat_public", html)
         self.assertNotIn("innerHTML", html)
         hrefs = set(re.findall(r'href="([^"]+)"', html))                  # adresses en dur : les seuls accès rapides V0.11
-        self.assertEqual(hrefs, {"http://127.0.0.1:8092/", "/import", "/missions", "#sec-outils", "/labo", "/observatoire", "/surveillance", "#sec-securite"})   # V0.24 : navigation commune à 8 entrées
+        # V0.28 : navigation réduite (Assistant, Documents, Missions, Aide, Administration), 4 actions d'accueil, bloc
+        # Administration (les 8 entrées V0.24 y restent, rattachées au registre par data-id) et pages du portail (aide, signalement)
+        self.assertEqual(hrefs, {"http://127.0.0.1:8092/", "/import", "/missions", "#sec-outils", "/labo", "/observatoire", "/surveillance",
+                                 "#sec-securite", "/aide", "#admin", "/signaler", "/signalements", "/dashboard", "/a-propos"})
+        self.assertEqual(html.count('class="homecard" data-act='), 4)                   # A2 : quatre actions, désactivées si le service ne répond pas
 
 
 if __name__ == "__main__":

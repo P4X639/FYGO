@@ -29,7 +29,7 @@ ENABLE_SIGNUP=${FYGO_OPENWEBUI_SIGNUP:-false}
 DEFAULT_USER_ROLE=pending
 DEFAULT_LOCALE=fr-FR
 DEFAULT_MODELS=fygo-assistant
-DEFAULT_PROMPT_SUGGESTIONS=[{"title": ["Interroger la documentation Python", "compréhensions de liste"], "content": "@python-docs Comment fonctionne une compréhension de liste ? Donne un exemple."}, {"title": ["Régler llama-server", "couches sur le GPU"], "content": "@inference-locale Quelle option de llama-server fixe le nombre de couches placées sur le GPU ?"}, {"title": ["Résumer un article", "LoRA"], "content": "@ia-recherche Que propose la méthode LoRA et quel gain mesure-t-elle ?"}, {"title": ["Comparer deux bases", "inférence sur Strix Halo"], "content": "@defi-inference @inference-locale Quels réglages accélèrent l'inférence sur Strix Halo ?"}]
+DEFAULT_PROMPT_SUGGESTIONS=[{"title": ["Poser une question", "sur vos documents"], "content": "Que disent nos documents sur la politique de sauvegarde ?"}, {"title": ["Analyser un document", "joignez un PDF, Word ou Excel"], "content": "Résume le document joint en cinq points et cite les pages."}, {"title": ["Créer un fichier Excel", "avec des totaux calculés"], "content": "Fais-moi un Excel des dépenses suivantes avec le total : fournitures 120 €, logiciels 340 €, déplacements 95 €."}, {"title": ["Rédiger un document Word", "compte rendu structuré"], "content": "Rédige un compte rendu Word de la réunion à partir de ces notes : "}, {"title": ["Chercher sur le web", "informations récentes"], "content": "/web "}]
 TASK_MODEL_EXTERNAL=fygo-fast
 ENABLE_TITLE_GENERATION=true
 ENABLE_TAGS_GENERATION=false
@@ -67,12 +67,12 @@ EOF
       printf 'CONTENT_EXTRACTION_ENGINE=external\nEXTERNAL_DOCUMENT_LOADER_URL=http://127.0.0.1:%s\nEXTERNAL_DOCUMENT_LOADER_API_KEY=%s\nRAG_ALLOWED_FILE_EXTENSIONS=txt,md,csv,pdf,docx%s\nRAG_FILE_MAX_SIZE=20\nRAG_FILE_MAX_COUNT=5\n' \
         "$ADAPTER_PORT" "$(cat var/chat-adapter-key)" "$( [ "${FYGO_CHAT_OFFICE:-0}" = 1 ] && echo ,xlsx,pptx )" >> "$envfile"
     fi
-    # V0.24 (interface candidate, désactivée par défaut) : bandeau de navigation commune vers le portail (mêmes huit entrées
-    # que la navigation du portail ; les états sont affichés par le portail). Activer : FYGO_CHAT_NAV=1.
+    # V0.24, réduit en V0.28 (désactivé par défaut) : bandeau de navigation vers le portail — Accueil, Mes documents, Mes
+    # missions, État, Aide, et la commande /signaler. La marque Open WebUI n'est pas modifiée (licence, clause 4). Activer : FYGO_CHAT_NAV=1.
     if [ "${FYGO_CHAT_NAV:-0}" = 1 ]; then
       UIP=${FYGO_UI_PORT:-8090}
       printf 'WEBUI_BANNERS=%s\n' "$(sed "s/8090/$UIP/g" <<'JSON'
-[{"id":"fygo-nav","type":"info","title":"","dismissible":true,"timestamp":1764000000,"content":"**FYGO OS** · [Documents et bases](http://127.0.0.1:8090/import) · [Missions et agents](http://127.0.0.1:8090/missions) · [Outils et compétences](http://127.0.0.1:8090/#sec-outils) · [Modèles](http://127.0.0.1:8090/labo) · [Observatoire IA](http://127.0.0.1:8090/observatoire) · [Surveillance](http://127.0.0.1:8090/surveillance) · [Administration](http://127.0.0.1:8090/#sec-securite) · état de chaque fonction : [portail](http://127.0.0.1:8090/) · connexion personnelle au portail : écrire `/portail`"}]
+[{"id":"fygo-nav","type":"info","title":"","dismissible":true,"timestamp":1764000000,"content":"**FYGO OS** · [Accueil](http://127.0.0.1:8090/) · [Mes documents](http://127.0.0.1:8090/import) · [Mes missions](http://127.0.0.1:8090/missions) · [État](http://127.0.0.1:8090/surveillance) · [Aide](http://127.0.0.1:8090/aide) · Un problème ? écrivez `/signaler` suivi de votre message"}]
 JSON
 )" >> "$envfile"
     fi

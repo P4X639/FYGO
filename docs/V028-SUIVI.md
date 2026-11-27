@@ -3,7 +3,7 @@
 Clone `~/experiments/fygo-v028`, branche `v028`, partie de `main` 3e40689. Production intouchée. Budget : 120 appels, 0 sous-agent,
 une seule validation complète finale. Reprendre à la première étape non cochée ; chaque étape = un commit.
 
-- [ ] E1 Identité et navigation : licence Open WebUI lue ; bandeau réduit ; suggestions métier ; accueil du portail à 4 actions ; Administration regroupée
+- [x] E1 Identité et navigation : licence Open WebUI lue ; bandeau réduit ; suggestions métier ; accueil du portail à 4 actions ; Administration regroupée
 - [ ] E2 Sélecteur simplifié (M6-R1) et entrée « FYGO approfondi » (A4)
 - [ ] E3 Messages compréhensibles (A3, M6-R4, R9, R13) + test des termes interdits
 - [ ] E4 Signalement `/signaler` + page Signalements (A5)
@@ -11,3 +11,4 @@ une seule validation complète finale. Reprendre à la première étape non coch
 - [ ] E6 Guide utilisateur + recette U1–U16 (A6)
 - [ ] E7 Vérification : instance d'essai, captures, contrôle du modèle approfondi, 32 parcours, suite complète (A7)
 - [ ] E8 Rapport, proposition d'activation, ETAT.md, ntfy
+  - E1 fait : licence Open WebUI = clause 4 (marque conservée ; seul WEBUI_NAME, prévu, est réglé ; logo intact) — texte non présent dans l'image, référence docs/LICENSES.md (lu le 17/11). Pages /aide, /signaler, /signalements à créer (E4, E6).
