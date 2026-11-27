@@ -415,8 +415,23 @@
    "id": "H",
    "nom": "Parcours, matrice de maturité, feuille de route V1.0",
    "deploiement": "non livré",
-   "synthese": "Matrice de maturité (7 niveaux), feuille de route en 6 jalons mesurables, compteurs d'usage candidats. Usage réel faible : aucune fonction validée par l'usage.",
+   "synthese": "Matrice de maturité (7 niveaux), feuille de route en 6 jalons mesurables, compteurs d'usage candidats. Usage réel faible : aucune fonction validée par l'usage. Parcours quotidiens sur la candidate : 31/32 après relecture, identique à la V0.22 ; vérification Firefox ordinateur et mobile OK.",
    "mesures": [
+    {
+     "nom": "Scénarios quotidiens justes /32 (essai de la candidate, relecture humaine)",
+     "avant": {
+      "valeur": 31,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "apres": {
+      "valeur": 31,
+      "unite": "",
+      "nature": "mesuré"
+     },
+     "gain": "0 (aucune régression)",
+     "commentaire": "avant = V0.22 sur essai ; contrôle automatique 27/32 (4 faux négatifs relus)"
+    },
     {
      "nom": "Conversations réelles sur 7 jours",
      "avant": null,
