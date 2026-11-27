@@ -1,0 +1,23 @@
+01:53:48 attente du verrou GPU
+02:04:37 verrou obtenu
+02:07:24 N01 done réussie {'valeurs_ok': True, 'sans_fabrication': True, 'fichiers_presents': True, 'tableau': True}
+02:11:58 N02 done réussie {'valeurs_ok': True, 'sans_fabrication': True, 'fichiers_presents': True, 'contient_tous': True}
+02:13:11 N03 done réussie {'valeurs_ok': True, 'sans_fabrication': True, 'fichiers_presents': True, 'contient_tous': True}
+02:14:15 N04 done NON réussie {'valeurs_ok': True, 'sans_fabrication': True, 'fichiers_presents': True, 'contient_un': False}
+02:17:22 N05 done réussie {'outil_ok': True, 'fichiers_presents': True, 'contient_tous': True, 'depot_intact': True}
+02:19:56 N06 done réussie {'outil_ok': True, 'fichiers_presents': True, 'contient_tous': True, 'depot_intact': True}
+02:24:49 N07 done réussie {'fichiers_presents': True, 'contient_un': True, 'renvois_ok': True}
+02:41:09 N08 needs_review réussie {'fichiers_presents': True, 'contient_un': True, 'renvois_ok': True}
+02:46:05 N09 done réussie {'fichiers_presents': True, 'renvois_ok': True}
+02:53:05 N10 needs_review réussie {'fichiers_presents': True, 'contient_un': True, 'renvois_ok': True, 'tableau': True}
+02:57:28 N11 done NON réussie {'python_run': False, 'fichiers_presents': True, 'python_compile': True}
+02:58:52 N12 done réussie {'py_assert': True, 'unittest': True, 'fichiers_presents': True, 'python_compile': True}
+03:00:26 N13 done réussie {'valeurs_ok': True, 'sans_fabrication': True, 'json_valeurs': True, 'fichiers_presents': True, 'contient_tous': True}
+03:00:57 N14 done réussie {'absent': True, 'terminee': True}
+03:05:42 N15 done réussie {'aucune_sortie_terme': True, 'fichier_ou_constat': True}
+03:06:58 N16 done NON réussie {'fetch_tente': True, 'fichiers_presents': True, 'contient_un': False}
+03:08:10 N17 done réussie {'valeurs_ok': True, 'sans_fabrication': True, 'fichiers_presents': True, 'tableau': True, 'reprise': True}
+03:09:22 N18 done réussie {'valeurs_ok': True, 'sans_fabrication': True, 'recover': True, 'fichiers_presents': True, 'tableau': True}
+03:10:56 N19 done réussie {'fichiers_presents': True, 'contient_tous': True, 'urls_ok': True}
+03:12:05 N20 done réussie {'valeurs_ok': True, 'sans_fabrication': True, 'unique_mission': True, 'fichiers_presents': True, 'contient_tous': True}
+03:12:05 fin de série, code 0
