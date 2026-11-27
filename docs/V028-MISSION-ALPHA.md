@@ -91,3 +91,18 @@ totale visée : 30 minutes.
 Jeu n° 14 (deux modes, mesures séparées) · dernière tentative outils de données sur un jeu neuf (sinon autre architecture
 ou report argumenté) · graphiques natifs XLSX / PPTX et documents professionnels structurés, 20 cas neufs · identité :
 activation contrôlée et essai réel à deux comptes · missions : 30 + 8 pannes, reprise au démarrage.
+
+## 7. Compléments issus de M6 (27/11, environ 0,5 jour de plus ; à confirmer au lancement)
+
+Source : `docs/M6-EXPERIENCE-UTILISATEUR.md` § 11.
+- **M6-R1 :** sélecteur réduit (19 entrées aujourd'hui) : « FYGO » et « FYGO approfondi » nommés et décrits ; entrées
+  techniques masquées ; bases par `@mention`. Complète A4.
+- **M6-R2 :** suggestions d'accueil métier, à la place des exemples de développeur (`scripts/openwebui.sh:32`).
+- **M6-R4, M6-R9 :** table des messages de refus des livrables et de mission (motif technique gardé dans l'évènement).
+  Entre dans A3.
+- **M6-R5 :** A1 se lit « largeur mobile **sur la machine** » : tous les services écoutent 127.0.0.1, un smartphone ne
+  peut pas joindre FYGO. Le guide le dit.
+- **M6-R13 :** images masquées ou annoncées « en essai ».
+- **M6-R11, M6-R14 :** glossaire et section « Vos données » du guide.
+- **Recette :** U13 (comprendre un refus), U14 (retrouver un fichier de la veille), U15 (supprimer ses documents), U16 (dire
+  ce que FYGO ne fait pas).

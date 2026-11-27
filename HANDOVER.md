@@ -1403,3 +1403,19 @@ Interrupteur : `fygo-boite off` ; retrait : `fygo-boite retirer-hooks`.
   - M2-R8 : clos, déjà mesuré à 9,5 W.
 - « RTX Spark » : aucune donnée, produit à identifier.
 - **Aucune mission lancée** (ni M5-C, M6, M1-C, ni V0.28) : attente des instructions du propriétaire.
+
+## Mission M6 du 27/11 — expérience utilisateur (lecture seule, rien modifié)
+
+- **Rapport :** `docs/M6-EXPERIENCE-UTILISATEUR.md`. Constats marqués O (observé), P (production lue), C (code), H (hypothèse).
+  Aucune session Open WebUI ouverte ; observations visuelles = captures V0.24.
+- **Principaux obstacles :**
+  - M6-R1 : 19 entrées techniques dans le sélecteur de modèles ;
+  - M6-R2 : suggestions d'accueil de développeur ;
+  - M6-R3 : accueil du portail = supervision ;
+  - M6-R4 : refus des livrables en jargon (« JSON du modèle invalide », noms de classes Python) ;
+  - **M6-R5 : smartphone impossible**, tous les services sur 127.0.0.1 (accès réseau = décision de sécurité du propriétaire) ;
+  - **M6-R6 : portail sans authentification** (`[ui] auth` absent) → critère explicite de J5.
+- **Points forts :** réponses avec fichier et sur document joint transparentes ; abstention claire ; « oui » exigé pour une mission.
+- **Répartition :** V1.0 = compléments V0.28 (§ 7 de `docs/V028-MISSION-ALPHA.md`) + M6-R6 à J5 ; le reste en V1.1.
+- OCuLink NVIDIA : possibilité notée dans la feuille de route, sans achat ni développement.
+- **Aucune mission lancée** (ni M6-C, M7, M1-C, ni V0.28) : attente des instructions du propriétaire.

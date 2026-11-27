@@ -26,7 +26,9 @@
    - M5 (portabilité) fait : `docs/M5-PORTABILITE-MATERIELLE-LOGICIELLE.md` ; avant RC1 : M5-R2 (installateur obsolète : 6 unités
      sur 23), M5-R3 (verrouillage des environnements, SearXNG épinglé), M5-R4 (bases WAL sauvegardées par l'API) ; errata
      M5-R8 appliqués (M4 ROCm, M1-R2, M2-R8 clos).
-   - Nomenclature : M1, M1-C, M2 (fait), M3 (étude faite), M4 (fait), M5 (fait), M6 à M8 ; suffixe -C pour
+   - M6 (expérience utilisateur) fait : `docs/M6-EXPERIENCE-UTILISATEUR.md` ; compléments V0.28 (§ 7 de
+     `docs/V028-MISSION-ALPHA.md`) et M6-R6 à J5 ; OCuLink NVIDIA : possibilité seulement, rien de prévu.
+   - Nomenclature : M1, M1-C, M2 (fait), M3 (étude faite), M4 (fait), M5 (fait), M6 (fait), M7, M8 ; suffixe -C pour
      toute mission corrective issue d'un audit.
 00000000000000000000000. **Mission V0.27 terminée (27/11) — convergence V1.0**, `docs/V027-CONVERGENCE-V1.0.md` :
    - production saine, inchangée ; usage réel quasi nul (blocage B1) ;

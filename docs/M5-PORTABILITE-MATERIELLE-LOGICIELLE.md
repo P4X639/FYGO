@@ -218,3 +218,7 @@ une admission par carte ; le découpage d'un modèle ne vient qu'après une mesu
 
 Une mission corrective **M5-C** n'est pas nécessaire avant la V1.0 : M5-R2 à M5-R4 rejoignent la préparation de RC1.
 Elle n'est pas lancée.
+
+> **Précision du propriétaire (27/11, après M5) :** le GMKtec EVO-X3 n'est pas remplacé. Un GPU NVIDIA externe par OCuLink
+> reste une possibilité si une occasion se présente ; aucun achat ni changement matériel n'est prévu. Aucun développement
+> spécifique n'est engagé ; la V1.0 n'est pas retardée.
