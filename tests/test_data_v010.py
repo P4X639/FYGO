@@ -404,6 +404,7 @@ class ChatDataV012Tolerance(unittest.TestCase):
         self.base = ChatDataV010("setUp")
         self.base.setUp()
         self.addCleanup(getattr(self.base, "tearDown", lambda: None))
+        self.addCleanup(self.base.doCleanups)          # M1-C : nettoyages de l'instance auxiliaire (profil rc5 restauré, plus de fuite)
         self.adapter, self.docs = self.base.adapter, self.base.docs
         (self.docs / "v12.csv").write_text("Année;Quantité;Prix unitaire;Remise\n2024;2;10,0;0\n2024;1;20,0;50\n2025;3;10,0;0\n",
                                            encoding="utf-8")

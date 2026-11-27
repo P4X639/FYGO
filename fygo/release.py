@@ -73,7 +73,8 @@ def criteria(s) -> list[tuple[str, bool, str]]:
     prod_ign = [r for r in ign if "[production]" in r]
     add("1. Tests unitaires", t.returncode == 0 and not prod_ign,
         (f"{m.group(1)} tests" if m else t.stderr[-120:]) + (f" ; {len(ign)} ignoré(s) : " + " · ".join(sorted(set(ign))) if ign else " ; 0 ignoré")
-        + (f" ; IGNORÉS DE PRODUCTION : {len(prod_ign)}" if prod_ign else ""))
+        + (f" ; IGNORÉS DE PRODUCTION : {len(prod_ign)}" if prod_ign else "")
+        + ("" if t.returncode == 0 else " ; en échec : " + " · ".join(re.findall(r"^(?:FAIL|ERROR): (\S+)", t.stderr, re.M)[:8])))
 
     from .doctor import checks
     ko = [n for n, ok, _ in checks(s) if ok is False]

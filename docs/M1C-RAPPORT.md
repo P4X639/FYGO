@@ -61,7 +61,22 @@ production : il n'est pas modifié.
 
 ## 6. Résultats de validation
 
-(complétés à la fin des mesures)
+**32 scénarios quotidiens, code M1-C, profil rc5** (instance d'essai `m1c`, copie de la base, adaptateur :8099 lancé avec
+`chat/profil.py`, un passage, `res/m1c-32.json`, 27/11 18:34) :
+
+| | V0.28 (même protocole) | M1-C |
+|---|---|---|
+| Justes, notation automatique | 21/24 + 8 (relus) | **28/32** |
+| Justes après relecture | 31/32 (X3 faux) | **32/32** |
+| Médiane / maximum | 5,4 s / — | 6,2 s / 37,4 s (p95 15,9 s) |
+
+Relecture (mêmes règles qu'en V0.28) : G2 juste (réponse générale exacte ; le correcteur attend un mot absent), D1 juste
+(trait d'union insécable « Orme‑Bleu »), N1 et N2 abstentions justes, C4 limite déclarée comme en production (outils de
+données désactivés). X3, faux en V0.28, est juste : variation d'un passage unique, **non attribuée** à M1-C. Conclusion
+prudente : **aucune régression mesurée** ; aucun gain n'est affirmé. En C4, le modèle appelle deux fois
+`docspace_inventory` avec des arguments différents : le garde-fou de doublon ne bloque que les appels identiques (attendu).
+
+Suite complète et `release-check` : un passage final dans le clone (§ 6 bis).
 
 ## 7. Anomalies résiduelles et conditions d'intégration
 
