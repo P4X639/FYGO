@@ -1,5 +1,8 @@
 # FYGO OS — matrice de maturité fonctionnelle (V0.23 / V0.24, état au 27/11/2026 5 h, fin de mission)
 
+> **Actualisée le 27/11 à 12 h 45 (V0.27)** dans `docs/V027-CONVERGENCE-V1.0.md` § 2 : OCR, livrables et navigation commune
+> passent au niveau 4 ; l'Assistant rc5 est révisé de 5 à 4 (critère J1 non tenu) ; routage approfondi 2 ; graphiques 0.
+
 ## Échelle
 
 L'échelle est celle du propriétaire, mission V0.24 § 11.

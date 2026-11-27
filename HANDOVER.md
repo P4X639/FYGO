@@ -1260,3 +1260,15 @@ propriétaire). Effort : 1,5 à 2 jours (2 à 3 avec une page locale).
 `~/backups/claude-settings.json-avant-boite-20261127`). Réels : injection pendant le travail (`PostToolBatch`),
 présentation en fin de tour (`Stop`), double acceptation refusée, ntfy sans contenu. Restent V2–V5 (docs/V026 § 12).
 Interrupteur : `fygo-boite off` ; retrait : `fygo-boite retirer-hooks`.
+
+## Mission V0.27 du 27/11 (12 h 30) — audit de convergence vers la V1.0 (aucune modification de production)
+
+- **Livrable :** `docs/V027-CONVERGENCE-V1.0.md` : état réel relevé en lecture seule, matrice actualisée, blocages B1–B7,
+  feuille de route alpha → beta → RC1 → V1.0 (jalons J1–J6), critères C1–C9, décisions D1–D5, mission V0.28 recommandée.
+- **Production :** main inchangée hors documentation ; 5 services actifs ; santé VERTE. Rien d'activé, aucun banc, aucun
+  sous-agent.
+- **Constat principal :** les fonctions sont actives mais **non utilisées** (aucune mission réelle depuis le 19/11 ; les
+  31 réponses de la semaine sont surtout des essais) ; le chemin critique est l'usage réel (J6), puis J1 (88,3 %).
+- **En attente du propriétaire :** D1 second compte ; D2 règle J1 avec mode approfondi ; D3 outils de données ;
+  D4 graphiques ; D5 usage d'essai dès maintenant.
+- **Quota Claude :** 75 % au 27/11 12 h 27, réinitialisation mardi 1/12 17 h ; aucune mission lancée automatiquement.

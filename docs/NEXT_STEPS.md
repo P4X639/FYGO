@@ -11,6 +11,11 @@
 5. Réindexation sur base parallèle pour la récupération contextuelle (piste 4).
 
 ## Prochain agent (dans l'ordre)
+00000000000000000000000. **Mission V0.27 terminée (27/11) — convergence V1.0**, `docs/V027-CONVERGENCE-V1.0.md` :
+   - production saine, inchangée ; usage réel quasi nul (blocage B1) ;
+   - en attente du propriétaire : décisions D1–D5 (§ 8) ;
+   - prochaine mission recommandée (après la réinitialisation du quota, mardi 1/12 17 h) : **V0.28 « Alpha : une seule
+     plateforme »** (§ 9) ; puis jeu 14 (B2), outils de données (B3), missions (B5), livrables neufs (B6).
 0000000000000000000000. **Boîte d'instructions en service (27/11)** — `fygo-boite`, hooks dans ~/.claude/settings.json ;
    V1, Stop, ntfy réels réussis ; V2 (réveil), V3 (compaction), V4 (reprise) : procédure § 12 de
    docs/V026-BOITE-INSTRUCTIONS.md (geste du propriétaire) ; V5 au prochain quota naturel ; page du portail : plus tard.
