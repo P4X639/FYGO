@@ -80,6 +80,14 @@ class TestConstruction(AssistantCase):
                                                  total=["Quantité"]), [48200, 12600, 1])[0]
         self.assertEqual(spec["sections"][0]["tableaux"][0]["lignes"][0][1], 48200)
 
+    def test_ligne_total_du_modele_retiree_et_formule_seulement_si_calculable(self):
+        c = self.contenu(lignes=[["Ramettes", 240, 4.85], ["Toner", 18, ""], ["Total", "", ""]],
+                         calculs=[{"colonne": "Montant", "formule": "Quantité * Prix unitaire"}], total=["Montant"])
+        t = C.construire("xlsx", c, [240, 4.85, 18])[0]["sections"][0]["tableaux"][0]
+        self.assertEqual([r[0] for r in t["lignes"]], ["Ramettes", "Toner", "Total"])
+        self.assertEqual(t["formules"]["3"]["excel"], ["(B2*C2)", None])
+        self.assertEqual(t["lignes"][-1][3], 1164)
+
     def test_csv_un_tableau(self):
         c = self.contenu()
         c["sections"].append(dict(c["sections"][0]))

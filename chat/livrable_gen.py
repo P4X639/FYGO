@@ -58,7 +58,7 @@ def xlsx(spec):
                            for v in r])
             # V0.25 : formules COMPILÉES par FYGO (chat.livrables_chat, grammaire fermée), jamais écrites par le modèle
             for j, f in (t.get("formules") or {}).items():
-                poser += [(sh, i + 2, int(j) + 1, "=" + e) for i, e in enumerate(f["excel"])]
+                poser += [(sh, i + 2, int(j) + 1, "=" + e) for i, e in enumerate(f["excel"]) if e]
             for j, e in (t.get("total") or {}).items():
                 poser.append((sh, len(t["lignes"]) + 1, int(j) + 1, "=" + e))
     for sh in wb.worksheets:                          # aucune cellule ne doit être interprétée comme formule

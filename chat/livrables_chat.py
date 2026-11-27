@@ -297,6 +297,8 @@ def construire(fmt: str, c: dict, ok: list[float]) -> tuple[dict, list[float], l
                 if not isinstance(r, list) or len(r) > len(cols):
                     raise Refus("tableau : ligne mal formée (plus de cellules que de colonnes)")
                 lignes.append([L._num(MONNAIE.sub(r"\1", v) if isinstance(v, str) else v) for v in r] + [""] * (len(cols) - len(r)))
+            if t.get("total"):                       # le total est calculé par FYGO : ligne « Total » du modèle retirée
+                lignes = [r for r in lignes if not any(isinstance(x, str) and re.match(r"(?i)\s*(sous-)?total\b", x) for x in r)]
             for v in [x for r in lignes for x in r] + cols + [t.get("titre") or ""]:
                 for n in (L.nombres(v) if isinstance(v, str) else [float(v)] if isinstance(v, (int, float)) else []):
                     if not L._couvert(n, ok):
@@ -316,13 +318,16 @@ def construire(fmt: str, c: dict, ok: list[float]) -> tuple[dict, list[float], l
                     for r in lignes:
                         r.append("")
                     j = len(cols) - 1
+                faits = []
                 for r in lignes:
                     try:
                         r[j] = _arrondi(evaluer(arbre, r))
                         calc.append(float(r[j]))
+                        faits.append(True)
                     except ArithmeticError:
                         r[j] = ""
-                formules[j] = arbre
+                        faits.append(False)
+                formules[j] = (arbre, faits)
             somme = t.get("total")
             somme = [x for x in cols if somme is True] if somme is True else \
                 [_txt(x) for x in somme] if isinstance(somme, list) else []
@@ -346,8 +351,9 @@ def construire(fmt: str, c: dict, ok: list[float]) -> tuple[dict, list[float], l
                 lignes.append(ligne)
             sec["tableaux"].append({"titre": _txt(t.get("titre"), 120) or sec["titre"] or spec["titre"], "colonnes": cols,
                                     "lignes": lignes, "source": "contenu vérifié",
-                                    "formules": {str(j): {"lignes": n_data, "excel": [excel(a, i + 2) for i in range(n_data)]}
-                                                 for j, a in formules.items()},
+                                    "formules": {str(j): {"lignes": n_data,     # None : valeur incalculable, aucune formule
+                                                          "excel": [excel(a, i + 2) if ok_i else None for i, ok_i in enumerate(f)]}
+                                                 for j, (a, f) in formules.items()},
                                     "total": {str(j): f"SUM({_lettre(j)}2:{_lettre(j)}{n_data + 1})" for j in tot} if tot else {}})
         if sec["titre"] or sec["texte"] or sec["points"] or sec["tableaux"]:
             spec["sections"].append(sec)
@@ -373,7 +379,8 @@ def pour_fidelite(spec: dict) -> dict:
         for t in s["tableaux"]:
             for j, f in (t.get("formules") or {}).items():
                 for i, e in enumerate(f["excel"]):
-                    t["lignes"][i][int(j)] = "=" + e
+                    if e:
+                        t["lignes"][i][int(j)] = "=" + e
             for j, e in (t.get("total") or {}).items():
                 t["lignes"][-1][int(j)] = "=" + e
     return cp
@@ -480,7 +487,7 @@ def answer(adapter, body: dict, call=None) -> str | None:
     url, exp = dep.link(adapter.public, user, name)
     nom = re.sub(r"[\\/:*?\"<>|\[\]()]", " ", spec["titre"]).strip()[:80] or "document"
     tabs = [t for s in spec["sections"] for t in s["tableaux"]]
-    nf = sum(len(f["excel"]) for t in tabs for f in (t.get("formules") or {}).values()) + sum(len(t.get("total") or {}) for t in tabs)
+    nf = sum(len([e for e in f["excel"] if e]) for t in tabs for f in (t.get("formules") or {}).values()) + sum(len(t.get("total") or {}) for t in tabs)
     dt = round(time.time() - t0, 2)
     adapter.system.store.event("chat_livrable", ev | {"issue": "ok", "model": model, "essais": essais, "octets": len(data),
                                                       "sha256": sha, "secondes": dt, "sections": len(spec["sections"]),
