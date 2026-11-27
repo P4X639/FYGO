@@ -789,6 +789,9 @@ class AssistantExp(Assistant):
             tools, extra, trace = toolroute.route(question, tools)
             messages[0]["content"] += extra
             self.s.store.event("chat_toolroute", trace, actor="chat")
+        handled = yield from self.data_hook(msgs, convo, model, tools)   # V0.24 : outils de données déterministes (rc5)
+        if handled:
+            return
         st = {"searched": set(), "evidence": {}, "queries": [], "question": question, "other_tools": []}
         self._t.st = st
         docs = self.fygo_docs(question)

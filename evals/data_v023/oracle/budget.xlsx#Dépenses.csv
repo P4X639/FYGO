@@ -1,0 +1,202 @@
+Mois,Service,Poste,Montant,Prévu
+2025-01-01,Informatique,Fournitures,951.98,1170.00
+2025-01-01,Informatique,Déplacements,1422.59,1870.00
+2025-01-01,Informatique,Logiciels,7380.83,6460.00
+2025-01-01,Ressources humaines,Fournitures,5721.14,5370.00
+2025-01-01,Ressources humaines,Prestations,1304.40,1090.00
+2025-01-01,Ressources humaines,Déplacements,1042.52,820.00
+2025-01-01,Ressources humaines,Logiciels,6312.52,7310.00
+2025-01-01,Logistique,Fournitures,3284.73,4220.00
+2025-01-01,Logistique,Déplacements,1422.39,1560.00
+2025-01-01,Logistique,Logiciels,7112.99,7110.00
+2025-01-01,Marketing,Prestations,952.38,980.00
+2025-01-01,Marketing,Logiciels,3820.13,4840.00
+2025-01-01,Direction,Fournitures,11066.86,8340.00
+2025-01-01,Direction,Prestations,3829.94,5110.00
+2025-01-01,Direction,Logiciels,5620.14,6730.00
+2025-02-01,Informatique,Fournitures,7610.29,7060.00
+2025-02-01,Informatique,Prestations,2281.70,1840.00
+2025-02-01,Informatique,Déplacements,7543.76,7900.00
+2025-02-01,Informatique,Logiciels,3955.73,4840.00
+2025-02-01,Ressources humaines,Fournitures,9245.83,8440.00
+2025-02-01,Ressources humaines,Prestations,6335.74,4750.00
+2025-02-01,Ressources humaines,Logiciels,1343.45,1340.00
+2025-02-01,Logistique,Déplacements,5547.54,4260.00
+2025-02-01,Logistique,Logiciels,3644.24,5090.00
+2025-02-01,Marketing,Fournitures,5149.03,4770.00
+2025-02-01,Marketing,Prestations,6490.98,5300.00
+2025-02-01,Marketing,Déplacements,1519.36,2080.00
+2025-02-01,Marketing,Logiciels,1169.13,1320.00
+2025-02-01,Direction,Fournitures,3089.33,3430.00
+2025-02-01,Direction,Prestations,902.22,890.00
+2025-02-01,Direction,Logiciels,5639.94,4570.00
+2025-03-01,Informatique,Fournitures,5850.88,5020.00
+2025-03-01,Informatique,Prestations,6433.57,6440.00
+2025-03-01,Informatique,Logiciels,2223.89,2560.00
+2025-03-01,Ressources humaines,Fournitures,11352.45,8980.00
+2025-03-01,Ressources humaines,Déplacements,6275.34,5370.00
+2025-03-01,Ressources humaines,Logiciels,4235.82,3440.00
+2025-03-01,Logistique,Fournitures,10592.35,8860.00
+2025-03-01,Logistique,Prestations,6510.72,5820.00
+2025-03-01,Logistique,Déplacements,4489.03,4050.00
+2025-03-01,Marketing,Fournitures,2374.12,2070.00
+2025-03-01,Marketing,Prestations,1581.27,1510.00
+2025-03-01,Marketing,Déplacements,6160.58,7210.00
+2025-03-01,Marketing,Logiciels,5975.80,6300.00
+2025-03-01,Direction,Prestations,1836.47,2140.00
+2025-03-01,Direction,Déplacements,6601.97,6560.00
+2025-03-01,Direction,Logiciels,4156.41,4040.00
+2025-04-01,Informatique,Fournitures,4820.24,3680.00
+2025-04-01,Informatique,Prestations,4604.12,5650.00
+2025-04-01,Informatique,Logiciels,,2340.00
+2025-04-01,Ressources humaines,Fournitures,5955.20,4870.00
+2025-04-01,Ressources humaines,Déplacements,4397.04,3400.00
+2025-04-01,Ressources humaines,Logiciels,1931.61,2010.00
+2025-04-01,Logistique,Fournitures,4209.05,3140.00
+2025-04-01,Logistique,Prestations,2967.57,3140.00
+2025-04-01,Logistique,Logiciels,2086.36,2550.00
+2025-04-01,Marketing,Fournitures,6726.44,7120.00
+2025-04-01,Marketing,Prestations,1074.85,1210.00
+2025-04-01,Marketing,Déplacements,5357.49,6580.00
+2025-04-01,Marketing,Logiciels,5025.78,4270.00
+2025-04-01,Direction,Fournitures,800.72,1070.00
+2025-04-01,Direction,Prestations,2009.11,2130.00
+2025-04-01,Direction,Déplacements,7255.00,6180.00
+2025-04-01,Direction,Logiciels,5438.11,4780.00
+2025-05-01,Informatique,Fournitures,5116.00,6690.00
+2025-05-01,Informatique,Prestations,,7040.00
+2025-05-01,Informatique,Déplacements,3227.35,2950.00
+2025-05-01,Ressources humaines,Fournitures,4832.65,5960.00
+2025-05-01,Ressources humaines,Prestations,,4290.00
+2025-05-01,Ressources humaines,Logiciels,5057.11,6640.00
+2025-05-01,Logistique,Fournitures,3121.07,3940.00
+2025-05-01,Logistique,Prestations,4723.47,6630.00
+2025-05-01,Logistique,Déplacements,2406.94,1990.00
+2025-05-01,Logistique,Logiciels,3088.74,2540.00
+2025-05-01,Marketing,Fournitures,4887.03,4260.00
+2025-05-01,Marketing,Prestations,,2130.00
+2025-05-01,Marketing,Déplacements,8291.12,6990.00
+2025-05-01,Marketing,Logiciels,1010.95,900.00
+2025-05-01,Direction,Fournitures,8099.51,7150.00
+2025-05-01,Direction,Prestations,982.51,1160.00
+2025-05-01,Direction,Déplacements,8339.68,8370.00
+2025-06-01,Informatique,Fournitures,2196.58,1860.00
+2025-06-01,Informatique,Prestations,2259.28,1810.00
+2025-06-01,Informatique,Logiciels,7572.33,5650.00
+2025-06-01,Ressources humaines,Fournitures,2532.71,1900.00
+2025-06-01,Ressources humaines,Prestations,3088.34,2380.00
+2025-06-01,Ressources humaines,Déplacements,9137.99,8930.00
+2025-06-01,Ressources humaines,Logiciels,7323.81,5760.00
+2025-06-01,Logistique,Fournitures,6355.70,7760.00
+2025-06-01,Logistique,Prestations,1540.61,1780.00
+2025-06-01,Logistique,Logiciels,969.28,1280.00
+2025-06-01,Marketing,Fournitures,9071.74,7950.00
+2025-06-01,Marketing,Logiciels,6920.23,6240.00
+2025-06-01,Direction,Fournitures,729.40,1020.00
+2025-06-01,Direction,Prestations,4600.34,5820.00
+2025-06-01,Direction,Déplacements,774.82,1090.00
+2025-06-01,Direction,Logiciels,9940.08,7430.00
+2025-07-01,Informatique,Fournitures,4196.03,4500.00
+2025-07-01,Informatique,Prestations,4052.92,3750.00
+2025-07-01,Informatique,Déplacements,3564.88,2730.00
+2025-07-01,Informatique,Logiciels,4663.47,5020.00
+2025-07-01,Ressources humaines,Fournitures,4995.05,3870.00
+2025-07-01,Ressources humaines,Prestations,6106.98,7350.00
+2025-07-01,Ressources humaines,Déplacements,2108.39,2680.00
+2025-07-01,Ressources humaines,Logiciels,4495.31,4210.00
+2025-07-01,Logistique,Fournitures,,3760.00
+2025-07-01,Logistique,Prestations,1947.64,2320.00
+2025-07-01,Logistique,Déplacements,6618.12,8500.00
+2025-07-01,Marketing,Fournitures,4424.10,3300.00
+2025-07-01,Marketing,Prestations,,8270.00
+2025-07-01,Marketing,Déplacements,7022.98,6600.00
+2025-07-01,Direction,Fournitures,8586.76,7520.00
+2025-07-01,Direction,Prestations,2354.02,1830.00
+2025-07-01,Direction,Déplacements,4876.66,4340.00
+2025-07-01,Direction,Logiciels,3368.29,4000.00
+2025-08-01,Informatique,Prestations,8615.40,7380.00
+2025-08-01,Informatique,Déplacements,4690.25,3560.00
+2025-08-01,Informatique,Logiciels,3641.87,3800.00
+2025-08-01,Ressources humaines,Fournitures,5391.74,7140.00
+2025-08-01,Ressources humaines,Prestations,9597.73,8930.00
+2025-08-01,Ressources humaines,Logiciels,2353.00,2750.00
+2025-08-01,Logistique,Prestations,7737.09,5850.00
+2025-08-01,Logistique,Logiciels,4983.23,6050.00
+2025-08-01,Marketing,Fournitures,5731.74,6160.00
+2025-08-01,Marketing,Prestations,1942.40,1500.00
+2025-08-01,Marketing,Déplacements,845.14,800.00
+2025-08-01,Marketing,Logiciels,2768.36,3920.00
+2025-08-01,Direction,Fournitures,7437.08,8650.00
+2025-08-01,Direction,Prestations,5776.46,4420.00
+2025-08-01,Direction,Déplacements,7111.10,5470.00
+2025-08-01,Direction,Logiciels,3362.28,4360.00
+2025-09-01,Informatique,Fournitures,5845.07,5680.00
+2025-09-01,Informatique,Prestations,6536.89,6350.00
+2025-09-01,Informatique,Déplacements,1806.69,1360.00
+2025-09-01,Informatique,Logiciels,7819.40,7460.00
+2025-09-01,Ressources humaines,Fournitures,9911.02,7800.00
+2025-09-01,Ressources humaines,Prestations,3508.21,4860.00
+2025-09-01,Ressources humaines,Déplacements,4824.76,4280.00
+2025-09-01,Ressources humaines,Logiciels,9888.64,8530.00
+2025-09-01,Logistique,Déplacements,9108.57,6820.00
+2025-09-01,Logistique,Logiciels,4416.49,5080.00
+2025-09-01,Marketing,Fournitures,6540.41,5320.00
+2025-09-01,Marketing,Prestations,8046.39,7400.00
+2025-09-01,Marketing,Déplacements,1536.92,1900.00
+2025-09-01,Marketing,Logiciels,1875.69,1690.00
+2025-09-01,Direction,Fournitures,7087.58,8440.00
+2025-09-01,Direction,Prestations,6329.16,8790.00
+2025-09-01,Direction,Déplacements,8782.00,6680.00
+2025-09-01,Direction,Logiciels,6498.67,5790.00
+2025-10-01,Informatique,Fournitures,1579.69,1760.00
+2025-10-01,Informatique,Prestations,1271.90,1300.00
+2025-10-01,Informatique,Déplacements,5085.55,6360.00
+2025-10-01,Informatique,Logiciels,10250.86,8090.00
+2025-10-01,Ressources humaines,Fournitures,5162.77,7110.00
+2025-10-01,Ressources humaines,Prestations,2982.69,3730.00
+2025-10-01,Ressources humaines,Déplacements,7436.88,6220.00
+2025-10-01,Ressources humaines,Logiciels,8773.87,7840.00
+2025-10-01,Logistique,Fournitures,6571.45,6380.00
+2025-10-01,Logistique,Prestations,3088.35,3740.00
+2025-10-01,Logistique,Déplacements,5666.62,7480.00
+2025-10-01,Logistique,Logiciels,1888.63,1680.00
+2025-10-01,Marketing,Prestations,5949.70,5770.00
+2025-10-01,Marketing,Déplacements,,5050.00
+2025-10-01,Marketing,Logiciels,3561.84,3390.00
+2025-10-01,Direction,Fournitures,5609.21,4260.00
+2025-10-01,Direction,Prestations,7323.62,8440.00
+2025-10-01,Direction,Déplacements,8382.91,7790.00
+2025-10-01,Direction,Logiciels,2144.66,1800.00
+2025-11-01,Informatique,Fournitures,2217.64,2250.00
+2025-11-01,Informatique,Prestations,9299.92,7180.00
+2025-11-01,Informatique,Logiciels,7354.75,6410.00
+2025-11-01,Ressources humaines,Fournitures,2010.84,2520.00
+2025-11-01,Ressources humaines,Déplacements,2406.50,2090.00
+2025-11-01,Logistique,Fournitures,5407.97,6380.00
+2025-11-01,Logistique,Prestations,3043.98,3220.00
+2025-11-01,Logistique,Logiciels,3677.73,3040.00
+2025-11-01,Marketing,Fournitures,3486.62,3050.00
+2025-11-01,Marketing,Prestations,1529.51,2060.00
+2025-11-01,Marketing,Déplacements,3904.23,4720.00
+2025-11-01,Marketing,Logiciels,,4410.00
+2025-11-01,Direction,Fournitures,8811.69,7050.00
+2025-11-01,Direction,Déplacements,9068.57,8200.00
+2025-11-01,Direction,Logiciels,3607.79,4570.00
+2025-12-01,Informatique,Fournitures,8536.00,8640.00
+2025-12-01,Informatique,Prestations,3512.13,5010.00
+2025-12-01,Informatique,Déplacements,6942.30,8780.00
+2025-12-01,Informatique,Logiciels,1702.11,1380.00
+2025-12-01,Ressources humaines,Fournitures,3359.43,2940.00
+2025-12-01,Ressources humaines,Prestations,3235.99,2900.00
+2025-12-01,Ressources humaines,Déplacements,1927.62,2290.00
+2025-12-01,Ressources humaines,Logiciels,3239.83,2580.00
+2025-12-01,Logistique,Fournitures,7517.36,6100.00
+2025-12-01,Logistique,Déplacements,4353.67,4490.00
+2025-12-01,Logistique,Logiciels,2832.06,2290.00
+2025-12-01,Marketing,Fournitures,6080.06,5160.00
+2025-12-01,Marketing,Déplacements,3114.31,4370.00
+2025-12-01,Marketing,Logiciels,1467.86,1170.00
+2025-12-01,Direction,Fournitures,970.98,860.00
+2025-12-01,Direction,Prestations,1875.38,1650.00
+2025-12-01,Direction,Déplacements,2138.82,2810.00
+2025-12-01,Direction,Logiciels,1889.35,1600.00
