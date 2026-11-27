@@ -198,3 +198,6 @@ avant la mesure. Pour la V1.0, le confort d'usage plaide pour le conserver.
 
 Une mission corrective M2-C n'est pas nécessaire : l'effort total est inférieur à une journée, et il se répartit entre
 V0.28, M1-C et RC1.
+
+> **Erratum (M5-R8, 27/11) :** M2-R8 est **clos** — le coût électrique du garder chaud était déjà mesuré en V0.21 (« repos 9,5 W
+> inchangé », commentaire de `[llm_server.garder_charge]` dans `fygo.toml`).

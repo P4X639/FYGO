@@ -1375,3 +1375,31 @@ Interrupteur : `fygo-boite off` ; retrait : `fygo-boite retirer-hooks`.
   8. Lemonade et ROCm (M5).
 - **V1.0 :** seulement M4-R4 et le contrôle manuel des avis de sécurité à RC1. Le reste en V1.1 et V1.2.
 - **Aucune mission lancée** (ni M4-C, ni M5, ni V0.28) : attente des instructions du propriétaire.
+
+## Mission M5 du 27/11 — portabilité matérielle et logicielle (lecture seule, rien modifié)
+
+- **Rapport :** `docs/M5-PORTABILITE-MATERIELLE-LOGICIELLE.md`, avec la légende V / D / T / I (vérifié, documenté,
+  théorique, inconnu).
+- **Points forts :**
+  - le cœur n'utilise que la bibliothèque standard de Python ;
+  - l'inférence passe par `[endpoints]` et l'API OpenAI (un second moteur s'ajoute par configuration) ;
+  - le choix du matériel est fait sur mesure (`fygo autotune` : CPU, Vulkan, ROCm) ;
+  - ROCm a été **mesuré** par conteneur sans privilège.
+- **Obstacles :**
+  - M5-R1 : sondes propres à AMD ;
+  - **M5-R2 : installateur obsolète** (6 unités sur 23 ; drop-ins de `fygo-chat` non versionnés) ;
+  - M5-R3 : environnements Python non verrouillés, SearXNG en `:latest` ;
+  - M5-R4 : `intel.db` et `surveillance.db` copiés par `tar` en mode WAL ;
+  - M5-R5 : réglages de la machine mêlés à la configuration ;
+  - M5-R6 : bwrap et `pasta` ;
+  - M5-R7 : cycle de vie propre à llama.cpp ;
+  - M5-R9 : un seul GPU.
+- **Pas de nouvelle couche d'abstraction :** écrire seulement le contrat du cycle de vie du moteur (V1.2).
+- **V1.0 :** M5-R2 à M5-R4 avant RC1, car ils conditionnent la restauration de la machine actuelle. Le reste en V1.1, V1.2
+  et ultérieur.
+- **Errata (M5-R8)**, appliqués dans les rapports :
+  - M4 : ROCm n'est pas bloqué ;
+  - M1-R2 : les drop-ins de l'adaptateur sont versionnés, mais il n'existe pas de contrôle de dérive ;
+  - M2-R8 : clos, déjà mesuré à 9,5 W.
+- « RTX Spark » : aucune donnée, produit à identifier.
+- **Aucune mission lancée** (ni M5-C, M6, M1-C, ni V0.28) : attente des instructions du propriétaire.

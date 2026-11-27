@@ -199,6 +199,8 @@ Références préfixées par la mission d'origine (M1-Rn, M2-Rn). Les recettes u
 | M2-R5 | rotation des sauvegardes complètes | **préserver les points de restauration importants** (étiquettes `prod-avant-*`, avant fusion ou activation) | avant RC1, avec M1-R5 |
 | M4-R4 | = M2-R1 | empreinte du contenu sémantique | avant RC1 |
 | M4-R5 | avis de sécurité des composants en service | contrôle **manuel** consigné au dossier RC1 ; Open WebUI mis à jour seulement si un avis l'exige | **RC1** (manuel), V1.1 (automatisé) |
+| M5-R2, M5-R3, M5-R4 | installateur complet (23 unités, drop-ins), environnements verrouillés, images épinglées, bases sauvegardées par l'API SQLite, empreintes complètes | conditionnent la restauration de la machine actuelle (C7) | **avant RC1**, avec M1-R5 et M1-R6 |
+| M5-R1, M5-R5 à M5-R7, M5-R9 | sondes non AMD, `fygo.machine.toml`, bwrap ailleurs, contrat du moteur, multi-GPU | — | V1.1 (M5-R5), V1.2 et ultérieur |
 | M4-R1 à M4-R3, M4-R6, M4-R7 | décision du propriétaire, filtres, classement, marquage des injections | — | V1.1 (M4-C éventuelle) |
 | M1-R8 à M1-R12, M2-R6 à M2-R8 | — | — | après V1.0 (M1-R9 en partie dans V0.28) |
 

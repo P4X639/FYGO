@@ -203,7 +203,7 @@ précéder ; M1-R7 peut entrer dans V0.28. M1-R5 et M1-R6 sont traités **au plu
 | M2 | audit des performances et des ressources | **fait** (`docs/M2-AUDIT-PERFORMANCES-RESSOURCES.md`) |
 | M3 | FYGO au service de son propre développement, délégation aux LLM locaux | **étude faite** (`docs/M3-DELEGATION-LLM-LOCAUX.md`), réalisation après V1.0 |
 | M4 | exploitation de la veille technologique | **fait** (`docs/M4-EXPLOITATION-VEILLE-TECHNOLOGIQUE.md`) ; M4-C possible en V1.1, non lancée |
-| M5 | portabilité matérielle et logicielle | à venir |
+| M5 | portabilité matérielle et logicielle | **fait** (`docs/M5-PORTABILITE-MATERIELLE-LOGICIELLE.md`) ; M5-C non nécessaire avant V1.0, non lancée |
 | M6 | expérience utilisateur | à venir |
 | M7 | résilience des développements | à venir |
 | M8 | documentation professionnelle | à venir |
@@ -223,3 +223,7 @@ existantes.
 **Planification :** M1-C se place **avant les mesures de la V1.0-beta** (jeu 14, outils de données). M1-R5 (sauvegardes) et
 M1-R6 (outils d'exploitation versionnés) sont traités **au plus tard avant la validation RC1**. M1-R8 à M1-R12 : après la V1.0
 (M1-R9 en partie pendant V0.28).
+
+> **Erratum (M5-R8, 27/11) :** M1-R2 — les 3 drop-ins de l'adaptateur sont versionnés dans `deploy/dropins/` et identiques à la
+> production ; ce qui manque : les 2 drop-ins de `fygo-chat` et tout contrôle de dérive entre `deploy/` et la production. La
+> recommandation (profil versionné et testé) reste valable.
