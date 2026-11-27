@@ -20,20 +20,24 @@ lu le 17/11 : clause 4, interdiction de retirer ou remplacer la marque au-delà 
 au logo ni à la mention Open WebUI** ; seuls le nom affiché (`WEBUI_NAME`, déjà en place), le bandeau et les suggestions,
 prévus par l'application, sont réglés. L'identité visuelle propre à FYGO porte sur le portail.
 
-## 2. Critères A1–A7
+## 2. Critères A1–A7 — résultats consolidés (27/11, fin de V0.28)
 
-| Critère | Résultat | Preuve |
+Légende : **réel** = vérifié sur une instance réelle (essai) ou au navigateur ; **partiel** ; **non réalisé**.
+
+| Critère | Statut | Preuve |
 |---|---|---|
-| A1 navigation dans les deux sens | **portail → chat vérifié** (lien Assistant et cartes d'accueil, 1280 et 390 px) ; **chat → portail préparé mais non vu** : le bandeau n'apparaît qu'avec `FYGO_CHAT_NAV=1`, et aucune instance Open WebUI d'essai n'a été lancée | captures `accueil*.png` ; `scripts/openwebui.sh` |
-| A2 accueil à 4 actions | **atteint** (désactivées si le service ne répond pas) | `accueil.png`, `accueil-mobile.png`, test |
-| A3 messages sans terme technique | **atteint pour les messages réécrits** (refus de fichier, d'image, de mission, fichier produit) ; **limite** : le pied de réponse rc5 « Sources citées » n'a pas été modifié (cœur du RAG, risque de régression) | `tests/test_v028_alpha.py` |
-| A4 FYGO approfondi | **atteint sur l'instance d'essai** : réponse servie par qwen3.6-35b-a3b (journal, évènements 34788–34793), 49,7 s contre 14,0 s, 14 renvois ; le mode rapide reste gpt-oss-20b. **Aucun gain de qualité n'est affirmé** (non mesuré). Un évènement `chat_deadline` apparaît en mode approfondi : la réponse est complète, mais le délai rc5 est conçu pour le modèle rapide (à étudier avant la mise en service) | journal de l'essai |
-| A5 signalement | **atteint** : `/signaler` → page Signalements avec date, origine, version, description | `signalements.png` |
-| A6 guide et recette | **atteints** | `docs/GUIDE-UTILISATEUR.md`, `docs/RECETTE-UTILISATEUR.md`, `aide*.png` |
-| A7 non-régression | **partiel** : 24 des 32 scénarios rejoués (les 8 autres demandent la base `essai-j3` ou une mission réellement lancée) : **23/24 après relecture** (21/24 automatique ; G2 juste, « lumineuse » non reconnue par le correcteur ; N2 abstention juste ; X3 faux, comme en production) contre 22/24 + 1 partiel en production ; latence médiane 5,4 s, maximum 38,4 s. Suite complète et `release-check` : § 4 | `evals/v022_quotidien/res/essai-v028.json` |
+| A1 navigation dans les deux sens | **réel (essai)** : chat d'essai :8098 → portail (5 liens du bandeau : Accueil, Mes documents, Mes missions, État, Aide ; « État » ouvre Surveillance) ; portail → chat (carte et lien Assistant), 1280 et 390 px. En production : après activation seulement | `owui-accueil*.png`, `owui-bandeau-vers-etat.png`, `accueil*.png` |
+| A2 accueil à 4 actions | **réel** | `accueil.png`, `accueil-mobile.png` |
+| A3 messages sans terme technique | **réel pour les messages réécrits** (refus de fichier, d'image, de mission, fichier produit, descriptions du sélecteur) ; **partiel** : le pied rc5 « Sources citées » et la ligne d'outil `_⚙ kb_search…_` restent | `tests/test_v028_alpha.py` |
+| A4 FYGO approfondi | **réel (essai)** : servi par qwen3.6 (journal) ; budget ×2,5 essayé et **non retenu** (hypothèse réfutée, `docs/V028-ESSAI-APPROFONDI.md`) ; mode approfondi ×1 : 23/24 automatique, médiane 20,9 s, maximum 106 s. Aucun gain de qualité affirmé (une passe) | `res/approfondi-A.json`, `res/approfondi-B.json` |
+| A5 signalement | **réel** | `signalements.png` |
+| A6 guide et recette | **réel** (guide, recette) ; U16 : humain | `docs/GUIDE-UTILISATEUR.md`, `docs/RECETTE-UTILISATEUR.md` |
+| A7 non-régression | **réel : 31/32 après relecture**, au niveau de la V0.23 (31/32) : 23/24 (`res/essai-v028.json`) + **8/8** (`res/essai-v028-8.json` : D1 juste, trait d'union insécable « Orme‑Bleu » non reconnu par le correcteur ; N1 abstention juste ; M1 mission réellement lancée, n° 34). Seul X3 échoue, comme en production. Suite complète : 1 273 tests OK ; `release-check` du clone 7/11, les KO venant du clone (§ 4) | fichiers de résultats |
 
-**M2-R2** : `/api/dashboard` coûtait 0,70 / 0,96 / 0,81 s par appel (production). Sur l'essai : 0,78 s au premier appel,
-puis 0,001 s tant que l'instantané a moins de 10 s ; aucune interrogation quand l'onglet est masqué.
+**Sélecteur, suggestions, bandeau** (Open WebUI d'essai, compte temporaire, base séparée) : 3 entrées décrites, 5
+suggestions, bandeau, logo « OI » et mention « FYGO Chat (Open WebUI) » intacts (clause 4 de la licence v0.13.3, lue
+le 27/11 : `LICENSE` d'empreinte 5f1bd74c…). La personnalisation reste dans le cas (i) de la clause : 50 utilisateurs
+au plus.
 
 ## 3. Défauts trouvés par la vérification réelle (et corrigés)
 
