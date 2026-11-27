@@ -55,6 +55,31 @@ Largeurs : ordinateur 1366 px et mobile 390 px.
   de l'extraction et n'a aucun effet sur la production. À revoir avant la fusion.
 - **Fichiers :** captures et résultats bruts dans `docs/captures-v024/firefox-rc1/`.
 
+## Parcours quotidiens sur la candidate (27/11, 4 h 34 → 4 h 38)
+
+**Protocole :**
+- 32 scénarios quotidiens (`evals/quotidien_v021.json`) : générale, Python et IA, documents, synthèse, informations récentes,
+  données, missions déléguées, plusieurs sources, sans réponse possible ;
+- adaptateur d'essai de `v023-rc1`, configuré comme la production (rc5, documents, web) ;
+- copie de la base, plus la base `essai-j3` (5 documents fictifs, de TXT à DOCX).
+
+La production n'est **pas** sollicitée : le trafic de test fausserait les compteurs de la campagne J6.
+
+**Résultat brut :** 27/32 juste selon le contrôle automatique, médiane 5,3 s, maximum 49,6 s.
+
+**Après relecture humaine : 31/32 juste**, identique à la V0.22 (31/32), donc **aucune régression**.
+- 4 faux négatifs du contrôle automatique :
+  - G2 : « lumineuse » et « CO₂ » en indice ;
+  - D1 : trait d'union insécable dans « Orme‑Bleu » ;
+  - N1 et N2 : abstentions justes, non reconnues par le motif.
+- Seul échec réel : X3. Le module cité, `fygo/portal.py` au lieu de `http.server`, est un défaut connu, et le vérificateur de
+  renvois l'a signalé dans la réponse.
+
+**Limite :** les étapes 1, 2 et 12 du parcours (connexion, navigation, historique) ont été vérifiées par Firefox (§ précédent)
+et par l'essai d'identité du chantier E, pas par ce harnais.
+
+**Résultats bruts :** `evals/v024_quotidien/`.
+
 ## Ressources et thermique
 
 | Mesure | Valeur |
