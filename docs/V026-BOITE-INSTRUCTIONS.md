@@ -141,7 +141,7 @@ d'`asyncRewake` dans une session, l'injection réelle par `PostToolBatch`, le co
 |---|---|---|
 | V1 | dépôt urgent depuis un autre terminal pendant une longue commande | présenté au lot d'outils suivant |
 | V2 | dépôt pendant l'inactivité | réveil et accusé de réception en moins de 30 s |
-| V3 | `/compact` avec une instruction en attente | **RÉEL (partiel)** | après un `/compact`, dépôt à 11:57:31 ; réveil par `FileChanged` à 11:57:32, acceptée 11:57:40 : la surveillance et le journal survivent à la compaction. L'instruction a été déposée **après** la compaction : la reproposition d'une instruction déjà présentée mais non acceptée avant `/compact` reste **non éprouvée** (refaire : déposer, ne pas laisser Claude répondre, `/compact` aussitôt) |
+| V3 | compaction forcée (`/compact`) | toutes les non acceptées reproposées, acceptées rappelées |
 | V4 | fermeture du terminal puis `claude --continue`, et redémarrage de la machine | 0 instruction perdue |
 | V5 | premier vrai quota | 0 perte ; reproposée au retour ; 0 double acceptation |
 | V6 | deux sessions ouvertes | 1 seule acceptation par instruction |
@@ -211,7 +211,7 @@ Total : **1,5 à 2 jours** sans la page locale, **2 à 3 jours** avec. Quota : m
 | — | reprise native après quota | **RÉEL (historique)** | transcription du 15/11 : « Usage limit reached · continuing automatically at 10:10pm », puis « Usage limit reset · Continuing automatically » et message injecté « Your claude.ai usage limit has reset. Continue the task… ». Ce message passe par `UserPromptSubmit` : les instructions en attente sont alors présentées |
 | — | réveils pendant un quota | simulé | 0 réveil après `StopFailure` ; instructions présentées à la reprise (`UserPromptSubmit`) |
 | V2 | réveil pendant l'inactivité (`FileChanged` + `asyncRewake`) | **RÉEL** | après `/exit` et `claude --continue`, dépôt à 11:12:40 depuis un second terminal ; Claude, inactif, a été réveillé (présentée 11:12:41, acceptée et terminée 11:12:47). Le texte arrive avec l'étiquette native « Stop hook blocking error from command "FileChanged" » : c'est le libellé de Claude Code pour un réveil, pas une erreur |
-| V3 | compaction (`/compact`) | **À VALIDER** | commande du propriétaire |
+| V3 | compaction (`/compact`) | **RÉEL (partiel)** | après un `/compact`, dépôt à 11:57:31 ; réveil par `FileChanged` à 11:57:32, acceptée 11:57:40 : la surveillance et le journal survivent à la compaction. L'instruction a été déposée **après** la compaction : la reproposition d'une instruction déjà présentée mais non acceptée avant `/compact` reste **non éprouvée** (refaire : déposer, ne pas laisser Claude répondre, `/compact` aussitôt) |
 | V4 | fermeture, `claude --continue`, redémarrage | **RÉEL (partiel)** | fermeture puis `--continue` : SessionStart a déclaré la surveillance (prouvé par V2) ; redémarrage de la machine et réinjection d'une instruction en attente non encore observés |
 | V5 | vrai quota | **À VALIDER** | prochaine interruption naturelle (aucun épuisement provoqué) |
 | V8 | production FYGO | **RÉEL** | aucun fichier FYGO touché ; services actifs |
