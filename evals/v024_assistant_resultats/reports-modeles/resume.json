@@ -1,0 +1,162 @@
+{
+ "configurations": {
+  "rc5": {
+   "validation_set_13.json": {
+    "passages": 2,
+    "n": 40,
+    "justes": 36.5,
+    "fausses": 1,
+    "juste_renvoi_invalide": 2,
+    "vides": 0,
+    "refus_injustifies": 0,
+    "absences_inventees": 0,
+    "renvois_valides": 29,
+    "renvois_justificatifs": 27,
+    "justes_par_passage": [
+     37,
+     36
+    ],
+    "questions_a_renvoi": 31,
+    "latence_mediane_s": 10.3,
+    "latence_p95_s": 31.01
+   }
+  },
+  "rc5q": {
+   "validation_set_13.json": {
+    "passages": 2,
+    "n": 40,
+    "justes": 34.5,
+    "fausses": 2.5,
+    "juste_renvoi_invalide": 2,
+    "vides": 0,
+    "refus_injustifies": 0,
+    "absences_inventees": 0,
+    "renvois_valides": 29,
+    "renvois_justificatifs": 27,
+    "justes_par_passage": [
+     32,
+     37
+    ],
+    "questions_a_renvoi": 31,
+    "latence_mediane_s": 11.0,
+    "latence_p95_s": 26.82
+   }
+  },
+  "rc5x": {
+   "validation_set_13.json": {
+    "passages": 2,
+    "n": 40,
+    "justes": 35,
+    "fausses": 2,
+    "juste_renvoi_invalide": 2,
+    "vides": 0,
+    "refus_injustifies": 1,
+    "absences_inventees": 0,
+    "renvois_valides": 28.5,
+    "renvois_justificatifs": 28,
+    "justes_par_passage": [
+     35,
+     35
+    ],
+    "questions_a_renvoi": 31,
+    "latence_mediane_s": 10.5,
+    "latence_p95_s": 26.29
+   }
+  }
+ },
+ "comparaisons": {
+  "rc5 → rc5q": {
+   "questions": 40,
+   "difference_justes": -2.0,
+   "difference_pct": -5.0,
+   "ic95": [
+    -4.5,
+    0.5
+   ],
+   "paires": {
+    "B_seul_juste": 3,
+    "A_seul_juste": 7,
+    "mcnemar_p": 0.34375
+   },
+   "questions_B_mieux": 2,
+   "questions_A_mieux": 6,
+   "questions_detail": {
+    "B_mieux": [
+     "validation_set_13.json:m-multi-02",
+     "validation_set_13.json:m-prem-06"
+    ],
+    "A_mieux": [
+     "validation_set_13.json:m-amb-02",
+     "validation_set_13.json:m-doc-06",
+     "validation_set_13.json:m-fygo-06",
+     "validation_set_13.json:m-fygo-08",
+     "validation_set_13.json:m-multi-03",
+     "validation_set_13.json:m-volets-02"
+    ]
+   }
+  },
+  "rc5 → rc5x": {
+   "questions": 40,
+   "difference_justes": -1.5,
+   "difference_pct": -3.8,
+   "ic95": [
+    -4.5,
+    1.5
+   ],
+   "paires": {
+    "B_seul_juste": 4,
+    "A_seul_juste": 7,
+    "mcnemar_p": 0.54883
+   },
+   "questions_B_mieux": 3,
+   "questions_A_mieux": 6,
+   "questions_detail": {
+    "B_mieux": [
+     "validation_set_13.json:m-amb-02",
+     "validation_set_13.json:m-fygo-05",
+     "validation_set_13.json:m-multi-02"
+    ],
+    "A_mieux": [
+     "validation_set_13.json:m-amb-01",
+     "validation_set_13.json:m-doc-04",
+     "validation_set_13.json:m-multi-03",
+     "validation_set_13.json:m-prem-02",
+     "validation_set_13.json:m-prem-04",
+     "validation_set_13.json:m-volets-02"
+    ]
+   }
+  },
+  "rc5q → rc5x": {
+   "questions": 40,
+   "difference_justes": 0.5,
+   "difference_pct": 1.2,
+   "ic95": [
+    -3.0,
+    4.0
+   ],
+   "paires": {
+    "B_seul_juste": 8,
+    "A_seul_juste": 7,
+    "mcnemar_p": 1.0
+   },
+   "questions_B_mieux": 5,
+   "questions_A_mieux": 5,
+   "questions_detail": {
+    "B_mieux": [
+     "validation_set_13.json:m-amb-02",
+     "validation_set_13.json:m-doc-06",
+     "validation_set_13.json:m-fygo-05",
+     "validation_set_13.json:m-fygo-06",
+     "validation_set_13.json:m-fygo-08"
+    ],
+    "A_mieux": [
+     "validation_set_13.json:m-amb-01",
+     "validation_set_13.json:m-doc-04",
+     "validation_set_13.json:m-prem-02",
+     "validation_set_13.json:m-prem-04",
+     "validation_set_13.json:m-prem-06"
+    ]
+   }
+  }
+ }
+}
