@@ -20,7 +20,8 @@
    - M2 (performances) fait : `docs/M2-AUDIT-PERFORMANCES-RESSOURCES.md` ; M2-R2 → V0.28, M2-R4 → jeu 14, M2-R1/M2-R5 et
      le harnais de M2-R3 → avant RC1 ; processus résiduel 429947 **arrêté** (SIGTERM, 27/11) ; pas de M2-C. Registre :
      `docs/V027-CONVERGENCE-V1.0.md` § 8 ter. Références d'anomalies toujours préfixées (M1-Rn, M2-Rn) ; recette U1–U12.
-   - Nomenclature : M1, M1-C, M2 (fait), M3 à M8 ; suffixe -C pour
+   - M3 (délégation aux LLM locaux) : étude faite, `docs/M3-DELEGATION-LLM-LOCAUX.md` ; réalisation en V1.1/V1.2, hors chemin V1.0.
+   - Nomenclature : M1, M1-C, M2 (fait), M3 (étude faite), M4 à M8 ; suffixe -C pour
      toute mission corrective issue d'un audit.
 00000000000000000000000. **Mission V0.27 terminée (27/11) — convergence V1.0**, `docs/V027-CONVERGENCE-V1.0.md` :
    - production saine, inchangée ; usage réel quasi nul (blocage B1) ;

@@ -201,7 +201,7 @@ précéder ; M1-R7 peut entrer dans V0.28. M1-R5 et M1-R6 sont traités **au plu
 | M1 | audit de la dette technique | **fait** (`docs/M1-AUDIT-DETTE-TECHNIQUE.md`) |
 | **M1-C** | correction de la dette bloquante issue de M1 (M1-R1 à M1-R4 et M1-R7) | **validée dans son principe, non lancée** |
 | M2 | audit des performances et des ressources | **fait** (`docs/M2-AUDIT-PERFORMANCES-RESSOURCES.md`) |
-| M3 | FYGO au service de son propre développement, délégation aux LLM locaux | à venir |
+| M3 | FYGO au service de son propre développement, délégation aux LLM locaux | **étude faite** (`docs/M3-DELEGATION-LLM-LOCAUX.md`), réalisation après V1.0 |
 | M4 | exploitation de la veille technologique | à venir |
 | M5 | portabilité matérielle et logicielle | à venir |
 | M6 | expérience utilisateur | à venir |

@@ -1326,3 +1326,21 @@ Interrupteur : `fygo-boite off` ; retrait : `fygo-boite retirer-hooks`.
   de bord, rotation préservant les points de restauration, froid et chaud distingués) : `docs/V027-CONVERGENCE-V1.0.md` § 8 ter.
 - **Convention :** anomalies référencées par leur mission (M1-Rn, M2-Rn) ; recette utilisateur U1–U12.
 - Aucune mission lancée ; ordre : V0.28 → M1-C → mesures beta → RC1.
+
+## Mission M3 du 27/11 — délégation aux LLM locaux (étude de faisabilité, rien installé ni activé)
+
+- **Rapport :** `docs/M3-DELEGATION-LLM-LOCAUX.md`.
+- **Existant :**
+  - `fygo ask` fonctionne hors bac à sable ;
+  - le serveur MCP `fygo mcp` (12 outils) n'est **pas** branché à Claude Code. Il expose aussi des outils d'écriture et
+    d'exécution, qui seraient à exclure ;
+  - la vérification des citations (`fygo_kb_ask`), l'évènement `llm` (jetons locaux) et le verrou GPU sont réutilisables.
+- **Constat clé :** un appel d'outil de Claude relit environ 233 000 jetons de contexte en cache. La délégation n'est
+  rentable que pour éviter d'introduire de gros contenus : journaux, fichiers volumineux, documentation.
+- **Proposition :**
+  - étape 0, essai manuel, puis étape 1, `fygo delegate` (schémas, validateurs déterministes, verrou partagé, évènement
+    `delegation`), en **V1.1** ;
+  - étape 2, MCP restreint en lecture, en V1.2, **sur accord**.
+  - Mesure : jetons distants par catégorie, lus dans la transcription ; jetons locaux lus dans l'évènement ; tâches
+    appariées gelées ; seuil de 30 % d'économie et 0 élément faux accepté.
+- Inscrit dans la feuille de route après la V1.0 (`docs/V1.0-FEUILLE-DE-ROUTE.md`) ; aucun retard pour la V1.0.
