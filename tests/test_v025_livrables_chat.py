@@ -75,6 +75,11 @@ class TestConstruction(AssistantCase):
         c["sections"][0]["texte"] = "Budget de 9 999 euros."
         self.assertEqual(C.construire("docx", c, [240, 4.85, 18, 62.4])[2], [9999.0])
 
+    def test_montant_en_euros_lu_comme_nombre(self):
+        spec = C.construire("xlsx", self.contenu(lignes=[["Personnel", "48 200 euros", 1], ["Locaux", "12 600 €", 1]],
+                                                 total=["Quantité"]), [48200, 12600, 1])[0]
+        self.assertEqual(spec["sections"][0]["tableaux"][0]["lignes"][0][1], 48200)
+
     def test_csv_un_tableau(self):
         c = self.contenu()
         c["sections"].append(dict(c["sections"][0]))
