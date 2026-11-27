@@ -1,7 +1,8 @@
 # V0.26 — Communication asynchrone avec Claude Code : étude d'architecture (27/11)
 
-Étude et essais légers seulement : **rien n'est installé ni activé** (aucun hook ajouté, `~/.claude/settings.json`
-inchangé, aucune page FYGO modifiée). Prototype : `~/experiments/v026-boite/boite.py`.
+**Mise en service le 27/11 (accord du propriétaire)** : commande `~/.local/bin/fygo-boite`, hooks ajoutés dans
+`~/.claude/settings.json` (ntfy conservé). Résultats réels et commandes : § 11 à 14. Les § 1 à 10 sont l'étude
+initiale (prototype `~/experiments/v026-boite/boite.py`).
 
 ## 1. Besoin
 
@@ -166,3 +167,94 @@ Total : **1,5 à 2 jours** sans la page locale, **2 à 3 jours** avec. Quota : m
 2. Autoriser l'ajout des hooks dans `~/.claude/settings.json` (phase 2) et les essais V1–V9.
 3. Page locale dans le portail FYGO : oui / plus tard.
 4. Relance automatique au retour d'un quota : non (recommandé) / oui à heure fixe.
+
+## 11. Mise en service du 27/11
+
+- **Sauvegarde :** `~/backups/claude-settings.json-avant-boite-20261127` (empreinte identique à l'original avant
+  modification). Après modification : clés hors `hooks` identiques (bac à sable, permissions, modèle) ; les 6 hooks ntfy
+  sont conservés à l'identique.
+- **Hooks ajoutés** (commande `$HOME/.local/bin/fygo-boite crochet EVENEMENT`) : `SessionStart` (10 s, synchrone),
+  `UserPromptSubmit`, `PostToolBatch`, `Stop` (5 s, synchrones), `StopFailure` (asynchrone), `FileChanged`
+  (`asyncRewake`, 10 s).
+- **Compatibilité avec Claude Code 2.1.332**, vérifiée dans les schémas du binaire installé : `additionalContext` pour
+  `PostToolBatch`, `Stop`, `SessionStart` et `UserPromptSubmit` ; `watchPaths` pour `SessionStart` et `FileChanged` ;
+  option `asyncRewake` ; entrée de `Stop` avec `stop_hook_active`. **Les hooks sont rechargés à chaud** : constaté, ils
+  ont agi dans la session en cours sans la redémarrer.
+- **Durcissements demandés :**
+  - **Double acceptation et double exécution, deux protections distinctes.** L'acceptation est unique. L'exécution est
+    protégée par un **bail** : chaque `etape` le renouvelle, et une autre session ne peut ni noter d'étape, ni terminer,
+    ni `reprendre` tant que le bail (10 min) est actif.
+  - **Réconciliation après une interruption brutale.** `fygo-boite reconcilier` liste les instructions acceptées non
+    terminées, avec leur session, leur dernière étape et l'état du bail. Au démarrage, à la reprise ou après une
+    compaction, elles sont réinjectées avec la mention « vérifier l'état réel, ne pas refaire les étapes notées ».
+  - **Persistance des instructions acceptées non terminées :** journal sur disque, réinjection à chaque `SessionStart`.
+  - **Pas de boucle de réveil :**
+    - un réveil n'a lieu que si une instruction n'a jamais été présentée à cette session ;
+    - au plus 1 réveil par minute et 10 par heure ;
+    - **aucun réveil après une erreur d'API** (dont le quota), jusqu'à la reprise d'activité (`UserPromptSubmit`,
+      `PostToolBatch`, `SessionStart`) ;
+    - `Stop` ne présente qu'une fois (`stop_hook_active`) ;
+    - les hooks n'écrivent jamais le fichier surveillé.
+  - **Interrupteur immédiat :** `fygo-boite off`, qui rend tous les hooks muets sans redémarrage.
+
+## 12. Résultats (réels ≠ simulés)
+
+| # | Critère | Nature | Résultat |
+|---|---|---|---|
+| V1 | instruction urgente déposée depuis un autre processus pendant le travail | **RÉEL** | injectée par `PostToolBatch` au lot d'outils suivant (déposée 11:07:34, présentée 11:07:36), acceptée puis terminée |
+| — | instruction normale en fin de tour (`Stop`) | **RÉEL** | présentée en fin de tour (11:08:31), conversation poursuivie, une seule présentation, pas de boucle |
+| V6 (partiel) | double acceptation | **RÉEL** (même session) | 2e acceptation refusée |
+| V6 | deux sessions simultanées (bail d'exécution) | simulé (identifiants de session forcés) | étape et reprise refusées pendant le bail ; reprise acceptée après expiration |
+| V7 | ntfy | **RÉEL** (6 envois) | « enregistree / prise en compte / traitee » avec l'identifiant et la priorité seulement ; aucun texte d'instruction (contrôle du journal `~/.local/state/fygo-boite/ntfy.log`) |
+| V9 | coût | réel + simulé | hook de 18 ms en moyenne ; 2 présentations pour 2 instructions, 0 réveil inutile |
+| — | quota : `StopFailure` | **RÉEL (historique)** | se déclenche bien sur `rate_limit` (journal ntfy des 26/11) |
+| — | reprise native après quota | **RÉEL (historique)** | transcription du 15/11 : « Usage limit reached · continuing automatically at 10:10pm », puis « Usage limit reset · Continuing automatically » et message injecté « Your claude.ai usage limit has reset. Continue the task… ». Ce message passe par `UserPromptSubmit` : les instructions en attente sont alors présentées |
+| — | réveils pendant un quota | simulé | 0 réveil après `StopFailure` ; instructions présentées à la reprise (`UserPromptSubmit`) |
+| V2 | réveil pendant l'inactivité (`FileChanged` + `asyncRewake`) | **À VALIDER** | les fichiers à surveiller (`watchPaths`) ne sont déclarés qu'au **démarrage d'une session** : impossible dans la session ouverte avant l'ajout des hooks |
+| V3 | compaction (`/compact`) | **À VALIDER** | commande du propriétaire |
+| V4 | fermeture, `claude --continue`, redémarrage | **À VALIDER** | commande du propriétaire |
+| V5 | vrai quota | **À VALIDER** | prochaine interruption naturelle (aucun épuisement provoqué) |
+| V8 | production FYGO | **RÉEL** | aucun fichier FYGO touché ; services actifs |
+
+**Procédure de validation restante (environ 5 minutes, peu de quota) :**
+1. `/exit`, puis `claude --continue` : SessionStart déclare la surveillance (V4, partie fermeture).
+2. Laisser Claude finir un tour. Dans un second terminal :
+   `fygo-boite deposer "ESSAI V2 : accuser réception puis terminer"`. Attendu : Claude se réveille seul en moins de
+   30 s (V2).
+3. Déposer une instruction normale, taper `/compact` avant qu'elle soit traitée. Attendu : elle est reproposée après la
+   compaction (V3).
+4. V5 se valide seul au prochain quota : `fygo-boite voir ID` montre l'historique, et `fygo-boite etat` la dernière
+   erreur d'API.
+
+## 13. Commandes du propriétaire (second terminal, compte compte-dev)
+
+```sh
+fygo-boite deposer "texte"                      # normale : fin du tour courant ou prochain message
+fygo-boite deposer --urgente "texte"            # au prochain lot d'appels d'outils (réveil si Claude est inactif)
+fygo-boite deposer --mission "texte"            # à l'ouverture de la prochaine session
+echo "texte long" | fygo-boite deposer          # texte lu sur l'entrée standard (4 000 caractères au plus)
+fygo-boite liste            # instructions ouvertes      fygo-boite liste --toutes   # historique complet
+fygo-boite voir ID          # détail et historique       fygo-boite annuler ID "motif"
+fygo-boite etat             # interrupteur, réveils, dernière erreur d'API, hooks présents
+fygo-boite relancer         # signal de réveil (si une instruction attend et que la session est ouverte)
+fygo-boite off | on         # INTERRUPTEUR immédiat
+```
+
+Commandes de Claude : `accepter`, `etape`, `reprendre`, `terminer`, `refuser`, `reconcilier` (`fygo-boite aide`).
+
+## 14. Limites et retour arrière
+
+**Limites :**
+- V2 à V5 ne sont pas encore validés en réel (§ 12).
+- Avec plusieurs sessions ouvertes, le fichier `session` désigne la dernière démarrée. Les commandes de Claude
+  utilisent `CLAUDE_CODE_SESSION_ID` quand il est présent, ce qui est le cas constaté.
+- La prise en compte reste déclarative : la consigne est en mémoire (`boite-instructions.md`) et elle est répétée dans
+  chaque injection.
+- Le bail de 10 min suppose des points d'étape réguliers pendant les longs travaux.
+- Les priorités apparaissent dans ntfy : elles ne sont pas confidentielles, mais restent visibles de quiconque lit le sujet public.
+
+**Retour arrière, du plus rapide au plus complet :**
+1. `fygo-boite off` : immédiat, hooks muets.
+2. `fygo-boite retirer-hooks` : retire les 6 hooks de la boîte et garde ntfy ; effet complet à la session suivante.
+   À défaut : `cp ~/backups/claude-settings.json-avant-boite-20261127 ~/.claude/settings.json`.
+3. Supprimer `~/.local/bin/fygo-boite`, et si on le souhaite le journal `~/.local/state/fygo-boite/`.

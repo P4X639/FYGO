@@ -11,9 +11,9 @@
 5. Réindexation sur base parallèle pour la récupération contextuelle (piste 4).
 
 ## Prochain agent (dans l'ordre)
-0000000000000000000000. **Boîte d'instructions asynchrone : étude faite (27/11)** — docs/V026-BOITE-INSTRUCTIONS.md,
-   prototype `~/experiments/v026-boite/boite.py` (essais T1–T10 réussis, rien installé ni activé). En attente des
-   décisions du § 10 (hooks dans settings.json, page locale, relance au retour d'un quota).
+0000000000000000000000. **Boîte d'instructions en service (27/11)** — `fygo-boite`, hooks dans ~/.claude/settings.json ;
+   V1, Stop, ntfy réels réussis ; V2 (réveil), V3 (compaction), V4 (reprise) : procédure § 12 de
+   docs/V026-BOITE-INSTRUCTIONS.md (geste du propriétaire) ; V5 au prochain quota naturel ; page du portail : plus tard.
 000000000000000000000. **Fichiers téléchargeables en production (27/11)** — docs/V025-LIVRABLES-CHAT.md : suivre les
    évènements `chat_livrable` (refus, durée, nombres non vérifiés) ; faire vérifier par le propriétaire le clic dans
    Open WebUI et l'ouverture dans un tableur ; pistes : liens de plus d'une heure, gabarits, graphiques (non demandés).

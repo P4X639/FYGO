@@ -1253,3 +1253,10 @@ FileChanged + asyncRewake) + journal local en ajout seul + commande de dépôt ;
 `~/experiments/v026-boite/boite.py`, essais T1–T10 réussis (concurrence, coupure, hooks simulés, double exécution,
 compaction, quota simulé). Non essayé en session réelle : FileChanged/asyncRewake (exige l'ajout des hooks, accord du
 propriétaire). Effort : 1,5 à 2 jours (2 à 3 avec une page locale).
+
+## Boîte d'instructions mise en service (27/11, accord du propriétaire)
+
+`~/.local/bin/fygo-boite` et 6 hooks dans `~/.claude/settings.json` (ntfy conservé ; sauvegarde
+`~/backups/claude-settings.json-avant-boite-20261127`). Réels : injection pendant le travail (`PostToolBatch`),
+présentation en fin de tour (`Stop`), double acceptation refusée, ntfy sans contenu. Restent V2–V5 (docs/V026 § 12).
+Interrupteur : `fygo-boite off` ; retrait : `fygo-boite retirer-hooks`.
