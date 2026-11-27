@@ -143,3 +143,16 @@ class TableauDeBord(unittest.TestCase):
         self.assertIn("if(!document.hidden)tick()", html)
         self.assertIn("visibilitychange", html)
         self.assertNotIn("setInterval(tick,15000)", html)
+
+
+class DelaiApprofondi(unittest.TestCase):
+    def test_facteur_seulement_pour_le_modele_approfondi(self):
+        from chat.experimental import facteur_delai
+        with mock.patch.dict(os.environ, {"FYGO_CHAT_APPROFONDI_FACTEUR": "2.5"}):
+            self.assertEqual(facteur_delai("qwen3.6-35b-a3b"), 2.5)
+            self.assertEqual(facteur_delai("gpt-oss-20b"), 1.0)          # mode rapide strictement inchangé
+            self.assertEqual(facteur_delai(None), 1.0)
+        with mock.patch.dict(os.environ, {"FYGO_CHAT_APPROFONDI_FACTEUR": "99"}):
+            self.assertEqual(facteur_delai("qwen3.6-35b-a3b"), 4.0)      # borné : la latence reste plafonnée
+        os.environ.pop("FYGO_CHAT_APPROFONDI_FACTEUR", None)
+        self.assertEqual(facteur_delai("qwen3.6-35b-a3b"), 1.0)          # par défaut : aucun changement
