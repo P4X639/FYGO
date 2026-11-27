@@ -1,0 +1,40 @@
+{
+ "jeu": "validation_set_13.json",
+ "questions": 40,
+ "comparees_a": 484,
+ "refusees": [],
+ "signalees": [
+  {
+   "id": "m-abs-01",
+   "motif": "similarité 0.60 avec validation_set_11.json:k-abs-01"
+  },
+  {
+   "id": "m-abs-01",
+   "motif": "similarité 0.60 avec validation_set_12.json:l-abs-01"
+  },
+  {
+   "id": "m-abs-03",
+   "motif": "similarité 0.50 avec validation_set_10.json:j-abs-03"
+  },
+  {
+   "id": "m-abs-03",
+   "motif": "similarité 0.50 avec validation_set_11.json:k-abs-03"
+  },
+  {
+   "id": "m-abs-03",
+   "motif": "similarité 0.50 avec validation_set_12.json:l-abs-03"
+  },
+  {
+   "id": "m-gen-01",
+   "motif": "similarité 0.50 avec validation_set_12.json:l-gen-01"
+  },
+  {
+   "id": "m-gen-01",
+   "motif": "similarité 0.50 avec validation_set_4.json:y-gen-02"
+  },
+  {
+   "id": "m-gen-03",
+   "motif": "similarité 0.62 avec validation_set_11.json:k-gen-03"
+  }
+ ]
+}

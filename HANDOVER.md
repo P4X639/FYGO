@@ -1169,3 +1169,12 @@ Sauvegarde : fygo-full-20261126-162927, vérifiée 14/14.
      - adaptateur : `documents_office = false`, puis `restart fygo-chat-adapter` ;
      - Open WebUI : `rm` du drop-in, `daemon-reload`, puis `restart fygo-chat`.
    - Copies : `~/backups/fygo.toml-avant-office-20261126` et `~/backups/openwebui.sh-avant-office-20261126`.
+
+## Mission V0.23 / V0.24 (nuit du 26 au 27/11, 20 h 40 → 8 h 40)
+
+**Reprise : commencer par `~/experiments/REGISTRE-CHANTIERS.md`.** Ce registre central indique, pour chaque chantier, la
+branche, le commit, la dernière action, la prochaine action et les risques. Une copie est versionnée sur la branche
+d'intégration `v023` (~/experiments/fygo-v023-integ).
+
+- **Production :** main 8cb992e, inchangée depuis la section 2 de la V0.23.
+- **Travaux interrompus le 26/11 vers 18 h :** commités en « travail interrompu » (0cd8eed, 0ef9d2a) ; rien de perdu.

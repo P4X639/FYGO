@@ -769,7 +769,7 @@ class AssistantExp(Assistant):
             return
         if model and model not in self.a.local_models():
             raise KeyError(model)
-        model = model or self.s.brain.pick("agent", "speed", "tools").name
+        model = model or os.environ.get("FYGO_CHAT_MODEL_FORCE") or self.s.brain.pick("agent", "speed", "tools").name   # V0.24 A : comparaison de modèles en essai seulement
         convo = str(body.get("chat_id") or "")[:64]
         question = text_of(msgs[-1]["content"])
         from chat import clarify
