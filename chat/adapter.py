@@ -510,6 +510,10 @@ class Adapter:
         gone = livrables.forget_request(self, body)     # V0.24 : « supprime mes documents » sans le chemin documents
         if gone:
             return gone
+        from chat import livrables_chat                 # V0.25 : fichier demandé dans le chat ([chat] livrables_formats)
+        made = livrables_chat.answer(self, body)
+        if made:
+            return made
         if not (documents.enabled() or websearch.enabled()):
             return None
 

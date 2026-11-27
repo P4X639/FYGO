@@ -3,7 +3,7 @@ ENTIÈREMENT résolue par FYGO (textes, tableaux de valeurs déjà vérifiées),
 
 Ce fichier n'est PAS importé par FYGO : son texte est exécuté par l'interpréteur de `[chat] livrables_python` (venv-docling :
 openpyxl 3.1, python-docx 1.2, python-pptx 1.0, MIT, déjà installés), sous bwrap sans réseau, spécification montée en lecture
-seule (`fygo.ingest.isolated`), plafonds de durée et de mémoire. Aucune formule, aucune macro, aucune image, aucun lien.
+seule (`fygo.ingest.isolated`), plafonds de durée et de mémoire. Aucune macro, aucune image, aucun lien ; seules formules : celles compilées par FYGO (V0.25).
 Sortie (dernière ligne) : JSON {"b64": fichier, "texte": texte relu, "cellules": valeurs relues des cellules XLSX}.
 """
 import base64
@@ -39,7 +39,9 @@ def xlsx(spec):
         for para in (s.get("texte") or "").split("\n"):
             if para.strip():
                 ws.append([para])
-    used = {"Synthèse"}
+        for pt in s.get("points") or []:
+            ws.append(["• " + pt])
+    used, poser = {"Synthèse"}, []
     for s in spec["sections"]:
         for t in s.get("tableaux") or []:
             base = "".join(c for c in (t.get("titre") or "Tableau") if c not in "[]:*?/\\")[:28].strip() or "Tableau"
@@ -54,11 +56,18 @@ def xlsx(spec):
             for r in t["lignes"]:
                 sh.append([v if isinstance(v, (int, float)) and not isinstance(v, bool) else ("" if v is None else str(v))
                            for v in r])
+            # V0.25 : formules COMPILÉES par FYGO (chat.livrables_chat, grammaire fermée), jamais écrites par le modèle
+            for j, f in (t.get("formules") or {}).items():
+                poser += [(sh, i + 2, int(j) + 1, "=" + e) for i, e in enumerate(f["excel"])]
+            for j, e in (t.get("total") or {}).items():
+                poser.append((sh, len(t["lignes"]) + 1, int(j) + 1, "=" + e))
     for sh in wb.worksheets:                          # aucune cellule ne doit être interprétée comme formule
         for row in sh.iter_rows():
             for c in row:
                 if isinstance(c.value, str) and c.value[:1] in "=+-@" and c.data_type == "f":
                     c.data_type = "s"
+    for sh, row, col, f in poser:                     # posées APRÈS la neutralisation : seules formules du fichier
+        sh.cell(row, col).value = f
     wb.properties.title = spec["titre"]
     wb.properties.creator = "FYGO OS"
     buf = io.BytesIO()
@@ -87,6 +96,8 @@ def docx(spec):
         for para in (s.get("texte") or "").split("\n"):
             if para.strip():
                 d.add_paragraph(para)
+        for pt in s.get("points") or []:
+            d.add_paragraph(pt, style="List Bullet")
         for t in s.get("tableaux") or []:
             if t.get("titre"):
                 d.add_paragraph(t["titre"]).runs[0].bold = True
@@ -119,7 +130,7 @@ def pptx(spec):
     s0.placeholders[1].text = "Document produit par FYGO OS"
     per = 12
     for s in spec["sections"]:
-        texte = (s.get("texte") or "").strip()
+        texte = "\n".join([x for x in [(s.get("texte") or "").strip()] if x] + list(s.get("points") or []))
         if texte or not s.get("tableaux"):
             sl = p.slides.add_slide(p.slide_layouts[1])
             sl.shapes.title.text = s.get("titre") or spec["titre"]
@@ -143,6 +154,9 @@ def pptx(spec):
                         for para in c.text_frame.paragraphs:
                             for run in para.runs:
                                 run.font.size = Pt(11)
+    for rid, rel in list(p.part.rels.items()):      # V0.25 : réglages d'imprimante binaires du gabarit par défaut retirés
+        if rel.reltype.endswith("/printerSettings"):
+            p.part.drop_rel(rid)
     buf = io.BytesIO()
     p.save(buf)
     data = buf.getvalue()
