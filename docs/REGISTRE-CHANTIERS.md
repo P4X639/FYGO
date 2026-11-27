@@ -190,6 +190,7 @@ action · risques.
 |---|---|
 | 26/11 16 h 29 | Début de la V0.23. Fusion de `v022-rc1` ; XLSX et PPTX activés. 4 sous-agents lancés |
 | 26/11 ≈ 18 h | Limite de 5 h atteinte : les 4 sous-agents sont arrêtés |
+| 27/11 5 h 30 | **Clôture.** A intégré (jeu 13 : 20b 88,3 %, qwen3.6 96,3 % mais lent, 120b 85 %) ; D intégré (27/30, 6/6 pannes) ; `v023-rc1` = daded47 (suite 1241 OK, Firefox ordinateur et mobile OK), récupérée dans le dépôt de production (branche `v023`, sans fusion) ; release-check main 11/11 ; production saine, aucune activation. Reprise : NIGHT_REPORT_V023_V024.md § Décisions |
 | 27/11 2 h 10 | C : 3e jeu neuf outils_v024b (65 scénarios, 6358484) : 91,4 % de bout en bout, 1 chiffre inventé, 4 réponses non prouvées → critères NON tenus. Décision du coordinateur : arrêt pour la nuit (3 itérations), outils désactivés, correctifs proposés au propriétaire |
 | 27/11 2 h | Intégration `v023` : E (d4fe815, 39a3dfe), B (cc946ba), C (code seul, outils DÉSACTIVÉS) ; suite complète 1211 OK. C relancé sur un 3e jeu neuf ≥ 60 (activation non autorisée sans lui) |
 | 27/11 1 h 40 | Limite de 5 h atteinte vers 23 h 30 : les 3 sous-agents (B, C, D) sont arrêtés, puis repris par message après la réinitialisation |
