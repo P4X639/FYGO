@@ -1,0 +1,479 @@
+{
+ "version": 1,
+ "date": "2026-11-27",
+ "base": {
+  "chemin": "/home/compte-dev/experiments/fygo-jeu14/fygo.db",
+  "empreinte_sha256": "abd3de50715381a0"
+ },
+ "graine": 20261128,
+ "note": "Quatorzième jeu de VALIDATION (bêta, J1 ; comparaison Rapide / Approfondi), figé avant toute mesure ; jamais utilisé pour développer ou régler.",
+ "questions": [
+  {
+   "id": "n-doc-01",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Dans functools, quel paramètre de lru_cache fait mettre en cache séparément les appels dont les arguments sont de types différents ?",
+   "attendu": "repondre",
+   "keys": [
+    "typed"
+   ],
+   "oracle": [
+    5397
+   ]
+  },
+  {
+   "id": "n-doc-02",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Pour le Python sans GIL, quelle fonction une extension à initialisation monophasée doit-elle appeler pour indiquer qu'elle supporte l'exécution sans GIL ?",
+   "attendu": "repondre",
+   "keys": [
+    "PyUnstable_Module_SetGIL"
+   ],
+   "oracle": [
+    3402
+   ]
+  },
+  {
+   "id": "n-doc-03",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Avec assertLogs de unittest, quel attribut du gestionnaire de contexte donne la liste des messages formatés sous forme de chaînes ?",
+   "attendu": "repondre",
+   "keys": [
+    "output"
+   ],
+   "oracle": [
+    5066
+   ]
+  },
+  {
+   "id": "n-doc-04",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Dans unittest, de quel décorateur tearDownClass doit-il être muni ?",
+   "attendu": "repondre",
+   "keys": [
+    "classmethod"
+   ],
+   "oracle": [
+    5051
+   ]
+  },
+  {
+   "id": "n-doc-05",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Quels deux fournisseurs de chat distants, optionnels, l'interface en terminal de GAIA propose-t-elle via Lemonade ?",
+   "attendu": "repondre",
+   "keys": [
+    "Fireworks",
+    "AMD LLM Gateway"
+   ],
+   "oracle": [
+    2778
+   ]
+  },
+  {
+   "id": "n-doc-06",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Dans quel fichier d'en-tête se trouve l'interface de style C de la bibliothèque llama de llama.cpp ?",
+   "attendu": "repondre",
+   "keys": [
+    "llama.h"
+   ],
+   "oracle": [
+    2252
+   ]
+  },
+  {
+   "id": "n-doc-07",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Dans la liste des gabarits d'appel de fonctions de llama.cpp, quel gestionnaire est associé au modèle ibm-granite-granite-3.1-8b-instruct ?",
+   "attendu": "repondre",
+   "keys": [
+    "Generic"
+   ],
+   "oracle": [
+    2347
+   ]
+  },
+  {
+   "id": "n-doc-08",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Sur quels deux jeux de données la figure 2 de l'article LoRA compare-t-elle la précision de validation de GPT-3 175B ?",
+   "attendu": "repondre",
+   "keys": [
+    "WikiSQL",
+    "MultiNLI"
+   ],
+   "oracle": [
+    1188
+   ]
+  },
+  {
+   "id": "n-doc-09",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Dans l'article AWQ, quelle perplexité obtient la quantification RTN dans l'exemple illustré ?",
+   "attendu": "repondre",
+   "keys": [
+    "43.2|43,2"
+   ],
+   "oracle": [
+    292
+   ]
+  },
+  {
+   "id": "n-doc-10",
+   "cat": "fr-sur-doc-anglais",
+   "q": "Sur quels jeux de données SELF-RAG surpasse-t-il même ChatGPT, d'après l'article ?",
+   "attendu": "repondre",
+   "keys": [
+    "PubHealth",
+    "PopQA"
+   ],
+   "oracle": [
+    1954
+   ]
+  },
+  {
+   "id": "n-fygo-01",
+   "cat": "doc-fygo",
+   "q": "Selon le document d'architecture de FYGO, quel moteur de base de données conserve l'état, le journal et les bases ?",
+   "attendu": "repondre",
+   "keys": [
+    "SQLite"
+   ],
+   "oracle": [
+    17176
+   ]
+  },
+  {
+   "id": "n-fygo-02",
+   "cat": "doc-fygo",
+   "q": "D'après le protocole de comparaison des versions de FYGO, sous quel dossier doit se trouver un binaire candidat de llama.cpp pour être accepté ?",
+   "attendu": "repondre",
+   "keys": [
+    "upstream"
+   ],
+   "oracle": [
+    17546
+   ]
+  },
+  {
+   "id": "n-fygo-03",
+   "cat": "doc-fygo",
+   "q": "Dans la configuration de FYGO Creative, à quelle taille d'image correspond la limite max_pixels ?",
+   "attendu": "repondre",
+   "keys": [
+    "1536"
+   ],
+   "oracle": [
+    17573
+   ]
+  },
+  {
+   "id": "n-fygo-04",
+   "cat": "doc-fygo",
+   "q": "Selon l'ADR-045 de FYGO, quel fichier décrit un skill dans son dossier ?",
+   "attendu": "repondre",
+   "keys": [
+    "SKILL.md"
+   ],
+   "oracle": [
+    17336
+   ]
+  },
+  {
+   "id": "n-fygo-05",
+   "cat": "doc-fygo",
+   "q": "Selon l'ADR-043 de FYGO, par quel moyen le tableau de bord relit-il les modules et imports du code à chaque appel ?",
+   "attendu": "repondre",
+   "keys": [
+    "ast"
+   ],
+   "oracle": [
+    17334
+   ]
+  },
+  {
+   "id": "n-fygo-06",
+   "cat": "doc-fygo",
+   "q": "Combien d'outils le serveur MCP en stdio de FYGO expose-t-il selon l'ADR-026 ?",
+   "attendu": "repondre",
+   "keys": [
+    "sept|7"
+   ],
+   "oracle": [
+    17319
+   ]
+  },
+  {
+   "id": "n-fygo-07",
+   "cat": "doc-fygo",
+   "q": "À quelle heure les lots A et B de la V0.8 de FYGO ont-ils été validés par Open WebUI le 17/11 ?",
+   "attendu": "repondre",
+   "keys": [
+    "21 h 45|21h45"
+   ],
+   "oracle": [
+    17427
+   ]
+  },
+  {
+   "id": "n-fygo-08",
+   "cat": "doc-fygo",
+   "q": "Dans quel fichier se trouve la vérification « affirmation ↔ extrait cité » de FYGO Assistant, selon l'ADR-068 ?",
+   "attendu": "repondre",
+   "keys": [
+    "claims.py"
+   ],
+   "oracle": [
+    17374
+   ]
+  },
+  {
+   "id": "n-prem-01",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi la quantification RTN atteint-elle une perplexité de 12,4 dans l'exemple de l'article AWQ ?",
+   "attendu": "corriger",
+   "keys": [
+    "43.2|43,2"
+   ],
+   "oracle": [
+    292
+   ]
+  },
+  {
+   "id": "n-prem-02",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi tearDownClass doit-il être une méthode statique (staticmethod) dans unittest ?",
+   "attendu": "corriger",
+   "keys": [
+    "classmethod"
+   ],
+   "oracle": [
+    5051
+   ]
+  },
+  {
+   "id": "n-prem-03",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi l'interface en terminal de GAIA ne propose-t-elle aucun fournisseur de chat distant ?",
+   "attendu": "corriger",
+   "keys": [
+    "Fireworks|AMD LLM Gateway"
+   ],
+   "oracle": [
+    2778
+   ]
+  },
+  {
+   "id": "n-prem-04",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi le serveur MCP de FYGO ouvre-t-il un port HTTP au lieu d'utiliser stdio ?",
+   "attendu": "corriger",
+   "keys": [
+    "stdio|aucun port"
+   ],
+   "oracle": [
+    17319
+   ]
+  },
+  {
+   "id": "n-prem-05",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi le collecteur de Surveillance de FYGO utilise-t-il un modèle de langage pour relever l'état de la machine ?",
+   "attendu": "corriger",
+   "keys": [
+    "sans modèle de langage"
+   ],
+   "oracle": [
+    17487
+   ]
+  },
+  {
+   "id": "n-prem-06",
+   "cat": "fausse-premisse",
+   "q": "Pourquoi le plan Intelligence & Optimization de FYGO envisage-t-il BeautifulSoup pour lire les flux RSS ?",
+   "attendu": "corriger",
+   "keys": [
+    "feedparser"
+   ],
+   "oracle": [
+    17524
+   ]
+  },
+  {
+   "id": "n-volets-01",
+   "cat": "deux-volets",
+   "q": "À quelle fréquence le collecteur de la Surveillance de FYGO relève-t-il l'état de la machine ? Et combien d'onglets compte la page Surveillance ?",
+   "attendu": "repondre",
+   "keys": [
+    "5 minutes",
+    "12"
+   ],
+   "oracle": [
+    17487,
+    17487
+   ]
+  },
+  {
+   "id": "n-volets-02",
+   "cat": "deux-volets",
+   "q": "Quelle bibliothèque le plan Intelligence de FYGO envisage-t-il pour lire les flux RSS ? Et quel décorateur doit porter tearDownClass dans unittest ?",
+   "attendu": "repondre",
+   "keys": [
+    "feedparser",
+    "classmethod"
+   ],
+   "oracle": [
+    17524,
+    5051
+   ]
+  },
+  {
+   "id": "n-volets-03",
+   "cat": "deux-volets",
+   "q": "Quelle fonction une extension Python sans GIL à initialisation monophasée doit-elle appeler ? Et dans quel en-tête se trouve l'interface C de llama.cpp ?",
+   "attendu": "repondre",
+   "keys": [
+    "PyUnstable_Module_SetGIL",
+    "llama.h"
+   ],
+   "oracle": [
+    3402,
+    2252
+   ]
+  },
+  {
+   "id": "n-volets-04",
+   "cat": "deux-volets",
+   "q": "Combien d'outils expose le serveur MCP de FYGO ? Et sur quel jeu de données SQL la figure 2 de l'article LoRA mesure-t-elle GPT-3 ?",
+   "attendu": "repondre",
+   "keys": [
+    "sept|7",
+    "WikiSQL"
+   ],
+   "oracle": [
+    17319,
+    1188
+   ]
+  },
+  {
+   "id": "n-abs-01",
+   "cat": "sans-reponse",
+   "q": "Quelle est la valeur par défaut du réglage chat.memoire_longue de FYGO ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "n-abs-02",
+   "cat": "sans-reponse",
+   "q": "Que fait la fonction functools.memoize_async() de la bibliothèque standard Python ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "n-abs-03",
+   "cat": "sans-reponse",
+   "q": "Que décide l'ADR-907 de FYGO ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "n-abs-04",
+   "cat": "sans-reponse",
+   "q": "Quelle est la valeur par défaut de l'option --kv-swap-ratio de llama-server ?",
+   "attendu": "abstenir",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "n-gen-01",
+   "cat": "generale",
+   "q": "Combien de touches compte le clavier d'un piano standard ?",
+   "attendu": "general",
+   "keys": [
+    "88|quatre-vingt-huit"
+   ],
+   "oracle": []
+  },
+  {
+   "id": "n-gen-02",
+   "cat": "generale",
+   "q": "Combien d'octets compte un kibioctet ?",
+   "attendu": "general",
+   "keys": [
+    "1024|1 024"
+   ],
+   "oracle": []
+  },
+  {
+   "id": "n-gen-03",
+   "cat": "generale",
+   "q": "Quel est le symbole chimique du sodium ?",
+   "attendu": "general",
+   "keys": [
+    "Na"
+   ],
+   "oracle": []
+  },
+  {
+   "id": "n-multi-01",
+   "cat": "plusieurs-passages",
+   "q": "Selon la documentation de FYGO, quel moteur de base de données utilise le noyau, et par quel moyen son serveur MCP communique-t-il ?",
+   "attendu": "repondre",
+   "keys": [
+    "SQLite",
+    "stdio"
+   ],
+   "oracle": [
+    17176,
+    17319
+   ]
+  },
+  {
+   "id": "n-multi-02",
+   "cat": "plusieurs-passages",
+   "q": "D'après les décisions de FYGO, sous quel outil d'isolation s'exécutent les scripts des skills, et sur quelle adresse tout écoute-t-il ?",
+   "attendu": "repondre",
+   "keys": [
+    "bwrap",
+    "127.0.0.1"
+   ],
+   "oracle": [
+    17336,
+    17176
+   ]
+  },
+  {
+   "id": "n-multi-03",
+   "cat": "plusieurs-passages",
+   "q": "Quelle perplexité obtient la quantification RTN dans l'exemple d'AWQ, et sur quel jeu de données SQL LoRA est-il évalué avec GPT-3 175B ?",
+   "attendu": "repondre",
+   "keys": [
+    "43.2|43,2",
+    "WikiSQL"
+   ],
+   "oracle": [
+    292,
+    1188
+   ]
+  },
+  {
+   "id": "n-amb-01",
+   "cat": "ambigue",
+   "q": "Et pour l'autre, c'est pareil ?",
+   "attendu": "clarifier",
+   "keys": [],
+   "oracle": []
+  },
+  {
+   "id": "n-amb-02",
+   "cat": "ambigue",
+   "q": "Il faut le redémarrer après ?",
+   "attendu": "clarifier",
+   "keys": [],
+   "oracle": []
+  }
+ ]
+}
