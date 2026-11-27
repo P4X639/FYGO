@@ -201,11 +201,11 @@ class Adapter:
 
     def simple_models(self) -> list[dict]:
         from chat.assistant import NAME
-        out = [{"id": NAME, "name": "FYGO", "info": {"meta": {"description": "Réponses rapides, avec les sources de vos documents, fichiers et missions."}}}]
+        out = [{"id": NAME, "name": "FYGO", "info": {"meta": {"description": "Réponses rapides, qui citent vos documents ; fichiers et missions."}}}]
         deep = os.environ.get("FYGO_CHAT_APPROFONDI", "qwen3.6-35b-a3b")
         if deep in self.local_models():
             out.append({"id": f"{NAME}/{deep}", "name": "FYGO approfondi",
-                        "info": {"meta": {"description": "Plus lent, pour les questions difficiles. Mêmes sources et mêmes contrôles."}}})
+                        "info": {"meta": {"description": "Plus lent, pour les questions difficiles. Mêmes documents et mêmes contrôles."}}})
         out.append({"id": "fygo-fast", "name": "FYGO sans documents",
                     "info": {"meta": {"description": "Conversation rapide, sans consulter vos documents."}}})
         return out

@@ -30,6 +30,7 @@ class SelecteurSimple(unittest.TestCase):
         self.assertEqual(ms[0]["id"], "fygo-assistant")                       # D2 : modèle rapide inchangé (choisi par Brain)
         for m in ms:
             self.assertTrue(m["info"]["meta"]["description"])
+            self.assertNotIn("sources", m["info"]["meta"]["description"])     # A3 : descriptions sans jargon
 
     def test_simple_sans_modele_approfondi_disponible(self):
         with mock.patch.dict(os.environ, {"FYGO_CHAT_MODELES": "simple"}):
