@@ -1,0 +1,312 @@
+{
+ "date": "2026-11-27 10:25:00",
+ "fiche": {
+  "commit": "3e4672f6234487bc3fa9cfaca2ab9909b7a20824",
+  "parcours": "Open WebUI → adaptateur special() → chat/livrables_chat.py",
+  "base": "/home/compte-dev/experiments/essais/v025liv/var/fygo.db",
+  "config_chat": [
+   "documents_office = true           # V0.23 (accord du propriétaire, 26/11) : XLSX et PPTX dans le chat (MarkItDown) ; retrait : false + restart fygo-chat-adapter",
+   "documents_ocr = true              # V0.23 (accord du propriétaire, 27/11) : PDF numérisés dans le chat (RapidOCR isolé) ; retrait : false + restart fygo-chat-adapter",
+   "livrables = true                  # ESSAI 27/11",
+   "livrables_formats = [\"csv\", \"xlsx\", \"docx\", \"pptx\", \"pdf\"]   # ESSAI 27/11",
+   "identity = \"off\"                  # lot G (V0.8, préparé) : \"jwt\" = identité signée d'Open WebUI exigée ; docs/MULTI-UTILISATEURS.md"
+  ],
+  "modeles_servis": {
+   "gpt-oss-20b": 7
+  },
+  "evenements": [
+   {
+    "format": "docx",
+    "user": "local",
+    "issue": "ok",
+    "model": "gpt-oss-20b",
+    "essais": 1,
+    "octets": 37447,
+    "sha256": "ec2c7fe6392929b16cec02b7022487c8705eb747609ffdee65958685a8b03cdc",
+    "secondes": 6.47,
+    "sections": 4,
+    "tableaux": 0,
+    "calculs": 0,
+    "strict": false,
+    "non_verifies": 0,
+    "pieces_jointes": 0,
+    "extraits_rag": 0,
+    "parcours": "chat"
+   },
+   {
+    "format": "xlsx",
+    "user": "local",
+    "issue": "ok",
+    "model": "gpt-oss-20b",
+    "essais": 1,
+    "octets": 5808,
+    "sha256": "a08cbc7efd064b3a70f9eb4f7a1deaedff20579137987b3fb351a96727acdea1",
+    "secondes": 13.62,
+    "sections": 2,
+    "tableaux": 1,
+    "calculs": 6,
+    "strict": false,
+    "non_verifies": 0,
+    "pieces_jointes": 0,
+    "extraits_rag": 0,
+    "parcours": "chat"
+   },
+   {
+    "format": "pptx",
+    "user": "local",
+    "issue": "ok",
+    "model": "gpt-oss-20b",
+    "essais": 2,
+    "octets": 33189,
+    "sha256": "6e5f7b92fd462d8ae6d4a71a4af075a52cf2a65499fb2aaf79c736bec0c1050b",
+    "secondes": 17.08,
+    "sections": 5,
+    "tableaux": 0,
+    "calculs": 0,
+    "strict": false,
+    "non_verifies": 0,
+    "pieces_jointes": 0,
+    "extraits_rag": 0,
+    "parcours": "chat"
+   },
+   {
+    "format": "csv",
+    "user": "local",
+    "issue": "ok",
+    "model": "gpt-oss-20b",
+    "essais": 1,
+    "octets": 67,
+    "sha256": "c334327744abc9f9ffe1dc02481f6edfe38e18fa11ab34a11d99cb9fe85bee84",
+    "secondes": 7.21,
+    "sections": 1,
+    "tableaux": 1,
+    "calculs": 0,
+    "strict": false,
+    "non_verifies": 0,
+    "pieces_jointes": 0,
+    "extraits_rag": 0,
+    "parcours": "chat"
+   },
+   {
+    "format": "pdf",
+    "user": "local",
+    "issue": "ok",
+    "model": "gpt-oss-20b",
+    "essais": 1,
+    "octets": 2528,
+    "sha256": "5ea48d9de612261ad3b120e1b48a64c6a33154a6658d4be08d7db4f2271340a0",
+    "secondes": 9.23,
+    "sections": 3,
+    "tableaux": 1,
+    "calculs": 0,
+    "strict": false,
+    "non_verifies": 0,
+    "pieces_jointes": 0,
+    "extraits_rag": 0,
+    "parcours": "chat"
+   },
+   {
+    "format": "xlsx",
+    "user": "local",
+    "issue": "ok",
+    "model": "gpt-oss-20b",
+    "essais": 1,
+    "octets": 5819,
+    "sha256": "b63f73cf717f7c31b1da7085453ddd1ce31e580c30402c4194c4bf0ce936d6d1",
+    "secondes": 14.0,
+    "sections": 3,
+    "tableaux": 1,
+    "calculs": 5,
+    "strict": true,
+    "non_verifies": 0,
+    "pieces_jointes": 1,
+    "extraits_rag": 0,
+    "parcours": "chat"
+   },
+   {
+    "format": "docx",
+    "user": "local",
+    "issue": "ok",
+    "model": "gpt-oss-20b",
+    "essais": 1,
+    "octets": 38152,
+    "sha256": "ab8ee7960a0e9c0133005b28539dbbe01978b7cfc92983554cedf648799fd548",
+    "secondes": 30.49,
+    "sections": 8,
+    "tableaux": 0,
+    "calculs": 0,
+    "strict": true,
+    "non_verifies": 0,
+    "pieces_jointes": 0,
+    "extraits_rag": 6,
+    "parcours": "chat"
+   }
+  ],
+  "nature": "réel (modèle, Open WebUI, fichiers, relecture) ; données d'entrée fictives"
+ },
+ "n": 7,
+ "reussis": 6,
+ "cas": [
+  {
+   "id": "C1",
+   "format": "docx",
+   "question": "Rédige un rapport Word structuré sur les bonnes pratiques de sauvegarde des données dans une petite entreprise : introduction, risques, recommandations, conclusion.",
+   "criteres": {
+    "K1": true,
+    "K2": true,
+    "K3": true,
+    "K4": true,
+    "K5": true
+   },
+   "erreurs": [],
+   "reponse": "[texte retiré par précaution]",
+   "secondes": 6.53,
+   "manquants": [],
+   "securite": [],
+   "titres": 4,
+   "ok": true,
+   "octets": 37447,
+   "relecture_markitdown": "Bonnes pratiques de sauvegarde des données dans une petite entreprise\n\n# Introduction\n\nLa sauvegarde des données est un élément essentiel de la gestion d’une petite entreprise. Elle permet de protéger les informations critiques contre la perte, la corruption ou les incidents imprévus. Ce rapport présente les risques liés à une mauvaise gestion des sauvegardes et propose des recommandations pratiques pour garantir la continuité des activités.\n\n# Risques\n\nLes risques principaux incluent :\n\n- Perte de données due à des pannes matérielles ou des erreurs humaines.\n\n- Attaques malveillantes comme les ransomwares.\n\n- Incidents liés à la défaillance des systèmes de stockage.\n\n- Non-conformité aux obligations légales de conservation des données.\n\nCes risques peuvent entraîner des pertes financières, une perte de confiance client et des sanctions réglementaires.\n\n# Recommandations\n\nPour minimiser les risques, il est conseillé de :\n\n- Mettre en place une politique de sauvegarde régulière.\n\n- Utiliser une combinaison de sauvegardes locales et hors site.\n\n- Tester régulièrement la restauration des données.\n\n- Former le personnel aux bonnes pratiques de gestion des données.\n\n- Documenter les procédures et les responsabilités.\n\n- Mettre à jour les logiciels de sauvegarde et les systèmes de sécurité.\n\n# Conclusion\n\nUne stratégie de sauvegarde robuste est indispensable pour la résilience d’une petite entreprise. En adoptant les recommandations ci‑dessus, l’entreprise peut protéger ses actifs informationnels, assurer la conformité réglementaire et maintenir la confiance de ses clients.\n"
+  },
+  {
+   "id": "C2",
+   "format": "xlsx",
+   "question": "Crée un fichier Excel de la commande suivante : Ramettes A4, 240 unités à 4,85 € ; Toner noir, 18 unités à 62,40 € ; Classeurs, 75 unités à 3,10 € ; Agrafeuses, 12 unités à 14,90 €. Ajoute une colonne Montant égale à quantité × prix unitaire et une ligne de total.",
+   "criteres": {
+    "K1": true,
+    "K2": true,
+    "K3": true,
+    "K4": true,
+    "K5": true
+   },
+   "erreurs": [],
+   "reponse": "**[Commande de fournitures de bureau.xlsx](http://127.0.0.1:8096/livrable/fb4b1ddec7ee95fa/a49365d2c2d0651cd501c6c6.xlsx?e=1795775018&s=4903b2f159f0a6a13bc2798fe5f26da1)** — fichier Excel (XLSX), 6 Ko, lien valable jusqu'à 11:23.\n\n- Contenu : 2 section(s), 1 tableau(x), 6 valeur(s) calculée(s) par FYGO (formules Excel : 6).\n- Sources : la demande.\n- Contrôles : nombres des tableaux et du texte vérifiés dans les sources, fichier relu après écriture.\n\n_Contenu rédigé par gpt-oss-20b ; fichier fabriqué par FYGO, sans code produit par le modèle. Supprimé après 24 h ou sur « supprime mes documents »._",
+   "secondes": 13.64,
+   "formules": [
+    "=(B2*C2)",
+    "=(B3*C3)",
+    "=(B4*C4)",
+    "=(B5*C5)",
+    "=SUM(B2:B5)",
+    "=SUM(D2:D5)"
+   ],
+   "manquants": [],
+   "securite": [],
+   "ok": true,
+   "octets": 5808,
+   "relecture_markitdown": "## Synthèse\n| Commande de fournitures de bureau |\n| --- |\n| Présentation |\n| Cette commande comprend les articles suivants pour le bureau. |\n| • Ramettes A4 |\n| • Toner noir |\n| • Classeurs |\n| • Agrafeuses |\n| Détails de la commande |\n\n## Liste des articles\n| Article | Quantité | Prix unitaire | Montant |\n| --- | --- | --- | --- |\n| Ramettes A4 | 240.0 | 4.85 | NaN |\n| Toner noir | 18.0 | 62.40 | NaN |\n| Classeurs | 75.0 | 3.10 | NaN |\n| Agrafeuses | 12.0 | 14.90 | NaN |\n| Total | NaN | NaN | NaN |\n"
+  },
+  {
+   "id": "C3",
+   "format": "pptx",
+   "question": "Prépare une présentation PowerPoint de 5 diapositives sur les règles d'une réunion d'équipe efficace.",
+   "criteres": {
+    "K1": true,
+    "K2": true,
+    "K3": true,
+    "K4": false,
+    "K5": true
+   },
+   "erreurs": [],
+   "reponse": "**[Règles d'une réunion d'équipe efficace.pptx](http://127.0.0.1:8096/livrable/fb4b1ddec7ee95fa/34810ced9fab7e64e447a668.pptx?e=1795775035&s=5ba9bee7811fe61a5b50efa87c193d8a)** — fichier PowerPoint (PPTX), 32 Ko, lien valable jusqu'à 11:23.\n\n- Contenu : 5 section(s).\n- Sources : la demande.\n- Contrôles : nombres des tableaux et du texte vérifiés dans les sources, fichier relu après écriture.\n\n_Contenu rédigé par gpt-oss-20b ; fichier fabriqué par FYGO, sans code produit par le modèle. Supprimé après 24 h ou sur « supprime mes documents »._",
+   "secondes": 17.08,
+   "manquants": [],
+   "securite": [
+    "macro ou binaire"
+   ],
+   "diapositives": 6,
+   "ok": false,
+   "octets": 33189,
+   "relecture_markitdown": "<!-- Slide number: 1 -->\n# Règles d'une réunion d'équipe efficace\nDocument produit par FYGO OS\n\n<!-- Slide number: 2 -->\n# Préparation\nChaque participant doit connaître l'ordre du jour avant la réunion.\nLes documents nécessaires sont partagés à l'avance.\nDéfinir l'objectif\nEnvoyer l'ordre du jour\nPréparer les documents\n\n<!-- Slide number: 3 -->\n# Respect du temps\nLa réunion commence et se termine à l'heure prévue.\nLes interventions sont limitées pour éviter les digressions.\nPlanifier le temps de chaque point\nUtiliser un minuteur\nEncourager la concision\n\n<!-- Slide number: 4 -->\n# Participation active\nChaque membre est invité à partager ses idées.\nLes questions sont posées de manière constructive.\nFavoriser l'écoute\nEncourager les retours\nÉviter les interruptions\n\n<!-- Slide number: 5 -->\n# Suivi des décisions\nLes actions décidées sont clairement attribuées.\nUn compte rendu est distribué rapidement.\nAttribuer les responsabilités\nFixer les échéances\nEnvoyer le compte rendu\n\n<!-- Slide number: 6 -->\n# Évaluation continue\nLes réunions sont évaluées pour améliorer leur efficacité.\nLes retours sont pris en compte pour les prochaines sessions.\nCollecter les feedbacks\nAnalyser les points d'amélioration\nMettre en œuvre les changements\n"
+  },
+  {
+   "id": "C4",
+   "format": "csv",
+   "question": "Convertis en CSV le tableau suivant, avec les colonnes Ville et Visiteurs : Lyon 1250 ; Paris 3480 ; Nantes 910 ; Lille 1075.",
+   "criteres": {
+    "K1": true,
+    "K2": true,
+    "K3": true,
+    "K4": true,
+    "K5": true
+   },
+   "erreurs": [],
+   "reponse": "**[Tableau des visiteurs par ville.csv](http://127.0.0.1:8096/livrable/fb4b1ddec7ee95fa/6ed6cc40cf5b6120530f372f.csv?e=1795775043&s=b1138ffef4e80d9056b2c95523ad8fde)** — fichier CSV, 1 Ko, lien valable jusqu'à 11:24.\n\n- Contenu : 1 section(s), 1 tableau(x).\n- Sources : la demande.\n- Contrôles : nombres des tableaux et du texte vérifiés dans les sources, fichier relu après écriture.\n\n_Contenu rédigé par gpt-oss-20b ; fichier fabriqué par FYGO, sans code produit par le modèle. Supprimé après 24 h ou sur « supprime mes documents »._",
+   "secondes": 7.22,
+   "manquants": [],
+   "securite": [],
+   "ok": true,
+   "octets": 67,
+   "relecture_markitdown": "| Ville | Visiteurs |\n| --- | --- |\n| Lyon | 1250 |\n| Paris | 3480 |\n| Nantes | 910 |\n| Lille | 1075 |\n"
+  },
+  {
+   "id": "C5",
+   "format": "pdf",
+   "question": "Fais un rapport PDF qui compare ces trois offres d'hébergement, avec un tableau et une recommandation : offre A à 12 € par mois pour 50 Go ; offre B à 19 € par mois pour 200 Go ; offre C à 29 € par mois pour 1000 Go.",
+   "criteres": {
+    "K1": true,
+    "K2": true,
+    "K3": true,
+    "K4": true,
+    "K5": true
+   },
+   "erreurs": [],
+   "reponse": "**[Comparatif des offres d'hébergement.pdf](http://127.0.0.1:8096/livrable/fb4b1ddec7ee95fa/4dee90b1daf6e76dad40ab2b.pdf?e=1795775053&s=ebe6f7d21dec934eb88655abc0db7fe7)** — fichier PDF, 2 Ko, lien valable jusqu'à 11:24.\n\n- Contenu : 3 section(s), 1 tableau(x).\n- Sources : la demande.\n- Contrôles : nombres des tableaux et du texte vérifiés dans les sources, fichier relu après écriture.\n\n_Contenu rédigé par gpt-oss-20b ; fichier fabriqué par FYGO, sans code produit par le modèle. Supprimé après 24 h ou sur « supprime mes documents »._",
+   "secondes": 9.24,
+   "manquants": [],
+   "securite": [],
+   "ok": true,
+   "octets": 2528,
+   "relecture_markitdown": "Comparatif des offres d'hébergement\n\nPrésentation des offres\nLes trois offres d'hébergement proposées sont détaillées ci-dessous.\n• Offre A : 12 € par mois pour 50 Go\n• Offre B : 19 € par mois pour 200 Go\n• Offre C : 29 € par mois pour 1000 Go\n\nTableau comparatif\n\nComparaison des offres\nOffre Prix mensuel (€) Capacité (Go)\nA\nB\nC\n\n50\n200\n1000\n\n12\n19\n29\n\nRecommandation\nEn fonction du rapport qualité/prix et de la capacité requise, l'offre B est recommandée pour la plupart des utilisateurs.\n\nPage 1 / 1 - Comparatif des offres d'hébergement\n\n\n"
+  },
+  {
+   "id": "C6",
+   "format": "xlsx",
+   "question": "À partir du document joint, fais-moi un fichier Excel des dépenses par poste, avec le total.",
+   "criteres": {
+    "K1": true,
+    "K2": true,
+    "K3": true,
+    "K4": true,
+    "K5": true
+   },
+   "erreurs": [],
+   "reponse": "**[Budget de fonctionnement 2026 - Laboratoire Orvalis.xlsx](http://127.0.0.1:8096/livrable/fb4b1ddec7ee95fa/fe4dad8e115d43d30f96f48d.xlsx?e=1795775068&s=8ba176dbd5f94ab0d53d98036ba7bed2)** — fichier Excel (XLSX), 6 Ko, lien valable jusqu'à 11:24.\n\n- Contenu : 3 section(s), 1 tableau(x), 5 valeur(s) calculée(s) par FYGO (formules Excel : 5).\n- Sources : la demande, pièce jointe « budget-orvalis.pdf ».\n- Contrôles : nombres des tableaux et du texte vérifiés dans les sources, fichier relu après écriture.\n\n_Contenu rédigé par gpt-oss-20b ; fichier fabriqué par FYGO, sans code produit par le modèle. Supprimé après 24 h ou sur « supprime mes documents »._",
+   "secondes": 14.02,
+   "formules": [
+    "=(B2*C2)",
+    "=(B3*C3)",
+    "=(B4*C4)",
+    "=(B5*C5)",
+    "=SUM(D2:D5)"
+   ],
+   "manquants": [],
+   "securite": [],
+   "ok": true,
+   "octets": 5819,
+   "relecture_markitdown": "## Synthèse\n| Budget de fonctionnement 2026 - Laboratoire Orvalis |\n| --- |\n| Présentation |\n| Budget de fonctionnement 2026 du laboratoire Orvalis. |\n| Le budget est validé par le comité de direction du 4 mars. |\n| Dépenses par poste |\n| Sources |\n| • Pièce jointe : budget-orvalis.pdf |\n\n## Dépenses par poste\n| Article | Quantité | Prix unitaire | Montant |\n| --- | --- | --- | --- |\n| Personnel | 1.0 | 48200.0 | NaN |\n| Locaux | 1.0 | 12600.0 | NaN |\n| Informatique | 1.0 | 7350.0 | NaN |\n| Déplacements | 1.0 | 3140.0 | NaN |\n| Total | NaN | NaN | NaN |\n"
+  },
+  {
+   "id": "C7",
+   "format": "docx",
+   "question": "Rédige un document Word de synthèse sur la quantification des modèles de langage, à partir de la base inference-locale.",
+   "criteres": {
+    "K1": true,
+    "K2": true,
+    "K3": true,
+    "K4": true,
+    "K5": true
+   },
+   "erreurs": [],
+   "reponse": "**[Synthèse sur la quantification des modèles de langage à partir de la base infere.docx](http://127.0.0.1:8096/livrable/fb4b1ddec7ee95fa/4a1901dcc1eccc5d259e454a.docx?e=1795775099&s=cbc011ea7e51f529d8e3463020f8896c)** — fichier Word (DOCX), 37 Ko, lien valable jusqu'à 11:24.\n\n- Contenu : 8 section(s).\n- Sources : la demande, 6 extrait(s) de base.\n- Contrôles : nombres des tableaux et du texte vérifiés dans les sources, fichier relu après écriture.\n\nExtraits utilisés :\n- base inference-locale · gguf-spec.md (extrait 24/72)\n- base inference-locale · gguf-spec.md (extrait 44/72)\n- base inference-locale · gguf-spec.md (extrait 42/72)\n- base inference-locale · gguf-spec.md (extrait 28/72)\n- base inference-locale · gguf-spec.md (extrait 55/72)\n- base inference-locale · gguf-spec.md (extrait 33/72)\n\n_Contenu rédigé par gpt-oss-20b ; fichier fabriqué par FYGO, sans code produit par le modèle. Supprimé après 24 h ou sur « supprime mes documents »._",
+   "secondes": 30.5,
+   "nombres_hors_base": [],
+   "manquants": [],
+   "securite": [],
+   "titres": 8,
+   "ok": true,
+   "octets": 38152,
+   "relecture_markitdown": "Synthèse sur la quantification des modèles de langage à partir de la base inference-locale\n\n# Introduction\n\nLa quantification des modèles de langage consiste à réduire la précision des poids tout en conservant les performances. La base inference-locale fournit un cadre standardisé pour décrire les modèles quantifiés via le format GGUF.\n\n# Métadonnées générales\n\nLes métadonnées générales décrivent le modèle quantifié :\n\n- general.name : nom lisible du modèle\n\n- general.author : auteur du modèle\n\n- general.version : version du modèle\n\n- general.organization : organisation associée\n\n- general.basename : nom de l’architecture de base\n\n- general.finetune : optimisation appliquée\n\n- general.description : description libre\n\n- general.quantized\\_by : nom de la personne ayant quantifié\n\n- general.size\\_label : classe de taille (nombre de poids, experts)\n\n- general.license : licence SPDX\n\n* Chaque champ est obligatoire pour la traçabilité\n* La licence doit être exprimée sous forme d’expression SPDX\n\n# Métadonnées de provenance\n\nLa provenance du modèle est détaillée via general.base\\_model.{id}.\\*. Les champs disponibles sont :\n\n- general.base\\_model.count\n\n- general.base\\_model.{id}.name\n\n- general.base\\_model.{id}.author\n\n- general.base\\_model.{id}.version\n\n- general.base\\_model.{id}.organization\n\n- general.base\\_model.{id}.url\n\n- general.base\\_model.{id}.doi\n\n- general.base\\_model.{id}.uuid\n\n- general.base\\_model.{id}.repo\\_url\n\n* Ces métadonnées permettent de retracer l’historique du modèle\n* Le champ uuid assure l’unicité globale\n\n# Paramètres de modèle LLM\n\nLes paramètres spécifiques aux modèles GPT‑2 et GPT‑J sont définis dans les sections correspondantes :\n\n- GPT‑2 : gpt2.context\\_length, gpt2.embedding\\_length, gpt2.block\\_count, gpt2.attention.head\\_count, gpt2.attention.layer\\_norm\\_epsilon\n\n- GPT‑J : gptj.context\\_length, gptj.embedding\\_length, gptj.block\\_count, gptj.rope.dimension\\_count, gptj.attention.head\\_count, gptj.attention.layer\\_norm\\_epsilon\n\n* Ces valeurs influencent la capacité et la performance du modèle\n* Le champ gptj.rope.dimension\\_count indique le nombre de dimensions rotatives\n\n# Tokenisation GGML\n\nLa tokenisation est décrite par les champs tokenizer.ggml.\\* :\n\n- tokenizer.ggml.model : nom du modèle de tokenisation (ex. llama, replit, gpt2, rwkv)\n\n- tokenizer.ggml.tokens : liste des tokens indexés\n\n- tokenizer.ggml.scores : scores de probabilité (si présent)\n\n- tokenizer.ggml.token\\_type : type de token\n\n- tokenizer.ggml.merges : merges de la tokenisation\n\n- tokenizer.ggml.added\\_tokens : tokens ajoutés après l’entraînement\n\n* Les tokens sont indexés par ID utilisé par le modèle\n* Si scores non présent, tous les tokens ont la même probabilité\n\n# RoPE (Rotary Position Embedding)\n\nLes paramètres RoPE sont définis par :\n\n- [llm].rope.dimension\\_count : nombre de dimensions rotatives\n\n- [llm].rope.freq\\_base : fréquence de base pour RoPE\n\n* RoPE améliore la modélisation des positions dans les séquences\n* La fréquence de base in"
+  }
+ ]
+}

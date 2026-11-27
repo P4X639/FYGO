@@ -1228,3 +1228,20 @@ Sauvegarde : `fygo-full-20261127-080440`, vérifiée 14/14. Aucun sous-agent, au
    Options pour le propriétaire : voir NEXT_STEPS.
 4. Inchangés : outils de données et identité désactivés ; routage des modèles intact.
 5. **Erreurs expérimentales** et protocole pour les éviter : `docs/PROTOCOLE-EXPERIMENTAL.md`.
+
+
+## Mission du 27/11 (suite) — fichiers téléchargeables depuis le chat (option B, accord du propriétaire)
+
+- **Fait :** `chat/livrables_chat.py`, parcours `special()` de l'adaptateur (emprunté par toutes les requêtes du chat).
+  Le modèle rédige un contenu JSON ; FYGO valide les nombres contre les sources, compile les calculs (grammaire fermée),
+  fabrique le fichier (générateur isolé existant), le relit et remet un lien signé. Indépendant des outils de données.
+- **Validation réelle** (Open WebUI d'essai → gpt-oss-20b → téléchargement → relecture indépendante), 5 passages :
+  6/7, 6/7, 6/7, 7/7, puis **7/7 sur le code final** ; 35/35 réponses de gpt-oss-20b. Échecs corrigés un par un
+  (binaire PPTX, colonnes de l'exemple recopiées, refus RAG sur « 1 » et « 3 »). Détail : docs/V025-LIVRABLES-CHAT.md.
+- **En production :** fusion 58592be puis correctif cbb7550 (ligne « Total » parasite vue au premier essai en production) ;
+  `livrables = true`, `livrables_formats = ["csv", "xlsx", "docx", "pptx", "pdf"]`. Sauvegarde fygo-full-20261127-103603
+  vérifiée 14/14.
+- **Retour :** retirer un format de la liste (ou `livrables = false`) + `restart fygo-chat-adapter` ; code :
+  `git reset --hard prod-avant-v025` + `restart fygo-ui fygo-chat-adapter`.
+- **Inchangés :** outils de données, identité par compte, routage des modèles.
+- **À vérifier par le propriétaire :** le clic sur le lien dans Open WebUI (navigateur), l'ouverture dans un vrai tableur.

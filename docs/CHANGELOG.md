@@ -119,6 +119,13 @@ Périmètre et état réel de chaque fonction : docs/V0.2.md. Rien de la V0.1 n'
 - Données : `fygo data`, `report-doc`.
 - Modèles : routage en mode conseil (désactivé), essais isolés (`scripts/essai.py`).
 
+## 0.23 (complément du 27/11) — fichiers téléchargeables depuis le chat (`v025-livrables`, fusionnée : cbb7550, retour `prod-avant-v025`)
+
+- **En production :** CSV, XLSX (formules compilées par FYGO), DOCX, PPTX, PDF depuis une demande, une pièce jointe ou
+  une base RAG nommée ; indépendant des outils de données (toujours désactivés). `[chat] livrables_formats` active chaque
+  format séparément. Essai réel : 7/7 sur le code final, 35/35 réponses servies par gpt-oss-20b. docs/V025-LIVRABLES-CHAT.md.
+- `produire_fichier` (outil de l'Assistant) n'est plus proposé sans les outils de données.
+
 ## 0.23 — 2026-11-27 (`v023-rc1`, **fusionnée le 27/11** (7791a6b, retour : `prod-avant-v023`) ; en production : XLSX et PPTX dans le chat (26/11), OCR des PDF numérisés (27/11) ; livrables, outils de données et identité désactivés ; rapport : NIGHT_REPORT_V023_V024.md, bilan chiffré : docs/V023-EFFICACITE.json)
 - En production (26/11, accord du propriétaire) : fusion de la 0.22 ; documents XLSX et PPTX dans le chat (`[chat] documents_office`).
 - Candidate, tout désactivé par défaut :
