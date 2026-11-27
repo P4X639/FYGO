@@ -23,16 +23,39 @@ const FYGO = (() => {
     if (r.status === 401 && session.mode === "session" && location.pathname !== "/connexion") location.href = "/connexion";
     return {ok: r.ok, status: r.status, data};
   }
-  const LINKS = [["/", "Portail"], ["/missions", "Missions"], ["/import", "Documents"], ["/dashboard", "Tableau de bord"], ["/observatoire", "Observatoire IA"],
-                 ["/surveillance", "Surveillance"], ["/supervision", "Supervision"], ["/labo", "Labo modèles"], ["http://127.0.0.1:8092/", "Chat"], ["/a-propos", "À propos"]];
+  // V0.24 (interface candidate) : navigation commune portail ↔ chat, huit entrées dans le même ordre partout. L'état de chaque
+  // entrée vient du registre vérifié par le portail (/api/portal : opérationnel, expérimental, désactivé, indisponible, prévu) ;
+  // rien n'est écrit ici. Les vues d'ensemble exigent « supervision.lire » quand l'identité web est active.
+  const SECTIONS = [["Assistant", "fygo-chat", "http://127.0.0.1:8092/"], ["Documents et bases", "documents-web", "/import"],
+    ["Missions et agents", "console-missions", "/missions"], ["Outils et compétences", "mcp-client", "/#sec-outils"],
+    ["Modèles", "labo-modeles", "/labo"], ["Observatoire IA", "observatoire", "/observatoire", "supervision.lire"],
+    ["Surveillance", "surveillance", "/surveillance", "supervision.lire"], ["Administration", "identite-web", "/#sec-securite", "supervision.lire"]];
+  const MORE = [["/", "Portail"], ["/dashboard", "Tableau de bord"], ["/a-propos", "À propos"]];
+  const PUB = {operationnel: "opérationnel", experimental: "expérimental", desactive: "désactivé", indisponible: "indisponible", prevu: "prévu", simule: "simulé"};
+  async function states() {
+    try { const r = await fetch("/api/portal", {credentials: "same-origin"}); if (r.ok) return Object.fromEntries(((await r.json()).services || []).map(s => [s.id, s])); }
+    catch (e) { /* registre illisible : états inconnus, liens conservés */ }
+    return {};
+  }
+  function entry([t, id, href, perm], st) {
+    const s = st[id], pub = s ? (s.simule ? "simule" : s.etat_public) : null;
+    const denied = perm && session.mode === "session" && !(session.permissions || []).includes(perm);
+    const url = id === "fygo-chat" && s && s.url ? s.url : href;
+    const here = !denied && url === location.pathname;
+    const tag = el("span", {class: "st st-" + (denied ? "reserve" : pub || "inconnu")}, denied ? "réservé" : PUB[pub] || "état inconnu");
+    return denied ? el("a", {"aria-disabled": "true", title: "réservé au rôle propriétaire (permission " + perm + ")"}, t, tag)
+      : el("a", {href: url, "aria-current": here ? "page" : null, title: s ? (s.etat_public_raison || s.detail || "") : "absent du registre"}, t, tag);
+  }
   async function nav() {
     // V0.12 : le retour au portail s'affiche même si /api/session ne répond pas (réseau coupé, serveur en redémarrage)
     try { const r = await api("/api/session"); if (r.ok) session = r.data; } catch (e) { /* session inconnue : lecture seule */ }
+    const st = await states();
     const who = session.mode === "off" ? "identité web non activée — lecture seule"
       : session.connecte ? `connecté : ${session.label} (${session.role})` : "non connecté";
     const h = el("header", {class: "nav"}, el("div", {class: "wrap"},
-      el("a", {class: "brand", href: "/"}, "← FYGO OS"),
-      el("nav", {"aria-label": "Navigation FYGO"}, LINKS.map(([href, t]) =>
+      el("a", {class: "brand", href: "/"}, "FYGO OS"),
+      el("nav", {class: "main", "aria-label": "Navigation FYGO"}, SECTIONS.map(x => entry(x, st))),
+      el("nav", {class: "more", "aria-label": "Autres pages"}, MORE.map(([href, t]) =>
         el("a", {href, "aria-current": location.pathname === href ? "page" : null}, t))),
       el("span", {class: "who"}, who,
         session.connecte ? el("button", {class: "sec", style: "margin-left:8px;padding:3px 9px", onclick: async () => {

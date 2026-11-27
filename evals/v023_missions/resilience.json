@@ -1,0 +1,229 @@
+{
+ "resultats": {
+  "R1": {
+   "id": "R1",
+   "mission": 54,
+   "statut": "done",
+   "livrable": true,
+   "totaux_exacts": true,
+   "nombres_non_justifies": [],
+   "doublons": 0,
+   "etapes_validees_en_double": 0,
+   "deja_fait": 0,
+   "llm_retry": 6,
+   "reaffectations": [],
+   "step_retry": 0,
+   "reprises": 0,
+   "recuperee": true,
+   "requetes_relais": 20,
+   "pannes_injectees": 6,
+   "duree_s": 136
+  },
+  "R2": {
+   "id": "R2",
+   "modele_bloque": "gpt-oss-20b",
+   "mission": 55,
+   "statut": "done",
+   "livrable": true,
+   "totaux_exacts": true,
+   "nombres_non_justifies": [],
+   "doublons": 0,
+   "etapes_validees_en_double": 0,
+   "deja_fait": 0,
+   "llm_retry": 2,
+   "reaffectations": [
+    [
+     "gpt-oss-20b",
+     "qwen3.6-35b-a3b",
+     "quota épuisé (HTTP 429)"
+    ],
+    [
+     "gpt-oss-20b",
+     "qwen3.6-35b-a3b",
+     "panne récente (disjoncteur)"
+    ],
+    [
+     "gpt-oss-20b",
+     "qwen3.6-35b-a3b",
+     "panne récente (disjoncteur)"
+    ],
+    [
+     "gpt-oss-20b",
+     "qwen3.6-35b-a3b",
+     "panne récente (disjoncteur)"
+    ],
+    [
+     "gpt-oss-20b",
+     "qwen3.6-35b-a3b",
+     "panne récente (disjoncteur)"
+    ],
+    [
+     "gpt-oss-20b",
+     "qwen3.6-35b-a3b",
+     "panne récente (disjoncteur)"
+    ],
+    [
+     "gpt-oss-20b",
+     "qwen3.6-35b-a3b",
+     "panne récente (disjoncteur)"
+    ],
+    [
+     "gpt-oss-20b",
+     "qwen3.6-35b-a3b",
+     "panne récente (disjoncteur)"
+    ],
+    [
+     "gpt-oss-20b",
+     "qwen3.6-35b-a3b",
+     "panne récente (disjoncteur)"
+    ],
+    [
+     "gpt-oss-20b",
+     "qwen3.6-35b-a3b",
+     "panne récente (disjoncteur)"
+    ],
+    [
+     "gpt-oss-20b",
+     "qwen3.6-35b-a3b",
+     "panne récente (disjoncteur)"
+    ],
+    [
+     "gpt-oss-20b",
+     "qwen3.6-35b-a3b",
+     "panne récente (disjoncteur)"
+    ]
+   ],
+   "step_retry": 0,
+   "reprises": 0,
+   "recuperee": true,
+   "requetes_relais": 16,
+   "pannes_injectees": 3,
+   "duree_s": 136
+  },
+  "R3": {
+   "id": "R3",
+   "t_panne": 10,
+   "mission": 56,
+   "statut": "done",
+   "livrable": true,
+   "totaux_exacts": true,
+   "nombres_non_justifies": [],
+   "doublons": 0,
+   "etapes_validees_en_double": 0,
+   "deja_fait": 0,
+   "llm_retry": 2,
+   "reaffectations": [],
+   "step_retry": 0,
+   "reprises": 0,
+   "recuperee": true,
+   "requetes_relais": 18,
+   "pannes_injectees": 2,
+   "duree_s": 109
+  },
+  "R4": {
+   "id": "R4",
+   "statut_pendant_panne": "failed",
+   "duree_reprise_s": 48,
+   "mission": 57,
+   "statut": "needs_review",
+   "livrable": true,
+   "totaux_exacts": true,
+   "nombres_non_justifies": [],
+   "doublons": 0,
+   "etapes_validees_en_double": 0,
+   "deja_fait": 0,
+   "llm_retry": 26,
+   "reaffectations": [
+    [
+     "gpt-oss-20b",
+     "qwen3.6-35b-a3b",
+     "erreur passagère répétée"
+    ],
+    [
+     "qwen3.6-35b-a3b",
+     "gpt-oss-120b",
+     "erreur passagère répétée"
+    ]
+   ],
+   "step_retry": 5,
+   "reprises": 1,
+   "recuperee": true,
+   "requetes_relais": 54,
+   "pannes_injectees": 39,
+   "duree_s": 183
+  },
+  "R5": {
+   "id": "R5",
+   "statut_apres_kill": "running",
+   "recover_dry": [
+    {
+     "id": 58,
+     "decision": "reprise",
+     "raison": "orpheline, reprise 1/2"
+    }
+   ],
+   "delai_reprise_s": 0.2,
+   "decision_recover": [
+    {
+     "id": 58,
+     "decision": "reprise",
+     "raison": "orpheline, reprise 1/2"
+    }
+   ],
+   "duree_reprise_s": 132,
+   "mission": 58,
+   "statut": "done",
+   "livrable": true,
+   "totaux_exacts": true,
+   "nombres_non_justifies": [],
+   "doublons": 0,
+   "etapes_validees_en_double": 0,
+   "deja_fait": 0,
+   "llm_retry": 0,
+   "reaffectations": [],
+   "step_retry": 0,
+   "reprises": 1,
+   "recuperee": true,
+   "requetes_relais": 27,
+   "pannes_injectees": 0,
+   "duree_s": 154
+  },
+  "R6": {
+   "id": "R6",
+   "statut_apres_kill": "running",
+   "recover_dry": [
+    {
+     "id": 59,
+     "decision": "vérification humaine",
+     "raison": "l'étape interrompue avait déjà agi"
+    }
+   ],
+   "delai_reprise_s": null,
+   "decision_recover": [
+    {
+     "id": 59,
+     "decision": "vérification humaine",
+     "raison": "l'étape interrompue avait déjà agi"
+    }
+   ],
+   "confirmation": "--resume --confirm --interrompues constat",
+   "duree_reprise_s": 96,
+   "mission": 59,
+   "statut": "done",
+   "livrable": true,
+   "totaux_exacts": true,
+   "nombres_non_justifies": [],
+   "doublons": 0,
+   "etapes_validees_en_double": 0,
+   "deja_fait": 0,
+   "llm_retry": 0,
+   "reaffectations": [],
+   "step_retry": 0,
+   "reprises": 1,
+   "recuperee": true,
+   "requetes_relais": 19,
+   "pannes_injectees": 0,
+   "duree_s": 144
+  }
+ }
+}

@@ -18,6 +18,10 @@ header{border-bottom:1px solid var(--line);background:var(--card)}
 .quick{margin-left:auto;display:flex;flex-wrap:wrap;gap:6px}
 .quick a{padding:6px 11px;border:1px solid var(--line);border-radius:8px;text-decoration:none;color:var(--fg);font-size:13px;background:var(--bg)}
 .quick a:hover{border-color:var(--acc);color:var(--acc)}
+.quick a{display:inline-flex;align-items:center;gap:6px}.st{font-size:10.5px;padding:0 5px;border-radius:5px;white-space:nowrap}
+.st-operationnel{background:var(--ok-bg);color:var(--ok)}.st-experimental{background:var(--exp-bg);color:var(--exp)}
+.st-desactive,.st-indisponible{background:var(--off-bg);color:var(--off)}.st-prevu,.st-inconnu{background:var(--plan-bg);color:var(--plan)}
+@media (max-width:640px){.quick{display:grid;grid-template-columns:1fr 1fr;width:100%}.quick a{justify-content:space-between}}
 main{padding:20px 0 40px}.stats{margin-top:4px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;text-align:left;color:var(--fg);font:inherit}
@@ -89,7 +93,7 @@ footer{color:var(--mut);font-size:12px;border-top:1px solid var(--line);padding:
 <header><div class="wrap top">
  <p class="brand">FYGO OS</p><span class="ver" id="ver">…</span>
  <nav class="quick" aria-label="Accès rapides">
-  <a data-id="fygo-chat" href="http://127.0.0.1:8092/">FYGO Chat</a><a data-id="console-missions" href="/missions">Missions</a><a data-id="documents-web" href="/import">Documents</a><a data-id="tableau-de-bord" href="/dashboard">Tableau de bord</a><a data-id="supervision-missions" href="/supervision">Supervision</a><a data-id="a-propos" href="/a-propos">À propos de FYGO</a><a data-id="observatoire" href="/observatoire">Observatoire IA</a><a data-id="surveillance" href="/surveillance">Surveillance</a>
+  <a data-id="fygo-chat" href="http://127.0.0.1:8092/">Assistant</a><a data-id="documents-web" href="/import">Documents et bases</a><a data-id="console-missions" href="/missions">Missions et agents</a><a data-id="mcp-client" href="#sec-outils">Outils et compétences</a><a data-id="labo-modeles" href="/labo">Modèles</a><a data-id="observatoire" href="/observatoire">Observatoire IA</a><a data-id="surveillance" href="/surveillance">Surveillance</a><a data-id="identite-web" href="#sec-securite">Administration</a>
  </nav>
 </div></header>
 <main class="wrap">
@@ -245,7 +249,10 @@ function intent(){const q=F.q;if(!q.trim()){R=null;P=false;render();return}
   .catch(()=>{if(q===F.q){R=null;P=false;render()}})}   // en cas d'échec : filtre local par sous-chaîne (règle V0.10)
 function quick(){const by=Object.fromEntries(D.services.map(s=>[s.id,s]));   // accès rapides : lien seulement si le service est vérifié actif
  document.querySelectorAll(".quick a[data-id]").forEach(a=>{const s=by[a.dataset.id];a.dataset.href=a.dataset.href||a.getAttribute("href");
-  if(s&&s.etat==="actif"){a.setAttribute("href",a.dataset.href);a.classList.remove("off");a.removeAttribute("aria-disabled");a.removeAttribute("title")}
+  a.querySelectorAll(".st").forEach(x=>x.remove());   // V0.24 : état public affiché dans chaque entrée de la navigation commune
+  a.append(el("span",{class:"st st-"+(s?s.etat_public:"inconnu")},s?(PUB[s.etat_public]||s.etat_public):"absent"));
+  if(s&&s.id==="fygo-chat"&&s.url)a.dataset.href=s.url;
+  if(s&&(s.etat==="actif"||s.etat==="sans-interface"||a.dataset.href.startsWith("#"))){a.setAttribute("href",a.dataset.href);a.classList.remove("off");a.removeAttribute("aria-disabled");a.removeAttribute("title")}
   else{a.removeAttribute("href");a.classList.add("off");a.setAttribute("aria-disabled","true");a.title=(s?ETATS[s.etat]||s.etat:"absent du registre")+(s&&s.detail?" — "+s.detail:"")}})}
 document.getElementById("q").addEventListener("input",e=>{F.q=e.target.value;clearTimeout(qt);P=!!F.q.trim();qt=setTimeout(intent,180);render()});
 document.getElementById("mat").addEventListener("change",e=>{F.mat=e.target.value;render()});

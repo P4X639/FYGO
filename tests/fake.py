@@ -49,6 +49,18 @@ class FakeLLM:
                     return self._json({"data": [{"index": i, "embedding": fake_embedding(t)} for i, t in enumerate(p["input"])]})
                 outer.requests.append(p)
                 msg = {"role": "assistant", "content": "", **outer.responder(p)}
+                if msg.get("_drop"):        # V0.23 : coupure de connexion simulée (aucune réponse)
+                    self.close_connection = True
+                    return self.connection.shutdown(2)
+                if msg.get("_http"):        # V0.23 : erreur HTTP simulée (429 quota, 503…), avec en-têtes facultatifs
+                    body = json.dumps({"error": {"message": msg.get("content") or "erreur simulée"}}).encode()
+                    self.send_response(int(msg["_http"]))
+                    for k, v in (msg.get("_headers") or {}).items():
+                        self.send_header(k, str(v))
+                    self.send_header("Content-Type", "application/json")
+                    self.send_header("Content-Length", str(len(body)))
+                    self.end_headers()
+                    return self.wfile.write(body)
                 if p.get("stream"):     # deux fragments puis [DONE], comme llama-server
                     text = msg["content"]
                     parts = [text[:len(text) // 2], text[len(text) // 2:]]

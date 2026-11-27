@@ -186,6 +186,8 @@ def make_server(system: System, host: str | None = None, port: int | None = None
     from .config import ROOT
     from .webauth import AuthError, WebAuth, is_json
     PUBLIC_API = ("/api/portal", "/api/version", "/api/session", "/api/discover", "/api/apropos")
+    SUPERVISION_API = ("/api/dashboard", "/api/surveillance", "/api/observatoire", "/api/intel/", "/api/report", "/api/experiments",
+                       "/api/evals", "/api/bench", "/api/status", "/api/labo", "/api/ressources")
     PAGES = {"/missions": "missions.html", "/import": "import.html", "/connexion": "connexion.html", "/labo": "labo.html"}
     MID = re.compile(r"^/api/missions/(\d{1,9})(/fichier|/reprise|/journal|/annuler|/reprendre|/suspendre|/approuver)?$")
     ref = {}
@@ -287,6 +289,10 @@ def make_server(system: System, host: str | None = None, port: int | None = None
             # objectifs, arguments et sorties d'outils de TOUTES les missions
             if sess is not None and u.path in ("/api/missions", "/api/events", "/api/missions/actives") and not sess.can("missions.tout_lire"):
                 raise AuthError(403, "permission « missions.tout_lire » absente du rôle " + sess.role)
+            # V0.24 : vues d'ensemble (tableau de bord, surveillance, observatoire, veille, bancs, journal d'activité) réservées à
+            # « supervision.lire » : elles agrègent les objectifs de mission et l'activité de TOUS les comptes
+            if sess is not None and u.path.startswith(SUPERVISION_API) and not sess.can("supervision.lire"):
+                raise AuthError(403, "permission « supervision.lire » absente du rôle " + sess.role)
             if u.path == "/api/session":
                 return self._send(200, auth.describe(self.headers))
             m = MID.match(u.path)
@@ -322,17 +328,24 @@ def make_server(system: System, host: str | None = None, port: int | None = None
                 j = jobs.get(jid)
                 if not j:
                     return self._send(404, {"error": "tâche inconnue"})
+                from .webauth import check_base
+                check_base(system.cfg, sess, j["base"])                    # V0.24 : tâche d'une base hors des droits → refus
                 done = system.store.rows("SELECT data FROM events WHERE kind='kb_import_file' AND ts>=? ORDER BY id", (j["debut"],))
                 return self._send(200, {**{k: v for k, v in j.items() if k != "resultat"}, "resultat": j["resultat"],
                                         "faits": [json.loads(r["data"]) for r in done if json.loads(r["data"]).get("kb") == j["base"]]})
             if u.path == "/api/import/bases":
                 from .kbimport import KbImport
                 pend = KbImport(system).pending()
+                from .webauth import bases_of
+                allowed = bases_of(system.cfg, sess)                     # V0.23 : session d'un compte du chat → ses bases seulement
                 return self._send(200, [{**{k: b[k] for k in ("name", "description", "docs", "chunks", "embedded", "updated")},
-                                         "en_attente": pend.get(b["name"], 0)} for b in system.knowledge.list()])
+                                         "en_attente": pend.get(b["name"], 0)} for b in system.knowledge.list()
+                                        if allowed is None or "*" in allowed or b["name"] in allowed])
             if u.path == "/api/import/registre":                    # V0.12 : provenance, verdicts, indexation, contrôle qualité
                 from .kbimport import KbImport
                 base = q.get("base", [""])[0]
+                from .webauth import check_base
+                check_base(system.cfg, sess, base)
                 try:
                     system.knowledge.info(base)
                 except Exception as e:                              # base inconnue
@@ -340,6 +353,8 @@ def make_server(system: System, host: str | None = None, port: int | None = None
                 return self._send(200, KbImport(system).registry(base, int(q.get("limite", ["100"])[0] or 100)))
             if u.path in ("/api/import/analyse", "/api/import/documents"):
                 base = q.get("base", [""])[0]
+                from .webauth import check_base
+                check_base(system.cfg, sess, base)
                 try:
                     if u.path.endswith("/documents"):
                         system.knowledge.info(base)
@@ -471,6 +486,8 @@ def make_server(system: System, host: str | None = None, port: int | None = None
                 if n > MAX_BYTES:
                     raise AuthError(413, f"fichier trop gros (> {MAX_BYTES // 2**20} Mio)")
                 q = parse_qs(urlparse(self.path).query)
+                from .webauth import check_base
+                check_base(system.cfg, s, q.get("base", [""])[0])          # V0.23 : avant de lire le corps
                 data = self.rfile.read(n)
                 try:
                     return self._send(200, KbImport(system).deposit(q.get("base", [""])[0], q.get("nom", [""])[0], data,
@@ -506,6 +523,9 @@ def make_server(system: System, host: str | None = None, port: int | None = None
                 return self._send(202, {"tache": jid})
             if path == "/api/import/orienter":                     # V0.12 : proposition de base acceptée → boîte de l'autre base
                 s = auth.write(self.headers, "import.deposer")
+                from .webauth import check_base
+                check_base(system.cfg, s, str(body.get("base", "")))
+                check_base(system.cfg, s, str(body.get("vers", "")))
                 from .kbimport import KbImport
                 try:
                     return self._send(200, KbImport(system).redirect(str(body.get("base", "")), str(body.get("fichier", "")),

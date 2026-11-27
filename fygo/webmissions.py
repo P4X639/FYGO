@@ -51,8 +51,16 @@ def visible_ids(system, session) -> set | None:
     Avant : le rôle « utilisateur » lisait toutes les missions, leurs fichiers et les sorties d'outils."""
     if session is None or session.can("missions.tout_lire"):
         return None
-    rows = system.store.rows("SELECT mission_id FROM events WHERE kind='mission_start' AND json_extract(data,'$.lance_par')=?",
-                             (owner_tag(session),))
+    tags = [owner_tag(session)]
+    # V0.23 : session ouverte par le pont du chat (étiquette « compte:<sub>@<rôle> », chat/bridge.py) → aussi les missions que
+    # ce même compte a lancées depuis le chat (« chat:<sub> »). L'étiquette vient d'un code produit par l'adaptateur après
+    # vérification du jeton d'Open WebUI : jamais d'une saisie du navigateur.
+    from .webauth import bridged
+    b = bridged(session)
+    if b is not None:
+        tags.append("chat:" + b[0])
+    rows = system.store.rows("SELECT mission_id FROM events WHERE kind='mission_start' AND json_extract(data,'$.lance_par') IN "
+                             f"({','.join('?' * len(tags))})", tuple(tags))
     return {r["mission_id"] for r in rows}
 
 

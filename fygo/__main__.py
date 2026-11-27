@@ -79,6 +79,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--idempotence", action="store_true", help="registre des outils idempotents / non idempotents (contrôle de reprise)")
     p.add_argument("--data", metavar="DOSSIER", help="dossier autorisé de l'espace documentaire copié dans l'espace de travail "
                    "(donnees/, manifeste SHA-256 ; aucun code du dossier exécuté)")
+    p.add_argument("--recover", action="store_true", help="V0.23 : reprend les missions orphelines (processus disparu), au plus "
+                   "[missions] auto_resume_max fois chacune ; jamais celles dont l'étape interrompue avait agi")
+    p.add_argument("--dry-run", action="store_true", help="avec --recover : décisions seulement, rien n'est repris")
     p.add_argument("--active", action="store_true", help="missions non terminées et état réel de leur processus (avant un redémarrage)")
     p.add_argument("--droits", metavar="R1,R2", help="liste blanche des droits accordés à la mission (read, write, exec, net, kb, memory, "
                    "mcp, media) : chaque rôle du plan reçoit au plus l'intersection avec sa configuration (défaut : celle des rôles)")
@@ -89,6 +92,8 @@ def main(argv: list[str] | None = None) -> int:
                    "la mission dans la console web (V0.12)")
     p.add_argument("--doublon", action="store_true", help="autorise une mission au même objectif qu'une mission encore active "
                    "(V0.19 ; défaut : refusé)")
+    p.add_argument("--adresse", action="append", default=[], metavar="URL", help="adresse https écrite par l'utilisateur du chat "
+                   "(V0.23) : échappe aux seuls termes réservés si elle figure aussi dans l'objectif ; l'hôte reste soumis à net_allow_hosts")
     p.add_argument("--approuver-plan", metavar="EMPREINTE", help="avec --resume : approuve le plan présenté (empreinte affichée) et lance la mission")
     p.add_argument("--report", type=int, metavar="ID", help="rapport final avec preuves (étapes, contrôles, affirmations chiffrées, droits, livrables)")
     p = sub.add_parser("ingest", help="ingère des documents (texte, PDF, DOCX, XLSX, PPTX…) dans la mémoire, avec source citée")
@@ -154,6 +159,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("ui-sessions", help="sessions web : actives, expirées, révoquées")
     p = sub.add_parser("ui-logout", help="révoque une session web, ou toutes")
     p.add_argument("id", nargs="?", type=int)
+    p.add_argument("--compte", metavar="SUB", help="V0.24 : révoque les sessions ouvertes par le pont du chat pour ce compte Open WebUI (identifiant interne)")
     p.add_argument("--all", action="store_true")
     sub.add_parser("mcp", help="serveur MCP sur stdio (mémoire, missions, état, question routée)")
     sub.add_parser("watch", help="veille planifiée : versions des briques suivies, nouveaux dépôts et modèles ; rapport daté")
@@ -272,6 +278,9 @@ def main(argv: list[str] | None = None) -> int:
         if a.active:
             out({"missions_actives": s.orchestrator.active()})
             return 0
+        if a.recover:
+            out({"reprise_orphelines": s.orchestrator.recover(dry=a.dry_run)})
+            return 0
         if a.pause is not None:
             out(s.orchestrator.pause(a.pause, a.reason))
             return 0
@@ -326,7 +335,8 @@ def main(argv: list[str] | None = None) -> int:
                 r = s.orchestrator.run(a.goal, repo=a.repo, test_cmd=a.tests, prepare=prepare,
                                        droits=None if a.droits is None else [x for x in a.droits.split(",") if x and x != "-"],
                                        bases=None if a.bases is None else [x for x in a.bases.split(",") if x and x != "-"],
-                                       valider_plan=a.valider_plan, lance_par=a.lance_par, autoriser_doublon=a.doublon)
+                                       valider_plan=a.valider_plan, lance_par=a.lance_par, autoriser_doublon=a.doublon,
+                                       adresses=a.adresse)
             except ValueError as e:                       # V0.19 : doublon refusé (ou dépôt invalide) : message, pas de trace
                 raise SystemExit(f"fygo mission : {e}")
             out(r)
@@ -539,8 +549,11 @@ def main(argv: list[str] | None = None) -> int:
             for r in wa.sessions():
                 print(f"{r['id']:>4}  {r['etat']:<10} {r['role']:<13} {r['label'][:30]:<30} créée {r['creee']}  expire {r['expire']}")
         else:
+            if getattr(a, "compte", None):
+                print(f"{wa.revoke_account(a.compte)} session(s) du compte révoquée(s)")
+                return 0
             if a.id is None and not a.all:
-                raise SystemExit("préciser un numéro de session ou --all")
+                raise SystemExit("préciser un numéro de session, --compte SUB ou --all")
             print(f"{wa.revoke(None if a.all else a.id)} session(s) révoquée(s)")
     elif a.cmd == "ui":
         from .web import make_server

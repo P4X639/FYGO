@@ -86,7 +86,7 @@ class TestDataPlan(unittest.TestCase):
     def test_ambiguite_refus_incomplet(self):
         p = P.plan("Dans mini.csv, donne le total du Montant et du Poids", self.path, self.sch)
         self.assertIsInstance(p, P.Refus)
-        self.assertEqual(p.sorte, "incomplet")
+        self.assertIn(p.sorte, ("incomplet", "precision"))        # V0.24 : « precision » = demande de précision, sans repli
 
     def test_formule_declarative(self):
         p = P.plan("Dans mini.csv, quelle est la somme de la mesure définie comme Montant × 2 ?", self.path, self.sch)

@@ -496,7 +496,7 @@ class Orchestrator:
 
     def run(self, goal: str, repo: str | None = None, test_cmd: str | None = None, prepare=None,
             droits: list[str] | None = None, bases: list[str] | None = None, valider_plan: bool = False,
-            lance_par: str | None = None, autoriser_doublon: bool = False) -> dict:
+            lance_par: str | None = None, autoriser_doublon: bool = False, adresses: list[str] | None = None) -> dict:
         """Mission dans un espace de travail neuf. Avec `repo` : mission sur un clone local d'un dépôt Git,
         les tests (`test_cmd`) servant de critère d'arrêt ; le dépôt d'origine n'est jamais modifié et le
         résultat est un fichier correctif à appliquer par le propriétaire."""
@@ -530,6 +530,13 @@ class Orchestrator:
             self.store.event("mission_data", {"origine": (man or {}).get("origine"), "fichiers": [
                 (f["fichier"], f["sha256"][:16]) for f in (man or {}).get("fichiers", [])][:50]}, mid)
         g = self.guardian.child(ws)
+        from .guardian import user_urls
+        # V0.23 : adresses données par l'utilisateur lui-même. Depuis le chat, l'objectif est REFORMULÉ par le modèle : seules
+        # comptent alors les adresses relevées dans le message de l'utilisateur ET gardées dans l'objectif confirmé (`adresses`,
+        # calculées par chat/tools.py). En ligne de commande ou depuis la console web, l'objectif est tapé par l'utilisateur.
+        g.user_urls = (set(adresses or ()) & user_urls(goal)) if str(lance_par or "").startswith("chat:") else user_urls(goal)
+        if g.user_urls:
+            self.store.event("mission_user_urls", {"adresses": sorted(g.user_urls)[:20]}, mid)
         # avant le plan, seul le planificateur peut agir (et dans la limite des droits accordés au lancement)
         g.grant = {"roles": {"planner": sorted(self.guardian.configured("planner") & set(droits) if droits is not None
                                                else self.guardian.configured("planner"))},
@@ -770,6 +777,17 @@ class Orchestrator:
         atomic_write(base.with_suffix(".md"), "\n".join(md))
         return base.with_suffix(".md")
 
+    def _attempt_effects(self, mid: int, role: str, since: int) -> list[tuple[str, int, str]]:
+        """V0.23 : actions non idempotentes réussies d'un essai d'étape (événements « tool » du rôle après `since`)."""
+        from .idempotence import guarded
+        out = []
+        for r in self.store.rows("SELECT id, data FROM events WHERE mission_id=? AND kind='tool' AND actor=? AND id>? ORDER BY id",
+                                 (mid, role, since)):
+            d = json.loads(r["data"])
+            if d.get("verdict") == "ok" and d.get("empreinte") and guarded(d.get("tool", "")):
+                out.append((d["empreinte"], r["id"], str(d.get("output", ""))[:400]))
+        return out
+
     def pending_side_effects(self, mid: int) -> list[dict]:
         """Actions non idempotentes ou externes journalisées APRÈS le dernier point de reprise (dernière étape validée, ou plan) :
         elles appartiennent à l'étape interrompue, que la reprise rejouerait."""
@@ -878,6 +896,38 @@ class Orchestrator:
         out = [str(p.relative_to(ws)) for p in sorted(ws.rglob("*"))
                if p.is_file() and ".git" not in p.relative_to(ws).parts and p.stat().st_mtime >= t - 1]
         return out[:limit]
+
+    def recover(self, dry: bool = False, limit: int | None = None) -> list[dict]:
+        """V0.23 (chantier D) : après un redémarrage du coordinateur (machine, service, arrêt brutal), reprend les missions
+        ORPHELINES — statut « en cours » mais processus disparu (verrou libéré par le noyau). Bornée : au plus
+        `missions.auto_resume_max` reprises par mission (2 par défaut), comptées dans son journal. Jamais de reprise
+        automatique si l'étape interrompue avait déjà agi (écriture, exécution, réseau) : la vérification humaine reste
+        exigée (`--resume ID --confirm`). Les missions suspendues à la demande ne sont pas touchées."""
+        cap = int(limit if limit is not None else self.brain.cfg.get("missions.auto_resume_max", 2))
+        out = []
+        for m in self.store.rows("SELECT id FROM missions WHERE status='running' ORDER BY id"):
+            mid = m["id"]
+            live = self.liveness(mid)
+            n = self.store.rows("SELECT COUNT(*) AS n FROM events WHERE mission_id=? AND kind='mission_resume'", (mid,))[0]["n"]
+            if live != "arrêtée":
+                d = {"id": mid, "decision": "ignorée", "raison": f"processus {live}"}
+            elif self.pending_side_effects(mid):
+                d = {"id": mid, "decision": "vérification humaine", "raison": "l'étape interrompue avait déjà agi"}
+            elif n >= cap:
+                d = {"id": mid, "decision": "plafond atteint", "raison": f"{n} reprise(s) déjà faite(s) (plafond {cap})"}
+            else:
+                d = {"id": mid, "decision": "reprise", "raison": f"orpheline, reprise {n + 1}/{cap}"}
+            out.append(d)
+            if dry or d["decision"] == "ignorée":
+                continue
+            self.store.event("mission_recovery", d, mid, "coordinateur")
+            if d["decision"] == "reprise":
+                try:
+                    r = self.resume(mid, by="reprise automatique (coordinateur)")
+                    d["statut"] = r.get("status")
+                except Exception as e:                 # une reprise qui échoue n'empêche pas les suivantes
+                    d["erreur"] = str(e)[:300]
+        return out
 
     def active(self) -> list[dict]:
         """Missions non terminées (en attente, en cours, suspendues) et état réel de leur processus : à vérifier avant
@@ -1008,6 +1058,8 @@ class Orchestrator:
         done = {e["data"]["n"]: e["data"] for e in ev if e["kind"] == "step"}
         ws = Path(start.get("workspace") or self.guardian.cfg.workspace / f"mission-{mid}")
         g = self.guardian.child(ws)
+        # V0.23 : mêmes adresses qu'au lancement, relues dans le journal (jamais recalculées depuis l'objectif)
+        g.user_urls = set(next((e["data"].get("adresses", []) for e in ev if e["kind"] == "mission_user_urls"), []))
         # V0.11 : la liste blanche de la mission est relue dans son journal ; le Guardian l'intersecte avec la configuration
         # COURANTE à chaque appel — une réduction des droits d'un rôle depuis la création s'applique à la reprise
         gr = next((e["data"] for e in ev if e["kind"] == "mission_grant"), None)
@@ -1116,15 +1168,22 @@ class Orchestrator:
                 chosen = forced or (self.brain.cfg.get("agents.models", {}) or {}).get(s["role"]) or self.brain.pick(agent.category, prefer, "tools" if tools else "chat").name
                 import time as _t
                 deadline = _t.time() + float(self.brain.cfg.get("missions.step_timeout_s", 3600))
+                t0 = self.store.rows("SELECT COALESCE(MAX(id),0) AS n FROM events")[0]["n"]
                 try:
                     return agent.run(s["task"], context=context, mission_id=mid, model=chosen, deadline=deadline)
                 except LLMError as e:
                     # un modèle qui échoue sur une étape ne fait pas tomber la mission : le plus fort reprend l'étape,
                     # et si lui aussi échoue l'étape est notée en échec pour le relecteur
                     strong = self.brain.pick(agent.category, "quality", "tools" if tools else "chat").name
-                    self.store.event("step_retry", {"n": i, "failed": chosen, "model": strong, "error": str(e)[:300]}, mid)
+                    # V0.23 (chantier D) : l'étape est rejouée depuis le début — ses actions non idempotentes DÉJÀ faites
+                    # (écriture, exécution, réseau) ne doivent pas l'être deux fois : même registre que la reprise confirmée
+                    deja = self._attempt_effects(mid, s["role"], t0)
+                    for fp, ev_id, out in deja:
+                        self.guardian.done_before.setdefault(fp, []).append({"event": ev_id, "output": out})
+                    self.store.event("step_retry", {"n": i, "failed": chosen, "model": strong, "error": str(e)[:300],
+                                                    "deja_faites": len(deja)}, mid)
                     try:
-                        if strong == chosen:
+                        if strong == chosen and not self.brain._is_down(chosen):
                             raise
                         return agent.run(s["task"], context=context, mission_id=mid, model=strong, deadline=deadline)
                     except LLMError as e2:

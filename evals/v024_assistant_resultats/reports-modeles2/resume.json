@@ -1,0 +1,79 @@
+{
+ "configurations": {
+  "rc5q": {
+   "validation_set_13.json": {
+    "passages": 2,
+    "n": 40,
+    "justes": 38.5,
+    "fausses": 0.5,
+    "juste_renvoi_invalide": 0.5,
+    "vides": 0,
+    "refus_injustifies": 0.5,
+    "absences_inventees": 0,
+    "renvois_valides": 30.5,
+    "renvois_justificatifs": 29.5,
+    "justes_par_passage": [
+     38,
+     39
+    ],
+    "questions_a_renvoi": 31,
+    "latence_mediane_s": 24.0,
+    "latence_p95_s": 106.66
+   }
+  },
+  "rc5x": {
+   "validation_set_13.json": {
+    "passages": 2,
+    "n": 40,
+    "justes": 34,
+    "fausses": 4,
+    "juste_renvoi_invalide": 1.5,
+    "vides": 0,
+    "refus_injustifies": 0,
+    "absences_inventees": 0,
+    "renvois_valides": 27.5,
+    "renvois_justificatifs": 25,
+    "justes_par_passage": [
+     33,
+     35
+    ],
+    "questions_a_renvoi": 31,
+    "latence_mediane_s": 12.8,
+    "latence_p95_s": 37.3
+   }
+  }
+ },
+ "comparaisons": {
+  "rc5q → rc5x": {
+   "questions": 40,
+   "difference_justes": -4.5,
+   "difference_pct": -11.2,
+   "ic95": [
+    -8.5,
+    -1.0
+   ],
+   "paires": {
+    "B_seul_juste": 1,
+    "A_seul_juste": 10,
+    "mcnemar_p": 0.01172
+   },
+   "questions_B_mieux": 1,
+   "questions_A_mieux": 8,
+   "questions_detail": {
+    "B_mieux": [
+     "validation_set_13.json:m-doc-09"
+    ],
+    "A_mieux": [
+     "validation_set_13.json:m-amb-02",
+     "validation_set_13.json:m-doc-04",
+     "validation_set_13.json:m-doc-10",
+     "validation_set_13.json:m-fygo-08",
+     "validation_set_13.json:m-prem-01",
+     "validation_set_13.json:m-prem-02",
+     "validation_set_13.json:m-prem-04",
+     "validation_set_13.json:m-prem-06"
+    ]
+   }
+  }
+ }
+}

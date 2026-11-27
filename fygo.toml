@@ -196,6 +196,7 @@ max_output_bytes = 20000
 exec_timeout_s = 20
 allow_unsandboxed_exec = false    # exec refusé si bwrap n'est pas utilisable
 net_allow_hosts = ["api.github.com", "huggingface.co", "github.com", "raw.githubusercontent.com", "arxiv.org", "export.arxiv.org"]
+git_repos = { "demo-stock" = "~/experiments/demo-stock" }   # V0.23 : outil git_read (lecture seule, sans réseau) ; un dépôt n'est lisible que s'il figure ici
 
 [mcp.servers.time]                # serveur MCP de référence (MIT) : heure et fuseaux — sans réseau
 command = ["~/upstream/venv-mcp/bin/mcp-server-time", "--local-timezone", "Europe/Paris"]
@@ -283,6 +284,7 @@ t5xxl = "~/models/creative/umt5-xxl-encoder-Q4_K_M.gguf"
 
 [chat]                            # FYGO Chat (adaptateur d'Open WebUI)
 documents_office = true           # V0.23 (accord du propriétaire, 26/11) : XLSX et PPTX dans le chat (MarkItDown) ; retrait : false + restart fygo-chat-adapter
+livrables = false                 # V0.24 (expérimental) : fichiers téléchargeables (produire_fichier) ; docs/V024-LIVRABLES.md
 identity = "off"                  # lot G (V0.8, préparé) : "jwt" = identité signée d'Open WebUI exigée ; docs/MULTI-UTILISATEURS.md
 default_role = ""                 # rôle d'un compte non listé dans [chat.users] ; vide = refusé
 [chat.users]                      # courriel du compte Open WebUI → rôle de chat ([guardian.roles], [knowledge.access] explicite)
