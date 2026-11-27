@@ -1,7 +1,7 @@
 # ETAT — FYGO OS, état courant (réécrit à chaque fin de mission ; ≤ 150 lignes)
 
-Mis à jour : 2026-11-27, clôture de L0 validée par le propriétaire. Faits vérifiés par commande ce jour (tête Git, arbre
-propre, 5 services actifs ; tests et `release-check` : passages de 16 h, sans modification de code depuis).
+Mis à jour : 2026-11-27 19 h, mission autonome « Convergence V1.0 ». Faits vérifiés par commande à 18 h 35 : `main`
+6f3789a, arbre propre, 5 services actifs, PID inchangés (45975, 1201973, 1201972, 648893, 6675), santé VERT.
 Règles et procédures : `AGENTS.md`. Historique : `docs/archives/` (dont `docs/archives/HANDOVER-2026-11.md`). Index : `docs/INDEX.md`.
 
 ## Production
@@ -51,10 +51,17 @@ Règles et procédures : `AGENTS.md`. Historique : `docs/archives/` (dont `docs/
 
 ## Mission en cours
 
-Aucune. **V0.28 — Alpha** terminée le 27/11 dans le clone `~/experiments/fygo-v028`, branche `v028` (3375890), **non
-fusionnée, rien d'activé** (production vérifiée le 27/11 : `main` 34278a4, 5 services actifs, PID inchangés, santé VERT).
-Rapport : `docs/V028-RAPPORT.md` (dans le clone) — A2, A4 (sur l'essai), A5, A6 atteints ; A1 et A3 partiels ; A7 :
-23/24 scénarios après relecture (prod 22/24), 1 273 tests OK ; `release-check` du clone 7/11, KO dus au clone seulement.
+**Convergence V1.0** (autonome, propriétaire absent jusqu'à minuit le 27/11). **Rien n'est fusionné ni activé.**
+- **V0.28 techniquement close** : clone `~/experiments/fygo-v028`, branche `v028` (ecac401). A1–A7 consolidés
+  (`docs/V028-RAPPORT.md`) ; A7 **31/32** après relecture ; mode approfondi : facteur ×2,5 **non retenu** (mesuré) ;
+  Open WebUI vu sur une instance d'essai :8098 (captures) ; ressources temporaires supprimées.
+- **M1-C réalisée** : clone `~/experiments/fygo-m1c`, branche `m1c` (partie de `v028` 593377f), rapport
+  `docs/M1C-RAPPORT.md`. Les tests servent le parcours de production rc5 ; 5 défauts réels de rc5 corrigés ; profil
+  versionné et contrôle de dérive ; base d'évaluation obligatoire, jamais la production ; tests ignorés publiés.
+  32 scénarios sur le code M1-C : **32/32** après relecture ; mutations détectées. Suite : 1 285 tests, 1 échec
+  dépendant de l'ordre, corrigé (vérification ciblée).
+- **Bêta préparée, non lancée** : jeu n° 14 figé (`evals/validation_set_14.json`), protocole `docs/BETA-PREPARATION.md`
+  (branche `m1c`).
 
 **Missions terminées :**
 - V0.1 à V0.25 (développées ; en production : la 0.23 plus les fichiers téléchargeables de la V0.25 et l'OCR) ;
@@ -62,15 +69,20 @@ Rapport : `docs/V028-RAPPORT.md` (dans le clone) — A2, A4 (sur l'essai), A5, A
 - audits M1 à M8, clos (ADR-081) ;
 - L0.
 
-**Missions préparées, non lancées :** V0.28 (`docs/V028-MISSION-ALPHA.md`, avec son § 7) ; M1-C.
+**Missions préparées, non lancées :** campagne de bêta (protocole figé, branche `m1c`).
 
 ## En attente du propriétaire
 
 - **L7 :** validation du support externe chiffré (LUKS) et de la procédure (D1). Le déverrouillage et le montage sont
   faits par le propriétaire.
-- **V0.28 :** décider l'activation (préparation : `docs/V028-PREPARATION-ACTIVATION.md` dans le clone ; délai du mode approfondi
-  à corriger et mesurer sur l'essai, validation visuelle d'Open WebUI d'essai, ntfy : fin reçue par le serveur, perte côté téléphone à confirmer) ;
-  après fusion, `release-check` 11/11 à vérifier sur la production. Aucune mission ne démarre seule.
+- **V0.28 :** décider la fusion et l'activation (`docs/V028-PREPARATION-ACTIVATION.md` dans le clone ; drop-ins séparés
+  `40-modeles.conf`, `30-nav.conf`) ; après fusion, `release-check` 11/11 sur la production.
+- **M1-C :** décider l'intégration, **après** V0.28 (`git merge --no-ff`, puis redémarrage de l'adaptateur : le
+  parcours rc5 servi gagne ses garde-fous). La suite complète sans échec est à constater à l'intégration.
+- **Bêta :** décider le lancement de la campagne (jeu n° 14 figé).
+- `claude-ntfy` v3 (messages identifiables, catégorie « étape ») est installé dans `~/.local/bin` ; sa copie versionnée
+  n'est que dans `v028`. Réception des notifications du 27/11 sur le téléphone à confirmer.
+- Aucune mission ne démarre seule.
 - Gestes à faire par le propriétaire : ouvrir un fichier téléchargé dans un tableur (C4) ; activer l'identité à J5.
 - **Avant la V1.0 :** essai réel de reprise par Codex ou Gemini CLI. La validation documentaire de L0 (13/13) ne le remplace pas.
 - Essais V5 (quota) et V6 (deux sessions) de la boîte : à l'occasion d'une interruption naturelle seulement.
@@ -78,9 +90,9 @@ Rapport : `docs/V028-RAPPORT.md` (dans le clone) — A2, A4 (sur l'essai), A5, A
 ## Prochaine action autorisée
 
 **Aucune sans instruction.** Ordre convenu (ADR-081, D2) :
-1. V0.28 : faite, activation en attente ;
-2. M1-C ;
-3. bêta (J1 à J5), avec la préparation de RC1 sur CPU pendant les bancs GPU ;
+1. V0.28 : close, activation en attente ;
+2. M1-C : faite, intégration en attente ;
+3. bêta (préparée) (J1 à J5), avec la préparation de RC1 sur CPU pendant les bancs GPU ;
 4. RC1 ;
 5. campagne J6 de 14 jours ;
 6. V1.0.
