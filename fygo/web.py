@@ -424,8 +424,8 @@ def make_server(system: System, host: str | None = None, port: int | None = None
                 from .signalement import liste
                 return self._send(200, liste(system.store, int(q.get("n", ["100"])[0] or 100)))
             if u.path == "/api/dashboard":
-                from .dashboard import snapshot
-                return self._send(200, snapshot(system))
+                from .dashboard import cached_snapshot          # V0.28 (M2-R2) : instantané partagé 10 s
+                return self._send(200, cached_snapshot(system))
             if u.path == "/api/version":
                 from .version import info
                 return self._send(200, info())

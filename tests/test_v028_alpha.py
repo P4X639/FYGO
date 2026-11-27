@@ -122,3 +122,24 @@ class Signalement(Base):
         finally:
             srv.shutdown()
             srv.server_close()
+
+
+class TableauDeBord(unittest.TestCase):
+    def test_instantane_partage_puis_recalcule(self):
+        from fygo import dashboard
+        n = []
+        with mock.patch.object(dashboard, "snapshot", lambda s: n.append(1) or {"n": len(n)}):
+            dashboard._cache.update(t=0.0, data=None)
+            a, b = dashboard.cached_snapshot(None), dashboard.cached_snapshot(None)
+            self.assertIs(a, b)
+            self.assertEqual(len(n), 1)
+            dashboard._cache["t"] -= dashboard.CACHE_S + 1
+            self.assertEqual(dashboard.cached_snapshot(None)["n"], 2)
+            dashboard._cache.update(t=0.0, data=None)
+
+    def test_page_en_pause_quand_masquee(self):
+        from pathlib import Path
+        html = (Path(__file__).resolve().parents[1] / "fygo" / "dashboard.html").read_text()
+        self.assertIn("if(!document.hidden)tick()", html)
+        self.assertIn("visibilitychange", html)
+        self.assertNotIn("setInterval(tick,15000)", html)

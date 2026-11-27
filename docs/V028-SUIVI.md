@@ -7,7 +7,7 @@ une seule validation complète finale. Reprendre à la première étape non coch
 - [x] E2 Sélecteur simplifié (M6-R1) et entrée « FYGO approfondi » (A4)
 - [x] E3 Messages compréhensibles (A3, M6-R4, R9, R13) + test des termes interdits
 - [x] E4 Signalement `/signaler` + page Signalements (A5)
-- [ ] E5 Tableau de bord : cache maîtrisé + pause onglet masqué (M2-R2), mesure avant/après
+- [x] E5 Tableau de bord : cache maîtrisé + pause onglet masqué (M2-R2), mesure avant/après
 - [ ] E6 Guide utilisateur + recette U1–U16 (A6)
 - [ ] E7 Vérification : instance d'essai, captures, contrôle du modèle approfondi, 32 parcours, suite complète (A7)
 - [ ] E8 Rapport, proposition d'activation, ETAT.md, ntfy
@@ -15,3 +15,4 @@ une seule validation complète finale. Reprendre à la première étape non coch
   - E2 fait : FYGO_CHAT_MODELES=simple (désactivé par défaut) → FYGO / FYGO approfondi (fygo-assistant/qwen3.6, parcours rc5 : experimental.py:772) / FYGO sans documents (fygo-fast, modèle des tâches d'Open WebUI). Identifiants masqués toujours acceptés. Vérification du modèle servi : E7.
   - E3 fait : chat/messages.py (refus de fichier, refus d'image « en essai », échec de mission) ; motifs techniques conservés dans les évènements (chat_livrable, chat_media_refused, chat_mission_erreur) ; identifiants P-… retirés des messages de mission ; test des termes interdits.
   - E4 fait : /signaler (chat, sans conversation), pages /signaler, /signalements, /aide ; POST /api/signalement (session + permission signalement.ecrire, jamais le rôle test) ; GET /api/signalements (supervision.lire). Compteur ntfy : NON fait — aucun mécanisme ntfy dans le noyau (claude-ntfy est un outil de développement) : limite consignée. Guide (E6) rédigé.
+  - E5 fait : cache partagé 10 s (fygo/dashboard.py cached_snapshot), page en pause onglet masqué. Avant (production) : 0,70 / 0,96 / 0,81 s par appel. Après : mesure en E7.

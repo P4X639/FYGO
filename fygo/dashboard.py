@@ -722,3 +722,19 @@ def snapshot(system) -> dict:
             "operations": operations(system)}
     snap["attention"] = attention(snap)
     return snap
+
+
+# V0.28 (M2-R2) : un instantané coûte environ 0,7 s (unités systemd, Git, base). Plusieurs onglets ou un rafraîchissement
+# rapproché partagent le même instantané pendant CACHE_S secondes ; un seul calcul à la fois (les autres attendent le résultat).
+CACHE_S = 10.0
+_cache = {"t": 0.0, "data": None}
+_cache_lock = __import__("threading").Lock()
+
+
+def cached_snapshot(system, ttl: float | None = None) -> dict:
+    ttl = CACHE_S if ttl is None else ttl
+    with _cache_lock:
+        if _cache["data"] is None or time.time() - _cache["t"] > ttl:
+            _cache["data"] = snapshot(system)
+            _cache["t"] = time.time()
+        return _cache["data"]
