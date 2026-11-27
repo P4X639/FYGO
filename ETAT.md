@@ -60,8 +60,7 @@ Règles et procédures : `AGENTS.md`. Historique : `docs/archives/` (dont `docs/
   versionné et contrôle de dérive ; base d'évaluation obligatoire, jamais la production ; tests ignorés publiés.
   32 scénarios sur le code M1-C : **32/32** après relecture ; mutations détectées. Suite : 1 285 tests, 1 échec
   dépendant de l'ordre, corrigé (vérification ciblée).
-- **Bêta préparée, non lancée** : jeu n° 14 figé (`evals/validation_set_14.json`), protocole `docs/BETA-PREPARATION.md`
-  (branche `m1c`).
+- **Bêta préparée, non lancée** : jeu n° 14 figé, protocole `docs/BETA-PREPARATION.md` (branche `m1c`).
 
 **Missions terminées :**
 - V0.1 à V0.25 (développées ; en production : la 0.23 plus les fichiers téléchargeables de la V0.25 et l'OCR) ;
@@ -80,8 +79,7 @@ Règles et procédures : `AGENTS.md`. Historique : `docs/archives/` (dont `docs/
 - **M1-C :** décider l'intégration, **après** V0.28 (`git merge --no-ff`, puis redémarrage de l'adaptateur : le
   parcours rc5 servi gagne ses garde-fous). La suite complète sans échec est à constater à l'intégration.
 - **Bêta :** décider le lancement de la campagne (jeu n° 14 figé).
-- `claude-ntfy` v3 (messages identifiables, catégorie « étape ») est installé dans `~/.local/bin` ; sa copie versionnée
-  n'est que dans `v028`. Réception des notifications du 27/11 sur le téléphone à confirmer.
+- `claude-ntfy` v3 installé (`~/.local/bin`, copie versionnée dans `v028`) ; réception sur le téléphone à confirmer.
 - Aucune mission ne démarre seule.
 - Gestes à faire par le propriétaire : ouvrir un fichier téléchargé dans un tableur (C4) ; activer l'identité à J5.
 - **Avant la V1.0 :** essai réel de reprise par Codex ou Gemini CLI. La validation documentaire de L0 (13/13) ne le remplace pas.
