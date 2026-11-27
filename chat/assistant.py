@@ -542,7 +542,8 @@ class Assistant:
                     (d / name).write_text(str(x.get("contenu", "")))
                 donnees = [f"--data={d}"]
             unit, how = self._launch(["--resume", str(int(resume))] if resume else
-                                     [*bases, *donnees, f"--lance-par=chat:{self.a.who().tag}", "--", goal], pid)
+                                     [*bases, *donnees, *[f"--adresse={u}" for u in data.get("adresses", [])][:20],
+                                      f"--lance-par=chat:{self.a.who().tag}", "--", goal], pid)
             mid = resume
             for _ in range(0 if resume else 100):
                 row = self.s.store.rows("SELECT id FROM missions WHERE id > ? AND goal=? ORDER BY id LIMIT 1", (before, goal))
@@ -701,7 +702,10 @@ class Assistant:
             else:
                 goal = args[args.index("--") + 1] if "--" in args else args[-1]
                 bases = next((a.split("=", 1)[1] for a in args[:args.index("--")] if a.startswith("--bases=")), None) if "--" in args else None
-                self.s.orchestrator.run(goal, bases=None if bases is None else [b for b in bases.split(",") if b and b != "-"])
+                opts = args[:args.index("--")] if "--" in args else []
+                self.s.orchestrator.run(goal, bases=None if bases is None else [b for b in bases.split(",") if b and b != "-"],
+                                        lance_par=next((o.split("=", 1)[1] for o in opts if o.startswith("--lance-par=")), None),
+                                        adresses=[o.split("=", 1)[1] for o in opts if o.startswith("--adresse=")])
         except Exception as e:                                  # la mission elle-même journalise ; ici, seulement l'échec de lancement
             self.s.store.event("chat_mission_error", {"error": str(e)[:300]}, actor=ROLE)
 

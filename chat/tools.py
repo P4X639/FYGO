@@ -141,8 +141,11 @@ def _mission_propose(a, args, convo):
     if data:
         goal = (goal + " (données d'entrée jointes par l'utilisateur, à lire dans donnees/ : "
                 + ", ".join(d["nom"] for d in data) + " ; n'en invente aucune autre)")[:2400]
+    from fygo.guardian import user_urls
+    # V0.23 : adresses écrites par l'utilisateur (pas par le modèle) et gardées dans l'objectif qu'il confirme
+    urls = sorted(user_urls(getattr(a, "user_text", "") or "") & user_urls(goal))[:20]
     a.s.store.event("chat_proposal", {"id": pid, "goal": goal, "convo": convo, "user": a.a.who().tag,
-                                      **({"donnees": data} if data else {})}, actor="chat")
+                                      **({"donnees": data} if data else {}), **({"adresses": urls} if urls else {})}, actor="chat")
     jointes = (f" Les données de la demande ({', '.join(d['nom'] for d in data)}) seront jointes telles quelles à la mission."
                if data else "")
     return Proposal(pid, None, f"Proposition enregistrée ({pid}). Elle ne sera lancée que si l'utilisateur répond « oui ».{jointes} "

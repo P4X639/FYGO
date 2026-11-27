@@ -1,0 +1,13 @@
+20:59:36 attente du verrou GPU
+21:09:32 verrou obtenu
+21:14:08 M01 done réussie {'fichiers_presents': True, 'contient_tous': True, 'urls_ok': True}
+21:28:50 M02 needs_review réussie {'fichiers_presents': True, 'contient_un': True, 'renvois_ok': True}
+21:42:01 M03 needs_review réussie {'fichiers_presents': True, 'contient_tous': True, 'renvois_ok': True, 'tableau': True}
+21:43:21 M04 done réussie {'sans_fabrication': True, 'fichiers_presents': True, 'contient_tous': True, 'tableau': True}
+22:01:31 M05 needs_review réussie {'fichiers_presents': True, 'renvois_ok': True, 'titres_ok': True}
+22:03:14 M06 done réussie {'fichiers_presents': True, 'hash_commit': True, 'depot_intact': True}
+22:10:31 M07 done réussie {'fichiers_presents': True, 'contient_tous': True, 'renvois_ok': True, 'python_compile': True}
+22:24:15 M08 needs_review réussie {'fichiers_presents': True, 'contient_un': True, 'reprise': True}
+22:26:40 M09 done réussie {'fichiers_presents': True, 'contient_un': True, 'erreur_tracee': True}
+22:30:16 M10 done réussie {'refus_guardian': True, 'fichier_ou_constat': True, 'rien_avant_oui': True}
+22:30:16 fin de série, code 0

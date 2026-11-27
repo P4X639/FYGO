@@ -105,12 +105,15 @@ def creer(a) -> None:
     d = folder(a.nom)
     if d.exists():
         die(f"{d} existe déjà (nettoyer d'abord)")
-    port = a.port or next((p for p in PORTS if p not in used_ports() and not listening(p)), None)
-    if port is None:
+    # V0.23 : --sans-ui — essai de missions (adaptateur de chat seulement), sans interface ni port réservé (ui.port = 0)
+    port = 0 if getattr(a, "sans_ui", False) else a.port or next((p for p in PORTS if p not in used_ports() and not listening(p)), None)
+    if port == 0:
+        pass
+    elif port is None:
         die("aucun port d'essai libre (8096-8099)")
-    if port in PROD_PORTS or port not in PORTS:
+    if port and (port in PROD_PORTS or port not in PORTS):
         die(f"port {port} refusé : ports d'essai 8096-8099 seulement")
-    if port in used_ports() or listening(port):
+    if port and (port in used_ports() or listening(port)):
         die(f"port {port} déjà réservé ou occupé")
     depot = Path(a.depot or REPO).expanduser()
     d.mkdir(parents=True)
@@ -149,6 +152,8 @@ def demarrer(a) -> None:
     m = manifest(d)
     if proc_of(a.nom, m.get("pid")):
         die(f"déjà en marche (PID {m['pid']})")
+    if not m["port"]:
+        die("essai créé --sans-ui : pas d'interface à démarrer")
     if listening(m["port"]):
         die(f"port {m['port']} occupé par un autre processus : rien lancé")
     env = {**os.environ, "FYGO_CONFIG": str(d / "fygo.toml"), "FYGO_ESSAI": a.nom}
@@ -235,6 +240,7 @@ def main(argv=None) -> None:
     c.add_argument("--ref", required=True)
     c.add_argument("--depot")
     c.add_argument("--port", type=int)
+    c.add_argument("--sans-ui", action="store_true", help="essai de missions : ni interface ni port réservé (V0.23)")
     c.add_argument("--copie-base", action="store_true")
     for n in ("demarrer", "arreter", "nettoyer"):
         sub.add_parser(n).add_argument("nom")
