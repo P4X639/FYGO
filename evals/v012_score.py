@@ -116,7 +116,7 @@ def compare(A: dict, B: dict) -> dict:
 
 
 def main(argv: list[str]):
-    st = F.RO(F.DB)
+    st = F.RO(F.base_evaluee())
     configs = {}
     for arg in argv:
         name, spec = arg.split("=", 1)

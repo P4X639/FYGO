@@ -88,16 +88,18 @@ class TestP2Bases(ExpCase):
         self.assertIn("Choisis la base du sujet", desc)
 
     def test_signal_points_to_the_base_that_has_the_term(self):
-        other = [k for k in self.adapter.allowed() if k != "alpha"]
-        if not other:
-            self.skipTest("une seule base")
-        rows = self.sys.store.rows("SELECT c.text FROM kb_chunks c WHERE c.kb=? LIMIT 1", (other[0],))
-        word = next((w for w in X.distinct_terms(rows[0]["text"]) if X.term_bases(self.sys.store, w).get(other[0])), None)
-        if not word:
-            self.skipTest("pas de terme distinctif dans la base de test")
-        s = X.signal(self.sys.store, word, ["alpha"], self.adapter.allowed()) if not X.term_bases(self.sys.store, word).get("alpha") else ""
-        if s:
-            self.assertIn(f"présent dans {other[0]}", s)
+        # M1-C (M1-R4) : données déterministes, aucune condition ni test ignoré. Le signal ne porte que sur les termes
+        # DISTINCTIFS (sigles, chiffres, tirets) : la base « beta » reçoit un document qui en contient un.
+        from pathlib import Path
+        doc = Path(self.tmp.name) / "zk.md"
+        doc.write_text("# ZK\n\nLa vanne ZK-417 de la base beta se purge en trois étapes.")
+        self.sys.knowledge.add("beta", doc, license="MIT", url="https://example.org/zk.md")
+        self.assertIn("ZK-417", X.distinct_terms("ZK-417"))
+        self.assertTrue(X.term_bases(self.sys.store, "ZK-417").get("beta"))
+        self.assertFalse(X.term_bases(self.sys.store, "ZK-417").get("alpha"))
+        s = X.signal(self.sys.store, "ZK-417", ["alpha"], self.adapter.allowed())
+        self.assertIn("présent dans beta", s)
+        self.assertEqual(X.signal(self.sys.store, "ZK-417", ["beta"], self.adapter.allowed()), "")   # présent : pas de signal
 
 
 class TestP3Claims(ExpCase):

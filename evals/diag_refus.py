@@ -21,7 +21,7 @@ EXT = re.compile(r"/extrait/(\d+)")
 def main(argv):
     serveur = "--serveur" in argv
     args = [a for a in argv if not a.startswith("--")]
-    st = F.RO(F.DB)
+    st = F.RO(F.base_evaluee())
     kbs_of = {r["id"]: r["kb"] for r in st.rows("SELECT id, kb FROM kb_chunks")}
     sysm = None
     if serveur:
