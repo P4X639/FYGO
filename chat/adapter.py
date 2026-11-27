@@ -503,10 +503,13 @@ class Adapter:
     # --- V0.21 : documents joints et recherche web (désactivés par défaut : FYGO_CHAT_DOCS=1, FYGO_CHAT_WEB=1) ----------
     def special(self, body: dict) -> str | None:
         """Réponse complète du chemin documents ou web, ou None (chemin habituel). Aucun outil n'est proposé au modèle."""
-        from chat import bridge, documents, websearch
+        from chat import bridge, documents, livrables, websearch
         users = [m for m in body.get("messages") or [] if isinstance(m, dict) and m.get("role") in ("user", "assistant")]
         if users and users[-1].get("role") == "user" and bridge.wanted(documents.text_of(users[-1].get("content"))):
             return bridge.answer(self, "")              # V0.23 : pont de connexion vers le portail (identité vérifiée)
+        gone = livrables.forget_request(self, body)     # V0.24 : « supprime mes documents » sans le chemin documents
+        if gone:
+            return gone
         if not (documents.enabled() or websearch.enabled()):
             return None
 
@@ -660,6 +663,17 @@ def make_server(adapter: Adapter, host: str, port: int) -> ThreadingHTTPServer:
                 except ValueError:
                     page = None
                 return self._send(200, page, "text/html") if page else self._send(404, {"error": "document introuvable, expiré ou lien invalide"})
+            if u.path.startswith("/livrable/"):
+                # V0.24 (expérimental) : fichier produit par produire_fichier ; lien signé (compte, fichier, échéance)
+                from chat import livrables
+                parts, qs = u.path.split("/"), parse_qs(u.query)
+                got = livrables.depot(adapter).load(parts[2], parts[3], qs.get("e", [""])[0], qs.get("s", [""])[0]) \
+                    if len(parts) == 4 and livrables.enabled(adapter.system.cfg) else None
+                if not got:
+                    return self._send(404, {"error": "fichier introuvable, expiré ou lien invalide"})
+                from urllib.parse import quote
+                return self._send(200, got[0], got[2], {"Content-Disposition": f"attachment; filename*=UTF-8''{quote(got[1])}",
+                                                        "Cache-Control": "no-store"})
             if u.path.startswith("/media/"):
                 name, qs = u.path.rsplit("/", 1)[1], parse_qs(u.query)
                 img = adapter.media(name, qs.get("s", [""])[0])

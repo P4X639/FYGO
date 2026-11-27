@@ -734,6 +734,8 @@ class Assistant:
         final = ""
         error = None
         seen: dict[str, int] = {}                        # V0.8 : appel identique (outil + arguments) → numéro de l'action
+        from chat import livrables                       # V0.24 (désactivé par défaut) : sources des fichiers produits
+        livrables_on, sources = livrables.enabled(self.s.cfg), []
         per_tool: dict[str, int] = {}
         for step in range(MAX_STEPS + 1):
             try:
@@ -785,7 +787,12 @@ class Assistant:
                 if name in toolroute.DATA and toolroute.strategy() == "validation":
                     args = self.data_validate(name, args, text_of(msgs[-1]["content"]))
                 yield f"_⚙ {name}({', '.join(f'{k}={str(v)[:60]!r}' for k, v in args.items() if k != 'text')}) …_\n"
+                if name == "produire_fichier":           # V0.24 : les résultats d'outils de CETTE réponse, jamais ceux du modèle
+                    args = dict(args, _resultats=list(sources))
                 out, verdict = self.execute_bounded(name, args, convo)
+                if livrables_on and name in livrables.SOURCES and verdict == "ok":
+                    sources.append(out)
+                    out += livrables.annonce(len(sources), out)
                 actions.append((name, args, verdict))
                 seen[key] = len(actions)
                 per_tool[name] = per_tool.get(name, 0) + 1

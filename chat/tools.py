@@ -1107,5 +1107,44 @@ REGISTRY.append(
          {"question": S, "sous_questions": {"type": "array", "items": S, "description": "facultatif : les volets à chercher séparément (4 au plus)"}},
          ("question",), _research_on, _kb_research, timeout=180, tags=("v011",)))
 
+# --- V0.24 (expérimental, désactivé par défaut) : fichiers téléchargeables, [chat] livrables = true ----------------------
+def _livrables_on(a):
+    from chat import livrables
+    return livrables.enabled(a.s.cfg)
+
+
+def _produire(a, args, convo):
+    from chat import livrables
+    res = args.pop("_resultats", None)                  # posé par la boucle de l'Assistant, jamais par le modèle
+    return livrables.produire(a, args, res if isinstance(res, list) else [])
+
+
+def _document_tableaux(a, args, convo):
+    from chat import livrables
+    return livrables.document_tableaux(a, args)
+
+
+_TAB = {"type": "object", "description": "tableau d'un résultat d'outil : {\"resultat\": n (R n), \"tableau\": k (1 par défaut), "
+                                         "\"colonnes\": [facultatif], \"titre\": \"…\"} ; ou comparaison de deux résultats : "
+                                         "{\"comparer\": [n, m], \"cle\": \"colonne commune\"}"}
+REGISTRY += [
+    Tool("produire_fichier", "Produit un fichier TÉLÉCHARGEABLE (csv, xlsx, docx, pptx, pdf) et rend un lien temporaire. Les "
+         "tableaux viennent UNIQUEMENT des résultats d'outils de données de cette réponse, désignés par leur numéro R1, R2… "
+         "(jamais recopiés) ; le texte ne contient aucun chiffre absent de ces résultats (sinon : refus). xlsx = une feuille "
+         "par tableau ; csv = un seul tableau.",
+         {"format": {"type": "string", "enum": sorted(["csv", "xlsx", "docx", "pptx", "pdf"])}, "titre": S,
+          "sections": {"type": "array", "description": "1 à 20 sections", "items": {"type": "object", "properties": {
+              "titre": S, "texte": {"type": "string", "description": "texte rédigé, sans chiffre inventé"},
+              "tableaux": {"type": "array", "items": _TAB}}}}},
+         # sans effet hors de l'espace temporaire du compte (comme data_analyse et son rapport) : pas de « oui » requis
+         ("format", "titre", "sections"), _livrables_on, _produire, timeout=60,
+         hint="produire_fichier pour remettre un fichier (Excel, Word, PowerPoint, PDF, CSV) : appelle d'abord l'outil de données "
+              "qui calcule les chiffres, puis désigne ses tableaux par leur numéro R n ; recopie le lien rendu tel quel"),
+    Tool("document_tableaux", "Extraction en LECTURE SEULE des tableaux et lignes de texte d'un document de l'espace documentaire "
+         "(pdf, pdf numérisé si l'OCR est activé, docx, xlsx, pptx, csv, md). Déterministe ; aucun fichier modifié.",
+         {"fichier": {"type": "string", "description": "chemin ou nom d'un document sous une racine de l'espace documentaire"}},
+         ("fichier",), lambda a: _livrables_on(a) and _data_on(a), _document_tableaux, timeout=120),
+]
+
 BY_NAME = {t.name: t for t in REGISTRY}
 PROPOSING = frozenset(t.name for t in REGISTRY if t.proposes)
