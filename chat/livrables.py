@@ -364,6 +364,8 @@ def _pdf(spec) -> tuple[bytes, str]:
         for para in s["texte"].split("\n"):
             if para.strip():
                 d.para(para, 9.5)
+        for pt in s.get("points") or []:
+            d.para("• " + pt, 9.5)
         for t in s["tableaux"]:
             d.y -= 4
             d.para(t["titre"], 9.5, True)
