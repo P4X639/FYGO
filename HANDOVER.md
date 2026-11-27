@@ -1435,3 +1435,24 @@ Interrupteur : `fygo-boite off` ; retrait : `fygo-boite retirer-hooks`.
 - **Proposé :** `ETAT.md` court réécrit à chaque mission, archives sans suppression, `AGENTS.md` neutre, procédure de
   reprise en 7 étapes (§ 8 du rapport).
 - **Aucune mission lancée** (ni M7-C, M8, M1-C, ni V0.28) : attente des instructions du propriétaire.
+
+## Mission M8 du 27/11 — documentation professionnelle ; fin de la phase d'audits M1–M8 (lecture seule)
+
+- **Rapports :** `docs/M8-DOCUMENTATION-PROFESSIONNELLE.md` et **`docs/SYNTHESE-AUDITS-M1-M8.md`**, registre unique des
+  corrections en lots L0 à L9, qui remplace le § 8 ter de V027.
+- **Constats M8 :**
+  - **M8-R1 :** fygo-docs sert des documents périmés, et 3 fichiers sont en retard dans l'index ;
+  - **M8-R2 :** fygo-docs n'est pas filtrée par rôle, à régler pour J5 ;
+  - **M8-R3 :** `DEMARRAGE-RAPIDE` contredit la production (OCR, Office, fichiers téléchargeables) ;
+  - M8-R4 : 5 feuilles de route et 3 documents « à lire en premier », dont `REGISTRE-CHANTIERS`, périmé ;
+  - M8-R5 : aucun statut de document ;
+  - **M8-R6 :** l'architecture n'est pas à jour ;
+  - **M8-R7 :** des procédures n'ont jamais été exécutées ;
+  - M8-R8 : licences incomplètes ;
+  - M8-R9 : aucune classification publique, interne ou sensible.
+- **Blocages V1.0 :** L1 (V0.28), L2 (M1-C), L3 (bêta), L4 (J5), L5 (exploitation et restauration), L6 en partie
+  (ROLLBACK, INSTALLATIONS, ADMINISTRATION).
+- **Proposé :** le socle L0 en ouverture de V0.28, et une mission « préparation RC1 » en parallèle de la bêta.
+- **Calendrier :** V1.0 pas avant la seconde quinzaine de janvier 2027 (estimation, sans garantie).
+- **Orientations post-M7 :** enregistrées (ADR-080), non mises en œuvre.
+- **Aucune mission lancée** (ni M8-C, M1-C, ni V0.28) : attente des décisions du propriétaire (§ 6 de la synthèse).

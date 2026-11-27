@@ -33,7 +33,10 @@
      M7-R2 (reprendre ou déclarer remplacés ACTIVITY_LOG, PROGRESS, SYSTEM_CHANGES, SECURITY, BENCHMARKS, ROADMAP).
      Attention : le début de HANDOVER.md (lignes 1 à 536) et la section « Propriétaire » ci-dessus sont périmés (M7-R1, R3) ;
      l'état courant est dans les dernières sections de HANDOVER.md.
-   - Nomenclature : M1, M1-C, M2 (fait), M3 (étude faite), M4 (fait), M5 (fait), M6 (fait), M7 (fait), M8 ; suffixe -C pour
+   - **M8 fait ; phase d'audits M1–M8 terminée.** Registre unique, chemin critique, calendrier et décisions en attente :
+     `docs/SYNTHESE-AUDITS-M1-M8.md` (§ 6 : 7 décisions du propriétaire). Orientations post-M7 : ADR-080 (principe validé,
+     non mis en œuvre). Rien n'est engagé avant les décisions et instructions du propriétaire.
+   - Nomenclature : M1, M1-C, M2 (fait), M3 (étude faite), M4 à M8 (faits) ; correctifs éventuels : suffixe -C ; suffixe -C pour
      toute mission corrective issue d'un audit.
 00000000000000000000000. **Mission V0.27 terminée (27/11) — convergence V1.0**, `docs/V027-CONVERGENCE-V1.0.md` :
    - production saine, inchangée ; usage réel quasi nul (blocage B1) ;

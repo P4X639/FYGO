@@ -206,7 +206,7 @@ précéder ; M1-R7 peut entrer dans V0.28. M1-R5 et M1-R6 sont traités **au plu
 | M5 | portabilité matérielle et logicielle | **fait** (`docs/M5-PORTABILITE-MATERIELLE-LOGICIELLE.md`) ; M5-C non nécessaire avant V1.0, non lancée |
 | M6 | expérience utilisateur | **fait** (`docs/M6-EXPERIENCE-UTILISATEUR.md`) ; points V1.0 intégrés à V0.28 et J5 ; M6-C éventuelle en V1.1, non lancée |
 | M7 | résilience des développements | **fait** (`docs/M7-RESILIENCE-DEVELOPPEMENTS.md`) ; points V1.0 rattachés à la préparation de RC1 ou à M8 ; M7-C non nécessaire, non lancée |
-| M8 | documentation professionnelle | à venir |
+| M8 | documentation professionnelle | **fait** (`docs/M8-DOCUMENTATION-PROFESSIONNELLE.md`) ; synthèse et registre unique : `docs/SYNTHESE-AUDITS-M1-M8.md` ; **phase d'audits M1–M8 terminée** |
 
 **Règle :** une mission corrective issue d'un audit prend le suffixe **-C** (M1-C, M2-C…), sans renuméroter les missions
 existantes.

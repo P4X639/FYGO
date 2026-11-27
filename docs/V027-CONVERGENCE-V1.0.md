@@ -181,6 +181,8 @@ Claude et d'aucun défaut majeur révélé par les mesures.
 
 ## 8 ter. Registre des corrections issues des audits (validé le 27/11)
 
+> **Remplacé le 27/11 (M8)** par le registre unique `docs/SYNTHESE-AUDITS-M1-M8.md` (lots L0 à L9). Conservé comme historique.
+
 Références préfixées par la mission d'origine (M1-Rn, M2-Rn). Les recettes utilisateur sont numérotées U1–U12.
 
 | Réf. | Correction | Orientation du propriétaire | Placement |

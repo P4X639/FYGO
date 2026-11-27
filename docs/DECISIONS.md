@@ -913,3 +913,16 @@ campagne officielle de 14 jours. Priorité : finalisation, qualité, expérience
 expérimentale.
 **Conséquences.** J5 obligatoire ; beta portée à 4–5 missions ; V1.0 au plus tôt fin décembre. Prochaine mission :
 V0.28 (`docs/V028-MISSION-ALPHA.md`), préparée, non lancée.
+
+## ADR-080 — Orientations du propriétaire après M7 (27/11/2026) — principe validé, NON mis en œuvre
+
+- Sauvegarde externe **chiffrée** retenue dans son principe ; aucune solution avant validation du support et de la procédure.
+- **Aucun dépôt distant** pour le moment.
+- Documentation de reprise **à plusieurs niveaux** ; **`AGENTS.md`** référentiel commun des agents ; spécificités de chaque
+  agent dans ses propres fichiers ; **`ETAT.md`** synthétique de 150 lignes au plus.
+- Les six documents de traçabilité obsolètes ou redondants sont **consolidés** ; l'historique est conservé dans des
+  archives, sans perte.
+- Les conditions garantissant l'absence de double exécution doivent être réunies **avant** toute utilisation simultanée de
+  plusieurs agents (conditions : `docs/SYNTHESE-AUDITS-M1-M8.md` § 3).
+
+Mise en œuvre : sur instruction du propriétaire (lots L0, L6, L7 de la synthèse).
