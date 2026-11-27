@@ -902,3 +902,14 @@ Le propriétaire demande une adresse unique, qui évolue sans qu'on retouche l'i
 
 **Mesures.** 9 tests, dont 24 déclarations malveillantes ou mal formées refusées. Contrôle réel dans Firefox (bureau et
 mobile). Réponse en cache : 5 ms. Détail : docs/PORTAIL.md.
+
+## ADR-079 — Périmètre de la V1.0 (27/11/2026, décidé par le propriétaire)
+
+**Contexte.** Audit de convergence V0.27 (`docs/V027-CONVERGENCE-V1.0.md`).
+**Décision.** V1.0 = assistant à deux modes (Rapide inchangé sans preuve ; Approfondi orienté qualité, mesurés séparément),
+identité par compte et cloisonnement activés après essais réels, livrables avec graphiques Excel / PowerPoint et documents
+structurés, outils de données sous réserve d'une dernière tentative à 95 % sur jeu neuf, campagne exploratoire puis
+campagne officielle de 14 jours. Priorité : finalisation, qualité, expérience utilisateur ; pas de nouvelle fonction
+expérimentale.
+**Conséquences.** J5 obligatoire ; beta portée à 4–5 missions ; V1.0 au plus tôt fin décembre. Prochaine mission :
+V0.28 (`docs/V028-MISSION-ALPHA.md`), préparée, non lancée.

@@ -1272,3 +1272,11 @@ Interrupteur : `fygo-boite off` ; retrait : `fygo-boite retirer-hooks`.
 - **En attente du propriétaire :** D1 second compte ; D2 règle J1 avec mode approfondi ; D3 outils de données ;
   D4 graphiques ; D5 usage d'essai dès maintenant.
 - **Quota Claude :** 75 % au 27/11 12 h 27, réinitialisation mardi 1/12 17 h ; aucune mission lancée automatiquement.
+
+## Décisions V1.0 du 27/11 (après l'audit V0.27) — rien développé ni activé
+
+- D1 à D5 **validés** par le propriétaire : identité dans la V1.0, deux modes mesurés séparément, dernière tentative pour
+  les outils de données, graphiques Excel / PowerPoint et documents structurés, usage exploratoire. ADR-079.
+- Feuille de route révisée : `docs/V027-CONVERGENCE-V1.0.md` § 8 bis (7 à 8 missions, V1.0 au plus tôt le 27/12).
+- **V0.28 préparée, non lancée** : `docs/V028-MISSION-ALPHA.md` (critères A1–A7 fixés d'avance, réutilisation du bandeau
+  `FYGO_CHAT_NAV` et de `/portail`, `/signaler`, guide, recette R1–R12). Lancement sur instruction du propriétaire.

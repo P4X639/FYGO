@@ -137,7 +137,21 @@ propriétaire. Les bancs GPU tournent la nuit, un seul à la fois (verrou), gard
 | C8 | Usage | ≥ 10 jours d'usage sur 14 ; 0 incident critique ; 0 intervention technique |
 | C9 | Simplicité | guide d'une page ; les 4 actions de l'accueil faites par le propriétaire sans aide ; grille de frictions J+14 sans point bloquant |
 
-## 8. Décisions demandées au propriétaire
+## 8. Décisions du propriétaire (validées le 27/11)
+
+> **Décidé le 27/11** (validation des orientations V1.0) :
+> - **D1 — oui** : identité et cloisonnement **dans la V1.0** (usage professionnel multi-utilisateur visé) ; activation
+>   contrôlée et essais réels de cloisonnement ; J5 devient obligatoire.
+> - **D2 — oui** : deux modes, *Rapide* (réactivité) et *Approfondi* (qualité) ; justesse, latence et citations **mesurées
+>   séparément** ; le modèle rapide ne change pas sans preuve d'amélioration.
+> - **D3 — une dernière tentative** vers 95 %, jeu neuf indépendant, protocole expérimental ; en cas d'échec : autre
+>   architecture ou report argumenté.
+> - **D4 — oui** : graphiques pertinents dans Excel et PowerPoint, et documents professionnels structurés, **dans la V1.0**.
+> - **D5 — oui** : campagne d'usage **exploratoire** dès que possible, avec guide pratique et signalement d'anomalie depuis
+>   FYGO ; la campagne officielle de 14 jours démarre quand la candidate est stabilisée.
+> - Mission **V0.28** validée dans son principe, préparée (`docs/V028-MISSION-ALPHA.md`), **non lancée**.
+
+Tableau initial des propositions :
 
 | # | Décision | Recommandation |
 |---|---|---|
@@ -146,6 +160,19 @@ propriétaire. Les bancs GPU tournent la nuit, un seul à la fois (verrou), gard
 | D3 | Outils de données : une dernière tentative bornée, ou report en V1.1 ? | une tentative ; report si < 95 % |
 | D4 | Graphiques natifs XLSX / PPTX en V1.0 ? | seulement si B4 laisse du temps ; sinon V1.1 |
 | D5 | Usage d'essai dès maintenant (non compté), pour remonter les frictions avant le gel ? | oui, 2 ou 3 conversations par jour |
+
+## 8 bis. Feuille de route après décisions (remplace le total du § 6)
+
+| Étape | Contenu | Jalons | Effort agent |
+|---|---|---|---|
+| **Alpha** (V0.28) | navigation dans les deux sens, accueil à 4 actions, messages simples, mode approfondi **préparé**, `/signaler`, guide, recette utilisateur | prépare J1, J6 | 1 mission |
+| **Beta** | jeu 14 deux modes (J1) ; outils de données, dernière tentative (J2) ; graphiques XLSX/PPTX + documents structurés, 20 cas neufs (J3) ; 30 missions + 8 pannes, reprise au démarrage (J4) ; **identité activée** + essai réel à deux comptes + batterie d'attaques (J5) | J1 à J5 | 4 à 5 missions |
+| **RC1** | gel, `release-check` C1–C9, restauration sur copie, rejeu sécurité, durcissement léger | entrée J6 | 1 mission |
+| **V1.0** | campagne officielle de 14 jours (usage exploratoire auparavant, non compté) | J6 | 0,5 mission |
+
+**Total révisé :** 7 à 8 missions agent (D1 et D4 ajoutent environ 1,5 mission) et 14 jours de campagne. **Calendrier
+indicatif :** alpha 2–3/12, beta 4–11/12, RC1 12/12, campagne 13–26/12, **V1.0 au plus tôt le 27/12**, sous réserve du quota
+Claude et d'aucun défaut majeur révélé par les mesures.
 
 ## 9. Prochaine mission technique recommandée
 
