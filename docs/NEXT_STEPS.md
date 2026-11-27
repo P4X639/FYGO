@@ -28,7 +28,12 @@
      M5-R8 appliqués (M4 ROCm, M1-R2, M2-R8 clos).
    - M6 (expérience utilisateur) fait : `docs/M6-EXPERIENCE-UTILISATEUR.md` ; compléments V0.28 (§ 7 de
      `docs/V028-MISSION-ALPHA.md`) et M6-R6 à J5 ; OCuLink NVIDIA : possibilité seulement, rien de prévu.
-   - Nomenclature : M1, M1-C, M2 (fait), M3 (étude faite), M4 (fait), M5 (fait), M6 (fait), M7, M8 ; suffixe -C pour
+   - M7 (résilience des développements) fait : `docs/M7-RESILIENCE-DEVELOPPEMENTS.md`. **En attente du propriétaire** :
+     M7-R7 (copie hors machine : support externe chiffré, ou dépôt distant privé qui lèverait la règle d'AGENTS.md) ;
+     M7-R2 (reprendre ou déclarer remplacés ACTIVITY_LOG, PROGRESS, SYSTEM_CHANGES, SECURITY, BENCHMARKS, ROADMAP).
+     Attention : le début de HANDOVER.md (lignes 1 à 536) et la section « Propriétaire » ci-dessus sont périmés (M7-R1, R3) ;
+     l'état courant est dans les dernières sections de HANDOVER.md.
+   - Nomenclature : M1, M1-C, M2 (fait), M3 (étude faite), M4 (fait), M5 (fait), M6 (fait), M7 (fait), M8 ; suffixe -C pour
      toute mission corrective issue d'un audit.
 00000000000000000000000. **Mission V0.27 terminée (27/11) — convergence V1.0**, `docs/V027-CONVERGENCE-V1.0.md` :
    - production saine, inchangée ; usage réel quasi nul (blocage B1) ;

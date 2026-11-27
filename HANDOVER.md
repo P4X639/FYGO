@@ -1419,3 +1419,19 @@ Interrupteur : `fygo-boite off` ; retrait : `fygo-boite retirer-hooks`.
 - **Répartition :** V1.0 = compléments V0.28 (§ 7 de `docs/V028-MISSION-ALPHA.md`) + M6-R6 à J5 ; le reste en V1.1.
 - OCuLink NVIDIA : possibilité notée dans la feuille de route, sans achat ni développement.
 - **Aucune mission lancée** (ni M6-C, M7, M1-C, ni V0.28) : attente des instructions du propriétaire.
+
+## Mission M7 du 27/11 — résilience des développements (lecture seule, rien modifié)
+
+- **Rapport :** `docs/M7-RESILIENCE-DEVELOPPEMENTS.md`. La production ne dépend d'aucun fournisseur d'IA. Le développement
+  dépend de Claude Code par les crochets et la mémoire, non versionnés.
+- **Principaux constats :**
+  - **M7-R7 : aucune copie hors machine** (dépôt et sauvegardes sur la même partition) → décision du propriétaire ;
+  - **M7-R1 :** ce fichier fait 1 421 lignes, et sa tête (lignes 1 à 536) est périmée (« 0.5.0 », « V0.13 non commencée ») ;
+    lire les **dernières** sections ;
+  - **M7-R2 :** `ROLLBACK`, `INSTALLATIONS` et six autres documents de traçabilité ne sont plus tenus depuis le 17-19/11 ;
+  - **M7-R6 :** la production est servie depuis l'arbre de développement ;
+  - **M7-R8 :** le bail de 10 min de la boîte empêche la double acceptation, pas la double exécution ;
+  - **M7-R4 :** `AGENTS.md` est obsolète.
+- **Proposé :** `ETAT.md` court réécrit à chaque mission, archives sans suppression, `AGENTS.md` neutre, procédure de
+  reprise en 7 étapes (§ 8 du rapport).
+- **Aucune mission lancée** (ni M7-C, M8, M1-C, ni V0.28) : attente des instructions du propriétaire.

@@ -199,6 +199,8 @@ Références préfixées par la mission d'origine (M1-Rn, M2-Rn). Les recettes u
 | M2-R5 | rotation des sauvegardes complètes | **préserver les points de restauration importants** (étiquettes `prod-avant-*`, avant fusion ou activation) | avant RC1, avec M1-R5 |
 | M4-R4 | = M2-R1 | empreinte du contenu sémantique | avant RC1 |
 | M4-R5 | avis de sécurité des composants en service | contrôle **manuel** consigné au dossier RC1 ; Open WebUI mis à jour seulement si un avis l'exige | **RC1** (manuel), V1.1 (automatisé) |
+| M7-R7 | aucune copie hors de la machine (même partition) | perte totale en cas de panne du disque | **décision du propriétaire avant RC1** |
+| M7-R1 à R5, contrôle M7-R6 | `ETAT.md`, archives, `ROLLBACK` et `INSTALLATIONS` à jour, `AGENTS.md` neutre, outils de développement versionnés, arbre de production contrôlé | reprise et restauration (C7) | **avant RC1** (ou M8 pour R1, R3, R4) |
 | M6-R1 à R5, R9, R11, R13, R14 | sélecteur de modèles, accueil, messages de refus, guide, recette U13–U16 | adoption par un non-technicien | **V0.28** |
 | M6-R6 | portail sans session (`[ui] auth` absent) | séparation administration / usage | **J5**, critère explicite |
 | M5-R2, M5-R3, M5-R4 | installateur complet (23 unités, drop-ins), environnements verrouillés, images épinglées, bases sauvegardées par l'API SQLite, empreintes complètes | conditionnent la restauration de la machine actuelle (C7) | **avant RC1**, avec M1-R5 et M1-R6 |
