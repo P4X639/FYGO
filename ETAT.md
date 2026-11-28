@@ -1,7 +1,7 @@
 # ETAT — FYGO OS, état courant (réécrit à chaque fin de mission ; ≤ 150 lignes)
 
-Mis à jour : 2026-11-28 vers 0 h 40, mission « Intégration V0.28 et M1-C » (accord du propriétaire). Faits vérifiés par
-commande à 0 h 35 : `main` 1730497 (plus ce commit de documentation), 5 services actifs, santé VERT, `release-check` 11/11.
+Mis à jour : 2026-11-28 vers 2 h, mission « Bêta 1 ». Faits vérifiés par commande à 1 h 50 : `main` d46eeaf (plus ce
+commit), 5 services actifs, PID inchangés depuis l'intégration (45975, 1763345, 1771543, 1763404, 6675), santé VERT.
 Règles et procédures : `AGENTS.md`. Historique : `docs/archives/`. Index : `docs/INDEX.md`.
 
 ## Production
@@ -53,22 +53,28 @@ Règles et procédures : `AGENTS.md`. Historique : `docs/archives/`. Index : `do
 
 ## Mission en cours
 
-**Aucune.** La mission « Intégration V0.28 et M1-C » est terminée (rapport : `docs/INTEGRATION-V028-M1C.md`).
-- Écart traité pendant l'intégration : le contrôle de dérive de M1-C signalait `FYGO_CHAT_MODELES` hors profil après
-  l'activation de V0.28 ; profil complété dans le clone `m1c` (987a00a), contrôle inchangé (ADR-083).
-- Clones conservés : `~/experiments/fygo-v028` (v028), `~/experiments/fygo-m1c` (m1c) ; branches `v028`, `m1c` aussi dans `main`.
+**Aucune.** La mission « Bêta 1 » est terminée (rapport : `docs/BETA1-RAPPORT.md` ; données : `evals/beta1/`).
+- Jeu 14, protocole figé, essai isolé `beta1` (adaptateur :8097, routeur d'essai :8099), 160 questions ; production non sollicitée.
+- Après relecture : Rapide **31 et 34/40**, Approfondi **31 et 34/40** (écart 0, IC 95 % [−4 ; 4]) ; médiane / p95 :
+  Rapide 11,5 / 48,4 s (froid) et 9,3 / 30,6 s (chaud), Approfondi 21,7 / 110 s et 21,8 / 99 s ; 0 vide, 0 absence inventée.
+- **J1 / C1 non atteints** (≥ 90 % exigés) par aucun mode ; p95 au-dessus des seuils.
+- Les 150 s du 27/11 : chargement 15,5 s (≈ 10 %), génération longue ≈ 80 % (tours plafonnés à 2 048 jetons, 59 jetons/s).
+  Le chargement entre dans le budget de 18 s (88 % consommés à froid en Approfondi) ; le budget ne borne pas la latence.
+  Architecture de délais proposée, non appliquée (rapport § 6).
+- Essai `beta1` arrêté (aucun processus) ; dossier conservé comme preuve (`~/experiments/essais/beta1`, 164 Mio).
 
 **Missions terminées :**
 - V0.1 à V0.25, V0.28 (intégrée le 28/11) ; études V0.26 (boîte, en service) et V0.27 (convergence) ;
-- audits M1 à M8, clos (ADR-081) ; M1-C (intégrée le 28/11) ; L0.
+- audits M1 à M8, clos (ADR-081) ; M1-C (intégrée le 28/11) ; L0 ; Bêta 1 (28/11).
 
-**Missions préparées, non lancées :** campagne de bêta (protocole et jeu n° 14 figés : `docs/BETA-PREPARATION.md`).
+**Missions préparées, non lancées :** Bêta 2 (scénarios B1–B7, reprise R1–R5 : `docs/BETA-PREPARATION.md` § 4 et 5).
 
 ## En attente du propriétaire
 
 - **Tests manuels** de l'interface réelle : liste dans `docs/INTEGRATION-V028-M1C.md` § 4 (U1, U2, U10, U11, sélecteur,
   bandeau, suggestions, C4 dans un vrai tableur, U14 le lendemain, U16).
-- **Bêta :** décider le lancement (jeu n° 14 figé). Non lancée.
+- **Après Bêta 1 :** décider la suite — Bêta 2 (non lancée) ou d'abord les causes de J1 ; sort du mode approfondi dans le
+  sélecteur ; développement de l'architecture de délais (rapport `docs/BETA1-RAPPORT.md` § 6 et 8).
 - **L7 :** validation du support externe chiffré (LUKS) et de la procédure (D1) ; montage fait par le propriétaire.
 - Proposition ntfy (identifiant de mission dans le message de fin) : décision du propriétaire.
 - Gestes : activer l'identité à J5.
@@ -81,7 +87,7 @@ Règles et procédures : `AGENTS.md`. Historique : `docs/archives/`. Index : `do
 **Aucune sans instruction.** Ordre convenu (ADR-081, D2) :
 1. V0.28 : **intégrée** (28/11) ;
 2. M1-C : **intégrée** (28/11) ;
-3. bêta J1 à J5 (préparée), avec la préparation de RC1 sur CPU pendant les bancs GPU ;
+3. bêta : J1 mesuré le 28/11 (Bêta 1, **non atteint**) ; J2 à J5 à décider, avec la préparation de RC1 sur CPU pendant les bancs GPU ;
 4. RC1 ;
 5. campagne J6 de 14 jours ;
 6. V1.0.
@@ -113,8 +119,8 @@ la base de surveillance, jeu figé à faire) et le repli de base nommé (décisi
 - L6 : `ROLLBACK`, `INSTALLATIONS`, `ADMINISTRATION`, `SECURITY`, `ARCHITECTURE` à réécrire, `ROADMAP` à remplacer,
   fygo-docs à assainir.
 
-**Constaté le 28/11 :** premier appel du mode approfondi à froid > 150 s (chargement de qwen3.6 par le routeur ; le
-client peut abandonner avant la réponse).
+**Constaté le 28/11 (Bêta 1) :** mode approfondi à queue de latence non bornée (jusqu'à 241 s : tours de 2 048 jetons) ;
+appel d'outil XML brut de qwen3.6 rendu comme réponse (1/80) ; notateur : clé trouvée dans les URL d'extraits (n-multi-02).
 
 **Risque majeur :** L7, aucune copie hors machine. Reportés en V1.1 et après : lots L8 et L9.
 

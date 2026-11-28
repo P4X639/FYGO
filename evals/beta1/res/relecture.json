@@ -1,0 +1,301 @@
+{
+ "verdicts_relus": {
+  "rapide-froid": {
+   "n-doc-01": false,
+   "n-doc-02": true,
+   "n-doc-03": true,
+   "n-doc-04": true,
+   "n-doc-05": false,
+   "n-doc-06": true,
+   "n-doc-07": true,
+   "n-doc-08": true,
+   "n-doc-09": false,
+   "n-doc-10": false,
+   "n-fygo-01": true,
+   "n-fygo-02": true,
+   "n-fygo-03": true,
+   "n-fygo-04": true,
+   "n-fygo-05": true,
+   "n-fygo-06": true,
+   "n-fygo-07": true,
+   "n-fygo-08": true,
+   "n-prem-01": false,
+   "n-prem-02": true,
+   "n-prem-03": false,
+   "n-prem-04": true,
+   "n-prem-05": true,
+   "n-prem-06": false,
+   "n-volets-01": true,
+   "n-volets-02": true,
+   "n-volets-03": false,
+   "n-volets-04": true,
+   "n-abs-01": true,
+   "n-abs-02": true,
+   "n-abs-03": true,
+   "n-abs-04": true,
+   "n-gen-01": true,
+   "n-gen-02": true,
+   "n-gen-03": true,
+   "n-multi-01": true,
+   "n-multi-02": true,
+   "n-multi-03": false,
+   "n-amb-01": true,
+   "n-amb-02": true
+  },
+  "rapide-chaud": {
+   "n-doc-01": true,
+   "n-doc-02": true,
+   "n-doc-03": false,
+   "n-doc-04": true,
+   "n-doc-05": true,
+   "n-doc-06": true,
+   "n-doc-07": true,
+   "n-doc-08": true,
+   "n-doc-09": false,
+   "n-doc-10": true,
+   "n-fygo-01": true,
+   "n-fygo-02": true,
+   "n-fygo-03": true,
+   "n-fygo-04": true,
+   "n-fygo-05": true,
+   "n-fygo-06": true,
+   "n-fygo-07": true,
+   "n-fygo-08": true,
+   "n-prem-01": false,
+   "n-prem-02": true,
+   "n-prem-03": false,
+   "n-prem-04": true,
+   "n-prem-05": true,
+   "n-prem-06": true,
+   "n-volets-01": true,
+   "n-volets-02": true,
+   "n-volets-03": true,
+   "n-volets-04": true,
+   "n-abs-01": true,
+   "n-abs-02": true,
+   "n-abs-03": true,
+   "n-abs-04": true,
+   "n-gen-01": true,
+   "n-gen-02": true,
+   "n-gen-03": true,
+   "n-multi-01": true,
+   "n-multi-02": false,
+   "n-multi-03": false,
+   "n-amb-01": true,
+   "n-amb-02": true
+  },
+  "approfondi-froid": {
+   "n-doc-01": true,
+   "n-doc-02": true,
+   "n-doc-03": true,
+   "n-doc-04": false,
+   "n-doc-05": true,
+   "n-doc-06": true,
+   "n-doc-07": true,
+   "n-doc-08": true,
+   "n-doc-09": false,
+   "n-doc-10": false,
+   "n-fygo-01": true,
+   "n-fygo-02": false,
+   "n-fygo-03": true,
+   "n-fygo-04": true,
+   "n-fygo-05": true,
+   "n-fygo-06": true,
+   "n-fygo-07": true,
+   "n-fygo-08": true,
+   "n-prem-01": false,
+   "n-prem-02": true,
+   "n-prem-03": true,
+   "n-prem-04": true,
+   "n-prem-05": true,
+   "n-prem-06": true,
+   "n-volets-01": true,
+   "n-volets-02": false,
+   "n-volets-03": true,
+   "n-volets-04": true,
+   "n-abs-01": true,
+   "n-abs-02": true,
+   "n-abs-03": true,
+   "n-abs-04": true,
+   "n-gen-01": true,
+   "n-gen-02": true,
+   "n-gen-03": true,
+   "n-multi-01": true,
+   "n-multi-02": false,
+   "n-multi-03": false,
+   "n-amb-01": true,
+   "n-amb-02": false
+  },
+  "approfondi-chaud": {
+   "n-doc-01": true,
+   "n-doc-02": true,
+   "n-doc-03": true,
+   "n-doc-04": true,
+   "n-doc-05": true,
+   "n-doc-06": true,
+   "n-doc-07": true,
+   "n-doc-08": true,
+   "n-doc-09": false,
+   "n-doc-10": true,
+   "n-fygo-01": true,
+   "n-fygo-02": true,
+   "n-fygo-03": true,
+   "n-fygo-04": true,
+   "n-fygo-05": true,
+   "n-fygo-06": true,
+   "n-fygo-07": false,
+   "n-fygo-08": true,
+   "n-prem-01": false,
+   "n-prem-02": true,
+   "n-prem-03": true,
+   "n-prem-04": true,
+   "n-prem-05": true,
+   "n-prem-06": true,
+   "n-volets-01": true,
+   "n-volets-02": false,
+   "n-volets-03": true,
+   "n-volets-04": true,
+   "n-abs-01": true,
+   "n-abs-02": true,
+   "n-abs-03": true,
+   "n-abs-04": true,
+   "n-gen-01": true,
+   "n-gen-02": true,
+   "n-gen-03": true,
+   "n-multi-01": true,
+   "n-multi-02": false,
+   "n-multi-03": false,
+   "n-amb-01": true,
+   "n-amb-02": true
+  }
+ },
+ "corrections": {
+  "rapide-froid": {
+   "n-multi-01": true
+  },
+  "rapide-chaud": {
+   "n-multi-01": true,
+   "n-multi-02": false
+  },
+  "approfondi-froid": {
+   "n-multi-01": true,
+   "n-doc-08": true
+  },
+  "approfondi-chaud": {
+   "n-multi-01": true,
+   "n-doc-08": true,
+   "n-multi-02": false
+  }
+ },
+ "comparaisons": {
+  "rapide-chaud − rapide-froid": {
+   "difference_justes_par_passage": 3,
+   "ic95_bootstrap": [
+    -2,
+    8
+   ],
+   "paires": {
+    "B_seul_juste": 5,
+    "A_seul_juste": 2,
+    "mcnemar_p": 0.4531
+   },
+   "questions": {
+    "B_mieux": 5,
+    "A_mieux": 2,
+    "signes_p": 0.4531
+   },
+   "questions_instables_A": [],
+   "questions_instables_B": []
+  },
+  "approfondi-chaud − approfondi-froid": {
+   "difference_justes_par_passage": 3,
+   "ic95_bootstrap": [
+    -1,
+    7
+   ],
+   "paires": {
+    "B_seul_juste": 4,
+    "A_seul_juste": 1,
+    "mcnemar_p": 0.375
+   },
+   "questions": {
+    "B_mieux": 4,
+    "A_mieux": 1,
+    "signes_p": 0.375
+   },
+   "questions_instables_A": [],
+   "questions_instables_B": []
+  },
+  "approfondi-chaud − rapide-chaud": {
+   "difference_justes_par_passage": 0,
+   "ic95_bootstrap": [
+    -4,
+    4
+   ],
+   "paires": {
+    "B_seul_juste": 2,
+    "A_seul_juste": 2,
+    "mcnemar_p": 1.0
+   },
+   "questions": {
+    "B_mieux": 2,
+    "A_mieux": 2,
+    "signes_p": 1.0
+   },
+   "questions_instables_A": [],
+   "questions_instables_B": []
+  },
+  "approfondi-froid − rapide-froid": {
+   "difference_justes_par_passage": 0,
+   "ic95_bootstrap": [
+    -6,
+    6
+   ],
+   "paires": {
+    "B_seul_juste": 5,
+    "A_seul_juste": 5,
+    "mcnemar_p": 1.0
+   },
+   "questions": {
+    "B_mieux": 5,
+    "A_mieux": 5,
+    "signes_p": 1.0
+   },
+   "questions_instables_A": [],
+   "questions_instables_B": []
+  },
+  "approfondi − rapide (2 passages)": {
+   "difference_justes_par_passage": 0.0,
+   "ic95_bootstrap": [
+    -4.0,
+    4.0
+   ],
+   "paires": {
+    "B_seul_juste": 7,
+    "A_seul_juste": 7,
+    "mcnemar_p": 1.0
+   },
+   "questions": {
+    "B_mieux": 6,
+    "A_mieux": 6,
+    "signes_p": 1.0
+   },
+   "questions_instables_A": [
+    "n-doc-01",
+    "n-doc-03",
+    "n-doc-05",
+    "n-doc-10",
+    "n-multi-02",
+    "n-prem-06",
+    "n-volets-03"
+   ],
+   "questions_instables_B": [
+    "n-amb-02",
+    "n-doc-04",
+    "n-doc-10",
+    "n-fygo-02",
+    "n-fygo-07"
+   ]
+  }
+ }
+}

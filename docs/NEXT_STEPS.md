@@ -1,12 +1,13 @@
 # NEXT_STEPS — prochaines actions (court ; l'état complet est dans `ETAT.md`)
 
-Mis à jour le 2026-11-28 (mission « Intégration V0.28 et M1-C »). Ancienne version : `docs/archives/NEXT_STEPS-2026-11.md`.
+Mis à jour le 2026-11-28 (mission « Bêta 1 »). Ancienne version : `docs/archives/NEXT_STEPS-2026-11.md`.
 
 **Aucune mission ne démarre sans instruction du propriétaire.**
 
 1. **V0.28** et **M1-C** : intégrées en production le 28/11 (`docs/INTEGRATION-V028-M1C.md`) ; reste les tests manuels
    du propriétaire (§ 4 de ce document).
-2. Décision du propriétaire : lancement de la bêta (non lancée).
+2. **Bêta 1 faite** (`docs/BETA1-RAPPORT.md`) : J1 non atteint ; décision du propriétaire sur la suite (Bêta 2, causes de
+   J1, mode approfondi, architecture de délais).
 3. **Bêta** J1 à J5 (protocole et jeu n° 14 figés : `docs/BETA-PREPARATION.md`, branche `m1c`) (L3, L4), et **préparation de RC1** (L5, L6) sur CPU pendant les bancs GPU, sans agents simultanés (D2,
    D7).
 4. **RC1**, puis la campagne **J6** de 14 jours, puis la **V1.0**.
