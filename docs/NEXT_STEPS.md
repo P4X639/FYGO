@@ -1,6 +1,6 @@
 # NEXT_STEPS — prochaines actions (court ; l'état complet est dans `ETAT.md`)
 
-Mis à jour le 2026-11-30 (étude « séparation Chat / Documents »). Ancienne version : `docs/archives/NEXT_STEPS-2026-11.md`.
+Mis à jour le 2026-11-30 (préparation de la recette). Ancienne version : `docs/archives/NEXT_STEPS-2026-11.md`.
 
 **Aucune mission ne démarre sans instruction du propriétaire.**
 
@@ -15,7 +15,11 @@ Mis à jour le 2026-11-30 (étude « séparation Chat / Documents »). Ancienne 
 **Étude du 30/11** (`docs/ETUDE-SEPARATION-CHAT-DOCUMENTS.md`) : 60 signalements classés, aucun corrigé. Proposé, non décidé :
 préalables → séparation logique → anomalies communes → Bêta 2, puis J5, RC1 et J6 ; séparation technique en V1.1.
 
+**Chantier de séparation : suspendu, inachevé, non livré** (clone `~/experiments/fygo-separation`, détail dans `ETAT.md`).
+**Recette : préparée, non exécutée** (`docs/RECETTE-PLAN-SEPARATION.md`) ; elle attend la livraison et une autorisation explicite.
+
 **En attente du propriétaire :**
+- reprise ou non du chantier ; décisions de recette (plan § 11) ;
 - les 8 décisions du § 12 de l'étude ;
 - L7 : support LUKS et procédure de sauvegarde hors machine (D1) ;
 - un essai réel de reprise par Codex ou Gemini CLI (plus tard).

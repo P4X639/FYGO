@@ -33,6 +33,8 @@ documents **actifs** destinés au public concerné sont indexés dans fygo-docs 
 | `docs/CHANGELOG.md` | tous | actif |
 | `docs/ROADMAP.md` | — | **à réécrire** : remplacée par la feuille de route V1.0 (D3). Elle reste en place parce que le tableau de bord la lit (lot L6) |
 | `docs/V027-CONVERGENCE-V1.0.md` | P | figé (critères C1 à C9 toujours en vigueur ; son § 8 ter est remplacé par la synthèse) |
+| `docs/RECETTE-REFERENTIEL.md` | P, D | actif : **référentiel permanent** des tests et anomalies (60 signalements figés) |
+| `docs/RECETTE-PLAN-SEPARATION.md` | P, D | actif : plan de recette, préparé et **non exécuté** |
 | `docs/ETUDE-SEPARATION-CHAT-DOCUMENTS.md` | P, D | figé : étude du 30/11 (architecture, 60 signalements classés, trajectoire) ; propositions non décidées |
 | `docs/BETA1-RAPPORT.md` | P, D | figé : Bêta 1, jeu 14, Rapide / Approfondi, analyse des délais ; données `evals/beta1/` |
 | `docs/INTEGRATION-V028-M1C.md` | P, D | figé : intégration du 28/11 (URL, tests manuels, limites, retour arrière) ; rapports `docs/V028-RAPPORT.md`, `docs/M1C-RAPPORT.md` |

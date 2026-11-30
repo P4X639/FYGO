@@ -1,8 +1,8 @@
 # ETAT — FYGO OS, état courant (réécrit à chaque fin de mission ; ≤ 150 lignes)
 
-Mis à jour : 2026-11-30 vers 20 h 35, étude « séparation Chat / Documents ». Vérifié par commande à 20 h 32 : `main` 46266cb
-(plus ce commit), 5 services actifs, PID inchangés (45975, 1763345, 1771543, 1763404, 6675), adaptateur sur 1730497. Santé,
-`doctor`, `release-check` et tests **non relancés** (derniers résultats : 28/11).
+Mis à jour : 2026-11-30 à 23h35, préparation de la recette. Vérifié par commande : `main` cbcfd9e (plus ce commit),
+5 services actifs, PID inchangés (45975, 1763345, 1771543, 1763404, 6675). Santé, `doctor`, `release-check` et tests de la
+production **non relancés** (derniers résultats : 28/11).
 Règles et procédures : `AGENTS.md`. Historique : `docs/archives/`. Index : `docs/INDEX.md`.
 
 ## Production
@@ -54,12 +54,16 @@ Règles et procédures : `AGENTS.md`. Historique : `docs/archives/`. Index : `do
 
 ## Mission en cours
 
-**Aucune.** L'étude « séparation FYGO Chat / FYGO Documents » est terminée, en lecture seule :
-`docs/ETUDE-SEPARATION-CHAT-DOCUMENTS.md`.
-- Recette du propriétaire (28 et 30/11) : **60 signalements classés, aucun corrigé** (la consigne imposait la lecture seule).
-- Recommandation : séparation logique côté serveur en V1.0, séparation technique en V1.1. **Rien n'est décidé ni développé.**
-- Avant elle, Bêta 1 (28/11, `docs/BETA1-RAPPORT.md`) : **J1 / C1 non atteints** (Rapide et Approfondi 31 à 34/40, p95 trop
-  élevé) ; architecture de délais proposée, non appliquée ; essai `beta1` arrêté, dossier conservé comme preuve.
+**Chantier « séparation et corrections » : SUSPENDU le 30/11, INACHEVÉ, NON LIVRÉ** (consigne du propriétaire).
+- Clone `~/experiments/fygo-separation`, branche `separation-chat-documents` (1804943, 0fa9292), propre ; rien en production.
+- Écrit : espaces Chat / Documents côté serveur (`FYGO_CHAT_ESPACES`, désactivés), fil lié, `search([])` = aucune base, base
+  choisie imposée à Guardian, reprise de mission sans base, `file_context`, extraits d'office plus affichés à tort.
+- Testé : 19 tests ciblés seulement. **Ni suite complète, ni navigateur, ni modèle réel.** Pièces jointes : cause non confirmée.
+- Reste : en-tête du fil (`scripts/openwebui.sh`), profil et drop-in, livrables et autres anomalies, suite complète, essai.
+
+**Recette : préparée, NON EXÉCUTÉE** (`docs/RECETTE-PLAN-SEPARATION.md`, `docs/RECETTE-REFERENTIEL.md`). Les 60 signalements
+sont figés (`evals/recette-2026-11/`) et **tous ouverts**. Étude : `docs/ETUDE-SEPARATION-CHAT-DOCUMENTS.md`.
+**J1 / C1 restent non atteints** (Bêta 1, `docs/BETA1-RAPPORT.md`).
 
 **Missions terminées :**
 - V0.1 à V0.25, V0.28 (intégrée le 28/11) ; études V0.26 (boîte, en service) et V0.27 (convergence) ;
@@ -69,8 +73,9 @@ Règles et procédures : `AGENTS.md`. Historique : `docs/archives/`. Index : `do
 
 ## En attente du propriétaire
 
-- **Étude Chat / Documents :** 8 décisions (§ 12 du rapport), dont le lancement des corrections et la trajectoire ; fournir
-  la fin des 36 signalements qui atteignent 500 caractères.
+- **Chantier :** autoriser ou non sa reprise (code et tests de développement) ; décisions de l'étude (§ 12) encore ouvertes.
+- **Recette :** autorisation explicite **après livraison** ; testeur, seuils ◆, fonctions F, compléments des 36 signalements
+  à 500 caractères (plan § 11).
 - **Tests manuels** de l'interface réelle : liste dans `docs/INTEGRATION-V028-M1C.md` § 4 (U1, U2, U10, U11, sélecteur,
   bandeau, suggestions, C4 dans un vrai tableur, U14 le lendemain, U16).
 - **Après Bêta 1 :** décider la suite — Bêta 2 (non lancée) ou d'abord les causes de J1 ; sort du mode approfondi dans le
