@@ -1,7 +1,8 @@
 # ETAT — FYGO OS, état courant (réécrit à chaque fin de mission ; ≤ 150 lignes)
 
-Mis à jour : 2026-11-28 vers 2 h, mission « Bêta 1 ». Faits vérifiés par commande à 1 h 50 : `main` d46eeaf (plus ce
-commit), 5 services actifs, PID inchangés depuis l'intégration (45975, 1763345, 1771543, 1763404, 6675), santé VERT.
+Mis à jour : 2026-11-30 vers 20 h 35, étude « séparation Chat / Documents ». Vérifié par commande à 20 h 32 : `main` 46266cb
+(plus ce commit), 5 services actifs, PID inchangés (45975, 1763345, 1771543, 1763404, 6675), adaptateur sur 1730497. Santé,
+`doctor`, `release-check` et tests **non relancés** (derniers résultats : 28/11).
 Règles et procédures : `AGENTS.md`. Historique : `docs/archives/`. Index : `docs/INDEX.md`.
 
 ## Production
@@ -53,24 +54,23 @@ Règles et procédures : `AGENTS.md`. Historique : `docs/archives/`. Index : `do
 
 ## Mission en cours
 
-**Aucune.** La mission « Bêta 1 » est terminée (rapport : `docs/BETA1-RAPPORT.md` ; données : `evals/beta1/`).
-- Jeu 14, protocole figé, essai isolé `beta1` (adaptateur :8097, routeur d'essai :8099), 160 questions ; production non sollicitée.
-- Après relecture : Rapide **31 et 34/40**, Approfondi **31 et 34/40** (écart 0, IC 95 % [−4 ; 4]) ; médiane / p95 :
-  Rapide 11,5 / 48,4 s (froid) et 9,3 / 30,6 s (chaud), Approfondi 21,7 / 110 s et 21,8 / 99 s ; 0 vide, 0 absence inventée.
-- **J1 / C1 non atteints** (≥ 90 % exigés) par aucun mode ; p95 au-dessus des seuils.
-- Les 150 s du 27/11 : chargement 15,5 s (≈ 10 %), génération longue ≈ 80 % (tours plafonnés à 2 048 jetons, 59 jetons/s).
-  Le chargement entre dans le budget de 18 s (88 % consommés à froid en Approfondi) ; le budget ne borne pas la latence.
-  Architecture de délais proposée, non appliquée (rapport § 6).
-- Essai `beta1` arrêté (aucun processus) ; dossier conservé comme preuve (`~/experiments/essais/beta1`, 164 Mio).
+**Aucune.** L'étude « séparation FYGO Chat / FYGO Documents » est terminée, en lecture seule :
+`docs/ETUDE-SEPARATION-CHAT-DOCUMENTS.md`.
+- Recette du propriétaire (28 et 30/11) : **60 signalements classés, aucun corrigé** (la consigne imposait la lecture seule).
+- Recommandation : séparation logique côté serveur en V1.0, séparation technique en V1.1. **Rien n'est décidé ni développé.**
+- Avant elle, Bêta 1 (28/11, `docs/BETA1-RAPPORT.md`) : **J1 / C1 non atteints** (Rapide et Approfondi 31 à 34/40, p95 trop
+  élevé) ; architecture de délais proposée, non appliquée ; essai `beta1` arrêté, dossier conservé comme preuve.
 
 **Missions terminées :**
 - V0.1 à V0.25, V0.28 (intégrée le 28/11) ; études V0.26 (boîte, en service) et V0.27 (convergence) ;
-- audits M1 à M8, clos (ADR-081) ; M1-C (intégrée le 28/11) ; L0 ; Bêta 1 (28/11).
+- audits M1 à M8, clos (ADR-081) ; M1-C (intégrée le 28/11) ; L0 ; Bêta 1 (28/11) ; étude Chat / Documents (30/11).
 
 **Missions préparées, non lancées :** Bêta 2 (scénarios B1–B7, reprise R1–R5 : `docs/BETA-PREPARATION.md` § 4 et 5).
 
 ## En attente du propriétaire
 
+- **Étude Chat / Documents :** 8 décisions (§ 12 du rapport), dont le lancement des corrections et la trajectoire ; fournir
+  la fin des 36 signalements qui atteignent 500 caractères.
 - **Tests manuels** de l'interface réelle : liste dans `docs/INTEGRATION-V028-M1C.md` § 4 (U1, U2, U10, U11, sélecteur,
   bandeau, suggestions, C4 dans un vrai tableur, U14 le lendemain, U16).
 - **Après Bêta 1 :** décider la suite — Bêta 2 (non lancée) ou d'abord les causes de J1 ; sort du mode approfondi dans le
@@ -121,6 +121,12 @@ la base de surveillance, jeu figé à faire) et le repli de base nommé (décisi
 
 **Constaté le 28/11 (Bêta 1) :** mode approfondi à queue de latence non bornée (jusqu'à 241 s : tours de 2 048 jetons) ;
 appel d'outil XML brut de qwen3.6 rendu comme réponse (1/80) ; notateur : clé trouvée dans les URL d'extraits (n-multi-02).
+
+**Constaté le 30/11 (non corrigé ; rapport § 5, 6 et 10) :**
+- pièces jointes : extraites, mais absentes du chemin documents pendant la recette (cause très probable, non reproduite) ;
+- `Knowledge.search(q, [])` cherche dans toutes les bases du choix automatique : **à corriger avant J5** ;
+- `convo` vide dans 133 tours sur 133 : propositions non isolées par fil ;
+- fygo-docs consultée d'office dans 103 tours sur 133.
 
 **Risque majeur :** L7, aucune copie hors machine. Reportés en V1.1 et après : lots L8 et L9.
 
