@@ -1022,5 +1022,8 @@ Prochaine mission : **L0** (`docs/L0-MISSION-SOCLE-REPRISE.md`), préparée, lan
   unité systemd isolée : clé absente, code 78, aucune relance.
 - **Défaut trouvé et corrigé :** un test écrivait l'empreinte d'une clé jetable dans le registre réel, alors non installé.
   Fichier retiré avant l'installation, test isolé, absence d'écriture vérifiée.
+- **Second défaut, trouvé après l'activation par `release-check` (10/11) et corrigé (e4632e9) :** la commande `revoquer` ne
+  pouvait pas recréer un registre perdu si une clé était en service. La protection des services n'était pas touchée. Les clones
+  n'ont pas de clé et masquaient ce cas ; un test le reproduit désormais.
 - **Limites :** un ancien code ignore le registre ; pas de test dans un navigateur après l'activation. Autre dette de
   sécurité : registre privé, hors du dépôt. Procédures : `docs/CLES-LOCALES.md`. Retour : `prod-avant-cles-locales`.

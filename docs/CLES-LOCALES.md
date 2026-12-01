@@ -43,6 +43,13 @@ sauvegarde complète, `--verify`, et nouvelle copie du registre.
    `webui.db` va dans `var/openwebui/data/`.
 5. `python3 -m chat.cle provisionner adaptateur` (et `identite` si besoin), puis démarrer les services.
 
+## Registre perdu
+
+Ne pas l'initialiser à vide. Remettre la copie conservée ou, à défaut, le recréer à partir des anciennes sauvegardes :
+`python3 scripts/cles-revoquees.py revoquer ANCIENNE/var.tar.gz …`. Citer **toutes** les sauvegardes antérieures au dernier
+remplacement : une clé absente de cette liste n'est pas bloquée. La commande refuse d'ajouter la clé en service. Contrôler
+ensuite avec `archive` et `verifier` (en définissant `FYGO_CLES_REVOQUEES`).
+
 ## Limites
 
 - **Retour à un code antérieur à ADR-084 :** il ignore le registre et peut créer une clé. Garder la clé en service et **ne
