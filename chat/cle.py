@@ -5,6 +5,7 @@ anciens accès sont donc refusés. Vide, trop courte, mal formée, trop répéti
 compte ou accessible à d'autres : `CleInvalide`, l'adaptateur ne démarre pas. Aucun message ne contient la valeur."""
 from __future__ import annotations
 
+import hashlib
 import os
 import re
 import secrets
@@ -23,6 +24,37 @@ class CleInvalide(RuntimeError):
 
 def conforme(cle, motif: re.Pattern = ADAPTATEUR) -> bool:
     return isinstance(cle, str) and bool(motif.fullmatch(cle)) and len(set(cle)) >= DISTINCTS
+
+
+def registre() -> Path:
+    """Empreintes SHA-256 des clés révoquées : HORS de `var/` et du dépôt, pour survivre à une restauration. Aucune clé."""
+    return Path(os.environ.get("FYGO_CLES_REVOQUEES") or "~/.local/share/fygo/cles-revoquees.txt").expanduser()
+
+
+def empreinte(cle: str) -> str:
+    return hashlib.sha256(cle.encode()).hexdigest()
+
+
+def revoquees() -> frozenset:
+    """Empreintes révoquées. Registre absent : ensemble vide. Registre présent mais douteux : refus de démarrer."""
+    try:
+        fd = os.open(registre(), os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
+    except FileNotFoundError:
+        return frozenset()
+    except OSError as e:
+        raise CleInvalide(f"registre des clés révoquées illisible ({type(e).__name__})") from None
+    st = os.fstat(fd)
+    if not stat.S_ISREG(st.st_mode) or st.st_uid != os.getuid() or st.st_mode & 0o022:
+        os.close(fd)
+        raise CleInvalide("registre des clés révoquées : type, propriétaire ou droits inattendus")
+    try:
+        with os.fdopen(fd, "r", encoding="utf-8") as f:
+            lignes = [x.split("#", 1)[0].strip() for x in f]
+    except (OSError, ValueError) as e:
+        raise CleInvalide(f"registre des clés révoquées illisible ({type(e).__name__})") from None
+    if any(x and not re.fullmatch(r"[0-9a-f]{64}", x) for x in lignes) or not any(lignes):
+        raise CleInvalide("registre des clés révoquées : vide ou mal formé")
+    return frozenset(x for x in lignes if x)
 
 
 def lire(path: Path, motif: re.Pattern = ADAPTATEUR) -> str:
@@ -53,6 +85,8 @@ def lire(path: Path, motif: re.Pattern = ADAPTATEUR) -> str:
         cle = ""
     if len(brut) > MAX_OCTETS or not conforme(cle, motif):
         raise CleInvalide(f"{nom} : clé vide, trop courte ou mal formée")
+    if empreinte(cle) in revoquees():
+        raise CleInvalide(f"{nom} : clé RÉVOQUÉE (ancienne sauvegarde restaurée ?) ; créer une nouvelle clé, ne pas la réutiliser")
     return cle
 
 

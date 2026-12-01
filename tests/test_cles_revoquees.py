@@ -1,0 +1,98 @@
+"""Une clé révoquée ne revient jamais, même après la restauration d'une ancienne sauvegarde."""
+import io
+import os
+import secrets
+import subprocess
+import sys
+import tarfile
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from chat import cle
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+class TestRevocation(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.d = Path(self.tmp.name)
+        self.reg = self.d / "ailleurs" / "cles-revoquees.txt"
+        p = mock.patch.dict(os.environ, {"FYGO_CLES_REVOQUEES": str(self.reg)})
+        p.start()
+        self.addCleanup(p.stop)
+        self.vieille, self.f = secrets.token_urlsafe(32), self.d / "chat-adapter-key"
+
+    def archive(self, cle_=None, nom="var.tar.gz", membre="var/chat-adapter-key"):
+        a = self.d / nom
+        with tarfile.open(a, "w:gz") as t:
+            for n, v in (("var/donnee.txt", b"utile"), (membre, (cle_ or self.vieille).encode()), ("var/chat-identity-key", b"0123456789abcdef" * 4)):
+                m = tarfile.TarInfo(n)
+                m.size, m.mode = len(v), 0o600
+                t.addfile(m, io.BytesIO(v))
+        return a
+
+    def run_(self, *a):
+        p = subprocess.run([sys.executable, str(ROOT / "scripts/cles-revoquees.py"), *map(str, a)], capture_output=True, text=True, timeout=30)
+        self.assertNotIn(self.vieille, p.stdout + p.stderr)
+        self.assertNotIn("Traceback", p.stderr)
+        return p.returncode
+
+    def poser(self, k):
+        self.f.unlink(missing_ok=True)
+        self.f.write_text(k)
+        self.f.chmod(0o600)
+
+    def test_cle_restauree_refusee_nouvelle_acceptee_et_archive_intacte(self):
+        a = self.archive()
+        avant = a.read_bytes()
+        self.poser(self.vieille)
+        self.assertEqual(cle.lire(self.f), self.vieille)                  # avant la révocation
+        self.assertEqual(self.run_("revoquer", a), 0)
+        self.assertEqual(self.run_("revoquer", a), 0)                     # sans doublon
+        self.assertEqual(self.reg.read_text().count(cle.empreinte(self.vieille)), 1)
+        self.assertNotIn(self.vieille, self.reg.read_text())
+        self.assertEqual(self.reg.stat().st_mode & 0o777, 0o600)
+        for f in (lambda: cle.lire(self.f), lambda: cle.charger(self.f, lambda: self.fail("ne jamais remplacer en silence"))):
+            with self.assertRaisesRegex(cle.CleInvalide, "RÉVOQUÉE"):
+                f()
+        self.assertEqual(self.run_("verifier", self.f), 1)
+        self.assertEqual(self.run_("archive", a), 1)
+        neuve = self.archive(secrets.token_urlsafe(32), "neuve.tar.gz")
+        self.assertEqual(self.run_("archive", neuve), 0)
+        self.poser(secrets.token_urlsafe(32))
+        self.assertEqual(self.run_("verifier", self.f), 0)
+        self.assertEqual(a.read_bytes(), avant)
+
+    def test_extraction_sans_les_cles(self):
+        for i, membre in enumerate(("var/chat-adapter-key", "./var/chat-adapter-key", "var/./chat-adapter-key")):
+            dest = self.d / f"dest{i}"
+            self.assertEqual(self.run_("extraire", self.archive(membre=membre, nom=f"{i}.tar.gz"), dest), 0)
+            self.assertEqual(sorted(str(p.relative_to(dest)) for p in dest.rglob("*") if p.is_file()), ["var/donnee.txt"])
+        self.assertEqual(self.run_("extraire", self.archive(), self.d / "dest0"), 1)      # jamais dans un dossier non vide
+
+    def test_registre_douteux_refus(self):
+        self.poser(secrets.token_urlsafe(32))
+        self.reg.parent.mkdir()
+        for contenu, mode in (("", 0o600), ("# vide\n", 0o600), ("pas-une-empreinte\n", 0o600), ("a" * 64 + "\n", 0o666)):
+            self.reg.write_text(contenu)
+            self.reg.chmod(mode)
+            with self.assertRaises(cle.CleInvalide):
+                cle.lire(self.f)
+        self.reg.unlink()
+        self.reg.symlink_to(self.f)
+        with self.assertRaises(cle.CleInvalide):
+            cle.lire(self.f)
+
+    def test_archive_anormale_refusee(self):
+        self.assertEqual(self.run_("revoquer", self.archive("faible")), 1)
+        (self.d / "x.tar.gz").write_bytes(b"rien")
+        self.assertEqual(self.run_("archive", self.d / "x.tar.gz"), 1)
+        self.assertFalse(self.reg.exists())
+
+
+if __name__ == "__main__":
+    unittest.main()
