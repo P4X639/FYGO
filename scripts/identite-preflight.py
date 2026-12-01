@@ -103,7 +103,8 @@ def main() -> int:
     if a.email and EMAIL.match(a.email):
         new = proposed_toml(text, a.email)
         out["modification_fygo_toml"] = "".join(difflib.unified_diff(text.splitlines(True), new.splitlines(True), "fygo.toml", "fygo.toml (activation)"))
-        out["ensuite"] = ["systemctl --user restart fygo-chat-adapter   # crée var/chat-identity-key (600)",
+        out["ensuite"] = ["python3 -m chat.cle provisionner identite   # crée var/chat-identity-key (600), refuse si elle existe",
+                          "systemctl --user restart fygo-chat-adapter",
                           f"printf '[Service]\\nEnvironment=FYGO_CHAT_IDENTITY=1\\n' > {dropin}",
                           "systemctl --user daemon-reload && systemctl --user restart fygo-chat",
                           "python3 scripts/health-check.py && python3 -m chat.validate_assistant",

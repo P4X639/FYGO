@@ -6,6 +6,8 @@ After=fygo-llm.service
 WorkingDirectory=%h/workspace/fygo-os
 ExecStart=/usr/bin/python3 -m chat.adapter
 Restart=on-failure
+# 78 : clé inutilisable (chat/cle.py) — rester arrêté plutôt que relancer en boucle
+RestartPreventExitStatus=78
 RestartSec=5
 
 [Install]
