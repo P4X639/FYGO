@@ -119,6 +119,11 @@ Périmètre et état réel de chaque fonction : docs/V0.2.md. Rien de la V0.1 n'
 - Données : `fygo data`, `report-doc`.
 - Modèles : routage en mode conseil (désactivé), essais isolés (`scripts/essai.py`).
 
+## 0.23 (complément du 01/12) — clés locales LS-6 et LS-7 (fusions 4ba92fa et bb666c8 ; activées ; retour : `prod-avant-cles-locales`)
+- Refus de démarrer (code 78) si une clé est absente, inutilisable ou révoquée, ou si le registre déclaré est inutilisable.
+- `python3 -m chat.cle` : vérifier, créer ou remplacer une clé explicitement ; `scripts/cles-revoquees.py` : registre et
+  restauration sans les clés de l'adaptateur. Procédures : `docs/CLES-LOCALES.md` (ADR-084).
+
 ## 0.23 (complément du 28/11) — V0.28 et M1-C intégrées (fusions bf0b080 et 1730497 ; retour : `prod-avant-v028`, `prod-avant-m1c`)
 - V0.28 : accueil du portail réduit, pages Aide, Signaler et Signalements, `/signaler` dans le chat, messages réécrits,
   guide corrigé ; **sélecteur simplifié** actif (3 entrées : FYGO, FYGO approfondi, FYGO sans documents ;

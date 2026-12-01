@@ -41,7 +41,7 @@ actuelle : nulle en pratique — un seul compte existe (l'administrateur), inscr
    "<courriel Open WebUI du propriétaire>" = "chat"   # à fournir par le propriétaire (l'agent ne lit pas admin-credentials) ; sans lui, le propriétaire serait réduit à chat-essai
    ```
 2. **Open WebUI** : `~/.config/systemd/user/fygo-chat.service.d/identite.conf` → `[Service]` `Environment=FYGO_CHAT_IDENTITY=1`.
-3. **Ordre** : redémarrer `fygo-chat-adapter` (crée `var/chat-identity-key`, 600), puis `daemon-reload` et redémarrer
+3. **Ordre** : `python3 -m chat.cle provisionner identite` (docs/CLES-LOCALES.md), redémarrer `fygo-chat-adapter`, puis `daemon-reload` et redémarrer
    `fygo-chat` (toutes les sessions se reconnectent). Entre les deux (≈ 30 s), le chat répond 403.
 4. **Scripts locaux** — **fait le 19/11 (après-midi)**. Rectification : 3 points d'appel HTTP seulement (et non 12
    fichiers : les autres passent par Open WebUI, travaillent dans le processus ou n'interrogent que `/health`) —
@@ -115,7 +115,7 @@ Suite complète : 301 tests OK.
 2. `fygo.toml` : `chat-essai = ["kb"]` dans `[guardian.roles]` ; `chat-essai = ["python-docs"]` dans `[knowledge.access]` ;
    `[chat] identity = "jwt"`, `default_role = "chat-essai"` ; `[chat.users]` : courriel Open WebUI du propriétaire → `chat`
    (**à fournir par le propriétaire**).
-3. `systemctl --user restart fygo-chat-adapter` (crée `var/chat-identity-key`, 600).
+3. `python3 -m chat.cle provisionner identite` (600 ; docs/CLES-LOCALES.md), puis `systemctl --user restart fygo-chat-adapter`.
 4. `~/.config/systemd/user/fygo-chat.service.d/identite.conf` : `[Service]` / `Environment=FYGO_CHAT_IDENTITY=1` ;
    `systemctl --user daemon-reload && systemctl --user restart fygo-chat` (≈ 30 s de 403 entre 3 et 4 ; reconnexion).
 5. Contrôles : santé ; `python3 -m chat.validate_assistant` (identité locale) 10/10 ; propriétaire dans Open WebUI : une

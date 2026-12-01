@@ -68,6 +68,7 @@ choix par défaut ; un fournisseur distant ne passe que par le mode d'orchestrat
 | Fichier | Rôle |
 |---|---|
 | `chat/adapter.py` | API compatible OpenAI pour Open WebUI : modèles `fygo-rag[:base][/modèle]`, `fygo-assistant[/modèle]`, modèles locaux « sans documents » ; liens d'extraits signés |
+| `chat/cle.py`, `scripts/cles-revoquees.py` | contrôle strict des clés locales, création et remplacement explicites, registre des clés révoquées hors de `var/` (ADR-084, `docs/CLES-LOCALES.md`) |
 | `chat/assistant.py` | FYGO Assistant : boucle d'outils d'un modèle local avec le rôle `chat` (catalogue, RAG, skills, tests de skills, pipelines, journal, routage, outils MCP, missions sur confirmation humaine) |
 | `chat/validate.py`, `chat/validate_assistant.py` | validations reproductibles sur les services réels |
 | `chat/backup.py` | sauvegarde de la base d'Open WebUI (conversations) |

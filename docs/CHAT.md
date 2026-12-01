@@ -119,6 +119,7 @@ scripts/openwebui.sh stop                       # arrête et retire le conteneur
 systemctl --user stop fygo-chat-adapter         # arrête l'adaptateur
 scripts/openwebui.sh purge                      # efface comptes et conversations de l'interface (pas les bases FYGO)
 podman rmi ghcr.io/open-webui/open-webui:v0.13.3-slim
+# désinstallation seulement ; pour remplacer la clé : docs/CLES-LOCALES.md (ne pas effacer le registre des clés révoquées)
 rm -f var/chat-adapter-key
 systemctl --user disable --now fygo-chat fygo-chat-adapter
 rm ~/.config/systemd/user/fygo-chat*.service ~/.config/systemd/user/fygo-backup.service.d/chat.conf

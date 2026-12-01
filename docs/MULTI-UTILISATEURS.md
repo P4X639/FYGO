@@ -65,8 +65,8 @@ tests échouent à chaque fois.
 ## 5. Activation — décisions et gestes du propriétaire
 
 1. Décider : quels comptes, quel rôle pour chacun, quelles bases, images et missions oui ou non.
-2. `fygo.toml` : rôles, `[knowledge.access]`, `[chat] identity = "jwt"`, `[chat.users]` ; `systemctl --user restart
-   fygo-chat-adapter` (crée `var/chat-identity-key`).
+2. `fygo.toml` : rôles, `[knowledge.access]`, `[chat] identity = "jwt"`, `[chat.users]` ; créer le secret avec
+   `python3 -m chat.cle provisionner identite` (docs/CLES-LOCALES.md), puis `systemctl --user restart fygo-chat-adapter`.
 3. Open WebUI : `FYGO_CHAT_IDENTITY=1` dans l'environnement de `fygo-chat.service` (fichier
    `~/.config/systemd/user/fygo-chat.service.d/identite.conf` : `[Service]` puis `Environment=FYGO_CHAT_IDENTITY=1`),
    `systemctl --user daemon-reload && systemctl --user restart fygo-chat`. Le redémarrage renouvelle la clé de session

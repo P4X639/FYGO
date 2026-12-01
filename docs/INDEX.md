@@ -52,6 +52,7 @@ documents **actifs** destinés au public concerné sont indexés dans fygo-docs 
 | Document | Public | Statut |
 |---|---|---|
 | `docs/ADMINISTRATION.md`, `docs/REFERENCE-CLI.md` | A | actif (à compléter, L6) |
+| `docs/CLES-LOCALES.md` | A | actif : création, remplacement, révocation et restauration des clés (ADR-084) |
 | `docs/ROLLBACK.md` | A | **à réécrire** (L6) ; procédure vérifiée : `docs/V024-SECURITE-RESILIENCE.md` § 3 |
 | `docs/INSTALLATIONS.md`, `docs/LICENSES.md` | A | **à réécrire** (L6 ; absorbe `SYSTEM_CHANGES`) |
 | `docs/SECURITY.md` | A | **à réécrire** (D3, L6) |

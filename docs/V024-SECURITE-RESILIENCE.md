@@ -32,6 +32,9 @@ Contrôles exécutés le 26/11/2026 entre 20 h 50 et 21 h 15, en **lecture seule
 
 ## 3. Procédure de restauration (vérifiée le 26/11)
 
+**Depuis le 01/12/2026 (ADR-084) :** remplacer l'étape `tar -xzf` par `scripts/cles-revoquees.py extraire`, puis créer une clé :
+`docs/CLES-LOCALES.md`. Le bloc ci-dessous reste la trace de l'essai du 26/11.
+
 ```bash
 B=~/backups/fygo-full-AAAAMMJJ-HHMMSS ; R=~/experiments/restauration ; mkdir -p $R ; cd $R
 git clone -q $B/repo.bundle fygo-os && cd fygo-os

@@ -81,7 +81,8 @@ Revenir ensuite en 0.7.0 : `systemctl --user stop fygo-ui` ; `git switch main` (
 `systemctl --user start fygo-ui fygo-chat fygo-chat-adapter` ; `python3 -m fygo version`.
 
 Restauration complète sur une autre arborescence (perte du disque, corruption) : `python3 -I scripts/fygo-snapshot.py
---verify DOSSIER` montre la marche à suivre et la vérifie (clone du `repo.bundle`, extraction de `var.tar.gz`, copie des
+--verify DOSSIER` vérifie la sauvegarde. **Pour restaurer, suivre docs/CLES-LOCALES.md : ne pas extraire `var.tar.gz` à la main**,
+car une ancienne archive contient une clé révoquée. Étapes (clone du `repo.bundle`, extraction protégée de `var.tar.gz`, copie des
 deux bases, unités de `systemd.tar.gz` dans `~/.config/systemd/user`, puis `systemctl --user daemon-reload`). Les modèles
 (`~/models`) ne sont pas dans la sauvegarde : leur liste est dans `MANIFEST.json`.
 

@@ -1007,3 +1007,20 @@ Prochaine mission : **L0** (`docs/L0-MISSION-SOCLE-REPRISE.md`), préparée, lan
   test de liste des modèles est scindé (liste servie simple, liste complète demandée explicitement) : rien n'est retiré.
 - Points de restauration : `prod-avant-v028`, `prod-avant-m1c` ; sauvegardes vérifiées 14/14 ; drop-ins d'avant dans
   `~/backups/units-avant-v028/`. Détail : `docs/INTEGRATION-V028-M1C.md`.
+
+## ADR-084 — Clés locales : refus de démarrer, provisionnement explicite, clés révoquées (01/12/2026, accord du propriétaire)
+
+- **Décision du propriétaire :** FYGO Chat refuse de démarrer si une clé nécessaire est absente, vide, invalide ou
+  illisible. La création et le remplacement passent par une commande explicite. La clé en service n'est pas remplacée.
+  Une clé révoquée ne doit pas revenir par une restauration.
+- **Mise en œuvre :** `chat/cle.py` ; registre d'empreintes hors de `var/`, exigé par les unités ; code 78 sans relance.
+  `remplacer` révoque l'ancienne clé avant d'en créer une. `extraire` restaure les données sans les clés de l'adaptateur.
+- **Choix technique de l'agent :** registre déclaré mais absent, vide ou mal formé = refus. C'est plus sûr, mais une panne du
+  registre bloque le chat : sa copie hors machine est nécessaire. Nouvelle installation : `cles-revoquees.py initialiser`.
+- **État :** développé, testé, fusionné (4ba92fa, puis bb666c8) et **activé le 01/12 à 15 h 29**. Suite complète : 1 312 tests, 0
+  échec. Trois anciennes sauvegardes restaurées en isolation : 18/18 pour chacune ; les 28 anciennes clés sont bloquées. Vraie
+  unité systemd isolée : clé absente, code 78, aucune relance.
+- **Défaut trouvé et corrigé :** un test écrivait l'empreinte d'une clé jetable dans le registre réel, alors non installé.
+  Fichier retiré avant l'installation, test isolé, absence d'écriture vérifiée.
+- **Limites :** un ancien code ignore le registre ; pas de test dans un navigateur après l'activation. Autre dette de
+  sécurité : registre privé, hors du dépôt. Procédures : `docs/CLES-LOCALES.md`. Retour : `prod-avant-cles-locales`.

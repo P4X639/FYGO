@@ -130,7 +130,8 @@ un client de confiance. Chaque appel est journalisé (événement `mcp`).
 - **Modèles servis.** Seuls les modèles locaux exposés ; un modèle distant du registre, même simulé, est refusé (404).
 - **Sauvegarde.** `~/backups/openwebui-*.db` en 0600 : les conversations y sont en clair.
 - **Clés.** L'interface ne détient que la clé de l'adaptateur (fichier 0600, passée au conteneur par un fichier
-  d'environnement temporaire, jamais en ligne de commande). La clé interne du routeur ne quitte pas FYGO.
+  d'environnement temporaire, jamais en ligne de commande). La clé interne du routeur ne quitte pas FYGO. Clé absente,
+  inutilisable ou révoquée, ou registre absent : les services refusent de démarrer (ADR-084, docs/CLES-LOCALES.md).
 - **Droits sur les bases.** Rôle `chat` de `[knowledge.access]`, appliqué par l'adaptateur à la liste des modèles, à
   chaque question et à chaque lien d'extrait. Les liens d'extraits sont signés (HMAC) : on n'ouvre que des extraits
   que l'adaptateur a lui-même servis. Limite : les droits sont ceux du service, pas de chaque utilisateur de

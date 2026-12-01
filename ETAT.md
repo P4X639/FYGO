@@ -1,8 +1,7 @@
 # ETAT — FYGO OS, état courant (réécrit à chaque fin de mission ; ≤ 150 lignes)
 
-Mis à jour : 2026-11-30 à 23h35, préparation de la recette. Vérifié par commande : `main` cbcfd9e (plus ce commit),
-5 services actifs, PID inchangés (45975, 1763345, 1771543, 1763404, 6675). Santé, `doctor`, `release-check` et tests de la
-production **non relancés** (derniers résultats : 28/11).
+Mis à jour : 2026-12-01, protections des clés. Vérifié par commande : fusions 4ba92fa et bb666c8, 5 services actifs ; LLM,
+portail et recherche non redémarrés (45975, 1763345, 6675). Contrôles du jour : section Production.
 Règles et procédures : `AGENTS.md`. Historique : `docs/archives/`. Index : `docs/INDEX.md`.
 
 ## Production
@@ -10,7 +9,10 @@ Règles et procédures : `AGENTS.md`. Historique : `docs/archives/`. Index : `do
 - Version **FYGO OS 0.23** (étiquette `v023-rc1`), plus les fichiers téléchargeables (V0.25), l'OCR, et depuis le 28/11
   **V0.28 et M1-C** (fusions bf0b080 et 1730497 ; détail : `docs/INTEGRATION-V028-M1C.md`, ADR-083). Servie depuis
   `~/workspace/fygo-os`, branche `main`.
-- Points de restauration : étiquettes `prod-avant-m1c`, `prod-avant-v028`, `prod-avant-v025`, `prod-avant-v023`,
+- **Clés (01/12) :** clé partagée remplacée le matin ; LS-6 (refus de démarrer) et LS-7 (clés révoquées) **développées, testées,
+  fusionnées et activées** à 15 h 29, clé inchangée (ADR-084, `docs/CLES-LOCALES.md`) ; retour : `prod-avant-cles-locales`,
+  `~/backups/fygo-full-20261201-152849` (14/14), `~/backups/units-avant-cles-locales/`.
+- Points de restauration antérieurs (**clé révoquée : `docs/CLES-LOCALES.md`**) : étiquettes `prod-avant-m1c`, `prod-avant-v028`, `prod-avant-v025`, `prod-avant-v023`,
   `avant-l0` ; sauvegardes complètes vérifiées 14/14 : `~/backups/fygo-full-20261127-235430` (avant V0.28) et la suivante
   (avant M1-C) ; `~/backups/fygo-os-avant-v028.bundle` ; drop-ins d'avant dans `~/backups/units-avant-v028/` (même disque : L7).
 - Services utilisateur systemd, tous sur 127.0.0.1 :
@@ -21,8 +23,8 @@ Règles et procédures : `AGENTS.md`. Historique : `docs/archives/`. Index : `do
   - `fygo-search` : SearXNG, port 8888.
 - 7 minuteurs : `fygo-backup` (3 h 30), `fygo-garder-chaud`, `fygo-intel-collect`, `fygo-intel-synthesis`,
   `fygo-observatoire`, `fygo-surveillance`, `fygo-watch`.
-- Contrôles du 28/11 : `release-check` **11/11** ; suite complète **1 285 tests, 0 échec, 0 ignoré** ; profil rc5
-  conforme (0 écart) ; `health-check` VERT ; `doctor` en ordre.
+- Contrôles du 01/12 : suite complète **1 312 tests, 0 échec** (5 tests `bwrap` réussis hors bac à sable) ; question, CSV et API
+  vérifiés ; 65 anciens liens refusés. Navigateur et pièce jointe non testés après l'activation.
 
 ## Fonctions
 
@@ -54,12 +56,12 @@ Règles et procédures : `AGENTS.md`. Historique : `docs/archives/`. Index : `do
 
 ## Mission en cours
 
-**Chantier « séparation et corrections » : SUSPENDU le 30/11, INACHEVÉ, NON LIVRÉ** (consigne du propriétaire).
-- Clone `~/experiments/fygo-separation`, branche `separation-chat-documents` (1804943, 0fa9292), propre ; rien en production.
-- Écrit : espaces Chat / Documents côté serveur (`FYGO_CHAT_ESPACES`, désactivés), fil lié, `search([])` = aucune base, base
-  choisie imposée à Guardian, reprise de mission sans base, `file_context`, extraits d'office plus affichés à tort.
-- Testé : 19 tests ciblés seulement. **Ni suite complète, ni navigateur, ni modèle réel.** Pièces jointes : cause non confirmée.
-- Reste : en-tête du fil (`scripts/openwebui.sh`), profil et drop-in, livrables et autres anomalies, suite complète, essai.
+**Aucun push effectué.** Publication GitHub en préparation : relecture humaine non faite ; dossiers d'audit et de l'auditeur
+**hors du dépôt**. Historique Git à conserver intégralement ; stratégie publique à décider.
+
+**Chantier « séparation et corrections » : SUSPENDU le 30/11, INACHEVÉ, NON LIVRÉ** (clone `~/experiments/fygo-separation`,
+branche `separation-chat-documents`, 0fa9292). 19 tests ciblés seulement ; ni suite complète, ni navigateur, ni modèle réel.
+Reste : en-tête du fil, profil et drop-in, livrables, autres anomalies, pièces jointes (cause non confirmée).
 
 **Recette : préparée, NON EXÉCUTÉE** (`docs/RECETTE-PLAN-SEPARATION.md`, `docs/RECETTE-REFERENTIEL.md`). Les 60 signalements
 sont figés (`evals/recette-2026-11/`) et **tous ouverts**. Étude : `docs/ETUDE-SEPARATION-CHAT-DOCUMENTS.md`.
@@ -73,6 +75,8 @@ sont figés (`evals/recette-2026-11/`) et **tous ouverts**. Étude : `docs/ETUDE
 
 ## En attente du propriétaire
 
+- **Publication :** relecture, contenus externes, licence, dépôt privé ou public, puis autorisation du push.
+- **Sécurité :** calendrier de la dette (registre privé, hors du dépôt) ; copie hors machine du registre des clés révoquées (L7).
 - **Chantier :** autoriser ou non sa reprise (code et tests de développement) ; décisions de l'étude (§ 12) encore ouvertes.
 - **Recette :** autorisation explicite **après livraison** ; testeur, seuils ◆, fonctions F, compléments des 36 signalements
   à 500 caractères (plan § 11).
@@ -81,11 +85,7 @@ sont figés (`evals/recette-2026-11/`) et **tous ouverts**. Étude : `docs/ETUDE
 - **Après Bêta 1 :** décider la suite — Bêta 2 (non lancée) ou d'abord les causes de J1 ; sort du mode approfondi dans le
   sélecteur ; développement de l'architecture de délais (rapport `docs/BETA1-RAPPORT.md` § 6 et 8).
 - **L7 :** validation du support externe chiffré (LUKS) et de la procédure (D1) ; montage fait par le propriétaire.
-- Proposition ntfy (identifiant de mission dans le message de fin) : décision du propriétaire.
-- Gestes : activer l'identité à J5.
-- **Avant la V1.0 :** essai réel de reprise par Codex ou Gemini CLI.
-- Essais V5 (quota) et V6 (deux sessions) de la boîte : à l'occasion d'une interruption naturelle seulement.
-- Aucune mission ne démarre seule.
+- **J5 :** activer l'identité. **Avant la V1.0 :** essai réel de reprise par Codex ou Gemini CLI. Autres points : `docs/NEXT_STEPS.md`.
 
 ## Prochaine action autorisée
 
@@ -97,8 +97,6 @@ sont figés (`evals/recette-2026-11/`) et **tous ouverts**. Étude : `docs/ETUDE
 5. campagne J6 de 14 jours ;
 6. V1.0.
 
-Estimation : V1.0 pas avant la seconde quinzaine de janvier 2027, sans garantie.
-
 ## Décisions en vigueur (détail : `docs/DECISIONS.md`)
 
 - **ADR-079 (périmètre V1.0) :** D1 identité obligatoire (J5) ; D2 modes Rapide et Approfondi mesurés séparément, modèle
@@ -109,6 +107,7 @@ Estimation : V1.0 pas avant la seconde quinzaine de janvier 2027, sans garantie.
   licence d'Open WebUI respectée ; smartphone en V1.1 ; indépendance de Claude Code dès la V1.0 ; **pas d'agents
   simultanés** avant validation des mécanismes de concurrence ; pas de mission M9.
 - **ADR-082 (L0) :** critère 10 de `release-check` sur `ETAT.md` (moins de 24 h, 150 lignes au plus, sections obligatoires).
+- **ADR-084 (01/12) :** aucun service ne crée de clé ; registre des clés révoquées exigé.
 - **ADR-083 (28/11) :** intégration de V0.28 et M1-C ; budget approfondi inchangé ; profil rc5 = unité réelle (11 variables).
 
 ## Anomalies connues (registre unique : `docs/SYNTHESE-AUDITS-M1-M8.md`)
@@ -147,4 +146,5 @@ appel d'outil XML brut de qwen3.6 rendu comme réponse (1/80) ; notateur : clé 
 - Ne jamais réindexer fygo-docs ni modifier un document indexé (`scripts/kb-fygo-docs.py`, liste `INCLUDE`) hors du lot prévu.
 - GPU, systemd et services locaux ne sont joignables que **hors bac à sable** (Claude Code) ; verrou GPU
   `~/experiments/.gpu-bench.lock`.
+- **Clés :** ne jamais extraire `var.tar.gz` à la main ni effacer le registre (`docs/CLES-LOCALES.md`).
 - Canal ntfy hors dépôt : `~/.local/share/claude-ntfy/config` (`NTFY_TOPIC=`, droits 600).
