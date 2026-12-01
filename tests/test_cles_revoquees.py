@@ -113,6 +113,30 @@ class TestRevocation(unittest.TestCase):
         self.poser(self.vieille)                                          # clé révoquée restaurée : remplacement possible
         self.assertEqual(run().returncode, 0)
 
+    def test_registre_perdu_recree_meme_avec_une_cle_en_service(self):
+        racine = self.d / "depot"                                # copie minimale : jamais la vraie clé ni le vrai registre
+        (racine / "scripts").mkdir(parents=True)
+        (racine / "chat").mkdir()
+        (racine / "var").mkdir()
+        for f in ("scripts/cles-revoquees.py", "chat/cle.py"):
+            (racine / f).write_text((ROOT / f).read_text())
+        (racine / "chat/__init__.py").write_text("")
+        service = racine / "var/chat-adapter-key"
+        service.write_text(secrets.token_urlsafe(32))
+        service.chmod(0o600)
+        archive = self.archive()
+        run = lambda: subprocess.run([sys.executable, "scripts/cles-revoquees.py", "revoquer", str(archive)], cwd=racine,
+                                     capture_output=True, text=True, timeout=30,
+                                     env={**os.environ, "FYGO_CLES_REVOQUEES": str(self.reg)})
+        self.assertFalse(self.reg.exists())
+        p = run()
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertEqual(cle.revoquees(), {cle.empreinte(self.vieille)})
+        self.reg.unlink()
+        service.write_text(self.vieille)                         # la clé en service n'est jamais révoquée
+        self.assertEqual(run().returncode, 1)
+        self.assertFalse(self.reg.exists())
+
     def test_initialiser_une_seule_fois(self):
         run = lambda: subprocess.run([sys.executable, "scripts/cles-revoquees.py", "initialiser"], cwd=ROOT, capture_output=True,
                                      text=True, timeout=30, env={**os.environ, "FYGO_CLES_REVOQUEES": str(self.reg)})

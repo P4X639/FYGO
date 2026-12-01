@@ -42,7 +42,8 @@ def cle_archive(archive: Path) -> str | None:
 def revoquer(archives: list[Path]) -> int:
     nouvelles = {cle.empreinte(k) for k in map(cle_archive, archives) if k}
     actuelle = ROOT / MEMBRE
-    if actuelle.exists() and cle.empreinte(cle.lire(actuelle)) in nouvelles:
+    # lecture brute : la commande doit aussi pouvoir RECRÉER un registre perdu (cle.lire exigerait alors le registre)
+    if os.path.lexists(actuelle) and cle.empreinte(actuelle.read_text(encoding="ascii").strip()) in nouvelles:
         print("REFUS : cette archive contient la clé actuellement en service ; remplacer d'abord la clé", file=sys.stderr)
         return 1
     n = cle.revoquer(nouvelles)
@@ -87,7 +88,7 @@ def main(a: list[str]) -> int:
             return int(rev)
         if len(a) == 3 and a[0] == "extraire":
             return extraire(Path(a[1]).expanduser(), Path(a[2]).expanduser())
-    except (cle.CleInvalide, OSError, tarfile.TarError) as e:
+    except (cle.CleInvalide, OSError, UnicodeError, tarfile.TarError) as e:
         print(f"REFUS : {e if isinstance(e, cle.CleInvalide) else type(e).__name__}", file=sys.stderr)
         return 1
     print(__doc__, file=sys.stdout if a[:1] in (["-h"], ["--help"]) else sys.stderr)
