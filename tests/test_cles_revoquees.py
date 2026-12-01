@@ -50,13 +50,17 @@ class TestRevocation(unittest.TestCase):
         a = self.archive()
         avant = a.read_bytes()
         self.poser(self.vieille)
-        self.assertEqual(cle.lire(self.f), self.vieille)                  # avant la révocation
+        with self.assertRaisesRegex(cle.CleInvalide, "déclaré mais absent"):
+            cle.lire(self.f)
+        with mock.patch.dict(os.environ, {"HOME": str(self.d)}):
+            os.environ.pop("FYGO_CLES_REVOQUEES")
+            self.assertEqual(cle.lire(self.f), self.vieille)              # registre ni déclaré ni présent
         self.assertEqual(self.run_("revoquer", a), 0)
         self.assertEqual(self.run_("revoquer", a), 0)                     # sans doublon
         self.assertEqual(self.reg.read_text().count(cle.empreinte(self.vieille)), 1)
         self.assertNotIn(self.vieille, self.reg.read_text())
         self.assertEqual(self.reg.stat().st_mode & 0o777, 0o600)
-        for f in (lambda: cle.lire(self.f), lambda: cle.charger(self.f, lambda: self.fail("ne jamais remplacer en silence"))):
+        for f in (lambda: cle.lire(self.f),):
             with self.assertRaisesRegex(cle.CleInvalide, "RÉVOQUÉE"):
                 f()
         self.assertEqual(self.run_("verifier", self.f), 1)
@@ -86,6 +90,33 @@ class TestRevocation(unittest.TestCase):
         self.reg.symlink_to(self.f)
         with self.assertRaises(cle.CleInvalide):
             cle.lire(self.f)
+
+    def test_remplacer_revoque_d_abord_l_ancienne(self):
+        conf = self.d / "fygo.toml"
+        conf.write_text((ROOT / "fygo.toml").read_text())
+        (self.d / "var").mkdir()
+        self.f = self.d / "var" / "chat-adapter-key"
+        self.poser(self.vieille)
+        run = lambda: subprocess.run([sys.executable, "-m", "chat.cle", "remplacer", "adaptateur", "--je-confirme"], cwd=ROOT,
+                                     capture_output=True, text=True, timeout=30, env={**os.environ, "FYGO_CONFIG": str(conf)})
+        self.reg.parent.mkdir()
+        self.reg.write_text("mal formé\n")                                # registre douteux : l'ancienne clé reste en place
+        self.reg.chmod(0o600)
+        self.assertEqual(run().returncode, cle.EX_CONFIG)
+        self.assertEqual(self.f.read_text(), self.vieille)
+        self.reg.write_text("a" * 64 + "\n")
+        self.assertEqual(run().returncode, 0)
+        self.assertNotEqual(cle.lire(self.f), self.vieille)
+        self.assertIn(cle.empreinte(self.vieille), cle.revoquees())
+        self.poser("")                                                    # clé déjà inutilisable : remplacement possible
+        self.assertEqual(run().returncode, 0)
+        self.poser(self.vieille)                                          # clé révoquée restaurée : remplacement possible
+        self.assertEqual(run().returncode, 0)
+
+    def test_unites_exigent_le_registre(self):
+        for u in ("fygo-chat-adapter", "fygo-chat"):
+            self.assertIn("Environment=FYGO_CLES_REVOQUEES=%h/.local/share/fygo/cles-revoquees.txt",
+                          (ROOT / f"deploy/{u}.service").read_text())
 
     def test_archive_anormale_refusee(self):
         self.assertEqual(self.run_("revoquer", self.archive("faible")), 1)

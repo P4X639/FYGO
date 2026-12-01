@@ -4,6 +4,8 @@ After=fygo-llm.service
 
 [Service]
 WorkingDirectory=%h/workspace/fygo-os
+# registre exigé : sans lui, refus de démarrer (docs/CLES-LOCALES.md)
+Environment=FYGO_CLES_REVOQUEES=%h/.local/share/fygo/cles-revoquees.txt
 ExecStart=/usr/bin/python3 -m chat.adapter
 Restart=on-failure
 # 78 : clé inutilisable (chat/cle.py) — rester arrêté plutôt que relancer en boucle

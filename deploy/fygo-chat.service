@@ -5,6 +5,8 @@ Wants=fygo-chat-adapter.service
 
 [Service]
 WorkingDirectory=%h/workspace/fygo-os
+# registre exigé : sans lui, refus de démarrer (docs/CLES-LOCALES.md)
+Environment=FYGO_CLES_REVOQUEES=%h/.local/share/fygo/cles-revoquees.txt
 ExecStart=%h/workspace/fygo-os/scripts/openwebui.sh run
 ExecStop=%h/workspace/fygo-os/scripts/openwebui.sh stop
 Restart=on-failure

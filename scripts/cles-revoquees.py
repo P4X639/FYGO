@@ -10,8 +10,6 @@ Registre : FYGO_CLES_REVOQUEES, sinon ~/.local/share/fygo/cles-revoquees.txt (em
 import os
 import sys
 import tarfile
-import tempfile
-import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -45,18 +43,8 @@ def revoquer(archives: list[Path]) -> int:
     if actuelle.exists() and cle.empreinte(cle.lire(actuelle)) in nouvelles:
         print("REFUS : cette archive contient la clé actuellement en service ; remplacer d'abord la clé", file=sys.stderr)
         return 1
-    reg = cle.registre()
-    ajout = sorted(nouvelles - cle.revoquees())
-    if ajout:
-        reg.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-        ancien = reg.read_text(encoding="utf-8") if reg.exists() else "# Empreintes SHA-256 des clés révoquées : ne pas supprimer\n"
-        fd, tmp = tempfile.mkstemp(dir=reg.parent, prefix=".cles-revoquees-")       # 600, puis remplacement atomique
-        with os.fdopen(fd, "w", encoding="utf-8") as f:
-            f.write(ancien.rstrip("\n") + "\n" + "".join(f"{e}  # révoquée le {time.strftime('%Y-%m-%d')}\n" for e in ajout))
-            f.flush()
-            os.fsync(f.fileno())
-        os.replace(tmp, reg)
-    print(f"{len(archives)} archive(s) lue(s), {len(nouvelles)} clé(s) distincte(s), {len(ajout)} empreinte(s) ajoutée(s)")
+    n = cle.revoquer(nouvelles)
+    print(f"{len(archives)} archive(s) lue(s), {len(nouvelles)} clé(s) distincte(s), {n} empreinte(s) ajoutée(s)")
     return 0
 
 
@@ -72,7 +60,7 @@ def extraire(archive: Path, dest: Path) -> int:
     if any((dest / x).exists() or (dest / x).is_symlink() for x in EXCLUS):
         print("ÉCHEC : une clé a été extraite, ne pas utiliser ce dossier", file=sys.stderr)
         return 1
-    print(f"{len(garde)} élément(s) restauré(s), {len(tous) - len(garde)} clé(s) ou lien(s) exclus ; l'adaptateur créera une nouvelle clé")
+    print(f"{len(garde)} élément(s) restauré(s), {len(tous) - len(garde)} clé(s) ou lien(s) exclus ; avant tout démarrage : `python3 -m chat.cle provisionner adaptateur`")
     return 0
 
 

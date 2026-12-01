@@ -11,6 +11,7 @@ import re
 import secrets
 import stat
 import sys
+import time
 from pathlib import Path
 
 ADAPTATEUR = re.compile(r"[A-Za-z0-9_-]{43,128}")        # secrets.token_urlsafe(32) : 43 caractères
@@ -41,10 +42,13 @@ def empreinte(cle: str) -> str:
 
 
 def revoquees() -> frozenset:
-    """Empreintes révoquées. Registre absent : ensemble vide. Registre présent mais douteux : refus de démarrer."""
+    """Empreintes révoquées. Registre douteux : refus. Registre absent : refus si FYGO_CLES_REVOQUEES le déclare (unités
+    de production), sinon ensemble vide (tests, première installation)."""
     try:
         fd = os.open(registre(), os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
     except FileNotFoundError:
+        if os.environ.get("FYGO_CLES_REVOQUEES"):
+            raise CleInvalide("registre des clés révoquées déclaré mais absent (docs/CLES-LOCALES.md)") from None
         return frozenset()
     except OSError as e:
         raise CleInvalide(f"registre des clés révoquées illisible ({type(e).__name__})") from None
@@ -60,6 +64,28 @@ def revoquees() -> frozenset:
     if any(x and not re.fullmatch(r"[0-9a-f]{64}", x) for x in lignes) or not any(lignes):
         raise CleInvalide("registre des clés révoquées : vide ou mal formé")
     return frozenset(x for x in lignes if x)
+
+
+def revoquer(empreintes) -> int:
+    """Ajoute des empreintes au registre (remplacement atomique, 600) ; rend le nombre d'ajouts."""
+    reg = registre()
+    existe = os.path.lexists(reg)
+    ajout = sorted(set(empreintes) - (revoquees() if existe else frozenset()))
+    if not ajout:
+        return 0
+    try:
+        reg.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        ancien = reg.read_text(encoding="utf-8") if existe else "# Empreintes SHA-256 des clés révoquées : ne pas supprimer\n"
+        tmp = reg.with_name(f".{reg.name}.{secrets.token_hex(8)}")
+        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(ancien.rstrip("\n") + "\n" + "".join(f"{e}  # révoquée le {time.strftime('%Y-%m-%d')}\n" for e in ajout))
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, reg)
+    except OSError as e:
+        raise CleInvalide(f"registre des clés révoquées : écriture impossible ({type(e).__name__})") from None
+    return len(ajout)
 
 
 def lire(path: Path, motif: re.Pattern = ADAPTATEUR) -> str:
@@ -126,6 +152,15 @@ def provisionner(path: Path, creer, motif: re.Pattern = ADAPTATEUR, remplacer: b
     lire(path, motif)
 
 
+def conforme_brute(path: Path, motif: re.Pattern) -> bool:
+    """Le fichier contient une clé au bon format et non révoquée (sans contrôle des droits) : elle doit alors être révoquée."""
+    try:
+        k = Path(path).read_text(encoding="ascii").strip()
+        return conforme(k, motif) and (not os.path.lexists(registre()) or empreinte(k) not in revoquees())
+    except (OSError, UnicodeDecodeError):
+        return False
+
+
 CLES = {"adaptateur": ("chat-adapter-key", ADAPTATEUR, lambda: secrets.token_urlsafe(32)),
         "identite": ("chat-identity-key", IDENTITE, lambda: secrets.token_hex(32))}
 USAGE = """Clés locales de FYGO Chat (jamais affichées). Les services ne créent ni ne remplacent jamais une clé.
@@ -154,6 +189,12 @@ def main(a: list[str]) -> int:
         if a[0] == "verifier":
             lire(path, motif)
         else:
+            if a[0] == "remplacer":
+                try:
+                    revoquer([empreinte(lire(path, motif))])     # l'ancienne clé est révoquée AVANT d'être remplacée
+                except CleInvalide:
+                    if conforme_brute(path, motif):              # clé utilisable, mais registre en échec : ne pas continuer
+                        raise
             provisionner(path, creer, motif, remplacer=a[0] == "remplacer")
     except CleInvalide as e:
         print(f"REFUS : {e}", file=sys.stderr)
