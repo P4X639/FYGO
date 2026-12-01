@@ -24,6 +24,7 @@ import re
 import secrets
 import sys
 
+from chat import cle
 from chat.outguard import guard_message, guard_sse     # V0.10 : garde contre l'exfiltration par image externe
 import threading
 import time
@@ -98,13 +99,8 @@ def search_query(question: str) -> str:
 
 
 def load_key(system: System) -> str:
-    path = system.cfg.path("data", "var") / "chat-adapter-key"
-    if not path.exists():
-        path.parent.mkdir(parents=True, exist_ok=True)
-        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-        with os.fdopen(fd, "w") as f:
-            f.write(secrets.token_urlsafe(32))
-    return path.read_text().strip()
+    """Clé de l'adaptateur ; lève `chat.cle.CleInvalide` (refus de démarrer) si elle est inutilisable."""
+    return cle.charger(system.cfg.path("data", "var") / "chat-adapter-key", lambda: secrets.token_urlsafe(32))
 
 
 def text_of(content) -> str:
@@ -665,6 +661,8 @@ def make_server(adapter: Adapter, host: str, port: int) -> ThreadingHTTPServer:
 
         def _authorized(self) -> bool:
             given = (self.headers.get("Authorization") or "").removeprefix("Bearer ").strip()
+            if not given or not cle.conforme(adapter.key):      # défense en profondeur : jamais d'accès avec une clé vide ou faible
+                return False
             return hmac.compare_digest(given.encode(), adapter.key.encode())
 
         def do_GET(self):
@@ -797,6 +795,19 @@ def make_server(adapter: Adapter, host: str, port: int) -> ThreadingHTTPServer:
     return ThreadingHTTPServer((host, port), H)
 
 
+def controler_cles(cfg) -> None:
+    """Refuse une clé EXISTANTE inutilisable, sans rien créer ni ouvrir ; une clé absente sera créée par l'adaptateur."""
+    d = cfg.path("data", "var")
+    cles = [("chat-adapter-key", cle.ADAPTATEUR)]
+    if cfg.get("chat.identity", "off") == "jwt":
+        cles.append(("chat-identity-key", cle.IDENTITE))
+    for nom, motif in cles:
+        try:
+            cle.lire(d / nom, motif)
+        except FileNotFoundError:
+            pass
+
+
 def main(argv: list[str]) -> int:
     if argv:                                         # V0.22 : --help (ou tout argument) n'ouvre ni la base, ni le port, ni la clé
         print("Usage : python3 -m chat.adapter   (sans argument ; port : FYGO_CHAT_ADAPTER_PORT, défaut 8091 ; "
@@ -804,7 +815,14 @@ def main(argv: list[str]) -> int:
               file=sys.stdout if argv[0] in ("-h", "--help") else sys.stderr)
         return 0 if argv[0] in ("-h", "--help") else 2
     port = int(os.environ.get("FYGO_CHAT_ADAPTER_PORT", "8091"))
-    adapter = Adapter(System(), os.environ.get("FYGO_CHAT_PUBLIC_URL", f"http://127.0.0.1:{port}"))
+    from fygo.config import Config
+    try:                                             # clé contrôlée AVANT d'ouvrir la base et le port
+        cfg = Config()
+        controler_cles(cfg)
+        adapter = Adapter(System(), os.environ.get("FYGO_CHAT_PUBLIC_URL", f"http://127.0.0.1:{port}"))
+    except cle.CleInvalide as e:
+        print(f"REFUS DE DÉMARRER : {e}", file=sys.stderr, flush=True)
+        return cle.EX_CONFIG
     srv = make_server(adapter, "127.0.0.1", port)
     print(f"adaptateur chat FYGO : http://127.0.0.1:{port}/v1 — bases : {', '.join(adapter.allowed()) or 'aucune'}", flush=True)
     try:

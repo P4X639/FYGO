@@ -8,6 +8,8 @@ WorkingDirectory=%h/workspace/fygo-os
 ExecStart=%h/workspace/fygo-os/scripts/openwebui.sh run
 ExecStop=%h/workspace/fygo-os/scripts/openwebui.sh stop
 Restart=on-failure
+# 78 : clé inutilisable (chat/cle.py) — rester arrêté plutôt que relancer en boucle
+RestartPreventExitStatus=78
 RestartSec=10
 
 [Install]

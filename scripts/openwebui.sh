@@ -14,6 +14,9 @@ ACTION=${1:-status}
 case "$ACTION" in
   start|run)
     [ -f var/chat-adapter-key ] || { echo "clé absente : lancer d'abord l'adaptateur (python3 -m chat.adapter)" >&2; exit 1; }
+    # une clé vide ou mal formée ne doit jamais être transmise à Open WebUI (mêmes règles que chat/cle.py)
+    python3 -c 'from pathlib import Path; from chat import cle; cle.lire(Path("var/chat-adapter-key"))' 2>/dev/null \
+      || { echo "REFUS DE DÉMARRER : var/chat-adapter-key inutilisable (vide, mal formée, illisible ou droits trop larges)" >&2; exit 78; }
     mkdir -p "$DATA"
     envfile=$(mktemp "${XDG_RUNTIME_DIR:-/tmp}/fygo-owui-XXXXXX.env")   # la clé ne passe ni par la ligne de commande ni par les journaux
     trap 'rm -f "$envfile"' EXIT
@@ -59,6 +62,8 @@ EOF
     # Activer : FYGO_CHAT_IDENTITY=1 dans l'environnement du service ET [chat] identity = "jwt" dans fygo.toml (docs/MULTI-UTILISATEURS.md).
     if [ "${FYGO_CHAT_IDENTITY:-0}" = 1 ]; then
       [ -f var/chat-identity-key ] || { echo "var/chat-identity-key absent : démarrer d'abord l'adaptateur avec [chat] identity = \"jwt\"" >&2; exit 1; }
+      python3 -c 'from pathlib import Path; from chat import cle; cle.lire(Path("var/chat-identity-key"), cle.IDENTITE)' 2>/dev/null \
+        || { echo "REFUS DE DÉMARRER : var/chat-identity-key inutilisable" >&2; exit 78; }
       printf 'ENABLE_FORWARD_USER_INFO_HEADERS=true\nFORWARD_USER_INFO_HEADER_JWT_SECRET=%s\n' "$(cat var/chat-identity-key)" >> "$envfile"
     fi
     # V0.22 (accord du propriétaire, 26/11) : pièces jointes lues par l'extracteur FYGO de l'adaptateur (PUT /process ; l'image

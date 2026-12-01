@@ -100,11 +100,8 @@ def verify(token: str, secret: str, now: float | None = None, leeway: int = 30, 
 def load_secret(data_dir: Path) -> str:
     """Secret partagé avec Open WebUI : var/chat-identity-key (600), créé au premier besoin, jamais journalisé."""
     import secrets
-    p = data_dir / "chat-identity-key"
-    if not p.exists():
-        p.write_text(secrets.token_hex(32))
-        p.chmod(0o600)
-    return p.read_text().strip()
+    from chat import cle
+    return cle.charger(data_dir / "chat-identity-key", lambda: secrets.token_hex(32), cle.IDENTITE)
 
 
 def check_role(cfg, role: str) -> None:
@@ -159,9 +156,13 @@ def local_headers(cfg=None, now: float | None = None) -> dict:
     if str(cfg.get("chat.identity", "off")) != "jwt":
         return {}
     f = cfg.path("data", "var") / "chat-identity-key"
-    if not f.exists():
-        raise IdentityError("var/chat-identity-key absent : l'adaptateur doit d'abord démarrer avec [chat] identity = \"jwt\"")
-    secret = f.read_text().strip()
+    from chat import cle
+    try:
+        secret = cle.lire(f, cle.IDENTITE)
+    except FileNotFoundError:
+        raise IdentityError("var/chat-identity-key absent : l'adaptateur doit d'abord démarrer avec [chat] identity = \"jwt\"") from None
+    except cle.CleInvalide as e:
+        raise IdentityError(str(e)) from None
     t = int(time.time() if now is None else now)
     enc = lambda d: base64.urlsafe_b64encode(json.dumps(d, separators=(",", ":")).encode()).rstrip(b"=").decode()
     head = enc({"alg": "HS256", "typ": "JWT"})
