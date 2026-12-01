@@ -1,12 +1,14 @@
-e715b6155502f7e40d5961a8fb97a375206446d6:tests/test_v023_git_read.py:generic-api-key:208
-59d6d1cbec2f47227266056e115c3e54d65e48d1:tests/test_v011_securite.py:stripe-access-token:312
-59d6d1cbec2f47227266056e115c3e54d65e48d1:tests/test_v011_securite.py:generic-api-key:17
-
-# Mêmes valeurs fictives, vues dans les commits de fusion (gitleaks --log-opts="--all -m"), audit du 01/12/2026
-7791a6b483177bb90b03ac41095508a504b4a1bc:tests/test_v023_git_read.py:generic-api-key:208
-a8525398125af552de0df7ed76b23e7e24700709:tests/test_v023_git_read.py:generic-api-key:208
-8ba85f175597e4f114842f4a184cfadf5dccec39:tests/test_v023_git_read.py:generic-api-key:208
-fd485792df9a7d642e51588fc5b3f5febce9322b:tests/test_v011_securite.py:generic-api-key:17
-fd485792df9a7d642e51588fc5b3f5febce9322b:tests/test_v011_securite.py:stripe-access-token:314
-ab24d3aa018e5e425a0f9aef88641c23fec93ab8:tests/test_v011_securite.py:generic-api-key:17
-ab24d3aa018e5e425a0f9aef88641c23fec93ab8:tests/test_v011_securite.py:stripe-access-token:312
+# Valeurs fictives des tests, déjà qualifiées ; SHA de cette copie publique
+020194ed0c54216171b14c7572de0ee48a378abe:tests/test_v011_securite.py:generic-api-key:17
+020194ed0c54216171b14c7572de0ee48a378abe:tests/test_v011_securite.py:stripe-access-token:314
+020194ed0c54216171b14c7572de0ee48a378abe:tests/test_v023_git_read.py:generic-api-key:208
+071722d9979330b6632cecd7c8256593735f8dac:tests/test_v023_git_read.py:generic-api-key:208
+18dc43965a9e73645c7ebe359ce6ff728f1e6fa3:tests/test_v023_git_read.py:generic-api-key:208
+5377baeec5afa1f2480880dacdd35b8e292ffb2a:tests/test_v011_securite.py:generic-api-key:17
+5377baeec5afa1f2480880dacdd35b8e292ffb2a:tests/test_v011_securite.py:stripe-access-token:312
+b3280a921ccd565366eeb51704ed690d092ebc4e:tests/test_v011_securite.py:generic-api-key:17
+b3280a921ccd565366eeb51704ed690d092ebc4e:tests/test_v011_securite.py:stripe-access-token:314
+f0d60c8c71dc68073f458bcd79a4e02b9f95131e:tests/test_v011_securite.py:generic-api-key:17
+f0d60c8c71dc68073f458bcd79a4e02b9f95131e:tests/test_v011_securite.py:stripe-access-token:312
+f871c7750ce2476de6a5921fc3b6273d2bbe3b92:tests/test_v023_git_read.py:generic-api-key:208
+fa3b8a07bbcd6b24e68715fc21eafa93e2c2282e:tests/test_v023_git_read.py:generic-api-key:208
