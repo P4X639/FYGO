@@ -17,3 +17,64 @@ var/
 .venv/
 fygo-eval.toml
 fygo-secu.toml
+
+# Secrets et configurations locales
+.env
+.env.*
+!.env.example
+!.env.sample
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+id_ed25519_github_fygo
+
+# Modèles IA
+*.gguf
+*.safetensors
+*.onnx
+
+# Bases de données locales
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Journaux et fichiers temporaires
+*.log
+*.tmp
+*.bak
+
+# Conservation des journaux de validation et de recette
+!demo-v010/**/*.log
+!evals/**/*.log
+!docs/COMMANDS.log
+
+# Compléments de l'audit de confidentialité du 01/12/2026
+id_ecdsa
+id_dsa
+*.kdbx
+.netrc
+.git-credentials
+credentials.json
+cookies.txt
+admin-credentials
+chat-adapter-key*
+chat-identity-key*
+llm-api-key*
+*.sql
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
+*.bundle
+
+# Sauvegardes : noms précis seulement (des preuves suivies sont des .gz)
+fygo-full-*/
+var.tar.gz
+systemd.tar.gz
+backup*.tar.gz
+sauvegarde*.tar.gz
