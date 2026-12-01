@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Empêche le retour d'une clé de signature révoquée. N'affiche jamais de clé ; ne modifie jamais une sauvegarde.
 
+  cles-revoquees.py initialiser                nouvelle installation : crée le registre ; refuse s'il existe déjà
   cles-revoquees.py revoquer ARCHIVE...        ajoute au registre l'empreinte de la clé de chaque `var.tar.gz`
   cles-revoquees.py verifier [FICHIER]         code 0 si la clé (défaut : var/chat-adapter-key) est utilisable et non révoquée
   cles-revoquees.py archive ARCHIVE            dit si la clé de l'archive est révoquée (code 1) ou non (code 0)
@@ -8,6 +9,7 @@
 
 Registre : FYGO_CLES_REVOQUEES, sinon ~/.local/share/fygo/cles-revoquees.txt (empreintes SHA-256 seulement)."""
 import os
+import secrets
 import sys
 import tarfile
 from pathlib import Path
@@ -66,6 +68,12 @@ def extraire(archive: Path, dest: Path) -> int:
 
 def main(a: list[str]) -> int:
     try:
+        if a == ["initialiser"]:
+            if os.path.lexists(cle.registre()):
+                raise cle.CleInvalide("le registre existe déjà, rien n'a été modifié")
+            cle.revoquer([cle.empreinte(secrets.token_urlsafe(32))])   # valeur jetée : un registre vide (tronqué) est refusé
+            print("registre créé")
+            return 0
         if len(a) >= 2 and a[0] == "revoquer":
             return revoquer([Path(x).expanduser() for x in a[1:]])
         if a and a[0] == "verifier" and len(a) <= 2:

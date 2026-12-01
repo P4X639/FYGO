@@ -113,6 +113,15 @@ class TestRevocation(unittest.TestCase):
         self.poser(self.vieille)                                          # clé révoquée restaurée : remplacement possible
         self.assertEqual(run().returncode, 0)
 
+    def test_initialiser_une_seule_fois(self):
+        run = lambda: subprocess.run([sys.executable, "scripts/cles-revoquees.py", "initialiser"], cwd=ROOT, capture_output=True,
+                                     text=True, timeout=30, env={**os.environ, "FYGO_CLES_REVOQUEES": str(self.reg)})
+        self.assertEqual(run().returncode, 0)
+        avant = self.reg.read_text()
+        self.assertEqual((self.reg.stat().st_mode & 0o777, len(cle.revoquees())), (0o600, 1))
+        self.assertEqual(run().returncode, 1)
+        self.assertEqual(self.reg.read_text(), avant)
+
     def test_unites_exigent_le_registre(self):
         for u in ("fygo-chat-adapter", "fygo-chat"):
             self.assertIn("Environment=FYGO_CLES_REVOQUEES=%h/.local/share/fygo/cles-revoquees.txt",
