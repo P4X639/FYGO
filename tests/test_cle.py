@@ -263,10 +263,15 @@ class TestProgramme(unittest.TestCase):
 
     def test_commandes_explicites(self):
         f = self.var / "chat-adapter-key"
+        reg = self.conf.parent / "registre-essai.txt"           # jamais le vrai registre : « remplacer » y écrit
+        ecrire(reg, "a" * 64 + "\n")
+        maison = self.conf.parent / "maison"
+        maison.mkdir()
 
         def run(*a):
             p = subprocess.run([sys.executable, "-m", "chat.cle", *a], cwd=ROOT, capture_output=True, text=True, timeout=30,
-                               env={**os.environ, "FYGO_CONFIG": str(self.conf)})
+                               env={**os.environ, "FYGO_CONFIG": str(self.conf), "FYGO_CLES_REVOQUEES": str(reg),
+                                    "HOME": str(maison)})
             if f.exists() and f.read_text():
                 self.assertNotIn(f.read_text(), p.stdout + p.stderr)
             self.assertNotIn("Traceback", p.stderr)
@@ -283,6 +288,8 @@ class TestProgramme(unittest.TestCase):
         self.assertEqual(cle.lire(f), k)
         self.assertEqual(run("remplacer", "adaptateur", "--je-confirme"), 0)
         self.assertNotEqual(cle.lire(f), k)
+        self.assertIn(cle.empreinte(k), reg.read_text())
+        self.assertEqual(list(maison.iterdir()), [])            # rien n'est écrit dans le dossier personnel
 
     def test_unites_sans_relance_en_boucle(self):
         for u in ("fygo-chat-adapter", "fygo-chat"):
