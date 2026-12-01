@@ -113,6 +113,10 @@ def main():
         env.pop(k, None)
     out = {"date": time.strftime("%Y-%m-%d %H:%M:%S"), "instance": URL, "dossier": str(trial), "A_securite": [], "C_retour_arriere": []}
     ok = lambda name, cond, detail="": out_list.append({"controle": name, "ok": bool(cond), "detail": str(detail)[:300]})
+    sys.path.insert(0, str(ROOT))
+    from chat import cle                                     # clés jetables de l'essai : jamais créées par le service
+    for nom, motif, creer in cle.CLES.values():
+        cle.provisionner(var / nom, creer, motif)
     try:
         p = start(env)
     except BaseException:
