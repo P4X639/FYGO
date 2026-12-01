@@ -23,8 +23,8 @@ Règles et procédures : `AGENTS.md`. Historique : `docs/archives/`. Index : `do
   - `fygo-search` : SearXNG, port 8888.
 - 7 minuteurs : `fygo-backup` (3 h 30), `fygo-garder-chaud`, `fygo-intel-collect`, `fygo-intel-synthesis`,
   `fygo-observatoire`, `fygo-surveillance`, `fygo-watch`.
-- Contrôles du 01/12 : suite complète **1 312 tests, 0 échec** (5 tests `bwrap` réussis hors bac à sable) ; question, CSV et API
-  vérifiés ; 65 anciens liens refusés. Navigateur et pièce jointe non testés après l'activation.
+- Contrôles du 01/12 : `release-check` **11/11, 1 313 tests, 0 échec, 0 ignoré** (5db93d7 ; 1er passage 10/11, défaut corrigé :
+  ADR-084) ; `health-check` VERT ; `doctor` en ordre ; question, CSV et API vérifiés ; 65 anciens liens refusés. Navigateur et pièce jointe non testés après l'activation.
 
 ## Fonctions
 

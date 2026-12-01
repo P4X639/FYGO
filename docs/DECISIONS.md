@@ -1025,5 +1025,6 @@ Prochaine mission : **L0** (`docs/L0-MISSION-SOCLE-REPRISE.md`), préparée, lan
 - **Second défaut, trouvé après l'activation par `release-check` (10/11) et corrigé (e4632e9) :** la commande `revoquer` ne
   pouvait pas recréer un registre perdu si une clé était en service. La protection des services n'était pas touchée. Les clones
   n'ont pas de clé et masquaient ce cas ; un test le reproduit désormais.
+  Second passage, sur 5db93d7 : **11/11, 1 313 tests, 0 échec, 0 ignoré**.
 - **Limites :** un ancien code ignore le registre ; pas de test dans un navigateur après l'activation. Autre dette de
   sécurité : registre privé, hors du dépôt. Procédures : `docs/CLES-LOCALES.md`. Retour : `prod-avant-cles-locales`.
