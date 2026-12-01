@@ -21,7 +21,6 @@ import json
 from pathlib import Path
 import os
 import re
-import secrets
 import sys
 
 from chat import cle
@@ -100,7 +99,7 @@ def search_query(question: str) -> str:
 
 def load_key(system: System) -> str:
     """Clé de l'adaptateur ; lève `chat.cle.CleInvalide` (refus de démarrer) si elle est inutilisable."""
-    return cle.charger(system.cfg.path("data", "var") / "chat-adapter-key", lambda: secrets.token_urlsafe(32))
+    return cle.lire(system.cfg.path("data", "var") / "chat-adapter-key")
 
 
 def text_of(content) -> str:
@@ -796,16 +795,13 @@ def make_server(adapter: Adapter, host: str, port: int) -> ThreadingHTTPServer:
 
 
 def controler_cles(cfg) -> None:
-    """Refuse une clé EXISTANTE inutilisable, sans rien créer ni ouvrir ; une clé absente sera créée par l'adaptateur."""
+    """Refuse une clé absente ou inutilisable, sans rien créer ni ouvrir."""
     d = cfg.path("data", "var")
     cles = [("chat-adapter-key", cle.ADAPTATEUR)]
     if cfg.get("chat.identity", "off") == "jwt":
         cles.append(("chat-identity-key", cle.IDENTITE))
     for nom, motif in cles:
-        try:
-            cle.lire(d / nom, motif)
-        except FileNotFoundError:
-            pass
+        cle.lire(d / nom, motif)
 
 
 def main(argv: list[str]) -> int:

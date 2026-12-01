@@ -38,7 +38,10 @@ class TestLecture(unittest.TestCase):
 
     def refuse(self, motif=cle.ADAPTATEUR):
         with self.assertRaises(cle.CleInvalide) as c:
-            cle.charger(self.f, lambda: self.fail("une clé existante ne doit jamais être remplacée"), motif)
+            cle.lire(self.f, motif)
+        if os.path.lexists(self.f):                             # une clé existante, même mauvaise, n'est jamais remplacée
+            with self.assertRaises(cle.CleInvalide):
+                cle.provisionner(self.f, lambda: self.fail("aucune clé ne doit être générée"), motif)
         return str(c.exception)
 
     def test_valeurs_refusees_sans_les_afficher_ni_les_remplacer(self):
@@ -86,39 +89,59 @@ class TestLecture(unittest.TestCase):
     def test_cle_valide_et_fin_de_ligne(self):
         for fin in ("", "\n"):
             ecrire(self.f, BONNE + fin)
-            self.assertEqual(cle.charger(self.f, lambda: self.fail("création inutile")), BONNE)
+            self.assertEqual(cle.lire(self.f), BONNE)
 
-    def test_absente_creee_en_600_et_stable(self):
-        k = cle.charger(self.f, lambda: secrets.token_urlsafe(32))
-        self.assertTrue(cle.conforme(k))
+    def test_absente_refusee_sans_creation(self):
+        self.assertIn("provisionner", self.refuse())
+        self.assertEqual(list(self.f.parent.iterdir()), [])
+        with self.assertRaises(cle.CleAbsente):
+            cle.lire(self.f.parent / "dossier-absent" / "chat-adapter-key")
+
+    def test_provisionnement_explicite(self):
+        cle.provisionner(self.f, lambda: secrets.token_urlsafe(32))
+        k = cle.lire(self.f)
         self.assertEqual(self.f.stat().st_mode & 0o777, 0o600)
+        with self.assertRaises(cle.CleInvalide):                # seconde création refusée, clé intacte
+            cle.provisionner(self.f, lambda: BONNE)
         self.assertEqual(cle.lire(self.f), k)
+        cle.provisionner(self.f, lambda: BONNE, remplacer=True)
+        self.assertEqual(cle.lire(self.f), BONNE)
         self.assertEqual([p.name for p in self.f.parent.iterdir()], [self.f.name])
 
-    def test_coupure_pendant_la_creation_ne_laisse_pas_de_cle_vide(self):
-        with mock.patch("os.fsync", side_effect=OSError("disque plein")), self.assertRaises(cle.CleInvalide):
-            cle.charger(self.f, lambda: BONNE)
-        self.assertEqual(list(self.f.parent.iterdir()), [])
-        with self.assertRaises(cle.CleInvalide):                # générateur défaillant : refus, pas de repli
-            cle.charger(self.f, lambda: "")
+    def test_echec_de_creation_ne_laisse_rien_et_garde_l_ancienne(self):
+        for remplacer in (False, True):
+            if remplacer:
+                ecrire(self.f, BONNE)
+            with mock.patch("os.fsync", side_effect=OSError("disque plein")), self.assertRaises(cle.CleInvalide):
+                cle.provisionner(self.f, lambda: secrets.token_urlsafe(32), remplacer=remplacer)
+            for mauvaise in ("", "faible"):                     # générateur défaillant : contrôlé avant la mise en place
+                with self.assertRaises(cle.CleInvalide):
+                    cle.provisionner(self.f, lambda: mauvaise, remplacer=remplacer)
+            self.assertEqual([p.name for p in self.f.parent.iterdir()], [self.f.name] if remplacer else [])
+        self.assertEqual(cle.lire(self.f), BONNE)
 
     @unittest.skipIf(os.getuid() == 0, "root écrit partout")
     def test_dossier_non_modifiable(self):
         self.f.parent.chmod(0o500)
         try:
             with self.assertRaises(cle.CleInvalide):
-                cle.charger(self.f, lambda: BONNE)
+                cle.provisionner(self.f, lambda: BONNE)
         finally:
             self.f.parent.chmod(0o700)
 
-    def test_creations_simultanees_une_seule_cle(self):
+    def test_creations_simultanees_une_seule_reussit(self):
         b = threading.Barrier(8)
 
         def un(_):
             b.wait()
-            return cle.charger(self.f, lambda: secrets.token_urlsafe(32))
+            try:
+                cle.provisionner(self.f, lambda: secrets.token_urlsafe(32))
+                return cle.lire(self.f)
+            except cle.CleInvalide:
+                return None
         with ThreadPoolExecutor(8) as ex:
-            self.assertEqual(len(set(ex.map(un, range(8)))), 1)
+            ok = [k for k in ex.map(un, range(8)) if k]
+        self.assertEqual(ok, [cle.lire(self.f)])
 
 
 class TestAdaptateur(AdapterCase):
@@ -147,12 +170,12 @@ class TestAdaptateur(AdapterCase):
         for h in (None, "", "fausse"):
             self.assertEqual(self.call("/v1/models", key=h)[0], 401)
 
-    def test_absente_les_anciens_acces_sont_refuses(self):
-        vieille = self.adapter.key
+    def test_absente_construction_refusee_et_rien_n_est_cree(self):
         self.fichier().unlink()
-        self.adapter.key = load_key(self.sys)
-        self.assertNotEqual(self.adapter.key, vieille)
-        self.assertEqual(self.call("/v1/models", key=vieille)[0], 401)
+        for f in (lambda: load_key(self.sys), lambda: Adapter(self.sys, "http://127.0.0.1:1")):
+            with self.assertRaises(cle.CleAbsente):
+                f()
+        self.assertFalse(self.fichier().exists())
 
 
 class TestIdentite(AdapterCase):
@@ -172,8 +195,15 @@ class TestIdentite(AdapterCase):
         with self.assertRaises(IdentityError):
             principal(self.sys.cfg, {"X-OpenWebUI-User-Jwt": "a.b.c"}, "")
         f.unlink()
+        for appel in (lambda: load_secret(d), lambda: Adapter(self.sys, "http://127.0.0.1:1")):
+            with self.assertRaises(cle.CleAbsente):
+                appel()
+        with self.assertRaises(IdentityError):
+            local_headers(self.sys.cfg)
+        self.assertFalse(f.exists())
+        _, motif, creer = cle.CLES["identite"]
+        cle.provisionner(f, creer, motif)
         self.assertRegex(load_secret(d), r"^[0-9a-f]{64}$")
-        self.assertEqual(f.stat().st_mode & 0o777, 0o600)
 
 
 class TestProgramme(unittest.TestCase):
@@ -192,9 +222,10 @@ class TestProgramme(unittest.TestCase):
             self.port = s.getsockname()[1]
 
     def test_refus_de_demarrer_sans_base_ni_port_ni_fuite(self):
-        for nom, v, mode in (("vide", "", 0o600), ("faible", "motdepasse", 0o600), ("droits", BONNE, 0o644)):
+        for nom, v, mode in (("absente", None, 0), ("vide", "", 0o600), ("faible", "motdepasse", 0o600), ("droits", BONNE, 0o644)):
             with self.subTest(nom):
-                ecrire(self.var / "chat-adapter-key", v, mode)
+                if v is not None:
+                    ecrire(self.var / "chat-adapter-key", v, mode)
                 p = subprocess.run([sys.executable, "-m", "chat.adapter"], cwd=ROOT, capture_output=True, text=True, timeout=60,
                                    env={**os.environ, "FYGO_CONFIG": str(self.conf), "FYGO_CHAT_ADAPTER_PORT": str(self.port)})
                 self.assertEqual(p.returncode, cle.EX_CONFIG, p.stderr[-500:])
@@ -202,7 +233,7 @@ class TestProgramme(unittest.TestCase):
                 self.assertNotIn("Traceback", p.stderr)
                 if v:
                     self.assertNotIn(v, p.stdout + p.stderr)
-                self.assertEqual([x.name for x in self.var.iterdir()], ["chat-adapter-key"])    # aucune base créée
+                self.assertEqual([x.name for x in self.var.iterdir()], [] if v is None else ["chat-adapter-key"])    # ni base, ni clé
                 with socket.socket() as s:
                     self.assertNotEqual(s.connect_ex(("127.0.0.1", self.port)), 0)
 
@@ -220,14 +251,38 @@ class TestProgramme(unittest.TestCase):
         env = {**os.environ, "PATH": f"{bin_}:{os.environ['PATH']}", "XDG_RUNTIME_DIR": str(self.d), "FYGO_OPENWEBUI_NAME": "essai",
                "FYGO_OPENWEBUI_DATA": str(self.d / "donnees"), "PYTHONDONTWRITEBYTECODE": "1"}
         run = lambda: subprocess.run(["bash", str(racine / "scripts/openwebui.sh"), "run"], capture_output=True, text=True, timeout=30, env=env)
-        for v, mode in (("", 0o600), ("faible", 0o600), (BONNE, 0o644)):
-            ecrire(racine / "var/chat-adapter-key", v, mode)
+        for v, mode in ((None, 0), ("", 0o600), ("faible", 0o600), (BONNE, 0o644)):
+            if v is not None:
+                ecrire(racine / "var/chat-adapter-key", v, mode)
             p = run()
             self.assertEqual(p.returncode, cle.EX_CONFIG, p.stderr)
             self.assertFalse(temoin.exists())
         ecrire(racine / "var/chat-adapter-key", BONNE)
         self.assertEqual(run().returncode, 0)
         self.assertTrue(temoin.exists())
+
+    def test_commandes_explicites(self):
+        f = self.var / "chat-adapter-key"
+
+        def run(*a):
+            p = subprocess.run([sys.executable, "-m", "chat.cle", *a], cwd=ROOT, capture_output=True, text=True, timeout=30,
+                               env={**os.environ, "FYGO_CONFIG": str(self.conf)})
+            if f.exists() and f.read_text():
+                self.assertNotIn(f.read_text(), p.stdout + p.stderr)
+            self.assertNotIn("Traceback", p.stderr)
+            return p.returncode
+        for a in ((), ("provisionner",), ("remplacer", "adaptateur"), ("remplacer", "adaptateur", "oui"), ("provisionner", "autre"),
+                  ("provisionner", "adaptateur", "--je-confirme")):
+            self.assertEqual(run(*a), 2, a)
+        self.assertEqual(run("verifier", "adaptateur"), cle.EX_CONFIG)
+        self.assertEqual(list(self.var.iterdir()), [])
+        self.assertEqual(run("provisionner", "adaptateur"), 0)
+        k = cle.lire(f)
+        self.assertEqual(run("verifier", "adaptateur"), 0)
+        self.assertEqual(run("provisionner", "adaptateur"), cle.EX_CONFIG)
+        self.assertEqual(cle.lire(f), k)
+        self.assertEqual(run("remplacer", "adaptateur", "--je-confirme"), 0)
+        self.assertNotEqual(cle.lire(f), k)
 
     def test_unites_sans_relance_en_boucle(self):
         for u in ("fygo-chat-adapter", "fygo-chat"):

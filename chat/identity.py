@@ -98,10 +98,9 @@ def verify(token: str, secret: str, now: float | None = None, leeway: int = 30, 
 
 
 def load_secret(data_dir: Path) -> str:
-    """Secret partagé avec Open WebUI : var/chat-identity-key (600), créé au premier besoin, jamais journalisé."""
-    import secrets
+    """Secret partagé avec Open WebUI : var/chat-identity-key (600), provisionné explicitement, jamais journalisé."""
     from chat import cle
-    return cle.charger(data_dir / "chat-identity-key", lambda: secrets.token_hex(32), cle.IDENTITE)
+    return cle.lire(data_dir / "chat-identity-key", cle.IDENTITE)
 
 
 def check_role(cfg, role: str) -> None:
@@ -159,8 +158,6 @@ def local_headers(cfg=None, now: float | None = None) -> dict:
     from chat import cle
     try:
         secret = cle.lire(f, cle.IDENTITE)
-    except FileNotFoundError:
-        raise IdentityError("var/chat-identity-key absent : l'adaptateur doit d'abord démarrer avec [chat] identity = \"jwt\"") from None
     except cle.CleInvalide as e:
         raise IdentityError(str(e)) from None
     t = int(time.time() if now is None else now)

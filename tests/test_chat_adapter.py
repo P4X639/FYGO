@@ -6,6 +6,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+from chat import cle
 from chat.adapter import Adapter, Normalizer, make_server
 
 from tests.test_core import Base
@@ -24,6 +25,8 @@ class AdapterCase(Base):
             p = Path(self.tmp.name) / name
             p.write_text(text)
             kb.add(base, p, license="MIT", url="https://example.org/" + name)
+        for nom, motif, creer in cle.CLES.values():           # clés jetables : les services n'en créent jamais
+            cle.provisionner(self.sys.cfg.path("data", "var") / nom, creer, motif)
         self.adapter = Adapter(self.sys, "http://127.0.0.1:1")
         self.srv = make_server(self.adapter, "127.0.0.1", 0)
         self.url = f"http://127.0.0.1:{self.srv.server_address[1]}"
