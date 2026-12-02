@@ -1028,3 +1028,20 @@ Prochaine mission : **L0** (`docs/L0-MISSION-SOCLE-REPRISE.md`), préparée, lan
   Second passage, sur 5db93d7 : **11/11, 1 313 tests, 0 échec, 0 ignoré**.
 - **Limites :** un ancien code ignore le registre ; pas de test dans un navigateur après l'activation. Autre dette de
   sécurité : registre privé, hors du dépôt. Procédures : `docs/CLES-LOCALES.md`. Retour : `prod-avant-cles-locales`.
+
+## ADR-085 — Licence Apache 2.0 pour FYGO OS (02/12/2026, décision du propriétaire)
+
+- **Décision du propriétaire :** FYGO OS est distribué sous licence Apache 2.0 (SPDX `Apache-2.0`), © 2026 Norbert COLIN,
+  dans la limite des droits qu'il détient effectivement. Comparée à MIT, GPL v3 et AGPL v3 : compatible avec tous les
+  composants, licence de brevet explicite, aucun droit sur le nom (section 6), adoption large ; AGPL v3 écartée (adoption,
+  contributions, réciprocité difficile à faire valoir sur du code largement rédigé par IA).
+- **Périmètre :** code, tests, scripts, configurations et documentation propres à FYGO OS. **Exclus :** logiciels,
+  bibliothèques et modèles d'IA de tiers (`docs/LICENSES.md`), extraits de tiers (`LICENCES-TIERS.md`), contenus non
+  publiés dont les droits ne sont pas établis.
+- **Mise en œuvre :** `LICENSE` (texte officiel d'apache.org, identique octet pour octet aux copies de PyTorch et
+  setuptools), `NOTICE`, README, `docs/LICENSES.md`, FAQ, SECURITY, `fygo.toml`, contrôle de la page Découvrir. Mêmes
+  changements dans la production et dans la copie publique, chacune dans son propre historique. Historique, versions
+  antérieures et preuves d'évaluation inchangés (la question `x-abs-03` attendra désormais une autre réponse).
+- **Limites :** une grande partie du code a été rédigée par l'assistant Claude ; les droits du titulaire sur ces parties
+  dépendent du droit applicable aux contenus produits avec une IA. Marque « FYGO » non vérifiée. Base `fygo-docs` non
+  réindexée : le Chat citera l'ancienne mention jusqu'à une réindexation autorisée.

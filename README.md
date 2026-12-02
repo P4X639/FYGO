@@ -165,9 +165,22 @@ pour auteur.
 727 commits le signalent par `Co-Authored-By`. L'auteur Git de ces 727 commits est un compte d'agent : **l'historique ne
 mesure donc pas, à lui seul, la contribution de chacun.** Les commits ne sont pas signés et leurs dates viennent de la machine locale.
 
-## Publication, licence et droits
+## Licence
 
-[PUBLICATION.md](PUBLICATION.md) indique ce qui est conservé, modifié ou exclu. **Pouvoir lire ce dépôt ne donne pas de licence sur
-le code : aucune licence open source n'est accordée à ce jour.** Les conditions de GitHub s'appliquent. Les anciens documents qui
-disent le projet « confidentiel » datent d'avant cette publication. Les logiciels, modèles et contenus de tiers gardent
-leurs propres conditions : voir les [composants et licences](docs/LICENSES.md) et [LICENCES-TIERS.md](LICENCES-TIERS.md).
+FYGO OS est distribué sous licence [Apache 2.0](LICENSE) (identifiant SPDX `Apache-2.0`), © 2026 Norbert COLIN, dans la
+limite des droits que détient le titulaire. Voir aussi [NOTICE](NOTICE).
+
+- **Couvert :** le code, les tests, les scripts, les configurations et la documentation propres à FYGO OS.
+- **Non couvert**, chacun garde sa licence :
+  - les logiciels et bibliothèques tiers (llama.cpp, SearXNG, Open WebUI, paquets Python…), installés à part ou lancés
+    comme services séparés : [docs/LICENSES.md](docs/LICENSES.md) ;
+  - les modèles d'IA, jamais inclus dans le dépôt, et leurs conditions d'usage : même document ;
+  - les extraits de contenus tiers repris dans le dépôt : [LICENCES-TIERS.md](LICENCES-TIERS.md).
+- **Nom :** la licence ne donne aucun droit sur le nom ni sur un logo « FYGO » (Apache 2.0, section 6).
+- **Rôles :** le titulaire conçoit, pilote et arbitre le projet et valide ses mises en production ; une grande partie du
+  code et de la documentation a été rédigée par l'assistant IA Claude sous sa direction. Les droits que le titulaire
+  détient sur ces parties dépendent du droit applicable aux contenus produits avec une IA.
+- **Date :** le fichier `LICENSE` est ajouté le 02/12/2026 ; les versions antérieures n'en contiennent pas.
+
+[PUBLICATION.md](PUBLICATION.md) indique ce qui est conservé, modifié ou exclu de ce dépôt public. Les anciens documents
+qui disent le projet « propriétaire » ou « confidentiel » datent d'avant cette publication et ce choix de licence.

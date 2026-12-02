@@ -119,6 +119,11 @@ Périmètre et état réel de chaque fonction : docs/V0.2.md. Rien de la V0.1 n'
 - Données : `fygo data`, `report-doc`.
 - Modèles : routage en mode conseil (désactivé), essais isolés (`scripts/essai.py`).
 
+## 0.23 (complément du 02/12) — licence Apache 2.0 (ADR-085)
+- FYGO OS est distribué sous licence Apache 2.0 : fichiers `LICENSE` (texte officiel) et `NOTICE`, section « Licence »
+  du README, `docs/LICENSES.md`, `LICENCES-TIERS.md`, FAQ et SECURITY actualisés ; `[project] license = "Apache-2.0"`.
+- Les composants, modèles et contenus de tiers gardent leurs licences. Historique et résultats d'évaluation inchangés.
+
 ## 0.23 (complément du 01/12) — clés locales LS-6 et LS-7 (fusions 4ba92fa et bb666c8 ; activées ; retour : `prod-avant-cles-locales`)
 - Refus de démarrer (code 78) si une clé est absente, inutilisable ou révoquée, ou si le registre déclaré est inutilisable.
 - `python3 -m chat.cle` : vérifier, créer ou remplacer une clé explicitement ; `scripts/cles-revoquees.py` : registre et

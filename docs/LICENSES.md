@@ -1,6 +1,9 @@
 # LICENSES
 
-Le code de FYGO OS est propriétaire et confidentiel (aucune licence accordée).
+FYGO OS est distribué sous licence Apache 2.0 (identifiant SPDX `Apache-2.0` ; fichiers [LICENSE](../LICENSE) et
+[NOTICE](../NOTICE)), © 2026 Norbert COLIN, dans la limite des droits que détient le titulaire (décision du 02/12/2026,
+ADR-085). Cette licence ne s'applique **pas** aux logiciels, bibliothèques et modèles d'IA ci-dessous, qui gardent leurs
+propres licences et conditions d'usage, ni aux contenus de tiers recensés dans [LICENCES-TIERS.md](../LICENCES-TIERS.md).
 
 ## Composants utilisés
 
@@ -55,6 +58,15 @@ Les licences des poids sont relevées sur les fiches des dépôts, par l'API pub
 |---|---|---|---|
 | Open WebUI v0.13.3 | « Open WebUI License » (BSD-3-Clause + clause 4 : interdiction de retirer ou remplacer la marque « Open WebUI », sauf déploiement de 50 utilisateurs au plus sur 30 jours, accord écrit ou licence entreprise) — fichier `LICENSE` lu le 17/11 | image officielle non modifiée, service séparé ; seul le nom affiché est réglé par la variable prévue (`WEBUI_NAME`), le logo et la mention d'origine restent | permis ; **ne pas renommer ni redistribuer au-delà de 50 utilisateurs sans relire la clause** |
 | Selenium 4.52 | Apache-2.0 | outil de capture d'écran, hors noyau | permis |
+
+## Si FYGO OS est fourni comme service à des tiers
+
+Ces conditions viennent des composants, pas de la licence de FYGO OS :
+
+- Open WebUI : au-delà de 50 utilisateurs sur 30 jours, ne pas retirer ni remplacer sa marque sans licence entreprise ;
+- SearXNG (AGPL-3.0) : utiliser l'image non modifiée, ou publier les sources modifiées ;
+- modèles fournis avec le service : joindre leurs licences et respecter leurs conditions d'usage (politique d'usage de
+  gpt-oss, fiches des reconditionnements et des modèles de Docling à relire).
 
 ## Règle pour les ajouts
 

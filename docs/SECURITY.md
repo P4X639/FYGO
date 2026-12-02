@@ -2,7 +2,8 @@
 
 ## Modèle de menace
 
-Ce qui est protégé : le code et les données du projet (confidentiels), le reste de la
+Ce qui est protégé : l'intégrité du code (publié sous licence Apache 2.0), les données du projet et ses secrets
+(confidentiels), le reste de la
 machine (compte `compte-tiers`, SSD Windows), la stabilité du système. Sources de risque :
 un modèle local qui se trompe ou qui obéit à un contenu web piégé (injection), un
 logiciel tiers malveillant, une page web ouverte sur la machine qui appelle les

@@ -1,0 +1,21 @@
+FYGO OS
+Copyright 2026 Norbert COLIN
+
+Ce produit est distribué sous licence Apache, version 2.0 (fichier LICENSE),
+dans la limite des droits que détient le titulaire.
+Licensed under the Apache License, Version 2.0 (see the LICENSE file).
+
+Une grande partie du code et de la documentation a été rédigée avec l'assistant
+IA Claude, sous la direction du titulaire.
+
+Ce produit contient des extraits de tiers, qui restent sous leur propre licence :
+- extraits de la documentation de llama.cpp, Copyright (c) The ggml authors,
+  licence MIT (licences-tiers/llama.cpp-MIT.txt) ;
+- texte de la licence MIT de ggml-org, Copyright (c) 2023-2024 ggml-org,
+  reproduit dans evals/v023_missions/livrables-s2/N19/licence.md ;
+- extraits de la documentation de Python, Copyright (c) Python Software
+  Foundation, licence PSF-2.0 (licences-tiers/python-PSF.txt).
+
+Les logiciels, bibliothèques et modèles d'IA utilisés par FYGO OS sans être
+inclus dans ce dépôt gardent leurs propres licences : voir docs/LICENSES.md et
+LICENCES-TIERS.md.

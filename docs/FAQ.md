@@ -61,8 +61,9 @@ lecture des documents de la base `fygo-docs`).
 
 ### FYGO OS est-il un logiciel libre ?
 
-FYGO réutilise de nombreux logiciels libres (liste et licences sur la page, rubrique « Développement et open source »),
-mais **aucune licence n'est définie pour FYGO lui-même** : il n'est pas publié et son statut n'est pas décidé.
+Oui : depuis le 02/12/2026, **FYGO OS est distribué sous licence Apache 2.0** (fichiers `LICENSE` et `NOTICE` à la racine
+du dépôt). Il réutilise de nombreux logiciels libres et modèles ouverts (liste et licences sur la page, rubrique
+« Développement et open source ») : ils gardent leurs propres licences.
 
 ### La veille IA est-elle mélangée avec mes documents ?
 

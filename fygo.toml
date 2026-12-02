@@ -3,7 +3,7 @@
 
 [project]                         # fiche d'identité (page « Découvrir FYGO ») — renseigné par le propriétaire seulement
 git_remote = ""                   # adresse d'un dépôt distant, à titre d'information : FYGO ne pousse ni ne publie jamais rien
-license = ""                      # licence de FYGO lui-même ; vide = « Non définie » (aucune décision prise)
+license = "Apache-2.0"            # licence de FYGO lui-même (décision du propriétaire, 02/12/2026, ADR-085) ; vide = « Non définie »
 
 [paths]
 data = "var"                    # base SQLite, journaux, espace de travail des agents
