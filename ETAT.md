@@ -1,7 +1,7 @@
 # ETAT — FYGO OS, état courant (réécrit à chaque fin de mission ; ≤ 150 lignes)
 
-Mis à jour : 2026-12-01, protections des clés. Vérifié par commande : fusions 4ba92fa et bb666c8, 5 services actifs ; LLM,
-portail et recherche non redémarrés (45975, 1763345, 6675). Contrôles du jour : section Production.
+Mis à jour : 2026-12-02, publication GitHub et licence Apache 2.0 (65aab21, ADR-085). Vérifié par commande : 5 services
+actifs, non redémarrés depuis le 01/12 ; `release-check` 10/11 (seul critère 10, ce fichier, en échec avant cette mise à jour).
 Règles et procédures : `AGENTS.md`. Historique : `docs/archives/`. Index : `docs/INDEX.md`.
 
 ## Production
@@ -56,16 +56,14 @@ Règles et procédures : `AGENTS.md`. Historique : `docs/archives/`. Index : `do
 
 ## Mission en cours
 
-**Aucun push effectué.** Publication GitHub en préparation : relecture humaine non faite ; dossiers d'audit et de l'auditeur
-**hors du dépôt**. Historique Git à conserver intégralement ; stratégie publique à décider.
+**Publication (02/12) :** copie publique assainie sur GitHub (`P4X639/FYGO`, push normal, historique propre distinct de
+celui-ci, jamais poussé) ; licence **Apache 2.0** dans les deux dépôts (`LICENSE`, `NOTICE`, ADR-085). La table privée des
+SHA et les dossiers d'audit restent hors dépôt (`~/experiments/publication-publique`).
 
-**Chantier « séparation et corrections » : SUSPENDU le 30/11, INACHEVÉ, NON LIVRÉ** (clone `~/experiments/fygo-separation`,
-branche `separation-chat-documents`, 0fa9292). 19 tests ciblés seulement ; ni suite complète, ni navigateur, ni modèle réel.
-Reste : en-tête du fil, profil et drop-in, livrables, autres anomalies, pièces jointes (cause non confirmée).
-
-**Recette : préparée, NON EXÉCUTÉE** (`docs/RECETTE-PLAN-SEPARATION.md`, `docs/RECETTE-REFERENTIEL.md`). Les 60 signalements
-sont figés (`evals/recette-2026-11/`) et **tous ouverts**. Étude : `docs/ETUDE-SEPARATION-CHAT-DOCUMENTS.md`.
-**J1 / C1 restent non atteints** (Bêta 1, `docs/BETA1-RAPPORT.md`).
+**Chantier « séparation Chat / Documents et corrections » : REPRIS le 02/12, en cours, NON FUSIONNÉ.** Clone
+`~/experiments/fygo-separation`, branche `separation-chat-documents` ; **état à jour : `docs/CHANTIER-SEPARATION.md` et
+`docs/RECETTE-MATRICE-60.md` de la branche** (espaces, corrections, liens signés v2 : tout désactivé par défaut).
+Recette : préparée, NON EXÉCUTÉE. Les 60 signalements restent **ouverts**. **J1 / C1 non atteints** (Bêta 1).
 
 **Missions terminées :**
 - V0.1 à V0.25, V0.28 (intégrée le 28/11) ; études V0.26 (boîte, en service) et V0.27 (convergence) ;
@@ -75,9 +73,10 @@ sont figés (`evals/recette-2026-11/`) et **tous ouverts**. Étude : `docs/ETUDE
 
 ## En attente du propriétaire
 
-- **Publication :** relecture, contenus externes, licence, dépôt privé ou public, puis autorisation du push.
+- **Publication :** faite le 02/12 ; restent le droit d'écriture de la clé de déploiement à retirer et la description du dépôt.
 - **Sécurité :** calendrier de la dette (registre privé, hors du dépôt) ; copie hors machine du registre des clés révoquées (L7).
-- **Chantier :** autoriser ou non sa reprise (code et tests de développement) ; décisions de l'étude (§ 12) encore ouvertes.
+- **Chantier :** repris (02/12) ; activation en production à autoriser (plan : `docs/CHANTIER-SEPARATION.md` de la branche).
+- **Licence :** redémarrage du portail (affichage « Apache-2.0 ») et réindexation de fygo-docs (lot L6) à autoriser.
 - **Recette :** autorisation explicite **après livraison** ; testeur, seuils ◆, fonctions F, compléments des 36 signalements
   à 500 caractères (plan § 11).
 - **Tests manuels** de l'interface réelle : liste dans `docs/INTEGRATION-V028-M1C.md` § 4 (U1, U2, U10, U11, sélecteur,
