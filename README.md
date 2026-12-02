@@ -1,6 +1,8 @@
 # FYGO
-## The AI project : FYGO  "For your good only"
-## My guideline : "Independence Through Knowledge"
+
+## The AI project: FYGO "For your good only"
+
+## My guideline: "Independence Through Knowledge"
 
 FYGO OS est un environnement de travail et de recherche en intelligence artificielle qui fonctionne **sur une machine
 locale**. Il choisit les modèles d'après des mesures, répond à partir de documents cités, confie des missions à des agents
